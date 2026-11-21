@@ -398,7 +398,7 @@ def phase_5_create_promo_videos(image_path, audio_path, song_title, destination_
 
     audio_clip = None
     created_videos = []
-    fps = 60
+    fps = 48
     try:
         audio_clip = AudioFileClip(audio_path)
         print("-> Analisi ritmo e spettro audio...")
