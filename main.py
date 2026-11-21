@@ -224,34 +224,38 @@ def enhance_audio_and_save(audio_array, sample_rate, song_title, destination_fol
 
     try:
         print(f"-> Elaborazione mastering DSP a 24-bit PCM {f'({suffix})' if suffix else ''}...")
-        audio_float = audio_array.astype(np.float32)
+        # Trasponi in (canali, campioni) per Pedalboard
+        audio_float = audio_array.astype(np.float32).T
 
         pre_board = Pedalboard([
-            HighpassFilter(cutoff_frequency_hz=80.0),
-            LowShelfFilter(cutoff_frequency_hz=350.0, gain_db=-2.0),
+            HighpassFilter(cutoff_frequency_hz=30.0),  # Era 80 Hz: tagliava sub-bass e kick!
+            LowShelfFilter(cutoff_frequency_hz=120.0, gain_db=2.0),  # Più corpo al basso Phonk
             PeakFilter(cutoff_frequency_hz=2500.0, gain_db=2.5, q=1.0),
             HighShelfFilter(cutoff_frequency_hz=6500.0, gain_db=1.5),
             Compressor(threshold_db=-14.0, ratio=2.5, attack_ms=10.0, release_ms=150.0),
         ])
         audio_processato = pre_board(audio_float, sample_rate)
 
+        # pyloudnorm vuole (campioni, canali)
         meter = pyln.Meter(sample_rate)
-        lufs_attuali = meter.integrated_loudness(audio_processato)
+        lufs_attuali = meter.integrated_loudness(audio_processato.T)
         target_lufs = -12.0
         differenza_gain = target_lufs - lufs_attuali if np.isfinite(lufs_attuali) else 0.0
+        # Limita il gain per evitare distorsioni estreme su segnali deboli
+        differenza_gain = float(np.clip(differenza_gain, -12.0, 12.0))
 
         post_board = Pedalboard([
-            Gain(gain_db=float(differenza_gain)),
+            Gain(gain_db=differenza_gain),
             Limiter(threshold_db=-1.0),
         ])
-        mastered_audio = post_board(audio_processato, sample_rate)
+        mastered_audio = post_board(audio_processato, sample_rate).T  # Torna a (campioni, canali)
+
         sf.write(audio_path, mastered_audio, sample_rate, subtype="PCM_24")
-        print(f"-> Audio Mastered salvato in: {audio_path}")
+        print(f"-> Audio Mastered salvato in: {audio_path} (LUFS iniziali: {lufs_attuali:.2f})")
         return audio_path
     except Exception as e:
         print(f"[!] Errore nel mastering DSP: {e}")
     return None
-
 
 def generate_synthetic_phonk_audio(song_data, destination_folder, suffix=""):
     print(f"\n=== PHASE 4: Generazione Sintesi Audio Phonk/Funk {f'({suffix})' if suffix else ''} ===")
@@ -376,7 +380,7 @@ def run_creative_agent(theme, genre):
     image_path = phase_3_generate_cover(image_prompt, song_data["title"], OUTPUT_DIR)
 
     # Traccia principale
-    audio_path = generate_synthetic_phonk_audio(song_data, OUTPUT_DIR)
+    audio_path = enhance_audio_and_save(song_data, OUTPUT_DIR)
 
     # Varianti audio extra se il genere contiene 'phonk'
     if "phonk" in genre.lower():
