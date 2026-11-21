@@ -191,9 +191,8 @@ def phase_3_generate_cover(image_prompt, song_title, destination_folder):
         print(f"[!] Errore rendering copertina: {e}")
     return None
 
-
 # ============================================================
-# PHASE 4 — GENERAZIONE MUSICA CON LYRIA
+# PHASE 4 — GENERAZIONE MUSICA CON LYRIA (EXPORT WAV 24-BIT)
 # ============================================================
 def phase_4_generate_music_lyria(song_data, destination_folder):
     print(f"\n=== PHASE 4: Generazione Musica con Lyria ({MUSIC_MODEL}) ===")
@@ -212,7 +211,7 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
         )
 
         audio_bytes = None
-        mime_type = "audio/mpeg"
+        mime_type = "audio/wav"
         if resp.candidates and resp.candidates[0].content.parts:
             for part in resp.candidates[0].content.parts:
                 if part.inline_data and part.inline_data.mime_type.startswith("audio/"):
@@ -225,14 +224,35 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
             return None
 
         ext = "wav" if "wav" in mime_type else "mp3"
-        audio_path = os.path.join(destination_folder, f"{song_data['title']}_lyria.{ext}")
-        with open(audio_path, "wb") as f:
+        temp_raw_path = os.path.join(destination_folder, f"{song_data['title']}_temp_raw.{ext}")
+        with open(temp_raw_path, "wb") as f:
             f.write(audio_bytes)
-        print(f"-> Audio Lyria salvato in: {audio_path}")
-        return audio_path
+        print(f"-> Sorgente Lyria ricevuta ({mime_type})")
+
+        # Standardizza in WAV 24-bit / 44.1 kHz Stereo (standard DistroKid/Spotify)
+        wav_path = os.path.join(destination_folder, f"{song_data['title']}_studio_24bit.wav")
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                "-i", temp_raw_path,
+                "-vn",
+                "-ar", "44100",
+                "-ac", "2",
+                "-c:a", "pcm_s24le",
+                wav_path,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        os.remove(temp_raw_path)
+        print(f"-> Audio WAV 24-bit salvato in: {wav_path}")
+
+        return wav_path
     except Exception as e:
         print(f"[!] Errore generazione musica con Lyria: {e}")
     return None
+
 
 # ============================================================
 # PHASE 5 — MUSIC VISUALIZER VIDEO (TIKTOK 9:16 + YOUTUBE 16:9)
