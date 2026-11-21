@@ -779,7 +779,8 @@ def run_creative_agent(theme, genre):
         phase_4b_create_phonk_variants(audio_path, song_data["slug"], OUTPUT_DIR)
 
     created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
-    phase_6_upload_youtube(created_videos, song_data, privacy="private")
+    thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)
+    phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private")
 
     print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 
