@@ -1,2 +1,4 @@
 google-genai
 pillow
+numpy
+moviepy>=2.0.0
