@@ -42,10 +42,12 @@ jobs:
           USER_GENRE_INPUT: ${{ inputs.genre }}
           MARKET: ${{ inputs.market }}
         run: python main.py
-        
-      - name: Upload output to Google Drive
+    
+      - name: Upload output to Google Drive & Notify Telegram
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           sudo apt-get update && sudo apt-get install -y rclone
           mkdir -p ~/.config/rclone
@@ -56,6 +58,23 @@ jobs:
 
           echo "Caricamento su Google Drive in: suno_viral_agent/${FOLDER_NAME}/"
           rclone copy output/ "gdrive:suno_viral_agent/${FOLDER_NAME}/" -v
+
+          # Recupera l'ID della cartella appena creata (senza renderla pubblica)
+          FOLDER_ID=$(rclone lsjson "gdrive:suno_viral_agent" --dirs-only | jq -r --arg name "$FOLDER_NAME" '.[] | select(.Name == $name) | .ID')
+          if [ -n "$FOLDER_ID" ]; then
+            DRIVE_URL="https://drive.google.com/drive/folders/${FOLDER_ID}"
+          else
+            DRIVE_URL="suno_viral_agent/${FOLDER_NAME}"
+          fi
+
+          # Invia la conferma su Telegram
+          MSG="✅ Ok fatto! Trovi i file qui:
+          📁 ${FOLDER_NAME}
+          🔗 ${DRIVE_URL}"
+
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MSG}"
 
       - name: Upload generated files
         uses: actions/upload-artifact@v4
