@@ -1,13 +1,18 @@
+import colorsys
 import io
 import os
 import re
 import subprocess
-import numpy as np
+import time
+from concurrent.futures import ProcessPoolExecutor
+
 import imageio_ffmpeg
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
-from moviepy import AudioFileClip, VideoClip
+import numpy as np
 from google import genai
 from google.genai import types
+from moviepy import AudioFileClip, VideoClip
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from pydantic import BaseModel
 
 # ============================================================
 # CONFIGURAZIONE DA VARIABILI D'AMBIENTE (GITHUB ACTIONS)
@@ -16,7 +21,6 @@ API_KEY = os.environ.get("GOOGLE_API_KEY")
 if not API_KEY:
     raise ValueError("Manca la variabile d'ambiente GOOGLE_API_KEY.")
 
-#client = genai.Client(api_key=API_KEY)
 client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"})
 
 TEXT_MODEL = "gemini-3.8-flash"
@@ -26,15 +30,51 @@ MUSIC_MODEL = "lyria-3.5"
 USER_PROMPT_INPUT = os.environ.get("USER_PROMPT_INPUT", "").strip()
 USER_GENRE_INPUT = os.environ.get("USER_GENRE_INPUT", "Phonk").strip()
 MARKET = os.environ.get("MARKET", "Italian").strip()
+ARTIST_NAME = os.environ.get("ARTIST_NAME", "").strip()
 OUTPUT_DIR = "output"
+
+
+# ============================================================
+# UTILITY: RETRY AUTOMATICO API
+# ============================================================
+def _call_with_retry(fn, label, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                wait = delays[min(attempt, len(delays) - 1)]
+                print(f"[!] {label} fallito (tentativo {attempt + 1}/{retries}): {e}. Riprovo tra {wait}s...")
+                time.sleep(wait)
+    raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
+
+
+# ============================================================
+# SCHEMA JSON PER FASE 1 (STRUCTURED OUTPUT)
+# ============================================================
+class SongPackage(BaseModel):
+    title: str
+    bpm: int
+    key: str
+    mood: str
+    music_specifications: str
+    lyrics_and_arrangement: str
+    youtube_titles: list[str]
+    youtube_description: str
+    tiktok_caption: str
+    hashtags: list[str]
+
 
 # ============================================================
 # SYSTEM PROMPTS
 # ============================================================
 SYSTEM_PROMPT_SONGWRITER = f"""
-You are an Elite AI Songwriter and Gemini Music Director specializing in creating viral music concepts and generating complete song compositions directly using Gemini's capabilities.
+You are an Elite AI Songwriter and Gemini Music Director specializing in creating viral music concepts.
 
-IMPORTANT: All production notes and descriptions MUST be written in English.
+IMPORTANT: All production notes, music specifications, and arrangement cues MUST be written in English.
+The song lyrics MUST be written in the language/dialect of {MARKET}.
 
 Advanced virality guidelines:
 - Rapid Hook (3-5 seconds): the Intro must contain an unusual audio element, a verbal hook or a bizarre drop.
@@ -42,56 +82,17 @@ Advanced virality guidelines:
 - Memeable Sections (UGC-Friendly): insert Break + Drop for creator transitions.
 - POV Identification: first person, relatable micro-experiences with a humorous twist.
 
-You MUST output EXACTLY two blocks:
-
-=== GEMINI MUSIC SPECIFICATIONS ===
-Detailed musical description for Lyria Audio generation (tempo, instruments, progression, vocal style).
-
-=== GEMINI LYRICS & ARRANGEMENT ===
-<song_details>
-[Title: ...]
-[Genre: ...]
-[Tempo: ... BPM]
-[Key: ...]
-[Time Signature: ...]
-[Duration: ...]
-[Mood: ...]
-[Concept: ...]
-[Drums: ...]
-[Bass: ...]
-[Synth: ...]
-[Vocal: ...]
-[Production: ...]
-</song_details>
-
-[Intro: description]
-"Lyrics"
-
-[Chorus: description]
-"Lyrics"
-
-[Verse 1: description]
-"Lyrics"
-
-[Pre-Chorus: description]
-"Lyrics"
-
-[Chorus: description]
-"Lyrics"
-
-[Verse 2: description]
-"Lyrics"
-
-[Bridge: description]
-"Lyrics"
-
-[Chorus: description]
-"Lyrics"
-
-[Outro: description]
-"Lyrics"
-
-Then the full song structure with vocals and cues. You must set the lyrics in the language/dialect of {MARKET}.
+Populate all fields of the JSON schema:
+- title: Catchy, short viral song title.
+- bpm: Integer BPM matching the genre.
+- key: Musical key (e.g. "F Minor").
+- mood: Short mood description.
+- music_specifications: Detailed musical description for Lyria Audio generation (tempo, instruments, drums, bass, synth, vocal style, progression, production).
+- lyrics_and_arrangement: Full song structure ([Intro], [Chorus], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro]) with English production cues and lyrics in {MARKET}.
+- youtube_titles: 3 high-CTR viral YouTube title options.
+- youtube_description: Complete SEO-friendly YouTube description in {MARKET}.
+- tiktok_caption: Short punchy hook caption for TikTok/Reels in {MARKET}.
+- hashtags: 10 targeted hashtags (without the # symbol).
 """
 
 SYSTEM_PROMPT_COVER_ART = """
@@ -108,31 +109,62 @@ Requirements:
 
 
 # ============================================================
-# PHASE 1 — SONG GENERATION (Music & Lyrics)
+# PHASE 1 — SONG GENERATION (STRUCTURED JSON + SOCIAL PACK)
 # ============================================================
 def phase_1_generate_song(theme, genre, destination_folder):
-    print("\n=== PHASE 1: Songwriting & Generazione Struttura Audio ===")
+    print("\n=== PHASE 1: Songwriting, Struttura Audio & Social Pack ===")
     prompt = f"Write a full viral song package based on the following theme. Musical style: {genre}.\n\nTheme: {theme}"
-    resp = client.models.generate_content(
-        model=TEXT_MODEL,
-        contents=prompt,
-        config={"system_instruction": SYSTEM_PROMPT_SONGWRITER},
+
+    resp = _call_with_retry(
+        lambda: client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT_SONGWRITER,
+                response_mime_type="application/json",
+                response_schema=SongPackage,
+            ),
+        ),
+        label="Phase 1 (Songwriting)",
     )
-    out = resp.text
-    print(out)
 
-    song_title = "viral_song"
-    m = re.search(r"\[Title:\s*(.*?)\]", out, re.IGNORECASE)
-    if m:
-        raw = re.sub(r"[^a-zA-Z0-9_\s-]", "", m.group(1).strip())
-        song_title = raw.replace(" ", "_").lower()
-    print(f"-> Titolo identificato per i file: {song_title}")
+    pkg: SongPackage = resp.parsed
+    raw_slug = re.sub(r"[^a-zA-Z0-9_\s-]", "", pkg.title.strip())
+    song_slug = re.sub(r"\s+", "_", raw_slug).lower() or "viral_song"
 
-    path_details = os.path.join(destination_folder, f"{song_title}_gemini_composition.txt")
+    print(f"-> Titolo: {pkg.title} (slug: {song_slug}) | {pkg.bpm} BPM | {pkg.key}")
+
+    full_composition = (
+        f"=== GEMINI MUSIC SPECIFICATIONS ===\n"
+        f"Title: {pkg.title} | Genre: {genre} | Tempo: {pkg.bpm} BPM | Key: {pkg.key} | Mood: {pkg.mood}\n"
+        f"{pkg.music_specifications}\n\n"
+        f"=== GEMINI LYRICS & ARRANGEMENT ===\n"
+        f"{pkg.lyrics_and_arrangement}\n"
+    )
+
+    path_details = os.path.join(destination_folder, f"{song_slug}_gemini_composition.txt")
     with open(path_details, "w", encoding="utf-8") as f:
-        f.write(out)
-    print(f"-> Pacchetto canzone salvato in: {path_details}")
-    return {"title": song_title, "style": genre, "lyrics": out}
+        f.write(full_composition)
+    print(f"-> Composizione salvata in: {path_details}")
+
+    tags_str = " ".join(f"#{t.lstrip('#').replace(' ', '')}" for t in pkg.hashtags)
+    social_pack = (
+        f"=== YOUTUBE TITLES ===\n"
+        + "\n".join(f"{i + 1}. {t}" for i, t in enumerate(pkg.youtube_titles))
+        + f"\n\n=== YOUTUBE DESCRIPTION ===\n{pkg.youtube_description}\n\n{tags_str}\n\n"
+        f"=== TIKTOK / REELS CAPTION ===\n{pkg.tiktok_caption}\n{tags_str}\n"
+    )
+    path_social = os.path.join(destination_folder, f"{song_slug}_social_pack.txt")
+    with open(path_social, "w", encoding="utf-8") as f:
+        f.write(social_pack)
+    print(f"-> Social pack salvato in: {path_social}")
+
+    return {
+        "slug": song_slug,
+        "display_title": pkg.title.strip(),
+        "style": genre,
+        "lyrics": full_composition,
+    }
 
 
 # ============================================================
@@ -142,18 +174,21 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
     print("\n=== PHASE 2: Creazione Prompt per Copertina ===")
     prompt = (
         f"Create the best possible image-generation prompt for a 1:1 square album cover "
-        f"(target 3000x3000px). Genre: {song_data['style']}. Title: {song_data['title']}\n"
+        f"(target 3000x3000px). Genre: {song_data['style']}. Title: {song_data['display_title']}\n"
         f"Lyrics:\n{song_data['lyrics'][:1500]}"
     )
-    resp = client.models.generate_content(
-        model=TEXT_MODEL,
-        contents=prompt,
-        config={"system_instruction": SYSTEM_PROMPT_COVER_ART},
+    resp = _call_with_retry(
+        lambda: client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
+        ),
+        label="Phase 2 (Cover Prompt)",
     )
     image_prompt = resp.text.strip()
     print(f"Prompt Generato:\n{image_prompt}\n")
 
-    path = os.path.join(destination_folder, f"{song_data['title']}_image_prompt.txt")
+    path = os.path.join(destination_folder, f"{song_data['slug']}_image_prompt.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(image_prompt)
     return image_prompt
@@ -162,40 +197,41 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
 # ============================================================
 # PHASE 3 — IMAGEN RENDER (3000x3000px)
 # ============================================================
-def phase_3_generate_cover(image_prompt, song_title, destination_folder):
+def phase_3_generate_cover(image_prompt, song_slug, destination_folder):
     print("\n=== PHASE 3: Generazione Copertina (3000x3000px) ===")
-    try:
-        image_result = client.models.generate_content(
+    image_result = _call_with_retry(
+        lambda: client.models.generate_content(
             model=IMAGE_MODEL,
             contents=f"Generate a high-fidelity image in high resolution of 3000x3000px matching this description: {image_prompt}",
-        )
-        image_bytes = None
-        if image_result.candidates and image_result.candidates[0].content.parts:
-            for part in image_result.candidates[0].content.parts:
-                if part.inline_data:
-                    image_bytes = part.inline_data.data
-                    break
+        ),
+        label="Phase 3 (Cover Image)",
+    )
 
-        if image_bytes:
-            image = Image.open(io.BytesIO(image_bytes))
-            if image.mode != "RGB":
-                image = image.convert("RGB")
-            if image.size != (3000, 3000):
-                print("-> Ridimensionamento immagine a 3000x3000px...")
-                image = image.resize((3000, 3000), Image.Resampling.LANCZOS)
+    image_bytes = None
+    if image_result.candidates and image_result.candidates[0].content.parts:
+        for part in image_result.candidates[0].content.parts:
+            if part.inline_data:
+                image_bytes = part.inline_data.data
+                break
 
-            path_cover = os.path.join(destination_folder, f"{song_title}_cover.jpg")
-            image.save(path_cover, "JPEG", quality=95)
-            print(f"-> Copertina High-Res salvata in: {path_cover}")
-            return path_cover
-        else:
-            print("[!] Nessuna immagine restituita dal modello.")
-    except Exception as e:
-        print(f"[!] Errore rendering copertina: {e}")
-    return None
+    if not image_bytes:
+        raise RuntimeError("Nessuna immagine restituita dal modello nella Fase 3.")
+
+    image = Image.open(io.BytesIO(image_bytes))
+    if image.mode != "RGB":
+        image = image.convert("RGB")
+    if image.size != (3000, 3000):
+        print("-> Ridimensionamento immagine a 3000x3000px...")
+        image = image.resize((3000, 3000), Image.Resampling.LANCZOS)
+
+    path_cover = os.path.join(destination_folder, f"{song_slug}_cover.jpg")
+    image.save(path_cover, "JPEG", quality=95)
+    print(f"-> Copertina High-Res salvata in: {path_cover}")
+    return path_cover
+
 
 # ============================================================
-# PHASE 4 — GENERAZIONE MUSICA CON LYRIA (EXPORT WAV 24-BIT)
+# PHASE 4 — GENERAZIONE MUSICA CON LYRIA (WAV 24-BIT + LOUDNORM)
 # ============================================================
 def phase_4_generate_music_lyria(song_data, destination_folder):
     print(f"\n=== PHASE 4: Generazione Musica con Lyria ({MUSIC_MODEL}) ===")
@@ -204,106 +240,123 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
         f"{song_data['lyrics']}"
     )
 
-    try:
-        resp = client.models.generate_content(
+    resp = _call_with_retry(
+        lambda: client.models.generate_content(
             model=MUSIC_MODEL,
             contents=lyria_prompt,
-            config=types.GenerateContentConfig(
-                response_modalities=["AUDIO", "TEXT"],
-            ),
-        )
+            config=types.GenerateContentConfig(response_modalities=["AUDIO", "TEXT"]),
+        ),
+        label="Phase 4 (Lyria Audio)",
+    )
 
-        audio_bytes = None
-        mime_type = "audio/wav"
-        if resp.candidates and resp.candidates[0].content.parts:
-            for part in resp.candidates[0].content.parts:
-                if part.inline_data and part.inline_data.mime_type.startswith("audio/"):
-                    audio_bytes = part.inline_data.data
-                    mime_type = part.inline_data.mime_type
-                    break
+    audio_bytes = None
+    mime_type = "audio/wav"
+    if resp.candidates and resp.candidates[0].content.parts:
+        for part in resp.candidates[0].content.parts:
+            if part.inline_data and part.inline_data.mime_type.startswith("audio/"):
+                audio_bytes = part.inline_data.data
+                mime_type = part.inline_data.mime_type
+                break
 
-        if not audio_bytes:
-            print("[!] Nessun file audio restituito da Lyria.")
-            return None
+    if not audio_bytes:
+        raise RuntimeError("Nessun file audio restituito da Lyria nella Fase 4.")
 
-        ext = "wav" if "wav" in mime_type else "mp3"
-        temp_raw_path = os.path.join(destination_folder, f"{song_data['title']}_temp_raw.{ext}")
-        with open(temp_raw_path, "wb") as f:
-            f.write(audio_bytes)
-        print(f"-> Sorgente Lyria ricevuta ({mime_type})")
+    ext = "wav" if "wav" in mime_type else "mp3"
+    temp_raw_path = os.path.join(destination_folder, f"{song_data['slug']}_temp_raw.{ext}")
+    with open(temp_raw_path, "wb") as f:
+        f.write(audio_bytes)
+    print(f"-> Sorgente Lyria ricevuta ({mime_type})")
 
-                # Standardizza in WAV 24-bit / 44.1 kHz Stereo (standard DistroKid/Spotify)
-        wav_path = os.path.join(destination_folder, f"{song_data['title']}_studio_24bit.wav")
+    # Standardizza in WAV 24-bit / 44.1 kHz Stereo con normalizzazione loudness (-11 LUFS)
+    wav_path = os.path.join(destination_folder, f"{song_data['slug']}_studio_24bit.wav")
+    subprocess.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(), "-y",
+            "-i", temp_raw_path,
+            "-vn",
+            "-af", "loudnorm=I=-11:TP=-1.0:LRA=7",
+            "-ar", "44100",
+            "-ac", "2",
+            "-c:a", "pcm_s24le",
+            wav_path,
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    os.remove(temp_raw_path)
+    print(f"-> Audio WAV 24-bit normalizzato salvato in: {wav_path}")
+    return wav_path
+
+
+# ============================================================
+# PHASE 4B — VARIANTI PHONK (CON LIMITER ANTI-CLIPPING)
+# ============================================================
+def phase_4b_create_phonk_variants(wav_path, song_slug, destination_folder):
+    print("\n=== PHASE 4B: Generazione Varianti Phonk (WAV 24-bit + Limiter) ===")
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    variants = {
+        "funk": "asetrate=44100*1.06,aresample=44100,equalizer=f=75:t=q:w=1:g=4.5,acompressor=threshold=-12dB:ratio=3:attack=5:release=80,alimiter=limit=0.95",
+        "slowed": "asetrate=44100*0.85,aresample=44100,alimiter=limit=0.95",
+        "reverb": "aecho=0.8:0.88:40|65:0.35|0.25,alimiter=limit=0.95",
+        "ultra_slowed": "asetrate=44100*0.72,aresample=44100,aecho=0.8:0.88:50:0.3,alimiter=limit=0.95",
+    }
+
+    created = []
+    for name, af_filter in variants.items():
+        out_path = os.path.join(destination_folder, f"{song_slug}_{name}_24bit.wav")
         subprocess.run(
             [
-                imageio_ffmpeg.get_ffmpeg_exe(), "-y",
-                "-i", temp_raw_path,
+                ffmpeg_exe, "-y",
+                "-i", wav_path,
                 "-vn",
+                "-af", af_filter,
                 "-ar", "44100",
                 "-ac", "2",
                 "-c:a", "pcm_s24le",
-                wav_path,
+                out_path,
             ],
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        os.remove(temp_raw_path)
-        print(f"-> Audio WAV 24-bit salvato in: {wav_path}")
-
-        return wav_path
-    except Exception as e:
-        print(f"[!] Errore generazione musica con Lyria: {e}")
-    return None
-
-# ============================================================
-# PHASE 4B — VARIANTI PHONK (FUNK, SLOWED, REVERB, ULTRA SLOWED)
-# ============================================================
-def phase_4b_create_phonk_variants(wav_path, song_title, destination_folder):
-    print("\n=== PHASE 4B: Generazione Varianti Phonk (WAV 24-bit) ===")
-    if not wav_path or not os.path.exists(wav_path):
-        print("[!] Traccia WAV principale mancante. Salto le varianti.")
-        return []
-
-    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
-    variants = {
-        "funk": "asetrate=44100*1.06,aresample=44100,equalizer=f=75:t=q:w=1:g=4.5,acompressor=threshold=-12dB:ratio=3:attack=5:release=80",
-        "slowed": "asetrate=44100*0.85,aresample=44100",
-        "reverb": "aecho=0.8:0.88:40|65:0.35|0.25",
-        "ultra_slowed": "asetrate=44100*0.72,aresample=44100,aecho=0.8:0.88:50:0.3",
-    }
-
-    created = []
-    for name, af_filter in variants.items():
-        out_path = os.path.join(destination_folder, f"{song_title}_{name}_24bit.wav")
-        try:
-            subprocess.run(
-                [
-                    ffmpeg_exe, "-y",
-                    "-i", wav_path,
-                    "-vn",
-                    "-af", af_filter,
-                    "-ar", "44100",
-                    "-ac", "2",
-                    "-c:a", "pcm_s24le",
-                    out_path,
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            print(f"-> Variante '{name}' salvata in: {out_path}")
-            created.append(out_path)
-        except Exception as e:
-            print(f"[!] Errore generazione variante '{name}': {e}")
-
+        print(f"-> Variante '{name}' salvata in: {out_path}")
+        created.append(out_path)
     return created
 
+
 # ============================================================
-# PHASE 5 — MUSIC VISUALIZER VIDEO (TIKTOK 9:16 + YOUTUBE 16:9)
+# PHASE 5 — MUSIC VISUALIZER 2.0 (PARALLELO, 60FPS, HQ)
 # ============================================================
+def _extract_accent_color(image):
+    """Estrae un colore vibrante dalla copertina per le barre del visualizer."""
+    small = image.resize((64, 64), Image.Resampling.BILINEAR)
+    pixels = np.array(small).reshape(-1, 3) / 255.0
+    best_rgb = (255, 255, 255)
+    best_score = -1.0
+    for r, g, b in pixels[::4]:
+        h, s, v = colorsys.rgb_to_hsv(r, g, b)
+        score = s * v
+        if score > best_score and v > 0.35:
+            best_score = score
+            # Spinge leggermente saturazione e luminosità per risaltare sullo sfondo scuro
+            rr, gg, bb = colorsys.hsv_to_rgb(h, min(1.0, max(0.65, s)), min(1.0, max(0.85, v)))
+            best_rgb = (int(rr * 255), int(gg * 255), int(bb * 255))
+    return best_rgb
+
+
+def _load_font(size):
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
 def _analyze_audio_for_visualizer(audio_clip, fps=60, num_bars=28):
-    """Pre-calcola l'energia dei bassi (per vibrazione/zoom) e le barre FFT per ogni frame."""
     sr = 22050
     samples = audio_clip.to_soundarray(fps=sr)
     if samples.ndim == 2:
@@ -335,52 +388,90 @@ def _analyze_audio_for_visualizer(audio_clip, fps=60, num_bars=28):
             m = (freqs >= bar_edges[b]) & (freqs < bar_edges[b + 1])
             bars_env[i, b] = np.mean(spec[m]) if np.any(m) else 0.0
 
-    # Normalizza tra 0 e 1 usando il 98° percentile (evita che un singolo picco schiacci tutto)
     bass_max = np.percentile(bass_env, 98) or 1.0
     bass_env = np.clip(bass_env / bass_max, 0.0, 1.0)
 
     bars_max = np.percentile(bars_env, 98) or 1.0
     bars_env = np.clip(bars_env / bars_max, 0.0, 1.0)
 
-    # Smoothing leggero per movimento fluido
     for i in range(1, n_frames):
         bass_env[i] = 0.65 * bass_env[i] + 0.35 * bass_env[i - 1]
         bars_env[i] = 0.60 * bars_env[i] + 0.40 * bars_env[i - 1]
 
     return bass_env, bars_env
 
-def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_path, size, fps=30):
+
+def _render_visualizer_worker(args):
+    image_path, audio_path, bass_env, bars_env, output_path, size, fps, display_title, artist_name = args
     width, height = size
     is_vertical = height > width
 
-    # Prepara sfondo sfocato e scurito in alta qualità
     orig = Image.open(image_path).convert("RGB")
+    accent_color = _extract_accent_color(orig)
+
+    # Sfondo sfocato e scurito in alta qualità
     bg_scale = max(width / orig.width, height / orig.height)
     bg_w, bg_h = int(orig.width * bg_scale), int(orig.height * bg_scale)
     bg = orig.resize((bg_w, bg_h), Image.Resampling.LANCZOS)
     left = (bg_w - width) // 2
     top = (bg_h - height) // 2
     bg = bg.crop((left, top, left + width, top + height))
-    bg = bg.filter(ImageFilter.GaussianBlur(radius=32))
-    bg = ImageEnhance.Brightness(bg).enhance(0.38)
+    bg = bg.filter(ImageFilter.GaussianBlur(radius=34))
+    bg = ImageEnhance.Brightness(bg).enhance(0.35)
 
-    # Dimensione base copertina centrale
-    base_cover_size = int(width * 0.72) if is_vertical else int(height * 0.56)
-    cover_base = orig.resize((base_cover_size, base_cover_size), Image.Resampling.LANCZOS)
+    # Disegna titolo e artista sullo sfondo statico (calcolato una sola volta)
+    title_font = _load_font(54 if is_vertical else 44)
+    artist_font = _load_font(34 if is_vertical else 28)
 
+    base_cover_size = int(width * 0.70) if is_vertical else int(height * 0.52)
     cover_center_x = width // 2
-    cover_center_y = int(height * 0.42) if is_vertical else int(height * 0.43)
+    cover_center_y = int(height * 0.38) if is_vertical else int(height * 0.40)
 
-    # Posizione barre visualizer sotto la copertina
+    # Drop shadow morbida dietro la copertina (pre-renderizzata sullo sfondo)
+    shadow_pad = 40
+    shadow_size = base_cover_size + shadow_pad * 2
+    shadow = Image.new("RGBA", (shadow_size, shadow_size), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow)
+    sdraw.rounded_rectangle(
+        [shadow_pad, shadow_pad, shadow_size - shadow_pad, shadow_size - shadow_pad],
+        radius=16,
+        fill=(0, 0, 0, 175),
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=22))
+    bg_rgba = bg.convert("RGBA")
+    bg_rgba.alpha_composite(shadow, (cover_center_x - shadow_size // 2, cover_center_y - shadow_size // 2 + 12))
+    bg = bg_rgba.convert("RGB")
+
+    # Testo titolo + artista sotto le barre
     num_bars = bars_env.shape[1]
     vis_width = int(width * 0.76) if is_vertical else int(width * 0.52)
     vis_start_x = (width - vis_width) // 2
-    vis_base_y = cover_center_y + (base_cover_size // 2) + (180 if is_vertical else 130)
-    max_bar_h = 160 if is_vertical else 110
+    vis_base_y = cover_center_y + (base_cover_size // 2) + (200 if is_vertical else 145)
+    max_bar_h = 150 if is_vertical else 105
     bar_slot = vis_width / num_bars
     bar_w = max(4, int(bar_slot * 0.62))
 
+    bg_draw = ImageDraw.Draw(bg)
+    text_y = vis_base_y + (55 if is_vertical else 35)
+    bg_draw.text((width // 2, text_y), display_title, font=title_font, fill=(255, 255, 255), anchor="mm")
+    bg_draw.text((width // 2, text_y + (58 if is_vertical else 46)), artist_name, font=artist_font, fill=(200, 200, 200), anchor="mm")
+
+    # Barra di avanzamento (traccia di fondo)
+    prog_y = text_y + (110 if is_vertical else 85)
+    prog_x0, prog_x1 = vis_start_x, vis_start_x + vis_width
+    bg_draw.rounded_rectangle([prog_x0, prog_y, prog_x1, prog_y + 6], radius=3, fill=(90, 90, 90))
+
+    # Pre-calcola cache di 25 livelli di zoom LANCZOS (3-5x più veloce, stessa nitidezza)
+    cache_steps = 25
+    cover_cache = []
+    for k in range(cache_steps):
+        scale = 1.0 + 0.08 * (k / (cache_steps - 1))
+        sz = int(base_cover_size * scale)
+        cover_cache.append(orig.resize((sz, sz), Image.Resampling.LANCZOS))
+
     n_frames = len(bass_env)
+    audio_clip = AudioFileClip(audio_path)
+    duration = audio_clip.duration
 
     def make_frame(t):
         idx = min(int(t * fps), n_frames - 1)
@@ -389,32 +480,33 @@ def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_
 
         frame = bg.copy()
 
-        # 1. Zoom + vibrazione a ritmo dei bassi (LANCZOS per massima nitidezza)
-        scale = 1.0 + 0.08 * bass
-        cur_size = int(base_cover_size * scale)
-        cov = cover_base.resize((cur_size, cur_size), Image.Resampling.LANCZOS)
+        # 1. Copertina dalla cache + micro-shake sui bassi
+        cache_idx = min(cache_steps - 1, int(bass * (cache_steps - 1)))
+        cov = cover_cache[cache_idx]
+        cur_size = cov.width
 
         shake_amp = 10.0 * max(0.0, bass - 0.35)
         dx = int(np.sin(idx * 2.3) * shake_amp)
         dy = int(np.cos(idx * 3.1) * shake_amp)
+        frame.paste(cov, (cover_center_x - cur_size // 2 + dx, cover_center_y - cur_size // 2 + dy))
 
-        paste_x = cover_center_x - (cur_size // 2) + dx
-        paste_y = cover_center_y - (cur_size // 2) + dy
-        frame.paste(cov, (paste_x, paste_y))
-
-        # 2. Barre audio visualizer
+        # 2. Barre visualizer con colore dominante
         draw = ImageDraw.Draw(frame)
         for b in range(num_bars):
             bh = max(6, int(bars[b] * max_bar_h))
             x0 = int(vis_start_x + b * bar_slot)
             x1 = x0 + bar_w
-            y0 = vis_base_y - bh
-            y1 = vis_base_y
-            draw.rounded_rectangle([x0, y0, x1, y1], radius=bar_w // 2, fill=(255, 255, 255))
+            draw.rounded_rectangle([x0, vis_base_y - bh, x1, vis_base_y], radius=bar_w // 2, fill=accent_color)
+
+        # 3. Progresso canzone
+        progress = min(1.0, max(0.0, t / duration)) if duration > 0 else 0.0
+        cur_prog_x = int(prog_x0 + vis_width * progress)
+        if cur_prog_x > prog_x0 + 4:
+            draw.rounded_rectangle([prog_x0, prog_y, cur_prog_x, prog_y + 6], radius=3, fill=accent_color)
 
         return np.array(frame)
 
-    video_clip = VideoClip(make_frame, duration=audio_clip.duration).with_audio(audio_clip)
+    video_clip = VideoClip(make_frame, duration=duration).with_audio(audio_clip)
     try:
         video_clip.write_videofile(
             output_path,
@@ -430,44 +522,36 @@ def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_
         print(f"-> Video visualizer HQ salvato in: {output_path}")
     finally:
         video_clip.close()
+        audio_clip.close()
+    return output_path
 
 
-def phase_5_create_promo_videos(image_path, audio_path, song_title, destination_folder):
-    print("\n=== PHASE 5: Creazione Video Music Visualizer HQ (TikTok 9:16 + YouTube 16:9) ===")
-    if not image_path or not audio_path:
-        print("[!] File immagine o traccia audio mancanti. Salto la generazione dei video.")
-        return []
+def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_folder):
+    print("\n=== PHASE 5: Creazione Video Music Visualizer 2.0 HQ (Parallelo 60fps) ===")
+    fps = 60
+    artist = ARTIST_NAME or ("ItPhonk" if "phonk" in song_data["style"].lower() else "spim ai project")
 
-    audio_clip = None
-    created_videos = []
-    fps = 48
+    audio_clip = AudioFileClip(audio_path)
     try:
-        audio_clip = AudioFileClip(audio_path)
         print("-> Analisi ritmo e spettro audio...")
         bass_env, bars_env = _analyze_audio_for_visualizer(audio_clip, fps=fps)
-
-        tiktok_path = os.path.join(destination_folder, f"{song_title}_tiktok_9x16.mp4")
-        print("-> Rendering video TikTok/Shorts HQ (1080x1920 @ 30fps)...")
-        _render_visualizer_video(
-            image_path, audio_clip, bass_env, bars_env, tiktok_path, size=(1080, 1920), fps=fps
-        )
-        created_videos.append(tiktok_path)
-
-        youtube_path = os.path.join(destination_folder, f"{song_title}_youtube_16x9.mp4")
-        print("-> Rendering video YouTube HQ (1920x1080 @ 30fps)...")
-        _render_visualizer_video(
-            image_path, audio_clip, bass_env, bars_env, youtube_path, size=(1920, 1080), fps=fps
-        )
-        created_videos.append(youtube_path)
-
-        return created_videos
-    except Exception as e:
-        print(f"[!] Errore durante la creazione dei video visualizer: {e}")
     finally:
-        if audio_clip is not None:
-            audio_clip.close()
+        audio_clip.close()
+
+    tiktok_path = os.path.join(destination_folder, f"{song_data['slug']}_tiktok_9x16.mp4")
+    youtube_path = os.path.join(destination_folder, f"{song_data['slug']}_youtube_16x9.mp4")
+
+    tasks = [
+        (image_path, audio_path, bass_env, bars_env, tiktok_path, (1080, 1920), fps, song_data["display_title"], artist),
+        (image_path, audio_path, bass_env, bars_env, youtube_path, (1920, 1080), fps, song_data["display_title"], artist),
+    ]
+
+    print(f"-> Avvio rendering parallelo TikTok 9:16 + YouTube 16:9 ({fps}fps, crf 16)...")
+    with ProcessPoolExecutor(max_workers=2) as executor:
+        created_videos = list(executor.map(_render_visualizer_worker, tasks))
     return created_videos
-    
+
+
 # ============================================================
 # WORKFLOW AGENT ORCHESTRATOR
 # ============================================================
@@ -479,13 +563,13 @@ def run_creative_agent(theme, genre):
 
     song_data = phase_1_generate_song(theme, genre, OUTPUT_DIR)
     image_prompt = phase_2_cover_art_prompt(song_data, OUTPUT_DIR)
-    image_path = phase_3_generate_cover(image_prompt, song_data["title"], OUTPUT_DIR)
+    image_path = phase_3_generate_cover(image_prompt, song_data["slug"], OUTPUT_DIR)
     audio_path = phase_4_generate_music_lyria(song_data, OUTPUT_DIR)
 
-    if audio_path and "phonk" in genre.lower():
-        phase_4b_create_phonk_variants(audio_path, song_data["title"], OUTPUT_DIR)
+    if "phonk" in genre.lower():
+        phase_4b_create_phonk_variants(audio_path, song_data["slug"], OUTPUT_DIR)
 
-    phase_5_create_promo_videos(image_path, audio_path, song_data["title"], OUTPUT_DIR)
+    phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
 
     print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 
