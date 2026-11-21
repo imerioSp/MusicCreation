@@ -535,7 +535,8 @@ def _render_visualizer_worker(args):
 def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_folder):
     print("\n=== PHASE 5: Creazione Video Music Visualizer 2.0 HQ (Parallelo 60fps) ===")
     fps = 60
-    artist = ARTIST_NAME or ("ItPhonk" if "phonk" in song_data["style"].lower() else "spim ai project")
+    
+    artist = "ItPhonk" if ARTIST_NAME.strip().lower() == "itphonk" else (ARTIST_NAME or "spim ai project")
 
     audio_clip = AudioFileClip(audio_path)
     try:
