@@ -284,16 +284,15 @@ def _analyze_audio_for_visualizer(audio_clip, fps=24, num_bars=28):
 
     return bass_env, bars_env
 
-
-def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_path, size, fps=24):
+    def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_path, size, fps=30):
     width, height = size
     is_vertical = height > width
 
-    # Prepara sfondo sfocato e scurito una volta sola
+    # Prepara sfondo sfocato e scurito in alta qualità
     orig = Image.open(image_path).convert("RGB")
     bg_scale = max(width / orig.width, height / orig.height)
     bg_w, bg_h = int(orig.width * bg_scale), int(orig.height * bg_scale)
-    bg = orig.resize((bg_w, bg_h), Image.Resampling.BILINEAR)
+    bg = orig.resize((bg_w, bg_h), Image.Resampling.LANCZOS)
     left = (bg_w - width) // 2
     top = (bg_h - height) // 2
     bg = bg.crop((left, top, left + width, top + height))
@@ -325,10 +324,10 @@ def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_
 
         frame = bg.copy()
 
-        # 1. Zoom + vibrazione a ritmo dei bassi
+        # 1. Zoom + vibrazione a ritmo dei bassi (LANCZOS per massima nitidezza)
         scale = 1.0 + 0.08 * bass
         cur_size = int(base_cover_size * scale)
-        cov = cover_base.resize((cur_size, cur_size), Image.Resampling.BILINEAR)
+        cov = cover_base.resize((cur_size, cur_size), Image.Resampling.LANCZOS)
 
         shake_amp = 10.0 * max(0.0, bass - 0.35)
         dx = int(np.sin(idx * 2.3) * shake_amp)
@@ -357,39 +356,42 @@ def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_
             fps=fps,
             codec="libx264",
             audio_codec="aac",
-            preset="veryfast",
+            audio_bitrate="320k",
+            preset="slow",
+            ffmpeg_params=["-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
             temp_audiofile=f"temp-audio-{width}x{height}.m4a",
             remove_temp=True,
         )
-        print(f"-> Video visualizer salvato in: {output_path}")
+        print(f"-> Video visualizer HQ salvato in: {output_path}")
     finally:
         video_clip.close()
 
 
 def phase_5_create_promo_videos(image_path, audio_path, song_title, destination_folder):
-    print("\n=== PHASE 5: Creazione Video Music Visualizer (TikTok 9:16 + YouTube 16:9) ===")
+    print("\n=== PHASE 5: Creazione Video Music Visualizer HQ (TikTok 9:16 + YouTube 16:9) ===")
     if not image_path or not audio_path:
         print("[!] File immagine o traccia audio mancanti. Salto la generazione dei video.")
         return []
 
     audio_clip = None
     created_videos = []
+    fps = 30
     try:
         audio_clip = AudioFileClip(audio_path)
         print("-> Analisi ritmo e spettro audio...")
-        bass_env, bars_env = _analyze_audio_for_visualizer(audio_clip, fps=24)
+        bass_env, bars_env = _analyze_audio_for_visualizer(audio_clip, fps=fps)
 
         tiktok_path = os.path.join(destination_folder, f"{song_title}_tiktok_9x16.mp4")
-        print("-> Rendering video TikTok/Shorts (1080x1920)...")
+        print("-> Rendering video TikTok/Shorts HQ (1080x1920 @ 30fps)...")
         _render_visualizer_video(
-            image_path, audio_clip, bass_env, bars_env, tiktok_path, size=(1080, 1920), fps=24
+            image_path, audio_clip, bass_env, bars_env, tiktok_path, size=(1080, 1920), fps=fps
         )
         created_videos.append(tiktok_path)
 
         youtube_path = os.path.join(destination_folder, f"{song_title}_youtube_16x9.mp4")
-        print("-> Rendering video YouTube (1920x1080)...")
+        print("-> Rendering video YouTube HQ (1920x1080 @ 30fps)...")
         _render_visualizer_video(
-            image_path, audio_clip, bass_env, bars_env, youtube_path, size=(1920, 1080), fps=24
+            image_path, audio_clip, bass_env, bars_env, youtube_path, size=(1920, 1080), fps=fps
         )
         created_videos.append(youtube_path)
 
@@ -400,8 +402,7 @@ def phase_5_create_promo_videos(image_path, audio_path, song_title, destination_
         if audio_clip is not None:
             audio_clip.close()
     return created_videos
-
-
+    
 # ============================================================
 # WORKFLOW AGENT ORCHESTRATOR
 # ============================================================
