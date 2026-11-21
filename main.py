@@ -611,8 +611,8 @@ def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
     if not created_videos:
         return
 
-    artist = ARTIST_NAME or ("ItPhonk" if "phonk" in song_data["style"].lower() else "spim ai project")
-    is_itphonk = "itphonk" in artist.lower() or "phonk" in song_data["style"].lower()
+    is_itphonk = ARTIST_NAME.strip().lower() == "itphonk"
+
 
     youtube, channel_label = _get_youtube_service(is_itphonk)
     if not youtube:
