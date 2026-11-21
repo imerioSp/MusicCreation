@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import numpy as np
+import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from moviepy import AudioFileClip, VideoClip
 from google import genai
@@ -231,11 +232,11 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
             f.write(audio_bytes)
         print(f"-> Sorgente Lyria ricevuta ({mime_type})")
 
-        # Standardizza in WAV 24-bit / 44.1 kHz Stereo (standard DistroKid/Spotify)
+                # Standardizza in WAV 24-bit / 44.1 kHz Stereo (standard DistroKid/Spotify)
         wav_path = os.path.join(destination_folder, f"{song_data['title']}_studio_24bit.wav")
         subprocess.run(
             [
-                "ffmpeg", "-y",
+                imageio_ffmpeg.get_ffmpeg_exe(), "-y",
                 "-i", temp_raw_path,
                 "-vn",
                 "-ar", "44100",
