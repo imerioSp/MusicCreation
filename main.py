@@ -5,7 +5,9 @@ import re
 import subprocess
 import time
 from concurrent.futures import ProcessPoolExecutor
-
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
 import imageio_ffmpeg
 import numpy as np
 from google import genai
@@ -164,7 +166,11 @@ def phase_1_generate_song(theme, genre, destination_folder):
         "display_title": pkg.title.strip(),
         "style": genre,
         "lyrics": full_composition,
+        "youtube_title": pkg.youtube_titles[0] if pkg.youtube_titles else pkg.title.strip(),
+        "youtube_description": pkg.youtube_description,
+        "hashtags": [t.lstrip("#").replace(" ", "") for t in pkg.hashtags],
     }
+
 
 
 # ============================================================
@@ -550,6 +556,85 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
     with ProcessPoolExecutor(max_workers=2) as executor:
         created_videos = list(executor.map(_render_visualizer_worker, tasks))
     return created_videos
+# ============================================================
+# PHASE 6 — UPLOAD AUTOMATICO SU YOUTUBE (ROUTING CANALE)
+# ============================================================
+def _get_youtube_service(is_itphonk):
+    client_id = os.environ.get("YT_CLIENT_ID")
+    client_secret = os.environ.get("YT_CLIENT_SECRET")
+    token_env = "YT_REFRESH_TOKEN_ITPHONK" if is_itphonk else "YT_REFRESH_TOKEN_SPIM"
+    refresh_token = os.environ.get(token_env)
+
+    channel_label = "ItPhonk" if is_itphonk else "spim ai project"
+    if not all([client_id, client_secret, refresh_token]):
+        print(f"[!] Credenziali YouTube mancanti ({token_env}). Salto upload su {channel_label}.")
+        return None, channel_label
+
+    creds = Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=client_id,
+        client_secret=client_secret,
+        scopes=["https://www.googleapis.com/auth/youtube.upload"],
+    )
+    return build("youtube", "v3", credentials=creds), channel_label
+
+
+def _upload_single_video(youtube, video_path, title, description, tags, privacy="private"):
+    body = {
+        "snippet": {
+            "title": title[:100],
+            "description": description[:5000],
+            "tags": tags[:15],
+            "categoryId": "10",  # 10 = Music
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+
+    response = None
+    while response is None:
+        _, response = request.next_chunk()
+
+    video_id = response["id"]
+    print(f"-> Caricato su YouTube: https://youtu.be/{video_id} ({privacy})")
+    return video_id
+
+
+def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
+    print("\n=== PHASE 6: Upload Automatico su YouTube ===")
+    if not created_videos:
+        return
+
+    artist = ARTIST_NAME or ("ItPhonk" if "phonk" in song_data["style"].lower() else "spim ai project")
+    is_itphonk = "itphonk" in artist.lower() or "phonk" in song_data["style"].lower()
+
+    youtube, channel_label = _get_youtube_service(is_itphonk)
+    if not youtube:
+        return
+
+    print(f"-> Canale selezionato automaticamente: {channel_label}")
+    tags = song_data.get("hashtags", [])
+    tags_str = " ".join(f"#{t}" for t in tags)
+
+    for video_path in created_videos:
+        is_short = "9x16" in video_path
+        if is_short:
+            title = f"{song_data['display_title']} ({song_data['style']}) #Shorts"
+            desc = f"{song_data['youtube_description']}\n\n#Shorts {tags_str}"
+        else:
+            title = song_data["youtube_title"]
+            desc = f"{song_data['youtube_description']}\n\n{tags_str}"
+
+        try:
+            _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy)
+        except Exception as e:
+            print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
 
 
 # ============================================================
@@ -569,7 +654,8 @@ def run_creative_agent(theme, genre):
     if "phonk" in genre.lower():
         phase_4b_create_phonk_variants(audio_path, song_data["slug"], OUTPUT_DIR)
 
-    phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
+    created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
+    phase_6_upload_youtube(created_videos, song_data, privacy="private")
 
     print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 
