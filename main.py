@@ -3,19 +3,8 @@ import os
 import re
 import numpy as np
 import soundfile as sf
-import pyloudnorm as pyln
 from PIL import Image
 from google import genai
-from pedalboard import (
-    Pedalboard,
-    Compressor,
-    HighpassFilter,
-    HighShelfFilter,
-    PeakFilter,
-    LowShelfFilter,
-    Limiter,
-    Gain,
-)
 from moviepy import AudioFileClip, ImageClip
 
 # ============================================================
@@ -203,71 +192,22 @@ def phase_3_generate_cover(image_prompt, song_title, destination_folder):
 
 
 # ============================================================
-# PHASE 4 — AUDIO MASTERING & DSP (PHONK vs GENERICO)
+# PHASE 4 — SALVATAGGIO AUDIO RAW (SENZA REMASTERING)
 # ============================================================
-def enhance_audio_and_save(audio_array, sample_rate, song_title, destination_folder, suffix="", is_phonk=False):
+def save_raw_audio(audio_array, sample_rate, song_title, destination_folder, suffix=""):
     raw_filename = f"{song_title}_audio_raw.wav" if not suffix else f"{song_title}_{suffix}_audio_raw.wav"
-    master_filename = (
-        f"{song_title}_audio_professional_master.wav"
-        if not suffix
-        else f"{song_title}_{suffix}_audio_professional_master.wav"
-    )
-
     raw_path = os.path.join(destination_folder, raw_filename)
-    audio_path = os.path.join(destination_folder, master_filename)
-
     try:
         sf.write(raw_path, audio_array, sample_rate, subtype="PCM_16")
-        print(f"-> Audio grezzo salvato in: {raw_path}")
+        print(f"-> Audio raw salvato in: {raw_path}")
+        return raw_path
     except Exception as e:
-        print(f"[!] Errore salvataggio audio grezzo: {e}")
-
-    try:
-        mode_label = "Phonk/Funk DSP" if is_phonk else "Generic Master DSP"
-        print(f"-> Elaborazione {mode_label} a 24-bit PCM {f'({suffix})' if suffix else ''}...")
-        # Pedalboard lavora in formato (canali, campioni)
-        audio_float = audio_array.astype(np.float32).T
-
-        if is_phonk:
-            pre_board = Pedalboard([
-                HighpassFilter(cutoff_frequency_hz=30.0),
-                LowShelfFilter(cutoff_frequency_hz=120.0, gain_db=2.0),
-                PeakFilter(cutoff_frequency_hz=2500.0, gain_db=2.5, q=1.0),
-                HighShelfFilter(cutoff_frequency_hz=6500.0, gain_db=1.5),
-                Compressor(threshold_db=-14.0, ratio=2.5, attack_ms=10.0, release_ms=150.0),
-            ])
-        else:
-            pre_board = Pedalboard([
-                HighpassFilter(cutoff_frequency_hz=35.0),
-                HighShelfFilter(cutoff_frequency_hz=8000.0, gain_db=1.0),
-                Compressor(threshold_db=-16.0, ratio=2.0, attack_ms=15.0, release_ms=180.0),
-            ])
-
-        audio_processato = pre_board(audio_float, sample_rate)
-
-        # pyloudnorm lavora in formato (campioni, canali)
-        meter = pyln.Meter(sample_rate)
-        lufs_attuali = meter.integrated_loudness(audio_processato.T)
-        target_lufs = -12.0
-        differenza_gain = target_lufs - lufs_attuali if np.isfinite(lufs_attuali) else 0.0
-        differenza_gain = float(np.clip(differenza_gain, -12.0, 12.0))
-
-        post_board = Pedalboard([
-            Gain(gain_db=differenza_gain),
-            Limiter(threshold_db=-1.0),
-        ])
-        mastered_audio = post_board(audio_processato, sample_rate).T
-
-        sf.write(audio_path, mastered_audio, sample_rate, subtype="PCM_24")
-        print(f"-> Audio Mastered salvato in: {audio_path} (LUFS iniziali: {lufs_attuali:.2f})")
-        return audio_path
-    except Exception as e:
-        print(f"[!] Errore nel mastering DSP: {e}")
+        print(f"[!] Errore salvataggio audio raw: {e}")
     return None
 
 
 def generate_synthetic_phonk_audio(song_data, destination_folder, suffix=""):
-    print(f"\n=== PHASE 4: Generazione Sintesi Audio Phonk/Funk {f'({suffix})' if suffix else ''} ===")
+    print(f"\n=== PHASE 4: Generazione Audio Phonk/Funk Raw {f'({suffix})' if suffix else ''} ===")
     try:
         sample_rate = 44100
         duration = 10.0
@@ -332,22 +272,19 @@ def generate_synthetic_phonk_audio(song_data, destination_folder, suffix=""):
             right_channel += echo_right
 
         stereo_signal = np.clip(np.vstack((left_channel, right_channel)).T, -1.0, 1.0)
-        return enhance_audio_and_save(
-            stereo_signal, sample_rate, song_data["title"], destination_folder, suffix=suffix, is_phonk=True
-        )
+        return save_raw_audio(stereo_signal, sample_rate, song_data["title"], destination_folder, suffix=suffix)
     except Exception as e:
-        print(f"[!] Fallimento generazione sintesi audio ({suffix}): {e}")
+        print(f"[!] Fallimento generazione audio Phonk ({suffix}): {e}")
     return None
 
 
 def generate_synthetic_generic_audio(song_data, destination_folder):
-    print("\n=== PHASE 4: Generazione Audio Generico (Non-Phonk) ===")
+    print("\n=== PHASE 4: Generazione Audio Generico Raw (Non-Phonk) ===")
     try:
         sample_rate = 44100
         duration = 10.0
         t = np.linspace(0, duration, int(sample_rate * duration), False)
 
-        # Base Dance/EDM generica a 128 BPM
         bpm = 128
         kick = np.zeros_like(t)
         kick_interval = int(sample_rate * (60.0 / bpm))
@@ -356,7 +293,6 @@ def generate_synthetic_generic_audio(song_data, destination_folder):
             kick_pitch = 120.0 * np.exp(-30 * t_seg) + 50.0
             kick[i : i + kick_interval] = np.sin(2 * np.pi * kick_pitch * t_seg) * np.exp(-8 * t_seg)
 
-        # Pad armonico leggero
         pad = (
             np.sin(2 * np.pi * 220.0 * t) * 0.20
             + np.sin(2 * np.pi * 277.18 * t) * 0.15
@@ -367,9 +303,7 @@ def generate_synthetic_generic_audio(song_data, destination_folder):
         right_channel = (kick * 0.45) + np.roll(pad, 400)
 
         stereo_signal = np.clip(np.vstack((left_channel, right_channel)).T, -1.0, 1.0)
-        return enhance_audio_and_save(
-            stereo_signal, sample_rate, song_data["title"], destination_folder, is_phonk=False
-        )
+        return save_raw_audio(stereo_signal, sample_rate, song_data["title"], destination_folder)
     except Exception as e:
         print(f"[!] Fallimento generazione audio generico: {e}")
     return None
@@ -426,16 +360,16 @@ def run_creative_agent(theme, genre):
     image_path = phase_3_generate_cover(image_prompt, song_data["title"], OUTPUT_DIR)
 
     if "phonk" in genre.lower():
-        print("\n[Info] Phonk rilevato: genero traccia Phonk principale + varianti extra...")
+        print("\n[Info] Phonk rilevato: genero audio Phonk raw + varianti extra...")
         audio_path = generate_synthetic_phonk_audio(song_data, OUTPUT_DIR)
         generate_synthetic_phonk_audio(song_data, OUTPUT_DIR, suffix="funk")
         generate_synthetic_phonk_audio(song_data, OUTPUT_DIR, suffix="ultra_slowed")
         generate_synthetic_phonk_audio(song_data, OUTPUT_DIR, suffix="slowed_and_reverb")
     else:
-        print("\n[Info] Genere non-Phonk: genero traccia con enhancement generico...")
+        print("\n[Info] Genere non-Phonk: genero audio generico raw...")
         audio_path = generate_synthetic_generic_audio(song_data, OUTPUT_DIR)
 
-   # phase_5_create_promo_video(image_path, audio_path, song_data["title"], OUTPUT_DIR)
+    #phase_5_create_promo_video(image_path, audio_path, song_data["title"], OUTPUT_DIR)
 
     print("\n✨ [COMPLETATO] Tutto generato in output/!")
 
