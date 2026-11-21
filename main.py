@@ -1,8 +1,11 @@
 import io
 import os
 import re
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from moviepy import AudioFileClip, VideoClip
 from google import genai
+from google.genai import types
 
 # ============================================================
 # CONFIGURAZIONE DA VARIABILI D'AMBIENTE (GITHUB ACTIONS)
@@ -15,6 +18,7 @@ client = genai.Client(api_key=API_KEY)
 
 TEXT_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
+MUSIC_MODEL = "lyria-3.5"
 
 USER_PROMPT_INPUT = os.environ.get("USER_PROMPT_INPUT", "").strip()
 USER_GENRE_INPUT = os.environ.get("USER_GENRE_INPUT", "Phonk").strip()
@@ -38,7 +42,7 @@ Advanced virality guidelines:
 You MUST output EXACTLY two blocks:
 
 === GEMINI MUSIC SPECIFICATIONS ===
-Detailed musical description for Gemini Audio generation (tempo, instruments, progression, vocal style).
+Detailed musical description for Lyria Audio generation (tempo, instruments, progression, vocal style).
 
 === GEMINI LYRICS & ARRANGEMENT ===
 <song_details>
@@ -189,6 +193,216 @@ def phase_3_generate_cover(image_prompt, song_title, destination_folder):
 
 
 # ============================================================
+# PHASE 4 — GENERAZIONE MUSICA CON LYRIA
+# ============================================================
+def phase_4_generate_music_lyria(song_data, destination_folder):
+    print(f"\n=== PHASE 4: Generazione Musica con Lyria ({MUSIC_MODEL}) ===")
+    lyria_prompt = (
+        f"Generate a full viral {song_data['style']} song following these exact musical specifications and lyrics:\n\n"
+        f"{song_data['lyrics']}"
+    )
+
+    try:
+        resp = client.models.generate_content(
+            model=MUSIC_MODEL,
+            contents=lyria_prompt,
+            config=types.GenerateContentConfig(
+                response_modalities=["AUDIO", "TEXT"],
+            ),
+        )
+
+        audio_bytes = None
+        mime_type = "audio/mpeg"
+        if resp.candidates and resp.candidates[0].content.parts:
+            for part in resp.candidates[0].content.parts:
+                if part.inline_data and part.inline_data.mime_type.startswith("audio/"):
+                    audio_bytes = part.inline_data.data
+                    mime_type = part.inline_data.mime_type
+                    break
+
+        if not audio_bytes:
+            print("[!] Nessun file audio restituito da Lyria.")
+            return None
+
+        ext = "wav" if "wav" in mime_type else "mp3"
+        audio_path = os.path.join(destination_folder, f"{song_data['title']}_lyria.{ext}")
+        with open(audio_path, "wb") as f:
+            f.write(audio_bytes)
+        print(f"-> Audio Lyria salvato in: {audio_path}")
+        return audio_path
+    except Exception as e:
+        print(f"[!] Errore generazione musica con Lyria: {e}")
+    return None
+
+# ============================================================
+# PHASE 5 — MUSIC VISUALIZER VIDEO (TIKTOK 9:16 + YOUTUBE 16:9)
+# ============================================================
+def _analyze_audio_for_visualizer(audio_clip, fps=24, num_bars=28):
+    """Pre-calcola l'energia dei bassi (per vibrazione/zoom) e le barre FFT per ogni frame."""
+    sr = 22050
+    samples = audio_clip.to_soundarray(fps=sr)
+    if samples.ndim == 2:
+        samples = samples.mean(axis=1)
+
+    duration = audio_clip.duration
+    n_frames = int(np.ceil(duration * fps)) + 1
+    win_size = 1024
+    hop = max(1, int(sr / fps))
+
+    bass_env = np.zeros(n_frames, dtype=np.float32)
+    bars_env = np.zeros((n_frames, num_bars), dtype=np.float32)
+
+    freqs = np.fft.rfftfreq(win_size, d=1.0 / sr)
+    bass_mask = (freqs >= 30) & (freqs <= 160)
+    bar_edges = np.geomspace(50, 8000, num_bars + 1)
+    window = np.hanning(win_size)
+
+    for i in range(n_frames):
+        start = i * hop
+        chunk = samples[start : start + win_size]
+        if len(chunk) < win_size:
+            chunk = np.pad(chunk, (0, win_size - len(chunk)))
+
+        spec = np.abs(np.fft.rfft(chunk * window))
+        bass_env[i] = np.mean(spec[bass_mask]) if np.any(bass_mask) else 0.0
+
+        for b in range(num_bars):
+            m = (freqs >= bar_edges[b]) & (freqs < bar_edges[b + 1])
+            bars_env[i, b] = np.mean(spec[m]) if np.any(m) else 0.0
+
+    # Normalizza tra 0 e 1 usando il 98° percentile (evita che un singolo picco schiacci tutto)
+    bass_max = np.percentile(bass_env, 98) or 1.0
+    bass_env = np.clip(bass_env / bass_max, 0.0, 1.0)
+
+    bars_max = np.percentile(bars_env, 98) or 1.0
+    bars_env = np.clip(bars_env / bars_max, 0.0, 1.0)
+
+    # Smoothing leggero per movimento fluido
+    for i in range(1, n_frames):
+        bass_env[i] = 0.65 * bass_env[i] + 0.35 * bass_env[i - 1]
+        bars_env[i] = 0.60 * bars_env[i] + 0.40 * bars_env[i - 1]
+
+    return bass_env, bars_env
+
+
+def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_path, size, fps=24):
+    width, height = size
+    is_vertical = height > width
+
+    # Prepara sfondo sfocato e scurito una volta sola
+    orig = Image.open(image_path).convert("RGB")
+    bg_scale = max(width / orig.width, height / orig.height)
+    bg_w, bg_h = int(orig.width * bg_scale), int(orig.height * bg_scale)
+    bg = orig.resize((bg_w, bg_h), Image.Resampling.BILINEAR)
+    left = (bg_w - width) // 2
+    top = (bg_h - height) // 2
+    bg = bg.crop((left, top, left + width, top + height))
+    bg = bg.filter(ImageFilter.GaussianBlur(radius=32))
+    bg = ImageEnhance.Brightness(bg).enhance(0.38)
+
+    # Dimensione base copertina centrale
+    base_cover_size = int(width * 0.72) if is_vertical else int(height * 0.56)
+    cover_base = orig.resize((base_cover_size, base_cover_size), Image.Resampling.LANCZOS)
+
+    cover_center_x = width // 2
+    cover_center_y = int(height * 0.42) if is_vertical else int(height * 0.43)
+
+    # Posizione barre visualizer sotto la copertina
+    num_bars = bars_env.shape[1]
+    vis_width = int(width * 0.76) if is_vertical else int(width * 0.52)
+    vis_start_x = (width - vis_width) // 2
+    vis_base_y = cover_center_y + (base_cover_size // 2) + (180 if is_vertical else 130)
+    max_bar_h = 160 if is_vertical else 110
+    bar_slot = vis_width / num_bars
+    bar_w = max(4, int(bar_slot * 0.62))
+
+    n_frames = len(bass_env)
+
+    def make_frame(t):
+        idx = min(int(t * fps), n_frames - 1)
+        bass = float(bass_env[idx])
+        bars = bars_env[idx]
+
+        frame = bg.copy()
+
+        # 1. Zoom + vibrazione a ritmo dei bassi
+        scale = 1.0 + 0.08 * bass
+        cur_size = int(base_cover_size * scale)
+        cov = cover_base.resize((cur_size, cur_size), Image.Resampling.BILINEAR)
+
+        shake_amp = 10.0 * max(0.0, bass - 0.35)
+        dx = int(np.sin(idx * 2.3) * shake_amp)
+        dy = int(np.cos(idx * 3.1) * shake_amp)
+
+        paste_x = cover_center_x - (cur_size // 2) + dx
+        paste_y = cover_center_y - (cur_size // 2) + dy
+        frame.paste(cov, (paste_x, paste_y))
+
+        # 2. Barre audio visualizer
+        draw = ImageDraw.Draw(frame)
+        for b in range(num_bars):
+            bh = max(6, int(bars[b] * max_bar_h))
+            x0 = int(vis_start_x + b * bar_slot)
+            x1 = x0 + bar_w
+            y0 = vis_base_y - bh
+            y1 = vis_base_y
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=bar_w // 2, fill=(255, 255, 255))
+
+        return np.array(frame)
+
+    video_clip = VideoClip(make_frame, duration=audio_clip.duration).with_audio(audio_clip)
+    try:
+        video_clip.write_videofile(
+            output_path,
+            fps=fps,
+            codec="libx264",
+            audio_codec="aac",
+            preset="veryfast",
+            temp_audiofile=f"temp-audio-{width}x{height}.m4a",
+            remove_temp=True,
+        )
+        print(f"-> Video visualizer salvato in: {output_path}")
+    finally:
+        video_clip.close()
+
+
+def phase_5_create_promo_videos(image_path, audio_path, song_title, destination_folder):
+    print("\n=== PHASE 5: Creazione Video Music Visualizer (TikTok 9:16 + YouTube 16:9) ===")
+    if not image_path or not audio_path:
+        print("[!] File immagine o traccia audio mancanti. Salto la generazione dei video.")
+        return []
+
+    audio_clip = None
+    created_videos = []
+    try:
+        audio_clip = AudioFileClip(audio_path)
+        print("-> Analisi ritmo e spettro audio...")
+        bass_env, bars_env = _analyze_audio_for_visualizer(audio_clip, fps=24)
+
+        tiktok_path = os.path.join(destination_folder, f"{song_title}_tiktok_9x16.mp4")
+        print("-> Rendering video TikTok/Shorts (1080x1920)...")
+        _render_visualizer_video(
+            image_path, audio_clip, bass_env, bars_env, tiktok_path, size=(1080, 1920), fps=24
+        )
+        created_videos.append(tiktok_path)
+
+        youtube_path = os.path.join(destination_folder, f"{song_title}_youtube_16x9.mp4")
+        print("-> Rendering video YouTube (1920x1080)...")
+        _render_visualizer_video(
+            image_path, audio_clip, bass_env, bars_env, youtube_path, size=(1920, 1080), fps=24
+        )
+        created_videos.append(youtube_path)
+
+        return created_videos
+    except Exception as e:
+        print(f"[!] Errore durante la creazione dei video visualizer: {e}")
+    finally:
+        if audio_clip is not None:
+            audio_clip.close()
+    return created_videos
+
+
+# ============================================================
 # WORKFLOW AGENT ORCHESTRATOR
 # ============================================================
 def run_creative_agent(theme, genre):
@@ -199,9 +413,11 @@ def run_creative_agent(theme, genre):
 
     song_data = phase_1_generate_song(theme, genre, OUTPUT_DIR)
     image_prompt = phase_2_cover_art_prompt(song_data, OUTPUT_DIR)
-    phase_3_generate_cover(image_prompt, song_data["title"], OUTPUT_DIR)
+    image_path = phase_3_generate_cover(image_prompt, song_data["title"], OUTPUT_DIR)
+    audio_path = phase_4_generate_music_lyria(song_data, OUTPUT_DIR)
+    phase_5_create_promo_videos(image_path, audio_path, song_data["title"], OUTPUT_DIR)
 
-    print("\n✨ [COMPLETATO] Testi, specifiche musicali e copertina 3000x3000 salvati in output/!")
+    print("\n✨ [COMPLETATO] Testi, copertina 3000x3000, traccia Lyria e video TikTok + YouTube salvati in output/!")
 
 
 if __name__ == "__main__":
