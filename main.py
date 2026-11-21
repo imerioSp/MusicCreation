@@ -1,6 +1,7 @@
 import io
 import os
 import re
+import subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from moviepy import AudioFileClip, VideoClip
@@ -304,7 +305,7 @@ def _analyze_audio_for_visualizer(audio_clip, fps=60, num_bars=28):
 
     return bass_env, bars_env
 
-    def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_path, size, fps=30):
+def _render_visualizer_video(image_path, audio_clip, bass_env, bars_env, output_path, size, fps=30):
     width, height = size
     is_vertical = height > width
 
