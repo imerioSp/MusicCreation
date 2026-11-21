@@ -256,6 +256,48 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
         print(f"[!] Errore generazione musica con Lyria: {e}")
     return None
 
+# ============================================================
+# PHASE 4B — VARIANTI PHONK (FUNK, SLOWED, REVERB, ULTRA SLOWED)
+# ============================================================
+def phase_4b_create_phonk_variants(wav_path, song_title, destination_folder):
+    print("\n=== PHASE 4B: Generazione Varianti Phonk (WAV 24-bit) ===")
+    if not wav_path or not os.path.exists(wav_path):
+        print("[!] Traccia WAV principale mancante. Salto le varianti.")
+        return []
+
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    variants = {
+        "funk": "asetrate=44100*1.06,aresample=44100,equalizer=f=75:t=q:w=1:g=4.5,acompressor=threshold=-12dB:ratio=3:attack=5:release=80",
+        "slowed": "asetrate=44100*0.85,aresample=44100",
+        "reverb": "aecho=0.8:0.88:40|65:0.35|0.25",
+        "ultra_slowed": "asetrate=44100*0.72,aresample=44100,aecho=0.8:0.88:50:0.3",
+    }
+
+    created = []
+    for name, af_filter in variants.items():
+        out_path = os.path.join(destination_folder, f"{song_title}_{name}_24bit.wav")
+        try:
+            subprocess.run(
+                [
+                    ffmpeg_exe, "-y",
+                    "-i", wav_path,
+                    "-vn",
+                    "-af", af_filter,
+                    "-ar", "44100",
+                    "-ac", "2",
+                    "-c:a", "pcm_s24le",
+                    out_path,
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            print(f"-> Variante '{name}' salvata in: {out_path}")
+            created.append(out_path)
+        except Exception as e:
+            print(f"[!] Errore generazione variante '{name}': {e}")
+
+    return created
 
 # ============================================================
 # PHASE 5 — MUSIC VISUALIZER VIDEO (TIKTOK 9:16 + YOUTUBE 16:9)
@@ -439,9 +481,13 @@ def run_creative_agent(theme, genre):
     image_prompt = phase_2_cover_art_prompt(song_data, OUTPUT_DIR)
     image_path = phase_3_generate_cover(image_prompt, song_data["title"], OUTPUT_DIR)
     audio_path = phase_4_generate_music_lyria(song_data, OUTPUT_DIR)
+
+    if audio_path and "phonk" in genre.lower():
+        phase_4b_create_phonk_variants(audio_path, song_data["title"], OUTPUT_DIR)
+
     phase_5_create_promo_videos(image_path, audio_path, song_data["title"], OUTPUT_DIR)
 
-    print("\n✨ [COMPLETATO] Testi, copertina 3000x3000, traccia Lyria e video TikTok + YouTube salvati in output/!")
+    print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 
 
 if __name__ == "__main__":
