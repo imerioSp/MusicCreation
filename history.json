@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Capra Capra Funk",
+    "summary": "Concept basato sull'iconico tormentone televisivo di Vittorio Sgarbi ('Capra! Capra! Capra! Sei una capra ignorante!'). Gancio vocale immediato nei primi 3 secondi con vocal chop ritmico e percussivo montato su una base Brazilian Phonk / Funk Carioca a 140 BPM, caratterizzata da 808 distorte e cowbell favela melodici. Progettato specificamente per diventare audio virale per TikTok e YouTube Shorts (video di gym bro, discussioni parodistiche, gaming rage) e convertire immediatamente gli ascoltatori su Spotify grazie alla facile reperibilità del titolo.",
+    "prompt": "Aggressive Brazilian Phonk and Favela Funk hybrid, 140 BPM, heavy distorted 808 sub-bass glides, syncopated Brazilian funk percussion, metallic rhythmic cowbells, fast punchy kicks. Chopped and pitched vocal sample chanting the Italian catchphrase 'Capra Capra Capra', dark intense hype bounce, gym workout energy, club edit vibe, wide and crisp master.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795289385_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Dubai Chocolate",
+    "summary": "Sfrutta il tormentone food e brainrot virale globale legato al fenomeno del 'Dubai Chocolate' (pistacchio e pasta kataifi croccante), query di ricerca ad altissimo volume spontaneo su TikTok e Spotify. Strutturato sul modello di 'Chicken Potato': ritornello brevissimo, nonsense e martellante ('Dubai Chocolate, crispy crunchy pistachio, yummy yummy Dubai Chocolate!'). Ritmo incalzante Eurodance / Meme Dance a 150 BPM con cassa dritta e melodie felici in stile hands-up. Finestra temporale residua stimata in 3-4 settimane; alto potenziale di superare i 1.000 ascolti organici in 48 ore grazie alla perfetta corrispondenza tra titolo e query di ricerca.",
+    "prompt": "Upbeat Eurodance and Meme Dance anthem, 150 BPM, driving four-on-the-floor kick drum, bouncy rolling offbeat bass, euphoric 90s supersaw leads, playful pitch-shifted female and vocoded vocals repeating a silly, catchy nursery-rhyme hook about 'Dubai Chocolate crispy crunchy pistachio', cheerful hyper-energetic rave drop, bright commercial mix.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795289385_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Lolly Girl v češtině & in Italiano (AI Multilingual Version)",
+    "summary": "Adattamento multilingua AI del brano dance-pop virale 'Lolly Girl' (di Ana Didic, fenomeno da decine di milioni di views su YouTube e TikTok tra il pubblico Gen-Alpha e Roblox, identico al target di 'Sigma Boy'). Analisi di saturazione: saturazione quasi a zero e altissima domanda per le versioni in Ceco (CS) e Italiano (IT), mercati bonus ad altissimo potenziale e concorrenza nulla come Polacco (PL) e Greco (EL), mentre DE, ES e FR registrano media saturazione. Strategia promozionale: YouTube Short verticale da 15 secondi con split-screen visivo e bandiere animate che alternano il ritornello in ceco e italiano, collegato tramite pinned comment e card al video orizzontale completo con karaoke lyrics multilingua.",
+    "prompt": "Catchy bubblegum dance-pop and Euro-pop track, 128 BPM, bouncy synthesizer bassline, bright pluck arpeggios, sparkling four-on-the-floor dance grooves, joyful and energetic female vocals delivering a clean melodic hook with rhyming multilingual verses, polished radio-friendly mix, youthful viral TikTok atmosphere.",
+    "genre": "Pop / Dance",
+    "market": "Czech / Italian",
+    "id": "1795289385_3",
+    "status": "proposed"
+  }
+]
