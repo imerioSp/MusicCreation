@@ -1,7 +1,2 @@
 google-genai
 pillow
-numpy
-soundfile
-pyloudnorm
-pedalboard
-moviepy>=2.0.0
