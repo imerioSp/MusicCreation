@@ -17,6 +17,10 @@ on:
         required: false
         default: 'Italian'
         type: string
+      artist_name:
+        description: 'Nome artista (ItPhonk oppure spim ai project)'
+        required: false
+        default: 'spim ai project'
 
 jobs:
   generate:
@@ -42,6 +46,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
           YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
         run: python main.py
     
       - name: Upload output to Google Drive & Notify Telegram
