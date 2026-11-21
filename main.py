@@ -237,7 +237,7 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
 # ============================================================
 # PHASE 5 — MUSIC VISUALIZER VIDEO (TIKTOK 9:16 + YOUTUBE 16:9)
 # ============================================================
-def _analyze_audio_for_visualizer(audio_clip, fps=24, num_bars=28):
+def _analyze_audio_for_visualizer(audio_clip, fps=60, num_bars=28):
     """Pre-calcola l'energia dei bassi (per vibrazione/zoom) e le barre FFT per ogni frame."""
     sr = 22050
     samples = audio_clip.to_soundarray(fps=sr)
@@ -375,7 +375,7 @@ def phase_5_create_promo_videos(image_path, audio_path, song_title, destination_
 
     audio_clip = None
     created_videos = []
-    fps = 30
+    fps = 60
     try:
         audio_clip = AudioFileClip(audio_path)
         print("-> Analisi ritmo e spettro audio...")
