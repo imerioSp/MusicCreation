@@ -67,6 +67,7 @@ class SongPackage(BaseModel):
     youtube_description: str
     tiktok_caption: str
     hashtags: list[str]
+    thumbnail_hook: str  # <-- AGGIUNGI QUESTA RIGA
 
 
 # ============================================================
@@ -95,6 +96,7 @@ Populate all fields of the JSON schema:
 - youtube_description: Complete SEO-friendly YouTube description in {MARKET}.
 - tiktok_caption: Short punchy hook caption for TikTok/Reels in {MARKET}.
 - hashtags: 10 targeted hashtags (without the # symbol).
+- thumbnail_hook: 2 to 3 ultra-punchy uppercase words in {MARKET} for a high-CTR YouTube thumbnail (e.g. "BASSI ASSURDI", "NON CLICCARE", "TROPPO FORTE").
 """
 
 SYSTEM_PROMPT_COVER_ART = """
@@ -169,6 +171,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
         "youtube_title": pkg.youtube_titles[0] if pkg.youtube_titles else pkg.title.strip(),
         "youtube_description": pkg.youtube_description,
         "hashtags": [t.lstrip("#").replace(" ", "") for t in pkg.hashtags],
+        "thumbnail_hook": pkg.thumbnail_hook.strip().upper(),
     }
 
 
@@ -557,6 +560,108 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
     with ProcessPoolExecutor(max_workers=2) as executor:
         created_videos = list(executor.map(_render_visualizer_worker, tasks))
     return created_videos
+
+# ============================================================
+# PHASE 5B — MINIATURE HIGH-CTR (16:9 YOUTUBE + 9:16 REELS/TIKTOK)
+# ============================================================
+def _draw_wrapped_stroked_text(draw, text, font, x, y, max_w, fill, stroke_fill=(0, 0, 0), stroke_w=8, align="left"):
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        test = f"{cur} {w}".strip()
+        if draw.textlength(test, font=font) <= max_w or not cur:
+            cur = test
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+
+    bbox = font.getbbox("Ag")
+    line_h = int((bbox[3] - bbox[1]) * 1.25)
+    for i, line in enumerate(lines[:3]):
+        ly = y + i * line_h
+        lx = x if align == "left" else x - int(draw.textlength(line, font=font) // 2)
+        draw.text(
+            (lx, ly),
+            line,
+            font=font,
+            fill=fill,
+            stroke_width=stroke_w,
+            stroke_fill=stroke_fill,
+        )
+    return y + len(lines[:3]) * line_h
+
+
+def phase_5b_create_thumbnails(image_path, song_data, destination_folder):
+    print("\n=== PHASE 5B: Generazione Miniature High-CTR (16:9 + 9:16) ===")
+    orig = Image.open(image_path).convert("RGB")
+    accent = _extract_accent_color(orig)
+    artist = "ItPhonk" if ARTIST_NAME.strip().lower() == "itphonk" else (ARTIST_NAME or "spim ai project")
+    hook = song_data.get("thumbnail_hook") or song_data["display_title"].upper()
+
+    # --- 1) MINIATURA YOUTUBE 16:9 (1280x720) ---
+    w, h = 1280, 720
+    bg = orig.resize((w, w), Image.Resampling.LANCZOS).crop((0, (w - h) // 2, w, (w + h) // 2))
+    bg = bg.filter(ImageFilter.GaussianBlur(radius=18))
+    bg = ImageEnhance.Brightness(bg).enhance(0.45)
+    bg = ImageEnhance.Contrast(bg).enhance(1.25)
+
+    # Copertina nitida sulla destra con bordo luminoso
+    cov_sz = 540
+    cov = orig.resize((cov_sz, cov_sz), Image.Resampling.LANCZOS)
+    cov_x, cov_y = w - cov_sz - 60, (h - cov_sz) // 2
+
+    draw = ImageDraw.Draw(bg)
+    draw.rounded_rectangle([cov_x - 8, cov_y - 8, cov_x + cov_sz + 8, cov_y + cov_sz + 8], radius=20, fill=accent)
+    bg.paste(cov, (cov_x, cov_y))
+
+    # Badge genere/artista in alto a sinistra
+    badge_font = _load_font(34)
+    badge_text = f" {song_data['style'].upper()} • {artist.upper()} "
+    bw = int(draw.textlength(badge_text, font=badge_font)) + 28
+    draw.rounded_rectangle([60, 75, 60 + bw, 130], radius=12, fill=accent)
+    draw.text((74, 84), badge_text, font=badge_font, fill=(10, 10, 10))
+
+    # Hook gigante ad alto CTR a sinistra
+    hook_font = _load_font(96)
+    _draw_wrapped_stroked_text(draw, hook, hook_font, 60, 175, max_w=580, fill=(255, 255, 255), stroke_w=10)
+
+    # Titolo traccia in basso a sinistra
+    sub_font = _load_font(42)
+    draw.text((60, 610), song_data["display_title"][:28], font=sub_font, fill=(235, 235, 235), stroke_width=5, stroke_fill=(0, 0, 0))
+
+    thumb_16x9 = os.path.join(destination_folder, f"{song_data['slug']}_thumb_16x9.jpg")
+    bg.save(thumb_16x9, "JPEG", quality=90, optimize=True)
+    print(f"-> Miniatura YouTube 16:9 salvata in: {thumb_16x9}")
+
+    # --- 2) COPERTINA VERTICALE 9:16 (1080x1920 per TikTok / Reels) ---
+    vw, vh = 1080, 1920
+    vbg = orig.resize((vh, vh), Image.Resampling.LANCZOS).crop(((vh - vw) // 2, 0, (vh + vw) // 2, vh))
+    vbg = vbg.filter(ImageFilter.GaussianBlur(radius=22))
+    vbg = ImageEnhance.Brightness(vbg).enhance(0.42)
+
+    vcov_sz = 780
+    vcov = orig.resize((vcov_sz, vcov_sz), Image.Resampling.LANCZOS)
+    vcov_x, vcov_y = (vw - vcov_sz) // 2, 540
+
+    vdraw = ImageDraw.Draw(vbg)
+    vdraw.rounded_rectangle([vcov_x - 10, vcov_y - 10, vcov_x + vcov_sz + 10, vcov_y + vcov_sz + 10], radius=24, fill=accent)
+    vbg.paste(vcov, (vcov_x, vcov_y))
+
+    vhook_font = _load_font(104)
+    _draw_wrapped_stroked_text(vdraw, hook, vhook_font, vw // 2, 230, max_w=920, fill=(255, 255, 255), stroke_w=12, align="center")
+
+    vsub_font = _load_font(52)
+    vdraw.text((vw // 2, 1410), song_data["display_title"][:26], font=vsub_font, fill=accent, anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+    vdraw.text((vw // 2, 1485), artist.upper(), font=_load_font(36), fill=(240, 240, 240), anchor="mm", stroke_width=4, stroke_fill=(0, 0, 0))
+
+    thumb_9x16 = os.path.join(destination_folder, f"{song_data['slug']}_thumb_9x16.jpg")
+    vbg.save(thumb_9x16, "JPEG", quality=90, optimize=True)
+    print(f"-> Copertina 9:16 salvata in: {thumb_9x16}")
+
+    return {"16x9": thumb_16x9, "9x16": thumb_9x16}
+
 # ============================================================
 # PHASE 6 — UPLOAD AUTOMATICO SU YOUTUBE (ROUTING CANALE)
 # ============================================================
@@ -636,10 +741,20 @@ def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
             if is_short:
                 uploaded_links.append(f"📱 Short ({channel_label}): https://youtube.com/shorts/{video_id}")
             else:
+                # Imposta la miniatura 16:9 su YouTube
+                if thumbnails and thumbnails.get("16x9") and os.path.exists(thumbnails["16x9"]):
+                    try:
+                        youtube.thumbnails().set(
+                            videoId=video_id,
+                            media_body=MediaFileUpload(thumbnails["16x9"], mimetype="image/jpeg"),
+                        ).execute()
+                        print(f"-> Miniatura 16:9 caricata su YouTube per {video_id}")
+                    except Exception as te:
+                        print(f"[!] Miniatura non caricata (verifica telefonica canale richiesta): {te}")
+                        
                 uploaded_links.append(f"📺 Video ({channel_label}): https://youtu.be/{video_id}")
         except Exception as e:
             print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
-
     if uploaded_links:
         links_path = os.path.join(OUTPUT_DIR, "youtube_links.txt")
         with open(links_path, "w", encoding="utf-8") as f:
