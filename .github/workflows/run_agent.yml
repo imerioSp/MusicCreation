@@ -1,0 +1,51 @@
+name: Viral Music Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 'Prompt della canzone'
+        required: true
+        type: string
+      genre:
+        description: 'Genere (se contiene Phonk genera le 4 varianti)'
+        required: true
+        default: 'Phonk'
+        type: string
+      market:
+        description: 'Mercato di riferimento'
+        required: false
+        default: 'Italian'
+        type: string
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Creative Agent
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          USER_PROMPT_INPUT: ${{ inputs.prompt }}
+          USER_GENRE_INPUT: ${{ inputs.genre }}
+          MARKET: ${{ inputs.market }}
+        run: python main.py
+
+      - name: Upload generated files
+        uses: actions/upload-artifact@v4
+        with:
+          name: suno-viral-output-${{ github.run_number }}
+          path: output/
+          retention-days: 14
