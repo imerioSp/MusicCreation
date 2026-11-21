@@ -613,8 +613,6 @@ def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
         return
 
     is_itphonk = ARTIST_NAME.strip().lower() == "itphonk"
-
-
     youtube, channel_label = _get_youtube_service(is_itphonk)
     if not youtube:
         return
@@ -622,6 +620,7 @@ def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
     print(f"-> Canale selezionato automaticamente: {channel_label}")
     tags = song_data.get("hashtags", [])
     tags_str = " ".join(f"#{t}" for t in tags)
+    uploaded_links = []
 
     for video_path in created_videos:
         is_short = "9x16" in video_path
@@ -633,9 +632,18 @@ def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
             desc = f"{song_data['youtube_description']}\n\n{tags_str}"
 
         try:
-            _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy)
+            video_id = _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy)
+            if is_short:
+                uploaded_links.append(f"📱 Short ({channel_label}): https://youtube.com/shorts/{video_id}")
+            else:
+                uploaded_links.append(f"📺 Video ({channel_label}): https://youtu.be/{video_id}")
         except Exception as e:
             print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
+
+    if uploaded_links:
+        links_path = os.path.join(OUTPUT_DIR, "youtube_links.txt")
+        with open(links_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(uploaded_links) + "\n")
 
 
 # ============================================================
