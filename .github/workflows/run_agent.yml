@@ -55,7 +55,7 @@ jobs:
       - name: Upload output to Google Drive & Notify Telegram
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           sudo apt-get update && sudo apt-get install -y rclone
@@ -101,7 +101,7 @@ jobs:
       - name: Notify Telegram on Failure
         if: failure()
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           MSG="❌ Errore durante la generazione della traccia. Controlla i log su GitHub Actions:
