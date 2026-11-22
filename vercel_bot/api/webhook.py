@@ -1,8 +1,10 @@
 import base64
 import json
 import os
-from http.server import BaseHTTPRequestHandler
 import requests
+from flask import Flask, request
+
+app = Flask(__name__)
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -123,23 +125,13 @@ def handle_callback(call):
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
 
 
-class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Bot webhook attivo!")
+@app.route("/", methods=["GET", "POST"])
+@app.route("/api/webhook", methods=["GET", "POST"])
+def webhook():
+    if request.method == "GET":
+        return "Bot webhook attivo!", 200
 
-    def do_POST(self):
-        length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(length)
-        try:
-            update = json.loads(body.decode("utf-8"))
-            if "callback_query" in update:
-                handle_callback(update["callback_query"])
-        except Exception:
-            pass
-
-        # Risponde sempre 200 OK così Telegram non riprova all'infinito
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"OK")
+    update = request.get_json(silent=True) or {}
+    if "callback_query" in update:
+        handle_callback(update["callback_query"])
+    return "OK", 200
