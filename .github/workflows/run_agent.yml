@@ -47,9 +47,11 @@ jobs:
           YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
           YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
-          USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
           USER_GENRE_INPUT: ${{ github.event.inputs.genre }}
           MARKET: ${{ github.event.inputs.market || 'Italy' }}
+          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
+          GROK_WEBHOOK_TOKEN: ${{ secrets.GROK_WEBHOOK_TOKEN }}
+          
         run: python main.py
     
       - name: Upload output to Google Drive & Notify Telegram
