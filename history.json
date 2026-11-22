@@ -64,5 +64,38 @@
     "market": "Czech / Italian",
     "id": "1795343967_3",
     "status": "rejected"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Stacca Stacca Funk",
+    "summary": "Gancio vocale immediato (0-3s): 'Ci stanno tracciando! Stacca! Stacca!', celeberrimo cult meme italiano perfetto per l'estetica adrenalinica di gym-tok, drift e clip gaming. Stile Brazilian Funk / Phonk a 136 BPM con 808 distorto e rullante syncopato baile funk, combinato con cowbell metalliche e chopped vocal loops. Finestra temporale sempreverde con picchi ciclici su TikTok/Shorts; altissimo potenziale di conversione su Spotify grazie all'hype dei reels di auto e fitness.",
+    "prompt": "Aggressive Brazilian Phonk combined with baile funk bounce, 136 BPM, distorted punchy 808 bass, metallic raw cowbells, syncopated favela percussion, dramatic Italian male voice yelling cult meme lines 'Ci stanno tracciando! Stacca! Stacca!', chopped vocal stutter effects, dark atmospheric pads, high energy drift phonk drop, club ready mix, intense gym phonk vibe",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795362804_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Swedish Candy",
+    "summary": "Trend food/sweet globale al picco di engagement su TikTok e YouTube Shorts (centinaia di milioni di visualizzazioni per i video di Bubs e Swedish candy haul). Formato Eurodance / Meme Dance a 140 BPM, ultra-catchy e ritmato, ideale per sottofondo a mukbang e assaggi. Finestra temporale residua stimata in 3-4 settimane di altissima trazione: titolo identico alla keyword esatta cercata dagli utenti, con quasi zero concorrenza musicale strutturata su Spotify, garantendo il superamento organico dei 1.000 ascolti in pochissimi giorni.",
+    "prompt": "Hyper-catchy Eurodance meme track, 140 BPM, bouncy 90s dance synth leads, uplifting four-on-the-floor kick, cheerful female bubblegum vocals singing repetitive catchy hook 'Swedish candy, gummy gummy sweet, Bubs and skulls, the ultimate treat!', pitching vocal chops, hyperpop energy, clean commercial mix, Aqua and Cascada festival dance style",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795362804_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Moi Marmeladny v češtině & in Italiano (AI Multilingual Version)",
+    "summary": "Adattamento multilingua del tormentone dance-pop virale est-europeo ('Poprobuy mmm-mmm'). Saturazione: quasi nulla per il Ceco (CS) e medio-bassa per l'Italiano (IT), garantendo posizionamento immediato come primo risultato organico; mercati bonus a concorrenza zero: Polacco (PL) e Albanese (SQ). Strategia video: Short da 30s con split screen comparativo 'Come suona in Italiano vs in Ceco' con testi sincronizzati e avatar animato, reindirizzando al video YouTube completo di 2:15 che integra strofe in IT, CS, DE e FR con capitoli SEO multilingua per dominare le query di ricerca internazionali.",
+    "prompt": "Viral multilingual Euro-pop dance song, 128 BPM, vibrant electro-pop synth bassline, playful 2000s disco beat, sweet and quirky female vocals alternating seamless verses in Czech and Italian, catchy nonsense vocal hook 'mmm-mmm dža-dža / mmm-mmm ciaka-ciaka', polished TikTok-friendly production, sparkling radio mix, joyful dance anthem",
+    "genre": "Pop / Dance",
+    "market": "Czech / Italian",
+    "id": "1795362804_3",
+    "status": "proposed"
   }
 ]
