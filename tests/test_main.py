@@ -1,0 +1,73 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+from PIL import Image
+
+os.environ.setdefault("GOOGLE_API_KEY", "test-key")
+
+import main as m
+
+
+class TestMain(unittest.TestCase):
+    def test_call_with_retry_raises_after_exhaustion(self):
+        with self.assertRaises(RuntimeError):
+            m._call_with_retry(lambda: 1 / 0, label="div0", retries=2, delays=(0, 0))
+
+    def test_extract_accent_color_valid_rgb(self):
+        img = Image.new("RGB", (64, 64), (220, 40, 120))
+        rgb = m._extract_accent_color(img)
+        self.assertEqual(len(rgb), 3)
+        self.assertTrue(all(0 <= c <= 255 for c in rgb))
+
+    def test_phase_5b_create_thumbnails(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cover_path = Path(tmpdir) / "test_cover.jpg"
+            Image.new("RGB", (1000, 1000), (30, 180, 240)).save(cover_path, "JPEG")
+
+            song_data = {
+                "slug": "test_track",
+                "display_title": "Test Track",
+                "style": "Phonk",
+                "thumbnail_hook": "BASSI ASSURDI",
+            }
+            thumbs = m.phase_5b_create_thumbnails(str(cover_path), song_data, tmpdir)
+
+            self.assertTrue(os.path.isfile(thumbs["16x9"]))
+            self.assertTrue(os.path.isfile(thumbs["9x16"]))
+            with Image.open(thumbs["16x9"]) as im16:
+                self.assertEqual(im16.size, (1280, 720))
+            with Image.open(thumbs["9x16"]) as im9:
+                self.assertEqual(im9.size, (1080, 1920))
+
+    @patch.object(m.client.models, "generate_content")
+    def test_phase_1_generate_song_outputs(self, mock_gen):
+        fake_pkg = m.SongPackage(
+            title="Test Viral Track!",
+            bpm=140,
+            key="F Minor",
+            mood="Aggressive",
+            music_specifications="Heavy 808s and cowbell",
+            lyrics_and_arrangement="[Intro]\nDrop\n[Chorus]\nTest",
+            youtube_titles=["Test Viral Track (Phonk)"],
+            youtube_description="Descrizione di test",
+            tiktok_caption="Caption di test",
+            hashtags=["#phonk", "viral music"],
+            thumbnail_hook="bassi assurdi",
+        )
+        mock_resp = MagicMock()
+        mock_resp.parsed = fake_pkg
+        mock_gen.return_value = mock_resp
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            data = m.phase_1_generate_song("Tema test", "Phonk", tmpdir)
+            self.assertEqual(data["slug"], "test_viral_track")
+            self.assertEqual(data["thumbnail_hook"], "BASSI ASSURDI")
+            self.assertEqual(data["hashtags"], ["phonk", "viralmusic"])
+            self.assertTrue((Path(tmpdir) / "test_viral_track_gemini_composition.txt").is_file())
+            self.assertTrue((Path(tmpdir) / "test_viral_track_social_pack.txt").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
