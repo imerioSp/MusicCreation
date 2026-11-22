@@ -712,7 +712,7 @@ def _upload_single_video(youtube, video_path, title, description, tags, privacy=
     return video_id
 
 
-def phase_6_upload_youtube(created_videos, song_data, privacy="private"):
+def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private"):
     print("\n=== PHASE 6: Upload Automatico su YouTube ===")
     if not created_videos:
         return
