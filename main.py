@@ -39,6 +39,14 @@ OUTPUT_DIR = "output"
 # ============================================================
 # UTILITY: RETRY AUTOMATICO API
 # ============================================================
+def _run_ffmpeg(cmd, label):
+    try:
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as e:
+        print(f"[!] Errore FFmpeg ({label}):\n{e.stderr}")
+        raise
+
+
 def _call_with_retry(fn, label, retries=3, delays=(5, 15, 30)):
     last_err = None
     for attempt in range(retries):
@@ -278,7 +286,7 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
 
     # Standardizza in WAV 24-bit / 44.1 kHz Stereo con normalizzazione loudness (-11 LUFS)
     wav_path = os.path.join(destination_folder, f"{song_data['slug']}_studio_24bit.wav")
-    subprocess.run(
+    _run_ffmpeg(
         [
             imageio_ffmpeg.get_ffmpeg_exe(), "-y",
             "-i", temp_raw_path,
@@ -289,9 +297,7 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
             "-c:a", "pcm_s24le",
             wav_path,
         ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        label="Phase 4 loudnorm",
     )
     os.remove(temp_raw_path)
     print(f"-> Audio WAV 24-bit normalizzato salvato in: {wav_path}")
@@ -314,7 +320,7 @@ def phase_4b_create_phonk_variants(wav_path, song_slug, destination_folder):
     created = []
     for name, af_filter in variants.items():
         out_path = os.path.join(destination_folder, f"{song_slug}_{name}_24bit.wav")
-        subprocess.run(
+        _run_ffmpeg(
             [
                 ffmpeg_exe, "-y",
                 "-i", wav_path,
@@ -325,9 +331,7 @@ def phase_4b_create_phonk_variants(wav_path, song_slug, destination_folder):
                 "-c:a", "pcm_s24le",
                 out_path,
             ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            label=f"Phase 4B {name}",
         )
         print(f"-> Variante '{name}' salvata in: {out_path}")
         created.append(out_path)
@@ -523,8 +527,8 @@ def _render_visualizer_worker(args):
             codec="libx264",
             audio_codec="aac",
             audio_bitrate="320k",
-            preset="slow",
-            ffmpeg_params=["-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
+            preset="medium",
+            ffmpeg_params=["-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
             temp_audiofile=f"temp-audio-{width}x{height}.m4a",
             remove_temp=True,
         )

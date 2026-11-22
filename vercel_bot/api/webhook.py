@@ -1,4 +1,5 @@
 import base64
+import html
 import json
 import os
 import requests
@@ -92,7 +93,16 @@ def handle_callback(call):
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Non autorizzato."})
         return
 
-    action, idea_id = call["data"].split(":", 1)
+    raw_data = call.get("data", "")
+    if ":" not in raw_data:
+        tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione non riconosciuta."})
+        return
+
+    action, idea_id = raw_data.split(":", 1)
+    if action not in ("approve", "reject"):
+        tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione non supportata."})
+        return
+
     new_status = "approved" if action == "approve" else "rejected"
 
     try:
@@ -101,6 +111,7 @@ def handle_callback(call):
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Idea non trovata in history.json."})
             return
 
+        safe_title = html.escape(str(idea["title"]))
         if action == "approve":
             ok, artist_name = trigger_music_workflow(idea)
             if ok:
@@ -108,8 +119,8 @@ def handle_callback(call):
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
                 tg_post("sendMessage", {
                     "chat_id": chat_id,
-                    "text": f"🚀 *Avviata generazione per:* {idea['title']}\n🎤 *Canale:* {artist_name}",
-                    "parse_mode": "Markdown",
+                    "text": f"🚀 <b>Avviata generazione per:</b> {safe_title}\n🎤 <b>Canale:</b> {html.escape(artist_name)}",
+                    "parse_mode": "HTML",
                 })
             else:
                 tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio GitHub Actions."})
@@ -118,8 +129,8 @@ def handle_callback(call):
             tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
             tg_post("sendMessage", {
                 "chat_id": chat_id,
-                "text": f"🗑️ *Scartata:* {idea['title']}",
-                "parse_mode": "Markdown",
+                "text": f"🗑️ <b>Scartata:</b> {safe_title}",
+                "parse_mode": "HTML",
             })
     except Exception as e:
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})

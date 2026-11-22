@@ -47,13 +47,11 @@ jobs:
           YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
           YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
+          USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
           USER_GENRE_INPUT: ${{ github.event.inputs.genre }}
-          MARKET: ${{ github.event.inputs.market || 'Italy' }}
-          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
-          GROK_WEBHOOK_TOKEN: ${{ secrets.GROK_WEBHOOK_TOKEN }}
-          
+          MARKET: ${{ github.event.inputs.market || 'Italian' }}
         run: python main.py
-    
+
       - name: Upload output to Google Drive & Notify Telegram
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
@@ -62,7 +60,6 @@ jobs:
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
           GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
           GROK_WEBHOOK_KEY: ${{ secrets.GROK_WEBHOOK_KEY }}
-
         run: |
           sudo apt-get update && sudo apt-get install -y rclone
           mkdir -p ~/.config/rclone
@@ -74,7 +71,6 @@ jobs:
           echo "Caricamento su Google Drive in: suno_viral_agent/${FOLDER_NAME}/"
           rclone copy output/ "gdrive:suno_viral_agent/${FOLDER_NAME}/" -v
 
-          # Recupera l'ID della cartella appena creata (senza renderla pubblica)
           FOLDER_ID=$(rclone lsjson "gdrive:suno_viral_agent" --dirs-only | jq -r --arg name "$FOLDER_NAME" '.[] | select(.Name == $name) | .ID')
           if [ -n "$FOLDER_ID" ]; then
             DRIVE_URL="https://drive.google.com/drive/folders/${FOLDER_ID}"
@@ -82,40 +78,32 @@ jobs:
             DRIVE_URL="suno_viral_agent/${FOLDER_NAME}"
           fi
 
-          # Invia la conferma su Telegram
-                    # Aggiunge i link YouTube se presenti
           YT_SECTION=""
           if [ -s output/youtube_links.txt ]; then
             YT_LINKS=$(cat output/youtube_links.txt)
             YT_SECTION=$'\n\n'"▶️ YouTube:"$'\n'"${YT_LINKS}"
           fi
 
-          # Invia la conferma su Telegram
-          MSG="✅ Ok fatto! Trovi i file qui:
-          📁 ${FOLDER_NAME}
-          🔗 ${DRIVE_URL}${YT_SECTION}"
-
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=${MSG}"
-
+          MSG=$(printf "✅ Ok fatto! Trovi i file qui:\n🎨 %s\n📁 %s\n🔗 %s%s" "$ARTIST_NAME" "$FOLDER_NAME" "$DRIVE_URL" "$YT_SECTION")
 
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=${MSG}"
 
           export SONG_NAME FOLDER_NAME
-          python notify_grok.py
+          if [ -f notify_grok.py ]; then
+            python notify_grok.py
+          else
+            echo "⚠️ notify_grok.py non trovato, salto invocazione Grok Bot."
+          fi
 
-            
       - name: Notify Telegram on Failure
         if: failure()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          MSG="❌ Errore durante la generazione della traccia. Controlla i log su GitHub Actions:
-          🔗 https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          MSG=$(printf "❌ Errore durante la generazione della traccia. Controlla i log su GitHub Actions:\n🔗 https://github.com/%s/actions/runs/%s" "${{ github.repository }}" "${{ github.run_id }}")
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=${MSG}"

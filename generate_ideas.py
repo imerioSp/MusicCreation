@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import re
@@ -13,21 +14,42 @@ HISTORY_FILE = "history.json"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
 
+
 def load_history():
     if not os.path.exists(HISTORY_FILE):
         return []
     with open(HISTORY_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def save_history(history):
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2, ensure_ascii=False)
+
 
 def parse_json_response(text):
     cleaned = text.strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
     cleaned = re.sub(r"\s*```$", "", cleaned)
+    match = re.search(r"\[.*\]", cleaned, re.DOTALL)
+    if match:
+        cleaned = match.group(0)
     return json.loads(cleaned)
+
+
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                wait = delays[min(attempt, len(delays) - 1)]
+                print(f"[!] Tentativo {attempt + 1}/{retries} fallito: {e}. Riprovo tra {wait}s...")
+                time.sleep(wait)
+    raise RuntimeError(f"Operazione fallita dopo {retries} tentativi: {last_err}") from last_err
+
 
 def generate_new_ideas(history):
     approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"]
@@ -67,32 +89,36 @@ Ogni oggetto deve avere queste chiavi esatte:
 - "market": lingua o dialetto/mercato principale (es. "Italian", "Czech", "English")
 """
 
-    resp = client.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            tools=[{"google_search": {}}],
-        ),
-    )
-    return parse_json_response(resp.text)
+    def _run():
+        resp = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                tools=[{"google_search": {}}],
+            ),
+        )
+        return parse_json_response(resp.text)
+
+    return _call_with_retry(_run)
+
 
 def send_to_telegram(idea):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    channel = idea.get("channel", "AI Music")
-    priority = idea.get("priority", "MEDIA")
+    channel = str(idea.get("channel", "AI Music"))
+    priority = str(idea.get("priority", "MEDIA"))
     emoji = "🔥" if "itphonk" in channel.lower() else ("🌍" if "traduzioni" in channel.lower() else "🎵")
 
     text = (
-        f"{emoji} *{channel}* | Priorità: *{priority}*\n\n"
-        f"*Titolo SEO:* {idea['title']}\n"
-        f"*Genere:* {idea['genre']} | *Mercato:* {idea['market']}\n\n"
-        f"{idea['summary']}\n\n"
-        f"_Prompt:_ `{idea['prompt'][:250]}...`"
+        f"{emoji} <b>{html.escape(channel)}</b> | Priorità: <b>{html.escape(priority)}</b>\n\n"
+        f"<b>Titolo SEO:</b> {html.escape(str(idea['title']))}\n"
+        f"<b>Genere:</b> {html.escape(str(idea['genre']))} | <b>Mercato:</b> {html.escape(str(idea['market']))}\n\n"
+        f"{html.escape(str(idea['summary']))}\n\n"
+        f"<i>Prompt:</i> <code>{html.escape(str(idea['prompt'])[:250])}...</code>"
     )
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
         "text": text,
-        "parse_mode": "Markdown",
+        "parse_mode": "HTML",
         "reply_markup": {
             "inline_keyboard": [[
                 {"text": "✅ Approva e Genera", "callback_data": f"approve:{idea['id']}"},
@@ -100,8 +126,9 @@ def send_to_telegram(idea):
             ]]
         }
     }
-    r = requests.post(url, json=payload)
+    r = requests.post(url, json=payload, timeout=15)
     r.raise_for_status()
+
 
 def main():
     history = load_history()
@@ -116,6 +143,7 @@ def main():
 
     save_history(history)
     print(f"Inviate {len(new_ideas)} idee su Telegram e salvate in {HISTORY_FILE}.")
+
 
 if __name__ == "__main__":
     main()
