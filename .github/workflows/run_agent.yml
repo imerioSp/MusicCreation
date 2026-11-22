@@ -47,6 +47,9 @@ jobs:
           YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
           YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
+          USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
+          USER_GENRE_INPUT: ${{ github.event.inputs.genre }}
+          MARKET: ${{ github.event.inputs.market || 'Italy' }}
         run: python main.py
     
       - name: Upload output to Google Drive & Notify Telegram
