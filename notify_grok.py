@@ -1,44 +1,82 @@
+import json
 import os
+import re
+import subprocess
 from pathlib import Path
 import requests
 
 WEBHOOK_URL = os.environ.get("GROK_WEBHOOK_URL", "").strip()
-WEBHOOK_TOKEN = os.environ.get("GROK_WEBHOOK_TOKEN", "").strip()
+KEY = os.environ.get("GROK_WEBHOOK_KEY", "").strip()
+FOLDER_NAME = os.environ.get("FOLDER_NAME", "").strip()
+ARTIST = os.environ.get("ARTIST_NAME", "spim ai project").strip()
+SONG_NAME = os.environ.get("SONG_NAME", "").strip()
 
 if not WEBHOOK_URL:
     print("⚠️ GROK_WEBHOOK_URL non configurato, salto invocazione Grok Bot.")
     raise SystemExit(0)
 
-output_dir = Path("output")
-yt_file = output_dir / "youtube_links.txt"
-yt_links = (
-    [line.strip() for line in yt_file.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if yt_file.is_file()
-    else []
-)
 
-# Elenca i file video e copertine caricati nella cartella Drive
-media_files = (
-    sorted(p.name for p in output_dir.iterdir() if p.suffix.lower() in {".mp4", ".mov", ".jpg", ".png"})
-    if output_dir.is_dir()
-    else []
-)
+def drive_file_url(file_id: str) -> str:
+    return f"https://drive.google.com/file/d/{file_id}/view"
+
+
+def get_drive_files(folder_name: str) -> list[dict]:
+    if not folder_name:
+        return []
+    cmd = ["rclone", "lsjson", f"gdrive:suno_viral_agent/{folder_name}", "--files-only"]
+    raw = subprocess.check_output(cmd, text=True)
+    return json.loads(raw)
+
+
+def find_file_url(files: list[dict], keywords: tuple[str, ...], exts: tuple[str, ...]) -> str:
+    # 1. Cerca corrispondenza esatta per parola chiave + estensione
+    for kw in keywords:
+        for f in files:
+            name = f["Name"].lower()
+            if name.endswith(exts) and kw in name:
+                return drive_file_url(f["ID"])
+    # 2. Fallback: primo file con quell'estensione
+    for f in files:
+        if f["Name"].lower().endswith(exts):
+            return drive_file_url(f["ID"])
+    return ""
+
+
+def get_youtube_url() -> str:
+    yt_file = Path("output/youtube_links.txt")
+    if not yt_file.is_file():
+        return ""
+    text = yt_file.read_text(encoding="utf-8")
+    urls = re.findall(r"https?://(?:www\.)?(?:youtube\.com|youtu\.be)/\S+", text)
+    return urls[0] if urls else ""
+
+
+files = get_drive_files(FOLDER_NAME)
+video_exts = (".mp4", ".mov")
+audio_exts = (".wav", ".mp3", ".m4a", ".flac")
+
+tiktok_drive = find_file_url(files, ("tiktok", "9x16", "vertical", "short", "reel"), video_exts)
+instagram_drive = find_file_url(files, ("instagram", "reel", "ig", "9x16", "vertical", "tiktok"), video_exts)
+audio_drive = find_file_url(files, ("master", "final", "audio", "track", "song"), audio_exts)
+
+title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
+channel = "itphonk" if "itphonk" in ARTIST.lower() else "spimaiproject"
 
 payload = {
-    "event": "schedule_social",
-    "artist_name": os.environ.get("ARTIST_NAME", "spim ai project"),
-    "song_name": os.environ.get("SONG_NAME", ""),
-    "genre": os.environ.get("USER_GENRE_INPUT", ""),
-    "market": os.environ.get("MARKET", "Italy"),
-    "folder_name": os.environ.get("FOLDER_NAME", ""),
-    "drive_url": os.environ.get("DRIVE_URL", ""),
-    "youtube_links": yt_links,
-    "media_files": media_files,
+    "youtube_url": get_youtube_url(),
+    "tiktok_drive": tiktok_drive,
+    "instagram_drive": instagram_drive,
+    "audio_drive": audio_drive,
+    "title": title,
+    "artist": ARTIST,
+    "channel": channel,
 }
 
+print("Payload inviato a Grok Bot:", json.dumps(payload, indent=2, ensure_ascii=False))
+
 headers = {"Content-Type": "application/json"}
-if WEBHOOK_TOKEN:
-    headers["Authorization"] = f"Bearer {WEBHOOK_TOKEN}"
+if KEY:
+    headers["Authorization"] = f"Bearer {KEY}"
 
 resp = requests.post(WEBHOOK_URL, json=payload, headers=headers, timeout=20)
 print(f"Grok Bot webhook status: {resp.status_code}")
