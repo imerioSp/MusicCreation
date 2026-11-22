@@ -338,6 +338,27 @@ def phase_4b_create_phonk_variants(wav_path, song_slug, destination_folder):
     return created
 
 
+def phase_4b_create_dance_variants(wav_path, song_slug, destination_folder):
+    print("\n=== PHASE 4B: Generazione Variante Sped Up (Dance / Hard Techno) ===")
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    out_path = os.path.join(destination_folder, f"{song_slug}_sped_up_24bit.wav")
+    _run_ffmpeg(
+        [
+            ffmpeg_exe, "-y",
+            "-i", wav_path,
+            "-vn",
+            "-af", "asetrate=44100*1.09,aresample=44100,alimiter=limit=0.95",
+            "-ar", "44100",
+            "-ac", "2",
+            "-c:a", "pcm_s24le",
+            out_path,
+        ],
+        label="Phase 4B sped_up",
+    )
+    print(f"-> Variante 'sped_up' salvata in: {out_path}")
+    return [out_path]
+
+
 # ============================================================
 # PHASE 5 — MUSIC VISUALIZER 2.0 (PARALLELO, 60FPS, HQ)
 # ============================================================
@@ -539,6 +560,48 @@ def _render_visualizer_worker(args):
     return output_path
 
 
+def _find_hook_start_time(bass_env, fps=60, clip_duration=18.0):
+    """Trova il secondo di inizio con energia bassi massima per una clip da clip_duration secondi."""
+    n = len(bass_env)
+    total_dur = n / float(fps)
+    if total_dur <= clip_duration + 1.0:
+        return 0.0
+    win = max(1, int(clip_duration * fps))
+    cumsum = np.cumsum(np.insert(bass_env, 0, 0.0))
+    window_sums = cumsum[win:] - cumsum[:-win]
+    # Evita i primi 2 secondi di intro se il brano è abbastanza lungo
+    min_idx = min(int(2 * fps), max(0, len(window_sums) - 1))
+    best_idx = int(np.argmax(window_sums[min_idx:])) + min_idx
+    return round(best_idx / float(fps), 2)
+
+
+def _create_short_hook_clip(vertical_video_path, bass_env, fps, output_path, clip_duration=18.0):
+    start_sec = _find_hook_start_time(bass_env, fps=fps, clip_duration=clip_duration)
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    fade_out_start = max(0.0, clip_duration - 0.6)
+    _run_ffmpeg(
+        [
+            ffmpeg_exe, "-y",
+            "-ss", str(start_sec),
+            "-t", str(clip_duration),
+            "-i", vertical_video_path,
+            "-vf", f"fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_start}:d=0.6",
+            "-af", f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_start}:d=0.6",
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "18",
+            "-pix_fmt", "yuv420p",
+            "-c:a", "aac",
+            "-b:a", "320k",
+            "-movflags", "+faststart",
+            output_path,
+        ],
+        label="Phase 5 Short Hook 18s",
+    )
+    print(f"-> Short Hook 18s (da {start_sec}s) salvato in: {output_path}")
+    return output_path
+
+
 def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_folder):
     print("\n=== PHASE 5: Creazione Video Music Visualizer 2.0 HQ (Parallelo 60fps) ===")
     fps = 60
@@ -563,7 +626,13 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
     print(f"-> Avvio rendering parallelo TikTok 9:16 + YouTube 16:9 ({fps}fps, crf 16)...")
     with ProcessPoolExecutor(max_workers=2) as executor:
         created_videos = list(executor.map(_render_visualizer_worker, tasks))
-    return created_videos
+
+    short_hook_path = os.path.join(destination_folder, f"{song_data['slug']}_short_18s_9x16.mp4")
+    _create_short_hook_clip(tiktok_path, bass_env, fps, short_hook_path, clip_duration=18.0)
+
+    # Restituisce lo Short da 18s (per YouTube Shorts) + il video 16:9 completo;
+    # il 9:16 intero resta comunque salvato in output/ per Google Drive.
+    return [short_hook_path, youtube_path]
 
 # ============================================================
 # PHASE 5B — MINIATURE HIGH-CTR (16:9 YOUTUBE + 9:16 REELS/TIKTOK)
@@ -779,8 +848,11 @@ def run_creative_agent(theme, genre):
     image_path = phase_3_generate_cover(image_prompt, song_data["slug"], OUTPUT_DIR)
     audio_path = phase_4_generate_music_lyria(song_data, OUTPUT_DIR)
 
-    if "phonk" in genre.lower():
+    genre_low = genre.lower()
+    if "phonk" in genre_low:
         phase_4b_create_phonk_variants(audio_path, song_data["slug"], OUTPUT_DIR)
+    elif any(k in genre_low for k in ("techno", "dance", "edm", "eurodance", "glitchcore", "hardstyle")):
+        phase_4b_create_dance_variants(audio_path, song_data["slug"], OUTPUT_DIR)
 
     created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
     thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)

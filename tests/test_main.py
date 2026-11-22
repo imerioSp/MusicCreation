@@ -15,6 +15,14 @@ class TestMain(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             m._call_with_retry(lambda: 1 / 0, label="div0", retries=2, delays=(0, 0))
 
+    def test_find_hook_start_time_picks_peak(self):
+        import numpy as np
+        fps = 10
+        bass = np.zeros(600, dtype=np.float32)  # 60 secondi
+        bass[250:430] = 1.0  # picco tra 25s e 43s
+        start = m._find_hook_start_time(bass, fps=fps, clip_duration=18.0)
+        self.assertAlmostEqual(start, 25.0, delta=0.5)
+
     def test_extract_accent_color_valid_rgb(self):
         img = Image.new("RGB", (64, 64), (220, 40, 120))
         rgb = m._extract_accent_color(img)
