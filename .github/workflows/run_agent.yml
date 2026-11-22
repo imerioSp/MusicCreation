@@ -50,6 +50,9 @@ jobs:
           USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
           USER_GENRE_INPUT: ${{ github.event.inputs.genre }}
           MARKET: ${{ github.event.inputs.market || 'Italy' }}
+          USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
+          USER_GENRE_INPUT: ${{ github.event.inputs.genre }}
+          MARKET: ${{ github.event.inputs.market || 'Italy' }}
         run: python main.py
     
       - name: Upload output to Google Drive & Notify Telegram
