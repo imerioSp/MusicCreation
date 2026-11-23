@@ -34,6 +34,7 @@ PENDING_EMAILS_FILE = "pending_emails.json"
 PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
 GMAIL_PROMPTS_FILE = "gmail_prompts.json"
 SUBSCRIPTIONS_FILE = "subscriptions.json"
+HISTORY_FILE = "history.json"
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
