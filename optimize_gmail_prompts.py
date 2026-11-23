@@ -16,6 +16,7 @@ FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
 PROMPTS_FILE = "gmail_prompts.json"
 PENDING_EMAILS_FILE = "pending_emails.json"
 PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
+CURATORS_HISTORY_FILE = "curators_history.json"
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
@@ -68,13 +69,16 @@ def compact_old_records(pending_emails, max_age_days=45):
     return compacted
 
 
-def optimize_gmail_prompts(current_prompts, pending_emails, pending_unsubs):
+def optimize_gmail_prompts(current_prompts, pending_emails, pending_unsubs, curators_history=None):
+    curators_history = curators_history or []
+    crm_wins = [c for c in curators_history if c.get('reply_outcome') in ('positive_added', 'needs_assets')][-15:]
+    crm_losses = [c for c in curators_history if c.get('reply_outcome') in ('rejected', 'paid_pitch_scam')][-15:]
     sent_mails = [m for m in pending_emails if m.get("status") == "sent"][-20:]
     trashed_mails = [m for m in pending_emails if m.get("status") == "discarded"][-20:]
     unsubscribed = [u for u in pending_unsubs if u.get("status") in ("unsubscribed", "manual_link_sent")][-25:]
     kept = [u for u in pending_unsubs if u.get("status") == "kept"][-25:]
 
-    total_signals = len(sent_mails) + len(trashed_mails) + len(unsubscribed) + len(kept)
+    total_signals = len(sent_mails) + len(trashed_mails) + len(unsubscribed) + len(kept) + len(crm_wins) + len(crm_losses)
     if not FORCE_OPTIMIZE and total_signals < 4:
         return current_prompts, "Soglia minima non raggiunta (servono almeno 4 decisioni su Telegram)."
 
@@ -109,6 +113,12 @@ EMAIL CURATORI CESTINATE (non piacciono all'utente):
 
 SERVIZI DA CUI L'UTENTE SI È DISISCRITTO:
 {json.dumps(_c_unsub(unsubscribed), ensure_ascii=False)}
+
+ESITI CRM REALI POSITIVI (curatori che hanno risposto bene o aggiunto il brano — replica questo stile):
+{json.dumps(crm_wins, ensure_ascii=False)}
+
+ESITI CRM REALI NEGATIVI / PAY-TO-PLAY (evita curatori/stili simili):
+{json.dumps(crm_losses, ensure_ascii=False)}
 
 SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
 {json.dumps(_c_unsub(kept), ensure_ascii=False)}
@@ -162,7 +172,8 @@ def main():
         save_json(PENDING_EMAILS_FILE, pending_emails)
         print(f"🧹 Compattati {compacted} record email obsoleti.")
 
-    new_prompts, summary = optimize_gmail_prompts(current_prompts, pending_emails, pending_unsubs)
+    curators_history = load_json(CURATORS_HISTORY_FILE, [])
+    new_prompts, summary = optimize_gmail_prompts(current_prompts, pending_emails, pending_unsubs, curators_history)
     if new_prompts.get("version") != current_prompts.get("version"):
         save_json(PROMPTS_FILE, new_prompts)
         notify_telegram(new_prompts["version"], summary)

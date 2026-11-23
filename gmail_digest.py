@@ -8,6 +8,7 @@ import re
 import time
 import urllib.parse
 import requests
+import curator_crm
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -163,6 +164,8 @@ def fetch_unread_last_24h(account_email, refresh_token):
         results.append({
             "account": account_email,
             "message_id": m["id"],
+            "thread_id": full.get("threadId", ""),
+            "rfc_message_id": headers.get("message-id", ""),
             "from": from_raw,
             "sender_name": display_name or sender_addr,
             "sender_email": sender_addr.strip().lower(),
@@ -493,6 +496,24 @@ def main():
     if unsubs_added:
         save_json(PENDING_UNSUBS_FILE, pending_unsubs)
         print(f"Proposte {unsubs_added} disiscrizioni su Telegram.")
+
+    # 3b. CRM Curatori: rileva risposte + follow-up a 7 giorni
+    crm_changed = False
+    try:
+        if curator_crm.process_curator_replies(
+            all_emails, curators_history, pending_emails, client, MODEL, send_telegram_html
+        ):
+            crm_changed = True
+        if curator_crm.propose_7day_followups(
+            pending_emails, curators_history, client, MODEL, send_telegram_html
+        ):
+            crm_changed = True
+    except Exception as e:
+        print(f"[!] Errore CRM curatori: {e}")
+
+    if crm_changed:
+        save_json(CURATORS_HISTORY_FILE, curators_history)
+        save_json(PENDING_EMAILS_FILE, pending_emails)
 
     # 4. DistroKid Spotify -> Curatori + Pulsanti Telegram
     releases = detect_distrokid_spotify(all_emails)

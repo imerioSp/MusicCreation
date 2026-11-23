@@ -3,7 +3,9 @@ import html
 import json
 import mimetypes
 import os
+import time
 from email.message import EmailMessage
+from email.utils import make_msgid
 import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -66,6 +68,14 @@ def main():
     msg["From"] = target["sender_account"]
     msg["To"] = target["to_email"]
     msg["Subject"] = target["subject"]
+    rfc_id = make_msgid(domain="gmail.com")
+    msg["Message-ID"] = rfc_id
+
+    # Mantiene il thread Gmail originale per risposte e follow-up
+    if target.get("in_reply_to"):
+        msg["In-Reply-To"] = target["in_reply_to"]
+        msg["References"] = target["in_reply_to"]
+
     msg.set_content(target["body"])
 
     promo = target.get("promo_card")
@@ -83,14 +93,28 @@ def main():
 
     sender_service = get_gmail_service(target["sender_account"])
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("utf-8")
-    sender_service.users().messages().send(userId="me", body={"raw": raw}).execute()
+    send_body = {"raw": raw}
+    if target.get("gmail_thread_id"):
+        send_body["threadId"] = target["gmail_thread_id"]
+
+    sent_res = sender_service.users().messages().send(userId="me", body=send_body).execute()
 
     target["status"] = "sent"
+    target["sent_at"] = int(time.time())
+    target["gmail_message_id"] = sent_res.get("id", "")
+    target["gmail_thread_id"] = sent_res.get("threadId", target.get("gmail_thread_id", ""))
+    target["rfc_message_id"] = rfc_id
+
     with open(PENDING_FILE, "w", encoding="utf-8") as f:
         json.dump(pending, f, indent=2, ensure_ascii=False)
 
+    kind_label = {
+        "reply": "Risposta curatore inviata!",
+        "followup": "Follow-up (7gg) inviato!",
+    }.get(target.get("kind", "pitch"), "Email inviata!")
+
     notify_telegram(
-        f"✅ <b>Email inviata!</b>\n"
+        f"✅ <b>{kind_label}</b>\n"
         f"📤 <b>Da:</b> <code>{html.escape(target['sender_account'])}</code>\n"
         f"👤 <b>A:</b> {html.escape(target['curator_name'])} (<code>{html.escape(target['to_email'])}</code>)\n"
         f"🎵 <b>Brano:</b> {html.escape(target['title'])}"
@@ -101,5 +125,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as err:
-        notify_telegram(f"❌ <b>Errore invio email curatore ({html.escape(MAIL_ID)}):</b>\n<code>{html.escape(str(err)[:300])}</code>")
+        notify_telegram(f"❌ <b>Errore invio email ({html.escape(MAIL_ID)}):</b>\n<code>{html.escape(str(err)[:300])}</code>")
         raise
