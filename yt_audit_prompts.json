@@ -1,24 +1,49 @@
 {
-  "version": 1,
-  "last_updated": "seo_2026_init",
-  "previous_snapshot": null,
+  "version": 2,
+  "last_updated": "2026-11-23T23:21:51.477487+00:00",
+  "previous_snapshot": {
+    "version": 1,
+    "guidelines": {
+      "itphonk": [
+        "Metti la keyword principale (titolo meme o Phonk / Brazilian Funk / Drift Phonk) nei primi 35-45 caratteri; lunghezza ideale 45-68 caratteri.",
+        "Prime 2 righe della descrizione (max 150 char): hook semantico con query d'uso (car edits, gaming, workout, TikTok) e link Spotify subito sotto.",
+        "Usa esattamente 3-5 hashtag in fondo (i 3 piu forti per primi, sono gli unici mostrati sopra il titolo).",
+        "Tag: mix di query esatte, varianti senza accenti, sottogeneri (drift phonk, brazilian funk, italian phonk) e mood."
+      ],
+      "spim": [
+        "Per traduzioni multilingua: titolo 45-70 char con lingua esplicita nei primi 40 char (es. in Italiano, v cestine) + artista originale.",
+        "Per brani meme/dance: titolo identico alla query esatta cercata su TikTok e Spotify (es. Chicken Potato).",
+        "Prime 2 righe descrizione: frase naturale SEO-rich + link playlist multilingua/Spotify; chiudi con 3-5 hashtag (top 3 per primi).",
+        "Tag: includi titolo originale (anche in alfabeto nativo se K-pop/estero), varianti senza accenti, 'testo', 'versione italiana' e 'ai cover'."
+      ],
+      "thumbnails": [
+        "Struttura il prompt immagine con: soggetto iconico in primo piano sul terzo destro, ottica 35mm f/1.8 con bokeh, rim lighting drammatico e palette complementare dual-tone.",
+        "Mantieni il terzo sinistro scuro e sgombro (spazio negativo per il testo) e l'angolo in basso a destra libero (safe zone timestamp YouTube).",
+        "Inserisci sempre thumbnail_title_text (2-4 parole chiave del titolo del video) + thumbnail_hook (2-3 parole CTR) renderizzati in post-produzione; zero testo dentro l'immagine AI."
+      ]
+    }
+  },
   "guidelines": {
     "itphonk": [
-      "Metti la keyword principale (titolo meme o Phonk / Brazilian Funk / Drift Phonk) nei primi 35-45 caratteri; lunghezza ideale 45-68 caratteri.",
-      "Prime 2 righe della descrizione (max 150 char): hook semantico con query d'uso (car edits, gaming, workout, TikTok) e link Spotify subito sotto.",
-      "Usa esattamente 3-5 hashtag in fondo (i 3 piu forti per primi, sono gli unici mostrati sopra il titolo).",
-      "Tag: mix di query esatte, varianti senza accenti, sottogeneri (drift phonk, brazilian funk, italian phonk) e mood."
+      "Metti la keyword/meme nei primi 40 char; includi 1 emoji tematica e dicitura 'Italian Phonk Meme' (aggiungi #Shorts se verticale).",
+      "Lunghezza ideale titolo: 45-68 caratteri, combinando nome meme virale e sottogenere Phonk esatto.",
+      "Prime 2 righe descrizione: hook semantico con query d'uso (car edits, gaming, TikTok) e link Spotify subito sotto.",
+      "Usa esattamente 3-5 hashtag in fondo alla descrizione (i primi 3 visibili sopra il titolo: #phonk, #italianphonk, #shorts).",
+      "Tag: mix di query esatte meme, sottogeneri (drift phonk, brazilian phonk, italian phonk) e varianti senza accenti."
     ],
     "spim": [
-      "Per traduzioni multilingua: titolo 45-70 char con lingua esplicita nei primi 40 char (es. in Italiano, v cestine) + artista originale.",
-      "Per brani meme/dance: titolo identico alla query esatta cercata su TikTok e Spotify (es. Chicken Potato).",
-      "Prime 2 righe descrizione: frase naturale SEO-rich + link playlist multilingua/Spotify; chiudi con 3-5 hashtag (top 3 per primi).",
-      "Tag: includi titolo originale (anche in alfabeto nativo se K-pop/estero), varianti senza accenti, 'testo', 'versione italiana' e 'ai cover'."
+      "Titolo remix: NOME TRACCIA MAIUSCOLO + (Brazilian Phonk Remix) - Artista originale.",
+      "Titolo multilingua: TRACCIA nella lingua target + – Artista originale (Versione Specifica tra parentesi).",
+      "Per brani meme/dance: query esatta virale TikTok/Spotify accoppiata chiaramente al nome artista.",
+      "Prime 2 righe descrizione: frase naturale SEO-rich con focus su lingua/remix + link playlist Spotify/YouTube.",
+      "Tag: artista originale, varianti titolo in alfabeti nativi, 'ai cover', 'remix' e 'versione [lingua]'.",
+      "Includi 3-5 hashtag mirati a fine descrizione incentrati su artista originale, genere e lingua."
     ],
     "thumbnails": [
-      "Struttura il prompt immagine con: soggetto iconico in primo piano sul terzo destro, ottica 35mm f/1.8 con bokeh, rim lighting drammatico e palette complementare dual-tone.",
-      "Mantieni il terzo sinistro scuro e sgombro (spazio negativo per il testo) e l'angolo in basso a destra libero (safe zone timestamp YouTube).",
-      "Inserisci sempre thumbnail_title_text (2-4 parole chiave del titolo del video) + thumbnail_hook (2-3 parole CTR) renderizzati in post-produzione; zero testo dentro l'immagine AI."
+      "Soggetto iconico nel terzo destro, ottica 35mm f/1.8 con bokeh marcato, rim lighting drammatico e palette dual-tone.",
+      "Terzo sinistro scuro e sgombro per overlay testo; angolo basso a destra pulito per safe zone timestamp YouTube.",
+      "Post-produzione: thumbnail_title_text (2-4 parole chiave) + hook CTR (2-3 parole); nessun testo generato direttamente da AI.",
+      "Palette coerente al mood: toni scuri/elettrici per Phonk e colori pop saturati per release dance/meme."
     ]
   }
 }
