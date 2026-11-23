@@ -233,5 +233,48 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertEqual(out.size, (1280, 720))
         self.assertEqual(out.mode, "RGB")
 
+
+    @patch("yt_catalog_audit.tg_post")
+    def test_send_proposal_card_has_exact_five_button_layout_when_photo_exists(self, mock_tg):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmpdir:
+            img_path = Path(tmpdir) / "cover.jpg"
+            img_path.write_bytes(b"jpg")
+            proposal = {
+                "id": "b1_vid10",
+                "channel": "itphonk",
+                "video_id": "vid10",
+                "preview_thumb_path": str(img_path),
+                "current": {
+                    "is_short": False,
+                    "views": 500,
+                    "views_per_day": 10.0,
+                    "title": "Old Track",
+                    "category_id": "10",
+                    "default_language": "en",
+                    "default_audio_language": "en",
+                },
+                "proposed": {
+                    "new_title": "New Track | Phonk",
+                    "new_description": "Desc #phonk",
+                    "new_tags": ["phonk"],
+                    "new_hashtags": ["phonk"],
+                    "category_id": "10",
+                    "default_language": "en",
+                    "default_audio_language": "en",
+                    "rationale": "CTR",
+                },
+            }
+            yca.send_proposal_card(proposal)
+            rows = mock_tg.call_args.kwargs["data"]["reply_markup"]
+            import json as _json
+            parsed = _json.loads(rows)["inline_keyboard"]
+            labels = [b["text"] for r in parsed for b in r]
+            self.assertEqual(
+                labels,
+                ["✅ Approva tutto", "📝 Solo SEO e Config", "🖼️ Solo cover", "⏭️ Ignora", "❌ Rifiuta"],
+            )
+
 if __name__ == "__main__":
     unittest.main()
