@@ -179,5 +179,101 @@ class TestWebhook(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         mock_spese.assert_called_once_with(10)
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.requests.put")
+    @patch("api.webhook.requests.get")
+    def test_ytaudit_single_approve_dispatches_apply_workflow(self, mock_get, mock_put, mock_post, mock_tg):
+        import base64, json as _json
+        proposals = [{"id": "b1_v1", "batch_id": "b1", "status": "pending"}]
+        mock_get.return_value.json.return_value = {
+            "sha": "sha123",
+            "content": base64.b64encode(_json.dumps(proposals).encode("utf-8")).decode("utf-8"),
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+        mock_put.return_value.status_code = 200
+        mock_put.return_value.raise_for_status.return_value = None
+
+        update = {
+            "callback_query": {
+                "id": "cb_yt_1",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 50},
+                "data": "ytaudit_all:b1_v1",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_put.assert_called_once()
+        mock_post.assert_called_once()
+        dispatch_payload = mock_post.call_args.kwargs["json"]
+        self.assertEqual(dispatch_payload["inputs"], {"target_id": "b1_v1", "apply_mode": "all"})
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.requests.put")
+    @patch("api.webhook.requests.get")
+    def test_ytaudit_reject_does_not_dispatch(self, mock_get, mock_put, mock_post, mock_tg):
+        import base64, json as _json
+        proposals = [{"id": "b1_v2", "batch_id": "b1", "status": "pending"}]
+        mock_get.return_value.json.return_value = {
+            "sha": "sha456",
+            "content": base64.b64encode(_json.dumps(proposals).encode("utf-8")).decode("utf-8"),
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+        mock_put.return_value.status_code = 200
+        mock_put.return_value.raise_for_status.return_value = None
+
+        update = {
+            "callback_query": {
+                "id": "cb_yt_2",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 51},
+                "data": "ytaudit_reject:b1_v2",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_put.assert_called_once()
+        mock_post.assert_not_called()
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.requests.put")
+    @patch("api.webhook.requests.get")
+    def test_ytaudit_batch_all_updates_only_pending(self, mock_get, mock_put, mock_post, mock_tg):
+        import base64, json as _json
+        proposals = [
+            {"id": "b2_v1", "batch_id": "b2", "status": "pending"},
+            {"id": "b2_v2", "batch_id": "b2", "status": "rejected"},
+        ]
+        mock_get.return_value.json.return_value = {
+            "sha": "sha789",
+            "content": base64.b64encode(_json.dumps(proposals).encode("utf-8")).decode("utf-8"),
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+        mock_put.return_value.status_code = 200
+        mock_put.return_value.raise_for_status.return_value = None
+
+        update = {
+            "callback_query": {
+                "id": "cb_yt_3",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 52},
+                "data": "ytaudit_batch_all:b2",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_post.assert_called_once()
+        self.assertEqual(
+            mock_post.call_args.kwargs["json"]["inputs"],
+            {"target_id": "b2", "apply_mode": "batch_all"},
+        )
+        saved = _json.loads(base64.b64decode(mock_put.call_args.kwargs["json"]["content"]).decode("utf-8"))
+        self.assertEqual(saved[0]["status"], "approved_batch")
+        self.assertEqual(saved[1]["status"], "rejected")
+
 if __name__ == "__main__":
     unittest.main()
