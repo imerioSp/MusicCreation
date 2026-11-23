@@ -92,5 +92,32 @@ class TestWebhook(unittest.TestCase):
         self.assertIn("Ciao &lt;Enrico&gt; &amp; Papi", msg_payload["text"])
 
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.trigger_music_workflow")
+    @patch("api.webhook.trigger_grok_translation", return_value=(True, "HTTP 200"))
+    @patch("api.webhook.update_history_and_get_idea")
+    def test_approve_translation_routes_to_grok(self, mock_update, mock_grok, mock_gh, mock_tg):
+        mock_update.return_value = ({
+            "id": "2_3",
+            "title": "You're Under Arrest in Italiano",
+            "prompt": "K-pop Italian adaptation",
+            "genre": "Pop / Dance",
+            "market": "Italian",
+            "channel": "spim ai project (Traduzioni)",
+        }, False)
+        update = {
+            "callback_query": {
+                "id": "cb4",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 21},
+                "data": "approve:2_3",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_grok.assert_called_once()
+        mock_gh.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

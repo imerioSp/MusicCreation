@@ -12,6 +12,11 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ALLOWED_USER_ID = os.environ.get("ALLOWED_USER_ID", "")
 TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "").strip()
+GROK_TRANSLATION_WEBHOOK_URL = (
+    os.environ.get("GROK_TRANSLATION_WEBHOOK_URL", "").strip()
+    or os.environ.get("GROK_WEBHOOK_URL", "").strip()
+)
+GROK_WEBHOOK_KEY = os.environ.get("GROK_WEBHOOK_KEY", "").strip()
 
 OWNER = "imerioSp"
 REPO = "MusicCreation"
@@ -98,6 +103,35 @@ def update_quality_rating(idea_id, rating):
     return _mutate_history_with_retry(_mut, f"Rate quality {rating} for {idea_id}")
 
 
+def is_translation_idea(idea):
+    channel = str(idea.get("channel") or "").lower()
+    return "traduz" in channel or "translat" in channel
+
+
+def trigger_grok_translation(idea):
+    if not GROK_TRANSLATION_WEBHOOK_URL:
+        return False, "GROK_TRANSLATION_WEBHOOK_URL non configurato su Vercel"
+
+    artist_name = resolve_artist_name(idea)
+    payload = {
+        "event": "generate_translation",
+        "idea_id": str(idea.get("id", "")),
+        "title": idea.get("title", ""),
+        "artist": artist_name,
+        "channel": "spimaiproject",
+        "genre": idea.get("genre", ""),
+        "market": idea.get("market", ""),
+        "summary": idea.get("summary", ""),
+        "prompt": idea.get("prompt", ""),
+    }
+    headers = {"Content-Type": "application/json"}
+    if GROK_WEBHOOK_KEY:
+        headers["Authorization"] = f"Bearer {GROK_WEBHOOK_KEY}"
+
+    r = requests.post(GROK_TRANSLATION_WEBHOOK_URL, json=payload, headers=headers, timeout=15)
+    return 200 <= r.status_code < 300, f"HTTP {r.status_code}"
+
+
 def trigger_music_workflow(idea):
     artist_name = resolve_artist_name(idea)
     payload = {
@@ -164,17 +198,30 @@ def handle_callback(call):
 
         safe_title = html.escape(str(idea["title"]))
         if action == "approve":
-            ok, artist_name = trigger_music_workflow(idea)
-            if ok:
-                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Workflow avviato!"})
-                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                tg_post("sendMessage", {
-                    "chat_id": chat_id,
-                    "text": f"🚀 <b>Avviata generazione per:</b> {safe_title}\n🎤 <b>Canale:</b> {html.escape(artist_name)}",
-                    "parse_mode": "HTML",
-                })
+            if is_translation_idea(idea):
+                ok, detail = trigger_grok_translation(idea)
+                if ok:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Traduzione inviata a Grok Bot!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                    tg_post("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": f"🤖 <b>Traduzione delegata a Grok Bot:</b> {safe_title}\n🌍 <b>Mercato:</b> {html.escape(str(idea.get('market', '')))}",
+                        "parse_mode": "HTML",
+                    })
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore Grok Bot: {detail}"})
             else:
-                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio GitHub Actions."})
+                ok, artist_name = trigger_music_workflow(idea)
+                if ok:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Workflow avviato!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                    tg_post("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": f"🚀 <b>Avviata generazione per:</b> {safe_title}\n🎤 <b>Canale:</b> {html.escape(artist_name)}",
+                        "parse_mode": "HTML",
+                    })
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio GitHub Actions."})
         else:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Idea scartata e salvata in memoria."})
             tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
