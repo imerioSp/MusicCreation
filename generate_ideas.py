@@ -65,9 +65,9 @@ def load_learned_idea_rules():
         return ""
 
 def generate_new_ideas(history):
-    approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"]
-    rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"]
-    all_titles = [h["title"] for h in history]
+    approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-20:]
+    rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-20:]
+    all_titles = [h["title"] for h in history][-120:]
 
     prompt = f"""
 Fai un'analisi di mercato dei trend più cercati su YouTube e Spotify nelle ultime 24 ore, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:

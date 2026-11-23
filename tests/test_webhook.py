@@ -64,14 +64,14 @@ class TestWebhook(unittest.TestCase):
     @patch("api.webhook.trigger_music_workflow", return_value=(True, "ItPhonk"))
     @patch("api.webhook.update_history_and_get_idea")
     def test_approve_flow_html_escaped(self, mock_update, mock_trigger, mock_tg):
-        mock_update.return_value = {
+        mock_update.return_value = ({
             "id": "1_1",
             "title": "Ciao <Enrico> & Papi",
             "prompt": "phonk prompt",
             "genre": "Phonk",
             "market": "Italian",
             "channel": "ItPhonk",
-        }
+        }, False)
         update = {
             "callback_query": {
                 "id": "cb3",

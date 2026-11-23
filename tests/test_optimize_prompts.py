@@ -34,5 +34,24 @@ class TestOptimizePrompts(unittest.TestCase):
         self.assertIn("v2", reason)
 
 
+
+    def test_prompts_json_integrity(self):
+        data = op.load_json("prompts.json", {})
+        for key in ("itphonk", "spim", "traduzioni"):
+            self.assertIn(key, data.get("songwriting", {}))
+            self.assertTrue(len(data["songwriting"][key]["learned_guidelines"]) >= 2)
+        self.assertIn("cover_art", data)
+        self.assertIn("ideas", data)
+
+    def test_compact_history_strips_old_rejected(self):
+        history = [
+            {"id": "1000000000_1", "status": "rejected", "title": "Old", "prompt": "long", "summary": "long"},
+            {"id": "1000000000_2", "status": "approved", "title": "Keep", "prompt": "keep", "summary": "keep"},
+        ]
+        n = op.compact_history(history, max_age_days=45)
+        self.assertEqual(n, 1)
+        self.assertNotIn("prompt", history[0])
+        self.assertIn("prompt", history[1])
+
 if __name__ == "__main__":
     unittest.main()

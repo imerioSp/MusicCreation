@@ -12,6 +12,7 @@ permissions:
 jobs:
   optimize:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -34,4 +35,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add prompts.json history.json
-          git diff --staged --quiet || (git commit -m "Auto-optimize prompts from YouTube & Telegram feedback" && git push)
+          git diff --staged --quiet || (git commit -m "Auto-optimize prompts from YouTube & Telegram feedback" && git pull --rebase --autostash origin main && git push)

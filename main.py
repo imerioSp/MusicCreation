@@ -168,8 +168,8 @@ def phase_1_generate_song(theme, genre, destination_folder):
     print("\n=== PHASE 1: Songwriting, Struttura Audio & Social Pack ===")
     prompt = f"Write a full viral song package based on the following theme. Musical style: {genre}.\n\nTheme: {theme}"
 
-    resp = _call_with_retry(
-        lambda: client.models.generate_content(
+    def _gen_song():
+        r = client.models.generate_content(
             model=TEXT_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -177,11 +177,12 @@ def phase_1_generate_song(theme, genre, destination_folder):
                 response_mime_type="application/json",
                 response_schema=SongPackage,
             ),
-        ),
-        label="Phase 1 (Songwriting)",
-    )
+        )
+        if r.parsed is None:
+            raise ValueError("Phase 1: risposta Gemini vuota (parsed=None).")
+        return r.parsed
 
-    pkg: SongPackage = resp.parsed
+    pkg: SongPackage = _call_with_retry(_gen_song, label="Phase 1 (Songwriting)")
     raw_slug = re.sub(r"[^a-zA-Z0-9_\s-]", "", pkg.title.strip())
     song_slug = re.sub(r"\s+", "_", raw_slug).lower() or "viral_song"
 

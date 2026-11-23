@@ -1,3 +1,4 @@
+import time
 import html
 import json
 import os
@@ -27,6 +28,36 @@ class OptimizedPrompts(BaseModel):
     cover_art_guidelines: list[str] = Field(min_length=2, max_length=5)
     ideas_guidelines: list[str] = Field(min_length=2, max_length=5)
     changelog_summary: str
+
+
+
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise RuntimeError(f"Chiamata API fallita dopo {retries} tentativi: {last_err}") from last_err
+
+
+def compact_history(history: list[dict], max_age_days: int = 45) -> int:
+    """Rimuove prompt e summary dai record 'rejected' piu vecchi di max_age_days per evitare il limite 1MB di GitHub."""
+    cutoff = time.time() - (max_age_days * 86400)
+    compacted = 0
+    for item in history:
+        if item.get("status") != "rejected":
+            continue
+        raw_id = str(item.get("id", ""))
+        ts_part = raw_id.split("_")[0]
+        if ts_part.isdigit() and int(ts_part) < cutoff:
+            if "prompt" in item or "summary" in item:
+                item.pop("prompt", None)
+                item.pop("summary", None)
+                compacted += 1
+    return compacted
 
 
 def load_json(path, default):
@@ -227,15 +258,20 @@ Approvate: {json.dumps(_compact(approved), ensure_ascii=False)}
 Scartate: {json.dumps(_compact(rejected), ensure_ascii=False)}
 """
 
-    resp = client.models.generate_content(
-        model=TEXT_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=OptimizedPrompts,
-        ),
-    )
-    res: OptimizedPrompts = resp.parsed
+    def _run_opt():
+        r = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=OptimizedPrompts,
+            ),
+        )
+        if r.parsed is None:
+            raise ValueError("Risposta Gemini vuota o bloccata dai filtri.")
+        return r.parsed
+
+    res: OptimizedPrompts = _call_with_retry(_run_opt)
 
     snapshot = {k: v for k, v in current_prompts.items() if k != "previous_snapshot"}
     new_prompts = json.loads(json.dumps(snapshot))
@@ -272,7 +308,14 @@ def main():
     if not current_prompts:
         raise RuntimeError("prompts.json mancante o vuoto.")
 
-    updated_yt = refresh_youtube_stats(history)
+    try:
+        updated_yt = refresh_youtube_stats(history)
+    except Exception as e:
+        print(f"⚠️ Impossibile aggiornare stats YouTube (proseguo con feedback Telegram): {e}")
+        updated_yt = 0
+    compacted = compact_history(history)
+    if compacted:
+        print(f"🧹 Compattati {compacted} record rejected obsoleti in history.json.")
     save_json(HISTORY_FILE, history)
 
     new_prompts, summary = optimize_prompts(history, current_prompts)

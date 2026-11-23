@@ -2,6 +2,7 @@ import base64
 import html
 import json
 import os
+import time
 import requests
 from flask import Flask, request
 
@@ -10,6 +11,7 @@ app = Flask(__name__)
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 ALLOWED_USER_ID = os.environ.get("ALLOWED_USER_ID", "")
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "").strip()
 
 OWNER = "imerioSp"
 REPO = "MusicCreation"
@@ -37,66 +39,63 @@ def resolve_artist_name(idea):
     return "ItPhonk" if "itphonk" in raw else "spim ai project"
 
 
+def _mutate_history_with_retry(mutator_fn, commit_msg, retries=3):
+    """Legge, modifica e salva history.json su GitHub con retry automatico su 409 Conflict."""
+    for attempt in range(retries):
+        r = requests.get(HISTORY_URL, headers=GH_HEADERS, timeout=10)
+        r.raise_for_status()
+        data = r.json()
+        sha = data["sha"]
+        history = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+
+        result, changed = mutator_fn(history)
+        if not changed:
+            return result
+
+        encoded = base64.b64encode(
+            json.dumps(history, indent=2, ensure_ascii=False).encode("utf-8")
+        ).decode("utf-8")
+        put_payload = {
+            "message": commit_msg,
+            "content": encoded,
+            "sha": sha,
+            "branch": "main",
+        }
+        put_r = requests.put(HISTORY_URL, headers=GH_HEADERS, json=put_payload, timeout=10)
+        if put_r.status_code == 409 and attempt < retries - 1:
+            time.sleep(0.6 * (attempt + 1))
+            continue
+        put_r.raise_for_status()
+        return result
+    raise RuntimeError("Conflitto persistente su history.json dopo 3 tentativi.")
+
+
 def update_history_and_get_idea(idea_id, new_status):
-    r = requests.get(HISTORY_URL, headers=GH_HEADERS, timeout=10)
-    r.raise_for_status()
-    data = r.json()
-    sha = data["sha"]
-    history = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+    def _mut(history):
+        for item in history:
+            if item.get("id") == idea_id:
+                prev_status = item.get("status")
+                if prev_status == new_status:
+                    return (item, True), False  # already_processed=True
+                item["status"] = new_status
+                return (item, False), True
+        return (None, False), False
 
-    target_idea = None
-    for item in history:
-        if item.get("id") == idea_id:
-            item["status"] = new_status
-            target_idea = item
-            break
-
-    if not target_idea:
-        return None
-
-    encoded = base64.b64encode(
-        json.dumps(history, indent=2, ensure_ascii=False).encode("utf-8")
-    ).decode("utf-8")
-    put_payload = {
-        "message": f"Mark idea {idea_id} as {new_status}",
-        "content": encoded,
-        "sha": sha,
-        "branch": "main",
-    }
-    put_r = requests.put(HISTORY_URL, headers=GH_HEADERS, json=put_payload, timeout=10)
-    put_r.raise_for_status()
-    return target_idea
+    return _mutate_history_with_retry(_mut, f"Mark idea {idea_id} as {new_status}")
 
 
 def update_quality_rating(idea_id, rating):
-    r = requests.get(HISTORY_URL, headers=GH_HEADERS, timeout=10)
-    r.raise_for_status()
-    data = r.json()
-    sha = data["sha"]
-    history = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+    def _mut(history):
+        for item in reversed(history):
+            slug_match = idea_id.lower() in str(item.get("title", "")).lower().replace(" ", "_")
+            if item.get("id") == idea_id or slug_match:
+                if item.get("quality_rating") == rating:
+                    return item, False
+                item["quality_rating"] = rating
+                return item, True
+        return None, False
 
-    target = None
-    for item in reversed(history):
-        if item.get("id") == idea_id or idea_id.lower() in str(item.get("title", "")).lower().replace(" ", "_"):
-            item["quality_rating"] = rating
-            target = item
-            break
-
-    if not target:
-        return None
-
-    encoded = base64.b64encode(
-        json.dumps(history, indent=2, ensure_ascii=False).encode("utf-8")
-    ).decode("utf-8")
-    put_payload = {
-        "message": f"Rate quality {rating} for {target.get('id', idea_id)}",
-        "content": encoded,
-        "sha": sha,
-        "branch": "main",
-    }
-    put_r = requests.put(HISTORY_URL, headers=GH_HEADERS, json=put_payload, timeout=10)
-    put_r.raise_for_status()
-    return target
+    return _mutate_history_with_retry(_mut, f"Rate quality {rating} for {idea_id}")
 
 
 def trigger_music_workflow(idea):
@@ -131,6 +130,7 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+
     if action in ("rate_top", "rate_low"):
         rating = "top" if action == "rate_top" else "low"
         try:
@@ -152,9 +152,14 @@ def handle_callback(call):
     new_status = "approved" if action == "approve" else "rejected"
 
     try:
-        idea = update_history_and_get_idea(idea_id, new_status)
+        idea, already_done = update_history_and_get_idea(idea_id, new_status)
         if not idea:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Idea non trovata in history.json."})
+            return
+
+        if already_done:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione già registrata!"})
+            tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
             return
 
         safe_title = html.escape(str(idea["title"]))
@@ -187,6 +192,10 @@ def handle_callback(call):
 def webhook():
     if request.method == "GET":
         return "Bot webhook attivo!", 200
+
+    if TELEGRAM_WEBHOOK_SECRET:
+        if request.headers.get("X-Telegram-Bot-Api-Secret-Token", "") != TELEGRAM_WEBHOOK_SECRET:
+            return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}
     if "callback_query" in update:

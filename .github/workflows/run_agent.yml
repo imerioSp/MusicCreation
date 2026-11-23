@@ -32,6 +32,7 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -61,13 +62,12 @@ jobs:
         run: python main.py
 
       - name: Upload output to Google Drive & Notify Telegram
+        id: upload_drive
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
-          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
-          GROK_WEBHOOK_KEY: ${{ secrets.GROK_WEBHOOK_KEY }}
           IDEA_ID: ${{ github.event.inputs.idea_id || '' }}
         run: |
           sudo apt-get update && sudo apt-get install -y rclone
@@ -76,6 +76,9 @@ jobs:
 
           SONG_NAME=$(ls output/*_gemini_composition.txt 2>/dev/null | head -n 1 | xargs -r basename | sed 's/_gemini_composition.txt//')
           FOLDER_NAME="$(date +%Y-%m-%d_%H%M)_${SONG_NAME:-track}"
+
+          echo "SONG_NAME=${SONG_NAME}" >> "$GITHUB_ENV"
+          echo "FOLDER_NAME=${FOLDER_NAME}" >> "$GITHUB_ENV"
 
           echo "Caricamento su Google Drive in: suno_viral_agent/${FOLDER_NAME}/"
           rclone copy output/ "gdrive:suno_viral_agent/${FOLDER_NAME}/" -v
@@ -96,14 +99,41 @@ jobs:
           MSG=$(printf "✅ Ok fatto! Trovi i file qui:\n🎨 %s\n📁 %s\n🔗 %s%s" "$ARTIST_NAME" "$FOLDER_NAME" "$DRIVE_URL" "$YT_SECTION")
 
           RATE_ID="${IDEA_ID:-${SONG_NAME:-track}}"
+          RATE_ID="${RATE_ID:0:48}"
           REPLY_MARKUP="{\"inline_keyboard\":[[{\"text\":\"🔥 Audio/Cover Top\",\"callback_data\":\"rate_top:${RATE_ID}\"},{\"text\":\"👎 Qualità bassa\",\"callback_data\":\"rate_low:${RATE_ID}\"}]]}"
 
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+          TG_RESP=$(curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=${MSG}" \
-            --data-urlencode "reply_markup=${REPLY_MARKUP}"
+            --data-urlencode "reply_markup=${REPLY_MARKUP}")
 
-          export SONG_NAME FOLDER_NAME
+          if ! echo "$TG_RESP" | grep -q '"ok":true'; then
+            echo "⚠️ Invio con pulsanti fallito ($TG_RESP), riprovo senza pulsanti..."
+            curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${MSG}"
+          fi
+
+      - name: Commit updated history.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Track YouTube video IDs in history.json"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push && break
+              sleep 3
+            done
+          fi
+
+      - name: Notify Grok Bot Webhook
+        continue-on-error: true
+        env:
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
+          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
+          GROK_WEBHOOK_KEY: ${{ secrets.GROK_WEBHOOK_KEY }}
+        run: |
           if [ -f notify_grok.py ]; then
             python notify_grok.py
           else
@@ -120,13 +150,6 @@ jobs:
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
             --data-urlencode "text=${MSG}"
-
-      - name: Commit updated history.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add history.json
-          git diff --staged --quiet || (git commit -m "Track YouTube video IDs in history.json" && git push)
 
       - name: Upload generated files
         uses: actions/upload-artifact@v4
