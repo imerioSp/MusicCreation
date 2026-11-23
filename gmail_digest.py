@@ -1,10 +1,12 @@
 import base64
 import datetime
+import email.utils
 import html
 import json
 import os
 import re
 import time
+import urllib.parse
 import requests
 from google import genai
 from google.genai import types
@@ -26,6 +28,8 @@ ACCOUNTS = [
 
 CURATORS_HISTORY_FILE = "curators_history.json"
 PENDING_EMAILS_FILE = "pending_emails.json"
+PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
+GMAIL_PROMPTS_FILE = "gmail_prompts.json"
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
@@ -43,11 +47,40 @@ def save_json(path, data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def parse_json_text(text):
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
+
+
+def parse_json_text(text, expect_array=False):
     cleaned = text.strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
     cleaned = re.sub(r"\s*```$", "", cleaned)
-    return json.loads(cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        pattern = r"\[.*\]" if expect_array else r"\{.*\}"
+        match = re.search(pattern, cleaned, re.S)
+        if not match:
+            raise
+        return json.loads(match.group(0))
+
+
+def load_prompt_guidelines(section, subkey=None):
+    data = load_json(GMAIL_PROMPTS_FILE, {})
+    node = data.get(section, [])
+    if subkey and isinstance(node, dict):
+        node = node.get(subkey, [])
+    if not node:
+        return ""
+    return "\nLINEE GUIDA APPRESE (applica rigorosamente):\n" + "\n".join(f"- {r}" for r in node) + "\n"
 
 
 def get_gmail_service(refresh_token):
@@ -63,6 +96,22 @@ def get_gmail_service(refresh_token):
         ],
     )
     return build("gmail", "v1", credentials=creds, cache_discovery=False)
+
+
+def parse_unsubscribe_headers(headers):
+    raw_unsub = headers.get("list-unsubscribe", "")
+    raw_post = headers.get("list-unsubscribe-post", "")
+    if not raw_unsub:
+        return None
+    urls = re.findall(r"<(https?://[^>]+)>", raw_unsub, re.IGNORECASE)
+    mailtos = re.findall(r"<(mailto:[^>]+)>", raw_unsub, re.IGNORECASE)
+    if not urls and not mailtos:
+        return None
+    return {
+        "unsubscribe_url": urls[0] if urls else "",
+        "unsubscribe_mailto": mailtos[0] if mailtos else "",
+        "one_click": "one-click" in raw_post.lower() and bool(urls),
+    }
 
 
 def extract_body_and_attachments(payload):
@@ -84,12 +133,16 @@ def extract_body_and_attachments(payload):
             body_text = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
         elif mime == "text/html" and body.get("data") and not body_text:
             raw_html = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
+            raw_html = re.sub(r"<(?:br|p|div|li|tr)[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
             body_text = re.sub(r"<[^>]+>", " ", raw_html)
         for sub in part.get("parts", []):
             walk(sub)
 
     walk(payload)
-    return re.sub(r"\s+", " ", body_text).strip(), attachments
+    # Preserva i ritorni a capo per le regex (es. DistroKid Artista/Titolo)
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in body_text.splitlines()]
+    clean_body = "\n".join(ln for ln in lines if ln)
+    return clean_body, attachments
 
 
 def fetch_unread_last_24h(account_email, refresh_token):
@@ -105,15 +158,20 @@ def fetch_unread_last_24h(account_email, refresh_token):
         full = service.users().messages().get(userId="me", id=m["id"], format="full").execute()
         headers = {h["name"].lower(): h["value"] for h in full.get("payload", {}).get("headers", [])}
         body_text, attachments = extract_body_and_attachments(full.get("payload", {}))
+        from_raw = headers.get("from", "")
+        display_name, sender_addr = email.utils.parseaddr(from_raw)
         results.append({
             "account": account_email,
             "message_id": m["id"],
-            "from": headers.get("from", ""),
+            "from": from_raw,
+            "sender_name": display_name or sender_addr,
+            "sender_email": sender_addr.strip().lower(),
             "subject": headers.get("subject", ""),
             "date": headers.get("date", ""),
             "snippet": full.get("snippet", ""),
-            "body": body_text[:1500],
+            "body": body_text[:1800],
             "attachments": attachments,
+            "unsubscribe_info": parse_unsubscribe_headers(headers),
         })
     return results
 
@@ -121,6 +179,8 @@ def fetch_unread_last_24h(account_email, refresh_token):
 def detect_distrokid_spotify(all_emails):
     releases = []
     promo_cards = []
+    seen_urls = set()
+
     for e in all_emails:
         if "distrokid.com" not in e["from"].lower():
             continue
@@ -131,6 +191,7 @@ def detect_distrokid_spotify(all_emails):
                     "message_id": e["message_id"],
                     "subject": e["subject"],
                     "filename": att["filename"],
+                    "decoded_filename": urllib.parse.unquote(att["filename"]),
                     "attachment_id": att["attachment_id"],
                 })
 
@@ -144,17 +205,35 @@ def detect_distrokid_spotify(all_emails):
         url_match = re.search(r"https://open\.spotify\.com/(?:album|track)/[A-Za-z0-9]+", body)
         if not url_match:
             continue
+        spotify_url = url_match.group(0)
+        if spotify_url in seen_urls:
+            continue
+        seen_urls.add(spotify_url)
 
-        artist_m = re.search(r"(?:Artista|Artist)\s*:\s*([^\n\*]+)", body, re.IGNORECASE)
-        title_m = re.search(r"(?:Titolo dell'album|Album title|Title)\s*:\s*([^\n\*]+)", body, re.IGNORECASE)
+        artist_m = re.search(
+            r"(?:Artista|Artist)\s*:\s*([^\n\*]+?)(?:\s+(?:Titolo|Album|Title|Numero)|$)",
+            body,
+            re.IGNORECASE | re.MULTILINE,
+        )
+        title_m = re.search(
+            r"(?:Titolo dell'album|Album title|Title)\s*:\s*([^\n\*]+?)(?:\s+(?:Numero|Tracks|Questo)|$)",
+            body,
+            re.IGNORECASE | re.MULTILINE,
+        )
         artist = artist_m.group(1).strip() if artist_m else "spim ai project"
         title = title_m.group(1).strip() if title_m else subj
         is_itphonk = "itphonk" in artist.lower()
 
         matched_card = None
+        needle = title.lower()[:12]
         for pc in promo_cards:
-            if title.lower()[:12] in pc["subject"].lower() or title.lower()[:12] in pc["filename"].lower():
-                matched_card = pc
+            if needle in pc["subject"].lower() or needle in pc["decoded_filename"].lower():
+                matched_card = {
+                    "account": pc["account"],
+                    "message_id": pc["message_id"],
+                    "filename": pc["filename"],
+                    "attachment_id": pc["attachment_id"],
+                }
                 break
 
         releases.append({
@@ -163,15 +242,66 @@ def detect_distrokid_spotify(all_emails):
             "artist": "ItPhonk" if is_itphonk else "spim ai project",
             "genre": "Phonk / Brazilian Funk / Drift Phonk" if is_itphonk else "Dance / EDM / Eurodance / Hard Techno / Glitchcore",
             "title": title,
-            "spotify_url": url_match.group(0),
+            "spotify_url": spotify_url,
             "promo_card": matched_card,
         })
     return releases
 
 
+def collect_unsubscribe_candidates(all_emails, pending_unsubs):
+    """Raccoglie mittenti con header List-Unsubscribe non ancora gestiti (né kept né unsubscribed né pending)."""
+    decided = {
+        (u.get("account", "").lower(), u.get("sender_email", "").lower())
+        for u in pending_unsubs
+        if u.get("status") in ("pending", "approved", "unsubscribed", "manual_link_sent", "kept")
+    }
+    candidates = {}
+    for e in all_emails:
+        uinfo = e.get("unsubscribe_info")
+        sender_email = e.get("sender_email", "")
+        if not uinfo or not sender_email:
+            continue
+        key = (e["account"].lower(), sender_email)
+        if key in decided:
+            continue
+        if key not in candidates:
+            candidates[key] = {
+                "account": e["account"],
+                "sender_email": sender_email,
+                "sender_name": e.get("sender_name") or sender_email,
+                "sample_subject": e.get("subject", "")[:120],
+                "count_24h": 1,
+                **uinfo,
+            }
+        else:
+            candidates[key]["count_24h"] += 1
+    return list(candidates.values())
+
+
+def split_telegram_chunks(text, max_len=3900):
+    """Divide il testo rispettando i ritorni a capo per non spezzare tag HTML."""
+    if len(text) <= max_len:
+        return [text]
+    chunks, current = [], []
+    cur_len = 0
+    for line in text.splitlines(keepends=True):
+        if cur_len + len(line) > max_len and current:
+            chunks.append("".join(current))
+            current, cur_len = [], 0
+        if len(line) > max_len:
+            for i in range(0, len(line), max_len):
+                chunks.append(line[i:i + max_len])
+        else:
+            current.append(line)
+            cur_len += len(line)
+    if current:
+        chunks.append("".join(current))
+    return chunks
+
+
 def send_telegram_html(text, reply_markup=None):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    chunks = [text[i:i + 3900] for i in range(0, len(text), 3900)]
+    chunks = split_telegram_chunks(text)
     for idx, chunk in enumerate(chunks):
         payload = {
             "chat_id": TELEGRAM_CHAT_ID,
@@ -183,13 +313,12 @@ def send_telegram_html(text, reply_markup=None):
             payload["reply_markup"] = reply_markup
         r = requests.post(url, json=payload, timeout=15)
         if not r.ok:
-            # Fallback testo semplice se HTML ha tag malformati
             payload.pop("parse_mode", None)
             requests.post(url, json=payload, timeout=15)
 
 
-# --- SOTTO-PROMPT 1: Triage & Resoconto ---
-def run_subprompt_1_digest(all_emails):
+# --- SOTTO-PROMPT 1: Triage, Bollette & Candidati Disiscrizione ---
+def run_subprompt_1_digest(all_emails, unsub_candidates):
     compact = [
         {
             "account": e["account"],
@@ -199,42 +328,69 @@ def run_subprompt_1_digest(all_emails):
         }
         for e in all_emails
     ]
+    compact_unsub = [
+        {
+            "account": c["account"],
+            "sender_name": c["sender_name"],
+            "sender_email": c["sender_email"],
+            "sample_subject": c["sample_subject"],
+            "count_24h": c["count_24h"],
+        }
+        for c in unsub_candidates
+    ]
+    digest_rules = load_prompt_guidelines("digest_guidelines")
+    unsub_rules = load_prompt_guidelines("unsubscribe_guidelines")
+
     prompt = f"""
 Sei un assistente esecutivo. Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
 {json.dumps(compact, ensure_ascii=False)}
 
-Restituisci ESCLUSIVAMENTE un oggetto JSON valido con queste 2 chiavi:
+Candidati con header List-Unsubscribe rilevati oggi:
+{json.dumps(compact_unsub, ensure_ascii=False)}
+{digest_rules}{unsub_rules}
+Restituisci ESCLUSIVAMENTE un oggetto JSON valido con queste 3 chiavi:
 1. "digest_html": resoconto ordinato e sintetico in italiano, formattato in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>), suddiviso per singolo indirizzo email e per categoria (Musica/DistroKid, Avvisi tecnici/Account, Lavoro, Finanza/Abbonamenti, Promo). Per gli account con 0 email scrivi brevemente "Nessuna nuova email".
 2. "billing_items": lista di oggetti per eventuali abbonamenti, bollette, fatture, ricevute d'ordine o rinnovi rilevati (chiavi: "account", "service", "amount", "frequency", "notes"). Se non ce ne sono, restituisci [].
+3. "recommended_unsubscribes": lista di oggetti selezionati SOLO dai candidati sopra che sembrano newsletter promozionali/inutili da cui conviene disiscriversi (chiavi: "account", "sender_email", "reason"). Escludi servizi transazionali o essenziali. Massimo 8 elementi per giorno.
 """
-    resp = client.models.generate_content(
-        model=MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(response_mime_type="application/json"),
-    )
-    return parse_json_text(resp.text)
+    def _call():
+        resp = client.models.generate_content(
+            model=MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json"),
+        )
+        return parse_json_text(resp.text, expect_array=False)
+
+    return _call_with_retry(_call)
 
 
 # --- SOTTO-PROMPT 2: Confronto Prezzi Web ---
 def run_subprompt_2_billing(billing_items):
+    billing_rules = load_prompt_guidelines("billing_guidelines")
     prompt = f"""
 Hai trovato questi abbonamenti, bollette, fatture o rinnovi nelle email dell'utente:
 {json.dumps(billing_items, ensure_ascii=False)}
-
+{billing_rules}
 Usa Google Search per verificare i prezzi aggiornati sul mercato italiano/europeo di servizi alternativi equivalenti più economici.
 Restituisci un confronto compatto in italiano in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>), evidenziando per ogni voce: costo attuale, 2-3 alternative più economiche, risparmio stimato e un consiglio pratico in 1 riga.
 """
-    resp = client.models.generate_content(
-        model=MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
-    )
-    return resp.text.strip()
+    def _call():
+        resp = client.models.generate_content(
+            model=MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
+        )
+        return resp.text.strip()
+
+    return _call_with_retry(_call)
 
 
 # --- SOTTO-PROMPT 3: Curatori Spotify + Email ---
 def run_subprompt_3_curators(release, excluded_emails):
     promo_name = release["promo_card"]["filename"] if release["promo_card"] else "Nessuna Promo Card allegata"
+    channel_key = "itphonk" if release["artist"] == "ItPhonk" else "spim"
+    curator_rules = load_prompt_guidelines("curator_guidelines", channel_key)
+
     prompt = f"""
 È stata pubblicata una nuova uscita su Spotify via DistroKid:
 - Artista: {release['artist']}
@@ -242,7 +398,7 @@ def run_subprompt_3_curators(release, excluded_emails):
 - Link Spotify: {release['spotify_url']}
 - Genere: {release['genre']}
 - Promo Card da allegare: {promo_name}
-
+{curator_rules}
 BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
 {json.dumps(excluded_emails, ensure_ascii=False)}
 
@@ -253,12 +409,15 @@ Compito:
 Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi esatte:
 "curator_name", "playlist_name", "to_email", "subject", "body".
 """
-    resp = client.models.generate_content(
-        model=MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
-    )
-    return parse_json_text(resp.text)
+    def _call():
+        resp = client.models.generate_content(
+            model=MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
+        )
+        return parse_json_text(resp.text, expect_array=True)
+
+    return _call_with_retry(_call)
 
 
 def main():
@@ -271,8 +430,11 @@ def main():
         except Exception as e:
             print(f"[!] Errore lettura {acc}: {e}")
 
-    # 1. Resoconto principale
-    digest_data = run_subprompt_1_digest(all_emails)
+    pending_unsubs = load_json(PENDING_UNSUBS_FILE, [])
+    unsub_candidates = collect_unsubscribe_candidates(all_emails, pending_unsubs)
+
+    # 1. Resoconto principale + selezione disiscrizioni
+    digest_data = run_subprompt_1_digest(all_emails, unsub_candidates)
     today_str = datetime.datetime.now().strftime("%d/%m/%Y")
     send_telegram_html(f"📬 <b>Resoconto Gmail — {today_str}</b>\n\n{digest_data.get('digest_html', 'Nessun dato.')}")
 
@@ -282,7 +444,57 @@ def main():
         billing_html = run_subprompt_2_billing(billing_items)
         send_telegram_html(f"💶 <b>Confronto Prezzi &amp; Alternative</b>\n\n{billing_html}")
 
-    # 3. DistroKid Spotify -> Curatori + Pulsanti Telegram
+    # 3. Proposte di disiscrizione con consenso su Telegram
+    cand_map = {(c["account"].lower(), c["sender_email"].lower()): c for c in unsub_candidates}
+    rec_unsubs = digest_data.get("recommended_unsubscribes", []) or []
+    ts_unsub = int(time.time())
+    unsubs_added = 0
+    for idx, rec in enumerate(rec_unsubs, start=1):
+        key = (str(rec.get("account", "")).lower(), str(rec.get("sender_email", "")).lower())
+        cand = cand_map.get(key)
+        if not cand:
+            continue
+        uid = f"u_{ts_unsub}_{idx}"
+        method_label = "Automatica (One-Click)" if cand["one_click"] else (
+            "Automatica (via email)" if cand["unsubscribe_mailto"] else "Link diretto"
+        )
+        record = {
+            "id": uid,
+            "status": "pending",
+            "timestamp": ts_unsub,
+            "account": cand["account"],
+            "sender_name": cand["sender_name"],
+            "sender_email": cand["sender_email"],
+            "sample_subject": cand["sample_subject"],
+            "reason": rec.get("reason", "Newsletter promozionale"),
+            "unsubscribe_url": cand["unsubscribe_url"],
+            "unsubscribe_mailto": cand["unsubscribe_mailto"],
+            "one_click": cand["one_click"],
+        }
+        pending_unsubs.append(record)
+        unsubs_added += 1
+
+        msg = (
+            f"🧹 <b>Vuoi disiscriverti da questo servizio?</b>\n"
+            f"📥 <b>Account:</b> <code>{html.escape(record['account'])}</code>\n"
+            f"🏷️ <b>Servizio:</b> {html.escape(record['sender_name'])} (<code>{html.escape(record['sender_email'])}</code>)\n"
+            f"✉️ <b>Esempio:</b> <i>{html.escape(record['sample_subject'])}</i>\n"
+            f"💡 <b>Motivo:</b> {html.escape(record['reason'])}\n"
+            f"⚙️ <b>Modalità:</b> {method_label}"
+        )
+        kb = {
+            "inline_keyboard": [[
+                {"text": "🚫 Disiscriviti", "callback_data": f"unsub_yes:{uid}"},
+                {"text": "✅ Mantieni", "callback_data": f"unsub_no:{uid}"},
+            ]]
+        }
+        send_telegram_html(msg, reply_markup=kb)
+
+    if unsubs_added:
+        save_json(PENDING_UNSUBS_FILE, pending_unsubs)
+        print(f"Proposte {unsubs_added} disiscrizioni su Telegram.")
+
+    # 4. DistroKid Spotify -> Curatori + Pulsanti Telegram
     releases = detect_distrokid_spotify(all_emails)
     if not releases:
         print("Nessuna nuova uscita DistroKid su Spotify nelle ultime 24h.")
@@ -291,6 +503,9 @@ def main():
     curators_history = load_json(CURATORS_HISTORY_FILE, [])
     pending_emails = load_json(PENDING_EMAILS_FILE, [])
 
+    processed_spotify_urls = {
+        item.get("spotify_url") for item in pending_emails if item.get("spotify_url")
+    }
     cutoff = time.time() - (30 * 86400)
     excluded = sorted({
         item["to_email"].strip().lower()
@@ -299,6 +514,10 @@ def main():
     })
 
     for rel in releases:
+        if rel["spotify_url"] in processed_spotify_urls:
+            print(f"Uscita già processata in precedenza: {rel['title']} ({rel['spotify_url']})")
+            continue
+
         proposals = run_subprompt_3_curators(rel, excluded)
         ts = int(time.time())
         for idx, p in enumerate(proposals, start=1):
@@ -321,6 +540,8 @@ def main():
             record = {
                 "id": mail_id,
                 "status": "pending",
+                "timestamp": ts,
+                "spotify_url": rel["spotify_url"],
                 "sender_account": rel["sender_account"],
                 "source_account": rel["source_account"],
                 "artist": rel["artist"],

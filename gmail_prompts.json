@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "last_updated": "init",
+  "previous_snapshot": null,
+  "digest_guidelines": [
+    "Metti sempre in cima gli avvisi operativi critici (deploy falliti, disconnessioni social, sicurezza, scadenze).",
+    "Raggruppa offerte di lavoro LinkedIn e newsletter promozionali in righe ultra-compatte per non allungare il messaggio."
+  ],
+  "billing_guidelines": [
+    "Confronta sempre i prezzi in Euro sul mercato italiano/europeo, includendo eventuali trucchi come abbonamento web diretto vs Google Play."
+  ],
+  "curator_guidelines": {
+    "itphonk": [
+      "Privilegia playlist Spotify Phonk, Brazilian Funk e Drift Phonk attive con email pubblica verificata.",
+      "Mantieni il pitch diretto, citando energia per car edits, gym e short-form video."
+    ],
+    "spim": [
+      "Privilegia playlist Spotify Dance, Eurodance, Hard Techno e virali TikTok con email pubblica verificata.",
+      "Evidenzia la natura catchy e l'alta replayability del brano."
+    ]
+  },
+  "unsubscribe_guidelines": [
+    "Proponi la disiscrizione per negozi, promo Black Friday, moda, viaggi e newsletter ad alta frequenza.",
+    "Non proporre mai servizi transazionali o essenziali (DistroKid, GitHub, Vercel, Google, PayPal, banche, utenze)."
+  ]
+}

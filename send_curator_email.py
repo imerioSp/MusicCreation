@@ -68,7 +68,6 @@ def main():
     msg["Subject"] = target["subject"]
     msg.set_content(target["body"])
 
-    # Scarica la Promo Card dall'account sorgente e la allega
     promo = target.get("promo_card")
     if promo and promo.get("message_id") and promo.get("attachment_id"):
         src_service = get_gmail_service(promo.get("account") or target["source_account"])
@@ -82,7 +81,6 @@ def main():
         maintype, subtype = (ctype or "image/jpeg").split("/", 1)
         msg.add_attachment(file_bytes, maintype=maintype, subtype=subtype, filename=promo["filename"])
 
-    # Invia dall'account artista (itphonk0@gmail.com o spimaiproject@gmail.com)
     sender_service = get_gmail_service(target["sender_account"])
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("utf-8")
     sender_service.users().messages().send(userId="me", body={"raw": raw}).execute()
@@ -100,4 +98,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as err:
+        notify_telegram(f"❌ <b>Errore invio email curatore ({html.escape(MAIL_ID)}):</b>\n<code>{html.escape(str(err)[:300])}</code>")
+        raise
