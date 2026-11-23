@@ -231,22 +231,18 @@ def handle_spese_command(chat_id):
 
         active.sort(key=lambda x: x.get("next_renewal_date") or "9999-12-31")
         tot_m = 0.0
-        lines = ["💶 <b>Scadenzario Abbonamenti Attivi</b>
-"]
+        lines = ["💶 <b>Scadenzario Abbonamenti Attivi</b>\n"]
         for s in active:
             amt = float(s.get("amount_eur") or 0.0)
             freq = s.get("frequency", "monthly")
             m_cost = amt / 12.0 if freq == "yearly" else (amt / 3.0 if freq == "quarterly" else amt)
             tot_m += m_cost
             lines.append(
-                f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq})
-"
+                f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq})\n"
                 f"  📅 Rinnovo: <code>{html.escape(s.get('next_renewal_date', 'N/D'))}</code> | <code>{html.escape(s.get('account', ''))}</code>"
             )
-        lines.append(f"
-📊 <b>Totale stimato:</b> ~{tot_m:.2f} €/mese (~{tot_m * 12:.2f} €/anno)")
-        tg_post("sendMessage", {"chat_id": chat_id, "text": "
-".join(lines), "parse_mode": "HTML"})
+        lines.append(f"\n📊 <b>Totale stimato:</b> ~{tot_m:.2f} €/mese (~{tot_m * 12:.2f} €/anno)")
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
     except Exception as e:
         tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore lettura /spese: {str(e)[:150]}"})
 
