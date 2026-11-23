@@ -129,8 +129,17 @@ class TestGmailDigest(unittest.TestCase):
             with open(pend_path, "w", encoding="utf-8") as f:
                 json.dump([], f)
 
+            unsub_path = os.path.join(tmp, "pending_unsubscribes.json")
+            subs_path = os.path.join(tmp, "subscriptions.json")
+            with open(unsub_path, "w", encoding="utf-8") as f:
+                json.dump([], f)
+            with open(subs_path, "w", encoding="utf-8") as f:
+                json.dump([], f)
+
             with patch.object(gd, "CURATORS_HISTORY_FILE", hist_path), \
-                 patch.object(gd, "PENDING_EMAILS_FILE", pend_path):
+                 patch.object(gd, "PENDING_EMAILS_FILE", pend_path), \
+                 patch.object(gd, "PENDING_UNSUBS_FILE", unsub_path), \
+                 patch.object(gd, "SUBSCRIPTIONS_FILE", subs_path):
                 gd.main()
 
             # Sotto-prompt 2 non deve partire se billing_items è vuoto

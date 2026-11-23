@@ -235,7 +235,7 @@ def handle_spese_command(chat_id):
         for s in active:
             amt = float(s.get("amount_eur") or 0.0)
             freq = s.get("frequency", "monthly")
-            m_cost = amt / 12.0 if freq == "yearly" else (amt / 3.0 if freq == "quarterly" else amt)
+            m_cost = amt / 12.0 if freq == "yearly" else (amt / 3.0 if freq == "quarterly" else (amt * 4.33 if freq == "weekly" else amt))
             tot_m += m_cost
             lines.append(
                 f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq})\n"
@@ -446,4 +446,10 @@ def webhook():
     update = request.get_json(silent=True) or {}
     if "callback_query" in update:
         handle_callback(update["callback_query"])
+    elif "message" in update:
+        msg = update["message"]
+        uid = str(msg.get("from", {}).get("id", ""))
+        text = str(msg.get("text", "")).strip()
+        if (not ALLOWED_USER_ID or uid == str(ALLOWED_USER_ID)) and text.startswith("/spese"):
+            handle_spese_command(msg["chat"]["id"])
     return "OK", 200

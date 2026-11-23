@@ -513,6 +513,8 @@ def main():
         print(f"Proposte {unsubs_added} disiscrizioni su Telegram.")
 
     # 3b. CRM Curatori: rileva risposte + follow-up a 7 giorni
+    curators_history = load_json(CURATORS_HISTORY_FILE, [])
+    pending_emails = load_json(PENDING_EMAILS_FILE, [])
     crm_changed = False
     try:
         if curator_crm.process_curator_replies(
@@ -535,9 +537,6 @@ def main():
     if not releases:
         print("Nessuna nuova uscita DistroKid su Spotify nelle ultime 24h.")
         return
-
-    curators_history = load_json(CURATORS_HISTORY_FILE, [])
-    pending_emails = load_json(PENDING_EMAILS_FILE, [])
 
     processed_spotify_urls = {
         item.get("spotify_url") for item in pending_emails if item.get("spotify_url")
