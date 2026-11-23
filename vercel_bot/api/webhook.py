@@ -271,8 +271,10 @@ def handle_callback(call):
             "ytaudit_all": ("approved_all", "all"),
             "ytaudit_meta": ("approved_meta", "meta"),
             "ytaudit_thumb": ("approved_thumb", "thumb"),
+            "ytaudit_ignore": ("ignored", None),
             "ytaudit_reject": ("rejected", None),
             "ytaudit_batch_all": ("approved_batch", "batch_all"),
+            "ytaudit_batch_ignore": ("ignored", None),
             "ytaudit_batch_reject": ("rejected", None),
         }
         if action not in mode_map:
@@ -294,7 +296,8 @@ def handle_callback(call):
                 YT_PROPOSALS_URL, _mut_yt, f"YT audit {action} {idea_id}"
             )
             if matched == 0:
-                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita o non trovata."})
+                msg_zero = "Riepilogo chiuso (nessuna proposta rimasta)." if action == "ytaudit_batch_ignore" else "Proposta già gestita o non trovata."
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": msg_zero})
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
                 return
 
@@ -311,7 +314,8 @@ def handle_callback(call):
                 else:
                     tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore avvio workflow (HTTP {disp.status_code})."})
             else:
-                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Scartate {matched} proposte."})
+                toast = f"Ignorate {matched} proposte (nessun feedback negativo)." if new_status == "ignored" else f"Scartate {matched} proposte."
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": toast})
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
         except Exception as e:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})

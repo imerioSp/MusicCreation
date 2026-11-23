@@ -277,5 +277,40 @@ class TestWebhook(unittest.TestCase):
         self.assertEqual(saved[0]["status"], "approved_batch")
         self.assertEqual(saved[1]["status"], "rejected")
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.requests.put")
+    @patch("api.webhook.requests.get")
+    def test_ytaudit_batch_ignore_marks_only_pending_ignored_without_dispatch(self, mock_get, mock_put, mock_post, mock_tg):
+        import base64, json as _json
+        proposals = [
+            {"id": "b3_v1", "batch_id": "b3", "status": "pending"},
+            {"id": "b3_v2", "batch_id": "b3", "status": "applied_all"},
+        ]
+        mock_get.return_value.json.return_value = {
+            "sha": "sha999",
+            "content": base64.b64encode(_json.dumps(proposals).encode("utf-8")).decode("utf-8"),
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+        mock_put.return_value.status_code = 200
+        mock_put.return_value.raise_for_status.return_value = None
+
+        update = {
+            "callback_query": {
+                "id": "cb_yt_4",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 53},
+                "data": "ytaudit_batch_ignore:b3",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_put.assert_called_once()
+        mock_post.assert_not_called()
+        saved = _json.loads(base64.b64decode(mock_put.call_args.kwargs["json"]["content"]).decode("utf-8"))
+        self.assertEqual(saved[0]["status"], "ignored")
+        self.assertEqual(saved[1]["status"], "applied_all")
+
 if __name__ == "__main__":
     unittest.main()

@@ -599,6 +599,7 @@ def send_proposal_card(p):
     second_row = []
     if has_photo:
         second_row.append({"text": "🖼️ Solo Cover", "callback_data": f"ytaudit_thumb:{p['id']}"})
+    second_row.append({"text": "⏭️ Ignora", "callback_data": f"ytaudit_ignore:{p['id']}"})
     second_row.append({"text": "❌ Scarta", "callback_data": f"ytaudit_reject:{p['id']}"})
     buttons.append(second_row)
     markup = {"inline_keyboard": buttons}
@@ -716,10 +717,15 @@ def main():
                 ),
                 "parse_mode": "HTML",
                 "reply_markup": {
-                    "inline_keyboard": [[
-                        {"text": f"🚀 Approva TUTTE ({len(created)})", "callback_data": f"ytaudit_batch_all:{batch_id}"},
-                        {"text": "🗑️ Scarta TUTTE", "callback_data": f"ytaudit_batch_reject:{batch_id}"},
-                    ]]
+                    "inline_keyboard": [
+                        [
+                            {"text": f"🚀 Approva TUTTE ({len(created)})", "callback_data": f"ytaudit_batch_all:{batch_id}"},
+                            {"text": "🗑️ Scarta TUTTE", "callback_data": f"ytaudit_batch_reject:{batch_id}"},
+                        ],
+                        [
+                            {"text": "⏭️ Ignora rimanenti", "callback_data": f"ytaudit_batch_ignore:{batch_id}"},
+                        ],
+                    ]
                 },
             },
         )
