@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -53,7 +53,9 @@ class VideoOptimizationProposal(BaseModel):
     default_language: Optional[str] = Field(default=None, description="Codice ISO lingua titolo/descrizione (es. it, cs, en).")
     default_audio_language: Optional[str] = Field(default=None, description="Codice ISO lingua audio (es. it, cs, en).")
     suggest_new_thumbnail: bool = Field(description="True solo se video 16:9 (non Short) e la copertina va migliorata.")
-    thumbnail_prompt: str = Field(default="", description="Prompt dettagliato in inglese 16:9 no-text con safe-zone in basso a destra se suggest_new_thumbnail=True.")
+    thumbnail_prompt: str = Field(default="", description="Art-direction prompt in inglese per 16:9: soggetto focale gigante sul lato destro, lato sinistro pulito/scuro come spazio negativo per testo, rim lighting, safe-zone in basso a destra, ZERO testo nell'immagine.")
+    thumbnail_hook: str = Field(default="", description="2-3 parole MAIUSCOLE ad altissimo CTR nella lingua del video, complementari al titolo (NON ripetere il titolo). Es: 'BASSI ASSURDI', 'VERSIONE IT', 'DROP PAZZESCO'.")
+    thumbnail_badge: str = Field(default="", description="Mini etichetta breve 1-2 parole in maiuscolo (es. 'ITPHONK', 'ITALIANO', 'DRIFT PHONK').")
     pinned_comment: str = Field(default="", description="Breve domanda/CTA nella lingua del video da fissare nei commenti per stimolare risposte.")
 
 
@@ -364,8 +366,12 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
    - 10-15 tag puliti (totale <480 char): query esatte, varianti senza accenti/errori comuni, titolo originale in lingua nativa se cover/traduzione, sottogenere e contesto d'uso.
 4. CONFIGURAZIONI:
    - category_id="10" (Music) e codici ISO coerenti per default_language e default_audio_language.
-5. MINIATURA 16:9 (solo se NON e uno Short):
-   - Regola dei 3 elementi, 1 soggetto focale enorme leggibile su mobile in 0.5s, contrasto elevato, angolo in basso a destra libero (per il badge durata YouTube), ZERO testo nell'immagine.
+5. MINIATURA 16:9 — METTITI NEI PANNI DI UN ESPERTO GRAPHIC DESIGNER YOUTUBE (solo se NON e uno Short):
+   - Obiettivo: massimizzare il CTR nel feed mobile (superare lo "Squint Test" in 0.5 secondi).
+   - Composizione asimmetrica (Regola dei Terzi): posiziona il soggetto focale principale ENORME e super espressivo/iconico sul LATO DESTRO del frame, con rim lighting cinematico e sfondo con bokeh/profondita.
+   - Lascia il TERZO SINISTRO piu scuro e sgombro (spazio negativo) per ospitare il nostro hook tipografico, e lascia pulito l'angolo in basso a destra (timestamp YouTube).
+   - Palette ad altissimo contrasto complementare (es. giallo acido/nero, ciano/magenta, rosso fuoco/blu notte). ZERO testo dentro `thumbnail_prompt`.
+   - Compila `thumbnail_hook` con 2-3 parole ultra-incisive che creino curiosita/emozione SENZA ripetere il titolo, e `thumbnail_badge` con 1-2 parole di contesto.
 6. PINNED COMMENT:
    - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
@@ -392,16 +398,138 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
     if v["is_short"]:
         prop.suggest_new_thumbnail = False
         prop.thumbnail_prompt = ""
+        prop.thumbnail_hook = ""
+        prop.thumbnail_badge = ""
     return prop
 
 
-def generate_preview_thumbnail(prompt_text, proposal_id):
+def _load_bold_font(size: int):
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+        "/system/fonts/Roboto-Bold.ttf",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size=size)
+    return ImageFont.load_default()
+
+
+def _extract_vibrant_accent(img: Image.Image) -> tuple[int, int, int]:
+    """Estrae un colore d'accento saturo e luminoso dall'artwork (fallback: giallo elettrico CTR)."""
+    small = img.resize((48, 27), Image.Resampling.BILINEAR).convert("HSV")
+    best_rgb = (255, 224, 0)
+    best_score = -1.0
+    for h, s, v in small.getdata():
+        if s > 140 and v > 150:
+            score = s * 1.2 + v
+            if score > best_score:
+                best_score = score
+                best_rgb = Image.new("HSV", (1, 1), (h, min(255, int(s * 1.1)), 255)).convert("RGB").getpixel((0, 0))
+    return best_rgb
+
+
+def render_pro_thumbnail(raw_img: Image.Image, hook_text: str = "", badge_text: str = "") -> Image.Image:
+    """Applica post-produzione da Graphic Designer: crop 16:9, color grading, scrim sinistro, badge e hook tipografico."""
+    w, h = 1280, 720
+    img = ImageOps.fit(raw_img.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS)
+
+    # 1) Color grading CTR (contrasto, saturazione e nitidezza per spiccare nel feed mobile)
+    img = ImageEnhance.Contrast(img).enhance(1.12)
+    img = ImageEnhance.Color(img).enhance(1.14)
+    img = ImageEnhance.Sharpness(img).enhance(1.15)
+
+    hook = re.sub(r"\s+", " ", (hook_text or "").strip().upper())[:36]
+    badge = re.sub(r"\s+", " ", (badge_text or "").strip().upper())[:22]
+    if not hook and not badge:
+        return img
+
+    accent = _extract_vibrant_accent(img)
+
+    # 2) Gradient scrim scuro solo sul lato sinistro (lascia il soggetto a destra luminoso)
+    grad_row = Image.new("L", (w, 1), 0)
+    fade_end = int(w * 0.56)
+    for x in range(fade_end):
+        alpha = int(205 * ((1.0 - (x / fade_end)) ** 1.35))
+        grad_row.putpixel((x, 0), alpha)
+    alpha_mask = grad_row.resize((w, h), Image.Resampling.BILINEAR)
+    dark_layer = Image.new("RGBA", (w, h), (6, 8, 14, 255))
+    dark_layer.putalpha(alpha_mask)
+    composed = Image.alpha_composite(img.convert("RGBA"), dark_layer).convert("RGB")
+    draw = ImageDraw.Draw(composed)
+
+    # 3) Pill badge in alto a sinistra
+    if badge:
+        b_font = _load_bold_font(30)
+        pad_x, pad_y = 20, 10
+        tw = int(draw.textlength(badge, font=b_font))
+        bx, by = 56, 52
+        draw.rounded_rectangle(
+            [bx, by, bx + tw + pad_x * 2, by + 48],
+            radius=12,
+            fill=accent,
+            outline=(0, 0, 0),
+            width=3,
+        )
+        draw.text((bx + pad_x, by + pad_y - 2), badge, font=b_font, fill=(10, 10, 12))
+
+    # 4) Hook tipografico gigante sul terzo sinistro (max 3 righe, ultima riga in colore d'accento)
+    if hook:
+        max_w = 575
+        font_size = 104 if len(hook) <= 14 else (88 if len(hook) <= 24 else 76)
+        h_font = _load_bold_font(font_size)
+
+        words = hook.split()
+        lines, cur = [], ""
+        for word in words:
+            cand = f"{cur} {word}".strip()
+            if draw.textlength(cand, font=h_font) <= max_w or not cur:
+                cur = cand
+            else:
+                lines.append(cur)
+                cur = word
+        if cur:
+            lines.append(cur)
+        lines = lines[:3]
+
+        bbox = h_font.getbbox("Ag")
+        line_h = int((bbox[3] - bbox[1]) * 1.18)
+        total_h = line_h * len(lines)
+        start_y = max(130, (h - total_h) // 2 + 15)
+
+        for idx, line in enumerate(lines):
+            ly = start_y + idx * line_h
+            is_highlight = (len(lines) > 1 and idx == len(lines) - 1) or (len(lines) == 1)
+            fill_col = accent if is_highlight else (255, 255, 255)
+            # Soft drop shadow + thick crisp stroke
+            draw.text((62, ly + 8), line, font=h_font, fill=(0, 0, 0))
+            draw.text(
+                (56, ly),
+                line,
+                font=h_font,
+                fill=fill_col,
+                stroke_width=10,
+                stroke_fill=(0, 0, 0),
+            )
+
+    return composed
+
+
+def generate_preview_thumbnail(prompt_text, proposal_id, hook_text="", badge_text=""):
     os.makedirs(PREVIEWS_DIR, exist_ok=True)
+    designer_brief = (
+        "Act as an elite YouTube thumbnail art director and graphic designer crafting a viral, ultra-high-CTR 16:9 widescreen image. "
+        "Asymmetric Rule of Thirds composition: place ONE massive, hyper-expressive focal subject on the RIGHT side of the frame with dramatic cinematic rim lighting, shallow depth of field, and vivid complementary color contrast. "
+        "Keep the LEFT third darker and uncluttered as clean negative space, and keep the bottom-right corner uncluttered for the YouTube duration badge. "
+        "Must pass the mobile squint test in 0.5 seconds. Strictly ZERO text, letters, numbers, or watermarks inside the image. "
+        f"Scene brief: {prompt_text}"
+    )
     try:
         res = _call_with_retry(
             lambda: client.models.generate_content(
                 model=IMAGE_MODEL,
-                contents=f"Generate a 16:9 widescreen YouTube thumbnail optimized for mobile CTR (single massive focal subject, max 3 visual elements, vivid high-contrast color separation, clean bottom-right corner for YouTube timestamp badge, strictly zero text inside image): {prompt_text}",
+                contents=designer_brief,
             ),
             label=f"Thumbnail {proposal_id}",
             retries=2,
@@ -409,12 +537,11 @@ def generate_preview_thumbnail(prompt_text, proposal_id):
         )
         for part in res.candidates[0].content.parts:
             if part.inline_data:
-                img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-                # Center-crop 16:9 senza distorsione (evita immagini schiacciate)
-                img = ImageOps.fit(img, (1280, 720), method=Image.Resampling.LANCZOS)
+                raw_img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
+                final_img = render_pro_thumbnail(raw_img, hook_text=hook_text, badge_text=badge_text)
                 out_path = os.path.join(PREVIEWS_DIR, f"{proposal_id}.jpg")
-                for q in (88, 78, 68):
-                    img.save(out_path, "JPEG", quality=q, optimize=True)
+                for q in (90, 82, 72):
+                    final_img.save(out_path, "JPEG", quality=q, optimize=True)
                     if os.path.getsize(out_path) <= 1_900_000:
                         break
                 return out_path
@@ -555,7 +682,7 @@ def main():
                 pid = f"{batch_id}_{v['video_id']}"
                 thumb_path = None
                 if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
-                    thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid)
+                    thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid, hook_text=prop.thumbnail_hook, badge_text=prop.thumbnail_badge)
 
                 record = {
                     "id": pid,

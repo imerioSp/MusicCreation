@@ -16,9 +16,10 @@
       "Tag: includi titolo originale (anche in alfabeto nativo se K-pop/estero), varianti senza accenti, 'testo', 'versione italiana' e 'ai cover'."
     ],
     "thumbnails": [
-      "Regola dei 3 elementi: 1 solo soggetto focale enorme al centro/sinistra, sfondo non affollato, leggibile in 0.5s su mobile.",
-      "Altissimo contrasto cromatico e illuminazione cinematica; mantieni pulito l'angolo in basso a destra (badge durata YouTube).",
-      "Zero testo dentro l'immagine per evitare artefatti AI; la grafica deve amplificare l'emozione del titolo senza ripeterlo."
+      "Agisci come graphic designer YouTube: soggetto focale enorme sul lato destro (regola dei terzi) con rim light e sfondo sfocato, lato sinistro pulito per il testo.",
+      "Colori complementari ad altissimo contrasto (es. ciano/magenta, giallo elettrico/nero, rosso/blu) leggibili in 0.5s su schermo mobile (Squint Test).",
+      "Zero testo dentro l'immagine generata: la tipografia ad alto CTR (2-3 parole complementari al titolo, mai ripetitive) viene applicata in post-produzione.",
+      "Mantieni l'angolo in basso a destra scuro e privo di dettagli importanti (safe zone per il timestamp YouTube)."
     ]
   }
 }
