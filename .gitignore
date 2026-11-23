@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+client_secret.json
+output/
+repo_dump*.txt
+nome:
+.env
