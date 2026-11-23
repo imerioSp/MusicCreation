@@ -97,5 +97,38 @@
     "market": "Czech / Italian",
     "id": "1795362804_3",
     "status": "rejected"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "No Maria Io Esco Funk",
+    "summary": "Gancio vocale immediato (0-3s) con il campionamento dell'urlo teatrale di Tina Cipollari ('No Maria, io esco!'). Stile Brazilian Funk / Montagem a 130 BPM, caratterizzato da rullante sincopato tipico carioca, bassline 808 ultra-distorta e cowbell aggressivi. Forte potenziale di conversione da TikTok/Reels a Spotify per via dell'uso trasversale come audio-reazione nei video di dissing, litigi e situazioni imbarazzanti. Finestra evergreen con picco di viralità nelle ultime 48h.",
+    "prompt": "Aggressive Brazilian Funk Montagem, Italian Phonk fusion, 130 BPM, distorted raw 808 sub bass, repetitive syncopated baile funk percussion, metallic pitched cowbells, chopped and pitched female voice yelling with heavy reverb in the intro 'No Maria io esco', rhythmic vocal chops, high energy baile favela groove, punchy kick, lo-fi grit, underground club banger",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795467245_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Cucumber Salad",
+    "summary": "Concept brainrot/food ispirato al fenomeno globale di Logan Moffitt ('Sometimes you need to eat an entire cucumber'). Traccia Eurodance / Meme Dance a 145 BPM con cassa dritta martellante, foley sonoro di affettamento crunch e un ritornello ipnotico ('Cucumber, cucumber, cucumber salad!'). Titolo SEO 1:1 identico alla query di punta su TikTok e Spotify. Finestra attiva con potenziale di superare 1.000 streaming organici nei primi 3-5 giorni grazie alla fanbase FoodTok.",
+    "prompt": "90s Eurodance meets modern Meme EDM, 145 BPM, euphoric bright synth leads, energetic 4-on-the-floor kick, bouncy bassline, crisp acoustic cucumber crunch sound effects in the drop, repetitive catchy robotic and cute vocals repeating 'Cucumber cucumber cucumber salad', infectious hook, festival meme pop, ultra danceable and funny",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795467245_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Europapa v češtině & in Italiano (AI Multilingual Version)",
+    "summary": "Idea 80/20 esplorativa ad alto potenziale europeo: adattamento AI dell'inno rave/gabberpop 'Europapa'. Saturazione pari a zero per la combinazione Ceco + Italiano su YouTube. Mercato bonus a concorrenza nulla: Polonia e Slovacchia. Strategia visual: Short di 15 secondi con 'flag swipe' ritmico sincronizzato sul drop a 150 BPM (IT -> CS -> PL) per guidare la retention verso il video integrale multilingua.",
+    "prompt": "Happy Hardcore and Gabberpop fusion, 150 BPM, nostalgic 90s Eurodance synths, fast distorted kick, anthemic catchy chorus alternating male vocals in Czech and Italian singing the euphoric 'Euro-pa-pa' melody, epic build-up, hands-in-the-air rave energy, polished punchy modern mix",
+    "genre": "Pop / Dance",
+    "market": "Czech",
+    "id": "1795467245_3",
+    "status": "proposed"
   }
 ]
