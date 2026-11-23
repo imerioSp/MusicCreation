@@ -205,5 +205,25 @@ class TestYtCatalogAudit(unittest.TestCase):
             self.assertTrue(len(data["guidelines"][key]) >= 1)
 
 
+
+    def test_opportunity_score_flags_hashtag_stuffing_and_long_title(self):
+        clean_vid = {
+            "privacy_status": "public",
+            "tags": ["a", "b", "c", "d", "e", "f"],
+            "description": ("Descrizione SEO completa con link https://open.spotify.com/track/1 " * 4) + "#phonk #music #itphonk",
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "title": "Titolo Mobile Friendly Perfetto | ItPhonk",
+            "views": 50,
+            "is_short": True,
+        }
+        stuffed_vid = dict(
+            clean_vid,
+            title="Titolo Lunghissimo Che Viene Tagliato Su Smartphone E Perde CTR " * 2,
+            description=clean_vid["description"] + " #a #b #c #d #e",
+        )
+        self.assertGreater(yca.opportunity_score(stuffed_vid), yca.opportunity_score(clean_vid))
+
 if __name__ == "__main__":
     unittest.main()

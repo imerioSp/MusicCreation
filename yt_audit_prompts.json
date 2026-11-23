@@ -1,20 +1,24 @@
 {
   "version": 1,
-  "last_updated": "init",
+  "last_updated": "seo_2026_init",
   "previous_snapshot": null,
   "guidelines": {
     "itphonk": [
-      "Inserisci sempre la keyword Phonk o Brazilian Funk / Drift Phonk nel titolo entro i primi 45 caratteri.",
-      "Mantieni i titoli brevi, ad alto CTR e coerenti con le query TikTok/gaming/car edits.",
-      "Inserisci link Spotify (se noto), CTA breve e 3-5 hashtag mirati in fondo alla descrizione."
+      "Metti la keyword principale (titolo meme o Phonk / Brazilian Funk / Drift Phonk) nei primi 35-45 caratteri; lunghezza ideale 45-68 caratteri.",
+      "Prime 2 righe della descrizione (max 150 char): hook semantico con query d'uso (car edits, gaming, workout, TikTok) e link Spotify subito sotto.",
+      "Usa esattamente 3-5 hashtag in fondo (i 3 piu forti per primi, sono gli unici mostrati sopra il titolo).",
+      "Tag: mix di query esatte, varianti senza accenti, sottogeneri (drift phonk, brazilian funk, italian phonk) e mood."
     ],
     "spim": [
-      "Per le traduzioni multilingua esplicita sempre la lingua nel titolo (es. in Italiano, v cestine) e cross-linka le altre versioni in descrizione.",
-      "Per i brani meme/dance usa il titolo identico alla query cercata dagli utenti su TikTok e Spotify.",
-      "Usa tag misti: query esatte, varianti senza accenti, genere musicale e nome progetto."
+      "Per traduzioni multilingua: titolo 45-70 char con lingua esplicita nei primi 40 char (es. in Italiano, v cestine) + artista originale.",
+      "Per brani meme/dance: titolo identico alla query esatta cercata su TikTok e Spotify (es. Chicken Potato).",
+      "Prime 2 righe descrizione: frase naturale SEO-rich + link playlist multilingua/Spotify; chiudi con 3-5 hashtag (top 3 per primi).",
+      "Tag: includi titolo originale (anche in alfabeto nativo se K-pop/estero), varianti senza accenti, 'testo', 'versione italiana' e 'ai cover'."
     ],
     "thumbnails": [
-      "Soggetto centrale enorme ad altissimo contrasto, leggibile su schermo mobile, palette satura, zero testo illeggibile."
+      "Regola dei 3 elementi: 1 solo soggetto focale enorme al centro/sinistra, sfondo non affollato, leggibile in 0.5s su mobile.",
+      "Altissimo contrasto cromatico e illuminazione cinematica; mantieni pulito l'angolo in basso a destra (badge durata YouTube).",
+      "Zero testo dentro l'immagine per evitare artefatti AI; la grafica deve amplificare l'emozione del titolo senza ripeterlo."
     ]
   }
 }

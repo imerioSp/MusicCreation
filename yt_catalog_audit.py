@@ -53,7 +53,8 @@ class VideoOptimizationProposal(BaseModel):
     default_language: Optional[str] = Field(default=None, description="Codice ISO lingua titolo/descrizione (es. it, cs, en).")
     default_audio_language: Optional[str] = Field(default=None, description="Codice ISO lingua audio (es. it, cs, en).")
     suggest_new_thumbnail: bool = Field(description="True solo se video 16:9 (non Short) e la copertina va migliorata.")
-    thumbnail_prompt: str = Field(default="", description="Prompt dettagliato in inglese 16:9 no-text se suggest_new_thumbnail=True.")
+    thumbnail_prompt: str = Field(default="", description="Prompt dettagliato in inglese 16:9 no-text con safe-zone in basso a destra se suggest_new_thumbnail=True.")
+    pinned_comment: str = Field(default="", description="Breve domanda/CTA nella lingua del video da fissare nei commenti per stimolare risposte.")
 
 
 class MetaPromptUpdate(BaseModel):
@@ -305,18 +306,22 @@ def opportunity_score(v):
     if v["privacy_status"] != "public":
         return -1
     score = 0.0
+    desc = v.get("description", "")
+    hashtags_count = len(re.findall(r"#\w+", desc))
     if len(v["tags"]) < 5:
-        score += 30
-    if len(v["description"]) < 120:
         score += 25
-    if "#" not in v["description"]:
+    if len(desc) < 150:
+        score += 25
+    if hashtags_count == 0 or hashtags_count > 5:
         score += 15
+    if "http" not in desc.lower():
+        score += 10
     if v["category_id"] != "10":
         score += 20
     if not v["default_language"] or not v["default_audio_language"]:
         score += 15
-    if len(v["title"]) < 20 or len(v["title"]) > 85:
-        score += 10
+    if len(v["title"]) < 20 or len(v["title"]) > 75:
+        score += 15
     if 100 <= v["views"] <= 50000:
         score += 15
     if not v["is_short"]:
@@ -346,8 +351,23 @@ DATI ATTUALI DEL VIDEO:
 - Categoria: {v['category_id']} | Lingua titolo: {v['default_language']} | Lingua audio: {v['default_audio_language']}
 - Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}
 
-Proponi miglioramenti concreti e ad alto impatto senza snaturare l'identita del brano.
-Preserva SEMPRE eventuali link Spotify, social o crediti gia presenti nella descrizione attuale.
+APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
+1. TITOLO (CTR + Mobile SEO):
+   - Keyword principale nei primi 35-45 caratteri; lunghezza ideale 45-70 caratteri (evita troncamenti su smartphone).
+   - Rispecchia esattamente la query di ricerca reale su YouTube/TikTok/Spotify senza clickbait fuorviante.
+   - Se e uno Short, mantieni #Shorts in coda.
+2. DESCRIZIONE (SEO Semantica & Above-the-Fold):
+   - Prime 150 caratteri: 1-2 frasi naturali con keyword primaria e secondaria (e la porzione piu indicizzata e visibile nello snippet).
+   - Inserisci/preserva subito dopo i link (Spotify, playlist, altre lingue, crediti) senza mai rimuovere URL gia presenti.
+   - Chiudi con ESATTAMENTE 3-5 hashtag mirati: metti i 3 piu importanti per primi (YouTube mostra sopra al titolo solo i primi 3).
+3. TAG (Disambiguazione & Long-Tail):
+   - 10-15 tag puliti (totale <480 char): query esatte, varianti senza accenti/errori comuni, titolo originale in lingua nativa se cover/traduzione, sottogenere e contesto d'uso.
+4. CONFIGURAZIONI:
+   - category_id="10" (Music) e codici ISO coerenti per default_language e default_audio_language.
+5. MINIATURA 16:9 (solo se NON e uno Short):
+   - Regola dei 3 elementi, 1 soggetto focale enorme leggibile su mobile in 0.5s, contrasto elevato, angolo in basso a destra libero (per il badge durata YouTube), ZERO testo nell'immagine.
+6. PINNED COMMENT:
+   - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
 
     def _run_prop():
@@ -381,7 +401,7 @@ def generate_preview_thumbnail(prompt_text, proposal_id):
         res = _call_with_retry(
             lambda: client.models.generate_content(
                 model=IMAGE_MODEL,
-                contents=f"Generate a 16:9 widescreen YouTube thumbnail (high contrast, ultra-clean focal subject, zero text inside image): {prompt_text}",
+                contents=f"Generate a 16:9 widescreen YouTube thumbnail optimized for mobile CTR (single massive focal subject, max 3 visual elements, vivid high-contrast color separation, clean bottom-right corner for YouTube timestamp badge, strictly zero text inside image): {prompt_text}",
             ),
             label=f"Thumbnail {proposal_id}",
             retries=2,
@@ -435,6 +455,7 @@ def build_proposal_html(p, is_photo: bool) -> str:
         f"<b>Hashtag:</b> {html.escape(hashtags_preview)}\n"
         f"<b>Config:</b> cat {html.escape(cat_diff)} | lang {html.escape(lang_diff)}\n\n"
         f"<i>Perché:</i> {html.escape(_clip(new.get('rationale', ''), rat_limit))}"
+        + (f"\n💬 <b>Pin:</b> {html.escape(_clip(new.get('pinned_comment', ''), 120))}" if (not is_photo and new.get("pinned_comment")) else "")
     )
 
 
