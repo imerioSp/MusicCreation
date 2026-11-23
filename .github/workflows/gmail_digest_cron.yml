@@ -30,6 +30,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GMAIL_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           GMAIL_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
           GMAIL_REFRESH_IMERIO91: ${{ secrets.GMAIL_REFRESH_IMERIO91 }}
           GMAIL_REFRESH_SPAGNUOLO: ${{ secrets.GMAIL_REFRESH_SPAGNUOLO }}
           GMAIL_REFRESH_SPIM: ${{ secrets.GMAIL_REFRESH_SPIM }}

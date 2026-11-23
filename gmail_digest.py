@@ -10,6 +10,7 @@ import urllib.parse
 import requests
 import curator_crm
 import subscriptions_tracker
+import youtube_spotify_sync
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -537,6 +538,15 @@ def main():
     if not releases:
         print("Nessuna nuova uscita DistroKid su Spotify nelle ultime 24h.")
         return
+
+    # 4a. Aggiornamento automatico link Spotify nelle descrizioni YouTube (da history.json)
+    try:
+        music_history = load_json(HISTORY_FILE, [])
+        if youtube_spotify_sync.sync_releases_to_youtube(releases, music_history, send_telegram_html):
+            save_json(HISTORY_FILE, music_history)
+            print("Aggiornato history.json con i link Spotify sincronizzati su YouTube.")
+    except Exception as e:
+        print(f"[!] Errore sync YouTube-Spotify: {e}")
 
     processed_spotify_urls = {
         item.get("spotify_url") for item in pending_emails if item.get("spotify_url")
