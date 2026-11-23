@@ -82,5 +82,19 @@
     "views_before": 14109,
     "views_per_day_before": 20.79,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795476451_IWErFScZOw8",
+    "channel": "spim",
+    "video_id": "IWErFScZOw8",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 3,
+    "applied_at": "2026-11-23T23:29:07.857431+00:00",
+    "views_before": 519,
+    "views_per_day_before": 46.89,
+    "evaluated": false
   }
 ]
