@@ -121,5 +121,30 @@ class TestYtCatalogApply(unittest.TestCase):
             self.assertEqual(saved_hist[0]["views_before"], 500)
 
 
+
+    @patch("yt_catalog_apply.tg_post_safe")
+    @patch("yt_catalog_apply.apply_single", return_value=["SEO+Config"])
+    def test_main_batch_meta_applies_only_meta(self, mock_apply, mock_tg):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            prop_path = os.path.join(tmpdir, "proposals.json")
+            hist_path = os.path.join(tmpdir, "history.json")
+            initial = [
+                _sample_proposal(pid="b10_v1", batch_id="b10", status="approved_batch_meta"),
+                _sample_proposal(pid="b10_v2", batch_id="b10", status="pending"),
+            ]
+            with open(prop_path, "w", encoding="utf-8") as f:
+                json.dump(initial, f)
+            with open(hist_path, "w", encoding="utf-8") as f:
+                json.dump([], f)
+
+            with patch.object(yca, "PROPOSALS_FILE", prop_path),                  patch.object(yca, "HISTORY_FILE", hist_path),                  patch.object(yca, "TARGET_ID", "b10"),                  patch.object(yca, "APPLY_MODE", "batch_meta"):
+                yca.main()
+
+            mock_apply.assert_called_once()
+            self.assertEqual(mock_apply.call_args.args[1], "meta")
+            saved_props = yca.load_json(prop_path, [])
+            self.assertEqual(saved_props[0]["status"], "applied_meta")
+            self.assertEqual(saved_props[1]["status"], "pending")
+
 if __name__ == "__main__":
     unittest.main()

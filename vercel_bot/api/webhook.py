@@ -274,6 +274,7 @@ def handle_callback(call):
             "ytaudit_ignore": ("ignored", None),
             "ytaudit_reject": ("rejected", None),
             "ytaudit_batch_all": ("approved_batch", "batch_all"),
+            "ytaudit_batch_meta": ("approved_batch_meta", "batch_meta"),
             "ytaudit_batch_ignore": ("ignored", None),
             "ytaudit_batch_reject": ("rejected", None),
         }

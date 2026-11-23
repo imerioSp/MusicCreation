@@ -739,10 +739,11 @@ def main():
                     "inline_keyboard": [
                         [
                             {"text": f"🚀 Approva TUTTE ({len(created)})", "callback_data": f"ytaudit_batch_all:{batch_id}"},
-                            {"text": "🗑️ Scarta TUTTE", "callback_data": f"ytaudit_batch_reject:{batch_id}"},
+                            {"text": "📝 Tutte tranne Cover", "callback_data": f"ytaudit_batch_meta:{batch_id}"},
                         ],
                         [
                             {"text": "⏭️ Ignora rimanenti", "callback_data": f"ytaudit_batch_ignore:{batch_id}"},
+                            {"text": "🗑️ Scarta TUTTE", "callback_data": f"ytaudit_batch_reject:{batch_id}"},
                         ],
                     ]
                 },

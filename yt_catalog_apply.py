@@ -88,6 +88,9 @@ def main():
     if APPLY_MODE == "batch_all":
         targets = [p for p in proposals if p.get("batch_id") == TARGET_ID and p.get("status") == "approved_batch"]
         effective_mode = "all"
+    elif APPLY_MODE == "batch_meta":
+        targets = [p for p in proposals if p.get("batch_id") == TARGET_ID and p.get("status") == "approved_batch_meta"]
+        effective_mode = "meta"
     else:
         targets = [p for p in proposals if p.get("id") == TARGET_ID]
         effective_mode = APPLY_MODE
