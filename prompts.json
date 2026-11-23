@@ -1,6 +1,7 @@
 {
   "version": 1,
   "last_updated": "init",
+  "previous_snapshot": null,
   "songwriting": {
     "itphonk": {
       "learned_guidelines": [
@@ -20,6 +21,17 @@
       ],
       "top_examples": [
         "Chicken Potato"
+      ]
+    },
+    "traduzioni": {
+      "learned_guidelines": [
+        "Adatta la metrica e le sillabe alla melodia originale invece di fare una traduzione letterale.",
+        "Mantieni in inglese o lingua originale le parole-gancio del ritornello piu riconoscibili su TikTok.",
+        "Dai priorita SEO a italiano, ceco e mercati europei a bassa competizione (albanese, greco, polacco)."
+      ],
+      "top_examples": [
+        "Sigma Boy in Italiano",
+        "Sigma Boy v cestine"
       ]
     }
   },

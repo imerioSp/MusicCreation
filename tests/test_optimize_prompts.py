@@ -7,9 +7,10 @@ import optimize_prompts as op
 
 
 class TestOptimizePrompts(unittest.TestCase):
-    def test_compute_score(self):
-        score = op.compute_score({"views": 1000, "likes": 50, "comments": 10})
-        self.assertEqual(score, 1000 + 1000 + 500)
+    def test_compute_normalized_score(self):
+        fast = op.compute_normalized_score({"views": 1000, "likes": 100, "comments": 10}, days_online=2)
+        slow = op.compute_normalized_score({"views": 1000, "likes": 10, "comments": 0}, days_online=20)
+        self.assertGreater(fast, slow)
 
     def test_sanitize_rules_guardrails(self):
         rules = ["  regola   1  ", "a" * 300, "", "regola 3", "regola 4"]
@@ -17,6 +18,20 @@ class TestOptimizePrompts(unittest.TestCase):
         self.assertEqual(len(cleaned), 3)
         self.assertEqual(cleaned[0], "regola 1")
         self.assertEqual(len(cleaned[1]), 160)
+
+    def test_check_rollback_triggers_when_performance_drops(self):
+        history = [
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+        ]
+        prompts = {"version": 2, "previous_snapshot": {"version": 1}}
+        should_rb, reason = op.check_rollback(history, prompts)
+        self.assertTrue(should_rb)
+        self.assertIn("v2", reason)
 
 
 if __name__ == "__main__":

@@ -68,6 +68,37 @@ def update_history_and_get_idea(idea_id, new_status):
     return target_idea
 
 
+def update_quality_rating(idea_id, rating):
+    r = requests.get(HISTORY_URL, headers=GH_HEADERS, timeout=10)
+    r.raise_for_status()
+    data = r.json()
+    sha = data["sha"]
+    history = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+
+    target = None
+    for item in reversed(history):
+        if item.get("id") == idea_id or idea_id.lower() in str(item.get("title", "")).lower().replace(" ", "_"):
+            item["quality_rating"] = rating
+            target = item
+            break
+
+    if not target:
+        return None
+
+    encoded = base64.b64encode(
+        json.dumps(history, indent=2, ensure_ascii=False).encode("utf-8")
+    ).decode("utf-8")
+    put_payload = {
+        "message": f"Rate quality {rating} for {target.get('id', idea_id)}",
+        "content": encoded,
+        "sha": sha,
+        "branch": "main",
+    }
+    put_r = requests.put(HISTORY_URL, headers=GH_HEADERS, json=put_payload, timeout=10)
+    put_r.raise_for_status()
+    return target
+
+
 def trigger_music_workflow(idea):
     artist_name = resolve_artist_name(idea)
     payload = {
@@ -100,6 +131,20 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+    if action in ("rate_top", "rate_low"):
+        rating = "top" if action == "rate_top" else "low"
+        try:
+            item = update_quality_rating(idea_id, rating)
+            if not item:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Brano non trovato in history.json."})
+                return
+            label = "🔥 Audio/Cover Top" if rating == "top" else "👎 Qualità bassa"
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Feedback salvato: {label}"})
+            tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
+
     if action not in ("approve", "reject"):
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione non supportata."})
         return

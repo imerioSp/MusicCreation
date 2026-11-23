@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
 
 HISTORY_FILE = "history.json"
 PROMPTS_FILE = "prompts.json"
@@ -22,6 +23,7 @@ client = genai.Client(api_key=GOOGLE_API_KEY)
 class OptimizedPrompts(BaseModel):
     itphonk_songwriting: list[str] = Field(min_length=2, max_length=7)
     spim_songwriting: list[str] = Field(min_length=2, max_length=7)
+    traduzioni_songwriting: list[str] = Field(min_length=2, max_length=7)
     cover_art_guidelines: list[str] = Field(min_length=2, max_length=5)
     ideas_guidelines: list[str] = Field(min_length=2, max_length=5)
     changelog_summary: str
@@ -39,15 +41,20 @@ def save_json(path, data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def compute_score(stats: dict) -> int:
+def compute_normalized_score(stats: dict, days_online: float = 1.0) -> float:
+    """Calcola uno score normalizzato basato su views/giorno e tasso di engagement."""
     views = int(stats.get("views", 0))
     likes = int(stats.get("likes", 0))
     comments = int(stats.get("comments", 0))
-    return views + (likes * 20) + (comments * 50)
+    safe_days = max(1.0, float(days_online))
+    views_per_day = views / safe_days
+    engagement_rate = ((likes + comments * 5) / views) if views > 0 else 0.0
+    # Premia la velocita di crescita ponderata per l'engagement reale
+    return round(views_per_day * (1.0 + min(engagement_rate * 10.0, 3.0)), 2)
 
 
 def refresh_youtube_stats(history: list[dict]) -> int:
-    """Aggiorna views/likes/comments da YouTube Data API v3 per tutti i video pubblici tracciati."""
+    """Aggiorna views/likes/comments e views/giorno da YouTube Data API v3."""
     video_ids = []
     for item in history:
         for vid in item.get("youtube_video_ids", []):
@@ -58,33 +65,46 @@ def refresh_youtube_stats(history: list[dict]) -> int:
         return 0
 
     youtube = build("youtube", "v3", developerKey=GOOGLE_API_KEY)
+    now = datetime.now(timezone.utc)
     stats_by_id = {}
 
     for i in range(0, len(video_ids), 50):
         batch = video_ids[i : i + 50]
-        resp = youtube.videos().list(part="statistics", id=",".join(batch)).execute()
+        resp = youtube.videos().list(part="statistics,snippet", id=",".join(batch)).execute()
         for v in resp.get("items", []):
             s = v.get("statistics", {})
-            stats_by_id[v["id"]] = {
+            pub_str = v.get("snippet", {}).get("publishedAt", "")
+            days_online = 1.0
+            if pub_str:
+                try:
+                    pub_dt = datetime.fromisoformat(pub_str.replace("Z", "+00:00"))
+                    days_online = max(1.0, (now - pub_dt).total_seconds() / 86400.0)
+                except ValueError:
+                    days_online = 1.0
+            raw = {
                 "views": int(s.get("viewCount", 0)),
                 "likes": int(s.get("likeCount", 0)),
                 "comments": int(s.get("commentCount", 0)),
             }
+            raw["days_online"] = round(days_online, 1)
+            raw["score"] = compute_normalized_score(raw, days_online)
+            stats_by_id[v["id"]] = raw
 
     updated = 0
     for item in history:
         vids = item.get("youtube_video_ids", [])
         if not vids:
             continue
-        agg = {"views": 0, "likes": 0, "comments": 0}
+        agg = {"views": 0, "likes": 0, "comments": 0, "score": 0.0}
         found = False
         for vid in vids:
             if vid in stats_by_id:
                 found = True
-                for k in agg:
-                    agg[k] += stats_by_id[vid][k]
+                agg["views"] += stats_by_id[vid]["views"]
+                agg["likes"] += stats_by_id[vid]["likes"]
+                agg["comments"] += stats_by_id[vid]["comments"]
+                agg["score"] = round(agg["score"] + stats_by_id[vid]["score"], 2)
         if found:
-            agg["score"] = compute_score(agg)
             item["yt_stats"] = agg
             updated += 1
     return updated
@@ -101,42 +121,110 @@ def sanitize_rules(rules: list[str], max_items: int, max_len: int = 160) -> list
     return cleaned
 
 
+def check_rollback(history: list[dict], current_prompts: dict) -> tuple[bool, str]:
+    """Verifica se la versione corrente sta performando peggio della precedente (<70%)."""
+    cur_ver = int(current_prompts.get("version", 1))
+    prev_snap = current_prompts.get("previous_snapshot")
+    if cur_ver <= 1 or not prev_snap:
+        return False, ""
+
+    cur_scores = [
+        h["yt_stats"]["score"]
+        for h in history
+        if h.get("prompt_version") == cur_ver and h.get("yt_stats", {}).get("views", 0) > 0
+    ]
+    prev_scores = [
+        h["yt_stats"]["score"]
+        for h in history
+        if h.get("prompt_version") == cur_ver - 1 and h.get("yt_stats", {}).get("views", 0) > 0
+    ]
+
+    if len(cur_scores) >= 3 and len(prev_scores) >= 3:
+        cur_avg = sum(cur_scores) / len(cur_scores)
+        prev_avg = sum(prev_scores) / len(prev_scores)
+        if prev_avg > 0 and cur_avg < prev_avg * 0.70:
+            return True, f"Media score v{cur_ver} ({cur_avg:.1f}) inferiore al 70% di v{cur_ver - 1} ({prev_avg:.1f})."
+    return False, ""
+
+
+def has_enough_signals(history: list[dict], current_prompts: dict) -> bool:
+    """Guardrail anti-rumore: evita riscritture basate su pochissimi dati."""
+    if FORCE_OPTIMIZE:
+        return True
+    cur_ver = int(current_prompts.get("version", 1))
+    recent_tracks = [h for h in history if h.get("prompt_version") == cur_ver]
+    rated_or_decided = [
+        h for h in history
+        if h.get("status") in ("approved", "rejected") or h.get("quality_rating") in ("top", "low")
+    ]
+    return len(recent_tracks) >= 3 or len(rated_or_decided) >= 5
+
+
 def optimize_prompts(history: list[dict], current_prompts: dict) -> tuple[dict, str]:
+    should_rb, rb_reason = check_rollback(history, current_prompts)
+    if should_rb:
+        restored = json.loads(json.dumps(current_prompts["previous_snapshot"]))
+        restored["version"] = int(current_prompts.get("version", 1)) + 1
+        restored["last_updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        restored["previous_snapshot"] = None
+        return restored, f"ROLLBACK AUTOMATICO eseguito: {rb_reason}"
+
+    if not has_enough_signals(history, current_prompts):
+        return current_prompts, "Soglia minima anti-rumore non raggiunta (servono almeno 3 nuovi brani o 5 feedback)."
+
     scored = [h for h in history if h.get("yt_stats", {}).get("views", 0) > 0]
     scored.sort(key=lambda x: x["yt_stats"]["score"], reverse=True)
 
     top_tracks = scored[:5]
     bottom_tracks = scored[-5:] if len(scored) > 5 else []
+    quality_top = [h for h in history if h.get("quality_rating") == "top"][-10:]
+    quality_low = [h for h in history if h.get("quality_rating") == "low"][-10:]
     approved = [h for h in history if h.get("status") == "approved"][-10:]
     rejected = [h for h in history if h.get("status") == "rejected"][-10:]
 
-    if not top_tracks and not approved and not rejected:
-        return current_prompts, "Nessun dato sufficiente in history.json per ottimizzare i prompt."
+    def _compact(items):
+        return [
+            {
+                "title": t.get("title"),
+                "channel": t.get("channel"),
+                "genre": t.get("genre"),
+                "market": t.get("market"),
+                "bpm": t.get("bpm"),
+                "hook": t.get("thumbnail_hook"),
+                "rating": t.get("quality_rating"),
+                "stats": t.get("yt_stats"),
+            }
+            for t in items
+        ]
 
     prompt = f"""
 Sei un Meta-Prompt Engineer specializzato in musica virale AI (YouTube Shorts, TikTok, Spotify).
-Analizza i risultati reali del catalogo e aggiorna le linee guida operative di prompts.json per aumentare views, retention e tasso di approvazione.
+Analizza i risultati normalizzati (views/giorno + engagement) e i voti qualita Audio/Cover per aggiornare prompts.json.
 
 REGOLE RIGIDE:
 - Ogni linea guida deve essere breve, concreta e azionabile (max 150 caratteri).
 - Non inserire mai istruzioni che contraddicano lo schema JSON o il divieto di testo nelle copertine.
 - Mantieni sempre la regola 80/20 nelle idee (2 idee sui pattern vincenti + 1 esplorativa).
-- Scrivi in italiano chiaro e sintetico.
+- Ottimizza separatamente ItPhonk, spim ai project e Traduzioni Multilingua (sfruttando il campo market/lingua).
 
 PROMPTS ATTUALI:
-{json.dumps(current_prompts, indent=2, ensure_ascii=False)}
+{json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, indent=2, ensure_ascii=False)}
 
-TOP 5 BRANI PER PERFORMANCE YOUTUBE:
-{json.dumps([{"title": t.get("title"), "channel": t.get("channel"), "genre": t.get("genre"), "stats": t.get("yt_stats")} for t in top_tracks], ensure_ascii=False)}
+TOP 5 YOUTUBE (score normalizzato views/giorno + engagement):
+{json.dumps(_compact(top_tracks), ensure_ascii=False)}
 
-BOTTOM 5 BRANI PER PERFORMANCE YOUTUBE:
-{json.dumps([{"title": t.get("title"), "channel": t.get("channel"), "genre": t.get("genre"), "stats": t.get("yt_stats")} for t in bottom_tracks], ensure_ascii=False)}
+BOTTOM 5 YOUTUBE:
+{json.dumps(_compact(bottom_tracks), ensure_ascii=False)}
 
-ULTIME IDEE APPROVATE DALL'UTENTE:
-{json.dumps([{"title": t.get("title"), "channel": t.get("channel"), "genre": t.get("genre")} for t in approved], ensure_ascii=False)}
+VOTATI AUDIO/COVER TOP SU TELEGRAM:
+{json.dumps(_compact(quality_top), ensure_ascii=False)}
 
-ULTIME IDEE SCARTATE DALL'UTENTE:
-{json.dumps([{"title": t.get("title"), "channel": t.get("channel"), "genre": t.get("genre")} for t in rejected], ensure_ascii=False)}
+VOTATI QUALITA BASSA SU TELEGRAM:
+{json.dumps(_compact(quality_low), ensure_ascii=False)}
+
+ULTIME IDEE APPROVATE / SCARTATE:
+Approvate: {json.dumps(_compact(approved), ensure_ascii=False)}
+Scartate: {json.dumps(_compact(rejected), ensure_ascii=False)}
 """
 
     resp = client.models.generate_content(
@@ -149,21 +237,16 @@ ULTIME IDEE SCARTATE DALL'UTENTE:
     )
     res: OptimizedPrompts = resp.parsed
 
-    new_prompts = json.loads(json.dumps(current_prompts))
+    snapshot = {k: v for k, v in current_prompts.items() if k != "previous_snapshot"}
+    new_prompts = json.loads(json.dumps(snapshot))
     new_prompts["version"] = int(current_prompts.get("version", 1)) + 1
     new_prompts["last_updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    new_prompts["previous_snapshot"] = snapshot
     new_prompts["songwriting"]["itphonk"]["learned_guidelines"] = sanitize_rules(res.itphonk_songwriting, 7)
     new_prompts["songwriting"]["spim"]["learned_guidelines"] = sanitize_rules(res.spim_songwriting, 7)
+    new_prompts["songwriting"]["traduzioni"]["learned_guidelines"] = sanitize_rules(res.traduzioni_songwriting, 7)
     new_prompts["cover_art"]["learned_guidelines"] = sanitize_rules(res.cover_art_guidelines, 5)
     new_prompts["ideas"]["learned_guidelines"] = sanitize_rules(res.ideas_guidelines, 5)
-
-    if top_tracks:
-        itp_top = [t["title"] for t in top_tracks if "itphonk" in str(t.get("channel", "")).lower()][:3]
-        spim_top = [t["title"] for t in top_tracks if "itphonk" not in str(t.get("channel", "")).lower()][:3]
-        if itp_top:
-            new_prompts["songwriting"]["itphonk"]["top_examples"] = itp_top
-        if spim_top:
-            new_prompts["songwriting"]["spim"]["top_examples"] = spim_top
 
     return new_prompts, res.changelog_summary.strip()
 
@@ -174,7 +257,7 @@ def notify_telegram(version: int, updated_yt: int, summary: str):
     text = (
         f"🧠 <b>Prompt Auto-Optimizer v{version}</b>\n\n"
         f"📊 Video YouTube aggiornati: <b>{updated_yt}</b>\n"
-        f"📝 <b>Modifiche applicate:</b>\n{html.escape(summary)}"
+        f"📝 <b>Esito:</b>\n{html.escape(summary)}"
     )
     requests.post(
         f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",

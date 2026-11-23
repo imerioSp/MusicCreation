@@ -104,7 +104,17 @@ def _load_learned_block(section, channel_key=None):
     except Exception:
         return ""
 
-_CHANNEL_KEY = "itphonk" if "itphonk" in ARTIST_NAME.lower() else "spim"
+def _get_prompt_version():
+    if not os.path.exists(PROMPTS_FILE):
+        return 1
+    try:
+        with open(PROMPTS_FILE, "r", encoding="utf-8") as f:
+            return int(json.load(f).get("version", 1))
+    except Exception:
+        return 1
+
+_IS_TRANSLATION = any(k in USER_PROMPT_INPUT.lower() for k in ("traduz", "versione", "translate", "translation", "cover"))
+_CHANNEL_KEY = "itphonk" if "itphonk" in ARTIST_NAME.lower() else ("traduzioni" if _IS_TRANSLATION else "spim")
 _LEARNED_SONGWRITING = _load_learned_block("songwriting", _CHANNEL_KEY)
 _LEARNED_COVER = _load_learned_block("cover_art")
 
@@ -205,6 +215,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
     return {
         "slug": song_slug,
         "display_title": pkg.title.strip(),
+        "bpm": pkg.bpm,
         "style": genre,
         "lyrics": full_composition,
         "youtube_title": pkg.youtube_titles[0] if pkg.youtube_titles else pkg.title.strip(),
@@ -830,6 +841,9 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
             if item.get("id") == IDEA_ID:
                 existing = item.get("youtube_video_ids", [])
                 item["youtube_video_ids"] = list(dict.fromkeys(existing + video_ids))
+                item["prompt_version"] = _get_prompt_version()
+                item["bpm"] = song_data.get("bpm")
+                item["thumbnail_hook"] = song_data.get("thumbnail_hook")
                 matched = True
                 break
     if not matched:
@@ -840,6 +854,9 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
             "genre": song_data.get("style", ""),
             "status": "approved",
             "youtube_video_ids": video_ids,
+            "prompt_version": _get_prompt_version(),
+            "bpm": song_data.get("bpm"),
+            "thumbnail_hook": song_data.get("thumbnail_hook"),
         })
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2, ensure_ascii=False)
