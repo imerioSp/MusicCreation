@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "last_updated": "init",
+  "songwriting": {
+    "itphonk": {
+      "learned_guidelines": [
+        "Inserisci un hook vocale parlato o meme riconoscibile nei primi 3 secondi prima del drop.",
+        "Mantieni il BPM tra 135 e 148 per Brazilian Funk / Italian Phonk e Drift Phonk.",
+        "Usa titoli brevi identici alla query cercata su TikTok e Spotify (max 5 parole)."
+      ],
+      "top_examples": [
+        "Ciao sono Enrico Papi Funk"
+      ]
+    },
+    "spim": {
+      "learned_guidelines": [
+        "Scegli un ritornello semplicissimo, ripetitivo e memeable che spinga il replay immediato.",
+        "Titolo esatto del meme o della query cercata dagli utenti (max 4-5 parole).",
+        "Drop energico entro i primi 5-8 secondi per massimizzare la retention su Shorts e TikTok."
+      ],
+      "top_examples": [
+        "Chicken Potato"
+      ]
+    }
+  },
+  "cover_art": {
+    "learned_guidelines": [
+      "Soggetto centrale enorme, ad altissimo contrasto e leggibile anche in miniatura mobile.",
+      "Palette cromatica satura con un solo colore dominante forte per far risaltare il visualizer."
+    ]
+  },
+  "ideas": {
+    "learned_guidelines": [
+      "Dai priorita a trend con finestra attiva nelle ultime 24-48 ore e bassa saturazione su YouTube.",
+      "Mantieni sempre 2 idee allineate ai benchmark vincenti e 1 idea esplorativa fuori schema (regola 80/20)."
+    ]
+  }
+}

@@ -51,6 +51,19 @@ def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
     raise RuntimeError(f"Operazione fallita dopo {retries} tentativi: {last_err}") from last_err
 
 
+
+def load_learned_idea_rules():
+    if not os.path.exists("prompts.json"):
+        return ""
+    try:
+        with open("prompts.json", "r", encoding="utf-8") as f:
+            rules = json.load(f).get("ideas", {}).get("learned_guidelines", [])
+        if not rules:
+            return ""
+        return "\nLINEE GUIDA APPRESE DALLE PERFORMANCE PASSATE:\n" + "\n".join(f"- {r}" for r in rules) + "\n"
+    except Exception:
+        return ""
+
 def generate_new_ideas(history):
     approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"]
     rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"]
@@ -73,6 +86,7 @@ Fai un'analisi di mercato dei trend più cercati su YouTube e Spotify nelle ulti
    - Individua canzoni virali e hit emergenti (soprattutto pop/dance/TikTok hit non anglofone o con ritornelli immediati) da tradurre e adattare con AI in italiano (IT), ceco (CS), spagnolo (ES), inglese (EN), tedesco (DE) e francese (FR).
    - Valuta la saturazione per ciascuna lingua dando massima priorità a italiano e ceco e segnalando eventuali mercati europei bonus a bassissima concorrenza (es. albanese, greco, polacco). Proponi titolo SEO multilingua e abbinamento Short + video completo.
 
+{load_learned_idea_rules()}
 MEMORIA STORICA (rispettala rigorosamente):
 - Titoli/temi già usati (NON RIPETERLI): {json.dumps(all_titles, ensure_ascii=False)}
 - Idee APPROVATE dall'utente (segui questo stile/vibe): {json.dumps(approved, ensure_ascii=False)}

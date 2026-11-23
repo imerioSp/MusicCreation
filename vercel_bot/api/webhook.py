@@ -77,6 +77,7 @@ def trigger_music_workflow(idea):
             "genre": idea["genre"],
             "market": idea["market"],
             "artist_name": artist_name,
+            "idea_id": str(idea.get("id", "")),
         },
     }
     r = requests.post(DISPATCH_URL, headers=GH_HEADERS, json=payload, timeout=10)

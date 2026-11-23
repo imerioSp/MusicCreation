@@ -1,3 +1,4 @@
+import json
 import colorsys
 import io
 import os
@@ -33,7 +34,10 @@ USER_PROMPT_INPUT = os.environ.get("USER_PROMPT_INPUT", "").strip()
 USER_GENRE_INPUT = os.environ.get("USER_GENRE_INPUT", "Phonk").strip()
 MARKET = os.environ.get("MARKET", "Italian").strip()
 ARTIST_NAME = os.environ.get("ARTIST_NAME", "").strip()
+IDEA_ID = os.environ.get("IDEA_ID", "").strip()
 OUTPUT_DIR = "output"
+PROMPTS_FILE = "prompts.json"
+HISTORY_FILE = "history.json"
 
 
 # ============================================================
@@ -78,6 +82,32 @@ class SongPackage(BaseModel):
     thumbnail_hook: str  # <-- AGGIUNGI QUESTA RIGA
 
 
+
+def _load_learned_block(section, channel_key=None):
+    if not os.path.exists(PROMPTS_FILE):
+        return ""
+    try:
+        with open(PROMPTS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        node = data.get(section, {})
+        if channel_key:
+            node = node.get(channel_key, {})
+        rules = node.get("learned_guidelines", [])
+        examples = node.get("top_examples", [])
+        lines = []
+        if rules:
+            lines.append("\nLearned optimization guidelines (apply strictly):")
+            lines.extend(f"- {r}" for r in rules)
+        if examples:
+            lines.append(f"Top performing benchmarks: {', '.join(examples)}")
+        return "\n".join(lines)
+    except Exception:
+        return ""
+
+_CHANNEL_KEY = "itphonk" if "itphonk" in ARTIST_NAME.lower() else "spim"
+_LEARNED_SONGWRITING = _load_learned_block("songwriting", _CHANNEL_KEY)
+_LEARNED_COVER = _load_learned_block("cover_art")
+
 # ============================================================
 # SYSTEM PROMPTS
 # ============================================================
@@ -105,6 +135,7 @@ Populate all fields of the JSON schema:
 - tiktok_caption: Short punchy hook caption for TikTok/Reels in {MARKET}.
 - hashtags: 10 targeted hashtags (without the # symbol).
 - thumbnail_hook: 2 to 3 ultra-punchy uppercase words in {MARKET} for a high-CTR YouTube thumbnail (e.g. "BASSI ASSURDI", "NON CLICCARE", "TROPPO FORTE").
+{_LEARNED_SONGWRITING}
 """
 
 SYSTEM_PROMPT_COVER_ART = """
@@ -117,7 +148,7 @@ Requirements:
 - Designed for extreme details at 3000x3000px resolution suitable for Spotify and Apple Music distribution.
 - The prompt MUST explicitly state: "no text inside the image" and "3000x3000px resolution".
 - Return ONLY the final image prompt. No commentary, no markdown.
-"""
+""" + _LEARNED_COVER
 
 
 # ============================================================
@@ -785,6 +816,34 @@ def _upload_single_video(youtube, video_path, title, description, tags, privacy=
     return video_id
 
 
+
+def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
+    if not video_ids:
+        return
+    history = []
+    if os.path.exists(HISTORY_FILE):
+        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+            history = json.load(f)
+    matched = False
+    if IDEA_ID:
+        for item in history:
+            if item.get("id") == IDEA_ID:
+                existing = item.get("youtube_video_ids", [])
+                item["youtube_video_ids"] = list(dict.fromkeys(existing + video_ids))
+                matched = True
+                break
+    if not matched:
+        history.append({
+            "id": IDEA_ID or f"manual_{int(time.time())}",
+            "channel": channel_label,
+            "title": song_data.get("display_title", ""),
+            "genre": song_data.get("style", ""),
+            "status": "approved",
+            "youtube_video_ids": video_ids,
+        })
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2, ensure_ascii=False)
+
 def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private"):
     print("\n=== PHASE 6: Upload Automatico su YouTube ===")
     if not created_videos:
@@ -799,6 +858,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     tags = song_data.get("hashtags", [])
     tags_str = " ".join(f"#{t}" for t in tags)
     uploaded_links = []
+    uploaded_video_ids = []
 
     for video_path in created_videos:
         is_short = "9x16" in video_path
@@ -811,6 +871,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
 
         try:
             video_id = _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy)
+            uploaded_video_ids.append(video_id)
             if is_short:
                 uploaded_links.append(f"📱 Short ({channel_label}): https://youtube.com/shorts/{video_id}")
             else:
@@ -832,6 +893,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         links_path = os.path.join(OUTPUT_DIR, "youtube_links.txt")
         with open(links_path, "w", encoding="utf-8") as f:
             f.write("\n".join(uploaded_links) + "\n")
+    _record_youtube_ids_in_history(uploaded_video_ids, song_data, channel_label)
 
 
 # ============================================================
