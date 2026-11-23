@@ -119,5 +119,51 @@ class TestWebhook(unittest.TestCase):
         mock_grok.assert_called_once()
         mock_gh.assert_not_called()
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.update_pending_mail")
+    def test_mail_send_dispatches_send_workflow(self, mock_update, mock_post, mock_tg):
+        mock_update.return_value = ({
+            "id": "m_1",
+            "sender_account": "itphonk0@gmail.com",
+            "to_email": "curator@example.com",
+            "curator_name": "Test Curator",
+        }, False)
+        mock_post.return_value.status_code = 204
+        update = {
+            "callback_query": {
+                "id": "cb_mail_1",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 30},
+                "data": "mail_send:m_1",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_post.assert_called_once()
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.update_pending_mail")
+    def test_mail_trash_does_not_dispatch(self, mock_update, mock_post, mock_tg):
+        mock_update.return_value = ({
+            "id": "m_2",
+            "sender_account": "spimaiproject@gmail.com",
+            "to_email": "curator@example.com",
+            "curator_name": "Trash Curator",
+        }, False)
+        update = {
+            "callback_query": {
+                "id": "cb_mail_2",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 31},
+                "data": "mail_trash:m_2",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_post.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
