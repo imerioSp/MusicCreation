@@ -279,12 +279,7 @@ def handle_callback(call):
             return
         new_status, dispatch_mode = mode_map[action]
         try:
-            matched = 0
-            for attempt in range(3):
-                r = requests.get(YT_PROPOSALS_URL, headers=GH_HEADERS, timeout=10)
-                r.raise_for_status()
-                data = r.json()
-                proposals = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+            def _mut_yt(proposals):
                 matched = 0
                 for item in proposals:
                     is_match = (
@@ -293,34 +288,31 @@ def handle_callback(call):
                     if is_match:
                         item["status"] = new_status
                         matched += 1
-                if matched == 0:
-                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita o non trovata."})
-                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                    return
-                encoded = base64.b64encode(json.dumps(proposals, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
-                put_r = requests.put(
-                    YT_PROPOSALS_URL,
-                    headers=GH_HEADERS,
-                    json={"message": f"YT audit {action} {idea_id}", "content": encoded, "sha": data["sha"], "branch": "main"},
-                    timeout=10,
-                )
-                if put_r.status_code == 409 and attempt < 2:
-                    time.sleep(0.6 * (attempt + 1))
-                    continue
-                put_r.raise_for_status()
-                break
+                return matched, matched > 0
+
+            matched = _mutate_github_json_with_retry(
+                YT_PROPOSALS_URL, _mut_yt, f"YT audit {action} {idea_id}"
+            )
+            if matched == 0:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita o non trovata."})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                return
 
             if dispatch_mode:
-                requests.post(
+                disp = requests.post(
                     YT_APPLY_DISPATCH_URL,
                     headers=GH_HEADERS,
                     json={"ref": "main", "inputs": {"target_id": idea_id, "apply_mode": dispatch_mode}},
                     timeout=10,
                 )
-                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Applicazione avviata ({matched} video)!"})
+                if disp.status_code == 204:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Applicazione avviata ({matched} video)!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore avvio workflow (HTTP {disp.status_code})."})
             else:
                 tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Scartate {matched} proposte."})
-            tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
         except Exception as e:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return

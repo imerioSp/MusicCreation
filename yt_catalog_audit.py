@@ -7,13 +7,25 @@ import time
 from datetime import datetime, timezone
 from typing import List, Optional
 
-import requests
-from PIL import Image
+from PIL import Image, ImageOps
 from google import genai
 from google.genai import types
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
+
+from yt_audit_common import (
+    HISTORY_FILE,
+    PREVIEWS_DIR,
+    PROMPTS_FILE,
+    PROPOSALS_FILE,
+    days_since,
+    get_youtube_service,
+    load_json,
+    sanitize_description,
+    sanitize_tags,
+    sanitize_title,
+    save_json,
+    tg_post_safe,
+)
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -22,21 +34,18 @@ TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 TEXT_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 
-PROPOSALS_FILE = "yt_audit_proposals.json"
-HISTORY_FILE = "yt_audit_history.json"
-PROMPTS_FILE = "yt_audit_prompts.json"
-PREVIEWS_DIR = "yt_audit_previews"
-
 MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "2"))
 COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
+PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
+COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
 
 
 class VideoOptimizationProposal(BaseModel):
     rationale: str = Field(description="Spiegazione sintetica in italiano del perche queste modifiche aumenteranno CTR/views.")
-    new_title: str = Field(description="Titolo SEO ottimizzato (max 100 caratteri).")
+    new_title: str = Field(description="Titolo SEO ottimizzato (max 100 caratteri, senza < o >).")
     new_description: str = Field(description="Descrizione completa ottimizzata comprensiva di 3-5 hashtag finali.")
     new_tags: List[str] = Field(description="Lista di 8-15 tag YouTube pertinenti (senza #).")
     new_hashtags: List[str] = Field(description="3-5 hashtag principali inclusi nella descrizione (senza #).")
@@ -54,35 +63,21 @@ class MetaPromptUpdate(BaseModel):
     change_summary: str = Field(description="Riassunto in 2 righe in italiano di cosa ha imparato il sistema.")
 
 
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+def _call_with_retry(fn, label="API", retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            print(f"[!] {label} tentativo {attempt + 1}/{retries} fallito: {e}")
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
 
 
-def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
-
-def get_youtube_service(channel_key):
-    token_env = "YT_REFRESH_TOKEN_ITPHONK" if channel_key == "itphonk" else "YT_REFRESH_TOKEN_SPIM"
-    client_id = os.environ.get("YT_CLIENT_ID")
-    client_secret = os.environ.get("YT_CLIENT_SECRET")
-    refresh_token = os.environ.get(token_env)
-    if not all([client_id, client_secret, refresh_token]):
-        print(f"[!] Credenziali mancanti per {channel_key} ({token_env}).")
-        return None
-    creds = Credentials(
-        token=None,
-        refresh_token=refresh_token,
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=client_id,
-        client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube"],
-    )
-    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+def tg_post(method, payload=None, files=None, data=None):
+    return tg_post_safe(TELEGRAM_TOKEN, method, payload=payload, files=files, data=data)
 
 
 def parse_iso_duration_seconds(iso_dur):
@@ -91,14 +86,6 @@ def parse_iso_duration_seconds(iso_dur):
         return 0
     h, mn, s = (int(x) if x else 0 for x in m.groups())
     return h * 3600 + mn * 60 + s
-
-
-def days_since(iso_str):
-    try:
-        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
-        return max(1.0, (datetime.now(timezone.utc) - dt).total_seconds() / 86400.0)
-    except Exception:
-        return 30.0
 
 
 def fetch_full_catalog(youtube, channel_key):
@@ -175,21 +162,68 @@ def sanitize_rules(rules, max_items=7, max_len=160):
     return cleaned[:max_items]
 
 
+def cleanup_proposals_and_previews(proposals, previews_dir=PREVIEWS_DIR):
+    """Scade proposte vecchie, compatta campi pesanti (>30gg) e rimuove anteprime .jpg orfane."""
+    active_thumbs = set()
+    expired_count = 0
+    compacted_count = 0
+
+    for p in proposals:
+        age = days_since(p.get("created_at", ""))
+        status = str(p.get("status", ""))
+        if status == "pending" and age >= PENDING_EXPIRE_DAYS:
+            p["status"] = "expired"
+            status = "expired"
+            expired_count += 1
+
+        thumb = p.get("preview_thumb_path")
+        if status in ("pending", "approved_all", "approved_thumb", "approved_batch") and thumb:
+            active_thumbs.add(os.path.abspath(thumb))
+        elif thumb:
+            p["preview_thumb_path"] = None
+
+        if status not in ("pending", "approved_all", "approved_meta", "approved_thumb", "approved_batch") and age >= COMPACT_AGE_DAYS:
+            cur = p.get("current") or {}
+            prop = p.get("proposed") or {}
+            if "description" in cur or "new_description" in prop:
+                cur.pop("description", None)
+                prop.pop("new_description", None)
+                compacted_count += 1
+
+    removed_files = 0
+    if os.path.isdir(previews_dir):
+        for fname in os.listdir(previews_dir):
+            full = os.path.abspath(os.path.join(previews_dir, fname))
+            if os.path.isfile(full) and full not in active_thumbs:
+                try:
+                    os.remove(full)
+                    removed_files += 1
+                except OSError:
+                    pass
+
+    return {"expired": expired_count, "compacted": compacted_count, "removed_files": removed_files}
+
+
 def evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg):
     updated_evals = 0
     for rec in history:
         if rec.get("evaluated"):
             continue
-        if days_since(rec.get("applied_at", "")) < EVAL_WINDOW_DAYS:
+        elapsed_days = days_since(rec.get("applied_at", ""))
+        if elapsed_days < EVAL_WINDOW_DAYS:
             continue
         vid = catalog_by_id.get(rec["video_id"])
         if not vid:
             continue
         before_vpd = max(0.01, float(rec.get("views_per_day_before", 0.01)))
-        after_vpd = vid["views_per_day"]
+        views_before = int(rec.get("views_before", 0))
+        incremental_views = max(0, int(vid["views"]) - views_before)
+        post_vpd = round(incremental_views / max(1.0, elapsed_days), 2)
+
         rec["views_after"] = vid["views"]
-        rec["views_per_day_after"] = after_vpd
-        rec["delta_vpd_pct"] = round(((after_vpd - before_vpd) / before_vpd) * 100.0, 1)
+        rec["incremental_views"] = incremental_views
+        rec["views_per_day_after"] = post_vpd
+        rec["delta_vpd_pct"] = round(((post_vpd - before_vpd) / before_vpd) * 100.0, 1)
         rec["evaluated"] = True
         updated_evals += 1
 
@@ -208,6 +242,7 @@ def evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg):
             prompts_cfg["guidelines"] = snap["guidelines"]
             prompts_cfg["version"] = cur_ver + 1
             prompts_cfg["last_updated"] = datetime.now(timezone.utc).isoformat()
+            prompts_cfg["previous_snapshot"] = None
             return f"⏪ Rollback automatico prompt audit (v{cur_ver} media {avg_cur:+.1f}% vs precedente {avg_prev:+.1f}%)."
 
     if updated_evals == 0 and (len(approved) + len(rejected)) < 4:
@@ -218,7 +253,7 @@ def evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg):
 
     meta_prompt = f"""
 Sei un Meta-Ottimizzatore SEO YouTube per i canali "spim ai project" e "ItPhonk".
-Analizza gli esiti reali (delta views/giorno a 14gg) e i feedback dell'utente (approvati vs scartati) per migliorare le linee guida di ottimizzazione.
+Analizza gli esiti reali (delta views/giorno incrementali a 14gg) e i feedback dell'utente (approvati vs scartati) per migliorare le linee guida di ottimizzazione.
 
 LINEE GUIDA ATTUALI:
 {json.dumps(prompts_cfg['guidelines'], ensure_ascii=False)}
@@ -237,15 +272,21 @@ PROPOSTE SCARTATE (evita questo stile):
 
 Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientate al CTR e alla ricerca organica.
 """
-    resp = client.models.generate_content(
-        model=TEXT_MODEL,
-        contents=meta_prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=MetaPromptUpdate,
-        ),
-    )
-    upd = MetaPromptUpdate.model_validate_json(resp.text)
+
+    def _run_meta():
+        r = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=meta_prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=MetaPromptUpdate,
+            ),
+        )
+        if not r.text:
+            raise ValueError("MetaPromptUpdate risposta vuota.")
+        return MetaPromptUpdate.model_validate_json(r.text)
+
+    upd = _call_with_retry(_run_meta, label="MetaPromptUpdate")
     prompts_cfg["previous_snapshot"] = {
         "version": cur_ver,
         "guidelines": prompts_cfg["guidelines"],
@@ -298,7 +339,7 @@ LINEE GUIDA COPERTINE:
 
 DATI ATTUALI DEL VIDEO:
 - Canale: {v['channel']}
-- Tipo: {'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false)' if v['is_short'] else 'Video 16:9 standard'}
+- Tipo: {'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false, mantieni #Shorts)' if v['is_short'] else 'Video 16:9 standard'}
 - Titolo attuale: {v['title']}
 - Descrizione attuale: {v['description'][:1500]}
 - Tag attuali: {v['tags']}
@@ -306,17 +347,28 @@ DATI ATTUALI DEL VIDEO:
 - Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}
 
 Proponi miglioramenti concreti e ad alto impatto senza snaturare l'identita del brano.
-Preserva eventuali link Spotify o crediti gia presenti nella descrizione attuale.
+Preserva SEMPRE eventuali link Spotify, social o crediti gia presenti nella descrizione attuale.
 """
-    resp = client.models.generate_content(
-        model=TEXT_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=VideoOptimizationProposal,
-        ),
-    )
-    prop = VideoOptimizationProposal.model_validate_json(resp.text)
+
+    def _run_prop():
+        r = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=VideoOptimizationProposal,
+            ),
+        )
+        if not r.text:
+            raise ValueError("VideoOptimizationProposal risposta vuota.")
+        return VideoOptimizationProposal.model_validate_json(r.text)
+
+    prop = _call_with_retry(_run_prop, label=f"Proposal {v['video_id']}")
+    # Sanitizzazione deterministica gia in fase di proposta (anteprima == applicato)
+    prop.new_title = sanitize_title(prop.new_title)
+    prop.new_description = sanitize_description(prop.new_description, v.get("description", ""))
+    prop.new_tags = sanitize_tags(prop.new_tags)
+    prop.new_hashtags = [h.lstrip("#").strip() for h in prop.new_hashtags if h.strip()][:5]
     if v["is_short"]:
         prop.suggest_new_thumbnail = False
         prop.thumbnail_prompt = ""
@@ -326,47 +378,69 @@ Preserva eventuali link Spotify o crediti gia presenti nella descrizione attuale
 def generate_preview_thumbnail(prompt_text, proposal_id):
     os.makedirs(PREVIEWS_DIR, exist_ok=True)
     try:
-        res = client.models.generate_content(
-            model=IMAGE_MODEL,
-            contents=f"Generate a 16:9 YouTube thumbnail (high contrast, no text inside image): {prompt_text}",
+        res = _call_with_retry(
+            lambda: client.models.generate_content(
+                model=IMAGE_MODEL,
+                contents=f"Generate a 16:9 widescreen YouTube thumbnail (high contrast, ultra-clean focal subject, zero text inside image): {prompt_text}",
+            ),
+            label=f"Thumbnail {proposal_id}",
+            retries=2,
+            delays=(5, 15),
         )
         for part in res.candidates[0].content.parts:
             if part.inline_data:
                 img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-                img = img.resize((1280, 720), Image.Resampling.LANCZOS)
+                # Center-crop 16:9 senza distorsione (evita immagini schiacciate)
+                img = ImageOps.fit(img, (1280, 720), method=Image.Resampling.LANCZOS)
                 out_path = os.path.join(PREVIEWS_DIR, f"{proposal_id}.jpg")
-                img.save(out_path, "JPEG", quality=88, optimize=True)
+                for q in (88, 78, 68):
+                    img.save(out_path, "JPEG", quality=q, optimize=True)
+                    if os.path.getsize(out_path) <= 1_900_000:
+                        break
                 return out_path
     except Exception as e:
         print(f"[!] Errore generazione anteprima copertina per {proposal_id}: {e}")
     return None
 
 
-def tg_post(method, payload=None, files=None, data=None):
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{method}"
-    r = requests.post(url, json=payload, files=files, data=data, timeout=25)
-    r.raise_for_status()
-    return r.json()
+def _clip(text: str, limit: int) -> str:
+    s = re.sub(r"\s+", " ", str(text or "")).strip()
+    return (s[: limit - 1] + "…") if len(s) > limit else s
 
 
-def send_proposal_card(p):
+def build_proposal_html(p, is_photo: bool) -> str:
+    """Costruisce HTML sempre valido (tronca i campi prima dei tag, mai a meta di un tag)."""
     cur = p["current"]
     new = p["proposed"]
     vid_url = f"https://youtu.be/{p['video_id']}"
     ch_badge = "🔥 ItPhonk" if p["channel"] == "itphonk" else "🎵 spim ai project"
     kind = "Short" if cur["is_short"] else "Video 16:9"
 
-    text = (
+    desc_limit = 130 if is_photo else 320
+    rat_limit = 160 if is_photo else 400
+    tags_preview = _clip(", ".join(new.get("new_tags", [])[:8]), 120)
+    hashtags_preview = _clip(" ".join("#" + h.lstrip("#") for h in new.get("new_hashtags", [])), 80)
+
+    cat_diff = f"{cur.get('category_id')}→{new.get('category_id')}"
+    lang_diff = f"{cur.get('default_language')}/{cur.get('default_audio_language')}→{new.get('default_language')}/{new.get('default_audio_language')}"
+
+    return (
         f"{ch_badge} | <b>{kind}</b>\n"
         f"🔗 {vid_url}\n"
         f"📊 {cur['views']} views ({cur['views_per_day']}/gg)\n\n"
-        f"<b>Titolo attuale:</b> {html.escape(cur['title'])}\n"
-        f"<b>Nuovo titolo:</b> {html.escape(new['new_title'])}\n\n"
-        f"<b>Tag ({len(new['new_tags'])}):</b> {html.escape(', '.join(new['new_tags'][:8]))}\n"
-        f"<b>Hashtag:</b> {html.escape(' '.join('#' + h.lstrip('#') for h in new['new_hashtags']))}\n"
-        f"<b>Config:</b> cat={html.escape(str(new['category_id']))} | lang={html.escape(str(new['default_language']))}/{html.escape(str(new['default_audio_language']))}\n\n"
-        f"<i>Perché:</i> {html.escape(new['rationale'])}"
+        f"<b>Titolo:</b> {html.escape(_clip(cur['title'], 80))}\n"
+        f"<b>➡️ Nuovo:</b> {html.escape(_clip(new['new_title'], 100))}\n\n"
+        f"<b>Desc:</b> {html.escape(_clip(new.get('new_description', ''), desc_limit))}\n"
+        f"<b>Tag ({len(new.get('new_tags', []))}):</b> {html.escape(tags_preview)}\n"
+        f"<b>Hashtag:</b> {html.escape(hashtags_preview)}\n"
+        f"<b>Config:</b> cat {html.escape(cat_diff)} | lang {html.escape(lang_diff)}\n\n"
+        f"<i>Perché:</i> {html.escape(_clip(new.get('rationale', ''), rat_limit))}"
     )
+
+
+def send_proposal_card(p):
+    has_photo = bool(p.get("preview_thumb_path") and os.path.exists(p["preview_thumb_path"]))
+    text = build_proposal_html(p, is_photo=has_photo)
 
     buttons = [
         [
@@ -375,20 +449,20 @@ def send_proposal_card(p):
         ]
     ]
     second_row = []
-    if p.get("preview_thumb_path"):
+    if has_photo:
         second_row.append({"text": "🖼️ Solo Cover", "callback_data": f"ytaudit_thumb:{p['id']}"})
     second_row.append({"text": "❌ Scarta", "callback_data": f"ytaudit_reject:{p['id']}"})
     buttons.append(second_row)
     markup = {"inline_keyboard": buttons}
 
-    if p.get("preview_thumb_path") and os.path.exists(p["preview_thumb_path"]):
+    if has_photo:
         with open(p["preview_thumb_path"], "rb") as f:
             tg_post(
                 "sendPhoto",
                 files={"photo": f},
                 data={
                     "chat_id": TELEGRAM_CHAT_ID,
-                    "caption": text[:1020],
+                    "caption": text,
                     "parse_mode": "HTML",
                     "reply_markup": json.dumps(markup),
                 },
@@ -398,7 +472,7 @@ def send_proposal_card(p):
             "sendMessage",
             payload={
                 "chat_id": TELEGRAM_CHAT_ID,
-                "text": text[:4000],
+                "text": text,
                 "parse_mode": "HTML",
                 "reply_markup": markup,
                 "disable_web_page_preview": True,
@@ -411,20 +485,30 @@ def main():
     history = load_json(HISTORY_FILE, [])
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
 
+    gc_stats = cleanup_proposals_and_previews(proposals)
+    if any(gc_stats.values()):
+        print(f"[GC] Pulizia completata: {gc_stats}")
+
     full_catalog = []
     for ch in ("itphonk", "spim"):
-        yt = get_youtube_service(ch)
-        if not yt:
-            continue
-        vids = fetch_full_catalog(yt, ch)
-        print(f"[Info] Scansionati {len(vids)} video su {ch}.")
-        full_catalog.extend(vids)
+        try:
+            yt = get_youtube_service(ch)
+            if not yt:
+                continue
+            vids = fetch_full_catalog(yt, ch)
+            print(f"[Info] Scansionati {len(vids)} video su {ch}.")
+            full_catalog.extend(vids)
+        except Exception as e:
+            print(f"[!] Errore scansione catalogo {ch}: {e}")
 
     catalog_by_id = {v["video_id"]: v for v in full_catalog}
 
-    meta_msg = evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg)
-    if meta_msg:
-        tg_post("sendMessage", payload={"chat_id": TELEGRAM_CHAT_ID, "text": meta_msg})
+    try:
+        meta_msg = evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg)
+        if meta_msg:
+            tg_post("sendMessage", payload={"chat_id": TELEGRAM_CHAT_ID, "text": meta_msg})
+    except Exception as e:
+        print(f"[!] Errore meta-ottimizzazione prompt (proseguo con l'audit): {e}")
 
     recent_ids = {
         h["video_id"] for h in history if days_since(h.get("applied_at", "")) < COOLDOWN_DAYS
@@ -445,27 +529,32 @@ def main():
         for v in candidates[:MAX_PROPOSALS_PER_CHANNEL]:
             if opportunity_score(v) <= 0:
                 continue
-            prop = generate_proposal_for_video(v, prompts_cfg)
-            pid = f"{batch_id}_{v['video_id']}"
-            thumb_path = None
-            if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
-                thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid)
+            try:
+                prop = generate_proposal_for_video(v, prompts_cfg)
+                pid = f"{batch_id}_{v['video_id']}"
+                thumb_path = None
+                if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
+                    thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid)
 
-            record = {
-                "id": pid,
-                "batch_id": batch_id,
-                "channel": ch,
-                "video_id": v["video_id"],
-                "status": "pending",
-                "prompt_version": prompts_cfg.get("version", 1),
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "preview_thumb_path": thumb_path,
-                "current": v,
-                "proposed": prop.model_dump(),
-            }
-            send_proposal_card(record)
-            proposals.append(record)
-            created.append(record)
+                record = {
+                    "id": pid,
+                    "batch_id": batch_id,
+                    "channel": ch,
+                    "video_id": v["video_id"],
+                    "status": "pending",
+                    "prompt_version": prompts_cfg.get("version", 1),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "preview_thumb_path": thumb_path,
+                    "current": v,
+                    "proposed": prop.model_dump(),
+                }
+                send_proposal_card(record)
+                proposals.append(record)
+                created.append(record)
+                # Salvataggio incrementale: anche se un video successivo fallisce, quelli gia inviati sono salvati
+                save_json(PROPOSALS_FILE, proposals)
+            except Exception as e:
+                print(f"[!] Errore proposta per {v['video_id']}: {e}")
 
     if created:
         tg_post(

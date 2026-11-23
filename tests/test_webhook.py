@@ -194,6 +194,7 @@ class TestWebhook(unittest.TestCase):
         mock_get.return_value.raise_for_status.return_value = None
         mock_put.return_value.status_code = 200
         mock_put.return_value.raise_for_status.return_value = None
+        mock_post.return_value.status_code = 204
 
         update = {
             "callback_query": {
@@ -255,6 +256,7 @@ class TestWebhook(unittest.TestCase):
         mock_get.return_value.raise_for_status.return_value = None
         mock_put.return_value.status_code = 200
         mock_put.return_value.raise_for_status.return_value = None
+        mock_post.return_value.status_code = 204
 
         update = {
             "callback_query": {

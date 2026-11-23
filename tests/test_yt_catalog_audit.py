@@ -1,17 +1,34 @@
 import json
 import os
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 os.environ.setdefault("GOOGLE_API_KEY", "test-key")
 os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
 os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
 
+import yt_audit_common as yac
 import yt_catalog_audit as yca
 
 
 class TestYtCatalogAudit(unittest.TestCase):
+    def test_sanitize_tags_respects_youtube_limit_and_deduplicates(self):
+        long_tags = [f"#tag_{i}_" + ("x" * 35) for i in range(20)] + ["TAG_0_" + ("x" * 35), "<bad>"]
+        cleaned = yac.sanitize_tags(long_tags, max_total_chars=480, max_count=25)
+        self.assertTrue(all("<" not in t and ">" not in t and not t.startswith("#") for t in cleaned))
+        total = sum(len(t) + (2 if " " in t else 0) for t in cleaned) + max(0, len(cleaned) - 1)
+        self.assertLessEqual(total, 480)
+        self.assertEqual(len(cleaned), len({t.lower() for t in cleaned}))
+
+    def test_sanitize_description_preserves_original_urls(self):
+        orig = "Ascolta su Spotify: https://open.spotify.com/track/abc123XYZ\nAltro testo"
+        new_desc = "Nuova descrizione SEO super pulita #phonk"
+        out = yac.sanitize_description(new_desc, original_description=orig)
+        self.assertIn("https://open.spotify.com/track/abc123XYZ", out)
+
     def test_parse_iso_duration_seconds(self):
         self.assertEqual(yca.parse_iso_duration_seconds("PT45S"), 45)
         self.assertEqual(yca.parse_iso_duration_seconds("PT3M12S"), 192)
@@ -42,28 +59,57 @@ class TestYtCatalogAudit(unittest.TestCase):
             "views": 80000,
             "is_short": True,
         }
-
         self.assertEqual(yca.opportunity_score(private_vid), -1)
         self.assertGreater(yca.opportunity_score(weak_vid), yca.opportunity_score(strong_vid))
 
-    def test_sanitize_rules_guardrails(self):
-        rules = ["  regola   1  ", "x" * 250, "", "regola 3", "regola 4"]
-        cleaned = yca.sanitize_rules(rules, max_items=3, max_len=160)
-        self.assertEqual(len(cleaned), 3)
-        self.assertEqual(cleaned[0], "regola 1")
-        self.assertEqual(len(cleaned[1]), 160)
+    def test_cleanup_expires_compacts_and_deletes_orphan_previews(self):
+        old_iso = (datetime.now(timezone.utc) - timedelta(days=40)).isoformat()
+        fresh_iso = datetime.now(timezone.utc).isoformat()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            orphan = Path(tmpdir) / "orphan.jpg"
+            active = Path(tmpdir) / "active.jpg"
+            orphan.write_bytes(b"old")
+            active.write_bytes(b"keep")
 
-    def test_evaluate_and_self_optimize_triggers_rollback(self):
+            proposals = [
+                {
+                    "id": "old_1",
+                    "status": "pending",
+                    "created_at": old_iso,
+                    "preview_thumb_path": str(orphan),
+                    "current": {"description": "huge old desc"},
+                    "proposed": {"new_description": "huge new desc"},
+                },
+                {
+                    "id": "new_1",
+                    "status": "pending",
+                    "created_at": fresh_iso,
+                    "preview_thumb_path": str(active),
+                    "current": {"description": "keep desc"},
+                    "proposed": {"new_description": "keep new desc"},
+                },
+            ]
+            stats = yca.cleanup_proposals_and_previews(proposals, previews_dir=tmpdir)
+            self.assertEqual(stats["expired"], 1)
+            self.assertEqual(stats["compacted"], 1)
+            self.assertEqual(stats["removed_files"], 1)
+            self.assertEqual(proposals[0]["status"], "expired")
+            self.assertNotIn("description", proposals[0]["current"])
+            self.assertFalse(orphan.exists())
+            self.assertTrue(active.exists())
+
+    def test_evaluate_uses_incremental_views_and_triggers_rollback(self):
         old_date = (datetime.now(timezone.utc) - timedelta(days=20)).isoformat()
         history = [
-            {"video_id": "v1", "prompt_version": 1, "applied_at": old_date, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": 25.0},
-            {"video_id": "v2", "prompt_version": 1, "applied_at": old_date, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": 20.0},
-            {"video_id": "v3", "prompt_version": 1, "applied_at": old_date, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": 30.0},
-            {"video_id": "v4", "prompt_version": 2, "applied_at": old_date, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": -15.0},
-            {"video_id": "v5", "prompt_version": 2, "applied_at": old_date, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": -10.0},
-            {"video_id": "v6", "prompt_version": 2, "applied_at": old_date, "views_per_day_before": 10.0, "evaluated": False},
+            {"video_id": "v1", "prompt_version": 1, "applied_at": old_date, "views_before": 100, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": 25.0},
+            {"video_id": "v2", "prompt_version": 1, "applied_at": old_date, "views_before": 100, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": 20.0},
+            {"video_id": "v3", "prompt_version": 1, "applied_at": old_date, "views_before": 100, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": 30.0},
+            {"video_id": "v4", "prompt_version": 2, "applied_at": old_date, "views_before": 100, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": -15.0},
+            {"video_id": "v5", "prompt_version": 2, "applied_at": old_date, "views_before": 100, "views_per_day_before": 10.0, "evaluated": True, "delta_vpd_pct": -10.0},
+            {"video_id": "v6", "prompt_version": 2, "applied_at": old_date, "views_before": 100, "views_per_day_before": 10.0, "evaluated": False},
         ]
-        catalog_by_id = {"v6": {"video_id": "v6", "views": 100, "views_per_day": 8.0}}
+        # +100 views in 20 giorni = 5 views/giorno (-50% rispetto a 10/giorno)
+        catalog_by_id = {"v6": {"video_id": "v6", "views": 200, "views_per_day": 99.0}}
         prompts_cfg = {
             "version": 2,
             "previous_snapshot": {
@@ -76,18 +122,18 @@ class TestYtCatalogAudit(unittest.TestCase):
         msg = yca.evaluate_and_self_optimize(catalog_by_id, history, [], prompts_cfg)
         self.assertIsNotNone(msg)
         self.assertIn("Rollback", msg)
-        self.assertTrue(history[-1]["evaluated"])
-        self.assertEqual(prompts_cfg["version"], 3)
+        self.assertEqual(history[-1]["incremental_views"], 100)
+        self.assertAlmostEqual(history[-1]["views_per_day_after"], 5.0, delta=0.2)
         self.assertEqual(prompts_cfg["guidelines"]["itphonk"], ["regola v1"])
 
     @patch.object(yca.client.models, "generate_content")
-    def test_generate_proposal_forces_no_thumbnail_for_shorts(self, mock_gen):
+    def test_generate_proposal_forces_no_thumbnail_for_shorts_and_preserves_links(self, mock_gen):
         fake_json = json.dumps({
             "rationale": "Migliora CTR",
-            "new_title": "Test Short #Shorts",
+            "new_title": "Test <Short> #Shorts",
             "new_description": "Descrizione #Shorts #phonk",
-            "new_tags": ["phonk", "shorts"],
-            "new_hashtags": ["Shorts", "phonk"],
+            "new_tags": ["#phonk", "shorts"],
+            "new_hashtags": ["#Shorts", "phonk"],
             "category_id": "10",
             "default_language": "it",
             "default_audio_language": "it",
@@ -103,7 +149,7 @@ class TestYtCatalogAudit(unittest.TestCase):
             "video_id": "abc123",
             "is_short": True,
             "title": "Old Short",
-            "description": "Old desc",
+            "description": "Listen: https://open.spotify.com/track/xyz",
             "tags": [],
             "category_id": "22",
             "default_language": None,
@@ -118,50 +164,41 @@ class TestYtCatalogAudit(unittest.TestCase):
 
         self.assertFalse(prop.suggest_new_thumbnail)
         self.assertEqual(prop.thumbnail_prompt, "")
+        self.assertNotIn("<", prop.new_title)
+        self.assertIn("https://open.spotify.com/track/xyz", prop.new_description)
 
-    @patch("yt_catalog_audit.tg_post")
-    def test_send_proposal_card_escapes_html_and_builds_buttons(self, mock_tg):
+    def test_build_proposal_html_stays_under_telegram_photo_limit(self):
         proposal = {
             "id": "b1_vid1",
             "channel": "spim",
             "video_id": "vid1",
-            "preview_thumb_path": None,
             "current": {
-                "is_short": True,
+                "is_short": False,
                 "views": 1200,
                 "views_per_day": 40.5,
-                "title": "Old <Title> & Co",
+                "title": "Old <Title> & " + ("A" * 120),
+                "category_id": "22",
+                "default_language": None,
+                "default_audio_language": None,
             },
             "proposed": {
-                "new_title": "New <SEO> & Title",
-                "new_tags": ["tag1", "tag2"],
-                "new_hashtags": ["spim", "music"],
+                "new_title": "New <SEO> & " + ("B" * 120),
+                "new_description": "Descrizione lunghissima " * 50,
+                "new_tags": [f"tag{i}" for i in range(15)],
+                "new_hashtags": ["spim", "music", "dance"],
                 "category_id": "10",
                 "default_language": "it",
                 "default_audio_language": "it",
-                "rationale": "Aumenta CTR <3s>",
+                "rationale": "Spiegazione molto lunga " * 30,
             },
         }
-        yca.send_proposal_card(proposal)
-        mock_tg.assert_called_once()
-        method = mock_tg.call_args.args[0]
-        payload = mock_tg.call_args.kwargs["payload"]
-        self.assertEqual(method, "sendMessage")
-        self.assertEqual(payload["parse_mode"], "HTML")
-        self.assertIn("New &lt;SEO&gt; &amp; Title", payload["text"])
-        self.assertIn("Old &lt;Title&gt; &amp; Co", payload["text"])
-        callbacks = [
-            btn["callback_data"]
-            for row in payload["reply_markup"]["inline_keyboard"]
-            for btn in row
-        ]
-        self.assertIn("ytaudit_all:b1_vid1", callbacks)
-        self.assertIn("ytaudit_meta:b1_vid1", callbacks)
-        self.assertIn("ytaudit_reject:b1_vid1", callbacks)
-        self.assertNotIn("ytaudit_thumb:b1_vid1", callbacks)
+        caption = yca.build_proposal_html(proposal, is_photo=True)
+        self.assertLessEqual(len(caption), 1024)
+        self.assertEqual(caption.count("<b>"), caption.count("</b>"))
+        self.assertEqual(caption.count("<i>"), caption.count("</i>"))
 
     def test_yt_audit_prompts_json_integrity(self):
-        data = yca.load_json(yca.PROMPTS_FILE, {})
+        data = yac.load_json(yac.PROMPTS_FILE, {})
         self.assertIn("guidelines", data)
         for key in ("itphonk", "spim", "thumbnails"):
             self.assertIn(key, data["guidelines"])

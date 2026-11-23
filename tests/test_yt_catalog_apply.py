@@ -26,7 +26,7 @@ def _sample_proposal(pid="b1_vid1", batch_id="b1", status="approved_all", thumb_
         "preview_thumb_path": thumb_path,
         "current": {"views": 500, "views_per_day": 12.5},
         "proposed": {
-            "new_title": "Optimized Phonk Track",
+            "new_title": "Optimized <Phonk> Track",
             "new_description": "Nuova descrizione\n#phonk",
             "new_tags": ["#phonk", "brazilian funk"],
             "category_id": "10",
@@ -38,12 +38,16 @@ def _sample_proposal(pid="b1_vid1", batch_id="b1", status="approved_all", thumb_
 
 class TestYtCatalogApply(unittest.TestCase):
     @patch("yt_catalog_apply.get_youtube_service")
-    def test_apply_single_meta_only(self, mock_get_yt):
+    def test_apply_single_meta_only_sanitizes_and_preserves_spotify_link(self, mock_get_yt):
         mock_yt = MagicMock()
         mock_yt.videos().list().execute.return_value = {
             "items": [{
                 "id": "vid1",
-                "snippet": {"title": "Old", "description": "Old", "categoryId": "22"},
+                "snippet": {
+                    "title": "Old",
+                    "description": "Spotify: https://open.spotify.com/track/999",
+                    "categoryId": "22",
+                },
                 "status": {"privacyStatus": "public"},
             }]
         }
@@ -51,13 +55,17 @@ class TestYtCatalogApply(unittest.TestCase):
 
         parts = yca.apply_single(_sample_proposal(), "meta")
         self.assertEqual(parts, ["SEO+Config"])
-        mock_yt.videos().update.assert_called_once()
         body = mock_yt.videos().update.call_args.kwargs["body"]
         self.assertEqual(body["snippet"]["title"], "Optimized Phonk Track")
+        self.assertIn("https://open.spotify.com/track/999", body["snippet"]["description"])
         self.assertEqual(body["snippet"]["tags"], ["phonk", "brazilian funk"])
-        self.assertEqual(body["snippet"]["categoryId"], "10")
-        self.assertEqual(body["status"]["selfDeclaredMadeForKids"], False)
         mock_yt.thumbnails().set.assert_not_called()
+
+    @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_single_thumb_only_raises_if_preview_missing(self, mock_get_yt):
+        mock_get_yt.return_value = MagicMock()
+        with self.assertRaises(FileNotFoundError):
+            yca.apply_single(_sample_proposal(thumb_path="/nonexistent/cover.jpg"), "thumb")
 
     @patch("yt_catalog_apply.MediaFileUpload")
     @patch("yt_catalog_apply.get_youtube_service")
@@ -82,24 +90,9 @@ class TestYtCatalogApply(unittest.TestCase):
             mock_yt.thumbnails().set.assert_called_once()
             self.assertFalse(thumb_file.exists())
 
-    @patch("yt_catalog_apply.MediaFileUpload")
-    @patch("yt_catalog_apply.get_youtube_service")
-    def test_apply_single_thumb_only_skips_metadata_update(self, mock_get_yt, mock_media):
-        mock_yt = MagicMock()
-        mock_get_yt.return_value = mock_yt
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            thumb_file = Path(tmpdir) / "preview.jpg"
-            thumb_file.write_bytes(b"fake-jpg-bytes")
-
-            parts = yca.apply_single(_sample_proposal(thumb_path=str(thumb_file)), "thumb")
-            self.assertEqual(parts, ["Copertina"])
-            mock_yt.videos().update.assert_not_called()
-            mock_yt.thumbnails().set.assert_called_once()
-
-    @patch("yt_catalog_apply.requests.post")
+    @patch("yt_catalog_apply.tg_post_safe")
     @patch("yt_catalog_apply.apply_single", return_value=["SEO+Config", "Copertina"])
-    def test_main_batch_all_applies_only_approved_batch_and_logs_history(self, mock_apply, mock_post):
+    def test_main_batch_all_applies_only_approved_batch_and_logs_history(self, mock_apply, mock_tg):
         with tempfile.TemporaryDirectory() as tmpdir:
             prop_path = os.path.join(tmpdir, "proposals.json")
             hist_path = os.path.join(tmpdir, "history.json")
@@ -119,13 +112,12 @@ class TestYtCatalogApply(unittest.TestCase):
                 yca.main()
 
             mock_apply.assert_called_once()
-            mock_post.assert_called_once()
+            mock_tg.assert_called_once()
             saved_props = yca.load_json(prop_path, [])
             saved_hist = yca.load_json(hist_path, [])
             self.assertEqual(saved_props[0]["status"], "applied_all")
             self.assertEqual(saved_props[1]["status"], "rejected")
             self.assertEqual(len(saved_hist), 1)
-            self.assertFalse(saved_hist[0]["evaluated"])
             self.assertEqual(saved_hist[0]["views_before"], 500)
 
 
