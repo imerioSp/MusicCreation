@@ -229,7 +229,7 @@ class TestYtCatalogAudit(unittest.TestCase):
     def test_render_pro_thumbnail_outputs_16x9_with_hook_and_badge(self):
         from PIL import Image
         raw = Image.new("RGB", (1024, 1024), (20, 40, 180))
-        out = yca.render_pro_thumbnail(raw, hook_text="BASSI ASSURDI", badge_text="ITPHONK")
+        out = yca.render_pro_thumbnail(raw, title_text="ENRICO PAPI FUNK", hook_text="BASSI ASSURDI", badge_text="ITPHONK")
         self.assertEqual(out.size, (1280, 720))
         self.assertEqual(out.mode, "RGB")
 

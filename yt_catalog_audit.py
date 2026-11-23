@@ -53,9 +53,10 @@ class VideoOptimizationProposal(BaseModel):
     default_language: Optional[str] = Field(default=None, description="Codice ISO lingua titolo/descrizione (es. it, cs, en).")
     default_audio_language: Optional[str] = Field(default=None, description="Codice ISO lingua audio (es. it, cs, en).")
     suggest_new_thumbnail: bool = Field(description="True solo se video 16:9 (non Short) e la copertina va migliorata.")
-    thumbnail_prompt: str = Field(default="", description="Art-direction prompt in inglese per 16:9: soggetto focale gigante sul lato destro, lato sinistro pulito/scuro come spazio negativo per testo, rim lighting, safe-zone in basso a destra, ZERO testo nell'immagine.")
-    thumbnail_hook: str = Field(default="", description="2-3 parole MAIUSCOLE ad altissimo CTR nella lingua del video, complementari al titolo (NON ripetere il titolo). Es: 'BASSI ASSURDI', 'VERSIONE IT', 'DROP PAZZESCO'.")
-    thumbnail_badge: str = Field(default="", description="Mini etichetta breve 1-2 parole in maiuscolo (es. 'ITPHONK', 'ITALIANO', 'DRIFT PHONK').")
+    thumbnail_prompt: str = Field(default="", description="Prompt fotografico/art-direction in inglese (16:9) strutturato: [Soggetto iconico in primo piano a destra] + [Camera 35mm f/1.8 bokeh] + [Rim lighting cinematico] + [Palette dual-tone ad alto contrasto] + [Terzo sinistro scuro e sgombro, angolo basso-destro libero, ZERO testo].")
+    thumbnail_title_text: str = Field(default="", description="2-4 parole MAIUSCOLE che richiamano direttamente il titolo del video/brano per riconoscimento immediato (es. 'ENRICO PAPI FUNK', 'SIGMA BOY IT', 'CHICKEN POTATO').")
+    thumbnail_hook: str = Field(default="", description="2-3 parole MAIUSCOLE di gancio CTR complementari al titolo (es. 'BASSI ASSURDI', 'VERSIONE ITALIANA', 'DROP VIRALE').")
+    thumbnail_badge: str = Field(default="", description="Mini etichetta breve 1-2 parole in maiuscolo (es. 'ITPHONK', 'SPIM AI', 'ITALIANO').")
     pinned_comment: str = Field(default="", description="Breve domanda/CTA nella lingua del video da fissare nei commenti per stimolare risposte.")
 
 
@@ -366,12 +367,14 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
    - 10-15 tag puliti (totale <480 char): query esatte, varianti senza accenti/errori comuni, titolo originale in lingua nativa se cover/traduzione, sottogenere e contesto d'uso.
 4. CONFIGURAZIONI:
    - category_id="10" (Music) e codici ISO coerenti per default_language e default_audio_language.
-5. MINIATURA 16:9 — METTITI NEI PANNI DI UN ESPERTO GRAPHIC DESIGNER YOUTUBE (solo se NON e uno Short):
-   - Obiettivo: massimizzare il CTR nel feed mobile (superare lo "Squint Test" in 0.5 secondi).
-   - Composizione asimmetrica (Regola dei Terzi): posiziona il soggetto focale principale ENORME e super espressivo/iconico sul LATO DESTRO del frame, con rim lighting cinematico e sfondo con bokeh/profondita.
-   - Lascia il TERZO SINISTRO piu scuro e sgombro (spazio negativo) per ospitare il nostro hook tipografico, e lascia pulito l'angolo in basso a destra (timestamp YouTube).
-   - Palette ad altissimo contrasto complementare (es. giallo acido/nero, ciano/magenta, rosso fuoco/blu notte). ZERO testo dentro `thumbnail_prompt`.
-   - Compila `thumbnail_hook` con 2-3 parole ultra-incisive che creino curiosita/emozione SENZA ripetere il titolo, e `thumbnail_badge` con 1-2 parole di contesto.
+5. MINIATURA 16:9 — PROMPT ENGINEER & GRAPHIC DESIGNER YOUTUBE (solo se NON e uno Short):
+   - Scrivi `thumbnail_prompt` in inglese con precisione fotografica:
+     (a) Soggetto focale ENORME e iper-espressivo sul lato DESTRO (primo piano / medium close-up, posa dinamica);
+     (b) Camera & Ottica: 35mm anamorphic lens, f/1.8 shallow depth of field, fuoco chirurgico sul soggetto;
+     (c) Luce & Atmosfera: dramatic split lighting + strong colored rim light, volumetric glow;
+     (d) Color Script: 2 colori complementari ad altissimo contrasto (es. cyan/magenta, electric yellow/deep black, crimson/cobalt);
+     (e) Composizione: terzo SINISTRO scuro e minimalista (spazio negativo per il testo), angolo in basso a destra pulito (timestamp YouTube), ZERO testo/scritte/watermark nell'immagine.
+   - Compila `thumbnail_title_text` con 2-4 parole chiave tratte direttamente dal TITOLO del video (testo hero principale) e `thumbnail_hook` con 2-3 parole di spinta CTR complementari.
 6. PINNED COMMENT:
    - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
@@ -398,6 +401,7 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
     if v["is_short"]:
         prop.suggest_new_thumbnail = False
         prop.thumbnail_prompt = ""
+        prop.thumbnail_title_text = ""
         prop.thumbnail_hook = ""
         prop.thumbnail_badge = ""
     return prop
@@ -430,7 +434,7 @@ def _extract_vibrant_accent(img: Image.Image) -> tuple[int, int, int]:
     return best_rgb
 
 
-def render_pro_thumbnail(raw_img: Image.Image, hook_text: str = "", badge_text: str = "") -> Image.Image:
+def render_pro_thumbnail(raw_img: Image.Image, title_text: str = "", hook_text: str = "", badge_text: str = "") -> Image.Image:
     """Applica post-produzione da Graphic Designer: crop 16:9, color grading, scrim sinistro, badge e hook tipografico."""
     w, h = 1280, 720
     img = ImageOps.fit(raw_img.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS)
@@ -440,9 +444,12 @@ def render_pro_thumbnail(raw_img: Image.Image, hook_text: str = "", badge_text: 
     img = ImageEnhance.Color(img).enhance(1.14)
     img = ImageEnhance.Sharpness(img).enhance(1.15)
 
-    hook = re.sub(r"\s+", " ", (hook_text or "").strip().upper())[:36]
+    main_title = re.sub(r"\s+", " ", (title_text or "").strip().upper())[:34]
+    hook = re.sub(r"\s+", " ", (hook_text or "").strip().upper())[:32]
     badge = re.sub(r"\s+", " ", (badge_text or "").strip().upper())[:22]
-    if not hook and not badge:
+    if not main_title and hook:
+        main_title, hook = hook, ""
+    if not main_title and not badge:
         return img
 
     accent = _extract_vibrant_accent(img)
@@ -474,13 +481,13 @@ def render_pro_thumbnail(raw_img: Image.Image, hook_text: str = "", badge_text: 
         )
         draw.text((bx + pad_x, by + pad_y - 2), badge, font=b_font, fill=(10, 10, 12))
 
-    # 4) Hook tipografico gigante sul terzo sinistro (max 3 righe, ultima riga in colore d'accento)
-    if hook:
-        max_w = 575
-        font_size = 104 if len(hook) <= 14 else (88 if len(hook) <= 24 else 76)
+    # 4) Titolo del video gigante sul terzo sinistro (hero text) + sub-hook CTR sotto
+    if main_title:
+        max_w = 585
+        font_size = 102 if len(main_title) <= 14 else (86 if len(main_title) <= 24 else 74)
         h_font = _load_bold_font(font_size)
 
-        words = hook.split()
+        words = main_title.split()
         lines, cur = [], ""
         for word in words:
             cand = f"{cur} {word}".strip()
@@ -495,14 +502,13 @@ def render_pro_thumbnail(raw_img: Image.Image, hook_text: str = "", badge_text: 
 
         bbox = h_font.getbbox("Ag")
         line_h = int((bbox[3] - bbox[1]) * 1.18)
-        total_h = line_h * len(lines)
-        start_y = max(130, (h - total_h) // 2 + 15)
+        total_h = line_h * len(lines) + (78 if hook else 0)
+        start_y = max(125, (h - total_h) // 2 + 10)
 
         for idx, line in enumerate(lines):
             ly = start_y + idx * line_h
             is_highlight = (len(lines) > 1 and idx == len(lines) - 1) or (len(lines) == 1)
             fill_col = accent if is_highlight else (255, 255, 255)
-            # Soft drop shadow + thick crisp stroke
             draw.text((62, ly + 8), line, font=h_font, fill=(0, 0, 0))
             draw.text(
                 (56, ly),
@@ -513,17 +519,30 @@ def render_pro_thumbnail(raw_img: Image.Image, hook_text: str = "", badge_text: 
                 stroke_fill=(0, 0, 0),
             )
 
+        if hook:
+            sub_y = start_y + len(lines) * line_h + 22
+            s_font = _load_bold_font(38)
+            sw = int(draw.textlength(hook, font=s_font))
+            draw.rounded_rectangle(
+                [56, sub_y, min(w - 60, 56 + sw + 34), sub_y + 56],
+                radius=12,
+                fill=(12, 14, 22),
+                outline=accent,
+                width=3,
+            )
+            draw.text((73, sub_y + 6), hook, font=s_font, fill=(255, 255, 255))
+
     return composed
 
 
-def generate_preview_thumbnail(prompt_text, proposal_id, hook_text="", badge_text=""):
+def generate_preview_thumbnail(prompt_text, proposal_id, title_text="", hook_text="", badge_text=""):
     os.makedirs(PREVIEWS_DIR, exist_ok=True)
     designer_brief = (
-        "Act as an elite YouTube thumbnail art director and graphic designer crafting a viral, ultra-high-CTR 16:9 widescreen image. "
-        "Asymmetric Rule of Thirds composition: place ONE massive, hyper-expressive focal subject on the RIGHT side of the frame with dramatic cinematic rim lighting, shallow depth of field, and vivid complementary color contrast. "
-        "Keep the LEFT third darker and uncluttered as clean negative space, and keep the bottom-right corner uncluttered for the YouTube duration badge. "
-        "Must pass the mobile squint test in 0.5 seconds. Strictly ZERO text, letters, numbers, or watermarks inside the image. "
-        f"Scene brief: {prompt_text}"
+        "Ultra-high-CTR 16:9 widescreen YouTube thumbnail photography/key-art, shot on 35mm anamorphic lens f/1.8 with crisp focus and creamy bokeh. "
+        "Asymmetric Rule of Thirds layout: ONE massive, hyper-expressive focal subject occupying the RIGHT half of the frame, dramatic volumetric rim lighting, specular highlights, vivid dual-tone complementary color grading. "
+        "Keep the LEFT 45% darker, smooth, and uncluttered as clean negative space for overlay typography; keep the bottom-right corner uncluttered for the YouTube timestamp. "
+        "Editorial studio polish, instant mobile readability in 0.5s. Strictly NO text, NO letters, NO numbers, NO logos, NO watermarks inside the image. "
+        f"Subject & scene: {prompt_text}"
     )
     try:
         res = _call_with_retry(
@@ -538,7 +557,7 @@ def generate_preview_thumbnail(prompt_text, proposal_id, hook_text="", badge_tex
         for part in res.candidates[0].content.parts:
             if part.inline_data:
                 raw_img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-                final_img = render_pro_thumbnail(raw_img, hook_text=hook_text, badge_text=badge_text)
+                final_img = render_pro_thumbnail(raw_img, title_text=title_text, hook_text=hook_text, badge_text=badge_text)
                 out_path = os.path.join(PREVIEWS_DIR, f"{proposal_id}.jpg")
                 for q in (90, 82, 72):
                     final_img.save(out_path, "JPEG", quality=q, optimize=True)
@@ -683,7 +702,7 @@ def main():
                 pid = f"{batch_id}_{v['video_id']}"
                 thumb_path = None
                 if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
-                    thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid, hook_text=prop.thumbnail_hook, badge_text=prop.thumbnail_badge)
+                    thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid, title_text=prop.thumbnail_title_text or prop.new_title, hook_text=prop.thumbnail_hook, badge_text=prop.thumbnail_badge)
 
                 record = {
                     "id": pid,

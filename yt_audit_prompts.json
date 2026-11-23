@@ -16,10 +16,9 @@
       "Tag: includi titolo originale (anche in alfabeto nativo se K-pop/estero), varianti senza accenti, 'testo', 'versione italiana' e 'ai cover'."
     ],
     "thumbnails": [
-      "Agisci come graphic designer YouTube: soggetto focale enorme sul lato destro (regola dei terzi) con rim light e sfondo sfocato, lato sinistro pulito per il testo.",
-      "Colori complementari ad altissimo contrasto (es. ciano/magenta, giallo elettrico/nero, rosso/blu) leggibili in 0.5s su schermo mobile (Squint Test).",
-      "Zero testo dentro l'immagine generata: la tipografia ad alto CTR (2-3 parole complementari al titolo, mai ripetitive) viene applicata in post-produzione.",
-      "Mantieni l'angolo in basso a destra scuro e privo di dettagli importanti (safe zone per il timestamp YouTube)."
+      "Struttura il prompt immagine con: soggetto iconico in primo piano sul terzo destro, ottica 35mm f/1.8 con bokeh, rim lighting drammatico e palette complementare dual-tone.",
+      "Mantieni il terzo sinistro scuro e sgombro (spazio negativo per il testo) e l'angolo in basso a destra libero (safe zone timestamp YouTube).",
+      "Inserisci sempre thumbnail_title_text (2-4 parole chiave del titolo del video) + thumbnail_hook (2-3 parole CTR) renderizzati in post-produzione; zero testo dentro l'immagine AI."
     ]
   }
 }
