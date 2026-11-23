@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "last_updated": "init",
+  "previous_snapshot": null,
+  "guidelines": {
+    "itphonk": [
+      "Inserisci sempre la keyword Phonk o Brazilian Funk / Drift Phonk nel titolo entro i primi 45 caratteri.",
+      "Mantieni i titoli brevi, ad alto CTR e coerenti con le query TikTok/gaming/car edits.",
+      "Inserisci link Spotify (se noto), CTA breve e 3-5 hashtag mirati in fondo alla descrizione."
+    ],
+    "spim": [
+      "Per le traduzioni multilingua esplicita sempre la lingua nel titolo (es. in Italiano, v cestine) e cross-linka le altre versioni in descrizione.",
+      "Per i brani meme/dance usa il titolo identico alla query cercata dagli utenti su TikTok e Spotify.",
+      "Usa tag misti: query esatte, varianti senza accenti, genere musicale e nome progetto."
+    ],
+    "thumbnails": [
+      "Soggetto centrale enorme ad altissimo contrasto, leggibile su schermo mobile, palette satura, zero testo illeggibile."
+    ]
+  }
+}

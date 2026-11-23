@@ -22,6 +22,8 @@ OWNER = "imerioSp"
 REPO = "MusicCreation"
 HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.json"
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
+YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
+YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
 PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_emails.json"
 SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
 PENDING_UNSUBS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_unsubscribes.json"
@@ -263,6 +265,65 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+
+    if action.startswith("ytaudit_"):
+        mode_map = {
+            "ytaudit_all": ("approved_all", "all"),
+            "ytaudit_meta": ("approved_meta", "meta"),
+            "ytaudit_thumb": ("approved_thumb", "thumb"),
+            "ytaudit_reject": ("rejected", None),
+            "ytaudit_batch_all": ("approved_batch", "batch_all"),
+            "ytaudit_batch_reject": ("rejected", None),
+        }
+        if action not in mode_map:
+            return
+        new_status, dispatch_mode = mode_map[action]
+        try:
+            matched = 0
+            for attempt in range(3):
+                r = requests.get(YT_PROPOSALS_URL, headers=GH_HEADERS, timeout=10)
+                r.raise_for_status()
+                data = r.json()
+                proposals = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+                matched = 0
+                for item in proposals:
+                    is_match = (
+                        item.get("batch_id") == idea_id and item.get("status") == "pending"
+                    ) if "batch" in action else (item.get("id") == idea_id and item.get("status") == "pending")
+                    if is_match:
+                        item["status"] = new_status
+                        matched += 1
+                if matched == 0:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita o non trovata."})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                    return
+                encoded = base64.b64encode(json.dumps(proposals, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
+                put_r = requests.put(
+                    YT_PROPOSALS_URL,
+                    headers=GH_HEADERS,
+                    json={"message": f"YT audit {action} {idea_id}", "content": encoded, "sha": data["sha"], "branch": "main"},
+                    timeout=10,
+                )
+                if put_r.status_code == 409 and attempt < 2:
+                    time.sleep(0.6 * (attempt + 1))
+                    continue
+                put_r.raise_for_status()
+                break
+
+            if dispatch_mode:
+                requests.post(
+                    YT_APPLY_DISPATCH_URL,
+                    headers=GH_HEADERS,
+                    json={"ref": "main", "inputs": {"target_id": idea_id, "apply_mode": dispatch_mode}},
+                    timeout=10,
+                )
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Applicazione avviata ({matched} video)!"})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Scartate {matched} proposte."})
+            tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
 
     if action in ("sub_keep", "sub_cancel"):
         new_status = "active" if action == "sub_keep" else "cancelled"
