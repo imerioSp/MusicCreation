@@ -26,6 +26,7 @@ PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pendi
 SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
 PENDING_UNSUBS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_unsubscribes.json"
 UNSUB_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/unsubscribe_service.yml/dispatches"
+SUBSCRIPTIONS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/subscriptions.json"
 
 GH_HEADERS = {
     "Authorization": f"Bearer {GITHUB_TOKEN}",
@@ -204,6 +205,52 @@ def update_pending_unsub(unsub_id, new_status):
     return _mutate_github_json_with_retry(PENDING_UNSUBS_URL, _mut, f"Mark unsubscribe {unsub_id} as {new_status}")
 
 
+def update_subscription_status(sub_id, new_status):
+    def _mut(items):
+        for item in items:
+            if item.get("id") == sub_id:
+                if item.get("status") == new_status and new_status == "cancelled":
+                    return (item, True), False
+                item["status"] = new_status
+                item["updated_at"] = int(time.time())
+                return (item, False), True
+        return (None, False), False
+
+    return _mutate_github_json_with_retry(SUBSCRIPTIONS_URL, _mut, f"Update subscription {sub_id} -> {new_status}")
+
+
+def handle_spese_command(chat_id):
+    try:
+        r = requests.get(SUBSCRIPTIONS_URL, headers=GH_HEADERS, timeout=10)
+        r.raise_for_status()
+        subs = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+        active = [s for s in subs if s.get("status") == "active"]
+        if not active:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": "💶 Nessun abbonamento attivo registrato in scadenzario."})
+            return
+
+        active.sort(key=lambda x: x.get("next_renewal_date") or "9999-12-31")
+        tot_m = 0.0
+        lines = ["💶 <b>Scadenzario Abbonamenti Attivi</b>
+"]
+        for s in active:
+            amt = float(s.get("amount_eur") or 0.0)
+            freq = s.get("frequency", "monthly")
+            m_cost = amt / 12.0 if freq == "yearly" else (amt / 3.0 if freq == "quarterly" else amt)
+            tot_m += m_cost
+            lines.append(
+                f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq})
+"
+                f"  📅 Rinnovo: <code>{html.escape(s.get('next_renewal_date', 'N/D'))}</code> | <code>{html.escape(s.get('account', ''))}</code>"
+            )
+        lines.append(f"
+📊 <b>Totale stimato:</b> ~{tot_m:.2f} €/mese (~{tot_m * 12:.2f} €/anno)")
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "
+".join(lines), "parse_mode": "HTML"})
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore lettura /spese: {str(e)[:150]}"})
+
+
 def handle_callback(call):
     call_id = call["id"]
     user_id = str(call.get("from", {}).get("id", ""))
@@ -220,6 +267,36 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+
+    if action in ("sub_keep", "sub_cancel"):
+        new_status = "active" if action == "sub_keep" else "cancelled"
+        try:
+            sub_item, already = update_subscription_status(idea_id, new_status)
+            if not sub_item:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Abbonamento non trovato."})
+                return
+            if already:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Già archiviato!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                return
+            tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+            if action == "sub_cancel":
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Abbonamento archiviato!"})
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": f"❌ <b>Abbonamento segnato come disdetto:</b> {html.escape(sub_item.get('service', ''))}",
+                    "parse_mode": "HTML",
+                })
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Rinnovo confermato!"})
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": f"✅ <b>Confermato attivo:</b> {html.escape(sub_item.get('service', ''))}",
+                    "parse_mode": "HTML",
+                })
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
 
     if action in ("unsub_yes", "unsub_no"):
         new_status = "approved" if action == "unsub_yes" else "kept"

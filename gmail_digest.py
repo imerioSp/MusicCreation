@@ -9,6 +9,7 @@ import time
 import urllib.parse
 import requests
 import curator_crm
+import subscriptions_tracker
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -31,6 +32,7 @@ CURATORS_HISTORY_FILE = "curators_history.json"
 PENDING_EMAILS_FILE = "pending_emails.json"
 PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
 GMAIL_PROMPTS_FILE = "gmail_prompts.json"
+SUBSCRIPTIONS_FILE = "subscriptions.json"
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
@@ -353,7 +355,7 @@ Candidati con header List-Unsubscribe rilevati oggi:
 {digest_rules}{unsub_rules}
 Restituisci ESCLUSIVAMENTE un oggetto JSON valido con queste 3 chiavi:
 1. "digest_html": resoconto ordinato e sintetico in italiano, formattato in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>), suddiviso per singolo indirizzo email e per categoria (Musica/DistroKid, Avvisi tecnici/Account, Lavoro, Finanza/Abbonamenti, Promo). Per gli account con 0 email scrivi brevemente "Nessuna nuova email".
-2. "billing_items": lista di oggetti per eventuali abbonamenti, bollette, fatture, ricevute d'ordine o rinnovi rilevati (chiavi: "account", "service", "amount", "frequency", "notes"). Se non ce ne sono, restituisci [].
+2. "billing_items": lista di oggetti per eventuali abbonamenti, bollette, fatture, ricevute d'ordine o rinnovi rilevati (chiavi: "account", "service", "amount_eur" [numero], "frequency" ["monthly"|"yearly"|"quarterly"|"one_off"], "next_renewal_date" ["YYYY-MM-DD" o ""], "is_recurring" [true|false], "notes"). Se non ce ne sono, restituisci [].
 3. "recommended_unsubscribes": lista di oggetti selezionati SOLO dai candidati sopra che sembrano newsletter promozionali/inutili da cui conviene disiscriversi (chiavi: "account", "sender_email", "reason"). Escludi servizi transazionali o essenziali. Massimo 8 elementi per giorno.
 """
     def _call():
@@ -446,6 +448,19 @@ def main():
     if billing_items:
         billing_html = run_subprompt_2_billing(billing_items)
         send_telegram_html(f"💶 <b>Confronto Prezzi &amp; Alternative</b>\n\n{billing_html}")
+
+    # 2b. Scadenzario abbonamenti (upsert + alert 5 giorni prima)
+    subscriptions = load_json(SUBSCRIPTIONS_FILE, [])
+    subs_changed = False
+    if subscriptions_tracker.advance_expired_renewals(subscriptions):
+        subs_changed = True
+    if billing_items and subscriptions_tracker.upsert_subscriptions(subscriptions, billing_items):
+        subs_changed = True
+    if subscriptions_tracker.check_upcoming_renewals(subscriptions, send_telegram_html, days_ahead=5):
+        subs_changed = True
+    if subs_changed:
+        save_json(SUBSCRIPTIONS_FILE, subscriptions)
+        print("Aggiornato subscriptions.json.")
 
     # 3. Proposte di disiscrizione con consenso su Telegram
     cand_map = {(c["account"].lower(), c["sender_email"].lower()): c for c in unsub_candidates}
