@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "proposal_id": "b1795475253_6XtX48cFmHc",
+    "channel": "itphonk",
+    "video_id": "6XtX48cFmHc",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 1,
+    "applied_at": "2026-11-23T23:10:09.356156+00:00",
+    "views_before": 1501,
+    "views_per_day_before": 4.81,
+    "evaluated": false
+  }
+]
