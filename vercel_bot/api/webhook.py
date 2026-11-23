@@ -22,6 +22,8 @@ OWNER = "imerioSp"
 REPO = "MusicCreation"
 HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.json"
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
+PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_emails.json"
+SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
 
 GH_HEADERS = {
     "Authorization": f"Bearer {GITHUB_TOKEN}",
@@ -148,6 +150,33 @@ def trigger_music_workflow(idea):
     return r.status_code == 204, artist_name
 
 
+
+def update_pending_mail(mail_id, new_status):
+    r = requests.get(PENDING_MAILS_URL, headers=GH_HEADERS, timeout=10)
+    r.raise_for_status()
+    data = r.json()
+    sha = data["sha"]
+    items = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+    target = None
+    for item in items:
+        if item.get("id") == mail_id:
+            if item.get("status") in ("approved", "sent", "discarded"):
+                return item, True
+            item["status"] = new_status
+            target = item
+            break
+    if not target:
+        return None, False
+    encoded = base64.b64encode(json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
+    put_r = requests.put(
+        PENDING_MAILS_URL,
+        headers=GH_HEADERS,
+        json={"message": f"Mark mail {mail_id} as {new_status}", "content": encoded, "sha": sha, "branch": "main"},
+        timeout=10,
+    )
+    put_r.raise_for_status()
+    return target, False
+
 def handle_callback(call):
     call_id = call["id"]
     user_id = str(call.get("from", {}).get("id", ""))
@@ -164,6 +193,41 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+
+    if action in ("mail_send", "mail_trash"):
+        new_status = "approved" if action == "mail_send" else "discarded"
+        try:
+            mail_item, already = update_pending_mail(idea_id, new_status)
+            if not mail_item:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Email non trovata."})
+                return
+            if already:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione già eseguita!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                return
+            if action == "mail_send":
+                r = requests.post(SEND_MAIL_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main", "inputs": {"mail_id": idea_id}}, timeout=10)
+                if r.status_code == 204:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Invio avviato!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                    tg_post("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": f"📤 <b>Invio in corso</b> da <code>{html.escape(mail_item['sender_account'])}</code> a <code>{html.escape(mail_item['to_email'])}</code>...",
+                        "parse_mode": "HTML",
+                    })
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio invio."})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Email cestinata."})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": f"🗑️ <b>Cestinata proposta per:</b> {html.escape(mail_item['curator_name'])}",
+                    "parse_mode": "HTML",
+                })
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
 
     if action in ("rate_top", "rate_low"):
         rating = "top" if action == "rate_top" else "low"

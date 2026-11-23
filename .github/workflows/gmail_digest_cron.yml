@@ -1,0 +1,50 @@
+name: Daily Gmail Digest & Curator Pitch
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Ogni giorno alle 07:00 UTC (08:00 CET ora italiana)
+    - cron: '0 7 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install google-genai google-api-python-client google-auth requests
+
+      - name: Run Gmail Digest
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          GMAIL_REFRESH_IMERIO91: ${{ secrets.GMAIL_REFRESH_IMERIO91 }}
+          GMAIL_REFRESH_SPAGNUOLO: ${{ secrets.GMAIL_REFRESH_SPAGNUOLO }}
+          GMAIL_REFRESH_SPIM: ${{ secrets.GMAIL_REFRESH_SPIM }}
+          GMAIL_REFRESH_ITPHONK: ${{ secrets.GMAIL_REFRESH_ITPHONK }}
+        run: python gmail_digest.py
+
+      - name: Commit updated history and pending emails
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add curators_history.json pending_emails.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update curators history and pending emails"
+            git pull --rebase --autostash origin main && git push
+          fi
