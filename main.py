@@ -814,17 +814,19 @@ def _get_youtube_service(is_itphonk):
     return build("youtube", "v3", credentials=creds), channel_label
 
 
-def _upload_single_video(youtube, video_path, title, description, tags, privacy="private", publish_at=None):
+def _upload_single_video(youtube, video_path, title, description, tags, privacy="private", publish_at=None, contains_ai=True):
+    clean_desc = _ensure_ai_disclosure_in_description(description) if contains_ai else description[:5000]
     body = {
         "snippet": {
             "title": title[:100],
-            "description": description[:5000],
+            "description": clean_desc,
             "tags": tags[:15],
             "categoryId": "10",  # 10 = Music
         },
         "status": {
             "privacyStatus": "private" if publish_at else privacy,
             "selfDeclaredMadeForKids": False,
+            "containsSyntheticMedia": bool(contains_ai),
             **({"publishAt": publish_at} if publish_at else {}),
         },
     }
@@ -874,6 +876,92 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
         })
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2, ensure_ascii=False)
+
+def _ensure_ai_disclosure_in_description(description: str) -> str:
+    desc = str(description or "").strip()
+    low = desc.lower()
+    if "creato con ia" in low or "creato con ai" in low or "ai-generated" in low or "strumenti di ia" in low:
+        return desc[:5000]
+    note = "⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI)."
+    candidate = f"{desc}
+
+{note}".strip() if desc else note
+    return candidate[:5000]
+
+
+def _select_best_playlist_id(youtube, song_data: dict, channel_label: str) -> tuple[str, str]:
+    """Trova la playlist piu pertinente del canale in base a genere, mercato/lingua e titolo."""
+    try:
+        resp = youtube.playlists().list(part="snippet", mine=True, maxResults=50).execute()
+        playlists = resp.get("items", [])
+    except Exception as e:
+        print(f"[!] Impossibile leggere le playlist del canale {channel_label}: {e}")
+        return "", ""
+
+    if not playlists:
+        return "", ""
+
+    haystack = " ".join([
+        str(song_data.get("display_title", "")),
+        str(song_data.get("youtube_title", "")),
+        str(song_data.get("style", "")),
+        str(song_data.get("lyrics", "")[:300]),
+        str(os.environ.get("MARKET", "")),
+        str(channel_label),
+    ]).lower()
+
+    best_id = ""
+    best_title = ""
+    best_score = 0
+
+    for pl in playlists:
+        pl_id = pl.get("id", "")
+        snip = pl.get("snippet", {})
+        pl_title = str(snip.get("title", "")).strip()
+        pl_text = f"{pl_title} {snip.get('description', '')}".lower()
+        if not pl_id or not pl_title:
+            continue
+
+        score = 0
+        # Match parole chiave significative del titolo playlist
+        for tok in set(w for w in pl_title.lower().split() if len(w) >= 3):
+            if tok in haystack:
+                score += 3
+        for kw in ("phonk", "funk", "drift", "meme", "eurodance", "dance", "techno", "traduz", "ital", "cech", "czech", "deutsch", "german", "english", "shorts"):
+            if kw in pl_text and kw in haystack:
+                score += 2
+
+        if score > best_score:
+            best_score = score
+            best_id = pl_id
+            best_title = pl_title
+
+    if not best_id:
+        first = playlists[0]
+        return first.get("id", ""), first.get("snippet", {}).get("title", "")
+    return best_id, best_title
+
+
+def _add_video_to_best_playlist(youtube, video_id: str, song_data: dict, channel_label: str) -> str:
+    pl_id, pl_title = _select_best_playlist_id(youtube, song_data, channel_label)
+    if not pl_id:
+        return ""
+    try:
+        youtube.playlistItems().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "playlistId": pl_id,
+                    "resourceId": {"kind": "youtube#video", "videoId": video_id},
+                }
+            },
+        ).execute()
+        print(f"-> Aggiunto {video_id} alla playlist '{pl_title}' ({pl_id})")
+        return pl_title
+    except Exception as e:
+        print(f"[!] Impossibile aggiungere {video_id} alla playlist '{pl_title}': {e}")
+        return ""
+
 
 def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private"):
     print("\n=== PHASE 6: Upload Automatico su YouTube ===")
@@ -942,10 +1030,15 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             sched_utc, sched_lbl = yt_long_utc, yt_long_lbl
 
         try:
-            video_id = _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy, publish_at=sched_utc)
+            video_id = _upload_single_video(
+                youtube, video_path, title, desc, tags,
+                privacy=privacy, publish_at=sched_utc, contains_ai=True,
+            )
             uploaded_video_ids.append(video_id)
+            pl_assigned = _add_video_to_best_playlist(youtube, video_id, song_data, channel_label)
+            pl_suffix = f" | 📂 {pl_assigned}" if pl_assigned else ""
             if is_short:
-                uploaded_links.append(f"📱 Short ({channel_label} • ⏰ {sched_lbl}): https://youtube.com/shorts/{video_id}")
+                uploaded_links.append(f"📱 Short ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): https://youtube.com/shorts/{video_id}")
             else:
                 if thumbnails and thumbnails.get("16x9") and os.path.exists(thumbnails["16x9"]):
                     try:
@@ -957,7 +1050,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                     except Exception as te:
                         print(f"[!] Miniatura non caricata (verifica telefonica canale richiesta): {te}")
 
-                uploaded_links.append(f"📺 Video ({channel_label} • ⏰ {sched_lbl}): https://youtu.be/{video_id}")
+                uploaded_links.append(f"📺 Video ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): https://youtu.be/{video_id}")
         except Exception as e:
             print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
     if uploaded_links:

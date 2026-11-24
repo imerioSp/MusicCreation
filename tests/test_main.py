@@ -79,5 +79,39 @@ class TestMain(unittest.TestCase):
             self.assertTrue((Path(tmpdir) / "test_viral_track_social_pack.txt").is_file())
 
 
+
+    def test_upload_sets_ai_flag_and_assigns_best_playlist(self):
+        mock_yt = MagicMock()
+        mock_yt.videos().insert().execute.return_value = {"id": "vid_ai_1"}
+        mock_yt.playlists().list().execute.return_value = {
+            "items": [
+                {"id": "PL_PHONK", "snippet": {"title": "Italian Phonk & Drift", "description": "Phonk e meme"}},
+                {"id": "PL_OTHER", "snippet": {"title": "Altro", "description": "Generico"}},
+            ]
+        }
+
+        vid_id = m._upload_single_video(
+            mock_yt,
+            "fake.mp4",
+            "Test Phonk Track",
+            "Descrizione test",
+            ["phonk"],
+            privacy="private",
+            contains_ai=True,
+        )
+        self.assertEqual(vid_id, "vid_ai_1")
+        insert_body = mock_yt.videos().insert.call_args.kwargs["body"]
+        self.assertTrue(insert_body["status"]["containsSyntheticMedia"])
+        self.assertIn("intelligenza artificiale", insert_body["snippet"]["description"].lower())
+
+        pl_name = m._add_video_to_best_playlist(
+            mock_yt,
+            vid_id,
+            {"display_title": "Test Phonk Track", "style": "Brazilian Phonk", "lyrics": ""},
+            "ItPhonk",
+        )
+        self.assertEqual(pl_name, "Italian Phonk & Drift")
+        mock_yt.playlistItems().insert.assert_called_once()
+
 if __name__ == "__main__":
     unittest.main()
