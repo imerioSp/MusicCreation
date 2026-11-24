@@ -145,7 +145,7 @@ def apply_single(p, mode):
         raise RuntimeError(f"Credenziali YouTube mancanti per {p['channel']}.")
 
     video_id = p["video_id"]
-    new = p["proposed"]
+    new = p.get("proposed") or {}
     applied_parts = []
 
     if mode in ("all", "meta"):

@@ -37,6 +37,7 @@
       "Tag video: query esatta del meme, varianti fonetiche/slang, brazilian phonk e drift phonk."
     ],
     "spim": [
+<<<<<<< HEAD
       "Titolo traccia SEMPRE ALL CAPS: specificare remix/BPM tra parentesi es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
       "Adattamenti lingua: 'TITOLO auf Deutsch – Artista (Mix)' oppure 'TITOLO (Versione Italiana) – Artista'.",
       "Specificare '(AI Cover)' arricchita dal contesto franchise/meme (es. K-Pop Demon Hunters AI Cover), mai generica.",
@@ -44,12 +45,41 @@
       "Shorts: inserire sempre #Shorts a chiusura del titolo senza alterare la struttura traccia/artista.",
       "Prime 2 righe descrizione: lingua target, genere esatto, crediti all'artista originale e link streaming.",
       "Tag SEO: combinare artista originale, subgenre reale (brazilian funk/techno), lingua e contesto AI."
+=======
+<<<<<<< Updated upstream
+      "Titolo Traccia SEMPRE ALL CAPS: specificare remix/BPM tra parentesi, es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
+      "Adattamenti multilingua: TITOLO in Lingua/auf Deutsch – Artista (Versione/Mix) o TITOLO (Versione [Lingua]) – Artista (AI Cover).",
+      "Se generato con AI, specificare sempre a fine titolo (AI Cover) o (AI TikTok Cover) tra parentesi.",
+      "Per video verticali, aggiungere #Shorts a chiusura titolo mantenendo inalterata la struttura traccia/artista.",
+      "Prime 2 righe descrizione: lingua di adattamento, genere esatto, crediti all'artista originale e link streaming.",
+      "Tag mirati: combinare artista originale, subgenre esatto (brazilian funk/techno), lingua target e dicitura 'AI Cover'.",
+      "Hashtag descrittivi (3-5): artista originale, sottogenere specifico e lingua/mercato di riferimento."
+>>>>>>> 17f95ce (Resolve merge conflict and sync yt_catalog_apply & tests)
     ],
     "thumbnails": [
       "Soggetto focale nel terzo destro con rim lighting marcato; safe zone timestamp libera in basso a destra.",
       "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
+<<<<<<< HEAD
       "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità da smartphone, no font AI generati.",
       "Color grading tematico: neon/scuro per Phonk; saturo e brillante per multilingua e dance."
+=======
+      "Testo aggiunto in post-produzione (mai AI): 2-4 parole chiave ad alta leggibilità su smartphone.",
+      "Color grading tematico: tinte scure/neon per Phonk; sature e brillanti per dance, pop e multilingua."
+=======
+      "Titolo Remix: NOME TRACCIA (Subgenre Remix) - Artista Originale (con eventuale #Shorts se verticale).",
+      "Titolo Multilingua: TRACCIA auf Deutsch/[Lingua] – Artista (Versione Specifica/Mix).",
+      "Titolo Localizzato: TRACCIA (Versione Italiana) – Artista, traccia sempre in TUTTO MAIUSCOLO.",
+      "Prime 2 righe descrizione: frase SEO naturale con lingua/genere remix e CTA a Spotify/playlist.",
+      "Tag mirati: artista originale, ai cover, genere esatto (brazilian funk/phonk) e query localizzate.",
+      "Hashtag descrittivi: 3-5 tag a fine testo su artista, sottogenere e lingua di adattamento."
+    ],
+    "thumbnails": [
+      "Soggetto focale nel terzo destro con rim lighting marcato e safe zone timestamp libera in basso a destra.",
+      "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
+      "Testo aggiunto in post-produzione (mai AI): 2-4 parole chiave ad alta leggibilita su smartphone.",
+      "Color grading tematico: tinte scure/elettriche per Phonk, accese e sature per dance/multilingua."
+>>>>>>> Stashed changes
+>>>>>>> 17f95ce (Resolve merge conflict and sync yt_catalog_apply & tests)
     ]
   }
 }

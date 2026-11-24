@@ -402,8 +402,7 @@ def _fetch_image_bytes(url: str) -> bytes | None:
     if not url:
         return None
     try:
-        import requests
-        r = requests.get(url, timeout=10)
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (compatible; MusicCreationAudit/1.0)"}, timeout=10)
         r.raise_for_status()
         if r.content:
             return r.content
