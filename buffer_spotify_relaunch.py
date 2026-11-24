@@ -1,0 +1,173 @@
+import base64
+import json
+import os
+import re
+import subprocess
+import tempfile
+import notify_buffer as nb
+
+BUFFER_MODE = os.environ.get("BUFFER_RELAUNCH_MODE", "addToQueue").strip()
+
+
+def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
+    """Carica la Promo Card su Google Drive via rclone e restituisce l'URL diretto per Buffer."""
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", filename or "promo_card.jpg")
+    remote_dir = "gdrive:suno_viral_agent/promo_cards"
+    remote_path = f"{remote_dir}/{safe_name}"
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        local_path = os.path.join(tmpdir, safe_name)
+        with open(local_path, "wb") as f:
+            f.write(image_bytes)
+
+        subprocess.run(["rclone", "copyto", local_path, remote_path], check=True, capture_output=True, text=True, timeout=30)
+        subprocess.run(["rclone", "link", remote_path], check=False, capture_output=True, text=True, timeout=15)
+        raw = subprocess.check_output(["rclone", "lsjson", remote_dir, "--files-only"], text=True, timeout=20)
+        files = json.loads(raw)
+        for item in files:
+            if item.get("Name") == safe_name and item.get("ID"):
+                return f"https://drive.google.com/uc?export=download&id={item['ID']}"
+    return ""
+
+
+def build_relaunch_copies(release: dict) -> dict[str, str]:
+    """Genera copy SEO dedicati per il lancio Spotify su Instagram e Threads."""
+    title = release.get("title", "New Track").strip()
+    artist = release.get("artist", "spim ai project").strip()
+    spotify_url = release.get("spotify_url", "").strip()
+    is_itphonk = "itphonk" in artist.lower()
+
+    if is_itphonk:
+        ig_raw = (
+            f"🔥 \"{title}\" è finalmente OUT su Spotify!\n\n"
+            f"Bassi 808 pesanti e ritmo Brazilian Funk / Italian Phonk perfetti per car edits, gym e gaming.\n"
+            f"🎧 Ascoltala ora dal link in bio e manda questo post a chi ha bisogno di carica!\n\n"
+            f"#italianphonk #brazilianfunk #driftphonk #itphonk #phonkmusic"
+        )
+        th_raw = (
+            f"🔥 \"{title}\" ({artist}) è ufficialmente su Spotify!\n"
+            f"Perfetta per allenamento o guida notturna — da 1 a 10 quanto spacca il drop?\n\n"
+            f"🎧 {spotify_url}\n\n#italianphonk"
+        )
+    else:
+        ig_raw = (
+            f"🚀 \"{title}\" è ora disponibile su Spotify!\n\n"
+            f"Nuova uscita {artist}: energia Dance / Eurodance super catchy pensata per restare in testa dal primo ascolto.\n"
+            f"🎧 Trovi il link in bio — salvala in playlist e condividila con un amico!\n\n"
+            f"#aimusic #eurodance #newmusic #spimaiproject #dancemusic"
+        )
+        th_raw = (
+            f"🚀 \"{title}\" ({artist}) è finalmente live su Spotify!\n"
+            f"L'avete già aggiunta alla vostra playlist? Ditemi che ne pensate!\n\n"
+            f"🎧 {spotify_url}\n\n#aimusic"
+        )
+
+    return {
+        "instagram": nb.sanitize_social_copy(ig_raw, "instagram"),
+        "threads": nb.sanitize_social_copy(th_raw, "threads"),
+    }
+
+
+def _create_image_or_text_post(channel_id: str, service: str, text: str, image_url: str = "") -> dict:
+    mutation = """
+    mutation CreatePost($input: CreatePostInput!) {
+      createPost(input: $input) {
+        ... on PostActionSuccess {
+          post {
+            id
+            status
+          }
+        }
+        ... on MutationError {
+          message
+        }
+      }
+    }
+    """
+    post_input: dict = {
+        "channelId": channel_id,
+        "text": text,
+        "schedulingType": "automatic",
+        "mode": BUFFER_MODE,
+    }
+    svc = service.lower()
+    if image_url:
+        post_input["assets"] = {"images": [{"url": image_url}]}
+    if svc == "instagram":
+        post_input["metadata"] = {"instagram": {"type": "post"}}
+
+    res = nb.buffer_graphql(mutation, {"input": post_input})
+    return res.get("createPost", {})
+
+
+def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_service_fn, accounts_tokens_map, send_telegram_fn=None):
+    """Pubblica su Buffer (Instagram + Threads) la Promo Card DistroKid + link Spotify per ogni nuova uscita."""
+    tok_spim = os.environ.get("BUFFER_API_TOKEN", "").strip()
+    tok_itphonk = os.environ.get("BUFFER_API_ITPHONK", "").strip()
+    posted_count = 0
+
+    for rel in releases or []:
+        spotify_url = rel.get("spotify_url", "").strip()
+        if not spotify_url or spotify_url in already_processed_urls:
+            continue
+
+        artist = rel.get("artist", "spim ai project")
+        is_itphonk = "itphonk" in artist.lower()
+        active_token = tok_itphonk if is_itphonk else tok_spim
+        if not active_token:
+            print(f"[Buffer Relaunch] Token mancante per {artist}, salto {rel.get('title')}.")
+            continue
+
+        # Scarica la Promo Card da Gmail e la carica su Drive (se disponibile)
+        image_url = ""
+        promo = rel.get("promo_card")
+        if promo and promo.get("message_id") and promo.get("attachment_id"):
+            acc_key = str(promo.get("account") or rel.get("source_account") or "").lower()
+            token = accounts_tokens_map.get(acc_key)
+            if token:
+                try:
+                    svc = get_gmail_service_fn(token)
+                    att = svc.users().messages().attachments().get(
+                        userId="me",
+                        messageId=promo["message_id"],
+                        id=promo["attachment_id"],
+                    ).execute()
+                    img_bytes = base64.urlsafe_b64decode(att["data"])
+                    image_url = upload_promo_card_to_drive(img_bytes, promo.get("filename", "promo_card.jpg"))
+                except Exception as e:
+                    print(f"[!] Errore upload Promo Card su Drive per {rel.get('title')}: {e}")
+
+        nb.BUFFER_API_TOKEN = active_token
+        try:
+            channels = nb.get_buffer_channels()
+        except Exception as e:
+            print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
+            continue
+
+        copies = build_relaunch_copies(rel)
+        outcomes = []
+
+        for ch in channels:
+            svc = str(ch.get("service", "")).lower()
+            if svc not in ("instagram", "threads"):
+                continue
+            if svc == "instagram" and not image_url:
+                outcomes.append("⚠️ instagram (no Promo Card)")
+                continue
+
+            res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url)
+            if res.get("message"):
+                outcomes.append(f"❌ {svc}")
+                print(f"[!] Buffer Relaunch ({svc}): {res['message']}")
+            else:
+                outcomes.append(f"✅ {svc}")
+                posted_count += 1
+
+        if outcomes and send_telegram_fn:
+            send_telegram_fn(
+                f"📣 <b>Rilancio Spotify su Buffer ({artist})</b>\n"
+                f"🎵 <b>Brano:</b> {rel.get('title', '')}\n"
+                f"📡 {' | '.join(outcomes)}"
+            )
+
+    return posted_count

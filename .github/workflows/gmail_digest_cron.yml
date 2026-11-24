@@ -23,6 +23,16 @@ jobs:
       - name: Install dependencies
         run: pip install google-genai google-api-python-client google-auth pydantic requests
 
+      - name: Setup rclone for Promo Cards
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          if [ -n "$RCLONE_CONF" ]; then
+            sudo apt-get update && sudo apt-get install -y rclone
+            mkdir -p ~/.config/rclone
+            printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+
       - name: Run Gmail Digest
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
@@ -38,6 +48,8 @@ jobs:
           GMAIL_REFRESH_SPAGNUOLO: ${{ secrets.GMAIL_REFRESH_SPAGNUOLO }}
           GMAIL_REFRESH_SPIM: ${{ secrets.GMAIL_REFRESH_SPIM }}
           GMAIL_REFRESH_ITPHONK: ${{ secrets.GMAIL_REFRESH_ITPHONK }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
         run: python gmail_digest.py
 
       - name: Commit updated state files

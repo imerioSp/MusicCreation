@@ -11,6 +11,7 @@ import requests
 import curator_crm
 import subscriptions_tracker
 import youtube_spotify_sync
+import buffer_spotify_relaunch
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -759,6 +760,19 @@ def main():
     processed_spotify_urls = {
         item.get("spotify_url") for item in pending_emails if item.get("spotify_url")
     }
+
+    # 4b. Rilancio automatico su Buffer (Instagram + Threads) con Promo Card DistroKid
+    try:
+        tokens_map = {acc.lower(): tok for acc, tok in ACCOUNTS if tok}
+        buffer_spotify_relaunch.relaunch_releases_on_buffer(
+            releases,
+            processed_spotify_urls,
+            get_gmail_service,
+            tokens_map,
+            send_telegram_fn=send_telegram_html,
+        )
+    except Exception as e:
+        print(f"[!] Errore rilancio Spotify su Buffer: {e}")
     cutoff = time.time() - (30 * 86400)
     excluded = sorted({
         item["to_email"].strip().lower()
