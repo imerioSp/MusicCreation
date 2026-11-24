@@ -2,11 +2,12 @@ import html
 import json
 import time
 from google.genai import types
+from typing import Literal
 from pydantic import BaseModel
 
 
 class CuratorReplyAnalysis(BaseModel):
-    outcome: str  # positive_added | needs_assets | paid_pitch_scam | rejected | other
+    outcome: Literal["positive_added", "needs_assets", "paid_pitch_scam", "rejected", "other"]
     summary_it: str
     should_reply: bool
     reply_body: str
@@ -24,6 +25,19 @@ OUTCOME_BADGE = {
     "rejected": "❌ RIFIUTATO",
     "other": "💬 RISPOSTA GENERICA",
 }
+
+
+
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise RuntimeError(f"CRM Gemini fallito dopo {retries} tentativi: {last_err}") from last_err
 
 
 def process_curator_replies(
@@ -92,14 +106,14 @@ Compito:
 3. Imposta "should_reply": true se conviene rispondere (positive_added, needs_assets), false se è pay-to-play/auto-reply/rifiuto definitivo.
 4. Scrivi comunque una bozza "reply_body" breve e professionale in inglese firmata "Imerio ({artist})" (se paid_pitch_scam, un rifiuto educato di 2 righe; se positive_added, un ringraziamento breve).
 """
-        resp = genai_client.models.generate_content(
+        resp = _call_with_retry(lambda: genai_client.models.generate_content(
             model=model_name,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=CuratorReplyAnalysis,
             ),
-        )
+        ))
         analysis: CuratorReplyAnalysis = resp.parsed
         if not analysis:
             continue
@@ -213,14 +227,14 @@ Scrivi un follow-up educato e brevissimo (max 4 righe in inglese) per un curator
 
 Tono leggero, zero pressione, firma "Imerio ({item.get('artist', '')})".
 """
-        resp = genai_client.models.generate_content(
+        resp = _call_with_retry(lambda: genai_client.models.generate_content(
             model=model_name,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=FollowupDraft,
             ),
-        )
+        ))
         draft: FollowupDraft = resp.parsed
         if not draft:
             continue

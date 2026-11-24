@@ -345,7 +345,7 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
             "from": e["from"],
             "subject": e["subject"],
             "gmail_url": e.get("gmail_url", ""),
-            "body_preview": (e.get("body") or e.get("snippet") or "")[:600],
+            "body_preview": (e.get("body") or e.get("snippet") or "")[:(1200 if any(k in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for k in ("fattur", "bollett", "rinnov", "abbonament", "ricevut", "invoice", "receipt", "€", "eur")) else 600)],
         }
         for e in all_emails
     ]
@@ -363,7 +363,7 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
     unsub_rules = load_prompt_guidelines("unsubscribe_guidelines")
 
     prompt = f"""
-Sei un assistente esecutivo. Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
+Sei un assistente esecutivo. Data odierna: {datetime.date.today().isoformat()}. Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
 {json.dumps(compact, ensure_ascii=False)}
 
 Candidati con header List-Unsubscribe rilevati oggi:
@@ -398,7 +398,7 @@ Hai trovato questi abbonamenti, bollette, fatture o rinnovi nelle email dell'ute
 Usa Google Search per verificare i prezzi aggiornati sul mercato italiano/europeo di servizi alternativi equivalenti più economici (e controlla se esiste un piano ufficiale più conveniente, es. acquisto diretto sul sito web invece che tramite app store).
 Restituisci un confronto dettagliato e pratico in italiano in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>, <a href="URL">testo</a>; NON usare <br>, <ul>, <li>, <p>), evidenziando per ogni voce:
 - costo attuale e piano rilevato;
-- 2-3 alternative equivalenti più economiche con prezzo aggiornato, risparmio stimato mensile/annuale e un link cliccabile diretto alla pagina ufficiale o pagina prezzi trovata via Google Search nel formato <a href="https://...">🔗 Vedi servizio/prezzi</a> (usa SOLO URL reali e verificati dalla ricerca, mai link inventati);
+- 2-3 alternative equivalenti più economiche con prezzo aggiornato, risparmio stimato mensile/annuale e un link cliccabile diretto alla pagina ufficiale o pagina prezzi trovata via Google Search nel formato <a href="https://...">🔗 Vedi servizio/prezzi</a> (usa SOLO URL reali restituiti da Google Search; se non hai un URL certo ometti il tag <a>; NON usare MAI sintassi Markdown come ** o [testo](url));
 - un consiglio pratico finale in 1-2 righe.
 """
     def _call():
@@ -430,7 +430,7 @@ BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
 {json.dumps(excluded_emails, ensure_ascii=False)}
 
 Compito:
-1. Usa Google Search per trovare 2 o 3 curatori di playlist Spotify grandi e pertinenti per questo genere con indirizzo email pubblico verificato di submission e nome esatto della playlist. Scarta rigorosamente qualsiasi email presente nella blacklist.
+1. Usa Google Search per trovare 2 o 3 curatori di playlist Spotify grandi e pertinenti per questo genere con indirizzo email pubblico verificato di submission e nome esatto della playlist. Scarta rigorosamente qualsiasi email presente nella blacklist e SCARTA servizi a pagamento/payola (es. SubmitHub, Groover, PlaylistPush o agenzie che vendono placement).
 2. Per ciascun curatore prepara un'email individuale in inglese naturale e conciso, citando il nome esatto della playlist nell'oggetto, includendo il link Spotify e (se la Promo Card è presente) menzionando che la Promo Card è allegata. Firma come "Imerio ({release['artist']})".
 
 Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi esatte:

@@ -69,6 +69,19 @@ def compact_old_records(pending_emails, max_age_days=45):
     return compacted
 
 
+
+def compact_closed_unsubscribes(pending_unsubs):
+    """Rimuove URL JWT e mailto pesanti dai record gia chiusi per evitare il limite 1MB di GitHub."""
+    compacted = 0
+    for u in pending_unsubs:
+        if u.get("status") in ("unsubscribed", "kept", "manual_link_sent"):
+            if u.get("unsubscribe_url") or u.get("unsubscribe_mailto"):
+                u["unsubscribe_url"] = ""
+                u["unsubscribe_mailto"] = ""
+                compacted += 1
+    return compacted
+
+
 def optimize_gmail_prompts(current_prompts, pending_emails, pending_unsubs, curators_history=None):
     curators_history = curators_history or []
     crm_wins = [c for c in curators_history if c.get('reply_outcome') in ('positive_added', 'needs_assets')][-15:]
@@ -171,6 +184,11 @@ def main():
     if compacted:
         save_json(PENDING_EMAILS_FILE, pending_emails)
         print(f"🧹 Compattati {compacted} record email obsoleti.")
+
+    compacted_u = compact_closed_unsubscribes(pending_unsubs)
+    if compacted_u:
+        save_json(PENDING_UNSUBS_FILE, pending_unsubs)
+        print(f"🧹 Compattati {compacted_u} record disiscrizione (rimossi URL JWT).")
 
     curators_history = load_json(CURATORS_HISTORY_FILE, [])
     new_prompts, summary = optimize_gmail_prompts(current_prompts, pending_emails, pending_unsubs, curators_history)
