@@ -6,7 +6,7 @@ import requests
 import notify_buffer as nb
 import yt_audit_common as yac
 
-REPLY_ID = os.environ["REPLY_ID"].strip()
+REPLY_ID = os.environ.get("REPLY_ID", "").strip()
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 PENDING_REPLIES_FILE = "pending_comment_replies.json"

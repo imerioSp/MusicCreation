@@ -1,6 +1,8 @@
 import os
 import tempfile
 import unittest
+import tempfile
+from pathlib import Path as _Path
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from PIL import Image
@@ -173,3 +175,9 @@ class TestMain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def setUp(self):
+        super().setUp()
+        self._tmp_dir = tempfile.TemporaryDirectory()
+        self._dummy_mp4 = _Path(self._tmp_dir.name) / 'fake.mp4'
+        self._dummy_mp4.write_bytes(b'\x00\x00\x00\x18ftypmp42')
