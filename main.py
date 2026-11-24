@@ -78,6 +78,8 @@ class SongPackage(BaseModel):
     youtube_titles: list[str]
     youtube_description: str
     tiktok_caption: str
+    instagram_caption: str
+    threads_post: str
     hashtags: list[str]
     thumbnail_hook: str  # <-- AGGIUNGI QUESTA RIGA
 
@@ -208,7 +210,9 @@ def phase_1_generate_song(theme, genre, destination_folder):
         f"=== YOUTUBE TITLES ===\n"
         + "\n".join(f"{i + 1}. {t}" for i, t in enumerate(pkg.youtube_titles))
         + f"\n\n=== YOUTUBE DESCRIPTION ===\n{pkg.youtube_description}\n\n{tags_str}\n\n"
-        f"=== TIKTOK / REELS CAPTION ===\n{pkg.tiktok_caption}\n{tags_str}\n"
+        f"=== TIKTOK CAPTION ===\n{pkg.tiktok_caption.strip()}\n\n"
+        f"=== INSTAGRAM REELS CAPTION ===\n{pkg.instagram_caption.strip()}\n\n"
+        f"=== THREADS POST ===\n{pkg.threads_post.strip()}\n"
     )
     path_social = os.path.join(destination_folder, f"{song_slug}_social_pack.txt")
     with open(path_social, "w", encoding="utf-8") as f:

@@ -60,7 +60,9 @@ class TestMain(unittest.TestCase):
             lyrics_and_arrangement="[Intro]\nDrop\n[Chorus]\nTest",
             youtube_titles=["Test Viral Track (Phonk)"],
             youtube_description="Descrizione di test",
-            tiktok_caption="Caption di test",
+            tiktok_caption="Caption TikTok SEO #phonk",
+            instagram_caption="Caption IG SEO #phonk",
+            threads_post="Che ne pensate? #aimusic",
             hashtags=["#phonk", "viral music"],
             thumbnail_hook="bassi assurdi",
         )

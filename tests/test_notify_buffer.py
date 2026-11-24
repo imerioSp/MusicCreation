@@ -16,6 +16,18 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(vid["ID"], "ID_SHORT")
         self.assertEqual(cov["ID"], "ID_COVER")
 
+    def test_sanitize_social_copy_enforces_platform_seo_rules(self):
+        raw = "Chicken Potato Eurodance drop! #fyp #viral #eurodance #chickenpotato #aimusic #dance #meme #extra"
+        tt = nb.sanitize_social_copy(raw, "tiktok")
+        self.assertNotIn("#fyp", tt.lower())
+        self.assertNotIn("#viral", tt.lower())
+        self.assertEqual(tt.count("#"), 5)
+
+        th = nb.sanitize_social_copy(raw, "threads", yt_url="https://youtu.be/abc123")
+        self.assertEqual(th.count("#"), 1)
+        self.assertIn("https://youtu.be/abc123", th)
+        self.assertLessEqual(len(th), 490)
+
     @patch("notify_buffer.buffer_graphql")
     def test_create_buffer_post_formats_instagram_reel(self, mock_gql):
         mock_gql.return_value = {"createPost": {"post": {"id": "post_1", "status": "scheduled"}}}

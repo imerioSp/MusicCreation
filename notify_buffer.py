@@ -13,6 +13,11 @@ FOLDER_NAME = os.environ.get("FOLDER_NAME", "").strip()
 ARTIST = os.environ.get("ARTIST_NAME", "spim ai project").strip()
 SONG_NAME = os.environ.get("SONG_NAME", "").strip()
 
+SPAM_HASHTAGS = {
+    "#fyp", "#foryou", "#foryoupage", "#viral", "#viraltiktok",
+    "#trending", "#explore", "#explorepage", "#reels", "#instagood",
+}
+
 
 def buffer_graphql(query: str, variables: dict | None = None, retries: int = 3) -> dict:
     headers = {
@@ -103,13 +108,69 @@ def get_youtube_url() -> str:
     return urls[0] if urls else ""
 
 
-def get_social_caption(fallback_title: str) -> str:
+def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
+    """Applica guardrail SEO per piattaforma: rimuove hashtag spam, limita il numero di hashtag e rispetta i limiti caratteri."""
+    svc = service.lower()
+    max_tags = 1 if svc == "threads" else 5
+    max_chars = 490 if svc == "threads" else 2100
+
+    # Estrae tutti gli hashtag preservando l'ordine, filtrando quelli generici spam
+    found_tags = re.findall(r"#\w+", text)
+    clean_tags = []
+    seen = set()
+    for tag in found_tags:
+        low = tag.lower()
+        if low in SPAM_HASHTAGS or low in seen:
+            continue
+        seen.add(low)
+        clean_tags.append(tag)
+        if len(clean_tags) >= max_tags:
+            break
+
+    # Pulisce il corpo dagli hashtag sparsi/eccessivi per accodare solo quelli mirati
+    body = re.sub(r"#\w+", "", text)
+    body = re.sub(r"[ \t]+", " ", body)
+    body = re.sub(r"\n{3,}", "\n\n", body).strip()
+
+    footer_parts = []
+    if svc == "threads" and yt_url and yt_url not in body:
+        footer_parts.append(f"▶️ {yt_url}")
+    if clean_tags:
+        footer_parts.append(" ".join(clean_tags))
+
+    footer = "\n\n".join(footer_parts)
+    if footer:
+        budget = max_chars - len(footer) - 2
+        if len(body) > budget:
+            body = body[: max(0, budget - 1)].rstrip() + "…"
+        return f"{body}\n\n{footer}".strip()
+
+    return body[:max_chars].strip()
+
+
+def load_social_copies(fallback_title: str, yt_url: str = "") -> dict[str, str]:
+    """Legge i copy dedicati da *_social_pack.txt (con fallback compatibile con vecchi file)."""
+    raw = ""
     for p in sorted(Path("output").glob("*_social_pack.txt")):
         raw = p.read_text(encoding="utf-8")
-        m = re.search(r"=== TIKTOK / REELS CAPTION ===\s*(.+)", raw, re.DOTALL)
-        if m:
-            return m.group(1).strip()[:1800]
-    return f"{fallback_title} — {ARTIST} 🔥 #aimusic #viral"
+        break
+
+    def _extract(header: str) -> str:
+        m = re.search(rf"=== {re.escape(header)} ===\s*(.*?)(?=\n=== |\Z)", raw, re.DOTALL)
+        return m.group(1).strip() if m else ""
+
+    legacy = _extract("TIKTOK / REELS CAPTION")
+    fallback = f"{fallback_title} — {ARTIST}. Ascoltala ora e dimmi cosa ne pensi! #aimusic #newmusic"
+
+    tt_raw = _extract("TIKTOK CAPTION") or legacy or fallback
+    ig_raw = _extract("INSTAGRAM REELS CAPTION") or legacy or fallback
+    th_raw = _extract("THREADS POST") or legacy or f"Nuova uscita: {fallback_title} ({ARTIST}). Che voto le date da 1 a 10?"
+
+    return {
+        "tiktok": sanitize_social_copy(tt_raw, "tiktok"),
+        "instagram": sanitize_social_copy(ig_raw, "instagram"),
+        "threads": sanitize_social_copy(th_raw, "threads", yt_url=yt_url),
+    }
 
 
 def create_buffer_post(channel_id: str, service: str, text: str, video_url: str = "", image_url: str = "") -> dict:
@@ -172,8 +233,7 @@ def main():
     yt_url = get_youtube_url()
 
     title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
-    base_caption = get_social_caption(title)
-    threads_text = f"{base_caption}\n\n▶️ {yt_url}".strip() if yt_url else base_caption
+    copies = load_social_copies(title, yt_url=yt_url)
 
     for ch in selected:
         svc = str(ch.get("service", "")).lower()
@@ -184,13 +244,13 @@ def main():
             print(f"⚠️ Nessun video verticale trovato su Drive per {svc}, salto.")
             continue
 
-        text = threads_text[:490] if svc == "threads" else base_caption
+        text = copies.get(svc, copies["tiktok"])
         result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url)
         if result.get("message"):
             print(f"❌ Buffer ({svc} - {ch_name}): {result['message']}")
         else:
             post_id = result.get("post", {}).get("id", "ok")
-            print(f"✅ Buffer ({svc} - {ch_name}): post accodato ({post_id})")
+            print(f"✅ Buffer ({svc} - {ch_name}): post SEO accodato ({post_id})")
 
 
 if __name__ == "__main__":
