@@ -294,5 +294,20 @@
     "views_before": 590,
     "views_per_day_before": 2.45,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795560616_QeHiYl3aMqw",
+    "channel": "spim",
+    "video_id": "QeHiYl3aMqw",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config",
+      "Copertina"
+    ],
+    "prompt_version": 10,
+    "applied_at": "2026-11-24T22:56:39.739866+00:00",
+    "views_before": 311502,
+    "views_per_day_before": 468.68,
+    "evaluated": false
   }
 ]
