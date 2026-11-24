@@ -522,5 +522,179 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-24T22:32:43.990899+00:00"
+  },
+  {
+    "id": "pl_1795560549_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-24T22:50:12.990137+00:00",
+    "plan": {
+      "rationale": "L'intervento colma le lacune di catalogazione inserendo gli Short multilingua e i brani Phonk nelle rispettive playlist, aumentando il watch time complessivo. Sono state inoltre introdotte due nuove playlist ad alto volume di ricerca su GTA 6 e Meme Dance per capitalizzare sui trend virali attuali.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "qaFN5g8a7G8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "ql4Kg9rHat0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "o2DKakF5Mec",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "QVBDQv6vvh8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "d23Bxpo2-2M",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "6Sm0V5Po88M",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "J3D4sTfz5t8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "xqh8E6QiFP0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy42QzdBMzlBQzQzRjQ0QkQy",
+          "video_id": "KujSodbdEI0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5ERkUyQTM0MzEwQjZCMTY5",
+          "video_id": "b5WLwlEk4zA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy42MjYzMTMyQjA0QURCN0JF",
+          "video_id": "2zu81X-RMok",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy43QzNCNkZENzIyMDY2MjZB",
+          "video_id": "1Nr0LDjYxhg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspQxvgthEcLX0nK35fT7yr6j",
+          "playlist_title": "🇦🇱 Versione shqip – këngë virale të përkthyera (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUXh2Z3RoRWNMWDBuSzM1ZlQ3eXI2ai41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "fqNhfE_nm2k",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "wy-73MbP_uM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "TG6T-fDEi78",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "sFQdUUmGX14",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS45NDk1REZENzhEMzU5MDQz",
+          "video_id": "NHSZYQdDlFs",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "K7l0ucNn080",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "fqNhfE_nm2k",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "QVBDQv6vvh8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
