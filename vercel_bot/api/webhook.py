@@ -5,6 +5,7 @@ import os
 import time
 import requests
 from flask import Flask, request
+from api.extra_commands import handle_extra_command
 
 app = Flask(__name__)
 
@@ -657,6 +658,25 @@ def handle_callback(call):
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
 
 
+
+def handle_extra_message(msg):
+    user_id = str(msg.get("from", {}).get("id", ""))
+    if ALLOWED_USER_ID and user_id != str(ALLOWED_USER_ID):
+        return False
+    text = str(msg.get("text") or "").strip()
+    if not text.startswith("/"):
+        return False
+    chat_id = msg["chat"]["id"]
+    ctx = {
+        "owner": OWNER,
+        "repo": REPO,
+        "gh_headers": GH_HEADERS,
+        "tg_post": tg_post,
+        "trigger_music_workflow": trigger_music_workflow,
+        "trigger_grok_translation": trigger_grok_translation,
+    }
+    return handle_extra_command(text, chat_id, ctx)
+
 @app.route("/", methods=["GET", "POST"])
 @app.route("/api/webhook", methods=["GET", "POST"])
 def webhook():
@@ -668,6 +688,8 @@ def webhook():
             return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}
+    if "message" in update and handle_extra_message(update["message"]):
+        return "OK", 200
     if "callback_query" in update:
         handle_callback(update["callback_query"])
     elif "message" in update:

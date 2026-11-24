@@ -1,0 +1,202 @@
+import base64
+import html
+import json
+import time
+import requests
+
+
+def _gh_read_json(owner, repo, path, gh_headers, default):
+    url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
+    try:
+        r = requests.get(url, headers=gh_headers, timeout=10)
+        if r.status_code != 200:
+            return default
+        data = r.json()
+        raw = base64.b64decode(data["content"]).decode("utf-8")
+        return json.loads(raw)
+    except Exception:
+        return default
+
+
+def _gh_dispatch(owner, repo, workflow_file, gh_headers, inputs=None):
+    url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{workflow_file}/dispatches"
+    payload = {"ref": "main"}
+    if inputs:
+        payload["inputs"] = inputs
+    r = requests.post(url, headers=gh_headers, json=payload, timeout=10)
+    return r.status_code == 204, r.status_code
+
+
+def _count_pending(obj):
+    if isinstance(obj, list):
+        return sum(1 for x in obj if not isinstance(x, dict) or x.get("status", "pending") in ("pending", "proposed"))
+    if isinstance(obj, dict):
+        return sum(1 for v in obj.values() if not isinstance(v, dict) or v.get("status", "pending") in ("pending", "proposed"))
+    return 0
+
+
+def handle_extra_command(text, chat_id, ctx):
+    """
+    Ritorna True se il comando è stato gestito, False altrimenti.
+    ctx contiene: owner, repo, gh_headers, tg_post, trigger_music_workflow, trigger_grok_translation.
+    """
+    parts = text.strip().split(maxsplit=1)
+    if not parts:
+        return False
+    cmd = parts[0].split("@")[0].lower()
+    arg = parts[1].strip() if len(parts) > 1 else ""
+
+    owner = ctx["owner"]
+    repo = ctx["repo"]
+    gh_headers = ctx["gh_headers"]
+    tg_post = ctx["tg_post"]
+
+    # 1) /pending
+    if cmd == "/pending":
+        history = _gh_read_json(owner, repo, "history.json", gh_headers, [])
+        yt_audit = _gh_read_json(owner, repo, "yt_audit_proposals.json", gh_headers, [])
+        emails = _gh_read_json(owner, repo, "pending_emails.json", gh_headers, [])
+        unsubs = _gh_read_json(owner, repo, "pending_unsubscribes.json", gh_headers, [])
+
+        n_ideas = sum(1 for h in history if h.get("status") == "proposed")
+        n_audit = _count_pending(yt_audit)
+        n_emails = _count_pending(emails)
+        n_unsubs = _count_pending(unsubs)
+        tot = n_ideas + n_audit + n_emails + n_unsubs
+
+        msg = (
+            f"📥 <b>Elementi in attesa ({tot})</b>\n\n"
+            f"💡 Idee brani da approvare: <b>{n_ideas}</b>\n"
+            f"📺 Proposte YouTube Audit: <b>{n_audit}</b>\n"
+            f"✉️ Email curatori in sospeso: <b>{n_emails}</b>\n"
+            f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>"
+        )
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    # 2) /genera canale | genere | prompt [| mercato]
+    if cmd == "/genera":
+        fields = [f.strip() for f in arg.split("|") if f.strip()]
+        if len(fields) < 3:
+            usage = (
+                "⚡ <b>Uso /genera:</b>\n"
+                "<code>/genera canale | genere | prompt [| mercato]</code>\n\n"
+                "<b>Esempi:</b>\n"
+                "• <code>/genera itphonk | Brazilian Phonk | Meme Enrico Papi | Italian</code>\n"
+                "• <code>/genera spim | Eurodance | Chicken Potato 2 | English</code>\n"
+                "• <code>/genera traduzione | Pop | Adatta hit X in Italiano | Italian</code>"
+            )
+            tg_post("sendMessage", {"chat_id": chat_id, "text": usage, "parse_mode": "HTML"})
+            return True
+
+        channel_raw, genre, prompt_text = fields[0], fields[1], fields[2]
+        market = fields[3] if len(fields) >= 4 else "Italian"
+        is_trans = "traduz" in channel_raw.lower() or "translat" in channel_raw.lower()
+
+        idea = {
+            "id": f"cmd_{int(time.time())}",
+            "channel": "spim ai project (Traduzioni)" if is_trans else channel_raw,
+            "title": prompt_text[:60],
+            "genre": genre,
+            "prompt": prompt_text,
+            "market": market,
+            "summary": f"Avviato manualmente via /genera ({channel_raw})",
+        }
+
+        if is_trans:
+            ok, detail = ctx["trigger_grok_translation"](idea)
+            if ok:
+                msg = f"🤖 <b>Traduzione inviata a Grok Bot</b>\n🌍 Mercato: <b>{html.escape(market)}</b>\n📝 {html.escape(prompt_text[:120])}"
+            else:
+                msg = f"❌ Errore invio a Grok Bot: {html.escape(str(detail))}"
+        else:
+            ok, artist_name = ctx["trigger_music_workflow"](idea)
+            if ok:
+                msg = (
+                    f"🚀 <b>Generazione avviata su GitHub Actions</b>\n"
+                    f"🎤 Canale: <b>{html.escape(artist_name)}</b> | 🎵 {html.escape(genre)}\n"
+                    f"📝 {html.escape(prompt_text[:120])}"
+                )
+            else:
+                msg = "❌ Errore avvio workflow <code>run_agent.yml</code>."
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    # 3) /tracks [filtro_canale]
+    if cmd == "/tracks":
+        history = _gh_read_json(owner, repo, "history.json", gh_headers, [])
+        tracks = [
+            h for h in history
+            if h.get("status") == "approved" or h.get("youtube_video_ids") or h.get("yt_stats")
+        ]
+        if arg:
+            flt = arg.lower()
+            tracks = [t for t in tracks if flt in str(t.get("channel", "")).lower()]
+
+        recent = list(reversed(tracks[-7:]))
+        if not recent:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": "🎵 Nessun brano generato trovato in history.json."})
+            return True
+
+        lines = ["🎵 <b>Ultimi brani generati</b>\n"]
+        for t in recent:
+            title = html.escape(str(t.get("title", "Senza titolo"))[:45])
+            ch = html.escape(str(t.get("channel", "?")))
+            ver = f"v{t['prompt_version']}" if t.get("prompt_version") else "v?"
+            q = "🔥" if t.get("quality_rating") == "top" else ("👎" if t.get("quality_rating") == "low" else "—")
+            yt = t.get("yt_stats", {})
+            yt_str = f"👁 {yt.get('views', 0)} (score {yt.get('score', 0)})" if yt else "⏳ no stats"
+            lines.append(f"• <b>{title}</b>\n  <i>{ch}</i> | {ver} | {q} | {yt_str}")
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
+        return True
+
+    # 4) /prompts
+    if cmd == "/prompts":
+        files = [
+            ("🎵 Musica", "prompts.json"),
+            ("✉️ Gmail", "gmail_prompts.json"),
+            ("📺 YT Audit", "yt_audit_prompts.json"),
+        ]
+        lines = ["🧠 <b>Stato Prompt Auto-Optimizer</b>\n"]
+        for label, fname in files:
+            data = _gh_read_json(owner, repo, fname, gh_headers, None)
+            if not data:
+                lines.append(f"• <b>{label}</b> (<code>{fname}</code>): non presente")
+                continue
+            ver = data.get("version", 1)
+            upd = html.escape(str(data.get("last_updated", "n/d")))
+            has_rb = "sì" if data.get("previous_snapshot") else "no"
+            # Conta le regole apprese totali nel JSON
+            n_rules = 0
+            def _count_rules(node):
+                nonlocal n_rules
+                if isinstance(node, dict):
+                    for k, v in node.items():
+                        if k == "learned_guidelines" and isinstance(v, list):
+                            n_rules += len(v)
+                        elif k != "previous_snapshot":
+                            _count_rules(v)
+            _count_rules(data)
+            lines.append(f"• <b>{label}</b>: <b>v{ver}</b> | {n_rules} regole | agg: {upd} | rollback: {has_rb}")
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
+        return True
+
+    # 5) /optimize
+    if cmd == "/optimize":
+        results = []
+        for label, wf in [("Musica", "optimize_prompts.yml"), ("Gmail", "optimize_gmail_prompts.yml")]:
+            ok, code = _gh_dispatch(owner, repo, wf, gh_headers)
+            if ok:
+                results.append(f"✅ <b>{label}</b> (<code>{wf}</code>): avviato")
+            elif code == 404:
+                results.append(f"⏭️ <b>{label}</b> (<code>{wf}</code>): workflow non presente")
+            else:
+                results.append(f"❌ <b>{label}</b> (<code>{wf}</code>): errore HTTP {code}")
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "⚙️ <b>Avvio Auto-Optimizer</b>\n\n" + "\n".join(results), "parse_mode": "HTML"})
+        return True
+
+    return False
