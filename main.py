@@ -1058,6 +1058,48 @@ def _add_video_to_best_playlist(youtube, video_id: str, song_data: dict, channel
         return ""
 
 
+def _build_end_cta_block(song_data: dict, channel_label: str, is_short: bool, related_url: str = "") -> str:
+    """Genera un blocco finale stile end-screen/card testuale con link correlato e invito all'iscrizione."""
+    lines = []
+    if related_url:
+        lbl = "Ascolta il brano completo (16:9)" if is_short else "Guarda anche la clip Short"
+        lines.append(f"👉 {lbl}: {related_url}")
+    if "itphonk" in channel_label.lower():
+        lines.append("🔥 Altri brani Phonk & Funk su ItPhonk — iscriviti per non perdere il prossimo drop!")
+    else:
+        lines.append("🎵 Altre tracce e versioni su spim ai project — iscriviti e lascia un commento!")
+    return "\n".join(lines)
+
+
+def _post_pinned_style_comment(youtube, video_id: str, song_data: dict, is_short: bool, related_url: str = ""):
+    """Pubblica un commento guida/domanda sul video (con link correlato se disponibile) senza bloccare l'upload."""
+    title = str(song_data.get("display_title") or "questo brano").strip()
+    if is_short and related_url:
+        comment_text = f"🎶 Ti piace {title}? Ascolta la versione completa qui: {related_url} — che voto gli dai da 1 a 10?"
+    elif related_url:
+        comment_text = f"🔥 {title} — hai già visto la clip Short qui? {related_url} Scrivi nei commenti quale traccia vuoi vedere dopo!"
+    else:
+        comment_text = f"🔥 {title} — che voto gli dai da 1 a 10? Scrivi nei commenti quale brano o lingua vorresti ascoltare prossimamente!"
+
+    try:
+        youtube.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {
+                            "textOriginal": comment_text[:1000]
+                        }
+                    },
+                }
+            },
+        ).execute()
+        print(f"-> Commento guida/CTA pubblicato su {video_id}")
+    except Exception as e:
+        print(f"[!] Commento automatico non inserito su {video_id} ({e}); puoi fissarlo da YouTube Studio.")
+
+
 def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private"):
     print("\n=== PHASE 6: Upload Automatico su YouTube ===")
     if not created_videos:
@@ -1111,6 +1153,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
 
     uploaded_links = []
     uploaded_video_ids = []
+    uploaded_entries = []
 
     for video_path in created_videos:
         is_short = "9x16" in video_path
@@ -1136,8 +1179,10 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             pl_assigned = _add_video_to_best_playlist(youtube, video_id, song_data, channel_label)
             pl_suffix = f" | 📂 {pl_assigned}" if pl_assigned else ""
             if is_short:
-                uploaded_links.append(f"📱 Short ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): https://youtube.com/shorts/{video_id}")
+                url_watch = f"https://youtube.com/shorts/{video_id}"
+                uploaded_links.append(f"📱 Short ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): {url_watch}")
             else:
+                url_watch = f"https://youtu.be/{video_id}"
                 if thumbnails and thumbnails.get("16x9") and os.path.exists(thumbnails["16x9"]):
                     try:
                         youtube.thumbnails().set(
@@ -1148,9 +1193,56 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                     except Exception as te:
                         print(f"[!] Miniatura non caricata (verifica telefonica canale richiesta): {te}")
 
-                uploaded_links.append(f"📺 Video ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): https://youtu.be/{video_id}")
+                uploaded_links.append(f"📺 Video ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): {url_watch}")
+            uploaded_entries.append({
+                "video_id": video_id,
+                "is_short": is_short,
+                "url": url_watch,
+                "title": title,
+                "description": desc,
+                "tags": tags,
+            })
         except Exception as e:
             print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
+
+    # Cross-linking finale (stile end-screen/card) + commento guida tra Short e Video 16:9
+    if len(uploaded_entries) >= 2:
+        long_entry = next((e for e in uploaded_entries if not e["is_short"]), None)
+        short_entry = next((e for e in uploaded_entries if e["is_short"]), None)
+        if long_entry and short_entry:
+            pairs = [
+                (short_entry, long_entry["url"]),
+                (long_entry, short_entry["url"]),
+            ]
+            for entry, peer_url in pairs:
+                cta_block = _build_end_cta_block(song_data, channel_label, entry["is_short"], related_url=peer_url)
+                updated_desc = f"{entry['description']}\n\n{cta_block}"[:5000]
+                try:
+                    youtube.videos().update(
+                        part="snippet",
+                        body={
+                            "id": entry["video_id"],
+                            "snippet": {
+                                "title": entry["title"][:100],
+                                "description": updated_desc,
+                                "tags": _format_yt_tags_500(entry["tags"], max_total_chars=490, max_count=25),
+                                "categoryId": "10",
+                                "defaultLanguage": _resolve_lang_code(MARKET),
+                                "defaultAudioLanguage": _resolve_lang_code(MARKET),
+                            },
+                        },
+                    ).execute()
+                    print(f"-> Cross-link end-CTA aggiunto alla descrizione di {entry['video_id']}")
+                except Exception as ue:
+                    print(f"[!] Cross-link descrizione non applicato su {entry['video_id']}: {ue}")
+
+    for entry in uploaded_entries:
+        peer_url = ""
+        if len(uploaded_entries) >= 2:
+            other = next((e for e in uploaded_entries if e["video_id"] != entry["video_id"]), None)
+            if other:
+                peer_url = other["url"]
+        _post_pinned_style_comment(youtube, entry["video_id"], song_data, entry["is_short"], related_url=peer_url)
     if uploaded_links:
         links_path = os.path.join(OUTPUT_DIR, "youtube_links.txt")
         with open(links_path, "w", encoding="utf-8") as f:

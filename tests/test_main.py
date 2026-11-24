@@ -142,5 +142,20 @@ class TestMain(unittest.TestCase):
         total_len = sum(len(t) + (2 if " " in t else 0) for t in tags_used) + max(0, len(tags_used) - 1)
         self.assertLessEqual(total_len, 500)
 
+
+    def test_build_end_cta_block_and_comment(self):
+        block = m._build_end_cta_block(
+            {"display_title": "Test Track"},
+            "ItPhonk",
+            is_short=True,
+            related_url="https://youtu.be/LONG123",
+        )
+        self.assertIn("https://youtu.be/LONG123", block)
+        self.assertIn("ItPhonk", block)
+
+        mock_yt = MagicMock()
+        m._post_pinned_style_comment(mock_yt, "vid_1", {"display_title": "Test Track"}, True, "https://youtu.be/LONG123")
+        mock_yt.commentThreads().insert.assert_called_once()
+
 if __name__ == "__main__":
     unittest.main()
