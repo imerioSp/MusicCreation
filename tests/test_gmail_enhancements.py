@@ -97,5 +97,50 @@ class TestGmailEnhancements(unittest.TestCase):
         self.assertNotIn("<br>", cleaned)
 
 
+    @patch("gmail_digest.extract_billing_from_pdf")
+    @patch("gmail_digest.get_gmail_service")
+    def test_enrich_billing_items_from_pdf(self, mock_get_svc, mock_extract):
+        import base64 as _b64
+        from unittest.mock import MagicMock
+
+        mock_svc = MagicMock()
+        mock_svc.users().messages().attachments().get().execute.return_value = {
+            "data": _b64.urlsafe_b64encode(b"%PDF-1.4 FAKE BILL").decode("utf-8")
+        }
+        mock_get_svc.return_value = mock_svc
+        mock_extract.return_value = gd.PdfBillingExtract(
+            amount_eur=39.90,
+            next_renewal_date="2026-12-09",
+            billing_period="Novembre 2026",
+            customer_code="TIM-9988",
+            notes="Addebito SDD",
+        )
+
+        billing = [{
+            "account": "imerio91@gmail.com",
+            "service": "TIM Linea Fissa",
+            "amount_eur": 0.0,
+            "frequency": "monthly",
+            "next_renewal_date": "",
+            "is_recurring": True,
+            "notes": "",
+        }]
+        emails = [{
+            "account": "imerio91@gmail.com",
+            "message_id": "msg_tim_1",
+            "from": "TIM <fatture@tim.it>",
+            "subject": "La tua fattura TIM di Novembre",
+            "attachments": [{"filename": "fattura_tim_nov.pdf", "attachment_id": "att_pdf_1", "mime_type": "application/pdf"}],
+        }]
+
+        with patch.object(gd, "ACCOUNTS", [("imerio91@gmail.com", "fake_refresh_tok")]):
+            count = gd.enrich_billing_items_from_pdfs(billing, emails)
+
+        self.assertEqual(count, 1)
+        self.assertEqual(billing[0]["amount_eur"], 39.90)
+        self.assertEqual(billing[0]["next_renewal_date"], "2026-12-09")
+        self.assertIn("[PDF]", billing[0]["notes"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -351,5 +351,30 @@ class TestWebhook(unittest.TestCase):
         self.assertEqual(saved[0]["status"], "approved_batch_meta")
         self.assertEqual(saved[1]["status"], "ignored")
 
+
+    @patch("api.webhook.handle_digest_command")
+    def test_digest_command_invoked(self, mock_fn):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/digest"}})
+        self.assertEqual(resp.status_code, 200)
+        mock_fn.assert_called_once_with(10)
+
+    @patch("api.webhook.handle_curators_command")
+    def test_curators_command_invoked(self, mock_fn):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/curators"}})
+        self.assertEqual(resp.status_code, 200)
+        mock_fn.assert_called_once_with(10)
+
+    @patch("api.webhook.handle_status_command")
+    def test_status_command_invoked(self, mock_fn):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/status"}})
+        self.assertEqual(resp.status_code, 200)
+        mock_fn.assert_called_once_with(10)
+
+    @patch("api.webhook.handle_help_command")
+    def test_help_command_blocked_for_unauthorized(self, mock_fn):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 999}, "chat": {"id": 10}, "text": "/help"}})
+        self.assertEqual(resp.status_code, 200)
+        mock_fn.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

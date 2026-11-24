@@ -29,6 +29,9 @@ SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/w
 PENDING_UNSUBS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_unsubscribes.json"
 UNSUB_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/unsubscribe_service.yml/dispatches"
 SUBSCRIPTIONS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/subscriptions.json"
+CURATORS_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/curators_history.json"
+DIGEST_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/gmail_digest_cron.yml/dispatches"
+WORKFLOW_RUNS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/runs?per_page=8"
 
 GH_HEADERS = {
     "Authorization": f"Bearer {GITHUB_TOKEN}",
@@ -221,6 +224,117 @@ def handle_spese_command(chat_id):
         tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
     except Exception as e:
         tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore lettura /spese: {str(e)[:150]}"})
+
+
+def _gh_get_json_content(url):
+    r = requests.get(url, headers=GH_HEADERS, timeout=10)
+    r.raise_for_status()
+    return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+
+
+def handle_digest_command(chat_id):
+    try:
+        r = requests.post(DIGEST_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        if r.status_code == 204:
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": "📬 <b>Controllo Gmail avviato!</b>\nSto scansionando le 4 caselle su GitHub Actions, riceverai il resoconto tra ~30-60 secondi.",
+                "parse_mode": "HTML",
+            })
+        else:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore avvio /digest (HTTP {r.status_code})."})
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /digest: {str(e)[:150]}"})
+
+
+def handle_curators_command(chat_id):
+    try:
+        curators = _gh_get_json_content(CURATORS_HISTORY_URL)
+        pending_mails = _gh_get_json_content(PENDING_MAILS_URL)
+
+        total = len(curators)
+        positives = sum(1 for c in curators if c.get("reply_outcome") in ("positive_added", "needs_assets"))
+        negatives = sum(1 for c in curators if c.get("reply_outcome") in ("rejected", "paid_pitch_scam"))
+        pending_count = sum(1 for m in pending_mails if m.get("status") == "pending")
+        sent_count = sum(1 for m in pending_mails if m.get("status") == "sent")
+
+        lines = [
+            "🎧 <b>CRM Curatori Spotify</b>\n",
+            f"• <b>Contattati/Proposti:</b> {total} (inviati: {sent_count}, in attesa: {pending_count})",
+            f"• <b>Risposte positive/asset:</b> {positives} 🎉",
+            f"• <b>Rifiuti / Pay-to-play:</b> {negatives} ⚠️",
+        ]
+
+        if curators:
+            lines.append("\n<b>Ultimi 5 curatori:</b>")
+            outcome_icon = {
+                "positive_added": "🎉",
+                "needs_assets": "📦",
+                "paid_pitch_scam": "⚠️",
+                "rejected": "❌",
+                "other": "💬",
+            }
+            for c in reversed(curators[-5:]):
+                icon = outcome_icon.get(c.get("reply_outcome", ""), "⏳")
+                name = html.escape(str(c.get("curator_name") or c.get("to_email", "")))
+                pl = html.escape(str(c.get("playlist_name", "")))
+                art = html.escape(str(c.get("artist", "")))
+                lines.append(f"{icon} <b>{name}</b> — {pl} <i>({art})</i>")
+        else:
+            lines.append("\n<i>Nessun curatore ancora registrato.</i>")
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /curators: {str(e)[:150]}"})
+
+
+def handle_status_command(chat_id):
+    try:
+        r = requests.get(WORKFLOW_RUNS_URL, headers=GH_HEADERS, timeout=10)
+        r.raise_for_status()
+        runs = r.json().get("workflow_runs", [])[:6]
+        if not runs:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": "⚙️ Nessuna esecuzione recente trovata su GitHub Actions."})
+            return
+
+        lines = ["⚙️ <b>Stato Ultimi Workflow GitHub Actions</b>\n"]
+        for run in runs:
+            status = run.get("status", "")
+            concl = run.get("conclusion", "")
+            if status != "completed":
+                icon = "⏳"
+                label = status
+            elif concl == "success":
+                icon = "✅"
+                label = "ok"
+            else:
+                icon = "❌"
+                label = concl or "failed"
+            wf_name = html.escape(str(run.get("name", "Workflow")))
+            when = html.escape(str(run.get("created_at", ""))[:16].replace("T", " "))
+            run_url = html.escape(str(run.get("html_url", "")), quote=True)
+            lines.append(f'{icon} <a href="{run_url}">{wf_name}</a> — <code>{when}</code> ({html.escape(label)})')
+
+        tg_post("sendMessage", {
+            "chat_id": chat_id,
+            "text": "\n".join(lines),
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        })
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /status: {str(e)[:150]}"})
+
+
+def handle_help_command(chat_id):
+    text = (
+        "🤖 <b>Dashboard Comandi Disponibili</b>\n\n"
+        "• /digest — Avvia subito il controllo delle 4 caselle Gmail\n"
+        "• /spese — Riepilogo abbonamenti attivi e prossime scadenze\n"
+        "• /curators — Stato CRM curatori Spotify e risposte\n"
+        "• /status — Ultime esecuzioni dei workflow GitHub Actions\n"
+        "• /help — Mostra questo menu"
+    )
+    tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
 
 
 def handle_callback(call):
@@ -482,6 +596,17 @@ def webhook():
         msg = update["message"]
         uid = str(msg.get("from", {}).get("id", ""))
         text = str(msg.get("text", "")).strip()
-        if (not ALLOWED_USER_ID or uid == str(ALLOWED_USER_ID)) and text.startswith("/spese"):
-            handle_spese_command(msg["chat"]["id"])
+        if not ALLOWED_USER_ID or uid == str(ALLOWED_USER_ID):
+            cmd = text.split()[0].split("@")[0].lower() if text.startswith("/") else ""
+            chat_id = msg["chat"]["id"]
+            if cmd == "/spese":
+                handle_spese_command(chat_id)
+            elif cmd == "/digest":
+                handle_digest_command(chat_id)
+            elif cmd == "/curators":
+                handle_curators_command(chat_id)
+            elif cmd == "/status":
+                handle_status_command(chat_id)
+            elif cmd in ("/help", "/start"):
+                handle_help_command(chat_id)
     return "OK", 200

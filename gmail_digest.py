@@ -424,6 +424,141 @@ REGOLE DI OUTPUT:
     return _call_with_retry(_call)
 
 
+
+class PdfBillingExtract(BaseModel):
+    amount_eur: float = 0.0
+    next_renewal_date: str = ""
+    billing_period: str = ""
+    customer_code: str = ""
+    notes: str = ""
+
+
+def _find_pdf_for_billing_item(item, all_emails):
+    """Trova l'email con allegato PDF piu pertinente per una voce billing."""
+    acc = str(item.get("account", "")).strip().lower()
+    service_tokens = [
+        t for t in re.findall(r"[a-z0-9]{3,}", str(item.get("service", "")).lower())
+        if t not in ("fattura", "bolletta", "linea", "fissa", "abbonamento", "ricevuta", "mensile", "annuale")
+    ]
+    best = None
+    best_score = -1
+
+    for e in all_emails:
+        if acc and e.get("account", "").lower() != acc:
+            continue
+        pdfs = [
+            a for a in (e.get("attachments") or [])
+            if a.get("filename", "").lower().endswith(".pdf")
+            or a.get("mime_type", "").lower() == "application/pdf"
+        ]
+        if not pdfs:
+            continue
+
+        haystack = f"{e.get('from', '')} {e.get('subject', '')} {pdfs[0].get('filename', '')}".lower()
+        score = sum(2 for tok in service_tokens if tok in haystack)
+        if any(k in haystack for k in ("fattur", "bollett", "invoice", "receipt", "scadenz")):
+            score += 1
+        if score > best_score:
+            best_score = score
+            best = (e, pdfs[0])
+
+    return best if best_score >= 1 else None
+
+
+def extract_billing_from_pdf(pdf_bytes, item):
+    today_iso = datetime.date.today().isoformat()
+    prompt = f"""
+Analizza questo documento PDF (bolletta, fattura o ricevuta) relativo al servizio "{item.get('service', '')}".
+Data odierna: {today_iso}.
+Estrai con precisione:
+- "amount_eur": totale da pagare in Euro come numero decimale (0.0 se non trovato).
+- "next_renewal_date": data di scadenza pagamento o prossimo rinnovo in formato YYYY-MM-DD ("" se non presente).
+- "billing_period": periodo di riferimento (es. "Novembre 2026").
+- "customer_code": eventuale codice cliente / numero fattura sintetico.
+- "notes": breve nota utile in 1 riga (max 100 caratteri).
+"""
+    def _call():
+        resp = client.models.generate_content(
+            model=MODEL,
+            contents=[
+                types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
+                prompt,
+            ],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=PdfBillingExtract,
+            ),
+        )
+        if resp.parsed is not None:
+            return resp.parsed
+        return PdfBillingExtract.model_validate(parse_json_text(resp.text, expect_array=False))
+
+    return _call_with_retry(_call)
+
+
+def enrich_billing_items_from_pdfs(billing_items, all_emails, max_pdfs=3, max_bytes=8_000_000):
+    """Se una bolletta ha importo 0 o scadenza mancante e c'e un PDF allegato, estrae i dati dal PDF."""
+    if not billing_items:
+        return 0
+
+    tokens_map = {acc.lower(): tok for acc, tok in ACCOUNTS if tok}
+    services_cache = {}
+    enriched = 0
+
+    for item in billing_items:
+        if enriched >= max_pdfs:
+            break
+        amt = float(item.get("amount_eur") or 0.0)
+        due = str(item.get("next_renewal_date") or "").strip()
+        if amt > 0.0 and due:
+            continue
+
+        found = _find_pdf_for_billing_item(item, all_emails)
+        if not found:
+            continue
+        email_rec, pdf_att = found
+        acc_key = email_rec["account"].lower()
+        token = tokens_map.get(acc_key)
+        if not token:
+            continue
+
+        try:
+            if acc_key not in services_cache:
+                services_cache[acc_key] = get_gmail_service(token)
+            svc = services_cache[acc_key]
+            att_resp = svc.users().messages().attachments().get(
+                userId="me",
+                messageId=email_rec["message_id"],
+                id=pdf_att["attachment_id"],
+            ).execute()
+            pdf_bytes = base64.urlsafe_b64decode(att_resp["data"])
+            if len(pdf_bytes) > max_bytes:
+                print(f"[!] PDF troppo grande ({len(pdf_bytes)} byte), salto: {pdf_att['filename']}")
+                continue
+
+            extracted = extract_billing_from_pdf(pdf_bytes, item)
+            updated_any = False
+            if extracted.amount_eur > 0 and amt <= 0.0:
+                item["amount_eur"] = round(float(extracted.amount_eur), 2)
+                updated_any = True
+            if extracted.next_renewal_date and not due:
+                item["next_renewal_date"] = extracted.next_renewal_date.strip()
+                updated_any = True
+
+            extra_parts = [p for p in (extracted.billing_period, extracted.customer_code, extracted.notes) if p]
+            if extra_parts:
+                item["notes"] = f"[PDF] {' | '.join(extra_parts)}"[:200]
+                updated_any = True
+
+            if updated_any:
+                enriched += 1
+                print(f"[PDF] Estratti dati per {item.get('service')}: {item.get('amount_eur')} EUR, scadenza {item.get('next_renewal_date')}")
+        except Exception as e:
+            print(f"[!] Errore estrazione PDF per {item.get('service')}: {e}")
+
+    return enriched
+
+
 # --- SOTTO-PROMPT 2: Confronto Prezzi Web ---
 def run_subprompt_2_billing(billing_items):
     billing_rules = load_prompt_guidelines("billing_guidelines")
