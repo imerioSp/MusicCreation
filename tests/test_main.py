@@ -113,5 +113,34 @@ class TestMain(unittest.TestCase):
         self.assertEqual(pl_name, "Italian Phonk & Drift")
         mock_yt.playlistItems().insert.assert_called_once()
 
+
+    def test_upload_sets_language_tags_500_no_sub_notify_and_ai(self):
+        mock_yt = MagicMock()
+        mock_yt.videos().insert().execute.return_value = {"id": "vid_lang_1"}
+        many_tags = [f"tag_{i}_" + ("x" * 35) for i in range(20)]
+
+        vid_id = m._upload_single_video(
+            mock_yt,
+            "fake.mp4",
+            "Canzone Test",
+            "Descrizione test",
+            many_tags,
+            privacy="private",
+            contains_ai=True,
+            lang_code="it",
+            notify_subscribers=False,
+            enable_monetization=True,
+        )
+        self.assertEqual(vid_id, "vid_lang_1")
+        body = mock_yt.videos().insert.call_args.kwargs["body"]
+        self.assertEqual(body["snippet"]["defaultLanguage"], "it")
+        self.assertEqual(body["snippet"]["defaultAudioLanguage"], "it")
+        self.assertFalse(body["status"]["publishToSubscriptionsFeed"])
+        self.assertTrue(body["status"]["containsSyntheticMedia"])
+
+        tags_used = body["snippet"]["tags"]
+        total_len = sum(len(t) + (2 if " " in t else 0) for t in tags_used) + max(0, len(tags_used) - 1)
+        self.assertLessEqual(total_len, 500)
+
 if __name__ == "__main__":
     unittest.main()

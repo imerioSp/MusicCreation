@@ -814,32 +814,129 @@ def _get_youtube_service(is_itphonk):
     return build("youtube", "v3", credentials=creds), channel_label
 
 
-def _upload_single_video(youtube, video_path, title, description, tags, privacy="private", publish_at=None, contains_ai=True):
+MARKET_LANG_CODES = {
+    "italian": "it",
+    "italy": "it",
+    "it": "it",
+    "czech": "cs",
+    "cs": "cs",
+    "german": "de",
+    "de": "de",
+    "french": "fr",
+    "fr": "fr",
+    "spanish": "es",
+    "es": "es",
+    "polish": "pl",
+    "pl": "pl",
+    "greek": "el",
+    "el": "el",
+    "albanian": "sq",
+    "sq": "sq",
+    "romanian": "ro",
+    "ro": "ro",
+    "english": "en",
+    "en": "en",
+}
+
+
+def _resolve_lang_code(market: str) -> str:
+    low = str(market or "Italian").strip().lower()
+    for k, code in MARKET_LANG_CODES.items():
+        if k in low:
+            return code
+    return "en" if "eng" in low else "it"
+
+
+def _format_yt_tags_500(tags, max_total_chars: int = 490, max_count: int = 25) -> list[str]:
+    """Filtra e limita i tag rispettando il tetto YouTube di 500 caratteri totali (virgolette + virgole incluse)."""
+    out = []
+    seen = set()
+    used = 0
+    for raw in tags or []:
+        t = re.sub(r"[<>]", "", str(raw or "").lstrip("#")).strip()
+        t = re.sub(r"\s+", " ", t)
+        if not t:
+            continue
+        key = t.lower()
+        if key in seen:
+            continue
+        cost = len(t) + (2 if " " in t else 0) + (1 if out else 0)
+        if used + cost > max_total_chars:
+            continue
+        seen.add(key)
+        out.append(t)
+        used += cost
+        if len(out) >= max_count:
+            break
+    return out
+
+
+def _enable_monetization_best_effort(youtube, video_id: str):
+    """Tenta l'attivazione monetizzazione se supportata dall'account/API, senza mai bloccare l'upload."""
+    try:
+        if hasattr(youtube, "monetization") and hasattr(youtube.monetization(), "update"):
+            youtube.monetization().update(
+                body={"videoId": video_id, "monetizationStatus": "enabled"}
+            ).execute()
+            print(f"-> Monetizzazione abilitata per {video_id}")
+    except Exception as e:
+        print(f"[!] Monetizzazione via API non applicata per {video_id} ({e}); verifica impostazioni YPP su YouTube Studio.")
+
+
+def _upload_single_video(
+    youtube,
+    video_path,
+    title,
+    description,
+    tags,
+    privacy="private",
+    publish_at=None,
+    contains_ai=True,
+    lang_code=None,
+    notify_subscribers=False,
+    enable_monetization=True,
+):
     clean_desc = _ensure_ai_disclosure_in_description(description) if contains_ai else description[:5000]
+    resolved_lang = lang_code or _resolve_lang_code(MARKET)
+    clean_tags = _format_yt_tags_500(tags, max_total_chars=490, max_count=25)
+
     body = {
         "snippet": {
             "title": title[:100],
             "description": clean_desc,
-            "tags": tags[:15],
+            "tags": clean_tags,
             "categoryId": "10",  # 10 = Music
+            "defaultLanguage": resolved_lang,
+            "defaultAudioLanguage": resolved_lang,
         },
         "status": {
             "privacyStatus": "private" if publish_at else privacy,
             "selfDeclaredMadeForKids": False,
             "containsSyntheticMedia": bool(contains_ai),
+            "publishToSubscriptionsFeed": bool(notify_subscribers),
             **({"publishAt": publish_at} if publish_at else {}),
         },
     }
     media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-
-    response = None
-    while response is None:
-        _, response = request.next_chunk()
+    try:
+        request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+        response = None
+        while response is None:
+            _, response = request.next_chunk()
+    except Exception:
+        # Fallback se il parametro publishToSubscriptionsFeed non e accettato dalla versione client
+        body["status"].pop("publishToSubscriptionsFeed", None)
+        media_fb = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
+        request = youtube.videos().insert(part="snippet,status", body=body, media_body=media_fb)
+        response = None
+        while response is None:
+            _, response = request.next_chunk()
 
     video_id = response["id"]
+    if enable_monetization:
+        _enable_monetization_best_effort(youtube, video_id)
     sched_lbl = f"programmato {publish_at}" if publish_at else privacy
-    print(f"-> Caricato su YouTube: https://youtu.be/{video_id} ({sched_lbl})")
+    print(f"-> Caricato su YouTube: https://youtu.be/{video_id} ({sched_lbl} | lang={resolved_lang} | feed_sub={notify_subscribers})")
     return video_id
 
 
@@ -1031,6 +1128,9 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             video_id = _upload_single_video(
                 youtube, video_path, title, desc, tags,
                 privacy=privacy, publish_at=sched_utc, contains_ai=True,
+                lang_code=_resolve_lang_code(MARKET),
+                notify_subscribers=False,
+                enable_monetization=True,
             )
             uploaded_video_ids.append(video_id)
             pl_assigned = _add_video_to_best_playlist(youtube, video_id, song_data, channel_label)
