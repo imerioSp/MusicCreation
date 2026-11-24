@@ -130,5 +130,38 @@
     "market": "Czech",
     "id": "1795467245_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Vuoi Che Muoro Funk",
+    "summary": "Gancio vocale & concept: Basato sull'iconica frase cult di Joe Bastianich a MasterChef Italia ('Vuoi che muoro?!'). Hook vocale immediato nei primi 2 secondi con chop ritmico ('Vuoi che... vuoi che... vuoi che muoro?!') che sfocia in un violento drop Funk carioca con montagem brasiliano. BPM & stile: 132 BPM, Brazilian Phonk / Funk con 808 distorto e cowbell aggressivo. Finestra temporale: Meme sempreverde costantemente ricondiviso su TikTok e Shorts per clip di reazioni e cucina. Strategia Shorts/Spotify: Short da 15s incentrato sul contrasto meme/drop ad alta energia, con conversione diretta su Spotify verso playlist workout e gym phonk.",
+    "prompt": "Aggressive Brazilian Phonk and Brazilian Funk hybrid, 132 BPM. Distorted punchy 808 sub bass, raw Rio de Janeiro montagem percussion beat, gritty phonk cowbell riff, stuttered chopped Italian male vocal repeating 'Vuoi che muoro' in the intro and drop, intense gym energy, hard-hitting transitions, loud and dynamic master.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795550283_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Crumbl Cookie",
+    "summary": "Gancio vocale & concept: Sfrutta il costante trend food mondiale dei 'Crumbl Cookies' e i video di unboxing/taste test virali su TikTok. Hook vocale cantato, dolce e ossessivo: 'Crumbl, Crumbl, Crumbl Cookie! Pink box, Crumbl Cookie!'. BPM & stile: 145 BPM, Eurodance / Meme Dance stile anni 2000 con rolling bassline, cassa in 4 e synth euforici. Finestra temporale & Spotify: Trend food attivo a rotazione settimanale con altissimo volume di query; elevato potenziale di superare i 1.000 ascolti organici rapidamente posizionandosi sull'esatta query cercata dai creator per i loro video ASMR e review.",
+    "prompt": "Energetic Eurodance and fast-tempo Meme Dance, 145 BPM. Driving 4-on-the-floor kick, bouncy offbeat rolling synth bass, bright hands-up supersaw lead melody, hyper-catchy pitched-up female vocals chanting 'Crumbl Crumbl Crumbl Cookie, pink box, taste test, sweet sugar rush', playful video game sound FX, euphoric club drop.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795550283_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Alibi v češtině & in Italiano (AI Multilingual Version)",
+    "summary": "Concept & gancio: Traduzione e adattamento con voci AI della hit dance virale globale 'Alibi' (Sevdaliza / Pabllo Vittar). Il celebre hook 'Rosa, que linda eres' viene ricantato in ceco ('Růže, jak jsi krásná') e in italiano ('Rosa, che bella sei'). Saturazione & mercati: Competizione su YouTube quasi inesistente per versioni AI in ceco (CS) e italiano (IT), nonostante il trend di ballo abbia spopolato in entrambi i paesi; mercato bonus a bassissima saturazione: Polonia (PL - 'Różo, jak piękna jesteś'). Strategia Short + Video: Short da 25s strutturato come 'Come suona Alibi nella tua lingua?' con split video e bandierine nazionali; video completo da 2:30 con strofe alternate IT/CS e ritornello multilingua a chiusura per massimizzare la retention.",
+    "prompt": "Uplifting Latin Dance and Pop crossover, 126 BPM. Driving afro-baile club beat, warm deep synth bassline, acoustic nylon guitar arpeggios fused with modern crisp dance leads. Expressive melodic female AI vocals seamlessly alternating between Czech and Italian lyrical adaptations of an infectious dance hook, polished radio mix, atmospheric reverb.",
+    "genre": "Pop / Dance",
+    "market": "Czech",
+    "id": "1795550283_3",
+    "status": "proposed"
   }
 ]
