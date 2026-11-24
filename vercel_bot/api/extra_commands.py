@@ -5,7 +5,20 @@ import time
 import requests
 
 
+_CACHE_TTL_SEC = 20.0
+_READ_CACHE: dict[tuple[str, str, str], tuple[float, object]] = {}
+
+
+def clear_read_cache():
+    _READ_CACHE.clear()
+
+
 def _gh_read_json(owner, repo, path, gh_headers, default):
+    key = (owner, repo, path)
+    now = time.monotonic()
+    cached = _READ_CACHE.get(key)
+    if cached and (now - cached[0]) < _CACHE_TTL_SEC:
+        return cached[1]
     url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
     try:
         r = requests.get(url, headers=gh_headers, timeout=10)
@@ -13,9 +26,12 @@ def _gh_read_json(owner, repo, path, gh_headers, default):
             return default
         data = r.json()
         raw = base64.b64decode(data["content"]).decode("utf-8")
-        return json.loads(raw)
+        parsed = json.loads(raw)
+        _READ_CACHE[key] = (now, parsed)
+        return parsed
     except Exception:
         return default
+
 
 
 def _gh_dispatch(owner, repo, workflow_file, gh_headers, inputs=None):
@@ -225,6 +241,16 @@ def handle_extra_command(text, chat_id, ctx):
             msg = "📂 <b>Audit Playlist YouTube avviato!</b>\nRiceverai le proposte su Telegram con il pulsante di approvazione."
         else:
             msg = f"❌ Errore avvio /ytplaylists (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    # 7) /pulse
+    if cmd == "/pulse":
+        ok, code = _gh_dispatch(owner, repo, "weekly_pulse.yml", gh_headers)
+        if ok:
+            msg = "📡 <b>Weekly Creator Pulse avviato!</b>\nRiceverai il riepilogo settimanale completo su Telegram tra pochi secondi."
+        else:
+            msg = f"❌ Errore avvio /pulse (HTTP {code})."
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 

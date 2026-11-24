@@ -1,0 +1,25 @@
+name: Weekly Creator Pulse
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Ogni domenica alle 19:00 UTC (prima dell'ottimizzazione prompt delle 20:00 UTC)
+    - cron: '0 19 * * 0'
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install requests
+
+      - name: Send Weekly Creator Pulse to Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -u weekly_pulse.py

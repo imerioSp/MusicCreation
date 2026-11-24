@@ -1,0 +1,146 @@
+import html
+import json
+import os
+import time
+from datetime import datetime, timezone
+import requests
+
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+
+HISTORY_FILE = "history.json"
+PROMPTS_FILE = "prompts.json"
+GMAIL_PROMPTS_FILE = "gmail_prompts.json"
+YT_AUDIT_PROMPTS_FILE = "yt_audit_prompts.json"
+YT_AUDIT_HISTORY_FILE = "yt_audit_history.json"
+CURATORS_HISTORY_FILE = "curators_history.json"
+PENDING_EMAILS_FILE = "pending_emails.json"
+PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
+SUBSCRIPTIONS_FILE = "subscriptions.json"
+YT_PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
+PENDING_REPLIES_FILE = "pending_comment_replies.json"
+
+
+def _load_json(path: str, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def _sub_monthly_eur(sub: dict) -> float:
+    amt = float(sub.get("amount_eur") or 0.0)
+    freq = str(sub.get("frequency", "monthly")).lower()
+    if freq == "yearly":
+        return amt / 12.0
+    if freq == "quarterly":
+        return amt / 3.0
+    if freq == "weekly":
+        return amt * 4.33
+    if freq == "monthly":
+        return amt
+    return 0.0
+
+
+def build_weekly_pulse_html() -> str:
+    history = _load_json(HISTORY_FILE, [])
+    p_music = _load_json(PROMPTS_FILE, {})
+    p_gmail = _load_json(GMAIL_PROMPTS_FILE, {})
+    p_yt = _load_json(YT_AUDIT_PROMPTS_FILE, {})
+    yt_hist = _load_json(YT_AUDIT_HISTORY_FILE, [])
+    curators = _load_json(CURATORS_HISTORY_FILE, [])
+    p_mails = _load_json(PENDING_EMAILS_FILE, [])
+    p_unsubs = _load_json(PENDING_UNSUBS_FILE, [])
+    subs = _load_json(SUBSCRIPTIONS_FILE, [])
+    p_pl = _load_json(YT_PLAYLIST_PROPOSALS_FILE, [])
+    p_reps = _load_json(PENDING_REPLIES_FILE, [])
+
+    now_str = datetime.now(timezone.utc).strftime("%d/%m/%Y")
+    lines = [f"📡 <b>Weekly Creator Pulse — {now_str}</b>\n"]
+
+    # 1) Top brani YouTube
+    scored_tracks = [
+        h for h in history
+        if isinstance(h.get("yt_stats"), dict) and int(h["yt_stats"].get("views", 0)) > 0
+    ]
+    scored_tracks.sort(key=lambda x: float(x["yt_stats"].get("score", 0.0)), reverse=True)
+    lines.append("<b>🏆 Top Brani (Score Normalizzato)</b>")
+    if scored_tracks:
+        for t in scored_tracks[:3]:
+            st = t["yt_stats"]
+            title = html.escape(str(t.get("title", "Senza titolo"))[:38])
+            ch = html.escape(str(t.get("channel", "")))
+            lines.append(
+                f"• <b>{title}</b> (<i>{ch}</i>): {int(st.get('views', 0))} views • score <b>{st.get('score', 0)}</b>"
+            )
+    else:
+        lines.append("• <i>Nessuna statistica YouTube ancora aggregata.</i>")
+
+    # 2) Versioni prompt & auto-optimizer
+    v_m = p_music.get("version", 1) if isinstance(p_music, dict) else 1
+    v_g = p_gmail.get("version", 1) if isinstance(p_gmail, dict) else 1
+    v_y = p_yt.get("version", 1) if isinstance(p_yt, dict) else 1
+    rb_m = "attivo" if (isinstance(p_music, dict) and p_music.get("previous_snapshot")) else "no"
+    rb_y = "attivo" if (isinstance(p_yt, dict) and p_yt.get("previous_snapshot")) else "no"
+    lines.append(
+        f"\n<b>🧠 Auto-Optimizer Prompt</b>\n"
+        f"• Musica: <b>v{v_m}</b> (rollback: {rb_m}) | Gmail: <b>v{v_g}</b> | YT Audit: <b>v{v_y}</b> (rollback: {rb_y})"
+    )
+
+    # 3) CRM Curatori + Risposte commenti + Coda in attesa
+    pos_c = sum(1 for c in curators if c.get("reply_outcome") in ("positive_added", "needs_assets"))
+    neg_c = sum(1 for c in curators if c.get("reply_outcome") in ("rejected", "paid_pitch_scam"))
+    pend_m = sum(1 for m in p_mails if m.get("status") == "pending")
+    pend_u = sum(1 for u in p_unsubs if u.get("status") == "pending")
+    pend_r = sum(1 for r in p_reps if r.get("status") == "pending")
+    pend_pl = sum(1 for pl in p_pl if pl.get("status") == "pending")
+    lines.append(
+        f"\n<b>🎧 CRM Curatori &amp; Community</b>\n"
+        f"• Curatori: <b>{len(curators)}</b> totali ({pos_c} positivi/asset, {neg_c} rifiuti/pay-to-play)\n"
+        f"• In attesa su Telegram: <b>{pend_m}</b> email, <b>{pend_r}</b> risposte SMM, <b>{pend_pl}</b> playlist, <b>{pend_u}</b> unsub (<b>{len(yt_hist)}</b> audit YT applicati)"
+    )
+
+    # 4) Abbonamenti & scadenze
+    active_subs = [s for s in subs if s.get("status") == "active"]
+    tot_m = round(sum(_sub_monthly_eur(s) for s in active_subs), 2)
+    tot_y = round(tot_m * 12.0, 2)
+    next_subs = sorted(active_subs, key=lambda x: x.get("next_renewal_date") or "9999-12-31")[:2]
+    next_txt = ", ".join(
+        f"{html.escape(str(s.get('service', ''))[:22])} ({html.escape(str(s.get('next_renewal_date', 'N/D')))})"
+        for s in next_subs
+    ) or "nessuna"
+    lines.append(
+        f"\n<b>💶 Abbonamenti Attivi ({len(active_subs)})</b>\n"
+        f"• Stima: <b>~{tot_m:.2f} €/mese</b> (~{tot_y:.2f} €/anno)\n"
+        f"• Prossime scadenze: <code>{next_txt}</code>"
+    )
+
+    return "\n".join(lines)[:3950]
+
+
+def send_weekly_pulse_telegram(html_text: str):
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": html_text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+    if not r.ok:
+        payload.pop("parse_mode", None)
+        requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+
+
+def main():
+    pulse_html = build_weekly_pulse_html()
+    send_weekly_pulse_telegram(pulse_html)
+    print("✅ Weekly Creator Pulse inviato su Telegram.")
+
+
+if __name__ == "__main__":
+    main()

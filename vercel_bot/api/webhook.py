@@ -5,7 +5,7 @@ import os
 import time
 import requests
 from flask import Flask, request
-from api.extra_commands import handle_extra_command
+from api.extra_commands import clear_read_cache, handle_extra_command
 
 app = Flask(__name__)
 
@@ -29,6 +29,7 @@ YT_PLAYLIST_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/a
 YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
 YT_AUDIT_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/yt_catalog_audit.yml/dispatches"
 IDEAS_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/ideas_cron.yml/dispatches"
+WEEKLY_PULSE_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/weekly_pulse.yml/dispatches"
 YT_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_history.json"
 YT_PROMPTS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_prompts.json"
 PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_emails.json"
@@ -163,6 +164,7 @@ def _mutate_github_json_with_retry(url, mutator_fn, commit_msg, retries=3):
             time.sleep(0.6 * (attempt + 1))
             continue
         put_r.raise_for_status()
+        clear_read_cache()
         return result
     raise RuntimeError("Conflitto persistente su GitHub dopo 3 tentativi.")
 
@@ -406,6 +408,21 @@ def handle_ytaudit_command(chat_id):
         tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /ytaudit: {str(e)[:150]}"})
 
 
+def handle_pulse_command(chat_id):
+    try:
+        r = requests.post(WEEKLY_PULSE_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        if r.status_code == 204:
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": "📡 <b>Weekly Creator Pulse avviato!</b>\nSto aggregando metriche YouTube, prompt, CRM curatori e abbonamenti.",
+                "parse_mode": "HTML",
+            })
+        else:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore avvio /pulse (HTTP {r.status_code})."})
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /pulse: {str(e)[:150]}"})
+
+
 def handle_help_command(chat_id):
     text = (
         "🤖 <b>Dashboard Comandi Disponibili</b>\n\n"
@@ -422,6 +439,7 @@ def handle_help_command(chat_id):
         "• /tracks — Ultimi brani generati con stats e voto\n"
         "• /prompts — Versione e regole dei 3 auto-optimizer\n"
         "• /optimize — Lancia subito l'auto-ottimizzazione prompt\n"
+        "• /pulse — Invia subito il report settimanale unificato\n"
         "• /help — Mostra questo menu"
     )
     tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
@@ -807,6 +825,8 @@ def webhook():
                 handle_ytaudit_command(chat_id)
             elif cmd == "/ytstats":
                 handle_ytstats_command(chat_id)
+            elif cmd == "/pulse":
+                handle_pulse_command(chat_id)
             elif cmd in ("/help", "/start"):
                 handle_help_command(chat_id)
     return "OK", 200
