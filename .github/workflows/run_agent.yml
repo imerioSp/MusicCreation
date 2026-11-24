@@ -127,17 +127,17 @@ jobs:
             done
           fi
 
-      - name: Notify Grok Bot Webhook
+      - name: Publish to Buffer (Instagram, Threads, TikTok)
         continue-on-error: true
         env:
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
-          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
-          GROK_WEBHOOK_KEY: ${{ secrets.GROK_WEBHOOK_KEY }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_MODE: addToQueue
         run: |
-          if [ -f notify_grok.py ]; then
-            python notify_grok.py
+          if [ -f notify_buffer.py ]; then
+            python notify_buffer.py
           else
-            echo "⚠️ notify_grok.py non trovato, salto invocazione Grok Bot."
+            echo "⚠️ notify_buffer.py non trovato, salto pubblicazione Buffer."
           fi
 
       - name: Notify Telegram on Failure
