@@ -113,6 +113,7 @@ Sei un Meta-Prompt Engineer. Analizza le decisioni reali prese dall'utente su Te
 REGOLE RIGIDE:
 - Ogni linea guida deve essere breve, concreta e azionabile (max 150 caratteri).
 - Mantieni sempre il divieto di disiscrivere servizi transazionali/essenziali.
+- Non rimuovere MAI le direttive sui link diretti (<a href> per Gmail e per le pagine prezzi/alternative).
 - Scrivi in italiano chiaro e sintetico.
 
 PROMPTS ATTUALI:
@@ -136,14 +137,14 @@ ESITI CRM REALI NEGATIVI / PAY-TO-PLAY (evita curatori/stili simili):
 SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
 {json.dumps(_c_unsub(kept), ensure_ascii=False)}
 """
-    resp = client.models.generate_content(
+    resp = _call_with_retry(lambda: client.models.generate_content(
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=OptimizedGmailPrompts,
         ),
-    )
+    ))
     if resp.parsed is None:
         raise ValueError("Risposta Gemini vuota (parsed=None).")
     res: OptimizedGmailPrompts = resp.parsed

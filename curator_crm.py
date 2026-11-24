@@ -225,7 +225,7 @@ Scrivi un follow-up educato e brevissimo (max 4 righe in inglese) per un curator
 - Link Spotify: {item.get('spotify_url', '')}
 - Oggetto originale: {item.get('subject', '')}
 
-Tono leggero, zero pressione, firma "Imerio ({item.get('artist', '')})".
+Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo il link Spotify), firma "Imerio ({item.get('artist', '')})".
 """
         resp = _call_with_retry(lambda: genai_client.models.generate_content(
             model=model_name,

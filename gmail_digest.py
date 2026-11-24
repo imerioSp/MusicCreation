@@ -15,6 +15,8 @@ from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from typing import Literal
+from pydantic import BaseModel, Field
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -337,15 +339,41 @@ def send_telegram_html(text, reply_markup=None):
             requests.post(url, json=payload, timeout=15)
 
 
+
+class BillingItem(BaseModel):
+    account: str
+    service: str
+    amount_eur: float = 0.0
+    frequency: Literal["monthly", "yearly", "quarterly", "weekly", "one_off"] = "one_off"
+    next_renewal_date: str = ""
+    is_recurring: bool = False
+    notes: str = ""
+
+
+class RecommendedUnsubscribe(BaseModel):
+    account: str
+    sender_email: str
+    reason: str
+
+
+class DigestResponse(BaseModel):
+    digest_html: str
+    billing_items: list[BillingItem] = Field(default_factory=list)
+    recommended_unsubscribes: list[RecommendedUnsubscribe] = Field(default_factory=list)
+
+
 # --- SOTTO-PROMPT 1: Triage, Bollette & Candidati Disiscrizione ---
 def run_subprompt_1_digest(all_emails, unsub_candidates):
+    billing_kw = ("fattur", "bollett", "rinnov", "abbonament", "ricevut", "invoice", "receipt", "€", "eur")
     compact = [
         {
             "account": e["account"],
             "from": e["from"],
             "subject": e["subject"],
             "gmail_url": e.get("gmail_url", ""),
-            "body_preview": (e.get("body") or e.get("snippet") or "")[:(1200 if any(k in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for k in ("fattur", "bollett", "rinnov", "abbonament", "ricevut", "invoice", "receipt", "€", "eur")) else 600)],
+            "body_preview": (e.get("body") or e.get("snippet") or "")[
+                :(1200 if any(k in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for k in billing_kw) else 600)
+            ],
         }
         for e in all_emails
     ]
@@ -361,28 +389,36 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
     ]
     digest_rules = load_prompt_guidelines("digest_guidelines")
     unsub_rules = load_prompt_guidelines("unsubscribe_guidelines")
+    today_iso = datetime.date.today().isoformat()
 
     prompt = f"""
-Sei un assistente esecutivo. Data odierna: {datetime.date.today().isoformat()}. Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
+Sei un assistente esecutivo. Data odierna: {today_iso}.
+Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
 {json.dumps(compact, ensure_ascii=False)}
 
 Candidati con header List-Unsubscribe rilevati oggi:
 {json.dumps(compact_unsub, ensure_ascii=False)}
 {digest_rules}{unsub_rules}
-Restituisci ESCLUSIVAMENTE un oggetto JSON valido con queste 3 chiavi:
-1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano, formattato in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>, <a href="URL">testo</a>; NON usare <br>, <ul>, <li>, <p>), suddiviso per singolo indirizzo email e per categoria (Avvisi tecnici/Account, Musica/DistroKid, Finanza/Abbonamenti, Lavoro, Promo):
-   - Per OGNI email importante o operativa (avvisi tecnici, sicurezza, Musica/DistroKid, fatture/abbonamenti, lavoro rilevante, risposte personali): scrivi mittente, oggetto, un riassunto concreto di 2-3 righe con i dettagli chiave estratti da body_preview (importi, date/scadenze, errori esatti, azioni richieste) e aggiungi SEMPRE il link cliccabile <a href="GMAIL_URL">🔗 Apri mail</a> usando esattamente il campo "gmail_url" fornito in input.
+REGOLE DI OUTPUT:
+1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano.
+   - Formattazione: usa SOLO tag HTML supportati da Telegram (<b>, <i>, <code>, <a href="URL">testo</a>). VIETATO usare Markdown (**, *, [testo](url)) o altri tag HTML (<br>, <ul>, <li>, <p>).
+   - Suddividi per singolo indirizzo email e per categoria (Avvisi tecnici/Account, Musica/DistroKid, Finanza/Abbonamenti, Lavoro, Promo). Per gli account con 0 email scrivi "Nessuna nuova email".
+   - Per OGNI email importante o operativa: mittente, oggetto, riassunto concreto di 2-3 righe (importi, date/scadenze, errori esatti, azioni richieste) e link cliccabile <a href="GMAIL_URL">🔗 Apri mail</a> usando ESATTAMENTE il campo "gmail_url" fornito in input.
    - Per le email promozionali/newsletter di bassa priorità: raggruppale in modo compatto (1 riga per voce).
-   - Per gli account con 0 email scrivi brevemente "Nessuna nuova email".
-2. "billing_items": lista di oggetti per eventuali abbonamenti, bollette, fatture, ricevute d'ordine o rinnovi rilevati (chiavi: "account", "service", "amount_eur" [numero], "frequency" ["monthly"|"yearly"|"quarterly"|"one_off"], "next_renewal_date" ["YYYY-MM-DD" o ""], "is_recurring" [true|false], "notes"). Se non ce ne sono, restituisci [].
-3. "recommended_unsubscribes": lista di oggetti selezionati SOLO dai candidati sopra che sembrano newsletter promozionali/inutili da cui conviene disiscriversi (chiavi: "account", "sender_email", "reason"). Escludi servizi transazionali o essenziali. Massimo 8 elementi per giorno.
+2. "billing_items": estrai ogni abbonamento, bolletta, fattura, ricevuta d'ordine o rinnovo rilevato. Calcola "next_renewal_date" in formato YYYY-MM-DD usando la data odierna ({today_iso}) se c'è una scadenza relativa; se l'importo non compare nel testo imposta amount_eur=0.0 e segnalalo in "notes".
+3. "recommended_unsubscribes": seleziona SOLO dai candidati sopra le newsletter promozionali/inutili da cui conviene disiscriversi (max 8/giorno). Escludi sempre servizi transazionali o essenziali.
 """
     def _call():
         resp = client.models.generate_content(
             model=MODEL,
             contents=prompt,
-            config=types.GenerateContentConfig(response_mime_type="application/json"),
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=DigestResponse,
+            ),
         )
+        if resp.parsed is not None:
+            return resp.parsed.model_dump()
         return parse_json_text(resp.text, expect_array=False)
 
     return _call_with_retry(_call)
@@ -396,10 +432,16 @@ Hai trovato questi abbonamenti, bollette, fatture o rinnovi nelle email dell'ute
 {json.dumps(billing_items, ensure_ascii=False)}
 {billing_rules}
 Usa Google Search per verificare i prezzi aggiornati sul mercato italiano/europeo di servizi alternativi equivalenti più economici (e controlla se esiste un piano ufficiale più conveniente, es. acquisto diretto sul sito web invece che tramite app store).
-Restituisci un confronto dettagliato e pratico in italiano in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>, <a href="URL">testo</a>; NON usare <br>, <ul>, <li>, <p>), evidenziando per ogni voce:
-- costo attuale e piano rilevato;
-- 2-3 alternative equivalenti più economiche con prezzo aggiornato, risparmio stimato mensile/annuale e un link cliccabile diretto alla pagina ufficiale o pagina prezzi trovata via Google Search nel formato <a href="https://...">🔗 Vedi servizio/prezzi</a> (usa SOLO URL reali restituiti da Google Search; se non hai un URL certo ometti il tag <a>; NON usare MAI sintassi Markdown come ** o [testo](url));
-- un consiglio pratico finale in 1-2 righe.
+
+REGOLE DI FORMATTAZIONE:
+- Scrivi in italiano usando SOLO tag HTML Telegram (<b>, <i>, <code>, <a href="URL">testo</a>).
+- VIETATO usare Markdown (**, *, [testo](url)) o tag non supportati (<br>, <ul>, <li>, <p>).
+- Per i link, usa SOLO URL reali restituiti dalla ricerca Google Search nel formato <a href="https://...">🔗 Vedi offerta</a>. Se per un servizio non hai un URL verificato, NON inventarlo e ometti il link.
+
+Per ogni voce segui esattamente questo schema:
+• <b>Nome servizio</b> — costo attuale e piano rilevato
+• <b>Alternative (2-3):</b> nome, prezzo €/mese (o €/anno), risparmio stimato e link verificato
+• <b>Consiglio pratico:</b> 1-2 righe azionabili
 """
     def _call():
         resp = client.models.generate_content(
@@ -430,8 +472,13 @@ BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
 {json.dumps(excluded_emails, ensure_ascii=False)}
 
 Compito:
-1. Usa Google Search per trovare 2 o 3 curatori di playlist Spotify grandi e pertinenti per questo genere con indirizzo email pubblico verificato di submission e nome esatto della playlist. Scarta rigorosamente qualsiasi email presente nella blacklist e SCARTA servizi a pagamento/payola (es. SubmitHub, Groover, PlaylistPush o agenzie che vendono placement).
-2. Per ciascun curatore prepara un'email individuale in inglese naturale e conciso, citando il nome esatto della playlist nell'oggetto, includendo il link Spotify e (se la Promo Card è presente) menzionando che la Promo Card è allegata. Firma come "Imerio ({release['artist']})".
+1. Usa Google Search per trovare 2 o 3 curatori di playlist Spotify attive e pertinenti per questo genere con indirizzo email pubblico verificato di submission e nome esatto della playlist.
+   - SCARTA rigorosamente qualsiasi email presente nella blacklist.
+   - SCARTA piattaforme/servizi a pagamento o payola (es. SubmitHub, Groover, PlaylistPush, agenzie che vendono placement garantiti) ed email generiche non legate a submission (noreply@, support@).
+2. Per ciascun curatore prepara un'email individuale in inglese naturale e diretto (90-120 parole max):
+   - Oggetto: cita il nome esatto della playlist + artista e titolo.
+   - Corpo: 1 frase di aggancio sul mood/energia del brano coerente con la playlist, link Spotify in evidenza e (se la Promo Card è presente) breve cenno che è allegata.
+   - Firma: "Imerio ({release['artist']})".
 
 Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi esatte:
 "curator_name", "playlist_name", "to_email", "subject", "body".
@@ -445,7 +492,6 @@ Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi
         return parse_json_text(resp.text, expect_array=True)
 
     return _call_with_retry(_call)
-
 
 def main():
     all_emails = []

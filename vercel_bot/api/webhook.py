@@ -52,34 +52,8 @@ def resolve_artist_name(idea):
 
 
 def _mutate_history_with_retry(mutator_fn, commit_msg, retries=3):
-    """Legge, modifica e salva history.json su GitHub con retry automatico su 409 Conflict."""
-    for attempt in range(retries):
-        r = requests.get(HISTORY_URL, headers=GH_HEADERS, timeout=10)
-        r.raise_for_status()
-        data = r.json()
-        sha = data["sha"]
-        history = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
-
-        result, changed = mutator_fn(history)
-        if not changed:
-            return result
-
-        encoded = base64.b64encode(
-            json.dumps(history, indent=2, ensure_ascii=False).encode("utf-8")
-        ).decode("utf-8")
-        put_payload = {
-            "message": commit_msg,
-            "content": encoded,
-            "sha": sha,
-            "branch": "main",
-        }
-        put_r = requests.put(HISTORY_URL, headers=GH_HEADERS, json=put_payload, timeout=10)
-        if put_r.status_code == 409 and attempt < retries - 1:
-            time.sleep(0.6 * (attempt + 1))
-            continue
-        put_r.raise_for_status()
-        return result
-    raise RuntimeError("Conflitto persistente su history.json dopo 3 tentativi.")
+    """Delega alla helper generica con retry su 409 Conflict."""
+    return _mutate_github_json_with_retry(HISTORY_URL, mutator_fn, commit_msg, retries=retries)
 
 
 def update_history_and_get_idea(idea_id, new_status):
