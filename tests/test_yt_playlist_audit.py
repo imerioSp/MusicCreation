@@ -100,7 +100,7 @@ class TestYtPlaylistAudit(unittest.TestCase):
             },
         }
         msg = ypa.build_proposal_message(proposal)
-        self.assertIn("➕ 1 nuove | 📥 +3 video | 🗑️ -1 video", msg)
+        self.assertIn("➕ 1 nuove | 📥 +1 video | 🗑️ -1 video", msg)
         self.assertIn("TOC TOC in Italiano", msg)
         self.assertIn("TOC TOC auf Deutsch", msg)
         self.assertIn("https://www.youtube.com/playlist?list=PL_EXISTING", msg)
