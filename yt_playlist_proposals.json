@@ -347,5 +347,179 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-24T20:45:15.851923+00:00"
+  },
+  {
+    "id": "pl_1795559270_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-24T22:28:46.244256+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione raggruppa i brani tematici non ancora indicizzati (come il filone GTA 6 Phonk e i meme virali) e completa le playlist linguistiche esistenti con gli Shorts correlati per massimizzare la ritenzione da ricerca e suggeriti. Inoltre, ripulisce la playlist EDM principale dai brani ambient/pianoforte fuori tema, migliorando il segnale algoritmico del canale.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi40NzZCMERDMjVEN0RFRThB",
+          "video_id": "oB5X2m6MPfY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "OMz8XEsLslI",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVElMVnZJaXRMWThzZ2ZaQmcycEIzeS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "p5aNowGu91U",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVElMVnZJaXRMWThzZ2ZaQmcycEIzeS4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "PpahaWX2mPg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVElMVnZJaXRMWThzZ2ZaQmcycEIzeS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "xPctLagLv94",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspQ9XO37xkX3fa7dmXTHOwwS",
+          "playlist_title": "🇪🇸 Versiones en español – canciones virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUTlYTzM3eGtYM2ZhN2RtWFRIT3d3Uy45NDk1REZENzhEMzU5MDQz",
+          "video_id": "HoHS-QZSRSg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRoCnT1ysRENiU-MI8n-ODy",
+          "playlist_title": "🇷🇴 Versiuni în română – melodii virale (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUm9DblQxeXNSRU5pVS1NSThuLU9EeS5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "waK4hsilKTI",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRoCnT1ysRENiU-MI8n-ODy",
+          "playlist_title": "🇷🇴 Versiuni în română – melodii virale (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUm9DblQxeXNSRU5pVS1NSThuLU9EeS41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "1le0n1JFa_A",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy43NERCMDIzQzFBMERCMEE3",
+          "video_id": "YAqru3jj_8w",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41NTZEOThBNThFOUVGQkVB",
+          "video_id": "Xhv2Q6e7iD8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41RTNBREYwMkI5QzU3RkY2",
+          "video_id": "Luz9eqFToYQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4yQUJFNUVCMzVDNjcxRTlF",
+          "video_id": "0RXO8r1w5jo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41MzY4MzcwOUFFRUU3QzEx",
+          "video_id": "buRzfQ3jUj0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5DNkMwRUI2MkI4QkI4NDFG",
+          "video_id": "Zmdqgmjvsb8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5GNDg1Njc1QzZERjlFRjE5",
+          "video_id": "EqJWkzYI6hM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5BRjJDODk5REM0NjkzMUIy",
+          "video_id": "X57KSd4u6CY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5CMEQ2Mjk5NTc3NDZFRUNB",
+          "video_id": "ez3Qp4kUZho",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy44Mjc5REFBRUE2MTdFRDU0",
+          "video_id": "RseviTERHyo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5DMkU4NTY1QUFGQTYwMDE3",
+          "video_id": "OTVtELMohNg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5DNzE1RjZEMUZCMjA0RDBB",
+          "video_id": "H3wyVexYcjM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
