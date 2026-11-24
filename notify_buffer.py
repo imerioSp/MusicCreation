@@ -7,7 +7,9 @@ from pathlib import Path
 import requests
 
 BUFFER_API_URL = "https://api.buffer.com"
-BUFFER_API_TOKEN = os.environ.get("BUFFER_API_TOKEN", "").strip()
+BUFFER_API_TOKEN_SPIM = os.environ.get("BUFFER_API_TOKEN", "").strip()
+BUFFER_API_TOKEN_ITPHONK = os.environ.get("BUFFER_API_TOKEN_ITPHONK", "").strip()
+BUFFER_API_TOKEN = BUFFER_API_TOKEN_ITPHONK if "itphonk" in os.environ.get("ARTIST_NAME", "").lower() else BUFFER_API_TOKEN_SPIM
 BUFFER_MODE = os.environ.get("BUFFER_MODE", "addToQueue").strip()  # addToQueue | saveAsDraft
 FOLDER_NAME = os.environ.get("FOLDER_NAME", "").strip()
 ARTIST = os.environ.get("ARTIST_NAME", "spim ai project").strip()
@@ -209,13 +211,15 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
 
 
 def main():
-    if not BUFFER_API_TOKEN:
-        print("⚠️ BUFFER_API_TOKEN non configurato, salto pubblicazione su Buffer.")
+    is_itphonk = "itphonk" in ARTIST.lower()
+    active_token = BUFFER_API_TOKEN_ITPHONK if is_itphonk else BUFFER_API_TOKEN_SPIM
+    if not active_token:
+        missing = "BUFFER_API_TOKEN_ITPHONK" if is_itphonk else "BUFFER_API_TOKEN"
+        print(f"⚠️ {missing} non configurato per {ARTIST}, salto pubblicazione su Buffer.")
         return
 
-    if "itphonk" in ARTIST.lower():
-        print("ℹ️ Canale ItPhonk: salto invio a Buffer (collegato solo a spim ai project).")
-        return
+    global BUFFER_API_TOKEN
+    BUFFER_API_TOKEN = active_token
 
     channels = get_buffer_channels()
     target_services = {"instagram", "threads", "tiktok"}

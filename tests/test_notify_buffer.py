@@ -38,8 +38,8 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(variables["assets"]["videos"][0]["url"], "https://example.com/v.mp4")
 
     @patch("notify_buffer.get_buffer_channels")
-    def test_main_skips_itphonk(self, mock_ch):
-        with patch.object(nb, "BUFFER_API_TOKEN", "tok_123"), patch.object(nb, "ARTIST", "ItPhonk"):
+    def test_main_skips_itphonk_if_token_missing(self, mock_ch):
+        with patch.object(nb, "BUFFER_API_TOKEN_SPIM", "tok_spim"),              patch.object(nb, "BUFFER_API_TOKEN_ITPHONK", ""),              patch.object(nb, "ARTIST", "ItPhonk"):
             nb.main()
         mock_ch.assert_not_called()
 
