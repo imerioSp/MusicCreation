@@ -8,10 +8,10 @@
     "amount_eur": 40.89,
     "frequency": "monthly",
     "next_renewal_date": "2026-12-09",
-    "notes": "[PDF] Novembre 2026 | RZ04547566 | Addebito su conto ING BANK. Include TIM WiFi Casa Fibra e TIMVISION Intrattenimento.",
+    "notes": "[PDF] Novembre 2026 | RZ04547566 | Fattura TIM Fisso e TIMVISION con domiciliazione su c/c ING BANK",
     "last_alerted_for": "",
     "created_at": 1795517636,
-    "updated_at": 1795545945
+    "updated_at": 1795561597
   },
   {
     "id": "s_1795519466_2",
@@ -36,9 +36,9 @@
     "amount_eur": 0.0,
     "frequency": "monthly",
     "next_renewal_date": "2026-11-24",
-    "notes": "Estratto conto mensile emesso e disponibile al saldo; importo non esplicitato nel testo preview.",
+    "notes": "Estratto conto periodico disponibile online; importo e scadenza addebito non indicati nel testo.",
     "last_alerted_for": "2026-11-24",
     "created_at": 1795519466,
-    "updated_at": 1795545945
+    "updated_at": 1795561597
   }
 ]

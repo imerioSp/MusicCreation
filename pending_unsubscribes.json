@@ -375,5 +375,70 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795561597_1",
+    "status": "pending",
+    "timestamp": 1795561597,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Avvisi offerte di lavoro LinkedIn",
+    "sender_email": "jobalerts-noreply@linkedin.com",
+    "sample_subject": "Analista Tecnico- Team Leader Sviluppo Software presso Banca Mediolanum",
+    "reason": "Frequenza eccessiva di notifiche per offerte di lavoro (15 email nelle ultime 24 ore).",
+    "unsubscribe_url": "https://www.linkedin.com/job-alert-email-unsubscribe?savedSearchId=1733328538&lipi=urn%3Ali%3Apage%3Aemail_email_job_alert_digest_01%3BmbnDmUtgTrihMfjhV716%2BQ%3D%3D&midToken=AQHuZXrpoLDrXQ&midSig=21VLz3U1l6EIw1&ek=email_job_alert_digest_01&e=6hvjsg-mwv8kf4m-z8&eid=6hvjsg-mwv8kf4m-z8&m=unsub&ts=unsub&li=0&t=plh",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795561597_2",
+    "status": "pending",
+    "timestamp": 1795561597,
+    "account": "imerio91@gmail.com",
+    "sender_name": "NAU!",
+    "sender_email": "info@nau.it",
+    "sample_subject": "BLACK FRIDAY | UP TO 30% OFF",
+    "reason": "Newsletter promozionale e sconti retail non essenziali.",
+    "unsubscribe_url": "https://ausp-zcmp.maillist-manage.eu/ua/optout?od=3z71d6e3f16e7252a4bedb284f3797b55e&rd=1362b853e6799bee&sd=1362b853e673f641&n=11699e4bf3fa345",
+    "unsubscribe_mailto": "mailto:leave_20107073393+1362b853e6799bee_1362b853e673f641@eu.zcsend.net",
+    "one_click": true
+  },
+  {
+    "id": "u_1795561597_3",
+    "status": "pending",
+    "timestamp": 1795561597,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Metricool",
+    "sender_email": "info@metricool.com",
+    "sample_subject": "Your audience has a lot to say",
+    "reason": "Guide e consigli marketing non richiesti su casella personale.",
+    "unsubscribe_url": "https://b4.metricool.com/email/unsubscribe/6b0544da7cfd4440689576/imerio91@gmail.com/060fd52e22a76d17560182dafb9f1d79754fea11bf0b8cc55700c5e58cbf7c6e",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795561597_4",
+    "status": "pending",
+    "timestamp": 1795561597,
+    "account": "itphonk0@gmail.com",
+    "sender_name": "Joel from Buffer",
+    "sender_email": "onboarding@buffermail.com",
+    "sample_subject": "Welcome to Buffer 👋",
+    "reason": "Email promozionali e suggerimenti di onboarding Buffer non strettamente operativi.",
+    "unsubscribe_url": "https://email-links.buffermail.com/unsubscribe/dgSoqQUBAL-enA29npwNAaIPFTYr5dAdu4PuI1jfag==?sig=23d0df0d393f7bd209c8aadfb7391ff2",
+    "unsubscribe_mailto": "mailto:1EPIN6DJZH555FKFJAUAQBP46TQG33HU4BUA2EDYVGYV6LUA5XOB64I2Y35VA@unsubscribe2.customer.io",
+    "one_click": true
+  },
+  {
+    "id": "u_1795561597_5",
+    "status": "pending",
+    "timestamp": 1795561597,
+    "account": "itphonk0@gmail.com",
+    "sender_name": "Metricool",
+    "sender_email": "info@metricool.com",
+    "sample_subject": "Your audience has a lot to say",
+    "reason": "Newsletter divulgativa Metricool non legata alle notifiche operative dei post.",
+    "unsubscribe_url": "https://b4.metricool.com/email/unsubscribe/6b0544e769f8b667416341/itphonk0@gmail.com/c5d689223c982f91544ad27db8880152539580b1db46426bd949afda40db2423",
+    "unsubscribe_mailto": "",
+    "one_click": true
   }
 ]
