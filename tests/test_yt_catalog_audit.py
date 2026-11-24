@@ -276,5 +276,30 @@ class TestYtCatalogAudit(unittest.TestCase):
                 ["✅ Approva tutto", "📝 Solo SEO e Config", "🖼️ Solo cover", "⏭️ Ignora", "❌ Rifiuta"],
             )
 
+
+    @patch("yt_catalog_audit._fetch_image_bytes")
+    def test_is_existing_thumbnail_already_optimized_skips_if_already_good(self, mock_fetch):
+        from io import BytesIO
+        from PIL import Image
+        buf = BytesIO()
+        img = Image.new("RGB", (1280, 720), (220, 40, 120))
+        img.save(buf, format="JPEG")
+        mock_fetch.return_value = buf.getvalue()
+
+        fake_resp = MagicMock()
+        fake_resp.text = json.dumps({"already_optimized": True, "reason": "Gia ottima e contrastata"})
+
+        with patch.object(yca.client.models, "generate_content", return_value=fake_resp):
+            ok, reason = yca.is_existing_thumbnail_already_optimized({
+                "video_id": "v100",
+                "channel": "itphonk",
+                "title": "Test Track",
+                "views": 1200,
+                "is_short": False,
+                "thumbnail_url": "https://i.ytimg.com/vi/v100/maxresdefault.jpg",
+            })
+        self.assertTrue(ok)
+        self.assertIn("ottima", reason.lower())
+
 if __name__ == "__main__":
     unittest.main()

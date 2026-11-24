@@ -34,7 +34,8 @@ TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 TEXT_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 
-MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "2"))
+MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "10"))
+MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "5"))
 COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
@@ -146,6 +147,12 @@ def fetch_full_catalog(youtube, channel_key):
                 "privacy_status": status.get("privacyStatus", "public"),
                 "made_for_kids": status.get("selfDeclaredMadeForKids", False),
                 "embeddable": status.get("embeddable", True),
+                "thumbnail_url": (
+                    (snip.get("thumbnails") or {}).get("maxres", {}).get("url")
+                    or (snip.get("thumbnails") or {}).get("high", {}).get("url")
+                    or (snip.get("thumbnails") or {}).get("medium", {}).get("url")
+                    or (snip.get("thumbnails") or {}).get("default", {}).get("url")
+                ),
                 "duration_s": dur_s,
                 "is_short": is_short,
                 "views": views,
@@ -332,6 +339,80 @@ def opportunity_score(v):
     return score
 
 
+
+class ExistingThumbnailCheck(BaseModel):
+    already_optimized: bool = Field(
+        description="True solo se la miniatura attuale e gia ben composta, leggibile, ad alto contrasto e coerente col video (non serve rigenerarla)."
+    )
+    reason: str = Field(description="Breve motivazione in italiano (max 120 caratteri).")
+
+
+def _fetch_image_bytes(url: str) -> bytes | None:
+    if not url:
+        return None
+    try:
+        import requests
+        r = requests.get(url, timeout=10)
+        r.raise_for_status()
+        if r.content:
+            return r.content
+    except Exception as e:
+        print(f"[!] Impossibile scaricare miniatura esistente ({url}): {e}")
+    return None
+
+
+def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
+    """Verifica se la copertina attuale del video 16:9 e gia ottimizzata cosi com'e."""
+    if v.get("is_short"):
+        return False, "Video Short"
+    thumb_url = v.get("thumbnail_url")
+    raw_bytes = _fetch_image_bytes(thumb_url)
+    if not raw_bytes:
+        return False, "Nessuna miniatura esistente scaricabile"
+
+    try:
+        img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+        # Controllo rapido: risoluzioni troppo piccole o immagini piatte/opache non sono ottimizzate
+        w, h = img.size
+        if w < 640 or h < 360:
+            return False, f"Risoluzione bassa ({w}x{h})"
+        hsv_s = list(img.resize((64, 36), Image.Resampling.BILINEAR).convert("HSV").getdata())
+        avg_v = sum(px[2] for px in hsv_s) / max(len(hsv_s), 1)
+        avg_s = sum(px[1] for px in hsv_s) / max(len(hsv_s), 1)
+        if avg_v < 35 and avg_s < 40:
+            return False, "Immagine troppo scura e poco satura"
+
+        prompt = (
+            "Valuta questa miniatura YouTube 16:9 esistente per un canale musicale. "
+            f"Titolo video: {v.get('title', '')} | Canale: {v.get('channel', '')} | Views: {v.get('views', 0)}. "
+            "Rispondi already_optimized=True SOLO se e' gia' visivamente forte, leggibile e ben curata "
+            "(buon contrasto, soggetto/grafica chiara, niente scritte tagliate o generiche). "
+            "Se sembra una bozza, e' spenta, confusa o migliorabile per aumentare il CTR, rispondi already_optimized=False."
+        )
+
+        def _run_check():
+            r = client.models.generate_content(
+                model=TEXT_MODEL,
+                contents=[
+                    types.Part.from_bytes(data=raw_bytes, mime_type="image/jpeg"),
+                    prompt,
+                ],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=ExistingThumbnailCheck,
+                ),
+            )
+            if not r.text:
+                raise ValueError("Risposta verifica miniatura vuota.")
+            return ExistingThumbnailCheck.model_validate_json(r.text)
+
+        res = _call_with_retry(_run_check, label=f"CheckThumb {v.get('video_id')}", retries=2, delays=(3, 8))
+        return bool(res.already_optimized), res.reason
+    except Exception as e:
+        print(f"[!] Verifica miniatura esistente fallita per {v.get('video_id')}: {e}")
+        return False, "Fallback a generazione"
+
+
 def generate_proposal_for_video(v, prompts_cfg):
     ch_rules = prompts_cfg["guidelines"].get(v["channel"], [])
     thumb_rules = prompts_cfg["guidelines"].get("thumbnails", [])
@@ -404,6 +485,15 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
         prop.thumbnail_title_text = ""
         prop.thumbnail_hook = ""
         prop.thumbnail_badge = ""
+    elif prop.suggest_new_thumbnail:
+        already_ok, reason = is_existing_thumbnail_already_optimized(v)
+        if already_ok:
+            print(f"[Info] Miniatura gia ottimizzata per {v['video_id']}: {reason}")
+            prop.suggest_new_thumbnail = False
+            prop.thumbnail_prompt = ""
+            prop.thumbnail_title_text = ""
+            prop.thumbnail_hook = ""
+            prop.thumbnail_badge = ""
     return prop
 
 
@@ -686,43 +776,61 @@ def main():
     batch_id = f"b{int(time.time())}"
     created = []
 
+    per_channel_queues = {}
     for ch in ("itphonk", "spim"):
-        candidates = [
+        ch_cands = [
             v for v in full_catalog
             if v["channel"] == ch
             and v["video_id"] not in recent_ids
             and v["video_id"] not in pending_ids
+            and opportunity_score(v) > 0
         ]
-        candidates.sort(key=opportunity_score, reverse=True)
-        for v in candidates[:MAX_PROPOSALS_PER_CHANNEL]:
-            if opportunity_score(v) <= 0:
-                continue
-            try:
-                prop = generate_proposal_for_video(v, prompts_cfg)
-                pid = f"{batch_id}_{v['video_id']}"
-                thumb_path = None
-                if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
-                    thumb_path = generate_preview_thumbnail(prop.thumbnail_prompt, pid, title_text=prop.thumbnail_title_text or prop.new_title, hook_text=prop.thumbnail_hook, badge_text=prop.thumbnail_badge)
+        ch_cands.sort(key=opportunity_score, reverse=True)
+        per_channel_queues[ch] = ch_cands[:MAX_PROPOSALS_PER_CHANNEL]
 
-                record = {
-                    "id": pid,
-                    "batch_id": batch_id,
-                    "channel": ch,
-                    "video_id": v["video_id"],
-                    "status": "pending",
-                    "prompt_version": prompts_cfg.get("version", 1),
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                    "preview_thumb_path": thumb_path,
-                    "current": v,
-                    "proposed": prop.model_dump(),
-                }
-                send_proposal_card(record)
-                proposals.append(record)
-                created.append(record)
-                # Salvataggio incrementale: anche se un video successivo fallisce, quelli gia inviati sono salvati
-                save_json(PROPOSALS_FILE, proposals)
-            except Exception as e:
-                print(f"[!] Errore proposta per {v['video_id']}: {e}")
+    selected_videos = []
+    max_depth = max((len(q) for q in per_channel_queues.values()), default=0)
+    for idx in range(max_depth):
+        for ch in ("itphonk", "spim"):
+            if idx < len(per_channel_queues[ch]):
+                selected_videos.append((ch, per_channel_queues[ch][idx]))
+                if len(selected_videos) >= MAX_TOTAL_PROPOSALS:
+                    break
+        if len(selected_videos) >= MAX_TOTAL_PROPOSALS:
+            break
+
+    for ch, v in selected_videos:
+        try:
+            prop = generate_proposal_for_video(v, prompts_cfg)
+            pid = f"{batch_id}_{v['video_id']}"
+            thumb_path = None
+            if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
+                thumb_path = generate_preview_thumbnail(
+                    prop.thumbnail_prompt,
+                    pid,
+                    title_text=prop.thumbnail_title_text or prop.new_title,
+                    hook_text=prop.thumbnail_hook,
+                    badge_text=prop.thumbnail_badge,
+                )
+
+            record = {
+                "id": pid,
+                "batch_id": batch_id,
+                "channel": ch,
+                "video_id": v["video_id"],
+                "status": "pending",
+                "prompt_version": prompts_cfg.get("version", 1),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "preview_thumb_path": thumb_path,
+                "current": v,
+                "proposed": prop.model_dump(),
+            }
+            send_proposal_card(record)
+            proposals.append(record)
+            created.append(record)
+            save_json(PROPOSALS_FILE, proposals)
+        except Exception as e:
+            print(f"[!] Errore proposta per {v['video_id']}: {e}")
 
     if created:
         tg_post(
