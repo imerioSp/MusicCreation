@@ -301,5 +301,26 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIn("ottima", reason.lower())
 
+
+    def test_seo_health_score_improves_after_optimization(self):
+        before = {
+            "title": "x",
+            "description": "corto",
+            "tags": ["a"],
+            "category_id": "22",
+            "default_language": None,
+            "default_audio_language": None,
+            "is_short": False,
+        }
+        after = {
+            "new_title": "MANGIO AL MCDONALD'S 🍔 Italian Phonk Meme #Shorts",
+            "new_description": "Ascolta il brano completo su https://open.spotify.com/track/123 con dettagli e audio ottimizzato. #phonk #italianphonk #shorts",
+            "new_tags": ["phonk", "italian phonk", "meme", "bass", "remix"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+        }
+        self.assertLess(yca.seo_health_score(before), yca.proposed_seo_health_score(before, after))
+
 if __name__ == "__main__":
     unittest.main()

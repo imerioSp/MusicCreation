@@ -312,6 +312,55 @@ Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientat
     return f"🧠 Audit Prompt aggiornato a v{prompts_cfg['version']}: {upd.change_summary}"
 
 
+def seo_health_score(v: dict) -> int:
+    """Calcola un punteggio 0-100 sulla qualita/completezza SEO e configurazione del video."""
+    score = 100
+    desc = str(v.get("description") or "")
+    tags = v.get("tags") or []
+    title = str(v.get("title") or "")
+    hashtags_count = len(re.findall(r"#\w+", desc))
+
+    if len(tags) < 5:
+        score -= 18
+    elif len(tags) > 20:
+        score -= 8
+
+    if len(desc) < 150:
+        score -= 18
+    if "http" not in desc.lower():
+        score -= 10
+    if hashtags_count < 3 or hashtags_count > 5:
+        score -= 12
+
+    if str(v.get("category_id") or "") != "10":
+        score -= 15
+    if not v.get("default_language"):
+        score -= 9
+    if not v.get("default_audio_language"):
+        score -= 9
+
+    if len(title) < 20 or len(title) > 75:
+        score -= 10
+    if v.get("is_short") and "#shorts" not in title.lower() and "#shorts" not in desc.lower():
+        score -= 6
+
+    return max(0, min(100, score))
+
+
+def proposed_seo_health_score(v: dict, prop_dict: dict) -> int:
+    """Stima il SEO health score dopo l'applicazione della proposta."""
+    simulated = {
+        "description": prop_dict.get("new_description", ""),
+        "tags": prop_dict.get("new_tags", []),
+        "title": prop_dict.get("new_title", ""),
+        "category_id": prop_dict.get("category_id", "10"),
+        "default_language": prop_dict.get("default_language"),
+        "default_audio_language": prop_dict.get("default_audio_language"),
+        "is_short": v.get("is_short", False),
+    }
+    return seo_health_score(simulated)
+
+
 def opportunity_score(v):
     if v["privacy_status"] != "public":
         return -1

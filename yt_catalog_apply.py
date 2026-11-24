@@ -20,6 +20,33 @@ TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 TARGET_ID = os.environ.get("TARGET_ID", "").strip()
 APPLY_MODE = os.environ.get("APPLY_MODE", "all").strip()
+AUTO_POST_COMMENT = os.environ.get("AUTO_POST_COMMENT", "0").strip() == "1"
+
+
+
+def _maybe_post_pinned_comment(yt, video_id: str, comment_text: str):
+    """Se AUTO_POST_COMMENT=1, pubblica il commento suggerito sul video YouTube."""
+    text = (comment_text or "").strip()
+    if not AUTO_POST_COMMENT or not text:
+        return False
+    try:
+        yt.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {
+                            "textOriginal": text[:500],
+                        }
+                    },
+                }
+            },
+        ).execute()
+        return True
+    except Exception as e:
+        print(f"[!] Impossibile pubblicare commento su {video_id}: {e}")
+        return False
 
 
 def apply_single(p, mode):
@@ -78,6 +105,9 @@ def apply_single(p, mode):
         os.remove(thumb_path)
     p["preview_thumb_path"] = None
 
+    if mode in ("all", "meta"):
+        _maybe_post_pinned_comment(yt, video_id, new.get("pinned_comment", ""))
+
     return applied_parts
 
 
@@ -112,7 +142,11 @@ def main():
                 "views_per_day_before": p["current"]["views_per_day"],
                 "evaluated": False,
             })
-            results.append(f"✅ https://youtu.be/{p['video_id']} ({' + '.join(parts)})")
+            pin_txt = (p.get("proposed") or {}).get("pinned_comment", "").strip()
+            line = f"✅ https://youtu.be/{p['video_id']} ({' + '.join(parts)})"
+            if pin_txt and effective_mode in ("all", "meta"):
+                line += f"\n   💬 <i>Commento da fissare:</i> <code>{html.escape(pin_txt[:180])}</code>"
+            results.append(line)
         except Exception as e:
             p["status"] = "error"
             results.append(f"❌ {p['video_id']}: {html.escape(str(e)[:150])}")

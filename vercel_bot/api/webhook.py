@@ -24,6 +24,7 @@ HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.jso
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
 YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
 YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
+YT_AUDIT_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/yt_catalog_audit.yml/dispatches"
 PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_emails.json"
 SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
 PENDING_UNSUBS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_unsubscribes.json"
@@ -325,6 +326,22 @@ def handle_status_command(chat_id):
         tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /status: {str(e)[:150]}"})
 
 
+
+def handle_ytaudit_command(chat_id):
+    try:
+        r = requests.post(YT_AUDIT_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        if r.status_code == 204:
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": "🎬 <b>Audit Catalogo YouTube avviato!</b>\nSto scansionando spim ai project e ItPhonk, riceverai le proposte su Telegram.",
+                "parse_mode": "HTML",
+            })
+        else:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore avvio /ytaudit (HTTP {r.status_code})."})
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /ytaudit: {str(e)[:150]}"})
+
+
 def handle_help_command(chat_id):
     text = (
         "🤖 <b>Dashboard Comandi Disponibili</b>\n\n"
@@ -332,6 +349,7 @@ def handle_help_command(chat_id):
         "• /spese — Riepilogo abbonamenti attivi e prossime scadenze\n"
         "• /curators — Stato CRM curatori Spotify e risposte\n"
         "• /status — Ultime esecuzioni dei workflow GitHub Actions\n"
+        "• /ytaudit — Avvia subito la scansione e ottimizzazione catalogo YouTube\n"
         "• /help — Mostra questo menu"
     )
     tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
@@ -607,6 +625,8 @@ def webhook():
                 handle_curators_command(chat_id)
             elif cmd == "/status":
                 handle_status_command(chat_id)
+            elif cmd == "/ytaudit":
+                handle_ytaudit_command(chat_id)
             elif cmd in ("/help", "/start"):
                 handle_help_command(chat_id)
     return "OK", 200
