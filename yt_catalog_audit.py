@@ -145,6 +145,8 @@ def fetch_full_catalog(youtube, channel_key):
                 "default_audio_language": snip.get("defaultAudioLanguage"),
                 "published_at": snip.get("publishedAt", ""),
                 "privacy_status": status.get("privacyStatus", "public"),
+                "contains_synthetic_media": bool(status.get("containsSyntheticMedia", False)),
+                "paid_product_placement": bool(status.get("paidProductPlacement", False)),
                 "made_for_kids": status.get("selfDeclaredMadeForKids", False),
                 "embeddable": status.get("embeddable", True),
                 "thumbnail_url": (

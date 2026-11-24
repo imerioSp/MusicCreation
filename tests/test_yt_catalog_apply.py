@@ -146,5 +146,15 @@ class TestYtCatalogApply(unittest.TestCase):
             self.assertEqual(saved_props[0]["status"], "applied_meta")
             self.assertEqual(saved_props[1]["status"], "pending")
 
+
+    def test_recover_lyrics_and_sections_only_when_available(self):
+        self.assertEqual(yca._recover_lyrics_and_sections("vid_unknown", "Solo link https://youtu.be/1", duration_s=0), "")
+        rec = yca._recover_lyrics_and_sections(
+            "vid_with_lyrics",
+            "Descrizione base",
+            duration_s=120.0,
+        )
+        self.assertEqual(rec, "")
+
 if __name__ == "__main__":
     unittest.main()

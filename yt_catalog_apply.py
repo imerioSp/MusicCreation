@@ -49,6 +49,95 @@ def _maybe_post_pinned_comment(yt, video_id: str, comment_text: str):
         return False
 
 
+def _format_mm_ss(seconds: float) -> str:
+    sec = max(0, int(round(seconds)))
+    mins, rem = divmod(sec, 60)
+    hrs, mins = divmod(mins, 60)
+    if hrs > 0:
+        return f"{hrs}:{mins:02d}:{rem:02d}"
+    return f"{mins}:{rem:02d}"
+
+
+def _recover_lyrics_and_sections(video_id: str, existing_desc: str, duration_s: float = 0.0) -> str:
+    """Recupera testo e/o sezioni solo se gia presenti in history.json o nella descrizione; mai inventa."""
+    recovered_lyrics = ""
+    if os.path.exists("history.json"):
+        try:
+            with open("history.json", "r", encoding="utf-8") as f:
+                hist = json.load(f)
+            if isinstance(hist, list):
+                for item in reversed(hist):
+                    vids = item.get("youtube_video_ids") or []
+                    if video_id in vids:
+                        raw_l = str(item.get("lyrics") or "").strip()
+                        marker = "=== GEMINI LYRICS & ARRANGEMENT ==="
+                        if marker in raw_l:
+                            raw_l = raw_l.split(marker, 1)[1].strip()
+                        if raw_l:
+                            recovered_lyrics = raw_l
+                        break
+        except Exception:
+            recovered_lyrics = ""
+
+    if not recovered_lyrics and existing_desc:
+        m = re.search(r"(?:Testo\s*/\s*Lyrics|Lyrics|Testo)\s*:\s*(.+)", existing_desc, flags=re.IGNORECASE | re.DOTALL)
+        if m:
+            candidate = m.group(1).strip()
+            if len(candidate) >= 40:
+                recovered_lyrics = candidate
+
+    parts = []
+    if recovered_lyrics and "sezioni / capitoli:" not in existing_desc.lower():
+        sections = []
+        for line in recovered_lyrics.splitlines():
+            s = line.strip()
+            if s.startswith("[") and s.endswith("]") and len(s) <= 40:
+                lbl = s[1:-1].strip()
+                if lbl and lbl not in sections:
+                    sections.append(lbl)
+        if duration_s >= 30.0 and len(sections) >= 3:
+            step = duration_s / len(sections)
+            if step >= 10.0:
+                ch_lines = ["⏱️ Sezioni / Capitoli:", f"0:00 {sections[0]}"]
+                for idx, sec_name in enumerate(sections[1:], start=1):
+                    ch_lines.append(f"{_format_mm_ss(idx * step)} {sec_name}")
+                parts.append("\n".join(ch_lines))
+
+    if recovered_lyrics and "testo / lyrics:" not in existing_desc.lower() and recovered_lyrics not in existing_desc:
+        parts.append(f"🎤 Testo / Lyrics:\n{recovered_lyrics}")
+
+    return "\n\n".join(parts).strip()
+
+
+def _apply_ai_sponsorship_and_monetization(youtube, video_id: str, snippet: dict, status: dict):
+    """Imposta flag AI, rimuove eventuale flag sponsorizzazione e tenta monetizzazione senza bloccare."""
+    new_status = dict(status or {})
+    new_status["containsSyntheticMedia"] = True
+    new_status["paidProductPlacement"] = False
+    try:
+        youtube.videos().update(
+            part="status",
+            body={"id": video_id, "status": new_status},
+        ).execute()
+    except Exception as e:
+        new_status.pop("paidProductPlacement", None)
+        try:
+            youtube.videos().update(
+                part="status",
+                body={"id": video_id, "status": new_status},
+            ).execute()
+        except Exception as e2:
+            print(f"[!] Stato AI/sponsorship non aggiornato su {video_id}: {e2}")
+
+    try:
+        if hasattr(youtube, "monetization") and hasattr(youtube.monetization(), "update"):
+            youtube.monetization().update(
+                body={"videoId": video_id, "monetizationStatus": "enabled"}
+            ).execute()
+    except Exception as e:
+        print(f"[!] Monetizzazione via API non applicata per {video_id} ({e}).")
+
+
 def apply_single(p, mode):
     yt = get_youtube_service(p["channel"])
     if not yt:
