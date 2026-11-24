@@ -212,7 +212,14 @@
     "genre": "Eurodance / Meme Dance",
     "market": "English",
     "id": "1795560581_2",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "qYUOawBihfk",
+      "NpGsBP3FRso"
+    ],
+    "prompt_version": 2,
+    "bpm": 145,
+    "thumbnail_hook": "SPICY CREAMY"
   },
   {
     "channel": "spim ai project (Traduzioni)",
