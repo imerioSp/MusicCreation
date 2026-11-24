@@ -2,6 +2,7 @@ import html
 import io
 import json
 import os
+import requests
 import re
 import time
 from datetime import datetime, timezone
