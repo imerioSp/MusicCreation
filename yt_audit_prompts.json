@@ -1,30 +1,30 @@
 {
-  "version": 9,
-  "last_updated": "2026-11-24T22:26:59.196434+00:00",
+  "version": 10,
+  "last_updated": "2026-11-24T22:50:16.480395+00:00",
   "previous_snapshot": {
-    "version": 8,
+    "version": 9,
     "guidelines": {
       "itphonk": [
         "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., Hook in ALL CAPS o Title Case).",
-        "Priorità al meme/quote virale nei primi 40 caratteri per massimizzare il CTR nello shelf Shorts.",
+        "Primi 40 caratteri dedicati all'hook/citazione meme per massimizzare il CTR nello shelf Shorts.",
         "Prime 2 righe descrizione: scenario virale d'uso (TikTok trend, gym/car edit) e link diretto a Spotify.",
-        "Hashtag (3-5): #phonk, #italianphonk, #shorts, #viral senza sovraccaricare il testo.",
-        "Tag video: query esatta del meme, varianti fonetiche/slang, brazilian phonk e drift phonk."
+        "Hashtag mirati (3-5): #phonk, #italianphonk, #shorts, #viral senza disperdere il rank.",
+        "Tag video: query esatta del meme virale, varianti slang, italian phonk e brazilian phonk."
       ],
       "spim": [
-        "Titolo traccia SEMPRE ALL CAPS: specificare remix/BPM tra parentesi es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
-        "Adattamenti lingua: 'TITOLO auf Deutsch – Artista (Mix)' oppure 'TITOLO (Versione Italiana) – Artista'.",
-        "Specificare '(AI Cover)' arricchita dal contesto franchise/meme (es. K-Pop Demon Hunters AI Cover), mai generica.",
-        "Evitare diciture vaghe come 'Style Remix': indicare sempre il subgenre esatto (Brazilian Funk, Hard Techno).",
-        "Shorts: inserire sempre #Shorts a chiusura del titolo senza alterare la struttura traccia/artista.",
-        "Prime 2 righe descrizione: lingua target, genere esatto, crediti all'artista originale e link streaming.",
-        "Tag SEO: combinare artista originale, subgenre reale (brazilian funk/techno), lingua e contesto AI."
+        "Titolo SEMPRE ALL CAPS: specificare genere/BPM o lingua es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
+        "Lingue: 'TITOLO auf Deutsch – Artista (Mix)', 'TITOLO (Versione Italiana) – Artista' o 'TITOLO in English'.",
+        "AI Cover con franchise/genere esplicito (es. K-Pop Demon Hunters AI Cover); vietato '(AI Cover)' generico.",
+        "Bandito 'Style Remix': indicare tassativamente il subgenre reale (Brazilian Phonk, Hard Techno, Pop Dance).",
+        "Shorts: inserire sempre #Shorts a chiusura titolo senza alterare la struttura traccia/artista.",
+        "Prime 2 righe descrizione: lingua target, genere esatto, artista originale e link streaming prioritari.",
+        "Tag SEO: combinazione di artista originale, subgenre esatto, lingua e contesto franchise/meme virale."
       ],
       "thumbnails": [
-        "Soggetto focale nel terzo destro con rim lighting marcato; safe zone timestamp libera in basso a destra.",
+        "Soggetto focale nel terzo destro con rim light netto; safe zone timestamp libera in basso a destra.",
         "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
-        "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità da smartphone, no font AI generati.",
-        "Color grading tematico: neon/scuro per Phonk; saturo e brillante per multilingua e dance."
+        "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, no font AI artefatti.",
+        "Color grading tematico: contrasti neon/dark per Phonk; toni saturi e vivaci per multilingua e dance."
       ]
     }
   },
@@ -37,18 +37,18 @@
       "Tag video: query esatta del meme virale, varianti slang, italian phonk e brazilian phonk."
     ],
     "spim": [
-      "Titolo SEMPRE ALL CAPS: specificare genere/BPM o lingua es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
-      "Lingue: 'TITOLO auf Deutsch – Artista (Mix)', 'TITOLO (Versione Italiana) – Artista' o 'TITOLO in English'.",
-      "AI Cover con franchise/genere esplicito (es. K-Pop Demon Hunters AI Cover); vietato '(AI Cover)' generico.",
-      "Bandito 'Style Remix': indicare tassativamente il subgenre reale (Brazilian Phonk, Hard Techno, Pop Dance).",
-      "Shorts: inserire sempre #Shorts a chiusura titolo senza alterare la struttura traccia/artista.",
-      "Prime 2 righe descrizione: lingua target, genere esatto, artista originale e link streaming prioritari.",
+      "Titolo con traccia in evidenza, tag lingua/subgenre e artista: es. TITOLO (Genere Remix) – Artista.",
+      "Vietato ridurre a '(AI Cover)' generico: includere franchise o subgenre (es. K-Pop Demon Hunters AI Cover).",
+      "Bandito tassativamente 'Style Remix': indicare sempre il vero subgenre (Hard Techno, Brazilian Phonk).",
+      "Diciture linguistiche native approvate: 'auf Deutsch', 'in English', 'Versiunea în Română', 'Në Shqip'.",
+      "Shorts: inserire #Shorts a chiusura titolo preservando artista e subgenre esatto.",
+      "Prime 2 righe descrizione: lingua target, subgenre esatto, artista originale e link streaming prioritari.",
       "Tag SEO: combinazione di artista originale, subgenre esatto, lingua e contesto franchise/meme virale."
     ],
     "thumbnails": [
       "Soggetto focale nel terzo destro con rim light netto; safe zone timestamp libera in basso a destra.",
       "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
-      "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, no font AI artefatti.",
+      "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, no font artefatti.",
       "Color grading tematico: contrasti neon/dark per Phonk; toni saturi e vivaci per multilingua e dance."
     ]
   }
