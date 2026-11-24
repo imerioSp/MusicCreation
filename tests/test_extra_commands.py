@@ -28,6 +28,7 @@ class TestExtraCommands(unittest.TestCase):
             [{"status": "pending"}],                           # yt_audit
             [],                                                # emails
             [{"status": "pending"}],                           # unsubs
+            [],                                                # yt_playlist_proposals
         ]
         resp = self.client.post("/api/webhook", json=self._msg_update("/pending"))
         self.assertEqual(resp.status_code, 200)
@@ -89,6 +90,15 @@ class TestExtraCommands(unittest.TestCase):
         self.assertEqual(idea_arg["genre"], "Brazilian Phonk")
         self.assertEqual(idea_arg["market"], "Italian")
         self.assertEqual(idea_arg["prompt"], "Meme Enrico Papi")
+
+
+    @patch("api.webhook.tg_post")
+    @patch("api.extra_commands._gh_dispatch", return_value=(True, 204))
+    def test_ytplaylists_command(self, mock_disp, mock_tg):
+        resp = self.client.post("/api/webhook", json=self._msg_update("/ytplaylists"))
+        self.assertEqual(resp.status_code, 200)
+        mock_disp.assert_called_once()
+        self.assertIn("Audit Playlist YouTube avviato", mock_tg.call_args.args[1]["text"])
 
 if __name__ == "__main__":
     unittest.main()

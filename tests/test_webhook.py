@@ -389,5 +389,36 @@ class TestWebhook(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         mock_fn.assert_called_once_with(10)
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.requests.put")
+    @patch("api.webhook.requests.get")
+    def test_ytpl_apply_dispatches_playlist_workflow(self, mock_get, mock_put, mock_post, mock_tg):
+        import base64, json as _json
+        proposals = [{"id": "pl_1_spim", "channel": "spim", "status": "pending"}]
+        mock_get.return_value.json.return_value = {
+            "sha": "sha_pl",
+            "content": base64.b64encode(_json.dumps(proposals).encode("utf-8")).decode("utf-8"),
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+        mock_put.return_value.status_code = 200
+        mock_put.return_value.raise_for_status.return_value = None
+        mock_post.return_value.status_code = 204
+
+        update = {
+            "callback_query": {
+                "id": "cb_pl_1",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 60},
+                "data": "ytpl_apply:pl_1_spim",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_put.assert_called_once()
+        mock_post.assert_called_once()
+        self.assertEqual(mock_post.call_args.kwargs["json"]["inputs"], {"proposal_id": "pl_1_spim"})
+
 if __name__ == "__main__":
     unittest.main()

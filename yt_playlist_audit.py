@@ -1,0 +1,438 @@
+import html
+import json
+import os
+import time
+from datetime import datetime, timedelta, timezone
+from google import genai
+from google.genai import types
+from pydantic import BaseModel, Field
+
+import yt_audit_common as yac
+
+GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
+TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
+TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+
+PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
+TEXT_MODEL = "gemini-3.8-flash"
+MAX_OPS_PER_CHANNEL = 20
+
+client = genai.Client(api_key=GOOGLE_API_KEY)
+
+
+class NewPlaylistItem(BaseModel):
+    title: str
+    description: str
+    video_ids: list[str] = Field(default_factory=list)
+
+
+class ExistingPlaylistAdd(BaseModel):
+    playlist_id: str
+    video_ids: list[str] = Field(default_factory=list)
+
+
+class ExistingPlaylistRemove(BaseModel):
+    playlist_id: str
+    video_ids: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+
+class PlaylistAuditPlan(BaseModel):
+    rationale: str
+    new_playlists: list[NewPlaylistItem] = Field(default_factory=list)
+    add_to_existing: list[ExistingPlaylistAdd] = Field(default_factory=list)
+    remove_from_existing: list[ExistingPlaylistRemove] = Field(default_factory=list)
+
+
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
+
+
+def fetch_channel_videos_and_playlists(youtube) -> tuple[list[dict], list[dict]]:
+    """Scarica fino a 100 video pubblici del canale e tutte le playlist con i relativi elementi."""
+    ch_resp = youtube.channels().list(part="contentDetails", mine=True).execute()
+    items = ch_resp.get("items", [])
+    if not items:
+        return [], []
+    uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+
+    video_ids = []
+    next_page = None
+    while len(video_ids) < 100:
+        pl_resp = youtube.playlistItems().list(
+            part="contentDetails",
+            playlistId=uploads_id,
+            maxResults=50,
+            pageToken=next_page,
+        ).execute()
+        for it in pl_resp.get("items", []):
+            vid = it.get("contentDetails", {}).get("videoId")
+            if vid:
+                video_ids.append(vid)
+        next_page = pl_resp.get("nextPageToken")
+        if not next_page:
+            break
+
+    videos = []
+    for i in range(0, len(video_ids), 50):
+        batch = video_ids[i : i + 50]
+        v_resp = youtube.videos().list(part="snippet,statistics,status", id=",".join(batch)).execute()
+        for v in v_resp.get("items", []):
+            if v.get("status", {}).get("privacyStatus") != "public":
+                continue
+            videos.append({
+                "video_id": v["id"],
+                "title": v.get("snippet", {}).get("title", ""),
+                "views": int(v.get("statistics", {}).get("viewCount", 0)),
+            })
+
+    playlists = []
+    pl_list = youtube.playlists().list(part="snippet,status,contentDetails", mine=True, maxResults=50).execute()
+    for pl in pl_list.get("items", []):
+        pl_id = pl["id"]
+        pl_items = []
+        p_tok = None
+        while len(pl_items) < 200:
+            pi_resp = youtube.playlistItems().list(
+                part="snippet,status,contentDetails",
+                playlistId=pl_id,
+                maxResults=50,
+                pageToken=p_tok,
+            ).execute()
+            for pit in pi_resp.get("items", []):
+                pl_items.append({
+                    "playlist_item_id": pit["id"],
+                    "video_id": pit.get("contentDetails", {}).get("videoId", ""),
+                    "title": pit.get("snippet", {}).get("title", ""),
+                    "privacy": pit.get("status", {}).get("privacyStatus", ""),
+                })
+            p_tok = pi_resp.get("nextPageToken")
+            if not p_tok:
+                break
+
+        playlists.append({
+            "playlist_id": pl_id,
+            "title": pl.get("snippet", {}).get("title", ""),
+            "description": (pl.get("snippet", {}).get("description", "") or "")[:300],
+            "privacy": pl.get("status", {}).get("privacyStatus", "public"),
+            "items": pl_items,
+        })
+
+    return videos, playlists
+
+
+def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists: list[dict], max_ops: int = MAX_OPS_PER_CHANNEL) -> dict:
+    """Valida gli ID reali, evita duplicati, risolve i playlist_item_id per le rimozioni e applica il tetto di quota."""
+    valid_vids = {v["video_id"]: v["title"] for v in videos}
+    pl_by_id = {p["playlist_id"]: p for p in playlists}
+    ops_left = max_ops
+
+    # 1) Rileva automaticamente duplicati e video rimossi/privati nelle playlist esistenti
+    removals_out = []
+    seen_remove_item_ids = set()
+
+    for p in playlists:
+        seen_vids_in_pl = set()
+        for it in p["items"]:
+            if ops_left <= 0:
+                break
+            vid = it["video_id"]
+            pid = it["playlist_item_id"]
+            if it.get("privacy") in ("private", "privacyStatusUnspecified") or it.get("title") in ("Deleted video", "Private video"):
+                removals_out.append({
+                    "playlist_id": p["playlist_id"],
+                    "playlist_title": p["title"],
+                    "playlist_item_id": pid,
+                    "video_id": vid,
+                    "video_title": it.get("title") or vid,
+                    "reason": "Video privato/eliminato",
+                })
+                seen_remove_item_ids.add(pid)
+                ops_left -= 1
+            elif vid in seen_vids_in_pl:
+                removals_out.append({
+                    "playlist_id": p["playlist_id"],
+                    "playlist_title": p["title"],
+                    "playlist_item_id": pid,
+                    "video_id": vid,
+                    "video_title": it.get("title") or vid,
+                    "reason": "Duplicato nella playlist",
+                })
+                seen_remove_item_ids.add(pid)
+                ops_left -= 1
+            else:
+                seen_vids_in_pl.add(vid)
+
+    # 2) Rimozioni suggerite da Gemini (video fuori tema)
+    for rem in plan.remove_from_existing:
+        if ops_left <= 0:
+            break
+        pl = pl_by_id.get(rem.playlist_id)
+        if not pl:
+            continue
+        for vid in rem.video_ids:
+            if ops_left <= 0:
+                break
+            match_item = next((it for it in pl["items"] if it["video_id"] == vid and it["playlist_item_id"] not in seen_remove_item_ids), None)
+            if not match_item:
+                continue
+            removals_out.append({
+                "playlist_id": pl["playlist_id"],
+                "playlist_title": pl["title"],
+                "playlist_item_id": match_item["playlist_item_id"],
+                "video_id": vid,
+                "video_title": match_item.get("title") or valid_vids.get(vid, vid),
+                "reason": (rem.reason or "Fuori tema")[:100],
+            })
+            seen_remove_item_ids.add(match_item["playlist_item_id"])
+            ops_left -= 1
+
+    # 3) Aggiunte a playlist esistenti (solo video validi e non gia presenti)
+    adds_out = []
+    for add in plan.add_to_existing:
+        if ops_left <= 0:
+            break
+        pl = pl_by_id.get(add.playlist_id)
+        if not pl:
+            continue
+        existing_vids = {it["video_id"] for it in pl["items"]}
+        chosen = []
+        for vid in add.video_ids:
+            if ops_left <= 0:
+                break
+            if vid in valid_vids and vid not in existing_vids and vid not in chosen:
+                chosen.append(vid)
+                existing_vids.add(vid)
+                ops_left -= 1
+        if chosen:
+            adds_out.append({
+                "playlist_id": pl["playlist_id"],
+                "playlist_title": pl["title"],
+                "video_ids": chosen,
+                "video_titles": [valid_vids[v] for v in chosen],
+            })
+
+    # 4) Nuove playlist (almeno 2 video validi e titolo non duplicato)
+    existing_titles_low = {p["title"].strip().lower() for p in playlists}
+    new_pl_out = []
+    for np in plan.new_playlists:
+        if ops_left < 3:  # 1 creazione + almeno 2 video
+            break
+        clean_title = yac.sanitize_title(np.title)
+        if not clean_title or clean_title.lower() in existing_titles_low:
+            continue
+        unique_vids = []
+        for vid in np.video_ids:
+            if vid in valid_vids and vid not in unique_vids:
+                unique_vids.append(vid)
+        max_vids_for_new = min(len(unique_vids), ops_left - 1)
+        if max_vids_for_new < 2:
+            continue
+        chosen_vids = unique_vids[:max_vids_for_new]
+        new_pl_out.append({
+            "title": clean_title,
+            "description": yac.sanitize_description(np.description)[:1000],
+            "video_ids": chosen_vids,
+            "video_titles": [valid_vids[v] for v in chosen_vids],
+        })
+        existing_titles_low.add(clean_title.lower())
+        ops_left -= (1 + len(chosen_vids))
+
+    total_ops = (
+        len(removals_out)
+        + sum(len(a["video_ids"]) for a in adds_out)
+        + sum(1 + len(n["video_ids"]) for n in new_pl_out)
+    )
+
+    return {
+        "rationale": plan.rationale.strip()[:400],
+        "new_playlists": new_pl_out,
+        "add_to_existing": adds_out,
+        "remove_from_existing": removals_out,
+        "total_ops": total_ops,
+    }
+
+
+def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list[dict]) -> PlaylistAuditPlan:
+    compact_videos = [{"id": v["video_id"], "title": v["title"], "views": v["views"]} for v in videos[:80]]
+    compact_playlists = [
+        {
+            "id": p["playlist_id"],
+            "title": p["title"],
+            "video_ids": [it["video_id"] for it in p["items"]],
+        }
+        for p in playlists
+    ]
+
+    channel_focus = (
+        "ItPhonk: musica Italian Phonk, Brazilian Funk, Drift Phonk e meme musicali italiani."
+        if channel_key == "itphonk"
+        else "spim ai project: traduzioni/AI cover multilingua (IT, DE, CS, EN, RO...), remix Phonk/Dance e meme song originali."
+    )
+
+    prompt = f"""
+Sei un YouTube Channel Manager SEO specializzato in canali musicali.
+Canale da ottimizzare: {channel_focus}
+
+VIDEO PUBBLICI DEL CANALE:
+{json.dumps(compact_videos, ensure_ascii=False)}
+
+PLAYLIST ESISTENTI DEL CANALE:
+{json.dumps(compact_playlists, ensure_ascii=False)}
+
+Compito:
+1. "add_to_existing": aggiungi alle playlist esistenti i video pertinenti che mancano (usando SOLO id presenti nella lista video).
+2. "remove_from_existing": rimuovi SOLO video chiaramente fuori tema rispetto alla playlist (non rimuovere video coerenti).
+3. "new_playlists": proponi 0-2 nuove playlist SEO ad alto potenziale SOLO se ci sono almeno 3 video affini non ancora raggruppati (es. serie multilingua, lingua specifica o sottogenere/mood). Titoli chiari e ricercabili su YouTube, descrizione SEO breve (2 righe).
+4. "rationale": spiega in 2-3 frasi in italiano il miglioramento strategico proposto.
+
+Resta sintetico: massimo 15-18 operazioni totali per canale.
+"""
+
+    def _call():
+        resp = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=PlaylistAuditPlan,
+            ),
+        )
+        if resp.parsed is None:
+            raise ValueError("Risposta Gemini vuota (parsed=None).")
+        return resp.parsed
+
+    return _call_with_retry(_call)
+
+
+def build_proposal_message(proposal: dict) -> str:
+    ch_label = "ItPhonk" if proposal["channel"] == "itphonk" else "spim ai project"
+    plan = proposal["plan"]
+    lines = [
+        f"📂 <b>Audit Playlist YouTube — {html.escape(ch_label)}</b>",
+        f"<i>{html.escape(plan.get('rationale', ''))}</i>\n",
+    ]
+
+    if plan["new_playlists"]:
+        lines.append("<b>➕ Nuove playlist da creare:</b>")
+        for np in plan["new_playlists"]:
+            lines.append(f"• <b>{html.escape(np['title'])}</b> ({len(np['video_ids'])} video)")
+
+    if plan["add_to_existing"]:
+        lines.append("\n<b>📥 Video da aggiungere:</b>")
+        for add in plan["add_to_existing"]:
+            sample = ", ".join(t[:28] for t in add["video_titles"][:3])
+            more = f" +{len(add['video_ids']) - 3}" if len(add["video_ids"]) > 3 else ""
+            lines.append(f"• <b>{html.escape(add['playlist_title'])}</b> (+{len(add['video_ids'])}): <i>{html.escape(sample)}{more}</i>")
+
+    if plan["remove_from_existing"]:
+        lines.append("\n<b>🗑️ Video da rimuovere:</b>")
+        for rem in plan["remove_from_existing"][:6]:
+            lines.append(
+                f"• <b>{html.escape(rem['playlist_title'])}</b>: {html.escape(rem['video_title'][:32])} "
+                f"<i>({html.escape(rem['reason'])})</i>"
+            )
+        if len(plan["remove_from_existing"]) > 6:
+            lines.append(f"  … e altri {len(plan['remove_from_existing']) - 6}")
+
+    lines.append(f"\n⚙️ Totale operazioni: <b>{plan['total_ops']}</b>")
+    return "\n".join(lines)[:3900]
+
+
+def send_proposal_to_telegram(proposal: dict):
+    msg = build_proposal_message(proposal)
+    kb = {
+        "inline_keyboard": [[
+            {"text": "✅ Approva e Applica", "callback_data": f"ytpl_apply:{proposal['id']}"},
+            {"text": "⏭️ Ignora", "callback_data": f"ytpl_ignore:{proposal['id']}"},
+        ]]
+    }
+    yac.tg_post_safe(
+        TELEGRAM_TOKEN,
+        "sendMessage",
+        payload={
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": msg,
+            "parse_mode": "HTML",
+            "reply_markup": kb,
+        },
+    )
+
+
+def expire_old_proposals(proposals: list[dict], max_pending_days: int = 14) -> int:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=max_pending_days)
+    expired = 0
+    for pr in proposals:
+        if pr.get("status") != "pending":
+            continue
+        try:
+            dt = datetime.fromisoformat(str(pr.get("created_at", "")).replace("Z", "+00:00"))
+            if dt < cutoff:
+                pr["status"] = "expired"
+                expired += 1
+        except Exception:
+            continue
+    return expired
+
+
+def main():
+    proposals = yac.load_json(PLAYLIST_PROPOSALS_FILE, [])
+    expire_old_proposals(proposals)
+
+    ts = int(time.time())
+    created_any = False
+
+    for channel_key in ("itphonk", "spim"):
+        # Evita di creare un duplicato se c'e gia una proposta pending per questo canale
+        if any(p.get("channel") == channel_key and p.get("status") == "pending" for p in proposals):
+            print(f"[{channel_key}] Esiste gia una proposta playlist pending, salto.")
+            continue
+
+        youtube = yac.get_youtube_service(channel_key)
+        if not youtube:
+            continue
+
+        print(f"[{channel_key}] Scansione video e playlist YouTube...")
+        videos, playlists = fetch_channel_videos_and_playlists(youtube)
+        if not videos:
+            print(f"[{channel_key}] Nessun video pubblico trovato, salto.")
+            continue
+
+        raw_plan = generate_playlist_plan(channel_key, videos, playlists)
+        clean_plan = sanitize_and_cap_plan(raw_plan, videos, playlists)
+
+        if clean_plan["total_ops"] == 0:
+            print(f"[{channel_key}] Playlist gia ottimizzate (0 operazioni proposte).")
+            continue
+
+        proposal = {
+            "id": f"pl_{ts}_{channel_key}",
+            "channel": channel_key,
+            "status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "plan": clean_plan,
+        }
+        proposals.append(proposal)
+        send_proposal_to_telegram(proposal)
+        created_any = True
+        print(f"[{channel_key}] Inviata proposta playlist {proposal['id']} ({clean_plan['total_ops']} ops).")
+
+    # Mantiene leggero il file (ultime 30 proposte)
+    if len(proposals) > 30:
+        proposals = proposals[-30:]
+
+    yac.save_json(PLAYLIST_PROPOSALS_FILE, proposals)
+    if not created_any:
+        print("Nessuna nuova proposta playlist inviata.")
+
+
+if __name__ == "__main__":
+    main()

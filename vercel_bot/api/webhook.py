@@ -24,6 +24,8 @@ REPO = "MusicCreation"
 HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.json"
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
 YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
+YT_PLAYLIST_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_playlist_proposals.json"
+YT_PLAYLIST_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_playlist.yml/dispatches"
 YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
 YT_AUDIT_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/yt_catalog_audit.yml/dispatches"
 IDEAS_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/ideas_cron.yml/dispatches"
@@ -411,6 +413,7 @@ def handle_help_command(chat_id):
         "• /status — Ultime esecuzioni dei workflow GitHub Actions\n"
         "• /ideas — Avvia subito la ricerca di nuove idee virali\n"
         "• /ytaudit — Avvia subito la scansione e ottimizzazione catalogo YouTube\n"
+        "• /ytplaylists — Avvia subito l'audit e riordino playlist YouTube\n"
         "• /ytstats — Metriche e stato apprendimento YouTube Audit\n"
         "• /pending — Riepilogo elementi in attesa (idee, audit, email, unsub)\n"
         "• /genera — Genera brano al volo (canale | genere | prompt)\n"
@@ -437,6 +440,48 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+
+    if action in ("ytpl_apply", "ytpl_ignore"):
+        new_status = "approved" if action == "ytpl_apply" else "ignored"
+        try:
+            def _mut_pl(proposals):
+                for item in proposals:
+                    if item.get("id") == idea_id:
+                        if item.get("status") != "pending":
+                            return (item, True), False
+                        item["status"] = new_status
+                        return (item, False), True
+                return (None, False), False
+
+            pl_item, already = _mutate_github_json_with_retry(
+                YT_PLAYLIST_PROPOSALS_URL, _mut_pl, f"YT playlist {action} {idea_id}"
+            )
+            if not pl_item:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta playlist non trovata."})
+                return
+            if already:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                return
+
+            if action == "ytpl_apply":
+                disp = requests.post(
+                    YT_PLAYLIST_APPLY_DISPATCH_URL,
+                    headers=GH_HEADERS,
+                    json={"ref": "main", "inputs": {"proposal_id": idea_id}},
+                    timeout=10,
+                )
+                if disp.status_code == 204:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Aggiornamento playlist avviato!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore avvio workflow (HTTP {disp.status_code})."})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta playlist ignorata."})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
 
     if action.startswith("ytaudit_"):
         mode_map = {

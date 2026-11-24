@@ -42,7 +42,17 @@ def handle_extra_command(text, chat_id, ctx):
     """
     parts = text.strip().split(maxsplit=1)
     if not parts:
-        return False
+        # 6) /ytplaylists
+    if cmd == "/ytplaylists":
+        ok, code = _gh_dispatch(owner, repo, "yt_playlist_audit.yml", gh_headers)
+        if ok:
+            msg = "📂 <b>Audit Playlist YouTube avviato!</b>\nRiceverai le proposte su Telegram con il pulsante di approvazione."
+        else:
+            msg = f"❌ Errore avvio /ytplaylists (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    return False
     cmd = parts[0].split("@")[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
 
@@ -57,17 +67,20 @@ def handle_extra_command(text, chat_id, ctx):
         yt_audit = _gh_read_json(owner, repo, "yt_audit_proposals.json", gh_headers, [])
         emails = _gh_read_json(owner, repo, "pending_emails.json", gh_headers, [])
         unsubs = _gh_read_json(owner, repo, "pending_unsubscribes.json", gh_headers, [])
+        yt_pl = _gh_read_json(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
 
         n_ideas = sum(1 for h in history if h.get("status") == "proposed")
         n_audit = _count_pending(yt_audit)
+        n_pl = _count_pending(yt_pl)
         n_emails = _count_pending(emails)
         n_unsubs = _count_pending(unsubs)
-        tot = n_ideas + n_audit + n_emails + n_unsubs
+        tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs
 
         msg = (
             f"📥 <b>Elementi in attesa ({tot})</b>\n\n"
             f"💡 Idee brani da approvare: <b>{n_ideas}</b>\n"
             f"📺 Proposte YouTube Audit: <b>{n_audit}</b>\n"
+            f"📂 Proposte Playlist YouTube: <b>{n_pl}</b>\n"
             f"✉️ Email curatori in sospeso: <b>{n_emails}</b>\n"
             f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>"
         )
