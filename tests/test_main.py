@@ -1,6 +1,13 @@
 import os
 import tempfile
 import unittest
+
+import tempfile as _tempfile
+from pathlib import Path as _Path
+
+_TMP_DIR = _tempfile.TemporaryDirectory()
+_DUMMY_MP4_PATH = str(_Path(_TMP_DIR.name) / _DUMMY_MP4_PATH)
+_Path(_DUMMY_MP4_PATH).write_bytes(b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom')
 import tempfile
 from pathlib import Path as _Path
 from pathlib import Path
@@ -94,7 +101,7 @@ class TestMain(unittest.TestCase):
 
         vid_id = m._upload_single_video(
             mock_yt,
-            "fake.mp4",
+            _DUMMY_MP4_PATH,
             "Test Phonk Track",
             "Descrizione test",
             ["phonk"],
@@ -123,7 +130,7 @@ class TestMain(unittest.TestCase):
 
         vid_id = m._upload_single_video(
             mock_yt,
-            "fake.mp4",
+            _DUMMY_MP4_PATH,
             "Canzone Test",
             "Descrizione test",
             many_tags,
@@ -179,5 +186,5 @@ if __name__ == "__main__":
     def setUp(self):
         super().setUp()
         self._tmp_dir = tempfile.TemporaryDirectory()
-        self._dummy_mp4 = _Path(self._tmp_dir.name) / 'fake.mp4'
+        self._dummy_mp4 = _Path(self._tmp_dir.name) / _DUMMY_MP4_PATH
         self._dummy_mp4.write_bytes(b'\x00\x00\x00\x18ftypmp42')
