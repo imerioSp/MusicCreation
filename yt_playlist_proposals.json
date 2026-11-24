@@ -172,5 +172,179 @@
       ],
       "total_ops": 20
     }
+  },
+  {
+    "id": "pl_1795552991_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-24T20:44:04.779261+00:00",
+    "plan": {
+      "rationale": "Sono stati colmati i vuoti di indicizzazione per le versioni linguistiche (Bonito Bonito, cover in inglese e francese) e aggregati i recenti brani Phonk e Glitchcore Brainrot nelle playlist tematiche per estendere il watch time. È stata inoltre creata una playlist mirata sul trend ad altissimo volume di ricerca 'GTA 6 Phonk' ed eliminati i brani ambient/relax inseriti per errore nella playlist EDM",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "HoHS-QZSRSg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "p5aNowGu91U",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "KsqsGgg28AQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "4VcVSFPrEh0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "EqJWkzYI6hM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "X57KSd4u6CY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "8qdLalGnKnk",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "sFQdUUmGX14",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "0RXO8r1w5jo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "buRzfQ3jUj0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "MdQuEM0fnRA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41QTY1Q0UxMTVCODczNThE",
+          "video_id": "h9ysGcEPz9c",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "PR1TRpPe_4g",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "TgrAObcUK_c",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "4Hj6mngxOQA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "bTO_exRaZoU",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "VSr913vqQH8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "ZUM61RPWD9I",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "ZYYhOP-tAbg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "FwjlhnZjC4o",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
