@@ -148,7 +148,13 @@ def get_youtube_url() -> str:
         return ""
     text = yt_file.read_text(encoding="utf-8")
     urls = re.findall(r"https?://(?:www\.)?(?:youtube\.com|youtu\.be)/\S+", text)
-    return urls[0] if urls else ""
+    if not urls:
+        return ""
+    # Preferisce il video 16:9 (youtu.be) che va live prima dello Short, sincronizzato con Threads (+15 min)
+    for u in urls:
+        if "youtu.be/" in u or "/watch" in u:
+            return u
+    return urls[0]
 
 
 def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
@@ -346,7 +352,7 @@ def main():
             outcomes.append(f"✅ {svc} ({due_lbl})")
 
     if outcomes and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
-        summary = f"📣 Buffer ({ARTIST} — {BUFFER_MODE}): " + " | ".join(outcomes)
+        summary = f"📣 Buffer ({ARTIST} — Smart Schedule): " + " | ".join(outcomes)
         try:
             requests.post(
                 f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",

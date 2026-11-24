@@ -1,4 +1,5 @@
 import base64
+import html
 import json
 import os
 import re
@@ -98,8 +99,22 @@ def _create_image_or_text_post(channel_id: str, service: str, text: str, image_u
     if svc == "instagram":
         post_input["metadata"] = {"instagram": {"type": "post"}}
 
-    res = nb.buffer_graphql(mutation, {"input": post_input})
-    return res.get("createPost", {})
+    try:
+        res = nb.buffer_graphql(mutation, {"input": post_input})
+        out = res.get("createPost", {})
+        if due_at and out.get("message"):
+            post_input.pop("dueAt", None)
+            post_input["mode"] = "addToQueue"
+            res = nb.buffer_graphql(mutation, {"input": post_input})
+            return res.get("createPost", {})
+        return out
+    except Exception:
+        if due_at:
+            post_input.pop("dueAt", None)
+            post_input["mode"] = "addToQueue"
+            res = nb.buffer_graphql(mutation, {"input": post_input})
+            return res.get("createPost", {})
+        raise
 
 
 def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_service_fn, accounts_tokens_map, send_telegram_fn=None):
@@ -171,8 +186,8 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
 
         if outcomes and send_telegram_fn:
             send_telegram_fn(
-                f"📣 <b>Rilancio Spotify su Buffer ({artist})</b>\n"
-                f"🎵 <b>Brano:</b> {rel.get('title', '')}\n"
+                f"📣 <b>Rilancio Spotify su Buffer ({html.escape(str(artist))})</b>\n"
+                f"🎵 <b>Brano:</b> {html.escape(str(rel.get('title', '')))}\n"
                 f"📡 {' | '.join(outcomes)}"
             )
 
