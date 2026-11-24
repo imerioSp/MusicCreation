@@ -32,6 +32,8 @@ IDEAS_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workf
 YT_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_history.json"
 YT_PROMPTS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_prompts.json"
 PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_emails.json"
+PENDING_REPLIES_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_comment_replies.json"
+SEND_REPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_comment_reply.yml/dispatches"
 SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
 PENDING_UNSUBS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_unsubscribes.json"
 UNSUB_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/unsubscribe_service.yml/dispatches"
@@ -600,6 +602,48 @@ def handle_callback(call):
                     "text": f"✅ <b>Mantenuto attivo:</b> {html.escape(u_item.get('sender_name', ''))} (non te lo riproporrò).",
                     "parse_mode": "HTML",
                 })
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
+
+    if action in ("reply_send", "reply_trash"):
+        new_status = "approved" if action == "reply_send" else "discarded"
+        try:
+            def _mut_rep(items):
+                for item in items:
+                    if item.get("id") == idea_id:
+                        if item.get("status") in ("approved", "sent", "discarded"):
+                            return (item, True), False
+                        item["status"] = new_status
+                        return (item, False), True
+                return (None, False), False
+
+            rep_item, already = _mutate_github_json_with_retry(
+                PENDING_REPLIES_URL, _mut_rep, f"Mark comment reply {idea_id} as {new_status}"
+            )
+            if not rep_item:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Risposta non trovata."})
+                return
+            if already:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione già eseguita!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                return
+
+            if action == "reply_send":
+                r = requests.post(
+                    SEND_REPLY_DISPATCH_URL,
+                    headers=GH_HEADERS,
+                    json={"ref": "main", "inputs": {"reply_id": idea_id}},
+                    timeout=10,
+                )
+                if r.status_code == 204:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Invio risposta avviato!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio invio risposta."})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Risposta ignorata."})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
         except Exception as e:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return

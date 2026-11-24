@@ -1,0 +1,45 @@
+name: Monitor Comments (YouTube, IG, TikTok)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Ogni 8 ore (00:00, 08:00, 16:00 UTC)
+    - cron: '0 */8 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  monitor_comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install google-genai google-api-python-client google-auth pydantic requests
+
+      - name: Check New Comments & Draft SMM Replies
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+        run: python -u comments_monitor.py
+
+      - name: Commit updated comment state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add seen_comments.json pending_comment_replies.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Monitor new comments and save drafted SMM replies"
+            for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
+          fi

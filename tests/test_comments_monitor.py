@@ -1,0 +1,88 @@
+import os
+import unittest
+from unittest.mock import MagicMock, patch
+
+os.environ.setdefault("GOOGLE_API_KEY", "test-key")
+os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
+os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+
+import comments_monitor as cm
+import send_comment_reply as scr
+
+
+class TestCommentsMonitor(unittest.TestCase):
+    def test_fetch_youtube_new_comments_filters_own_and_seen(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {
+                    "snippet": {
+                        "topLevelComment": {
+                            "id": "c_own",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_SELF"},
+                                "authorDisplayName": "ItPhonk",
+                                "videoId": "v1",
+                                "textOriginal": "Grazie a tutti!",
+                            },
+                        }
+                    }
+                },
+                {
+                    "snippet": {
+                        "topLevelComment": {
+                            "id": "c_fan",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_FAN"},
+                                "authorDisplayName": "Marco",
+                                "videoId": "v1",
+                                "textOriginal": "Fate una versione in ceco?",
+                            },
+                        }
+                    }
+                },
+            ]
+        }
+        seen = {"c_already"}
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("itphonk", seen)
+
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], "yt_c_fan")
+        self.assertIn("c_own", seen)
+
+    @patch("comments_monitor.client.models.generate_content")
+    def test_evaluate_comment_with_smm_returns_reply(self, mock_gen):
+        mock_gen.return_value.parsed = cm.CommentReplyDecision(
+            should_reply=True,
+            category="request_idea_lang",
+            reason_it="Chiede una nuova versione linguistica",
+            reply_text="Bella idea! Ce lo segniamo per i prossimi drop 🔥",
+        )
+        dec = cm.evaluate_comment_with_smm({
+            "platform": "youtube",
+            "channel": "spim",
+            "artist": "spim ai project",
+            "author": "Luca",
+            "text": "Lo fate anche in spagnolo?",
+        })
+        self.assertTrue(dec.should_reply)
+        self.assertIn("prossimi drop", dec.reply_text)
+
+    @patch("send_comment_reply.yac.get_youtube_service")
+    def test_send_reply_to_youtube_inserts_comment(self, mock_get_yt):
+        mock_yt = MagicMock()
+        mock_get_yt.return_value = mock_yt
+        dest = scr.send_reply_to_platform({
+            "platform": "youtube",
+            "channel": "itphonk",
+            "raw_comment_id": "c_fan",
+            "reply_text": "Spacca tantissimo, grazie del supporto!",
+        })
+        self.assertEqual(dest, "YouTube")
+        mock_yt.comments().insert.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()
