@@ -29,6 +29,7 @@ class NewPlaylistItem(BaseModel):
 class ExistingPlaylistAdd(BaseModel):
     playlist_id: str
     video_ids: list[str] = Field(default_factory=list)
+    reason: str = ""
 
 
 class ExistingPlaylistRemove(BaseModel):
@@ -218,6 +219,7 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
                 "playlist_title": pl["title"],
                 "video_ids": chosen,
                 "video_titles": [valid_vids[v] for v in chosen],
+                "reason": (add.reason or "Coerente con tema/genere della playlist")[:120],
             })
 
     # 4) Nuove playlist (almeno 2 video validi e titolo non duplicato)
@@ -289,7 +291,7 @@ PLAYLIST ESISTENTI DEL CANALE:
 {json.dumps(compact_playlists, ensure_ascii=False)}
 
 Compito:
-1. "add_to_existing": aggiungi alle playlist esistenti i video pertinenti che mancano (usando SOLO id presenti nella lista video).
+1. "add_to_existing": aggiungi alle playlist esistenti i video pertinenti che mancano (usando SOLO id presenti nella lista video) e indica in "reason" un breve motivo in italiano (max 100 car.).
 2. "remove_from_existing": rimuovi SOLO video chiaramente fuori tema rispetto alla playlist (non rimuovere video coerenti).
 3. "new_playlists": proponi 0-2 nuove playlist SEO ad alto potenziale SOLO se ci sono almeno 3 video affini non ancora raggruppati (es. serie multilingua, lingua specifica o sottogenere/mood). Titoli chiari e ricercabili su YouTube, descrizione SEO breve (2 righe).
 4. "rationale": spiega in 2-3 frasi in italiano il miglioramento strategico proposto.
@@ -313,38 +315,90 @@ Resta sintetico: massimo 15-18 operazioni totali per canale.
     return _call_with_retry(_call)
 
 
+def _clip(text: str, limit: int) -> str:
+    s = " ".join(str(text or "").split())
+    return (s[: limit - 1] + "…") if len(s) > limit else s
+
+
 def build_proposal_message(proposal: dict) -> str:
     ch_label = "ItPhonk" if proposal["channel"] == "itphonk" else "spim ai project"
     plan = proposal["plan"]
+
+    n_new = len(plan.get("new_playlists", []))
+    n_add = sum(len(a.get("video_ids", [])) for a in plan.get("add_to_existing", []))
+    n_rem = len(plan.get("remove_from_existing", []))
+
     lines = [
         f"📂 <b>Audit Playlist YouTube — {html.escape(ch_label)}</b>",
-        f"<i>{html.escape(plan.get('rationale', ''))}</i>\n",
+        f"📊 <b>Piano:</b> ➕ {n_new} nuove | 📥 +{n_add} video | 🗑️ -{n_rem} video",
     ]
+    if plan.get("rationale"):
+        lines.append(f"💡 <i>{html.escape(_clip(plan['rationale'], 300))}</i>")
 
-    if plan["new_playlists"]:
-        lines.append("<b>➕ Nuove playlist da creare:</b>")
+    if plan.get("new_playlists"):
+        lines.append("
+<b>➕ NUOVE PLAYLIST DA CREARE</b>")
         for np in plan["new_playlists"]:
-            lines.append(f"• <b>{html.escape(np['title'])}</b> ({len(np['video_ids'])} video)")
+            lines.append(f"• <b>{html.escape(_clip(np['title'], 70))}</b> ({len(np['video_ids'])} video)")
+            if np.get("description"):
+                lines.append(f"  <i>Desc:</i> {html.escape(_clip(np['description'], 110))}")
+            for vt in np.get("video_titles", [])[:6]:
+                lines.append(f"  ↳ {html.escape(_clip(vt, 55))}")
+            extra = len(np.get("video_titles", [])) - 6
+            if extra > 0:
+                lines.append(f"  ↳ <i>… e altri {extra} video</i>")
 
-    if plan["add_to_existing"]:
-        lines.append("\n<b>📥 Video da aggiungere:</b>")
+    if plan.get("add_to_existing"):
+        lines.append("
+<b>📥 VIDEO DA AGGIUNGERE</b>")
         for add in plan["add_to_existing"]:
-            sample = ", ".join(t[:28] for t in add["video_titles"][:3])
-            more = f" +{len(add['video_ids']) - 3}" if len(add["video_ids"]) > 3 else ""
-            lines.append(f"• <b>{html.escape(add['playlist_title'])}</b> (+{len(add['video_ids'])}): <i>{html.escape(sample)}{more}</i>")
+            pl_url = f"https://www.youtube.com/playlist?list={add['playlist_id']}"
+            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(add["playlist_title"], 55))}</a>'
+            lines.append(f"• {pl_link} (<b>+{len(add['video_ids'])}</b>)")
+            if add.get("reason"):
+                lines.append(f"  <i>Motivo:</i> {html.escape(_clip(add['reason'], 110))}")
+            for vt in add.get("video_titles", [])[:6]:
+                lines.append(f"  ↳ + {html.escape(_clip(vt, 55))}")
+            extra = len(add.get("video_titles", [])) - 6
+            if extra > 0:
+                lines.append(f"  ↳ <i>… e altri {extra} video</i>")
 
-    if plan["remove_from_existing"]:
-        lines.append("\n<b>🗑️ Video da rimuovere:</b>")
-        for rem in plan["remove_from_existing"][:6]:
+    if plan.get("remove_from_existing"):
+        lines.append("
+<b>🗑️ VIDEO DA RIMUOVERE</b>")
+        for rem in plan["remove_from_existing"][:8]:
+            pl_url = f"https://www.youtube.com/playlist?list={rem['playlist_id']}"
+            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(rem["playlist_title"], 45))}</a>'
             lines.append(
-                f"• <b>{html.escape(rem['playlist_title'])}</b>: {html.escape(rem['video_title'][:32])} "
-                f"<i>({html.escape(rem['reason'])})</i>"
+                f"• Da {pl_link}: <b>{html.escape(_clip(rem['video_title'], 50))}</b>
+"
+                f"  <i>Motivo:</i> {html.escape(_clip(rem.get('reason', 'Fuori tema'), 90))}"
             )
-        if len(plan["remove_from_existing"]) > 6:
-            lines.append(f"  … e altri {len(plan['remove_from_existing']) - 6}")
+        extra_rem = len(plan["remove_from_existing"]) - 8
+        if extra_rem > 0:
+            lines.append(f"  <i>… e altre {extra_rem} rimozioni</i>")
 
-    lines.append(f"\n⚙️ Totale operazioni: <b>{plan['total_ops']}</b>")
-    return "\n".join(lines)[:3900]
+    footer = f"
+⚙️ <b>Totale operazioni API:</b> {plan['total_ops']}"
+
+    # Assembla rispettando il limite Telegram senza mai tagliare tag HTML a meta
+    max_len = 3850 - len(footer)
+    out = []
+    cur_len = 0
+    truncated = False
+    for line in lines:
+        add_len = len(line) + 1
+        if cur_len + add_len > max_len:
+            truncated = True
+            break
+        out.append(line)
+        cur_len += add_len
+
+    if truncated:
+        out.append("<i>… (elenco abbreviato per limite lunghezza Telegram)</i>")
+    out.append(footer)
+    return "
+".join(out)
 
 
 def send_proposal_to_telegram(proposal: dict):
@@ -363,6 +417,7 @@ def send_proposal_to_telegram(proposal: dict):
             "text": msg,
             "parse_mode": "HTML",
             "reply_markup": kb,
+            "disable_web_page_preview": True,
         },
     )
 

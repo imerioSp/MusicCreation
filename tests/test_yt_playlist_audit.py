@@ -68,5 +68,47 @@ class TestYtPlaylistAudit(unittest.TestCase):
         self.assertEqual(res["errors"], [])
 
 
+
+    def test_build_proposal_message_lists_videos_reasons_and_links(self):
+        proposal = {
+            "id": "pl_1_spim",
+            "channel": "spim",
+            "plan": {
+                "rationale": "Raggruppa le versioni multilingua e rimuove un duplicato.",
+                "new_playlists": [{
+                    "title": "TOC TOC — All Languages",
+                    "description": "Tutte le versioni multilingua di TOC TOC.",
+                    "video_ids": ["v1", "v2"],
+                    "video_titles": ["TOC TOC in Italiano", "TOC TOC auf Deutsch"],
+                }],
+                "add_to_existing": [{
+                    "playlist_id": "PL_EXISTING",
+                    "playlist_title": "AI Covers",
+                    "video_ids": ["v3"],
+                    "video_titles": ["Sigma Boy in Italiano"],
+                    "reason": "Hit multilingua mancante dalla raccolta principale",
+                }],
+                "remove_from_existing": [{
+                    "playlist_id": "PL_EXISTING",
+                    "playlist_title": "AI Covers",
+                    "playlist_item_id": "item_dup",
+                    "video_id": "v1",
+                    "video_title": "TOC TOC in Italiano",
+                    "reason": "Duplicato nella playlist",
+                }],
+                "total_ops": 5,
+            },
+        }
+        msg = ypa.build_proposal_message(proposal)
+        self.assertIn("➕ 1 nuove | 📥 +3 video | 🗑️ -1 video", msg)
+        self.assertIn("TOC TOC in Italiano", msg)
+        self.assertIn("TOC TOC auf Deutsch", msg)
+        self.assertIn("https://www.youtube.com/playlist?list=PL_EXISTING", msg)
+        self.assertIn("Hit multilingua mancante", msg)
+        self.assertIn("Duplicato nella playlist", msg)
+        self.assertEqual(msg.count("<b>"), msg.count("</b>"))
+        self.assertEqual(msg.count("<i>"), msg.count("</i>"))
+        self.assertLessEqual(len(msg), 4000)
+
 if __name__ == "__main__":
     unittest.main()
