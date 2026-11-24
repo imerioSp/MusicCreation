@@ -166,7 +166,13 @@
     "prompt_version": 1,
     "bpm": 145,
     "thumbnail_hook": "SUGAR RUSH DROP",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "yt_stats": {
+      "views": 3,
+      "likes": 0,
+      "comments": 0,
+      "score": 3.0
+    }
   },
   {
     "channel": "spim ai project (Traduzioni)",

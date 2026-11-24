@@ -1,13 +1,12 @@
 {
-  "version": 1,
-  "last_updated": "init",
-  "previous_snapshot": null,
+  "version": 2,
+  "last_updated": "2026-11-24 22:49 UTC",
   "songwriting": {
     "itphonk": {
       "learned_guidelines": [
-        "Inserisci un hook vocale parlato o meme riconoscibile nei primi 3 secondi prima del drop.",
-        "Mantieni il BPM tra 135 e 148 per Brazilian Funk / Italian Phonk e Drift Phonk.",
-        "Usa titoli brevi identici alla query cercata su TikTok e Spotify (max 5 parole)."
+        "Campiona tormentoni TV o meme cult italiani riconoscibili nei primi 3 secondi prima del drop funk.",
+        "Mantieni il BPM tra 135 e 145 con ritmo Brazilian Phonk sincopato e bassi 808 distorti.",
+        "Usa titoli brevi composti da 'Citazione Meme' + 'Funk' per massimizzare la SEO organica."
       ],
       "top_examples": [
         "Ciao sono Enrico Papi Funk"
@@ -15,9 +14,9 @@
     },
     "spim": {
       "learned_guidelines": [
-        "Scegli un ritornello semplicissimo, ripetitivo e memeable che spinga il replay immediato.",
-        "Titolo esatto del meme o della query cercata dagli utenti (max 4-5 parole).",
-        "Drop energico entro i primi 5-8 secondi per massimizzare la retention su Shorts e TikTok."
+        "Cavalca viral food e trend TikTok globali su base Eurodance ad alta energia a 140-148 BPM.",
+        "Crea hook vocali brevissimi e ossessivi con drop esplosivo entro i primi 5-8 secondi.",
+        "Usa come titolo il nome esatto del prodotto o meme senza suffissi per dominare la ricerca."
       ],
       "top_examples": [
         "Chicken Potato"
@@ -25,9 +24,9 @@
     },
     "traduzioni": {
       "learned_guidelines": [
-        "Adatta la metrica e le sillabe alla melodia originale invece di fare una traduzione letterale.",
-        "Mantieni in inglese o lingua originale le parole-gancio del ritornello piu riconoscibili su TikTok.",
-        "Dai priorita SEO a italiano, ceco e mercati europei a bassa competizione (albanese, greco, polacco)."
+        "Evita titoli bilingue agglomerati; rilascia tracce singole dedicate a un unico mercato target.",
+        "Adatta metrica e rime alla lingua d'arrivo preservando le sole keyword virali universali nell'hook.",
+        "Dai priorita SEO a lingue europee a bassa concorrenza (ceco, polacco, greco) con release dedicate."
       ],
       "top_examples": [
         "Sigma Boy in Italiano",
@@ -37,14 +36,65 @@
   },
   "cover_art": {
     "learned_guidelines": [
-      "Soggetto centrale enorme, ad altissimo contrasto e leggibile anche in miniatura mobile.",
-      "Palette cromatica satura con un solo colore dominante forte per far risaltare il visualizer."
+      "Divieto assoluto di inserire testo, loghi o caratteri: componi solo arte visiva pura.",
+      "Soggetto centrale enorme e a contrasto netto, immediatamente distinguibile in miniatura mobile.",
+      "Palette cromatica satura con una sola tinta dominante per spiccare nei feed di Shorts e TikTok."
     ]
   },
   "ideas": {
     "learned_guidelines": [
-      "Dai priorita a trend con finestra attiva nelle ultime 24-48 ore e bassa saturazione su YouTube.",
-      "Mantieni sempre 2 idee allineate ai benchmark vincenti e 1 idea esplorativa fuori schema (regola 80/20)."
+      "Regola 80/20: 2 idee su food trends o citazioni cult consolidate e 1 idea esplorativa innovativa.",
+      "Intercetta trend e snack virali esplosi nelle ultime 24-48 ore prima della saturazione musicale.",
+      "Scarta format clone bilingue nel titolo; approva solo concept unici con focus di mercato preciso."
     ]
+  },
+  "previous_snapshot": {
+    "version": 1,
+    "last_updated": "init",
+    "songwriting": {
+      "itphonk": {
+        "learned_guidelines": [
+          "Inserisci un hook vocale parlato o meme riconoscibile nei primi 3 secondi prima del drop.",
+          "Mantieni il BPM tra 135 e 148 per Brazilian Funk / Italian Phonk e Drift Phonk.",
+          "Usa titoli brevi identici alla query cercata su TikTok e Spotify (max 5 parole)."
+        ],
+        "top_examples": [
+          "Ciao sono Enrico Papi Funk"
+        ]
+      },
+      "spim": {
+        "learned_guidelines": [
+          "Scegli un ritornello semplicissimo, ripetitivo e memeable che spinga il replay immediato.",
+          "Titolo esatto del meme o della query cercata dagli utenti (max 4-5 parole).",
+          "Drop energico entro i primi 5-8 secondi per massimizzare la retention su Shorts e TikTok."
+        ],
+        "top_examples": [
+          "Chicken Potato"
+        ]
+      },
+      "traduzioni": {
+        "learned_guidelines": [
+          "Adatta la metrica e le sillabe alla melodia originale invece di fare una traduzione letterale.",
+          "Mantieni in inglese o lingua originale le parole-gancio del ritornello piu riconoscibili su TikTok.",
+          "Dai priorita SEO a italiano, ceco e mercati europei a bassa competizione (albanese, greco, polacco)."
+        ],
+        "top_examples": [
+          "Sigma Boy in Italiano",
+          "Sigma Boy v cestine"
+        ]
+      }
+    },
+    "cover_art": {
+      "learned_guidelines": [
+        "Soggetto centrale enorme, ad altissimo contrasto e leggibile anche in miniatura mobile.",
+        "Palette cromatica satura con un solo colore dominante forte per far risaltare il visualizer."
+      ]
+    },
+    "ideas": {
+      "learned_guidelines": [
+        "Dai priorita a trend con finestra attiva nelle ultime 24-48 ore e bassa saturazione su YouTube.",
+        "Mantieni sempre 2 idee allineate ai benchmark vincenti e 1 idea esplorativa fuori schema (regola 80/20)."
+      ]
+    }
   }
 }
