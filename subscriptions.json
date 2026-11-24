@@ -5,13 +5,13 @@
     "status": "active",
     "account": "imerio91@gmail.com",
     "service": "TIM Linea Fissa",
-    "amount_eur": 0.0,
+    "amount_eur": 40.89,
     "frequency": "monthly",
     "next_renewal_date": "2026-12-09",
-    "notes": "Fattura Novembre 2026 con scadenza 09/12/2026. Importo non riportato nell'anteprima email.",
+    "notes": "[PDF] Novembre 2026 | RZ04547566 | Addebito su conto ING BANK. Include TIM WiFi Casa Fibra e TIMVISION Intrattenimento.",
     "last_alerted_for": "",
     "created_at": 1795517636,
-    "updated_at": 1795536447
+    "updated_at": 1795545945
   },
   {
     "id": "s_1795519466_2",
@@ -35,10 +35,10 @@
     "service": "American Express Estratto Conto",
     "amount_eur": 0.0,
     "frequency": "monthly",
-    "next_renewal_date": "2026-12-24",
-    "notes": "Estratto conto carta pronto da consultare online.",
+    "next_renewal_date": "2026-11-24",
+    "notes": "Estratto conto mensile emesso e disponibile al saldo; importo non esplicitato nel testo preview.",
     "last_alerted_for": "2026-11-24",
     "created_at": 1795519466,
-    "updated_at": 1795536447
+    "updated_at": 1795545945
   }
 ]

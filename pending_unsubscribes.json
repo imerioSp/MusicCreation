@@ -297,5 +297,83 @@
     "unsubscribe_url": "https://email.beatport.com/7UWJ-33ATD-ADF9776D03C0EFF6443W9JAA50E4769CAF75F5-DUC5C/uauto.aspx",
     "unsubscribe_mailto": "mailto:listunsubscribe-7UWJ-33ATD-ADF9776D03C0EFF6443W9JAA50E4769CAF75F5-DUC5C@email.beatport.com",
     "one_click": true
+  },
+  {
+    "id": "u_1795545945_1",
+    "status": "pending",
+    "timestamp": 1795545945,
+    "account": "imerio.spagnuolo@gmail.com",
+    "sender_name": "Amazon.it",
+    "sender_email": "promotion-it@amazon.it",
+    "sample_subject": "Tech Hub di Amazon: Nuove tecnologie, nuove possibilità",
+    "reason": "Comunicazioni promozionali frequenti e offerte generiche tech di Amazon",
+    "unsubscribe_url": "https://www.amazon.it/gp/r.html?C=3UAJZW97QP89U&K=E1TO6THYZ04Y&M=urn:rtn:msg:2026112409161834948f20b446467db8e34a0c3730p0eu&R=3SFIN73WEHB51&T=X&U=https%3A%2F%2Fwww.amazon.it%2Fgp%2Fgss%2Fo%2F1.yobwt.A3K7yzf8iMGI.37RdkDkpD6zylrROu3d-IG25bLBE5g1y26mpsB2rUZSg&H=DLV8V2ULMNTFQN8ZHPEHMDKI5UIA",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795545945_2",
+    "status": "pending",
+    "timestamp": 1795545945,
+    "account": "imerio91@gmail.com",
+    "sender_name": "UPS",
+    "sender_email": "ups@emails.ups.com",
+    "sample_subject": "Preparati alla STAGIONE DI PICCO con UPS!",
+    "reason": "Newsletter commerciale e promozionale stagionale non richiesta",
+    "unsubscribe_url": "https://go.ups.com/u/OTM1LUtLRS0yNDAAAAGlrAZ0a50PBIJBBIK-3xnh8Rqn_jvXB8mMmnag2_8OrNr4cWwP80mTOXuKXUe-A5XLlXhLCi4=?emailAddress=OTM1LUtLRS0yNDAAAAGlrAZ0ZYclV5nxhTKX4d2WQaRFBf34jjOddewAMRPdj-8kgJWzMCOYSh74DUpHxCbwHoM",
+    "unsubscribe_mailto": "mailto:O53FMVTVNZJFS3TLKVUFKZ2XHFQVOZBXPB2G2Q3RG5BWI2CRKU3EQ3RUMJUTIVCEO5RFCPI=.263248.94502.9@unsub-ab.mktomail.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795545945_3",
+    "status": "pending",
+    "timestamp": 1795545945,
+    "account": "imerio91@gmail.com",
+    "sender_name": "GenAI Works tramite LinkedIn",
+    "sender_email": "newsletters-noreply@linkedin.com",
+    "sample_subject": "👑 Jensen Huang is back as NVIDIA CEO",
+    "reason": "Newsletter LinkedIn GenAI Works ad alto volume",
+    "unsubscribe_url": "https://www.linkedin.com/series-notifications/?action=unsubscribe&memberToken=ADoAABdp_vABYd1WNZhl6c7n02ZjzeV_u2N-vtA&newsletterId=7075090904906149891&newsletterTitle=The Atlas&lipi=urn%3Ali%3Apage%3Aemail_email_series_follow_newsletter_01%3BnD0KaYazQRarJSD3BfN2%2FA%3D%3D&midToken=AQHuZXrpoLDrXQ&midSig=1nfWmAxhzUCYw1&ek=email_series_follow_newsletter_01&e=6hvjsg-mwtmxokw-43&eid=6hvjsg-mwtmxokw-43&m=unsub&ts=unsub&li=0&t=plh",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795545945_4",
+    "status": "pending",
+    "timestamp": 1795545945,
+    "account": "imerio.spagnuolo@gmail.com",
+    "sender_name": "Netflix",
+    "sender_email": "info@members.netflix.com",
+    "sample_subject": "Imerio, ecco i contenuti in arrivo su Netflix",
+    "reason": "Newsletter periodica con trailer e anticipazioni catalogo streaming",
+    "unsubscribe_url": "https://www.netflix.com/notificationsettings/email?id=BgjtwevcAxKOAWljZe5k845a8iXZ3eI28dOIRKvYXE%2Bbb97u2VhpIYTGHs1vv5q5yJVCNXEeanFxNw%2FJr7WtnNkZ0mLoeJqHdRspDaudbNcpuR8TRCh3M62Mz9S8mJ3tJlJn0wJsz6xk3nlKzyfwbjIB23%2F%2Fg2v0B79TNByJ0MiMnrP7XOwTIjM9XUtq%2FcjaoNDcAsIk13EYBiIOCgxgJY1Kf2YoUS7qWjk%3D&lnktrk=EVO&g=63579b4d-f2ee-499c-acf3-82a173e424c3&lkid=unsubscribe_link&mid=none",
+    "unsubscribe_mailto": "mailto:SzNFSzJZWUpKTkZKRktZMzRCUUpRWFpUQ1k3QUI0@unsubscribe.netflix.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795545945_5",
+    "status": "pending",
+    "timestamp": 1795545945,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Fourthwall",
+    "sender_email": "no-reply@fourthwall.com",
+    "sample_subject": "Your game plan to sell more this weekend",
+    "reason": "Email marketing promozionale su vendite e sconti stagionali",
+    "unsubscribe_url": "https://go.fourthwall.com/hs/subscription-preferences/v2/unsubscribe-all?data=aM2L-Qv5bykJW7bmQw373m7jVN6Jdjh52mGJYW8czrwk6B514DW18BBKb1bRv1bW7tnSST6wTZV2W3MZHtH48zWQ6W8f89F14Qs_7DW7Bcd736xPRH6W2ddcC_7nSK_LW79KxtS2h1_bqW1Hr2c63FY04qn60vjZN3G3",
+    "unsubscribe_mailto": "mailto:1axdjuw0qtqptadny7ldzufpot1mh4exmynrc3-spimaiproject=gmail.com@bf05x.hubspotemail.net?subject=unsubscribe",
+    "one_click": true
+  },
+  {
+    "id": "u_1795545945_6",
+    "status": "pending",
+    "timestamp": 1795545945,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Sabreen from Buffer",
+    "sender_email": "onboarding@buffermail.com",
+    "sample_subject": "Turn your first post into 3x the content",
+    "reason": "Email automatizzate di onboarding e promozionali di Buffer",
+    "unsubscribe_url": "https://email-links.buffermail.com/unsubscribe/dgSoqQUBANOCmg3RgpoNAaIMx3C_3xud2Rvljyy0hg==?sig=e4765f55fd1f848d69dbd49e025053af",
+    "unsubscribe_mailto": "mailto:14R3F6VP5D6CI3KFJAUAQBU4CTIG5DAU2BUA2EDGHOC756G453EN6LDZMWSDA@unsubscribe2.customer.io",
+    "one_click": true
   }
 ]
