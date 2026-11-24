@@ -376,5 +376,18 @@ class TestWebhook(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         mock_fn.assert_not_called()
 
+
+    @patch("api.webhook.handle_ideas_command")
+    def test_ideas_command_invoked(self, mock_fn):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/ideas"}})
+        self.assertEqual(resp.status_code, 200)
+        mock_fn.assert_called_once_with(10)
+
+    @patch("api.webhook.handle_ytstats_command")
+    def test_ytstats_command_invoked(self, mock_fn):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/ytstats"}})
+        self.assertEqual(resp.status_code, 200)
+        mock_fn.assert_called_once_with(10)
+
 if __name__ == "__main__":
     unittest.main()

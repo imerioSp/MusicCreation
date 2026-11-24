@@ -25,6 +25,9 @@ DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/r
 YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
 YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
 YT_AUDIT_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/yt_catalog_audit.yml/dispatches"
+IDEAS_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/ideas_cron.yml/dispatches"
+YT_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_history.json"
+YT_PROMPTS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_prompts.json"
 PENDING_MAILS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_emails.json"
 SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
 PENDING_UNSUBS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/pending_unsubscribes.json"
@@ -327,6 +330,62 @@ def handle_status_command(chat_id):
 
 
 
+def handle_ideas_command(chat_id):
+    try:
+        r = requests.post(IDEAS_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        if r.status_code == 204:
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": "💡 <b>Generazione idee avviata!</b>\nSto cercando nuovi trend virali per ItPhonk, spim ai project e Traduzioni su GitHub Actions.",
+                "parse_mode": "HTML",
+            })
+        else:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore avvio /ideas (HTTP {r.status_code})."})
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /ideas: {str(e)[:150]}"})
+
+
+def handle_ytstats_command(chat_id):
+    try:
+        hist = _gh_get_json_content(YT_HISTORY_URL)
+        prompts_cfg = _gh_get_json_content(YT_PROMPTS_URL)
+        proposals = _gh_get_json_content(YT_PROPOSALS_URL)
+
+        prompt_ver = prompts_cfg.get("version", 1) if isinstance(prompts_cfg, dict) else 1
+        evaluated = [h for h in hist if h.get("evaluated")]
+        pending_eval = [h for h in hist if not h.get("evaluated")]
+        pending_props = sum(1 for pr in proposals if pr.get("status") == "pending")
+
+        deltas = [float(h["delta_vpd_pct"]) for h in evaluated if isinstance(h.get("delta_vpd_pct"), (int, float))]
+        avg_delta = (sum(deltas) / len(deltas)) if deltas else None
+        avg_txt = f"{avg_delta:+.1f}%" if avg_delta is not None else "N/D"
+
+        lines = [
+            "📊 <b>Statistiche YouTube Catalog Audit</b>\n",
+            f"• <b>Versione Prompt Audit:</b> v{html.escape(str(prompt_ver))}",
+            f"• <b>Proposte in attesa su Telegram:</b> {pending_props}",
+            f"• <b>Modifiche applicate:</b> {len(hist)} (valutate 14gg: {len(evaluated)}, in attesa: {len(pending_eval)})",
+            f"• <b>Delta medio views/giorno (valutate):</b> <b>{html.escape(avg_txt)}</b>",
+        ]
+
+        if evaluated:
+            lines.append("\n<b>Ultime valutazioni 14gg:</b>")
+            for item in reversed(evaluated[-4:]):
+                vid = html.escape(str(item.get("video_id", "")))
+                ch = html.escape(str(item.get("channel", "")))
+                d_val = item.get("delta_vpd_pct")
+                d_str = f"{float(d_val):+.1f}%" if isinstance(d_val, (int, float)) else "N/D"
+                lines.append(f"• <code>{vid}</code> ({ch}): <b>{html.escape(d_str)}</b>")
+
+        tg_post("sendMessage", {
+            "chat_id": chat_id,
+            "text": "\n".join(lines),
+            "parse_mode": "HTML",
+        })
+    except Exception as e:
+        tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /ytstats: {str(e)[:150]}"})
+
+
 def handle_ytaudit_command(chat_id):
     try:
         r = requests.post(YT_AUDIT_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
@@ -349,7 +408,9 @@ def handle_help_command(chat_id):
         "• /spese — Riepilogo abbonamenti attivi e prossime scadenze\n"
         "• /curators — Stato CRM curatori Spotify e risposte\n"
         "• /status — Ultime esecuzioni dei workflow GitHub Actions\n"
+        "• /ideas — Avvia subito la ricerca di nuove idee virali\n"
         "• /ytaudit — Avvia subito la scansione e ottimizzazione catalogo YouTube\n"
+        "• /ytstats — Metriche e stato apprendimento YouTube Audit\n"
         "• /help — Mostra questo menu"
     )
     tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
@@ -625,8 +686,12 @@ def webhook():
                 handle_curators_command(chat_id)
             elif cmd == "/status":
                 handle_status_command(chat_id)
+            elif cmd == "/ideas":
+                handle_ideas_command(chat_id)
             elif cmd == "/ytaudit":
                 handle_ytaudit_command(chat_id)
+            elif cmd == "/ytstats":
+                handle_ytstats_command(chat_id)
             elif cmd in ("/help", "/start"):
                 handle_help_command(chat_id)
     return "OK", 200
