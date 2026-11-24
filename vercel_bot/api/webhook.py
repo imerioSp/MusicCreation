@@ -415,7 +415,6 @@ def handle_help_command(chat_id):
     )
     tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
 
-
 def handle_callback(call):
     call_id = call["id"]
     user_id = str(call.get("from", {}).get("id", ""))
