@@ -883,9 +883,7 @@ def _ensure_ai_disclosure_in_description(description: str) -> str:
     if "creato con ia" in low or "creato con ai" in low or "ai-generated" in low or "strumenti di ia" in low:
         return desc[:5000]
     note = "⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI)."
-    candidate = f"{desc}
-
-{note}".strip() if desc else note
+    candidate = f"{desc}\n\n{note}".strip() if desc else note
     return candidate[:5000]
 
 
