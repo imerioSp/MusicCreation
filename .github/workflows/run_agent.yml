@@ -132,7 +132,7 @@ jobs:
         env:
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
-          BUFFER_API_TOKEN_ITPHONK: ${{ secrets.BUFFER_API_TOKEN_ITPHONK }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
           BUFFER_MODE: addToQueue
         run: |
           if [ -f notify_buffer.py ]; then

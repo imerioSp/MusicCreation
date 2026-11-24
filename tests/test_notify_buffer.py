@@ -39,7 +39,7 @@ class TestNotifyBuffer(unittest.TestCase):
 
     @patch("notify_buffer.get_buffer_channels")
     def test_main_skips_itphonk_if_token_missing(self, mock_ch):
-        with patch.object(nb, "BUFFER_API_TOKEN_SPIM", "tok_spim"),              patch.object(nb, "BUFFER_API_TOKEN_ITPHONK", ""),              patch.object(nb, "ARTIST", "ItPhonk"):
+        with patch.object(nb, "BUFFER_API_TOKEN_SPIM", "tok_spim"),              patch.object(nb, "BUFFER_API_ITPHONK", ""),              patch.object(nb, "ARTIST", "ItPhonk"):
             nb.main()
         mock_ch.assert_not_called()
 
