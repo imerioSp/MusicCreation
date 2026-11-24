@@ -2396,10 +2396,10 @@
     "batch_id": "b1795555588",
     "channel": "spim",
     "video_id": "gYn57fqN3D8",
-    "status": "approved_meta",
+    "status": "applied_meta",
     "prompt_version": 8,
     "created_at": "2026-11-24T21:28:42.160807+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1795555588_gYn57fqN3D8.jpg",
+    "preview_thumb_path": null,
     "current": {
       "channel": "spim",
       "video_id": "gYn57fqN3D8",
