@@ -157,7 +157,10 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
                 outcomes.append("⚠️ instagram (no Promo Card)")
                 continue
 
-            due_utc, due_lbl = smart_scheduler.compute_best_schedule(svc, artist=artist, market="Italian", min_lead_hours=1.0)
+            booked_ch = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch["id"])
+            due_utc, due_lbl = smart_scheduler.compute_best_schedule(
+                svc, artist=artist, market="Italian", min_lead_hours=1.0, booked_datetimes_utc=booked_ch
+            )
             res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
             if res.get("message"):
                 outcomes.append(f"❌ {svc}")

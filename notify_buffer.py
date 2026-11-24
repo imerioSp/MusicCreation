@@ -67,7 +67,44 @@ def get_buffer_channels() -> list[dict]:
     }
     """
     ch_data = buffer_graphql(ch_query, {"input": {"organizationId": org_id}})
-    return ch_data.get("channels", [])
+    channels = ch_data.get("channels", [])
+    for ch in channels:
+        ch["organizationId"] = org_id
+    return channels
+
+
+def get_buffer_scheduled_datetimes(org_id: str, channel_id: str) -> list[datetime]:
+    """Legge da Buffer i post gia programmati sul canale per evitare accavallamenti nello stesso giorno."""
+    if not org_id or not channel_id:
+        return []
+    query = """
+    query GetScheduledPosts($input: PostsInput!) {
+      posts(input: $input) {
+        edges {
+          node {
+            id
+            dueAt
+          }
+        }
+      }
+    }
+    """
+    try:
+        data = buffer_graphql(
+            query,
+            {"input": {"organizationId": org_id, "filter": {"channelIds": [channel_id], "status": ["scheduled"]}}},
+            retries=1,
+        )
+        edges = data.get("posts", {}).get("edges", [])
+        booked = []
+        for edge in edges:
+            due = smart_scheduler.parse_utc_iso((edge.get("node") or {}).get("dueAt", ""))
+            if due:
+                booked.append(due)
+        return sorted(booked)
+    except Exception as e:
+        print(f"[Buffer] Lettura backlog canale {channel_id} saltata ({e}), proseguo senza vincoli backlog.")
+        return []
 
 
 def get_drive_files(folder_name: str) -> list[dict]:
@@ -287,9 +324,16 @@ def main():
             outcomes.append(f"⚠️ {svc} (no video)")
             continue
 
+        booked_ch = get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch_id)
+        if booked_ch:
+            print(f"-> Backlog Buffer ({svc}): {len(booked_ch)} post gia programmati.")
         not_before = (yt_pub_dt + timedelta(minutes=15)) if (svc == "threads" and yt_pub_dt) else yt_pub_dt
         due_utc, due_lbl = smart_scheduler.compute_best_schedule(
-            svc, artist=ARTIST, market=market, not_before_utc=not_before
+            svc,
+            artist=ARTIST,
+            market=market,
+            not_before_utc=not_before,
+            booked_datetimes_utc=booked_ch,
         )
         text = copies.get(svc, copies["tiktok"])
         result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url, due_at=due_utc)

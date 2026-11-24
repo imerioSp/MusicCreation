@@ -891,13 +891,29 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     base_desc = song_data["youtube_description"].strip()
     has_hashtags = "#" in base_desc
     tz = smart_scheduler.resolve_timezone(MARKET)
-    best_hour = smart_scheduler.detect_best_youtube_hour(youtube, tz)
+    yt_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+    best_hour = yt_sched["best_hour"]
+    best_days = yt_sched["best_weekdays"]
+    booked_yt = yt_sched["booked_datetimes"]
+    if booked_yt:
+        print(f"-> Rilevati {len(booked_yt)} video gia programmati nel backlog YouTube {channel_label}.")
+
     yt_long_utc, yt_long_lbl = smart_scheduler.compute_best_schedule(
-        "youtube", artist=channel_label, market=MARKET, preferred_local_hour=best_hour
+        "youtube",
+        artist=channel_label,
+        market=MARKET,
+        preferred_local_hour=best_hour,
+        preferred_weekdays=best_days,
+        booked_datetimes_utc=booked_yt,
     )
-    yt_short_utc, yt_short_lbl = smart_scheduler.compute_best_schedule(
-        "youtube_short", artist=channel_label, market=MARKET, preferred_local_hour=best_hour
-    )
+    # Lo Short esce 30 minuti dopo il video 16:9 sullo stesso giorno scelto
+    from datetime import datetime, timedelta
+    yt_long_dt = datetime.fromisoformat(yt_long_utc.replace("Z", "+00:00"))
+    yt_short_dt = yt_long_dt + timedelta(minutes=30)
+    yt_short_utc = yt_short_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    day_names = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
+    s_loc = yt_short_dt.astimezone(tz)
+    yt_short_lbl = f"{day_names[s_loc.weekday()]} {s_loc.strftime('%d/%m %H:%M %Z')}"
     print(f"-> Programmazione ottimale calcolata: Video 16:9 {yt_long_lbl} | Short 18s {yt_short_lbl}")
 
     with open(os.path.join(OUTPUT_DIR, "schedule_info.json"), "w", encoding="utf-8") as sf:
