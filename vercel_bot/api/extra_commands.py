@@ -184,7 +184,15 @@ def handle_extra_command(text, chat_id, ctx):
             lines.append(f"⚠️ <b>Proposte senza OK/KO ({len(no_decision)})</b> — indicami <b>OK</b> o <b>KO</b>:")
             lines.extend(no_decision[:15])
 
-        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines)[:4000], "parse_mode": "HTML"})
+        safe_lines = []
+        cur_len = 0
+        for ln in lines:
+            add_len = len(ln) + (1 if safe_lines else 0)
+            if cur_len + add_len > 3900:
+                break
+            safe_lines.append(ln)
+            cur_len += add_len
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(safe_lines), "parse_mode": "HTML"})
         return True
     # 2) /genera canale | genere | prompt [| mercato]  OPPURE  /genera canale prompt (rapido mobile)
     if cmd == "/genera":

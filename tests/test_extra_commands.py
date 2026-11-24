@@ -34,6 +34,10 @@ class TestExtraCommands(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         sent_text = mock_tg.call_args.args[1]["text"]
         self.assertIn("Elementi in attesa (3)", sent_text)
+        self.assertIn("Dettaglio analitico", sent_text)
+        self.assertIn("Dettaglio puntuale", sent_text)
+        self.assertIn("OK", sent_text)
+        self.assertIn("KO", sent_text)
 
     @patch("api.webhook.tg_post")
     @patch("api.webhook.trigger_music_workflow", return_value=(True, "ItPhonk"))
