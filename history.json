@@ -178,5 +178,38 @@
     "market": "Czech",
     "id": "1795550283_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Signora I Limoni Funk",
+    "summary": "Concept & gancio vocale: campionamento istantaneo nei primi 2 secondi del celebre meme cult italiano 'Signoraaaa! I limoniiii!'. BPM a 132, stile Brazilian Funk / Italian Phonk con percussioni favela sincopate, cowbell metallici e linea di basso 808 distorta. Finestra temporale sempreverde ad altissimo tasso di viralità su TikTok/Reels per POV, gaming e meme ironici italiani. Strategia Short+video: Short di 15 secondi con drop esplosivo sincronizzato all'urlo 'I Limoni!' e rimando diretto a Spotify per cavalcare la ricerca organica dell'audio.",
+    "prompt": "Aggressive Brazilian Funk and Italian Phonk fusion, 132 BPM, heavy distorted 808 sub bass, bouncy favela funk percussion, crisp cowbell syncopation, raw Italian vocal shout 'Signora i limoni' chopped and pitched as a rhythmic hook, energetic build-up, explosive brass stabs, dark underground drift phonk textures mixed with baile club groove, high energy.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795560581_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Buldak Carbonara",
+    "summary": "Concept & gancio vocale: traccia dance/nonsense costruita sul fenomeno food globale dei noodle 'Buldak Carbonara', onnipresente nei feed ASMR e mukbang di TikTok e YouTube. BPM a 145, stile Eurodance revival / Hard Techno con lead supersaw squillanti e hook vocale ipnotico e ultra-ripetitivo ('Buldak! Carbonara! Spicy, creamy, Buldak!'). Finestra attiva eccellente e assenza quasi totale di brani dance indicizzati con questo titolo esatto su Spotify, ideale per superare rapidamente la soglia dei 1.000 ascolti organici tramite query search spontanea.",
+    "prompt": "Energetic Eurodance and Hard Dance track, 145 BPM, euphoric fast supersaw synth leads, punchy 909 kick, rolling bassline, funny pitched female and male vocal chops repeating 'Buldak Carbonara, Buldak Buldak Carbonara, spicy spicy so creamy', 90s rave party energy, playful meme dance hook, catchy breakdown, high octane club anthem.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795560581_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "APT. v češtině & in Italiano (AI Multilingual Version)",
+    "summary": "Concept & adattamento: cover e adattamento AI multilingua del mega-tormentone pop/dance globale 'APT.', preservando l'iconico chant coreano 'Apateu' e traducendo strofe e bridge in ceco (CS) e italiano (IT), con potenziale di espansione bonus verso i mercati polacco (PL) e slovacco (SK) a bassissima saturazione. Strategia Short+video: clip comparativo verticale con split-screen 'Come suona in Ceco vs Italiano' con sottotitoli bilingue dinamici a schermo per stimolare commenti e watch-time, collegato al visualizer integrale sul canale YouTube.",
+    "prompt": "Upbeat 150 BPM Dance-Pop and Pop-Punk crossover, infectious rhythm with punchy drums, bright rhythmic electric guitars, bouncy electro-pop bassline, dual-language vocal arrangement alternating fluent Czech and Italian verses with the iconic catchy chant hook, energetic teen-pop club vibe, polished radio-ready mix, vibrant and euphoric atmosphere.",
+    "genre": "Pop / Dance",
+    "market": "Czech / Italian",
+    "id": "1795560581_3",
+    "status": "proposed"
   }
 ]
