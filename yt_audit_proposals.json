@@ -2716,10 +2716,10 @@
     "batch_id": "b1795559219",
     "channel": "spim",
     "video_id": "VbReUilFHAg",
-    "status": "approved_meta",
+    "status": "applied_meta",
     "prompt_version": 9,
     "created_at": "2026-11-24T22:28:39.371257+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1795559219_VbReUilFHAg.jpg",
+    "preview_thumb_path": null,
     "current": {
       "channel": "spim",
       "video_id": "VbReUilFHAg",
