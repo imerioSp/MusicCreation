@@ -1,48 +1,49 @@
 {
-  "version": 6,
-  "last_updated": "2026-11-24T20:43:12.678654+00:00",
+  "version": 7,
+  "last_updated": "2026-11-24T21:17:45.897864+00:00",
   "previous_snapshot": {
-    "version": 5,
+    "version": 6,
     "guidelines": {
       "itphonk": [
-        "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook in MAIUSCOLO o Title Case).",
-        "Priorita keyword/meme nei primi 40 caratteri per massimizzare il CTR nel feed Shorts.",
-        "Prime 2 righe descrizione: hook con use-case (TikTok trend, car edit, gaming) e link a Spotify.",
-        "Hashtag finali: 3-5 mirati e pertinenti (#phonk, #italianphonk, #shorts, #viral).",
-        "Tag video: nome esatto del meme, varianti ortografiche e sub-generi (drift phonk, brazilian phonk)."
+        "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook in TUTTO MAIUSCOLO o Title Case).",
+        "Priorità assoluta al meme/hook nei primi 40 caratteri per massimizzare il CTR nel feed Shorts.",
+        "Prime 2 righe descrizione: hook contestuale d'uso (TikTok trend, car edit, gaming) e link traccia Spotify.",
+        "Hashtag finali: 3-5 mirati nel testo e nei campi dedicati (#phonk, #italianphonk, #shorts, #viral).",
+        "Tag video: query esatta del meme, varianti fonetiche/slang e sottogeneri (drift phonk, brazilian phonk)."
       ],
       "spim": [
-        "Titolo Remix: NOME TRACCIA (Subgenre Remix) - Artista Originale (con eventuale #Shorts se verticale).",
-        "Titolo Multilingua: TRACCIA auf Deutsch/in English – Artista (Versione Specifica/Mix/AI Cover).",
-        "Titolo Localizzato: TRACCIA (Versione Italiana) – Artista, con titolo traccia sempre in TUTTO MAIUSCOLO.",
-        "Prime 2 righe descrizione: frase SEO con lingua, genere remix, crediti artista e CTA a Spotify/playlist.",
-        "Tag mirati: artista originale, ai cover, lingua adattamento e genere esatto (brazilian funk/phonk).",
-        "Hashtag descrittivi: 3-5 tag finali su artista, sottogenere musicale e lingua di adattamento."
+        "Titolo Traccia SEMPRE in TUTTO MAIUSCOLO: specifica genere/BPM o lingua, es. (Hard Techno Remix 150 BPM).",
+        "Titolo Remix/Shorts: NOME (Subgenre Remix) - Artista Originale con eventuale #Shorts se verticale.",
+        "Titolo Multilingua: NOME auf Deutsch/in English – Artista (Mix/Deutsche Version/AI TikTok Cover).",
+        "Titolo Adattamento: NOME (Versione Italiana) – Artista (AI Cover se generata con AI).",
+        "Prime 2 righe descrizione: frase SEO con lingua, subgenre esatto, crediti originali e link Spotify.",
+        "Tag mirati: combinare artista originale, subgenre (brazilian funk/techno), lingua adattata e 'AI Cover'.",
+        "Hashtag descrittivi: 3-5 tag su artista originale, sottogenere musicale e lingua di destinazione."
       ],
       "thumbnails": [
-        "Soggetto focale nel terzo destro con rim lighting marcato e safe zone timestamp libera in basso a destra.",
+        "Soggetto focale nel terzo destro con rim lighting marcato; safe zone timestamp libera in basso a destra.",
         "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
-        "Testo aggiunto in post-produzione (mai AI): 2-4 parole chiave ad alta leggibilita su smartphone.",
-        "Color grading tematico: tinte scure ed elettriche per Phonk, accese e sature per dance e multilingua."
+        "Testo aggiunto in post-produzione (mai AI): 2-4 parole chiave ad alta leggibilità su smartphone.",
+        "Color grading tematico: tinte scure/neon per Phonk; sature e brillanti per dance, pop e multilingua."
       ]
     }
   },
   "guidelines": {
     "itphonk": [
-      "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook in TUTTO MAIUSCOLO o Title Case).",
-      "Priorità assoluta al meme/hook nei primi 40 caratteri per massimizzare il CTR nel feed Shorts.",
-      "Prime 2 righe descrizione: hook contestuale d'uso (TikTok trend, car edit, gaming) e link traccia Spotify.",
-      "Hashtag finali: 3-5 mirati nel testo e nei campi dedicati (#phonk, #italianphonk, #shorts, #viral).",
-      "Tag video: query esatta del meme, varianti fonetiche/slang e sottogeneri (drift phonk, brazilian phonk)."
+      "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook in ALL CAPS o Title Case).",
+      "Priorità assoluta al meme/citazione virale nei primi 40 caratteri per massimizzare il CTR nello shelf Shorts.",
+      "Prime 2 righe descrizione: scenario virale d'uso (TikTok trend, car/gym edit) e link diretto al brano Spotify.",
+      "Hashtag mirati: 3-5 tag pertinenti (#phonk, #italianphonk, #shorts, #viral) senza sovraccaricare il testo.",
+      "Tag video: query esatta del meme italiano, varianti slang, errori fonetici e sottogeneri (drift, brazilian phonk)."
     ],
     "spim": [
-      "Titolo Traccia SEMPRE in TUTTO MAIUSCOLO: specifica genere/BPM o lingua, es. (Hard Techno Remix 150 BPM).",
-      "Titolo Remix/Shorts: NOME (Subgenre Remix) - Artista Originale con eventuale #Shorts se verticale.",
-      "Titolo Multilingua: NOME auf Deutsch/in English – Artista (Mix/Deutsche Version/AI TikTok Cover).",
-      "Titolo Adattamento: NOME (Versione Italiana) – Artista (AI Cover se generata con AI).",
-      "Prime 2 righe descrizione: frase SEO con lingua, subgenre esatto, crediti originali e link Spotify.",
-      "Tag mirati: combinare artista originale, subgenre (brazilian funk/techno), lingua adattata e 'AI Cover'.",
-      "Hashtag descrittivi: 3-5 tag su artista originale, sottogenere musicale e lingua di destinazione."
+      "Titolo Traccia SEMPRE ALL CAPS: specificare remix/BPM tra parentesi, es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
+      "Adattamenti multilingua: TITOLO in Lingua/auf Deutsch – Artista (Versione/Mix) o TITOLO (Versione [Lingua]) – Artista (AI Cover).",
+      "Se generato con AI, specificare sempre a fine titolo (AI Cover) o (AI TikTok Cover) tra parentesi.",
+      "Per video verticali, aggiungere #Shorts a chiusura titolo mantenendo inalterata la struttura traccia/artista.",
+      "Prime 2 righe descrizione: lingua di adattamento, genere esatto, crediti all'artista originale e link streaming.",
+      "Tag mirati: combinare artista originale, subgenre esatto (brazilian funk/techno), lingua target e dicitura 'AI Cover'.",
+      "Hashtag descrittivi (3-5): artista originale, sottogenere specifico e lingua/mercato di riferimento."
     ],
     "thumbnails": [
       "Soggetto focale nel terzo destro con rim lighting marcato; safe zone timestamp libera in basso a destra.",
