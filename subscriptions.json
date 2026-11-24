@@ -8,10 +8,10 @@
     "amount_eur": 0.0,
     "frequency": "monthly",
     "next_renewal_date": "2026-12-09",
-    "notes": "Fattura Linea Fissa Novembre 2026 con scadenza 09/12/2026. Importo esatto non presente nel testo dell'email.",
+    "notes": "Fattura Novembre 2026 con scadenza 09/12/2026. Importo non riportato nell'anteprima email.",
     "last_alerted_for": "",
     "created_at": 1795517636,
-    "updated_at": 1795519466
+    "updated_at": 1795536447
   },
   {
     "id": "s_1795519466_2",
@@ -21,7 +21,7 @@
     "service": "ING Domiciliazione Bancaria",
     "amount_eur": 231.44,
     "frequency": "monthly",
-    "next_renewal_date": "2026-11-23",
+    "next_renewal_date": "2026-12-23",
     "notes": "Addebito diretto di 231.44 EUR eseguito il 23/11/2026 su Conto Corrente Arancio ***5811.",
     "last_alerted_for": "",
     "created_at": 1795519466,
@@ -35,10 +35,10 @@
     "service": "American Express Estratto Conto",
     "amount_eur": 0.0,
     "frequency": "monthly",
-    "next_renewal_date": "2026-11-24",
-    "notes": "Disponibile nuovo estratto conto carta ***41002. Importo consultabile nell'area riservata.",
+    "next_renewal_date": "2026-12-24",
+    "notes": "Estratto conto carta pronto da consultare online.",
     "last_alerted_for": "2026-11-24",
     "created_at": 1795519466,
-    "updated_at": 1795519690
+    "updated_at": 1795536447
   }
 ]
