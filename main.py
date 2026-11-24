@@ -144,7 +144,9 @@ Populate all fields of the JSON schema:
 - lyrics_and_arrangement: Full song structure ([Intro], [Chorus], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro]) with English production cues and lyrics in {MARKET}.
 - youtube_titles: 3 high-CTR mobile-friendly YouTube titles (45-65 chars, exact meme/keyword in first 35 chars, no clickbait spam).
 - youtube_description: Complete SEO-friendly YouTube description in {MARKET} with primary hook in the first 2 lines and max 3-5 targeted hashtags at the end.
-- tiktok_caption: Short punchy hook caption for TikTok/Reels in {MARKET}.
+- tiktok_caption: TikTok SEO caption in {MARKET}. Put the exact searchable query (song title + meme/genre + use-case) in the first 100 chars, add a short comment/save CTA, and end with 3-5 niche hashtags (NO generic #fyp/#foryou/#viral).
+- instagram_caption: Instagram Reels SEO caption in {MARKET}. Strong 1st-line hook (<90 chars), 2-3 natural keyword-rich lines for IG Search, a DM-share CTA ("Send this to..."), and 3-5 targeted hashtags at the end.
+- threads_post: Conversational Threads post in {MARKET} (max 320 chars so a YouTube link fits under 500 chars). Include natural keywords and a direct question to spark replies. Use MAX 1 hashtag (or zero) — never hashtag-stuff on Threads.
 - hashtags: 10 targeted hashtags (without the # symbol).
 - thumbnail_hook: 2 to 3 ultra-punchy uppercase words in {MARKET} for a high-CTR YouTube thumbnail (e.g. "BASSI ASSURDI", "NON CLICCARE", "TROPPO FORTE").
 {_LEARNED_SONGWRITING}
@@ -882,7 +884,9 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
 
     print(f"-> Canale selezionato automaticamente: {channel_label}")
     tags = song_data.get("hashtags", [])
-    tags_str = " ".join(f"#{t}" for t in tags)
+    short_tags_str = " ".join(f"#{t}" for t in tags[:4])
+    base_desc = song_data["youtube_description"].strip()
+    has_hashtags = "#" in base_desc
     uploaded_links = []
     uploaded_video_ids = []
 
@@ -890,10 +894,11 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         is_short = "9x16" in video_path
         if is_short:
             title = f"{song_data['display_title']} ({song_data['style']}) #Shorts"
-            desc = f"{song_data['youtube_description']}\n\n#Shorts {tags_str}"
+            suffix = "" if "#shorts" in base_desc.lower() else (f"\n\n#Shorts" if has_hashtags else f"\n\n#Shorts {short_tags_str}")
+            desc = f"{base_desc}{suffix}"
         else:
             title = song_data["youtube_title"]
-            desc = f"{song_data['youtube_description']}\n\n{tags_str}"
+            desc = base_desc if has_hashtags else f"{base_desc}\n\n{short_tags_str}"
 
         try:
             video_id = _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy)

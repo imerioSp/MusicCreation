@@ -14,6 +14,8 @@ BUFFER_MODE = os.environ.get("BUFFER_MODE", "addToQueue").strip()  # addToQueue 
 FOLDER_NAME = os.environ.get("FOLDER_NAME", "").strip()
 ARTIST = os.environ.get("ARTIST_NAME", "spim ai project").strip()
 SONG_NAME = os.environ.get("SONG_NAME", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 SPAM_HASHTAGS = {
     "#fyp", "#foryou", "#foryoupage", "#viral", "#viraltiktok",
@@ -239,6 +241,7 @@ def main():
     title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
     copies = load_social_copies(title, yt_url=yt_url)
 
+    outcomes = []
     for ch in selected:
         svc = str(ch.get("service", "")).lower()
         ch_id = ch["id"]
@@ -246,15 +249,29 @@ def main():
 
         if svc in ("instagram", "tiktok") and not video_url:
             print(f"⚠️ Nessun video verticale trovato su Drive per {svc}, salto.")
+            outcomes.append(f"⚠️ {svc} (no video)")
             continue
 
         text = copies.get(svc, copies["tiktok"])
         result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url)
         if result.get("message"):
             print(f"❌ Buffer ({svc} - {ch_name}): {result['message']}")
+            outcomes.append(f"❌ {svc}")
         else:
             post_id = result.get("post", {}).get("id", "ok")
             print(f"✅ Buffer ({svc} - {ch_name}): post SEO accodato ({post_id})")
+            outcomes.append(f"✅ {svc}")
+
+    if outcomes and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+        summary = f"📣 Buffer ({ARTIST} — {BUFFER_MODE}): " + " | ".join(outcomes)
+        try:
+            requests.post(
+                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                json={"chat_id": TELEGRAM_CHAT_ID, "text": summary},
+                timeout=10,
+            )
+        except Exception as e:
+            print(f"⚠️ Errore notifica Telegram Buffer: {e}")
 
 
 if __name__ == "__main__":

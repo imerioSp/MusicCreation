@@ -405,7 +405,7 @@ REGOLE DI OUTPUT:
    - Suddividi per singolo indirizzo email e per categoria (Avvisi tecnici/Account, Musica/DistroKid, Finanza/Abbonamenti, Lavoro, Promo). Per gli account con 0 email scrivi "Nessuna nuova email".
    - Per OGNI email importante o operativa: mittente, oggetto, riassunto concreto di 2-3 righe (importi, date/scadenze, errori esatti, azioni richieste) e link cliccabile <a href="GMAIL_URL">🔗 Apri mail</a> usando ESATTAMENTE il campo "gmail_url" fornito in input.
    - Per le email promozionali/newsletter di bassa priorità: raggruppale in modo compatto (1 riga per voce).
-2. "billing_items": estrai ogni abbonamento, bolletta, fattura, ricevuta d'ordine o rinnovo rilevato. Calcola "next_renewal_date" in formato YYYY-MM-DD usando la data odierna ({today_iso}) se c'è una scadenza relativa; se l'importo non compare nel testo imposta amount_eur=0.0 e segnalalo in "notes".
+2. "billing_items": estrai ogni abbonamento, bolletta, fattura, ricevuta d'ordine o rinnovo rilevato. Calcola "next_renewal_date" in formato YYYY-MM-DD usando la data odierna ({today_iso}) se c'è una scadenza relativa; se l'importo non compare nel testo imposta amount_eur=0.0 e segnalalo in "notes". Imposta is_recurring=false per estratti conto carta (es. Amex) o notifiche di addebito bancario generiche senza nome abbonamento/utenza.
 3. "recommended_unsubscribes": seleziona SOLO dai candidati sopra le newsletter promozionali/inutili da cui conviene disiscriversi (max 8/giorno). Escludi sempre servizi transazionali o essenziali.
 """
     def _call():
