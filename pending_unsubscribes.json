@@ -8,8 +8,8 @@
     "sender_email": "offers@travel.wizznews.com",
     "sample_subject": "È la settimana del Black Friday | Fino al 30% sul noleggio auto",
     "reason": "Newsletter promozionale viaggi e offerte Black Friday",
-    "unsubscribe_url": "https://click.email.cartrawler.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI2MTk4NjQ2IiwicyI6IjY5NzAyNTE3MyIsImxpZCI6IjE3IiwiaiI6IjQxOTYwNjIiLCJqYiI6IjI5MTA0IiwiZCI6IjYwMjcyIn0.e6fY-mMsnkXYPehzs4TBRYOb1OZ10vCNLMO808upkJg",
-    "unsubscribe_mailto": "mailto:leave-7IC5TVW77SSEHAPO6PD32DDCNA.60272@leave.email.cartrawler.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -21,8 +21,8 @@
     "sender_email": "newsletter@contact.colmar.it",
     "sample_subject": "BLACK FRIDAY | Accedi in anteprima",
     "reason": "Promozioni marketing abbigliamento/Black Friday",
-    "unsubscribe_url": "https://click.contact.colmar.it/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MTAwMDA2OTYiLCJzIjoiMjQyNTQ4MTI5IiwibGlkIjoiODMiLCJqIjoiMTM5OTQ0NSIsImpiIjoiMTciLCJkIjoiNTAwMDMwIn0.r3hF7TvUkn9vKR_gbtzQCATxmHSb10R0GAMz50eHsEw",
-    "unsubscribe_mailto": "mailto:leave-5IVQ2GVQNQJU7JBIR4LEYP5F4Y.500030@leave.contact.colmar.it",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -34,8 +34,8 @@
     "sender_email": "noreply@24bottles.com",
     "sample_subject": "La Black Week è ancora più conveniente. Extra 10% di sconto.",
     "reason": "Newsletter promozionale Black Week sconti retail",
-    "unsubscribe_url": "https://manage.kmail-lists.com/subscriptions/unsubscribe?a=XTLh5s&c=01KCPGDHTQ147X30ZVSNFF9Y3W&k=3974adb6a4642144088669dadb6b62bb&st=gAAAAABrBTJ8EVDnNl8NDACnAOm2DXR1ge_4qk3o6QHlSCqFC0Vkh-eaaImyQcCBGid9iI2GyphYhp7lAaWNy-09pOh0oESHtN6fspj07MpVY4yQ_6O5znk%3D&m=01M7SVBMYW6KHMFAPKH4SPG03M&r=01M864T35TWP4JVYKP1AEJ6TAR",
-    "unsubscribe_mailto": "mailto:unsub1-01KCPGDHTQ147X30ZVSNFF9Y3W-LBKEY2BVOM======@shared.klaviyomail.com?subject=request%20unsubscribe%20ME6VQVCMNA2XGJTDHUYDCS2DKBDUISCUKEYTIN2YGMYFUVSTJZDEMOKZGNLSM2Z5GM4TONDBMRRDMYJUGY2DEMJUGQYDQOBWGY4WIYLEMI3GENRSMJRCM43UHVTUCQKBIFAUE4SCKRFDQRKWIRXE43BYJZCECQ3OIFHW2MSELBJDCZ3FL42HC2ZTN43FCSDMKNBXCRSDGBLGW2BNMVQWCSLNPFIWGQ2CI5UWIOLJJEZEO6LQNBMWQ4BXNRAWCV2OPEWTAOLQJ5UDA32FKNEHITRWMZZXA2RQG5GXAVSZGR4VCXZWJ42XU3TLEUZUIJTNHUYDCTJXKNLEETKZK43EWSCNIZAVAS2IGRJVARZQGNGSM4R5GAYU2OBWGRKDGNKUK5IDISSWLFFVAMKBIVFDMVCBKI======",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -47,8 +47,8 @@
     "sender_email": "info@newsletter.esserbellaprofumerie.it",
     "sample_subject": "-30% su tutto: i Black Days sono iniziati! 🖤",
     "reason": "Offerte commerciali e sconti Black Friday profumeria",
-    "unsubscribe_url": "https://mn.newsletter.esserbellaprofumerie.it/nl/link?c=ikd92&d=1un&h=2vr4i3n4t4o44kugcg8mlh21qc&hpl=CCG6883941KNE83J41PMS838E1M0&i=3u1&iw=a&s=unsuboneclick&sn=3l2",
-    "unsubscribe_mailto": "mailto:bounce-back.mnid2lu.4033.19543330.2007.0.145045.c1532535617._@mn1.email.magnews.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -60,8 +60,8 @@
     "sender_email": "newsletter@motorsclub.com",
     "sample_subject": "Volvo Km0 fino al -50%, entro lunedì 30",
     "reason": "Pubblicità promozionale vendita auto concessionaria",
-    "unsubscribe_url": "https://vantaggi.motorsclub.com/169/9599227/2419/11374185/2539/22beda46fe/unsubscribe.html",
-    "unsubscribe_mailto": "mailto:unsubscribe-v2-b68da126c19599227f2539@u60809.rmh1.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -73,7 +73,7 @@
     "sender_email": "newsletter@news.redcare.it",
     "sample_subject": "Fino al -15% su tutto: anticipa il Black Friday! 🖤",
     "reason": "Newsletter commerciale e promozioni farmacia online",
-    "unsubscribe_url": "https://list-unsubscribe.me/tr/un/li/OyA4eJ-A8Or1GnMV450CPaiecoWtIQ2PiFifReUb3iBnYEthE5N7NcYefBBR29L-qX6sq6QiVUrpw_NiiyPwynxO5EjM0Dc81mnjP4DT68jUFNk2BOJxSr_IZHBoy4cwREM5NmhqvcEAQLSaTR1uYUaaoVqN2J15akdB6QMlc643LmBqLK9IwKs-Iuj1a_NMgQIrMYlHN9nAhmnlnsZ2GjP4TSIwB3WcZnkppmCQxrmKCbcWj9Lz5A",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -86,8 +86,8 @@
     "sender_email": "finch@finchbergling.com",
     "sample_subject": "my craziest Black Friday offer",
     "reason": "Marketing promozionale su servizi di content creation musicale",
-    "unsubscribe_url": "https://f607acbc.unsubscribe.kit-mail3.com/d0ug9o39d4t0hk40lqmamhzzdgnd8ilh3z4qq",
-    "unsubscribe_mailto": "mailto:unsub+d0ug9o39d4t0hk40lqmamhzzdgnd8ilh3z4qq@convertkit-mail.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -99,8 +99,8 @@
     "sender_email": "hello@email.pluginboutique.com",
     "sample_subject": "🔥 Scaler 3: The Ultimate Music Theory Tool",
     "reason": "Email promozionali frequenti su sconti plugin/software",
-    "unsubscribe_url": "https://email.pluginboutique.com/6D39-1FFXF-0B453781EFCE72C76FGJOG4355EA076DAAD7EE-LEQYZ/uauto.aspx",
-    "unsubscribe_mailto": "mailto:listunsubscribe-6D39-1FFXF-0B453781EFCE72C76FGJOG4355EA076DAAD7EE-LEQYZ@email.pluginboutique.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -112,8 +112,8 @@
     "sender_email": "news@nl.info-buonenotizie.com",
     "sample_subject": "Colpo di scena: il cenone costerà molto di più, il motivo",
     "reason": "Newsletter commerciale e clickbait 'L'Italia che Funziona' a basso valore informativo.",
-    "unsubscribe_url": "https://ed.info-buonenotizie.com/unsub-list/?ee=1255473&q=hJ%2FMx2wyvrif%2BkM5EenimYHoHng0er%2F%2F8neLOqyVK4mMBcy3RTeX2iMhZzfQeedS2gkX0Z%2FnNk9I7kjEvmEf4EUykGo3r0edSRp0LSrzj3ItNPoXVLqYiz62cwDO8styv4TX8F8kd0niMeSdaRuRbWfVuQpApwnjNYWEo5NpJgqyyaXhqyqceK8xyOqef8%2FFZNqGQGTiRI%2BVNNGF01Gq6w%3D%3D",
-    "unsubscribe_mailto": "mailto:bc48de7ef5f480bd9b0b4eac3e6d8a3b-i6088-1255473-7@nl.info-buonenotizie.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -125,7 +125,7 @@
     "sender_email": "hello@cravebooks.com",
     "sample_subject": "30% OFF All Book Blog Promotions Today",
     "reason": "Email promozionale su sconti e promozioni blog letterari.",
-    "unsubscribe_url": "https://ajrddg.clicks.mlsend2.com/tl/cl/eyJ2Ijoie1wiYVwiOjY3ODkxMyxcImxcIjoyMDQ5NDAwMzQyMjMxMTMzMzQsXCJyXCI6MjA0OTQwMDQ3OTk0MDYyMDU3fSIsInMiOiI2ZGZlZmI0NWYyYzQzNTVmIn0",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -138,8 +138,8 @@
     "sender_email": "news@lacucinaitaliana.it",
     "sample_subject": "La pasta perfetta con Bimby® (anche per il pranzo della domenica!)",
     "reason": "Newsletter promozionale e ricettari sponsorizzati.",
-    "unsubscribe_url": "https://link.lacucinaitaliana.it/oc/66e000abbc95d935271d49d6sw8zz.3gq1/45ce492f",
-    "unsubscribe_mailto": "mailto:unsubscribe_20261123110031.48533903.161641@mx.sailthru.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -151,8 +151,8 @@
     "sender_email": "newsletter@email.iper.it",
     "sample_subject": "Arrivano i Black Days Imbattibili",
     "reason": "Volantini commerciali e promozioni Black Friday della grande distribuzione.",
-    "unsubscribe_url": "https://click.email.iper.it/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MDAwMDk2NTAiLCJzIjoiMjQwOTUzMjEyIiwibGlkIjoiMjc1NyIsImoiOiIxNTUwODU1IiwiamIiOiIxMDMiLCJkIjoiNTAwMDI2In0.nrI_Z305JJOZk4FRNNNwGWICD1CnJyrIhSSLXfZee6Y",
-    "unsubscribe_mailto": "mailto:leave-KV35PDAEMKXURAGBPOYZEDLMJQ.500026@leave.email.iper.it",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -164,8 +164,8 @@
     "sender_email": "mymillennium@email.millenniumhotels.com",
     "sample_subject": "Members Only: Make the Holidays Twice as Rewarding",
     "reason": "Promozioni alberghiere periodiche e offerte vacanze.",
-    "unsubscribe_url": "https://click.email.millenniumhotels.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDU3OTIiLCJzIjoiMjczNzY3NzEiLCJsaWQiOiI0MSIsImoiOiIxMjczMjEiLCJqYiI6IjYwMjYiLCJkIjoiNTEwMDEyIn0.h8L3CyHIFf4LF2dJV0zQrM-xnTdXYS_dy1PJ2hV0NMw",
-    "unsubscribe_mailto": "mailto:leave-WEKZJRFLO2DURG5L3U7ECGGT5A.510012@leave.email.millenniumhotels.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -177,7 +177,7 @@
     "sender_email": "discover@qrgroup.qatarairways.com",
     "sample_subject": "Tariffe a partire da 581 € verso destinazioni straordinarie",
     "reason": "Offerte tariffarie e sconti voli stagionali ad alta frequenza.",
-    "unsubscribe_url": "https://data.qrgroup.qatarairways.com/ee/v1/listUnsubscribe?params=v1.2R1rJifZ641hOovfrC8WpPq33O_DiPpydm5Pe691VI5MFXa7RFpIPPPgum5MWtdbBUAXeFL57mJ4jEFtz1z5uc3-iTtdy7-Nk-DtwO18QbPLGuuumx87ADCmdWG3BPrBC3XGWsi6g9JzQ_G9u-f3ZXYP_Bo-g4adsxqFYOVvk-9voqSJywxnkIEmGcAEe7oqF8zmnF7BqPl62bcD42ausXpbkWMMC1XmAhT5DDnp_P_4ZUe4D3gFDfE-ZlnX&pid=v1.2DGLxD8PlbeAXIbD9o5fzyCJtjV8Ltu2V3mgTqrqSV-AM6VWmXLy5KEZYjhuxCSRVwa2MYqzi6mkcUat2kpxOYVq0gyfL22mS96_5gmeBt_VH1nzFF_lA2mlc-cgcmF_nNy8qirIpr_H__fTCJYYdcmi1kqzs5cdwO1CawflappnJPZyr2EZ698GEOhn4oWzClVQjKKUVPUQb6aCTlamn6sG-Ljt&configId=7eb10ea3-eda9-4aef-9f60-39a948204710",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -190,8 +190,8 @@
     "sender_email": "marketingbgy@sacbo.it",
     "sample_subject": "Viaggia con una marcia in più: sconti fino al 30%!",
     "reason": "Campagne sconti per parcheggi aeroportuali e shopping in convenzione.",
-    "unsubscribe_url": "https://r.newsletter.sacbo.it/mk/un/li/sh/7nVUagxo807TPTTT8UllgwZpTBh0uof/68UePmtR-pzD",
-    "unsubscribe_mailto": "mailto:unsubscribe@newsletter.sacbo.it?subject=unsub-7p4jhixktaccnj&body=7p4jhixktaccnj",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -216,8 +216,8 @@
     "sender_email": "info@it.umusic-online.com",
     "sample_subject": "Approfitta ora del Black Friday Pop 🎵",
     "reason": "Promozioni e sconti commerciali e-commerce dischi (Universal Music Shop).",
-    "unsubscribe_url": "https://it.umusic-online.com/4YRU-LS82-D09A5B3128290D64HWWSW41CC130A994A2BC0-V37LP/uauto.aspx",
-    "unsubscribe_mailto": "mailto:listunsubscribe-4YRU-LS82-D09A5B3128290D64HWWSW41CC130A994A2BC0-V37LP@it.umusic-online.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -229,8 +229,8 @@
     "sender_email": "newsletter@foxtown.ch",
     "sample_subject": "Black Friday: il meglio deve ancora arrivare! 🖤",
     "reason": "Newsletter promozionale shopping outlet FoxTown.",
-    "unsubscribe_url": "https://foxtown.us19.list-manage.com/unsubscribe?u=4a5c695a48834fb8ea5992900&id=dcdfc04105&t=h&e=903c61ce5f&c=f668625523",
-    "unsubscribe_mailto": "mailto:unsubscribe-mc.us19_4a5c695a48834fb8ea5992900.f668625523-903c61ce5f@unsubscribe.mailchimpapp.net?subject=unsubscribe",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -255,8 +255,8 @@
     "sender_email": "sea_milano@informa.seamilano.eu",
     "sample_subject": "Signal for Help: un gesto per chiedere aiuto",
     "reason": "Newsletter informativa/promozionale generica Aeroporti di Milano.",
-    "unsubscribe_url": "https://informa.seamilano.eu/oneclickunsubscribe?gid=1900032193&uid=19323499689&mid=1901501552&sig=OLLHJFCFEHHMMJFO",
-    "unsubscribe_mailto": "mailto:listunsubscribe-1900032193-1901501552-19323499689@informa.seamilano.eu",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -268,8 +268,8 @@
     "sender_email": "news.all@mail.all.com",
     "sample_subject": "Un ultimo promemoria per la sua fuga di dicembre, Imerio.",
     "reason": "Newsletter marketing su offerte hotel Accor ALL.",
-    "unsubscribe_url": "https://link.all.com/v1/emailunsubscribe?qmoe=zOC9PKM9KZAW6tRbZaStcKpTd2rEc4OKv9zEktKuvmOFvtvtwHGRx.d1L_.V66flIez1oJONSg-258PbQoUX3UUEV1HyjLoS5lvVK0352dS8WxVk_dGVHr8HPXN_ZRRML.uECTmDpsFg9bF.Ifnwg-8TNn1cMHQYa9uOfCV8vvDVMH_XwWbnr8DydPGdU03h8y0wdBNDB_UVebYJHkhqKDH92wcBO0in0qJ0icDHf4BtFoH2UbmbTn31mFmfROO9myi.2mMC1fY4mYhRw2Vy1PUDxuvzybRH068jO4f8XwhIlhbx5I2B71ARTpFxmnNkYLW3scW_Xf8A-Q8o557lO20As9DpjtX9nAqKn84xkzD0MiiFDz8m8YmqlakaAzbLHqJXNYQFZQollB5FIyi9ECTNX-QCC9rlxJk53uKFSH.507hupfhRKUnRjFZnKgMT1XHc6z",
-    "unsubscribe_mailto": "mailto:unsubscribe-DC02@moengage.co?subject=Unsubscribe | zOC9PKM9KZAW6tRbZaStcKpTd2rEc4OKv9zEktKuvmOFvtvtwHGRx.d1L_.V66flIez1oJONSg-258PbQoUX3UUEV1HyjLoS5lvVK0352dS8WxVk_dGVHr8HPXN_ZRRML.uECTmDpsFg9bF.Ifnwg-8TNn1cMHQYa9uOfCV8vvDVMH_XwWbnr8DydPGdU03h8y0wdBNDB_UVebYJHkhqKDH92wcBO0in0qJ0icDHf4BtFoH2UbmbTn31mFmfROO9myi.2mMC1fY4mYhRw2Vy1PUDxuvzybRH068jO4f8XwhIlhbx5I2B71ARTpFxmnNkYLW3scW_Xf8A&body=Hi! I am requesting to be removed from all future marketing emails from your company.",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -281,8 +281,8 @@
     "sender_email": "ups@emails.ups.com",
     "sample_subject": "Preparati alla STAGIONE DI PICCO con UPS!",
     "reason": "Campagna marketing stagionale spedizioni UPS senza tracking attivi.",
-    "unsubscribe_url": "https://go.ups.com/u/OTM1LUtLRS0yNDAAAAGlrBu-ui3O9mJ359GSZx-1SRkylhFdbm2JZSAqu8Cl3wcMOtJWBXbqWxmB0jRJdPhFvKt-RAg=?emailAddress=OTM1LUtLRS0yNDAAAAGlrBu-tTL4bjqh4-eOU2hAnVGazz_beR7Pkr_LDlq2Hokqqk1AGhCv6PvH5s6O9cd_tsrOHW0NE5TUow",
-    "unsubscribe_mailto": "mailto:OBHEIRBXPJGXG5SDJNGEI2DDJFWVSR3ENREXMQKNGJHW23CYGNCHESDYI5CGU3ZNFVMECPI=.263248.94502.9@unsub-ab.mktomail.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -294,8 +294,8 @@
     "sender_email": "music@email.beatport.com",
     "sample_subject": "Save Big Before Black Friday With Up to 30% Off",
     "reason": "Newsletter sconti e promozioni Black Friday Beatport.",
-    "unsubscribe_url": "https://email.beatport.com/7UWJ-33ATD-ADF9776D03C0EFF6443W9JAA50E4769CAF75F5-DUC5C/uauto.aspx",
-    "unsubscribe_mailto": "mailto:listunsubscribe-7UWJ-33ATD-ADF9776D03C0EFF6443W9JAA50E4769CAF75F5-DUC5C@email.beatport.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -333,7 +333,7 @@
     "sender_email": "newsletters-noreply@linkedin.com",
     "sample_subject": "👑 Jensen Huang is back as NVIDIA CEO",
     "reason": "Newsletter LinkedIn GenAI Works ad alto volume",
-    "unsubscribe_url": "https://www.linkedin.com/series-notifications/?action=unsubscribe&memberToken=ADoAABdp_vABYd1WNZhl6c7n02ZjzeV_u2N-vtA&newsletterId=7075090904906149891&newsletterTitle=The Atlas&lipi=urn%3Ali%3Apage%3Aemail_email_series_follow_newsletter_01%3BnD0KaYazQRarJSD3BfN2%2FA%3D%3D&midToken=AQHuZXrpoLDrXQ&midSig=1nfWmAxhzUCYw1&ek=email_series_follow_newsletter_01&e=6hvjsg-mwtmxokw-43&eid=6hvjsg-mwtmxokw-43&m=unsub&ts=unsub&li=0&t=plh",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -346,8 +346,8 @@
     "sender_email": "info@members.netflix.com",
     "sample_subject": "Imerio, ecco i contenuti in arrivo su Netflix",
     "reason": "Newsletter periodica con trailer e anticipazioni catalogo streaming",
-    "unsubscribe_url": "https://www.netflix.com/notificationsettings/email?id=BgjtwevcAxKOAWljZe5k845a8iXZ3eI28dOIRKvYXE%2Bbb97u2VhpIYTGHs1vv5q5yJVCNXEeanFxNw%2FJr7WtnNkZ0mLoeJqHdRspDaudbNcpuR8TRCh3M62Mz9S8mJ3tJlJn0wJsz6xk3nlKzyfwbjIB23%2F%2Fg2v0B79TNByJ0MiMnrP7XOwTIjM9XUtq%2FcjaoNDcAsIk13EYBiIOCgxgJY1Kf2YoUS7qWjk%3D&lnktrk=EVO&g=63579b4d-f2ee-499c-acf3-82a173e424c3&lkid=unsubscribe_link&mid=none",
-    "unsubscribe_mailto": "mailto:SzNFSzJZWUpKTkZKRktZMzRCUUpRWFpUQ1k3QUI0@unsubscribe.netflix.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -359,8 +359,8 @@
     "sender_email": "no-reply@fourthwall.com",
     "sample_subject": "Your game plan to sell more this weekend",
     "reason": "Email marketing promozionale su vendite e sconti stagionali",
-    "unsubscribe_url": "https://go.fourthwall.com/hs/subscription-preferences/v2/unsubscribe-all?data=aM2L-Qv5bykJW7bmQw373m7jVN6Jdjh52mGJYW8czrwk6B514DW18BBKb1bRv1bW7tnSST6wTZV2W3MZHtH48zWQ6W8f89F14Qs_7DW7Bcd736xPRH6W2ddcC_7nSK_LW79KxtS2h1_bqW1Hr2c63FY04qn60vjZN3G3",
-    "unsubscribe_mailto": "mailto:1axdjuw0qtqptadny7ldzufpot1mh4exmynrc3-spimaiproject=gmail.com@bf05x.hubspotemail.net?subject=unsubscribe",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -372,8 +372,8 @@
     "sender_email": "onboarding@buffermail.com",
     "sample_subject": "Turn your first post into 3x the content",
     "reason": "Email automatizzate di onboarding e promozionali di Buffer",
-    "unsubscribe_url": "https://email-links.buffermail.com/unsubscribe/dgSoqQUBANOCmg3RgpoNAaIMx3C_3xud2Rvljyy0hg==?sig=e4765f55fd1f848d69dbd49e025053af",
-    "unsubscribe_mailto": "mailto:14R3F6VP5D6CI3KFJAUAQBU4CTIG5DAU2BUA2EDGHOC756G453EN6LDZMWSDA@unsubscribe2.customer.io",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
