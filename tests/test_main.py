@@ -92,6 +92,7 @@ class TestMain(unittest.TestCase):
     def test_upload_sets_ai_flag_and_assigns_best_playlist(self):
         mock_yt = MagicMock()
         mock_yt.videos().insert().execute.return_value = {"id": "vid_ai_1"}
+        mock_yt.videos().insert.return_value.next_chunk.return_value = (None, {"id": "vid_ai_1"})
         mock_yt.playlists().list().execute.return_value = {
             "items": [
                 {"id": "PL_PHONK", "snippet": {"title": "Italian Phonk & Drift", "description": "Phonk e meme"}},
@@ -126,6 +127,7 @@ class TestMain(unittest.TestCase):
     def test_upload_sets_language_tags_500_no_sub_notify_and_ai(self):
         mock_yt = MagicMock()
         mock_yt.videos().insert().execute.return_value = {"id": "vid_lang_1"}
+        mock_yt.videos().insert.return_value.next_chunk.return_value = (None, {"id": "vid_lang_1"})
         many_tags = [f"tag_{i}_" + ("x" * 35) for i in range(20)]
 
         vid_id = m._upload_single_video(
