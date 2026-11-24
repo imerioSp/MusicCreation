@@ -10,6 +10,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 import imageio_ffmpeg
+import smart_scheduler
 import numpy as np
 from google import genai
 from google.genai import types
@@ -808,12 +809,12 @@ def _get_youtube_service(is_itphonk):
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube.upload"],
+        scopes=["https://www.googleapis.com/auth/youtube"],
     )
     return build("youtube", "v3", credentials=creds), channel_label
 
 
-def _upload_single_video(youtube, video_path, title, description, tags, privacy="private"):
+def _upload_single_video(youtube, video_path, title, description, tags, privacy="private", publish_at=None):
     body = {
         "snippet": {
             "title": title[:100],
@@ -822,8 +823,9 @@ def _upload_single_video(youtube, video_path, title, description, tags, privacy=
             "categoryId": "10",  # 10 = Music
         },
         "status": {
-            "privacyStatus": privacy,
+            "privacyStatus": "private" if publish_at else privacy,
             "selfDeclaredMadeForKids": False,
+            **({"publishAt": publish_at} if publish_at else {}),
         },
     }
     media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
@@ -834,7 +836,8 @@ def _upload_single_video(youtube, video_path, title, description, tags, privacy=
         _, response = request.next_chunk()
 
     video_id = response["id"]
-    print(f"-> Caricato su YouTube: https://youtu.be/{video_id} ({privacy})")
+    sched_lbl = f"programmato {publish_at}" if publish_at else privacy
+    print(f"-> Caricato su YouTube: https://youtu.be/{video_id} ({sched_lbl})")
     return video_id
 
 
@@ -887,6 +890,26 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     short_tags_str = " ".join(f"#{t}" for t in tags[:4])
     base_desc = song_data["youtube_description"].strip()
     has_hashtags = "#" in base_desc
+    tz = smart_scheduler.resolve_timezone(MARKET)
+    best_hour = smart_scheduler.detect_best_youtube_hour(youtube, tz)
+    yt_long_utc, yt_long_lbl = smart_scheduler.compute_best_schedule(
+        "youtube", artist=channel_label, market=MARKET, preferred_local_hour=best_hour
+    )
+    yt_short_utc, yt_short_lbl = smart_scheduler.compute_best_schedule(
+        "youtube_short", artist=channel_label, market=MARKET, preferred_local_hour=best_hour
+    )
+    print(f"-> Programmazione ottimale calcolata: Video 16:9 {yt_long_lbl} | Short 18s {yt_short_lbl}")
+
+    with open(os.path.join(OUTPUT_DIR, "schedule_info.json"), "w", encoding="utf-8") as sf:
+        json.dump({
+            "market": MARKET,
+            "artist": channel_label,
+            "youtube_publish_at": yt_long_utc,
+            "youtube_publish_label": yt_long_lbl,
+            "short_publish_at": yt_short_utc,
+            "short_publish_label": yt_short_lbl,
+        }, sf, indent=2, ensure_ascii=False)
+
     uploaded_links = []
     uploaded_video_ids = []
 
@@ -896,17 +919,18 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             title = f"{song_data['display_title']} ({song_data['style']}) #Shorts"
             suffix = "" if "#shorts" in base_desc.lower() else (f"\n\n#Shorts" if has_hashtags else f"\n\n#Shorts {short_tags_str}")
             desc = f"{base_desc}{suffix}"
+            sched_utc, sched_lbl = yt_short_utc, yt_short_lbl
         else:
             title = song_data["youtube_title"]
             desc = base_desc if has_hashtags else f"{base_desc}\n\n{short_tags_str}"
+            sched_utc, sched_lbl = yt_long_utc, yt_long_lbl
 
         try:
-            video_id = _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy)
+            video_id = _upload_single_video(youtube, video_path, title, desc, tags, privacy=privacy, publish_at=sched_utc)
             uploaded_video_ids.append(video_id)
             if is_short:
-                uploaded_links.append(f"📱 Short ({channel_label}): https://youtube.com/shorts/{video_id}")
+                uploaded_links.append(f"📱 Short ({channel_label} • ⏰ {sched_lbl}): https://youtube.com/shorts/{video_id}")
             else:
-                # Imposta la miniatura 16:9 su YouTube
                 if thumbnails and thumbnails.get("16x9") and os.path.exists(thumbnails["16x9"]):
                     try:
                         youtube.thumbnails().set(
@@ -916,8 +940,8 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                         print(f"-> Miniatura 16:9 caricata su YouTube per {video_id}")
                     except Exception as te:
                         print(f"[!] Miniatura non caricata (verifica telefonica canale richiesta): {te}")
-                        
-                uploaded_links.append(f"📺 Video ({channel_label}): https://youtu.be/{video_id}")
+
+                uploaded_links.append(f"📺 Video ({channel_label} • ⏰ {sched_lbl}): https://youtu.be/{video_id}")
         except Exception as e:
             print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
     if uploaded_links:

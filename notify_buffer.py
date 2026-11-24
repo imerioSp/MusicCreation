@@ -3,7 +3,9 @@ import os
 import re
 import subprocess
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
+import smart_scheduler
 import requests
 
 BUFFER_API_URL = "https://api.buffer.com"
@@ -177,7 +179,7 @@ def load_social_copies(fallback_title: str, yt_url: str = "") -> dict[str, str]:
     }
 
 
-def create_buffer_post(channel_id: str, service: str, text: str, video_url: str = "", image_url: str = "") -> dict:
+def create_buffer_post(channel_id: str, service: str, text: str, video_url: str = "", image_url: str = "", due_at: str = "") -> dict:
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -197,8 +199,10 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
         "channelId": channel_id,
         "text": text,
         "schedulingType": "automatic",
-        "mode": BUFFER_MODE,
+        "mode": "customScheduled" if due_at else BUFFER_MODE,
     }
+    if due_at:
+        post_input["dueAt"] = due_at
 
     svc = service.lower()
     if svc in ("instagram", "tiktok") and video_url:
@@ -208,8 +212,23 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
     elif svc == "threads" and image_url:
         post_input["assets"] = {"images": [{"url": image_url}]}
 
-    res = buffer_graphql(mutation, {"input": post_input})
-    return res.get("createPost", {})
+    try:
+        res = buffer_graphql(mutation, {"input": post_input})
+        out = res.get("createPost", {})
+        if due_at and out.get("message"):
+            # Fallback sicuro su coda Buffer se customScheduled non e accettato
+            post_input.pop("dueAt", None)
+            post_input["mode"] = "addToQueue"
+            res = buffer_graphql(mutation, {"input": post_input})
+            return res.get("createPost", {})
+        return out
+    except Exception:
+        if due_at:
+            post_input.pop("dueAt", None)
+            post_input["mode"] = "addToQueue"
+            res = buffer_graphql(mutation, {"input": post_input})
+            return res.get("createPost", {})
+        raise
 
 
 def main():
@@ -241,6 +260,22 @@ def main():
     title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
     copies = load_social_copies(title, yt_url=yt_url)
 
+    # Legge l'orario di pubblicazione YouTube per sincronizzare Threads/social (zero link a video privati)
+    sched_info = {}
+    sched_path = Path("output/schedule_info.json")
+    if sched_path.is_file():
+        try:
+            sched_info = json.loads(sched_path.read_text(encoding="utf-8"))
+        except Exception:
+            sched_info = {}
+    market = sched_info.get("market") or os.environ.get("MARKET", "Italian")
+    yt_pub_dt = None
+    if sched_info.get("youtube_publish_at"):
+        try:
+            yt_pub_dt = datetime.fromisoformat(sched_info["youtube_publish_at"].replace("Z", "+00:00"))
+        except ValueError:
+            yt_pub_dt = None
+
     outcomes = []
     for ch in selected:
         svc = str(ch.get("service", "")).lower()
@@ -252,15 +287,19 @@ def main():
             outcomes.append(f"⚠️ {svc} (no video)")
             continue
 
+        not_before = (yt_pub_dt + timedelta(minutes=15)) if (svc == "threads" and yt_pub_dt) else yt_pub_dt
+        due_utc, due_lbl = smart_scheduler.compute_best_schedule(
+            svc, artist=ARTIST, market=market, not_before_utc=not_before
+        )
         text = copies.get(svc, copies["tiktok"])
-        result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url)
+        result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url, due_at=due_utc)
         if result.get("message"):
             print(f"❌ Buffer ({svc} - {ch_name}): {result['message']}")
             outcomes.append(f"❌ {svc}")
         else:
             post_id = result.get("post", {}).get("id", "ok")
-            print(f"✅ Buffer ({svc} - {ch_name}): post SEO accodato ({post_id})")
-            outcomes.append(f"✅ {svc}")
+            print(f"✅ Buffer ({svc} - {ch_name}): programmato per {due_lbl} ({post_id})")
+            outcomes.append(f"✅ {svc} ({due_lbl})")
 
     if outcomes and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         summary = f"📣 Buffer ({ARTIST} — {BUFFER_MODE}): " + " | ".join(outcomes)

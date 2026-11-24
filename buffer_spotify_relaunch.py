@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import notify_buffer as nb
+import smart_scheduler
 
 BUFFER_MODE = os.environ.get("BUFFER_RELAUNCH_MODE", "addToQueue").strip()
 
@@ -68,7 +69,7 @@ def build_relaunch_copies(release: dict) -> dict[str, str]:
     }
 
 
-def _create_image_or_text_post(channel_id: str, service: str, text: str, image_url: str = "") -> dict:
+def _create_image_or_text_post(channel_id: str, service: str, text: str, image_url: str = "", due_at: str = "") -> dict:
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -88,7 +89,8 @@ def _create_image_or_text_post(channel_id: str, service: str, text: str, image_u
         "channelId": channel_id,
         "text": text,
         "schedulingType": "automatic",
-        "mode": BUFFER_MODE,
+        "mode": "customScheduled" if due_at else BUFFER_MODE,
+        **({"dueAt": due_at} if due_at else {}),
     }
     svc = service.lower()
     if image_url:
@@ -155,12 +157,13 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
                 outcomes.append("⚠️ instagram (no Promo Card)")
                 continue
 
-            res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url)
+            due_utc, due_lbl = smart_scheduler.compute_best_schedule(svc, artist=artist, market="Italian", min_lead_hours=1.0)
+            res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
             if res.get("message"):
                 outcomes.append(f"❌ {svc}")
                 print(f"[!] Buffer Relaunch ({svc}): {res['message']}")
             else:
-                outcomes.append(f"✅ {svc}")
+                outcomes.append(f"✅ {svc} ({due_lbl})")
                 posted_count += 1
 
         if outcomes and send_telegram_fn:
