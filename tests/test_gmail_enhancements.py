@@ -87,5 +87,15 @@ class TestGmailEnhancements(unittest.TestCase):
         self.assertIn("unsubscribe_guidelines", data)
 
 
+    def test_build_gmail_url_and_sanitize_html(self):
+        url = gd.build_gmail_url("imerio91@gmail.com", "abc123")
+        self.assertEqual(url, "https://mail.google.com/mail/?authuser=imerio91%40gmail.com#all/abc123")
+        cleaned = gd.sanitize_telegram_html('<p><b>Test</b><br><a href="https://example.com">Link</a></p>')
+        self.assertIn('<b>Test</b>', cleaned)
+        self.assertIn('<a href="https://example.com">Link</a>', cleaned)
+        self.assertNotIn("<p>", cleaned)
+        self.assertNotIn("<br>", cleaned)
+
+
 if __name__ == "__main__":
     unittest.main()

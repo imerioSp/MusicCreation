@@ -4,10 +4,12 @@
   "previous_snapshot": null,
   "digest_guidelines": [
     "Metti sempre in cima gli avvisi operativi critici (deploy falliti, disconnessioni social, sicurezza, scadenze).",
-    "Raggruppa offerte di lavoro LinkedIn e newsletter promozionali in righe ultra-compatte per non allungare il messaggio."
+    "Per ogni email importante fornisci 2-3 righe dettagliate con importi, date, errori o azioni richieste e includi sempre il link <a href> per aprirla su Gmail.",
+    "Raggruppa offerte di lavoro generiche e newsletter promozionali in righe compatte per non disperdere le informazioni chiave."
   ],
   "billing_guidelines": [
-    "Confronta sempre i prezzi in Euro sul mercato italiano/europeo, includendo eventuali trucchi come abbonamento web diretto vs Google Play."
+    "Confronta sempre i prezzi in Euro sul mercato italiano/europeo, includendo eventuali trucchi come abbonamento web diretto vs Google Play.",
+    "Per ogni alternativa proposta inserisci sempre un link HTML cliccabile diretto (<a href>) alla pagina ufficiale/prezzi verificata via Google Search."
   ],
   "curator_guidelines": {
     "itphonk": [

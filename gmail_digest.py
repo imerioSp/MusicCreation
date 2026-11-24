@@ -88,6 +88,18 @@ def load_prompt_guidelines(section, subkey=None):
     return "\nLINEE GUIDA APPRESE (applica rigorosamente):\n" + "\n".join(f"- {r}" for r in node) + "\n"
 
 
+def build_gmail_url(account_email, message_id):
+    return f"https://mail.google.com/mail/?authuser={urllib.parse.quote(account_email)}#all/{message_id}"
+
+
+def sanitize_telegram_html(text):
+    """Pulisce eventuali tag HTML non supportati da Telegram preservando <b>, <i>, <code> e <a href>."""
+    s = re.sub(r"<br\s*/?>", "\n", str(text or ""), flags=re.IGNORECASE)
+    s = re.sub(r"</?(?:p|div|ul|ol|li|h[1-6])[^>]*>", "\n", s, flags=re.IGNORECASE)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()
+
+
 def get_gmail_service(refresh_token):
     creds = Credentials(
         token=None,
@@ -168,6 +180,7 @@ def fetch_unread_last_24h(account_email, refresh_token):
         results.append({
             "account": account_email,
             "message_id": m["id"],
+            "gmail_url": build_gmail_url(account_email, m["id"]),
             "thread_id": full.get("threadId", ""),
             "rfc_message_id": headers.get("message-id", ""),
             "from": from_raw,
@@ -308,7 +321,7 @@ def split_telegram_chunks(text, max_len=3900):
 
 def send_telegram_html(text, reply_markup=None):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    chunks = split_telegram_chunks(text)
+    chunks = split_telegram_chunks(sanitize_telegram_html(text))
     for idx, chunk in enumerate(chunks):
         payload = {
             "chat_id": TELEGRAM_CHAT_ID,
@@ -331,7 +344,8 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
             "account": e["account"],
             "from": e["from"],
             "subject": e["subject"],
-            "snippet": e["snippet"][:200],
+            "gmail_url": e.get("gmail_url", ""),
+            "body_preview": (e.get("body") or e.get("snippet") or "")[:600],
         }
         for e in all_emails
     ]
@@ -356,7 +370,10 @@ Candidati con header List-Unsubscribe rilevati oggi:
 {json.dumps(compact_unsub, ensure_ascii=False)}
 {digest_rules}{unsub_rules}
 Restituisci ESCLUSIVAMENTE un oggetto JSON valido con queste 3 chiavi:
-1. "digest_html": resoconto ordinato e sintetico in italiano, formattato in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>), suddiviso per singolo indirizzo email e per categoria (Musica/DistroKid, Avvisi tecnici/Account, Lavoro, Finanza/Abbonamenti, Promo). Per gli account con 0 email scrivi brevemente "Nessuna nuova email".
+1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano, formattato in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>, <a href="URL">testo</a>; NON usare <br>, <ul>, <li>, <p>), suddiviso per singolo indirizzo email e per categoria (Avvisi tecnici/Account, Musica/DistroKid, Finanza/Abbonamenti, Lavoro, Promo):
+   - Per OGNI email importante o operativa (avvisi tecnici, sicurezza, Musica/DistroKid, fatture/abbonamenti, lavoro rilevante, risposte personali): scrivi mittente, oggetto, un riassunto concreto di 2-3 righe con i dettagli chiave estratti da body_preview (importi, date/scadenze, errori esatti, azioni richieste) e aggiungi SEMPRE il link cliccabile <a href="GMAIL_URL">🔗 Apri mail</a> usando esattamente il campo "gmail_url" fornito in input.
+   - Per le email promozionali/newsletter di bassa priorità: raggruppale in modo compatto (1 riga per voce).
+   - Per gli account con 0 email scrivi brevemente "Nessuna nuova email".
 2. "billing_items": lista di oggetti per eventuali abbonamenti, bollette, fatture, ricevute d'ordine o rinnovi rilevati (chiavi: "account", "service", "amount_eur" [numero], "frequency" ["monthly"|"yearly"|"quarterly"|"one_off"], "next_renewal_date" ["YYYY-MM-DD" o ""], "is_recurring" [true|false], "notes"). Se non ce ne sono, restituisci [].
 3. "recommended_unsubscribes": lista di oggetti selezionati SOLO dai candidati sopra che sembrano newsletter promozionali/inutili da cui conviene disiscriversi (chiavi: "account", "sender_email", "reason"). Escludi servizi transazionali o essenziali. Massimo 8 elementi per giorno.
 """
@@ -378,8 +395,11 @@ def run_subprompt_2_billing(billing_items):
 Hai trovato questi abbonamenti, bollette, fatture o rinnovi nelle email dell'utente:
 {json.dumps(billing_items, ensure_ascii=False)}
 {billing_rules}
-Usa Google Search per verificare i prezzi aggiornati sul mercato italiano/europeo di servizi alternativi equivalenti più economici.
-Restituisci un confronto compatto in italiano in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>), evidenziando per ogni voce: costo attuale, 2-3 alternative più economiche, risparmio stimato e un consiglio pratico in 1 riga.
+Usa Google Search per verificare i prezzi aggiornati sul mercato italiano/europeo di servizi alternativi equivalenti più economici (e controlla se esiste un piano ufficiale più conveniente, es. acquisto diretto sul sito web invece che tramite app store).
+Restituisci un confronto dettagliato e pratico in italiano in HTML compatibile con Telegram (usa SOLO <b>, <i>, <code>, <a href="URL">testo</a>; NON usare <br>, <ul>, <li>, <p>), evidenziando per ogni voce:
+- costo attuale e piano rilevato;
+- 2-3 alternative equivalenti più economiche con prezzo aggiornato, risparmio stimato mensile/annuale e un link cliccabile diretto alla pagina ufficiale o pagina prezzi trovata via Google Search nel formato <a href="https://...">🔗 Vedi servizio/prezzi</a> (usa SOLO URL reali e verificati dalla ricerca, mai link inventati);
+- un consiglio pratico finale in 1-2 righe.
 """
     def _call():
         resp = client.models.generate_content(

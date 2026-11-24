@@ -140,8 +140,10 @@ Compito:
         }
         pending_emails.append(reply_record)
 
+        gmail_line = f'🔗 <a href="{html.escape(e["gmail_url"], quote=True)}">Apri email in Gmail</a>\n' if e.get("gmail_url") else ""
         msg = (
             f"🔔 <b>RISPOSTA CURATORE — {badge}</b>\n"
+            f"{gmail_line}"
             f"👤 <b>Da:</b> {html.escape(reply_record['curator_name'])} (<code>{html.escape(sender)}</code>)\n"
             f"🎵 <b>Brano:</b> {html.escape(title)} ({html.escape(artist)})\n"
             f"📝 <b>Sintesi:</b> {html.escape(analysis.summary_it)}\n\n"
