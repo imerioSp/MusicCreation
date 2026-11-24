@@ -1,3 +1,4 @@
+from collections import Counter
 import base64
 import html
 import json
@@ -75,24 +76,116 @@ def handle_extra_command(text, chat_id, ctx):
         unsubs = _gh_read_json(owner, repo, "pending_unsubscribes.json", gh_headers, [])
         yt_pl = _gh_read_json(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
 
-        n_ideas = sum(1 for h in history if h.get("status") == "proposed")
+        history = history if isinstance(history, list) else []
+        yt_audit = yt_audit if isinstance(yt_audit, list) else []
+        emails = emails if isinstance(emails, list) else []
+        unsubs = unsubs if isinstance(unsubs, list) else []
+        yt_pl = yt_pl if isinstance(yt_pl, list) else []
+
+        n_ideas = sum(1 for h in history if isinstance(h, dict) and h.get("status") == "proposed")
         n_audit = _count_pending(yt_audit)
         n_pl = _count_pending(yt_pl)
         n_emails = _count_pending(emails)
         n_unsubs = _count_pending(unsubs)
         tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs
 
-        msg = (
-            f"📥 <b>Elementi in attesa ({tot})</b>\n\n"
-            f"💡 Idee brani da approvare: <b>{n_ideas}</b>\n"
-            f"📺 Proposte YouTube Audit: <b>{n_audit}</b>\n"
-            f"📂 Proposte Playlist YouTube: <b>{n_pl}</b>\n"
-            f"✉️ Email curatori in sospeso: <b>{n_emails}</b>\n"
-            f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>"
+        audit_statuses = Counter(
+            str(x.get("status") or "pending") for x in yt_audit if isinstance(x, dict)
         )
-        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
-        return True
+        audit_channels = Counter(
+            str(x.get("channel") or "n/d")
+            for x in yt_audit
+            if isinstance(x, dict) and str(x.get("status") or "pending") == "pending"
+        )
 
+        lines = [
+            f"📥 <b>Elementi in attesa ({tot})</b>",
+            "",
+            f"💡 Idee brani da approvare: <b>{n_ideas}</b>",
+            f"📺 Proposte YouTube Audit: <b>{n_audit}</b>",
+            f"📂 Proposte Playlist YouTube: <b>{n_pl}</b>",
+            f"✉️ Email curatori in sospeso: <b>{n_emails}</b>",
+            f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>",
+            "",
+            "📊 <b>Dettaglio analitico</b>",
+            f"• YT Audit stati: {html.escape(', '.join(f'{k}={v}' for k, v in sorted(audit_statuses.items())) or 'nessuno')}",
+        ]
+
+        if audit_channels:
+            ch_txt = ", ".join(f"{k}={v}" for k, v in sorted(audit_channels.items()))
+            lines.append(f"• YT Audit pending per canale: {html.escape(ch_txt)}")
+
+        lines.append("")
+        lines.append("🔎 <b>Dettaglio puntuale</b>")
+
+        no_decision = []
+        shown = 0
+        max_detail = 18
+
+        for it in yt_audit:
+            if not isinstance(it, dict):
+                continue
+            st = str(it.get("status") or "pending")
+            if st == "pending" or st.startswith("approved"):
+                pid = html.escape(str(it.get("id") or it.get("proposal_id") or "?"))
+                ch = html.escape(str(it.get("channel") or "-"))
+                bid = html.escape(str(it.get("batch_id") or "-"))
+                vid = html.escape(str(it.get("video_id") or "-"))
+                if shown < max_detail:
+                    lines.append(f"• [<code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>, batch=<code>{bid}</code>, vid=<code>{vid}</code>)")
+                    shown += 1
+                if st == "pending":
+                    no_decision.append(f"  - <code>{pid}</code> [YT_AUDIT ch=<code>{ch}</code> vid=<code>{vid}</code>] → <b>OK</b> o <b>KO</b>?")
+
+        for it in yt_pl:
+            if not isinstance(it, dict):
+                continue
+            st = str(it.get("status") or "pending")
+            if st == "pending" or st.startswith("approved"):
+                pid = html.escape(str(it.get("id") or it.get("proposal_id") or "?"))
+                ch = html.escape(str(it.get("channel") or "-"))
+                vid = html.escape(str(it.get("video_id") or "-"))
+                if shown < max_detail:
+                    lines.append(f"• [YT_PL <code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>, vid=<code>{vid}</code>)")
+                    shown += 1
+                if st == "pending":
+                    no_decision.append(f"  - <code>{pid}</code> [YT_PL ch=<code>{ch}</code> vid=<code>{vid}</code>] → <b>OK</b> o <b>KO</b>?")
+
+        for idx, h in enumerate(history):
+            if isinstance(h, dict) and h.get("status") == "proposed":
+                title = html.escape(str(h.get("title") or f"idea_{idx}")[:45])
+                ch = html.escape(str(h.get("channel") or "-"))
+                if shown < max_detail:
+                    lines.append(f"• [IDEA proposed] <b>{title}</b> (ch=<code>{ch}</code>)")
+                    shown += 1
+                no_decision.append(f"  - <b>{title}</b> [IDEA ch=<code>{ch}</code>] → <b>OK</b> o <b>KO</b>?")
+
+        for it in unsubs:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                uid = html.escape(str(it.get("id") or it.get("sender") or it.get("email") or "?")[:45])
+                if shown < max_detail:
+                    lines.append(f"• [UNSUB pending] <code>{uid}</code>")
+                    shown += 1
+                no_decision.append(f"  - <code>{uid}</code> [UNSUB] → <b>OK</b> o <b>KO</b>?")
+
+        for it in emails:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                eid = html.escape(str(it.get("id") or it.get("subject") or "?")[:45])
+                if shown < max_detail:
+                    lines.append(f"• [MAIL pending] <code>{eid}</code>")
+                    shown += 1
+                no_decision.append(f"  - <code>{eid}</code> [MAIL] → <b>OK</b> o <b>KO</b>?")
+
+        if shown == 0:
+            lines.append("• Nessuna voce aperta in dettaglio.")
+
+        if no_decision:
+            lines.append("")
+            lines.append(f"⚠️ <b>Proposte senza OK/KO ({len(no_decision)})</b> — indicami <b>OK</b> o <b>KO</b>:")
+            lines.extend(no_decision[:15])
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines)[:4000], "parse_mode": "HTML"})
+        return True
     # 2) /genera canale | genere | prompt [| mercato]  OPPURE  /genera canale prompt (rapido mobile)
     if cmd == "/genera":
         channel_raw, genre, prompt_text, market = "", "", "", "Italian"

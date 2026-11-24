@@ -3,9 +3,27 @@ import json
 import os
 import time
 from datetime import datetime, timedelta, timezone
-from google import genai
-from google.genai import types
-from pydantic import BaseModel, Field
+try:
+    from google import genai
+except ImportError:
+    genai = None
+try:
+    from google.genai import types
+except ImportError:
+    types = None
+try:
+    from pydantic import BaseModel, Field
+except ImportError:
+    class BaseModel:
+        def __init__(self, **kwargs):
+            for k, v in kwargs.items():
+                setattr(self, k, v)
+        def model_dump(self):
+            return dict(self.__dict__)
+        def dict(self):
+            return dict(self.__dict__)
+    def Field(default=None, **kwargs):
+        return default
 
 import yt_audit_common as yac
 
@@ -17,7 +35,7 @@ PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
 TEXT_MODEL = "gemini-3.8-flash"
 MAX_OPS_PER_CHANNEL = 20
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = genai.Client(api_key=GOOGLE_API_KEY) if genai is not None else None
 
 
 class NewPlaylistItem(BaseModel):
