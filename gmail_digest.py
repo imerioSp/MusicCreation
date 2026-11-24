@@ -649,6 +649,12 @@ def main():
     # 2. Confronto prezzi (solo se ci sono bollette/abbonamenti)
     billing_items = digest_data.get("billing_items", [])
     if billing_items:
+        try:
+            pdf_count = enrich_billing_items_from_pdfs(billing_items, all_emails)
+            if pdf_count:
+                print(f"[PDF] Arricchite {pdf_count} voci billing da allegati PDF.")
+        except Exception as e:
+            print(f"[!] Errore arricchimento PDF billing: {e}")
         billing_html = run_subprompt_2_billing(billing_items)
         send_telegram_html(f"💶 <b>Confronto Prezzi &amp; Alternative</b>\n\n{billing_html}")
 

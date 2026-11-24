@@ -31,6 +31,19 @@ class OptimizedGmailPrompts(BaseModel):
     changelog_summary: str
 
 
+
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    last_err = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as e:
+            last_err = e
+            if attempt < retries - 1:
+                time.sleep(delays[min(attempt, len(delays) - 1)])
+    raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
+
+
 def load_json(path, default):
     if not os.path.exists(path):
         return default

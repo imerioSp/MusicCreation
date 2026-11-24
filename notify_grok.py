@@ -1,3 +1,4 @@
+import time
 import json
 import os
 import re
@@ -78,7 +79,18 @@ headers = {"Content-Type": "application/json"}
 if KEY:
     headers["Authorization"] = f"Bearer {KEY}"
 
-resp = requests.post(WEBHOOK_URL, json=payload, headers=headers, timeout=20)
-print(f"Grok Bot webhook status: {resp.status_code}")
-print(resp.text[:300])
-resp.raise_for_status()
+last_err = None
+for attempt in range(3):
+    try:
+        resp = requests.post(WEBHOOK_URL, json=payload, headers=headers, timeout=20)
+        print(f"Grok Bot webhook status: {resp.status_code}")
+        print(resp.text[:300])
+        resp.raise_for_status()
+        last_err = None
+        break
+    except Exception as e:
+        last_err = e
+        if attempt < 2:
+            time.sleep(3 * (attempt + 1))
+if last_err:
+    raise last_err

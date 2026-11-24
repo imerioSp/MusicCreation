@@ -140,8 +140,8 @@ Populate all fields of the JSON schema:
 - mood: Short mood description.
 - music_specifications: Detailed musical description for Lyria Audio generation (tempo, instruments, drums, bass, synth, vocal style, progression, production).
 - lyrics_and_arrangement: Full song structure ([Intro], [Chorus], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro]) with English production cues and lyrics in {MARKET}.
-- youtube_titles: 3 high-CTR viral YouTube title options.
-- youtube_description: Complete SEO-friendly YouTube description in {MARKET}.
+- youtube_titles: 3 high-CTR mobile-friendly YouTube titles (45-65 chars, exact meme/keyword in first 35 chars, no clickbait spam).
+- youtube_description: Complete SEO-friendly YouTube description in {MARKET} with primary hook in the first 2 lines and max 3-5 targeted hashtags at the end.
 - tiktok_caption: Short punchy hook caption for TikTok/Reels in {MARKET}.
 - hashtags: 10 targeted hashtags (without the # symbol).
 - thumbnail_hook: 2 to 3 ultra-punchy uppercase words in {MARKET} for a high-CTR YouTube thumbnail (e.g. "BASSI ASSURDI", "NON CLICCARE", "TROPPO FORTE").
@@ -153,11 +153,13 @@ You are an Elite AI Art Director specializing in viral album cover art.
 Given the song details, produce ONE single, detailed image-generation prompt in English
 for an ultra-high-resolution 3000x3000px album cover.
 
-Requirements:
-- Cinematic, satirical, memesque, extremely modern, high contrast, vivid colors.
-- Designed for extreme details at 3000x3000px resolution suitable for Spotify and Apple Music distribution.
-- The prompt MUST explicitly state: "no text inside the image" and "3000x3000px resolution".
-- Return ONLY the final image prompt. No commentary, no markdown.
+Structure the prompt across 5 studio layers:
+1. Iconic Central Subject: bold, expressive focal subject readable even as a tiny 64x64px mobile thumbnail on Spotify.
+2. Camera & Framing: centered 1:1 editorial key art, shallow depth of field, clean uncluttered background.
+3. Lighting: dramatic rim lighting and crisp highlight/shadow separation.
+4. Color Script: saturated dual-tone complementary palette with one dominant accent color (so the audio visualizer pops).
+5. Technical Constraints: explicitly state "no text inside the image", "no watermarks", and "3000x3000px resolution".
+- Return ONLY the final image prompt in English. No commentary, no markdown.
 """ + _LEARNED_COVER
 
 
@@ -237,15 +239,17 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
         f"(target 3000x3000px). Genre: {song_data['style']}. Title: {song_data['display_title']}\n"
         f"Lyrics:\n{song_data['lyrics'][:1500]}"
     )
-    resp = _call_with_retry(
-        lambda: client.models.generate_content(
+    def _gen_cover_prompt():
+        r = client.models.generate_content(
             model=TEXT_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
-        ),
-        label="Phase 2 (Cover Prompt)",
-    )
-    image_prompt = resp.text.strip()
+        )
+        if not r.text or not r.text.strip():
+            raise ValueError("Phase 2: risposta Gemini vuota.")
+        return r.text.strip()
+
+    image_prompt = _call_with_retry(_gen_cover_prompt, label="Phase 2 (Cover Prompt)")
     print(f"Prompt Generato:\n{image_prompt}\n")
 
     path = os.path.join(destination_folder, f"{song_data['slug']}_image_prompt.txt")
@@ -666,7 +670,7 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
         (image_path, audio_path, bass_env, bars_env, youtube_path, (1920, 1080), fps, song_data["display_title"], artist),
     ]
 
-    print(f"-> Avvio rendering parallelo TikTok 9:16 + YouTube 16:9 ({fps}fps, crf 16)...")
+    print(f"-> Avvio rendering parallelo TikTok 9:16 + YouTube 16:9 ({fps}fps, crf 18)...")
     with ProcessPoolExecutor(max_workers=2) as executor:
         created_videos = list(executor.map(_render_visualizer_worker, tasks))
 

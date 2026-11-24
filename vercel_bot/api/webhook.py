@@ -412,6 +412,11 @@ def handle_help_command(chat_id):
         "• /ideas — Avvia subito la ricerca di nuove idee virali\n"
         "• /ytaudit — Avvia subito la scansione e ottimizzazione catalogo YouTube\n"
         "• /ytstats — Metriche e stato apprendimento YouTube Audit\n"
+        "• /pending — Riepilogo elementi in attesa (idee, audit, email, unsub)\n"
+        "• /genera — Genera brano al volo (canale | genere | prompt)\n"
+        "• /tracks — Ultimi brani generati con stats e voto\n"
+        "• /prompts — Versione e regole dei 3 auto-optimizer\n"
+        "• /optimize — Lancia subito l'auto-ottimizzazione prompt\n"
         "• /help — Mostra questo menu"
     )
     tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})

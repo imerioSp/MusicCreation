@@ -174,9 +174,11 @@ def handle_extra_command(text, chat_id, ctx):
                 nonlocal n_rules
                 if isinstance(node, dict):
                     for k, v in node.items():
-                        if k == "learned_guidelines" and isinstance(v, list):
+                        if k in ("previous_snapshot", "top_examples"):
+                            continue
+                        if isinstance(v, list) and all(isinstance(x, str) for x in v):
                             n_rules += len(v)
-                        elif k != "previous_snapshot":
+                        elif isinstance(v, dict):
                             _count_rules(v)
             _count_rules(data)
             lines.append(f"• <b>{label}</b>: <b>v{ver}</b> | {n_rules} regole | agg: {upd} | rollback: {has_rb}")

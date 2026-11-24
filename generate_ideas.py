@@ -1,3 +1,4 @@
+import datetime
 import html
 import json
 import os
@@ -70,6 +71,7 @@ def generate_new_ideas(history):
     all_titles = [h["title"] for h in history][-120:]
 
     prompt = f"""
+Data odierna: {datetime.date.today().isoformat()}.
 Fai un'analisi di mercato dei trend più cercati su YouTube e Spotify nelle ultime 24 ore, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:
 
 1) SPOTIFY & YOUTUBE — ITPHONK (Canale Phonk/Funk) — Benchmark vincente: "Ciao sono Enrico Papi Funk":
