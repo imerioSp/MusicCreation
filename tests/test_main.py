@@ -6,7 +6,7 @@ import tempfile as _tempfile
 from pathlib import Path as _Path
 
 _TMP_DIR = _tempfile.TemporaryDirectory()
-_DUMMY_MP4_PATH = str(_Path(_TMP_DIR.name) / _DUMMY_MP4_PATH)
+_DUMMY_MP4_PATH = str(_Path(_TMP_DIR.name) / 'fake.mp4')
 _Path(_DUMMY_MP4_PATH).write_bytes(b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom')
 import tempfile
 from pathlib import Path as _Path
