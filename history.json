@@ -151,7 +151,14 @@
     "genre": "Eurodance / Meme Dance",
     "market": "English",
     "id": "1795550283_2",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "BZ7dingGLes",
+      "13tVE9InYD8"
+    ],
+    "prompt_version": 1,
+    "bpm": 145,
+    "thumbnail_hook": "SUGAR RUSH DROP"
   },
   {
     "channel": "spim ai project (Traduzioni)",
