@@ -1100,7 +1100,64 @@ def _post_pinned_style_comment(youtube, video_id: str, song_data: dict, is_short
         print(f"[!] Commento automatico non inserito su {video_id} ({e}); puoi fissarlo da YouTube Studio.")
 
 
-def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private"):
+def _extract_lyrics_text(full_lyrics_blob: str) -> str:
+    raw = str(full_lyrics_blob or "")
+    marker = "=== GEMINI LYRICS & ARRANGEMENT ==="
+    if marker in raw:
+        raw = raw.split(marker, 1)[1]
+    return raw.strip()
+
+
+def _format_mm_ss(seconds: float) -> str:
+    sec = max(0, int(round(seconds)))
+    mins, rem = divmod(sec, 60)
+    hrs, mins = divmod(mins, 60)
+    if hrs > 0:
+        return f"{hrs}:{mins:02d}:{rem:02d}"
+    return f"{mins}:{rem:02d}"
+
+
+def _build_chapters_and_lyrics_block(song_data: dict, audio_path: str = "", include_lyrics: bool = True) -> str:
+    """Costruisce i capitoli (sezioni con timestamp) e il testo del brano per la descrizione YouTube."""
+    raw_lyrics = _extract_lyrics_text(song_data.get("lyrics", ""))
+    if not raw_lyrics:
+        return ""
+
+    duration_s = 0.0
+    if audio_path and os.path.exists(audio_path):
+        try:
+            clip = AudioFileClip(audio_path)
+            try:
+                duration_s = float(clip.duration or 0.0)
+            finally:
+                clip.close()
+        except Exception:
+            duration_s = 0.0
+
+    sections = []
+    for line in raw_lyrics.splitlines():
+        s = line.strip()
+        if s.startswith("[") and s.endswith("]") and len(s) <= 40:
+            label = s[1:-1].strip()
+            if label and label not in sections:
+                sections.append(label)
+
+    parts = []
+    if duration_s >= 30.0 and len(sections) >= 3:
+        step = duration_s / len(sections)
+        if step >= 10.0:
+            chap_lines = ["⏱️ Sezioni / Capitoli:", f"0:00 {sections[0]}"]
+            for idx, sec_name in enumerate(sections[1:], start=1):
+                chap_lines.append(f"{_format_mm_ss(idx * step)} {sec_name}")
+            parts.append("\n".join(chap_lines))
+
+    if include_lyrics:
+        parts.append(f"🎤 Testo / Lyrics:\n{raw_lyrics}")
+
+    return "\n\n".join(parts).strip()
+
+
+def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private", audio_path=""):
     print("\n=== PHASE 6: Upload Automatico su YouTube ===")
     if not created_videos:
         return
@@ -1165,6 +1222,11 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         else:
             title = song_data["youtube_title"]
             desc = base_desc if has_hashtags else f"{base_desc}\n\n{short_tags_str}"
+            extra_block = _build_chapters_and_lyrics_block(song_data, audio_path=audio_path, include_lyrics=True)
+            if extra_block:
+                room = 4950 - len(desc) - 2
+                if room > 120:
+                    desc = f"{desc}\n\n{extra_block[:room]}".strip()
             sched_utc, sched_lbl = yt_long_utc, yt_long_lbl
 
         try:
@@ -1272,7 +1334,7 @@ def run_creative_agent(theme, genre):
 
     created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
     thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)
-    phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private")
+    phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private", audio_path=audio_path)
 
     print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 

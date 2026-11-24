@@ -157,5 +157,19 @@ class TestMain(unittest.TestCase):
         m._post_pinned_style_comment(mock_yt, "vid_1", {"display_title": "Test Track"}, True, "https://youtu.be/LONG123")
         mock_yt.commentThreads().insert.assert_called_once()
 
+
+    def test_build_chapters_and_lyrics_block(self):
+        song = {
+            "lyrics": (
+                "=== GEMINI MUSIC SPECIFICATIONS ===\nSpec\n\n"
+                "=== GEMINI LYRICS & ARRANGEMENT ===\n"
+                "[Intro]\nDrop synth\n[Chorus]\nSiamo in cima\n[Verse 1]\nNuovo ritmo\n[Outro]\nFine"
+            )
+        }
+        block = m._build_chapters_and_lyrics_block(song, audio_path="", include_lyrics=True)
+        self.assertIn("Testo / Lyrics:", block)
+        self.assertIn("Siamo in cima", block)
+        self.assertNotIn("=== GEMINI MUSIC SPECIFICATIONS ===", block)
+
 if __name__ == "__main__":
     unittest.main()
