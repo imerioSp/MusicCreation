@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "s_1795517636_1",
+    "key": "imerio91_gmail_com_tim_linea_fissa",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "TIM Linea Fissa",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-09",
+    "notes": "Fattura Novembre 2026 linea fissa, scadenza pagamento 09/12/2026 (importo non specificato nello snippet)",
+    "last_alerted_for": "",
+    "created_at": 1795517636,
+    "updated_at": 1795517636
+  }
+]

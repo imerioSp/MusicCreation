@@ -1,1 +1,106 @@
-[]
+[
+  {
+    "id": "u_1795517636_1",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Wizz Air",
+    "sender_email": "offers@travel.wizznews.com",
+    "sample_subject": "È la settimana del Black Friday | Fino al 30% sul noleggio auto",
+    "reason": "Newsletter promozionale viaggi e offerte Black Friday",
+    "unsubscribe_url": "https://click.email.cartrawler.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI2MTk4NjQ2IiwicyI6IjY5NzAyNTE3MyIsImxpZCI6IjE3IiwiaiI6IjQxOTYwNjIiLCJqYiI6IjI5MTA0IiwiZCI6IjYwMjcyIn0.e6fY-mMsnkXYPehzs4TBRYOb1OZ10vCNLMO808upkJg",
+    "unsubscribe_mailto": "mailto:leave-7IC5TVW77SSEHAPO6PD32DDCNA.60272@leave.email.cartrawler.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_2",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Colmar",
+    "sender_email": "newsletter@contact.colmar.it",
+    "sample_subject": "BLACK FRIDAY | Accedi in anteprima",
+    "reason": "Promozioni marketing abbigliamento/Black Friday",
+    "unsubscribe_url": "https://click.contact.colmar.it/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MTAwMDA2OTYiLCJzIjoiMjQyNTQ4MTI5IiwibGlkIjoiODMiLCJqIjoiMTM5OTQ0NSIsImpiIjoiMTciLCJkIjoiNTAwMDMwIn0.r3hF7TvUkn9vKR_gbtzQCATxmHSb10R0GAMz50eHsEw",
+    "unsubscribe_mailto": "mailto:leave-5IVQ2GVQNQJU7JBIR4LEYP5F4Y.500030@leave.contact.colmar.it",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_3",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "imerio91@gmail.com",
+    "sender_name": "24Bottles",
+    "sender_email": "noreply@24bottles.com",
+    "sample_subject": "La Black Week è ancora più conveniente. Extra 10% di sconto.",
+    "reason": "Newsletter promozionale Black Week sconti retail",
+    "unsubscribe_url": "https://manage.kmail-lists.com/subscriptions/unsubscribe?a=XTLh5s&c=01KCPGDHTQ147X30ZVSNFF9Y3W&k=3974adb6a4642144088669dadb6b62bb&st=gAAAAABrBTJ8EVDnNl8NDACnAOm2DXR1ge_4qk3o6QHlSCqFC0Vkh-eaaImyQcCBGid9iI2GyphYhp7lAaWNy-09pOh0oESHtN6fspj07MpVY4yQ_6O5znk%3D&m=01M7SVBMYW6KHMFAPKH4SPG03M&r=01M864T35TWP4JVYKP1AEJ6TAR",
+    "unsubscribe_mailto": "mailto:unsub1-01KCPGDHTQ147X30ZVSNFF9Y3W-LBKEY2BVOM======@shared.klaviyomail.com?subject=request%20unsubscribe%20ME6VQVCMNA2XGJTDHUYDCS2DKBDUISCUKEYTIN2YGMYFUVSTJZDEMOKZGNLSM2Z5GM4TONDBMRRDMYJUGY2DEMJUGQYDQOBWGY4WIYLEMI3GENRSMJRCM43UHVTUCQKBIFAUE4SCKRFDQRKWIRXE43BYJZCECQ3OIFHW2MSELBJDCZ3FL42HC2ZTN43FCSDMKNBXCRSDGBLGW2BNMVQWCSLNPFIWGQ2CI5UWIOLJJEZEO6LQNBMWQ4BXNRAWCV2OPEWTAOLQJ5UDA32FKNEHITRWMZZXA2RQG5GXAVSZGR4VCXZWJ42XU3TLEUZUIJTNHUYDCTJXKNLEETKZK43EWSCNIZAVAS2IGRJVARZQGNGSM4R5GAYU2OBWGRKDGNKUK5IDISSWLFFVAMKBIVFDMVCBKI======",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_4",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "imerio91@gmail.com",
+    "sender_name": "eb® Profumerie",
+    "sender_email": "info@newsletter.esserbellaprofumerie.it",
+    "sample_subject": "-30% su tutto: i Black Days sono iniziati! 🖤",
+    "reason": "Offerte commerciali e sconti Black Friday profumeria",
+    "unsubscribe_url": "https://mn.newsletter.esserbellaprofumerie.it/nl/link?c=ikd92&d=1un&h=2vr4i3n4t4o44kugcg8mlh21qc&hpl=CCG6883941KNE83J41PMS838E1M0&i=3u1&iw=a&s=unsuboneclick&sn=3l2",
+    "unsubscribe_mailto": "mailto:bounce-back.mnid2lu.4033.19543330.2007.0.145045.c1532535617._@mn1.email.magnews.net",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_5",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "imerio.spagnuolo@gmail.com",
+    "sender_name": "VOLVO | Motorsclub",
+    "sender_email": "newsletter@motorsclub.com",
+    "sample_subject": "Volvo Km0 fino al -50%, entro lunedì 30",
+    "reason": "Pubblicità promozionale vendita auto concessionaria",
+    "unsubscribe_url": "https://vantaggi.motorsclub.com/169/9599227/2419/11374185/2539/22beda46fe/unsubscribe.html",
+    "unsubscribe_mailto": "mailto:unsubscribe-v2-b68da126c19599227f2539@u60809.rmh1.net",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_6",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "imerio.spagnuolo@gmail.com",
+    "sender_name": "Redcare",
+    "sender_email": "newsletter@news.redcare.it",
+    "sample_subject": "Fino al -15% su tutto: anticipa il Black Friday! 🖤",
+    "reason": "Newsletter commerciale e promozioni farmacia online",
+    "unsubscribe_url": "https://list-unsubscribe.me/tr/un/li/OyA4eJ-A8Or1GnMV450CPaiecoWtIQ2PiFifReUb3iBnYEthE5N7NcYefBBR29L-qX6sq6QiVUrpw_NiiyPwynxO5EjM0Dc81mnjP4DT68jUFNk2BOJxSr_IZHBoy4cwREM5NmhqvcEAQLSaTR1uYUaaoVqN2J15akdB6QMlc643LmBqLK9IwKs-Iuj1a_NMgQIrMYlHN9nAhmnlnsZ2GjP4TSIwB3WcZnkppmCQxrmKCbcWj9Lz5A",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_7",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Finch Bergling",
+    "sender_email": "finch@finchbergling.com",
+    "sample_subject": "my craziest Black Friday offer",
+    "reason": "Marketing promozionale su servizi di content creation musicale",
+    "unsubscribe_url": "https://f607acbc.unsubscribe.kit-mail3.com/d0ug9o39d4t0hk40lqmamhzzdgnd8ilh3z4qq",
+    "unsubscribe_mailto": "mailto:unsub+d0ug9o39d4t0hk40lqmamhzzdgnd8ilh3z4qq@convertkit-mail.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795517636_8",
+    "status": "pending",
+    "timestamp": 1795517636,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Plugin Boutique",
+    "sender_email": "hello@email.pluginboutique.com",
+    "sample_subject": "🔥 Scaler 3: The Ultimate Music Theory Tool",
+    "reason": "Email promozionali frequenti su sconti plugin/software",
+    "unsubscribe_url": "https://email.pluginboutique.com/6D39-1FFXF-0B453781EFCE72C76FGJOG4355EA076DAAD7EE-LEQYZ/uauto.aspx",
+    "unsubscribe_mailto": "mailto:listunsubscribe-6D39-1FFXF-0B453781EFCE72C76FGJOG4355EA076DAAD7EE-LEQYZ@email.pluginboutique.com",
+    "one_click": true
+  }
+]
