@@ -1,53 +1,53 @@
 {
-  "version": 4,
-  "last_updated": "2026-11-24T10:46:23.016974+00:00",
+  "version": 5,
+  "last_updated": "2026-11-24T16:18:05.269604+00:00",
   "previous_snapshot": {
-    "version": 3,
+    "version": 4,
     "guidelines": {
       "itphonk": [
-        "Titolo Shorts standard: [Meme/Hook] [Emoji] Italian Phonk Meme #Shorts (45-65 caratteri; ammesso TUTTO MAIUSCOLO o Title Case).",
-        "Posiziona la keyword/meme nei primi 40 caratteri per massimizzare CTR e indicizzazione nel feed Shorts.",
-        "Prime 2 righe descrizione: hook contestuale con query d'uso (TikTok trend, gaming, car edit) e link Spotify diretto.",
-        "Hashtag in fondo alla descrizione: esattamente 3-5 mirati (#phonk, #italianphonk, #shorts, #viral).",
-        "Tag video: mix di nome esatto del meme, varianti fonetiche/senza accenti e sottogeneri correlati (drift phonk, brazilian phonk)."
+        "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook in MAIUSCOLO o Title Case).",
+        "Priorita keyword/meme nei primi 40 caratteri per indicizzazione immediata nel feed Shorts.",
+        "Prime 2 righe descrizione: hook con use-case (TikTok trend, car edit, gaming) e link diretto a Spotify.",
+        "Hashtag finali: 3-5 mirati e pertinenti (#phonk, #italianphonk, #shorts, #viral).",
+        "Tag video: nome esatto del meme, varianti ortografiche/senza accenti e sub-generi (drift phonk, brazilian phonk)."
       ],
       "spim": [
-        "Titolo remix: NOME TRACCIA (Brazilian Phonk Remix) - Artista originale, mantenendo il titolo traccia in maiuscolo.",
-        "Titolo multilingua: NOME TRACCIA [in lingua/auf Deutsch] – Artista originale (Versione Specifica tra parentesi).",
-        "Titoli meme/dance: query virale TikTok/Spotify in primo piano affiancata dal nome dell'artista originale.",
-        "Prime 2 righe descrizione: frase SEO naturale su lingua/genere remix + call to action con link a Spotify/playlist YouTube.",
-        "Tag mirati: artista originale, 'ai cover', 'remix', varianti multilingua e query di ricerca localizzate.",
-        "Hashtag descrittivi: 3-5 tag specifici su artista, sottogenere e lingua a chiusura della descrizione."
+        "Titolo Remix: NOME TRACCIA (Subgenre Remix) - Artista Originale (con eventuale #Shorts se verticale).",
+        "Titolo Multilingua: TRACCIA auf Deutsch/[Lingua] – Artista (Versione Specifica/Mix).",
+        "Titolo Localizzato: TRACCIA (Versione Italiana) – Artista, traccia sempre in TUTTO MAIUSCOLO.",
+        "Prime 2 righe descrizione: frase SEO naturale con lingua/genere remix e CTA a Spotify/playlist.",
+        "Tag mirati: artista originale, ai cover, genere esatto (brazilian funk/phonk) e query localizzate.",
+        "Hashtag descrittivi: 3-5 tag a fine testo su artista, sottogenere e lingua dadattamento."
       ],
       "thumbnails": [
-        "Soggetto focale nel terzo destro con rim lighting marcato, stacco bokeh e safe zone timestamp libera in basso a destra.",
-        "Terzo sinistro pulito ad alto contrasto riservato all'overlay testuale promozionale.",
-        "Testo in post-produzione (mai generato da AI): 2-4 parole chiave ad altissima leggibilità mobile.",
-        "Color grading tematico: contrasti elettrici/scuri per Phonk e tinte saturate e vivaci per release dance/multilingua."
+        "Soggetto focale nel terzo destro con rim lighting marcato e safe zone timestamp libera in basso a destra.",
+        "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale dimpatto.",
+        "Testo aggiunto in post-produzione (mai AI): 2-4 parole chiave ad alta leggibilita su smartphone.",
+        "Color grading tematico: tinte scure/elettriche per Phonk, accese e sature per dance/multilingua."
       ]
     }
   },
   "guidelines": {
     "itphonk": [
       "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook in MAIUSCOLO o Title Case).",
-      "Priorita keyword/meme nei primi 40 caratteri per indicizzazione immediata nel feed Shorts.",
-      "Prime 2 righe descrizione: hook con use-case (TikTok trend, car edit, gaming) e link diretto a Spotify.",
+      "Priorita keyword/meme nei primi 40 caratteri per massimizzare il CTR nel feed Shorts.",
+      "Prime 2 righe descrizione: hook con use-case (TikTok trend, car edit, gaming) e link a Spotify.",
       "Hashtag finali: 3-5 mirati e pertinenti (#phonk, #italianphonk, #shorts, #viral).",
-      "Tag video: nome esatto del meme, varianti ortografiche/senza accenti e sub-generi (drift phonk, brazilian phonk)."
+      "Tag video: nome esatto del meme, varianti ortografiche e sub-generi (drift phonk, brazilian phonk)."
     ],
     "spim": [
       "Titolo Remix: NOME TRACCIA (Subgenre Remix) - Artista Originale (con eventuale #Shorts se verticale).",
-      "Titolo Multilingua: TRACCIA auf Deutsch/[Lingua] – Artista (Versione Specifica/Mix).",
-      "Titolo Localizzato: TRACCIA (Versione Italiana) – Artista, traccia sempre in TUTTO MAIUSCOLO.",
-      "Prime 2 righe descrizione: frase SEO naturale con lingua/genere remix e CTA a Spotify/playlist.",
-      "Tag mirati: artista originale, ai cover, genere esatto (brazilian funk/phonk) e query localizzate.",
-      "Hashtag descrittivi: 3-5 tag a fine testo su artista, sottogenere e lingua dadattamento."
+      "Titolo Multilingua: TRACCIA auf Deutsch/in English – Artista (Versione Specifica/Mix/AI Cover).",
+      "Titolo Localizzato: TRACCIA (Versione Italiana) – Artista, con titolo traccia sempre in TUTTO MAIUSCOLO.",
+      "Prime 2 righe descrizione: frase SEO con lingua, genere remix, crediti artista e CTA a Spotify/playlist.",
+      "Tag mirati: artista originale, ai cover, lingua adattamento e genere esatto (brazilian funk/phonk).",
+      "Hashtag descrittivi: 3-5 tag finali su artista, sottogenere musicale e lingua dadattamento."
     ],
     "thumbnails": [
       "Soggetto focale nel terzo destro con rim lighting marcato e safe zone timestamp libera in basso a destra.",
       "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale dimpatto.",
       "Testo aggiunto in post-produzione (mai AI): 2-4 parole chiave ad alta leggibilita su smartphone.",
-      "Color grading tematico: tinte scure/elettriche per Phonk, accese e sature per dance/multilingua."
+      "Color grading tematico: tinte scure ed elettriche per Phonk, accese e sature per dance e multilingua."
     ]
   }
 }
