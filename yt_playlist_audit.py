@@ -336,8 +336,7 @@ def build_proposal_message(proposal: dict) -> str:
         lines.append(f"💡 <i>{html.escape(_clip(plan['rationale'], 300))}</i>")
 
     if plan.get("new_playlists"):
-        lines.append("
-<b>➕ NUOVE PLAYLIST DA CREARE</b>")
+        lines.append("\n<b>➕ NUOVE PLAYLIST DA CREARE</b>")
         for np in plan["new_playlists"]:
             lines.append(f"• <b>{html.escape(_clip(np['title'], 70))}</b> ({len(np['video_ids'])} video)")
             if np.get("description"):
@@ -349,8 +348,7 @@ def build_proposal_message(proposal: dict) -> str:
                 lines.append(f"  ↳ <i>… e altri {extra} video</i>")
 
     if plan.get("add_to_existing"):
-        lines.append("
-<b>📥 VIDEO DA AGGIUNGERE</b>")
+        lines.append("\n<b>📥 VIDEO DA AGGIUNGERE</b>")
         for add in plan["add_to_existing"]:
             pl_url = f"https://www.youtube.com/playlist?list={add['playlist_id']}"
             pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(add["playlist_title"], 55))}</a>'
@@ -364,24 +362,20 @@ def build_proposal_message(proposal: dict) -> str:
                 lines.append(f"  ↳ <i>… e altri {extra} video</i>")
 
     if plan.get("remove_from_existing"):
-        lines.append("
-<b>🗑️ VIDEO DA RIMUOVERE</b>")
+        lines.append("\n<b>🗑️ VIDEO DA RIMUOVERE</b>")
         for rem in plan["remove_from_existing"][:8]:
             pl_url = f"https://www.youtube.com/playlist?list={rem['playlist_id']}"
             pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(rem["playlist_title"], 45))}</a>'
             lines.append(
-                f"• Da {pl_link}: <b>{html.escape(_clip(rem['video_title'], 50))}</b>
-"
+                f"• Da {pl_link}: <b>{html.escape(_clip(rem['video_title'], 50))}</b>\n"
                 f"  <i>Motivo:</i> {html.escape(_clip(rem.get('reason', 'Fuori tema'), 90))}"
             )
         extra_rem = len(plan["remove_from_existing"]) - 8
         if extra_rem > 0:
             lines.append(f"  <i>… e altre {extra_rem} rimozioni</i>")
 
-    footer = f"
-⚙️ <b>Totale operazioni API:</b> {plan['total_ops']}"
+    footer = f"\n⚙️ <b>Totale operazioni API:</b> {plan['total_ops']}"
 
-    # Assembla rispettando il limite Telegram senza mai tagliare tag HTML a meta
     max_len = 3850 - len(footer)
     out = []
     cur_len = 0
@@ -397,8 +391,7 @@ def build_proposal_message(proposal: dict) -> str:
     if truncated:
         out.append("<i>… (elenco abbreviato per limite lunghezza Telegram)</i>")
     out.append(footer)
-    return "
-".join(out)
+    return "\n".join(out)
 
 
 def send_proposal_to_telegram(proposal: dict):
