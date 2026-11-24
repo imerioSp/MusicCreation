@@ -140,7 +140,14 @@
     "genre": "Brazilian Phonk / Funk",
     "market": "Italian",
     "id": "1795550283_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "k3dOfIPP_sg",
+      "FxbkRw-x2kE"
+    ],
+    "prompt_version": 1,
+    "bpm": 138,
+    "thumbnail_hook": "VUOI CHE MUORO"
   },
   {
     "channel": "spim ai project",
