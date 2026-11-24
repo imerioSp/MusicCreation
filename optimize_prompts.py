@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import requests
 from google import genai
 from google.genai import types
+from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
 
@@ -84,6 +85,27 @@ def compute_normalized_score(stats: dict, days_online: float = 1.0) -> float:
     return round(views_per_day * (1.0 + min(engagement_rate * 10.0, 3.0)), 2)
 
 
+def _build_youtube_read_client():
+    """Usa OAuth YouTube se configurato (evita 403 su AI Studio key), altrimenti fallback su GOOGLE_API_KEY."""
+    cid = os.environ.get("YT_CLIENT_ID", "").strip()
+    csec = os.environ.get("YT_CLIENT_SECRET", "").strip()
+    rt = (
+        os.environ.get("YT_REFRESH_TOKEN_SPIM", "").strip()
+        or os.environ.get("YT_REFRESH_TOKEN_ITPHONK", "").strip()
+    )
+    if cid and csec and rt:
+        creds = Credentials(
+            token=None,
+            refresh_token=rt,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=cid,
+            client_secret=csec,
+            scopes=["https://www.googleapis.com/auth/youtube"],
+        )
+        return build("youtube", "v3", credentials=creds, cache_discovery=False)
+    return build("youtube", "v3", developerKey=GOOGLE_API_KEY, cache_discovery=False)
+
+
 def refresh_youtube_stats(history: list[dict]) -> int:
     """Aggiorna views/likes/comments e views/giorno da YouTube Data API v3."""
     video_ids = []
@@ -95,7 +117,7 @@ def refresh_youtube_stats(history: list[dict]) -> int:
     if not video_ids:
         return 0
 
-    youtube = build("youtube", "v3", developerKey=GOOGLE_API_KEY)
+    youtube = _build_youtube_read_client()
     now = datetime.now(timezone.utc)
     stats_by_id = {}
 

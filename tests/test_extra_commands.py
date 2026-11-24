@@ -78,5 +78,17 @@ class TestExtraCommands(unittest.TestCase):
         self.assertIn("avviato", mock_tg.call_args.args[1]["text"])
 
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.trigger_music_workflow", return_value=(True, "ItPhonk"))
+    def test_genera_quick_mobile_shortcut_without_pipes(self, mock_gh, mock_tg):
+        resp = self.client.post("/api/webhook", json=self._msg_update("/genera itphonk Meme Enrico Papi"))
+        self.assertEqual(resp.status_code, 200)
+        mock_gh.assert_called_once()
+        idea_arg = mock_gh.call_args.args[0]
+        self.assertEqual(idea_arg["genre"], "Brazilian Phonk")
+        self.assertEqual(idea_arg["market"], "Italian")
+        self.assertEqual(idea_arg["prompt"], "Meme Enrico Papi")
+
 if __name__ == "__main__":
     unittest.main()

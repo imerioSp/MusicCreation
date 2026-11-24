@@ -21,13 +21,17 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
 
-      - run: pip install google-genai google-api-python-client pydantic requests
+      - run: pip install google-genai google-api-python-client google-auth pydantic requests
 
       - name: Run Prompt Optimizer
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
         run: python optimize_prompts.py
 
       - name: Commit updated prompts.json & history.json

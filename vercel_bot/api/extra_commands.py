@@ -74,23 +74,36 @@ def handle_extra_command(text, chat_id, ctx):
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
-    # 2) /genera canale | genere | prompt [| mercato]
+    # 2) /genera canale | genere | prompt [| mercato]  OPPURE  /genera canale prompt (rapido mobile)
     if cmd == "/genera":
-        fields = [f.strip() for f in arg.split("|") if f.strip()]
-        if len(fields) < 3:
+        channel_raw, genre, prompt_text, market = "", "", "", "Italian"
+        if "|" in arg:
+            fields = [f.strip() for f in arg.split("|") if f.strip()]
+            if len(fields) >= 3:
+                channel_raw, genre, prompt_text = fields[0], fields[1], fields[2]
+                market = fields[3] if len(fields) >= 4 else "Italian"
+        else:
+            quick = arg.split(maxsplit=1)
+            if len(quick) == 2 and quick[0].lower() in ("itphonk", "spim", "traduzione", "traduzioni", "translation"):
+                channel_raw = quick[0].lower()
+                prompt_text = quick[1].strip()
+                if channel_raw == "itphonk":
+                    genre = "Brazilian Phonk"
+                elif "traduz" in channel_raw or "translat" in channel_raw:
+                    genre = "Pop / Dance"
+                else:
+                    genre = "Eurodance / Meme Dance"
+
+        if not (channel_raw and genre and prompt_text):
             usage = (
                 "⚡ <b>Uso /genera:</b>\n"
-                "<code>/genera canale | genere | prompt [| mercato]</code>\n\n"
-                "<b>Esempi:</b>\n"
-                "• <code>/genera itphonk | Brazilian Phonk | Meme Enrico Papi | Italian</code>\n"
-                "• <code>/genera spim | Eurodance | Chicken Potato 2 | English</code>\n"
-                "• <code>/genera traduzione | Pop | Adatta hit X in Italiano | Italian</code>"
+                "• Rapido: <code>/genera itphonk Meme Enrico Papi</code>\n"
+                "• Rapido: <code>/genera spim Chicken Potato 2</code>\n"
+                "• Rapido: <code>/genera traduzione Hit X in Italiano</code>\n"
+                "• Avanzato: <code>/genera canale | genere | prompt [| mercato]</code>"
             )
             tg_post("sendMessage", {"chat_id": chat_id, "text": usage, "parse_mode": "HTML"})
             return True
-
-        channel_raw, genre, prompt_text = fields[0], fields[1], fields[2]
-        market = fields[3] if len(fields) >= 4 else "Italian"
         is_trans = "traduz" in channel_raw.lower() or "translat" in channel_raw.lower()
 
         idea = {
