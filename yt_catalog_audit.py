@@ -750,15 +750,15 @@ def send_proposal_card(p):
 
     buttons = [
         [
-            {"text": "✅ Applica Tutto", "callback_data": f"ytaudit_all:{p['id']}"},
-            {"text": "📝 Solo SEO/Config", "callback_data": f"ytaudit_meta:{p['id']}"},
+            {"text": "✅ Approva tutto", "callback_data": f"ytaudit_all:{p['id']}"},
+            {"text": "📝 Solo SEO e Config", "callback_data": f"ytaudit_meta:{p['id']}"},
         ]
     ]
     second_row = []
     if has_photo:
-        second_row.append({"text": "🖼️ Solo Cover", "callback_data": f"ytaudit_thumb:{p['id']}"})
+        second_row.append({"text": "🖼️ Solo cover", "callback_data": f"ytaudit_thumb:{p['id']}"})
     second_row.append({"text": "⏭️ Ignora", "callback_data": f"ytaudit_ignore:{p['id']}"})
-    second_row.append({"text": "❌ Scarta", "callback_data": f"ytaudit_reject:{p['id']}"})
+    second_row.append({"text": "❌ Rifiuta", "callback_data": f"ytaudit_reject:{p['id']}"})
     buttons.append(second_row)
     markup = {"inline_keyboard": buttons}
 
