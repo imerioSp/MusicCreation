@@ -194,7 +194,14 @@
     "genre": "Brazilian Phonk / Funk",
     "market": "Italian",
     "id": "1795560581_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "GyTa9Xvyeok",
+      "AfCZp35GMFA"
+    ],
+    "prompt_version": 2,
+    "bpm": 138,
+    "thumbnail_hook": "LIMONI ASSURDI"
   },
   {
     "channel": "spim ai project",
