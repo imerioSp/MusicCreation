@@ -139,5 +139,19 @@
     "views_before": 898,
     "views_per_day_before": 12.86,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795552992_LafVWiajXKI",
+    "channel": "spim",
+    "video_id": "LafVWiajXKI",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 6,
+    "applied_at": "2026-11-24T20:45:44.135755+00:00",
+    "views_before": 12042,
+    "views_per_day_before": 26.9,
+    "evaluated": false
   }
 ]
