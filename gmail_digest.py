@@ -248,9 +248,12 @@ def detect_distrokid_spotify(all_emails):
         is_itphonk = "itphonk" in artist.lower()
 
         matched_card = None
-        needle = title.lower()[:12]
+        norm_title = re.sub(r"[^a-z0-9]+", "", title.lower())
+        needle = norm_title[:12] if len(norm_title) >= 4 else norm_title
         for pc in promo_cards:
-            if needle in pc["subject"].lower() or needle in pc["decoded_filename"].lower():
+            norm_subj = re.sub(r"[^a-z0-9]+", "", pc["subject"].lower())
+            norm_fn = re.sub(r"[^a-z0-9]+", "", pc["decoded_filename"].lower())
+            if needle and (needle in norm_subj or needle in norm_fn):
                 matched_card = {
                     "account": pc["account"],
                     "message_id": pc["message_id"],
@@ -373,7 +376,10 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
             "subject": e["subject"],
             "gmail_url": e.get("gmail_url", ""),
             "body_preview": (e.get("body") or e.get("snippet") or "")[
-                :(1200 if any(k in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for k in billing_kw) else 600)
+                :(
+                    1200 if any(k in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for k in billing_kw)
+                    else (180 if any(pk in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for pk in ("black friday", "cyber monday", "% off", "sconto", "promo", "newsletter")) else 500)
+                )
             ],
         }
         for e in all_emails

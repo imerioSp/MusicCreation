@@ -264,9 +264,14 @@ def main():
     ts = int(time.time())
     proposed_count = 0
 
+    import re as _re
     for idx, c in enumerate(incoming, start=1):
         seen_ids.add(c["id"])
         if proposed_count >= MAX_REPLIES_PER_RUN:
+            continue
+        plain_alnum = _re.sub(r"[^\w\s]", "", str(c.get("text") or "")).strip()
+        if len(plain_alnum) < 3 and "?" not in str(c.get("text") or ""):
+            print(f"[SMM] Pre-filtro salto commento {c['id']}: testo troppo breve/emoji.")
             continue
 
         decision = evaluate_comment_with_smm(c)
