@@ -42,17 +42,7 @@ def handle_extra_command(text, chat_id, ctx):
     """
     parts = text.strip().split(maxsplit=1)
     if not parts:
-        # 6) /ytplaylists
-    if cmd == "/ytplaylists":
-        ok, code = _gh_dispatch(owner, repo, "yt_playlist_audit.yml", gh_headers)
-        if ok:
-            msg = "📂 <b>Audit Playlist YouTube avviato!</b>\nRiceverai le proposte su Telegram con il pulsante di approvazione."
-        else:
-            msg = f"❌ Errore avvio /ytplaylists (HTTP {code})."
-        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
-        return True
-
-    return False
+        return False
     cmd = parts[0].split("@")[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
 
@@ -117,8 +107,8 @@ def handle_extra_command(text, chat_id, ctx):
             )
             tg_post("sendMessage", {"chat_id": chat_id, "text": usage, "parse_mode": "HTML"})
             return True
-        is_trans = "traduz" in channel_raw.lower() or "translat" in channel_raw.lower()
 
+        is_trans = "traduz" in channel_raw.lower() or "translat" in channel_raw.lower()
         idea = {
             "id": f"cmd_{int(time.time())}",
             "channel": "spim ai project (Traduzioni)" if is_trans else channel_raw,
@@ -194,8 +184,8 @@ def handle_extra_command(text, chat_id, ctx):
             ver = data.get("version", 1)
             upd = html.escape(str(data.get("last_updated", "n/d")))
             has_rb = "sì" if data.get("previous_snapshot") else "no"
-            # Conta le regole apprese totali nel JSON
             n_rules = 0
+
             def _count_rules(node):
                 nonlocal n_rules
                 if isinstance(node, dict):
@@ -206,6 +196,7 @@ def handle_extra_command(text, chat_id, ctx):
                             n_rules += len(v)
                         elif isinstance(v, dict):
                             _count_rules(v)
+
             _count_rules(data)
             lines.append(f"• <b>{label}</b>: <b>v{ver}</b> | {n_rules} regole | agg: {upd} | rollback: {has_rb}")
 
@@ -225,6 +216,16 @@ def handle_extra_command(text, chat_id, ctx):
                 results.append(f"❌ <b>{label}</b> (<code>{wf}</code>): errore HTTP {code}")
 
         tg_post("sendMessage", {"chat_id": chat_id, "text": "⚙️ <b>Avvio Auto-Optimizer</b>\n\n" + "\n".join(results), "parse_mode": "HTML"})
+        return True
+
+    # 6) /ytplaylists
+    if cmd == "/ytplaylists":
+        ok, code = _gh_dispatch(owner, repo, "yt_playlist_audit.yml", gh_headers)
+        if ok:
+            msg = "📂 <b>Audit Playlist YouTube avviato!</b>\nRiceverai le proposte su Telegram con il pulsante di approvazione."
+        else:
+            msg = f"❌ Errore avvio /ytplaylists (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
     return False
