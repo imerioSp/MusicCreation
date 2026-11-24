@@ -1,7 +1,6 @@
 import html
 import json
 import os
-import time
 from datetime import datetime, timezone
 import requests
 
@@ -118,7 +117,15 @@ def build_weekly_pulse_html() -> str:
         f"• Prossime scadenze: <code>{next_txt}</code>"
     )
 
-    return "\n".join(lines)[:3950]
+    out = []
+    cur = 0
+    for ln in lines:
+        add = len(ln) + (1 if out else 0)
+        if cur + add > 3900:
+            break
+        out.append(ln)
+        cur += add
+    return "\n".join(out)
 
 
 def send_weekly_pulse_telegram(html_text: str):

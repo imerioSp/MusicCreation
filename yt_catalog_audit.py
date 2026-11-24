@@ -262,8 +262,17 @@ def evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg):
     if updated_evals == 0 and (len(approved) + len(rejected)) < 4:
         return None
 
-    wins = sorted(evaluated, key=lambda x: x.get("delta_vpd_pct", 0), reverse=True)[:5]
-    losses = sorted(evaluated, key=lambda x: x.get("delta_vpd_pct", 0))[:5]
+    def _c_eval(e):
+        return {
+            "ch": e.get("channel"),
+            "vid": e.get("video_id"),
+            "mode": e.get("applied_mode"),
+            "v": e.get("prompt_version"),
+            "delta_pct": e.get("delta_vpd_pct"),
+            "inc_views": e.get("incremental_views"),
+        }
+    wins = [_c_eval(e) for e in sorted(evaluated, key=lambda x: x.get("delta_vpd_pct", 0), reverse=True)[:5]]
+    losses = [_c_eval(e) for e in sorted(evaluated, key=lambda x: x.get("delta_vpd_pct", 0))[:5]]
 
     meta_prompt = f"""
 Sei un Meta-Ottimizzatore SEO YouTube per i canali "spim ai project" e "ItPhonk".
@@ -536,7 +545,7 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
         prop.thumbnail_title_text = ""
         prop.thumbnail_hook = ""
         prop.thumbnail_badge = ""
-    elif prop.suggest_new_thumbnail:
+    elif prop.suggest_new_thumbnail and int(v.get("views") or 0) >= 50:
         already_ok, reason = is_existing_thumbnail_already_optimized(v)
         if already_ok:
             print(f"[Info] Miniatura gia ottimizzata per {v['video_id']}: {reason}")

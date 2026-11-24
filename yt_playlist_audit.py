@@ -165,7 +165,9 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
                 break
             vid = it["video_id"]
             pid = it["playlist_item_id"]
-            if it.get("privacy") in ("private", "privacyStatusUnspecified") or it.get("title") in ("Deleted video", "Private video"):
+            is_deleted_item = it.get("privacy") in ("private", "privacyStatusUnspecified") or it.get("title") in ("Deleted video", "Private video")
+            del_count = sum(1 for r in removals_out if r.get("reason") == "Video privato/eliminato")
+            if is_deleted_item and del_count < 8:
                 removals_out.append({
                     "playlist_id": p["playlist_id"],
                     "playlist_title": p["title"],
