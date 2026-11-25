@@ -253,7 +253,7 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
         if svc == "instagram":
             post_input["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
     elif svc == "threads" and image_url:
-        post_input["assets"] = {"images": [{"url": image_url}]}
+        post_input["assets"] = {"image": {"url": image_url}}
 
     try:
         res = buffer_graphql(mutation, {"input": post_input})
