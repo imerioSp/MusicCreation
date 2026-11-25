@@ -4,7 +4,6 @@ import time
 from google.genai import types
 from typing import Literal
 from pydantic import BaseModel
-from usage_tracker import RunUsageTracker
 
 
 class CuratorReplyAnalysis(BaseModel):

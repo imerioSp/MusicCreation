@@ -224,7 +224,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
 
     tags_str = " ".join(f"#{t.lstrip('#').replace(' ', '')}" for t in pkg.hashtags)
     social_pack = (
-        f"=== YOUTUBE TITLES ===\n"
+        "=== YOUTUBE TITLES ===\n"
         + "\n".join(f"{i + 1}. {t}" for i, t in enumerate(pkg.youtube_titles))
         + f"\n\n=== YOUTUBE DESCRIPTION ===\n{pkg.youtube_description}\n\n{tags_str}\n\n"
         f"=== TIKTOK CAPTION ===\n{pkg.tiktok_caption.strip()}\n\n"
@@ -1262,7 +1262,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         is_short = "9x16" in video_path
         if is_short:
             title = f"{song_data['display_title']} ({song_data['style']}) #Shorts"
-            suffix = "" if "#shorts" in base_desc.lower() else (f"\n\n#Shorts" if has_hashtags else f"\n\n#Shorts {short_tags_str}")
+            suffix = "" if "#shorts" in base_desc.lower() else ("\n\n#Shorts" if has_hashtags else f"\n\n#Shorts {short_tags_str}")
             desc = f"{base_desc}{suffix}"
             sched_utc, sched_lbl = yt_short_utc, yt_short_lbl
         else:
