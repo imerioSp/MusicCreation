@@ -306,7 +306,7 @@
   },
   {
     "id": "m_1795605567_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795605567,
     "spotify_url": "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu",
     "sender_account": "itphonk0@gmail.com",
@@ -323,7 +323,11 @@
       "message_id": "1a1f80f2acf07e23",
       "filename": "distrokid_promocard_Tiki_Taka.jpg",
       "attachment_id": "ANGjdJ-k-3fuE0Pf0ZceYXPTuxc1I3VsgBtVMOuhA4Q9kKCKeZd9DC7bqB3DgqKbWAaPkDsdZo4B88A7vsThZfkwjva5rq5bMqek9uZgvTk9420rObz5nF9rtwonGAzpZHhHI9Onc-Lp8a4XM5g8cCjqPL1eOIXg4AU02DES3vCteXmX06BqDmYm_IrSnI8TQHKThro9QC1exATsgcByisDZo83udbJTHbg2vHLeTLZmHBJPaJ_i6o4WmYqqE4eYd83nWoZuIGvmcR7vJ9DH6LsWvJKHkmJ2_TVnOb79iI9E9q8tTwzg7WneCSD_negj2LUovuH7RfuQ__nMuEoQu6u2JbSTLoCjBGEqEh5oVM9-SIk5cByukxfxlkIScM7Tk0NOH64sVyKRdSblYBt9"
-    }
+    },
+    "sent_at": 1795606115,
+    "gmail_message_id": "1a21276f22bc5e33",
+    "gmail_thread_id": "1a21276f22bc5e33",
+    "rfc_message_id": "<179560611382.2174.14110239299807005748@gmail.com>"
   },
   {
     "id": "m_1795605567_3",
