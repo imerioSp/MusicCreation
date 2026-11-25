@@ -8,7 +8,7 @@
     "platform": "tiktok",
     "buffer_channel_id": "6b05e8698541f09ecb8f9d52",
     "post_id": "",
-    "status": "approved",
+    "status": "approved_copy_sent",
     "created_at": "2026-11-25T10:43:25.349665+00:00",
     "current": {
       "seo_score": 0,
@@ -20,7 +20,8 @@
       "rationale": "Posizionamento mirato sulle chiavi di ricerca virali Italian Phonk e Brazilian Funk, intercettando il trend dei meme audio italiani e convertendo subito verso streaming Spotify e YouTube.",
       "new_bio": "Italian Phonk & Brazilian Funk. Ascolta le hit su Spotify & YT 👇",
       "cta_line": "Linktree / Beacons con pulsanti diretti a Spotify e YouTube"
-    }
+    },
+    "applied_at": "2026-11-25T10:44:49.741864+00:00"
   },
   {
     "id": "sa1795603391_spi_ti_r2",
