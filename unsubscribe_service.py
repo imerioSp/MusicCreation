@@ -78,6 +78,8 @@ def main():
     if target.get("status") in ("unsubscribed", "manual_link_sent"):
         print(f"Disiscrizione {UNSUB_ID} già completata.")
         return
+    if target.get("status") != "approved":
+        raise ValueError(f"Disiscrizione {UNSUB_ID} non approvata (stato: {target.get('status')}), annullata.")
 
     name = target.get("sender_name") or target.get("sender_email", "")
     url = target.get("unsubscribe_url", "")
