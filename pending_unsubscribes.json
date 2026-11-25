@@ -482,14 +482,14 @@
   },
   {
     "id": "u_1795603899_4",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795603899,
     "account": "spimaiproject@gmail.com",
     "sender_name": "eRank",
     "sender_email": "support@erank.com",
     "sample_subject": "🎄 What are Etsy shoppers searching for right now?",
     "reason": "Newsletter marketing su tendenze Etsy non attinente alla produzione musicale",
-    "unsubscribe_url": "https://newsletters.erank.com/unsubscribe/ZLt892hGA7p0SNPx9RFpZREhJ4XqSTXlzkJ763iEJrsIrww/mVgVeW892JpL6XTMTrPmnf4Q/FO5SWXtTp89244ve6892CLBUXA",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   }
