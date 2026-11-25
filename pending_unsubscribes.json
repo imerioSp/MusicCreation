@@ -534,15 +534,15 @@
   },
   {
     "id": "u_1795626055_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795626055,
     "account": "imerio91@gmail.com",
     "sender_name": "Enoteca Esselunga",
     "sender_email": "info@enoteca.esselunga.it",
     "sample_subject": "🍷 Black Days fino al -50%",
     "reason": "Newsletter promozionale e sconti stagionali retail Esselunga",
-    "unsubscribe_url": "https://mn.enoteca.esselunga.it/nl/link?c=ikd92&d=1v2&h=i1q0unebpgqngp72266ac50go&hpl=CCG6883941KNE83J41PMS838E1M0&i=3u1&iw=i&s=unsuboneclick&sn=3ln",
-    "unsubscribe_mailto": "mailto:bounce-back.mnid2lu.4033.19543330.2018.0.233419.c666006938._@mn1.esselunga.magnews.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
