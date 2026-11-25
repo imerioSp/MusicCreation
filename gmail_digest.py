@@ -810,11 +810,13 @@ def main():
 
     # 4c. Step 3: Ricerca Curatori Spotify + Bozza Email su Telegram
     cutoff = time.time() - (30 * 86400)
+    permanent_blacklist = curator_crm.get_blacklisted_curator_emails()
     excluded = sorted({
-        item["to_email"].strip().lower()
+        str(item.get("to_email") or "").strip().lower()
         for item in curators_history
-        if item.get("timestamp", 0) >= cutoff and item.get("to_email")
-    })
+        if isinstance(item, dict) and str(item.get("to_email") or "").strip()
+        and (float(item.get("timestamp") or 0) >= cutoff or item.get("reply_outcome") == "paid_pitch_scam")
+    } | permanent_blacklist)
 
     for rel, entry in spotify_releases:
         surl = rel["spotify_url"]
@@ -838,7 +840,7 @@ def main():
         sent_for_rel = 0
         for idx, p in enumerate(proposals, start=1):
             to_email = str(p.get("to_email", "")).strip().lower()
-            if not to_email or to_email in excluded:
+            if not to_email or to_email in excluded or to_email in permanent_blacklist:
                 continue
 
             mail_id = f"m_{ts}_{idx}"
