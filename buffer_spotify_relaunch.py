@@ -26,8 +26,22 @@ def _cleanup_old_promo_cards(promo_dir: Path, max_age_sec: int = 7 * 86400) -> N
             pass
 
 
+def _cleanup_old_promo_cards(promo_dir: Path, max_age_sec: int = 7 * 86400) -> None:
+    if not promo_dir.is_dir():
+        return
+    now = __import__("time").time()
+    for f in promo_dir.iterdir():
+        if f.name == ".gitkeep" or not f.is_file():
+            continue
+        try:
+            if (now - f.stat().st_mtime) > max_age_sec:
+                f.unlink()
+        except Exception:
+            pass
+
+
 def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
-    """Salva la Promo Card in tmp_media/promo_cards (URL raw pubblico .jpg per Buffer) senza bloccarsi su rclone."""
+    """Carica la Promo Card su Google Drive (cartella pubblica) e restituisce l'URL diretto per Buffer."""
     safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", filename or "promo_card.jpg")
     if not safe_name.lower().endswith((".jpg", ".jpeg", ".png")):
         safe_name += ".jpg"
@@ -38,18 +52,20 @@ def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
     repo_file = promo_dir / safe_name
     repo_file.write_bytes(image_bytes)
 
-    repo_slug = os.environ.get("GITHUB_REPOSITORY", "imerioSp/MusicCreation").strip()
-    if os.environ.get("GITHUB_ACTIONS", "").lower() == "true":
-        try:
-            subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False, capture_output=True)
-            subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=False, capture_output=True)
-            subprocess.run(["git", "add", str(repo_file)], check=True, capture_output=True, timeout=15)
-            subprocess.run(["git", "commit", "-m", f"Upload promo card {safe_name}"], check=False, capture_output=True, timeout=15)
-            subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False, capture_output=True, timeout=25)
-            subprocess.run(["git", "push", "origin", "main"], check=True, capture_output=True, timeout=25)
-        except Exception as e:
-            print(f"[!] Push immediato promo card su GitHub non riuscito: {e}")
+    remote_dir = "gdrive:suno_viral_agent/promo_cards"
+    remote_path = f"{remote_dir}/{safe_name}"
+    try:
+        subprocess.run(["rclone", "copyto", str(repo_file), remote_path], check=True, capture_output=True, text=True, timeout=45)
+        subprocess.run(["rclone", "link", remote_path], check=False, capture_output=True, text=True, timeout=20)
+        raw = subprocess.check_output(["rclone", "lsjson", remote_dir, "--files-only"], text=True, timeout=25)
+        files = json.loads(raw)
+        for item in files:
+            if item.get("Name") == safe_name and item.get("ID"):
+                return f"https://drive.google.com/uc?export=download&id={item['ID']}"
+    except Exception as e:
+        print(f"[!] Upload Drive promo card non riuscito ({e}), uso fallback raw GitHub.")
 
+    repo_slug = os.environ.get("GITHUB_REPOSITORY", "imerioSp/MusicCreation").strip()
     return f"https://raw.githubusercontent.com/{repo_slug}/main/tmp_media/promo_cards/{safe_name}"
 
 def build_relaunch_copies(release: dict) -> dict[str, str]:
@@ -119,7 +135,7 @@ def _create_image_or_text_post(channel_id: str, service: str, text: str, image_u
     if image_url:
         post_input["assets"] = {"image": {"url": image_url}}
     if svc == "instagram":
-        post_input["metadata"] = {"instagram": {"type": "post"}}
+        post_input["metadata"] = {"instagram": {"type": "post", "shouldShareToFeed": True}}
 
     try:
         res = nb.buffer_graphql(mutation, {"input": post_input})
