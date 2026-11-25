@@ -4,6 +4,7 @@ import os
 import time
 from datetime import datetime, timezone
 import requests
+from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -150,6 +151,7 @@ ESITI CRM REALI NEGATIVI / PAY-TO-PLAY (evita curatori/stili simili):
 SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
 {json.dumps(_c_unsub(kept), ensure_ascii=False)}
 """
+    _ut = RunUsageTracker("optimize_gmail_prompts.py")
     resp = _call_with_retry(lambda: client.models.generate_content(
         model=MODEL,
         contents=prompt,
@@ -158,6 +160,7 @@ SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
             response_schema=OptimizedGmailPrompts,
         ),
     ))
+    _ut.record_response(MODEL, resp, extra_kind="text")
     if resp.parsed is None:
         raise ValueError("Risposta Gemini vuota (parsed=None).")
     res: OptimizedGmailPrompts = resp.parsed

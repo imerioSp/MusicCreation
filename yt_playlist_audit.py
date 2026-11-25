@@ -26,6 +26,7 @@ except ImportError:
         return default
 
 import yt_audit_common as yac
+from usage_tracker import RunUsageTracker
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -36,6 +37,7 @@ TEXT_MODEL = "gemini-3.8-flash"
 MAX_OPS_PER_CHANNEL = 20
 
 client = genai.Client(api_key=GOOGLE_API_KEY) if (genai is not None and GOOGLE_API_KEY) else None
+_UT = RunUsageTracker("yt_playlist_audit.py")
 
 
 class NewPlaylistItem(BaseModel):
@@ -329,6 +331,7 @@ Resta sintetico: massimo 15-18 operazioni totali per canale.
                 response_schema=PlaylistAuditPlan,
             ),
         )
+        _UT.record_response(TEXT_MODEL, resp, extra_kind="text")
         if resp.parsed is None:
             raise ValueError("Risposta Gemini vuota (parsed=None).")
         return resp.parsed
@@ -499,6 +502,7 @@ def main():
         proposals = proposals[-30:]
 
     yac.save_json(PLAYLIST_PROPOSALS_FILE, proposals)
+    _UT.log_and_persist()
     if not created_any:
         print("Nessuna nuova proposta playlist inviata.")
 

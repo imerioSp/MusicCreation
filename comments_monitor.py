@@ -10,6 +10,7 @@ from pydantic import BaseModel
 import requests
 
 import notify_buffer as nb
+from usage_tracker import RunUsageTracker
 import yt_audit_common as yac
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
@@ -24,6 +25,7 @@ MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
 SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
+_ut = RunUsageTracker("comments_monitor.py")
 
 
 class CommentReplyDecision(BaseModel):
@@ -340,6 +342,7 @@ def main():
     if len(pending) > 100:
         pending = pending[-100:]
     yac.save_json(PENDING_REPLIES_FILE, pending)
+    _ut.log_and_persist()
     print(f"Valutati {len(incoming)} nuovi commenti, proposte {proposed_count} risposte su Telegram.")
 
 

@@ -9,6 +9,7 @@ import time
 import urllib.parse
 import requests
 import curator_crm
+from usage_tracker import RunUsageTracker
 import subscriptions_tracker
 import youtube_spotify_sync
 import buffer_spotify_relaunch
@@ -374,6 +375,7 @@ REGOLE DI OUTPUT:
                 response_schema=DigestResponse,
             ),
         )
+        _usage.record_response(MODEL, resp, extra_kind="text")
         if resp.parsed is not None:
             return resp.parsed.model_dump()
         return parse_json_text(resp.text, expect_array=False)
@@ -541,6 +543,7 @@ Per ogni voce segui esattamente questo schema:
             contents=prompt,
             config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
         )
+        _usage.record_response(MODEL, resp, extra_kind="text", search_grounded=True)
         return resp.text.strip()
 
     return _call_with_retry(_call)
@@ -583,6 +586,7 @@ Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi
             contents=prompt,
             config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
         )
+        _usage.record_response(MODEL, resp, extra_kind="text", search_grounded=True)
         return parse_json_text(resp.text, expect_array=True)
 
     return _call_with_retry(_call)
@@ -909,6 +913,7 @@ def main():
     save_json(PENDING_EMAILS_FILE, pending_emails)
     if dk_state_changed:
         save_json(DISTROKID_PROCESSED_FILE, dk_state)
+    _usage.log_and_persist()
     print("Aggiornati curators_history.json, pending_emails.json e distrokid_processed.json.")
 
 if __name__ == "__main__":

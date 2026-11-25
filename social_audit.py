@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 import requests
 
 import notify_buffer as nb
+from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -35,6 +36,7 @@ _AI_STAGE_CUE_RE = re.compile(
 )
 
 _GENAI_CLIENT = None
+_UT = RunUsageTracker("social_audit.py")
 
 
 def _get_genai_client():
@@ -276,6 +278,7 @@ def generate_caption_proposal(
                 response_schema=SocialCaptionProposal,
             ),
         )
+        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
         if r.parsed is not None:
             return r.parsed
         return SocialCaptionProposal.model_validate_json(r.text)
@@ -474,6 +477,7 @@ def main():
                     print(f"[!] Errore proposta scheduled {post['post_id']}: {e}")
 
     save_json(PROPOSALS_FILE, proposals)
+    _UT.log_and_persist()
     print(f"[SocialAudit] Completato: generate {len(created)} modifiche automatiche in coda.")
 
 

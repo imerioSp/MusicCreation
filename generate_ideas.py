@@ -5,6 +5,7 @@ import os
 import re
 import time
 import requests
+from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
 
@@ -148,6 +149,7 @@ def send_to_telegram(idea):
 
 
 def main():
+    _ut = RunUsageTracker("generate_ideas.py")
     history = load_history()
     new_ideas = generate_new_ideas(history)
     ts = int(time.time())

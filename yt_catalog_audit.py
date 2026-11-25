@@ -13,6 +13,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
     PREVIEWS_DIR,
@@ -43,6 +44,7 @@ PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
+_UT = RunUsageTracker("yt_catalog_audit.py")
 
 
 class VideoOptimizationProposal(BaseModel):
@@ -315,6 +317,7 @@ Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientat
                 response_schema=MetaPromptUpdate,
             ),
         )
+        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
         if not r.text:
             raise ValueError("MetaPromptUpdate risposta vuota.")
         return MetaPromptUpdate.model_validate_json(r.text)
@@ -701,6 +704,7 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
                 response_schema=VideoOptimizationProposal,
             ),
         )
+        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
         if not r.text:
             raise ValueError("VideoOptimizationProposal risposta vuota.")
         return VideoOptimizationProposal.model_validate_json(r.text)
@@ -878,6 +882,7 @@ def generate_preview_thumbnail(prompt_text, proposal_id, title_text="", hook_tex
         )
         for part in res.candidates[0].content.parts:
             if part.inline_data:
+                _UT.record_response(IMAGE_MODEL, res, extra_kind="image")
                 raw_img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
                 final_img = render_pro_thumbnail(raw_img, title_text=title_text, hook_text=hook_text, badge_text=badge_text)
                 out_path = os.path.join(PREVIEWS_DIR, f"{proposal_id}.jpg")
@@ -1097,6 +1102,7 @@ REGOLE SEO OBBLIGATORIE:
                 response_schema=ChannelOptimizationProposal,
             ),
         )
+        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
         if not r.text:
             raise ValueError("ChannelOptimizationProposal risposta vuota.")
         return ChannelOptimizationProposal.model_validate_json(r.text)
@@ -1335,6 +1341,7 @@ def main():
     save_json(PROPOSALS_FILE, proposals)
     save_json(HISTORY_FILE, history)
     save_json(PROMPTS_FILE, prompts_cfg)
+    _UT.log_and_persist()
 
 
 if __name__ == "__main__":

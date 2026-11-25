@@ -4,6 +4,7 @@ import time
 from google.genai import types
 from typing import Literal
 from pydantic import BaseModel
+from usage_tracker import RunUsageTracker
 
 
 class CuratorReplyAnalysis(BaseModel):
@@ -95,6 +96,7 @@ def process_curator_replies(
     genai_client,
     model_name,
     send_telegram_fn,
+    usage_tracker=None,
 ):
     """Incrocia le email non lette con i curatori già contattati, classifica l'esito e propone una risposta su Telegram."""
     known_curators = {}
@@ -162,6 +164,8 @@ Compito:
                 response_schema=CuratorReplyAnalysis,
             ),
         ))
+        if usage_tracker is not None:
+            usage_tracker.record_response(model_name, resp, extra_kind="text")
         analysis: CuratorReplyAnalysis = resp.parsed
         if not analysis:
             continue
