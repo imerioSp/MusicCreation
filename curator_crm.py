@@ -18,6 +18,54 @@ class FollowupDraft(BaseModel):
     body: str
 
 
+CURATOR_BLACKLIST_FILE = "curator_blacklist.json"
+
+
+def _load_blacklist(path: str = CURATOR_BLACKLIST_FILE) -> list[dict]:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except FileNotFoundError:
+        return []
+    except Exception:
+        return []
+
+
+def _save_blacklist(items: list[dict], path: str = CURATOR_BLACKLIST_FILE) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2, ensure_ascii=False)
+
+
+def get_blacklisted_curator_emails(path: str = CURATOR_BLACKLIST_FILE) -> set[str]:
+    return {
+        str(item.get("email") or item.get("to_email") or "").strip().lower()
+        for item in _load_blacklist(path)
+        if isinstance(item, dict) and str(item.get("email") or item.get("to_email") or "").strip()
+    }
+
+
+def add_to_curator_blacklist(email_addr: str, curator_name: str = "", playlist_name: str = "", reason: str = "", artist: str = "", title: str = "", path: str = CURATOR_BLACKLIST_FILE) -> bool:
+    addr = str(email_addr or "").strip().lower()
+    if not addr:
+        return False
+    items = _load_blacklist(path)
+    for existing in items:
+        if isinstance(existing, dict) and str(existing.get("email") or existing.get("to_email") or "").strip().lower() == addr:
+            return False
+    items.append({
+        "email": addr,
+        "curator_name": str(curator_name or "").strip(),
+        "playlist_name": str(playlist_name or "").strip(),
+        "reason": str(reason or "Richiesta pagamento / pay-to-play")[:200],
+        "artist": str(artist or "").strip(),
+        "title": str(title or "").strip(),
+        "blacklisted_at": int(time.time()),
+    })
+    _save_blacklist(items, path)
+    return True
+
+
 OUTCOME_BADGE = {
     "positive_added": "🎉 AGGIUNTO IN PLAYLIST / POSITIVO",
     "needs_assets": "📦 RICHIESTA FILE / INFO",
@@ -124,6 +172,18 @@ Compito:
         if orig_pitch:
             orig_pitch["replied"] = True
             orig_pitch["reply_outcome"] = analysis.outcome
+        if analysis.outcome == "paid_pitch_scam":
+            curator_rec["blacklisted"] = True
+            added_bl = add_to_curator_blacklist(
+                email_addr=sender,
+                curator_name=curator_rec.get("curator_name", sender),
+                playlist_name=curator_rec.get("playlist_name", ""),
+                reason=analysis.summary_it or "Richiesta pagamento / pay-to-play",
+                artist=artist,
+                title=title,
+            )
+            if added_bl:
+                print(f"[CRM Blacklist] Aggiunto {sender} a {CURATOR_BLACKLIST_FILE} (pay-to-play).")
         changed = True
 
         badge = OUTCOME_BADGE.get(analysis.outcome, "💬 RISPOSTA CURATORE")
@@ -211,7 +271,7 @@ def propose_7day_followups(
             continue
 
         to_email = str(item.get("to_email", "")).strip().lower()
-        if to_email in replied_addrs:
+        if to_email in replied_addrs or to_email in get_blacklisted_curator_emails():
             item["replied"] = True
             changed = True
             continue
