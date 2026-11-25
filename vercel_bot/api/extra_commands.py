@@ -324,13 +324,9 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
         art = _short_txt(item.get("artist") or item.get("channel") or "", 24)
         prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
         cur = item.get("current") if isinstance(item.get("current"), dict) else {}
-        k_sub = item.get("kind") or "scheduled_fix"
-        if k_sub == "bio_seo":
-            preview = _short_txt(prop.get("new_bio") or "", 70)
-            return f"📱 Bio {html.escape(plat)} ({html.escape(art)}): <b>{html.escape(preview)}</b>"
         hook = _short_txt(prop.get("hook_preview") or prop.get("new_caption") or "", 65)
         sc = cur.get("seo_score", "?")
-        return f"📱 {html.escape(plat)} ({html.escape(art)}) SEO {html.escape(str(sc))}/100 → <b>{html.escape(hook)}</b>"
+        return f"📱 [Auto Buffer] {html.escape(plat)} ({html.escape(art)}) SEO {html.escape(str(sc))}/100 → <b>{html.escape(hook)}</b>"
 
     if kind == "mail":
         to_e = _short_txt(item.get("to_email") or item.get("curator_name") or "", 36)

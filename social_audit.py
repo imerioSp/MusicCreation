@@ -4,12 +4,12 @@ import os
 import re
 import time
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List
 
-import requests
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+import requests
 
 import notify_buffer as nb
 
@@ -19,16 +19,19 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 TEXT_MODEL = "gemini-3.8-flash"
 PROPOSALS_FILE = "social_audit_proposals.json"
 PROMPTS_FILE = "social_audit_prompts.json"
-HISTORY_FILE = "history.json"
 
-MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_SOCIAL_PROPOSALS_PER_CHANNEL", "2"))
+MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_SOCIAL_PROPOSALS_PER_CHANNEL", "3"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("SOCIAL_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("SOCIAL_COMPACT_DAYS", "30"))
-BIO_COOLDOWN_DAYS = int(os.environ.get("SOCIAL_BIO_COOLDOWN_DAYS", "30"))
 
 CTA_KEYWORDS = (
     "salva", "save", "comment", "scrivi", "manda", "send", "share",
     "condividi", "tagga", "link in bio", "ascolta", "voto", "dm", "playlist",
+)
+
+_AI_STAGE_CUE_RE = re.compile(
+    r"\(\s*(?:regia|cue|voce|voice|intro|outro|beat|drop|sfx|spoken|whisper|synth|fade)\b[^()]*\)",
+    re.IGNORECASE,
 )
 
 _GENAI_CLIENT = None
@@ -45,16 +48,10 @@ def _get_genai_client():
 
 
 class SocialCaptionProposal(BaseModel):
-    rationale: str = Field(description="Spiegazione sintetica in italiano (max 220 char) dei miglioramenti SEO/SMM.")
-    new_caption: str = Field(description="Caption completa riscritta secondo le regole SEO di piattaforma, inclusi 3-5 hashtag mirati finali.")
+    rationale: str = Field(description="Spiegazione sintetica in italiano (max 200 char) dei miglioramenti SEO/SMM.")
+    new_caption: str = Field(description="Caption completa riscritta per il post programmato, inclusi 3-5 hashtag mirati finali.")
     hook_preview: str = Field(description="Prima riga hook (<90 char) estratta dalla nuova caption.")
-    target_keywords: List[str] = Field(description="3-6 keyword semantiche principali integrate naturalmente nella caption.")
-
-
-class SocialBioProposal(BaseModel):
-    rationale: str = Field(description="Spiegazione sintetica in italiano del posizionamento scelto.")
-    new_bio: str = Field(description="Bio SEO pronta da incollare (max 150 char Instagram, max 80 char TikTok).")
-    cta_line: str = Field(description="Breve nota per il Link-in-Bio consigliato.")
+    target_keywords: List[str] = Field(description="3-6 keyword semantiche principali integrate naturalmente.")
 
 
 def load_json(path: str, default):
@@ -92,12 +89,6 @@ def _call_with_retry(fn, label="Gemini SocialAudit", retries=3, delays=(5, 15, 3
             if attempt < retries - 1:
                 time.sleep(delays[min(attempt, len(delays) - 1)])
     raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
-
-
-_AI_STAGE_CUE_RE = re.compile(
-    r"\(\s*(?:regia|cue|voce|voice|intro|outro|beat|drop|sfx|spoken|whisper|synth|fade)\b[^()]*\)",
-    re.IGNORECASE,
-)
 
 
 def strip_ai_parentheses(text: str) -> str:
@@ -152,17 +143,17 @@ def social_seo_health_score(text: str, platform: str) -> tuple[int, List[str]]:
 
     if _AI_STAGE_CUE_RE.search(raw):
         score -= 10
-        issues.append("Parentesi di regia/rumore nel testo")
+        issues.append("Parentesi di regia/audio nel testo")
 
     return max(0, min(100, score)), issues
 
 
-def fetch_buffer_posts(org_id: str, channel_id: str, status: str, limit: int = 15) -> List[dict]:
-    """Legge i post 'scheduled' o 'sent' da Buffer GraphQL."""
+def fetch_buffer_scheduled_posts(org_id: str, channel_id: str, limit: int = 20) -> List[dict]:
+    """Legge solo i post 'scheduled' modificabili automaticamente su Buffer via updatePost."""
     if not org_id or not channel_id:
         return []
     query = """
-    query GetAuditPosts($input: PostsInput!) {
+    query GetScheduledAuditPosts($input: PostsInput!) {
       posts(input: $input) {
         edges {
           node {
@@ -178,7 +169,7 @@ def fetch_buffer_posts(org_id: str, channel_id: str, status: str, limit: int = 1
     try:
         data = nb.buffer_graphql(
             query,
-            {"input": {"organizationId": org_id, "filter": {"channelIds": [channel_id], "status": [status]}}},
+            {"input": {"organizationId": org_id, "filter": {"channelIds": [channel_id], "status": ["scheduled"]}}},
             retries=2,
         )
         edges = (data.get("posts") or {}).get("edges") or []
@@ -192,11 +183,11 @@ def fetch_buffer_posts(org_id: str, channel_id: str, status: str, limit: int = 1
                     "post_id": pid,
                     "text": txt,
                     "due_at": str(node.get("dueAt") or ""),
-                    "status": str(node.get("status") or status),
+                    "status": "scheduled",
                 })
         return posts
     except Exception as e:
-        print(f"[SocialAudit] Lettura post {status} canale {channel_id} saltata: {e}")
+        print(f"[SocialAudit] Lettura post scheduled canale {channel_id} saltata: {e}")
         return []
 
 
@@ -206,37 +197,21 @@ def generate_caption_proposal(
     platform: str,
     post: dict,
     issues: List[str],
-    kind: str,
     prompts_cfg: dict,
 ) -> SocialCaptionProposal:
     rules = ((prompts_cfg.get("guidelines") or {}).get(channel_key) or {}).get(platform, [])
-    mode_note = (
-        "Questo post è PROGRAMMATO IN CODA: riscrivi la caption per massimizzare la reach organica prima della pubblicazione."
-        if kind == "scheduled_fix"
-        else "Questo post è GIÀ STATO PUBBLICATO con SEO debole: proponi una nuova caption con angolo fresco pronta per un rilancio/re-drop o commento fissato."
+
+    prompt = (
+        f'SMM & SEO Specialist per "{artist}" su {platform.upper()}.\n'
+        f'Post programmato in coda da aggiornare automaticamente su Buffer.\n'
+        f'REGOLE CANALE/PIATTAFORMA:{json.dumps(rules, ensure_ascii=False, separators=(",", ":"))}\n'
+        f'CAPTION ATTUALE:"{str(post.get("text") or "")[:1000]}"\n'
+        f'PROBLEMI:{json.dumps(issues, ensure_ascii=False, separators=(",", ":"))}\n'
+        'VINCOLI: 1) Mantieni lingua originale. 2) Hook <90 char (IG) / <100 char (TT) con keyword esatta. '
+        '3) CTA concreta (commento/salvataggio su TT; DM/salvataggio su IG). '
+        '4) 3-5 hashtag di nicchia in fondo (ZERO #fyp/#foryou/#viral/#trending/#reels/#explorepage). '
+        '5) Zero parentesi di regia AI o Markdown (**). 6) Preserva eventuali URL.'
     )
-
-    prompt = f"""
-Sei un Senior Social Media Manager & SEO Specialist per il progetto musicale AI "{artist}" su {platform.upper()}.
-{mode_note}
-
-LINEE GUIDA SMM/SEO PER {artist.upper()} SU {platform.upper()}:
-{json.dumps(rules, ensure_ascii=False)}
-
-CAPTION ATTUALE:
-"{post.get('text', '')[:1200]}"
-
-PROBLEMI SEO RILEVATI:
-{json.dumps(issues, ensure_ascii=False)}
-
-REGOLE RIGIDE DI OUTPUT:
-1. Mantieni la lingua coerente con il brano/caption originale (prevalentemente italiano o inglese del target).
-2. Prima riga hook ultra-chiara e ricercabile (<90 caratteri su Instagram, <100 su TikTok) con keyword esatta del brano/genere/use-case.
-3. Includi una CTA concreta (su TikTok: commento/salvataggio; su Instagram: invio in DM a un amico / salvataggio).
-4. Chiudi con 3-5 hashtag di nicchia ultra-mirati. VIETATO usare hashtag spam (#fyp, #foryou, #viral, #trending, #reels, #explorepage, #instagood).
-5. VIETATO usare parentesi di regia AI (...) o markup Markdown (**).
-6. Preserva eventuali URL già presenti nella caption originale.
-"""
 
     def _run():
         r = _get_genai_client().models.generate_content(
@@ -259,37 +234,6 @@ REGOLE RIGIDE DI OUTPUT:
         cleaned = f"{cleaned}\n\n{' '.join(missing_urls)}".strip()
     prop.new_caption = nb.sanitize_social_copy(cleaned, platform)
     prop.hook_preview = (prop.new_caption.splitlines()[0] if prop.new_caption else prop.hook_preview)[:100]
-    return prop
-
-
-def generate_bio_proposal(artist: str, channel_key: str, platform: str, recent_titles: List[str]) -> SocialBioProposal:
-    max_len = 150 if platform == "instagram" else 80
-    prompt = f"""
-Sei un Senior Social Media Manager. Scrivi una Bio profilo SEO ad altissima conversione per "{artist}" su {platform.upper()}.
-Ultime uscite del progetto: {json.dumps(recent_titles[:5], ensure_ascii=False)}
-
-VINCOLI RIGIDI:
-- Lunghezza MASSIMA assoluta: {max_len} caratteri (spazi ed emoji inclusi).
-- Posizionamento chiaro + keyword ricercabili nella nicchia ({'Italian Phonk, Brazilian Funk, Drift Phonk' if channel_key == 'itphonk' else 'AI Music, Eurodance, Meme Hits, Traduzioni Multilingua'}).
-- Ultima riga con CTA verso Link in Bio (Spotify & YouTube).
-- Zero parentesi di regia, zero Markdown.
-"""
-
-    def _run():
-        r = _get_genai_client().models.generate_content(
-            model=TEXT_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=SocialBioProposal,
-            ),
-        )
-        if r.parsed is not None:
-            return r.parsed
-        return SocialBioProposal.model_validate_json(r.text)
-
-    prop = _call_with_retry(_run, label=f"SocialBio {channel_key}/{platform}")
-    prop.new_bio = strip_ai_parentheses(prop.new_bio)[:max_len]
     return prop
 
 
@@ -320,41 +264,28 @@ def build_social_card_html(p: dict) -> str:
     plat = str(p.get("platform", "")).upper()
     plat_icon = "📸" if plat == "INSTAGRAM" else "🎵"
     artist = str(p.get("artist", p.get("channel", "")))
-    kind = p.get("kind", "scheduled_fix")
     cur = p.get("current") or {}
     prop = p.get("proposed") or {}
+    due_line = f"📅 <b>Slot:</b> <code>{html.escape(cur.get('due_at', ''))}</code>" if cur.get("due_at") else ""
+    issues_txt = ", ".join(cur.get("issues") or [])
 
-    if kind == "bio_seo":
-        lines = [
-            f"{plat_icon} <b>AUDIT BIO SEO — {html.escape(artist)} ({html.escape(plat)})</b>",
-            f"<i>{html.escape(_clip(prop.get('rationale', ''), 240))}</i>",
-            "",
-            f"<b>Bio pronta ({len(prop.get('new_bio', ''))} char):</b>",
-            f"<code>{html.escape(prop.get('new_bio', ''))}</code>",
-            "",
-            f"🔗 <b>Link-in-Bio:</b> {html.escape(_clip(prop.get('cta_line', ''), 140))}",
-        ]
-    else:
-        badge = "⏰ POST IN CODA (Modifica automatica Buffer)" if kind == "scheduled_fix" else "♻️ RILANCIO POST (Copy pronto)"
-        due_line = f"📅 <b>Slot:</b> <code>{html.escape(cur.get('due_at', ''))}</code>" if cur.get("due_at") else ""
-        issues_txt = ", ".join(cur.get("issues") or [])
-        lines = [
-            f"{plat_icon} <b>SOCIAL AUDIT {html.escape(plat)} — {html.escape(artist)}</b>",
-            f"🏷️ {badge} | SEO: <b>{cur.get('seo_score', 0)}/100</b>",
-        ]
-        if due_line:
-            lines.append(due_line)
-        if issues_txt:
-            lines.append(f"⚠️ <b>Problemi:</b> {html.escape(_clip(issues_txt, 180))}")
-        lines.extend([
-            "",
-            f"<b>Prima:</b> <i>{html.escape(_clip(cur.get('text', ''), 220))}</i>",
-            "",
-            f"<b>➡️ Dopo (SMM SEO):</b>",
-            f"<code>{html.escape(prop.get('new_caption', '')[:900])}</code>",
-            "",
-            f"<i>Perché:</i> {html.escape(_clip(prop.get('rationale', ''), 240))}",
-        ])
+    lines = [
+        f"{plat_icon} <b>SOCIAL AUDIT {html.escape(plat)} — {html.escape(artist)}</b>",
+        f"⚡ <b>Modifica automatica Buffer</b> | SEO: <b>{cur.get('seo_score', 0)}/100</b>",
+    ]
+    if due_line:
+        lines.append(due_line)
+    if issues_txt:
+        lines.append(f"⚠️ <b>Problemi:</b> {html.escape(_clip(issues_txt, 180))}")
+    lines.extend([
+        "",
+        f"<b>Prima:</b> <i>{html.escape(_clip(cur.get('text', ''), 220))}</i>",
+        "",
+        "<b>➡️ Dopo (aggiornamento automatico Buffer):</b>",
+        f"<code>{html.escape(prop.get('new_caption', '')[:900])}</code>",
+        "",
+        f"<i>Perché:</i> {html.escape(_clip(prop.get('rationale', ''), 240))}",
+    ])
 
     out = []
     cur_len = 0
@@ -370,7 +301,6 @@ def build_social_card_html(p: dict) -> str:
 def send_telegram_card(p: dict):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         return
-    ok_label = "✅ OK Applica su Buffer" if p.get("kind") == "scheduled_fix" else "✅ OK Invia Copy"
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
         "text": build_social_card_html(p),
@@ -378,7 +308,7 @@ def send_telegram_card(p: dict):
         "disable_web_page_preview": True,
         "reply_markup": {
             "inline_keyboard": [[
-                {"text": ok_label, "callback_data": f"social_ok:{p['id']}"},
+                {"text": "✅ OK Applica su Buffer", "callback_data": f"social_ok:{p['id']}"},
                 {"text": "❌ KO Scarta", "callback_data": f"social_ko:{p['id']}"},
             ]]
         },
@@ -392,7 +322,6 @@ def send_telegram_card(p: dict):
 def main():
     proposals = load_json(PROPOSALS_FILE, [])
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
-    history = load_json(HISTORY_FILE, [])
 
     gc = cleanup_social_proposals(proposals)
     if any(gc.values()):
@@ -409,7 +338,7 @@ def main():
     existing_post_ids = {
         str(p.get("post_id") or "")
         for p in proposals
-        if p.get("post_id") and p.get("status") in ("pending", "approved", "applied", "approved_copy_sent")
+        if p.get("post_id") and p.get("status") in ("pending", "approved", "applied")
     }
 
     batch_id = f"sa{int(time.time())}"
@@ -432,21 +361,14 @@ def main():
         ]
         ch_created = 0
 
-        recent_titles = [
-            str(h.get("title", ""))
-            for h in reversed(history)
-            if isinstance(h, dict)
-            and h.get("title")
-            and ((ch_key == "itphonk") == ("itphonk" in str(h.get("channel", "")).lower()))
-        ][:6]
-
         for ch in target_channels:
+            if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
+                break
             plat = str(ch.get("service", "")).lower()
             org_id = ch.get("organizationId", "")
             buf_ch_id = ch["id"]
 
-            # 1) Controllo post PROGRAMMATI (modificabili automaticamente via Buffer updatePost)
-            scheduled_posts = fetch_buffer_posts(org_id, buf_ch_id, "scheduled", limit=15)
+            scheduled_posts = fetch_buffer_scheduled_posts(org_id, buf_ch_id, limit=20)
             for post in scheduled_posts:
                 if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
                     break
@@ -456,7 +378,7 @@ def main():
                 if sc >= 85:
                     continue
                 try:
-                    prop = generate_caption_proposal(artist, ch_key, plat, post, issues, "scheduled_fix", prompts_cfg)
+                    prop = generate_caption_proposal(artist, ch_key, plat, post, issues, prompts_cfg)
                     pid = f"{batch_id}_{ch_key[:3]}_{plat[:2]}_{len(created) + 1}"
                     rec = {
                         "id": pid,
@@ -486,88 +408,8 @@ def main():
                 except Exception as e:
                     print(f"[!] Errore proposta scheduled {post['post_id']}: {e}")
 
-            # 2) Controllo post PUBBLICATI (se c'è ancora budget, propone 1 rilancio con copy SEO fresco)
-            if ch_created < MAX_PROPOSALS_PER_CHANNEL:
-                sent_posts = fetch_buffer_posts(org_id, buf_ch_id, "sent", limit=15)
-                weak_sent = []
-                for post in sent_posts:
-                    if post["post_id"] in existing_post_ids:
-                        continue
-                    sc, issues = social_seo_health_score(post["text"], plat)
-                    if sc < 70:
-                        weak_sent.append((sc, issues, post))
-                weak_sent.sort(key=lambda x: x[0])
-                if weak_sent:
-                    sc, issues, post = weak_sent[0]
-                    try:
-                        prop = generate_caption_proposal(artist, ch_key, plat, post, issues, "sent_relaunch", prompts_cfg)
-                        pid = f"{batch_id}_{ch_key[:3]}_{plat[:2]}_r{len(created) + 1}"
-                        rec = {
-                            "id": pid,
-                            "kind": "sent_relaunch",
-                            "batch_id": batch_id,
-                            "channel": ch_key,
-                            "artist": artist,
-                            "platform": plat,
-                            "buffer_channel_id": buf_ch_id,
-                            "post_id": post["post_id"],
-                            "status": "pending",
-                            "created_at": datetime.now(timezone.utc).isoformat(),
-                            "current": {
-                                "text": post["text"],
-                                "due_at": post.get("due_at", ""),
-                                "seo_score": sc,
-                                "issues": issues,
-                            },
-                            "proposed": prop.model_dump(),
-                        }
-                        send_telegram_card(rec)
-                        proposals.append(rec)
-                        created.append(rec)
-                        existing_post_ids.add(post["post_id"])
-                        ch_created += 1
-                        save_json(PROPOSALS_FILE, proposals)
-                    except Exception as e:
-                        print(f"[!] Errore proposta relaunch {post['post_id']}: {e}")
-
-            # 3) Controllo mensile Bio SEO profilo (ogni 30 giorni)
-            has_recent_bio = any(
-                p.get("kind") == "bio_seo"
-                and p.get("channel") == ch_key
-                and p.get("platform") == plat
-                and (
-                    p.get("status") in ("pending", "approved")
-                    or days_since(p.get("created_at", "")) < BIO_COOLDOWN_DAYS
-                )
-                for p in proposals
-            )
-            if not has_recent_bio:
-                try:
-                    bio_prop = generate_bio_proposal(artist, ch_key, plat, recent_titles)
-                    pid = f"{batch_id}_bio_{ch_key[:3]}_{plat[:2]}"
-                    rec = {
-                        "id": pid,
-                        "kind": "bio_seo",
-                        "batch_id": batch_id,
-                        "channel": ch_key,
-                        "artist": artist,
-                        "platform": plat,
-                        "buffer_channel_id": buf_ch_id,
-                        "post_id": "",
-                        "status": "pending",
-                        "created_at": datetime.now(timezone.utc).isoformat(),
-                        "current": {"seo_score": 0, "issues": ["Aggiornamento mensile Bio SEO"]},
-                        "proposed": bio_prop.model_dump(),
-                    }
-                    send_telegram_card(rec)
-                    proposals.append(rec)
-                    created.append(rec)
-                    save_json(PROPOSALS_FILE, proposals)
-                except Exception as e:
-                    print(f"[!] Errore proposta Bio SEO {ch_key}/{plat}: {e}")
-
     save_json(PROPOSALS_FILE, proposals)
-    print(f"[SocialAudit] Completato: generate {len(created)} proposte.")
+    print(f"[SocialAudit] Completato: generate {len(created)} modifiche automatiche in coda.")
 
 
 if __name__ == "__main__":

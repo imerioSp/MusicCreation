@@ -45,6 +45,8 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
     active_token = tok_itphonk if channel_key == "itphonk" else tok_spim
     if not active_token:
         return False, "Token Buffer mancante"
+    if not post_id:
+        return False, "post_id mancante"
 
     nb.BUFFER_API_TOKEN = active_token
     clean_text = nb.sanitize_social_copy(new_text, platform)
@@ -79,46 +81,26 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
 
 
 def apply_social_proposal(target: dict) -> tuple[str, str]:
-    kind = target.get("kind", "scheduled_fix")
     plat = str(target.get("platform", "")).upper()
     artist = str(target.get("artist", target.get("channel", "")))
     prop = target.get("proposed") or {}
-
-    if kind == "scheduled_fix":
-        new_cap = str(prop.get("new_caption") or "").strip()
-        ok, detail = update_buffer_scheduled_post(
-            target.get("channel", "spim"),
-            str(target.get("post_id") or ""),
-            new_cap,
-            target.get("platform", "instagram"),
-        )
-        if ok:
-            return "applied", (
-                f"✅ <b>Post programmato aggiornato su Buffer!</b>\n"
-                f"📱 <b>{html.escape(plat)}</b> ({html.escape(artist)})\n\n"
-                f"<code>{html.escape(new_cap[:1200])}</code>"
-            )
-        return "manual_copy_sent", (
-            f"⚠️ <b>Aggiornamento automatico Buffer non riuscito</b> (<code>{html.escape(detail[:120])}</code>).\n"
-            f"📱 Copia e incolla questa caption SEO su <b>{html.escape(plat)}</b> ({html.escape(artist)}):\n\n"
-            f"<code>{html.escape(new_cap[:1500])}</code>"
-        )
-
-    if kind == "bio_seo":
-        bio = str(prop.get("new_bio") or "").strip()
-        cta = str(prop.get("cta_line") or "").strip()
-        return "approved_copy_sent", (
-            f"📋 <b>Bio SEO pronta da incollare su {html.escape(plat)} ({html.escape(artist)})</b>\n"
-            f"<i>(Instagram/TikTok non consentono modifica bio via API — tocca il blocco per copiare):</i>\n\n"
-            f"<code>{html.escape(bio)}</code>\n\n"
-            f"🔗 {html.escape(cta)}"
-        )
-
     new_cap = str(prop.get("new_caption") or "").strip()
-    return "approved_copy_sent", (
-        f"♻️ <b>Caption Rilancio SEO pronta — {html.escape(plat)} ({html.escape(artist)})</b>\n"
-        f"<i>Tocca il blocco per copiare e usarla nel re-drop o come commento fissato:</i>\n\n"
-        f"<code>{html.escape(new_cap[:1500])}</code>"
+    if not new_cap:
+        raise ValueError("Caption proposta vuota.")
+
+    ok, detail = update_buffer_scheduled_post(
+        target.get("channel", "spim"),
+        str(target.get("post_id") or ""),
+        new_cap,
+        target.get("platform", "instagram"),
+    )
+    if not ok:
+        raise RuntimeError(f"Aggiornamento Buffer fallito: {detail}")
+
+    return "applied", (
+        f"✅ <b>Post programmato aggiornato automaticamente su Buffer!</b>\n"
+        f"📱 <b>{html.escape(plat)}</b> ({html.escape(artist)})\n\n"
+        f"<code>{html.escape(new_cap[:1200])}</code>"
     )
 
 
@@ -130,7 +112,7 @@ def main():
     target = next((p for p in proposals if str(p.get("id")) == PROPOSAL_ID), None)
     if not target:
         raise ValueError(f"Proposta social {PROPOSAL_ID} non trovata.")
-    if target.get("status") in ("applied", "approved_copy_sent", "manual_copy_sent"):
+    if target.get("status") == "applied":
         print(f"Proposta {PROPOSAL_ID} già applicata.")
         return
 
