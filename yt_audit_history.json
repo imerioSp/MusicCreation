@@ -337,5 +337,19 @@
     "views_before": 8908,
     "views_per_day_before": 13.06,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795589436_Dg5Px38X-EE",
+    "channel": "spim",
+    "video_id": "Dg5Px38X-EE",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 11,
+    "applied_at": "2026-11-25T06:56:07.705513+00:00",
+    "views_before": 9528,
+    "views_per_day_before": 663.38,
+    "evaluated": false
   }
 ]
