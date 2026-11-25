@@ -59,21 +59,21 @@ class TestSocialAudit(unittest.TestCase):
         with patch.dict(os.environ, {"BUFFER_API_TOKEN": "tok_spim"}):
             status, msg = sap.apply_social_proposal(target)
         self.assertEqual(status, "applied")
-        self.assertIn("aggiornato su Buffer", msg)
+        self.assertIn("aggiornato automaticamente su Buffer", msg)
         mock_gql.assert_called_once()
 
-    def test_apply_bio_seo_returns_copy_ready_message(self):
+    def test_apply_raises_on_empty_caption(self):
         target = {
-            "id": "sa1_bio",
-            "kind": "bio_seo",
+            "id": "sa1_empty",
+            "kind": "scheduled_fix",
             "channel": "itphonk",
             "artist": "ItPhonk",
             "platform": "tiktok",
-            "proposed": {"new_bio": "Italian Phonk & Brazilian Funk 🔥\n🎧 Link in bio", "cta_line": "Spotify"},
+            "post_id": "p_2",
+            "proposed": {"new_caption": ""},
         }
-        status, msg = sap.apply_social_proposal(target)
-        self.assertEqual(status, "approved_copy_sent")
-        self.assertIn("Bio SEO pronta", msg)
+        with self.assertRaises(ValueError):
+            sap.apply_social_proposal(target)
 
 
 if __name__ == "__main__":
