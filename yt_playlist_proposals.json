@@ -907,5 +907,126 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-25T06:55:42.597630+00:00"
+  },
+  {
+    "id": "pl_1795593938_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-25T08:07:09.195279+00:00",
+    "plan": {
+      "rationale": "L'intervento valorizza i filoni a maggior trazione del canale raggruppando i brani Glitchcore e Phonk nelle playlist tematiche già avviate per massimizzare il watch time, e introduce due nuove playlist verticali su chiavi di ricerca in forte trend (GTA 6 Phonk e Eurodance Meme) per intercettare traffico organico e da video consigliati.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "video_ids": [
+            "LZdsKiCDLHg",
+            "wEm6VX2t52Y",
+            "PWjueC4MA5o",
+            "3Dyy2PDNzTc",
+            "MJ4T-m9p2Xw",
+            "xOezmsNucX0",
+            "Hzl2QMPU39g",
+            "p67eMz9Cl3A",
+            "02m0MieN0Ik"
+          ],
+          "video_titles": [
+            "Ballerino Lololo (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Bombardini Gusini (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Trippi Troppi (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Ballerina Cappuccina (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Lirilì Larilà (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Tung Tung Tung Sahur (Horror Glitchcore Mix) | Italian Brainrot #shorts",
+            "Brr Brr Patapim (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Bombardiro Crocodilo canta la canzone 🐊 | Italian Brainrot #shorts",
+            "Trulimero Trulichina (Glitchcore Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Aggrega tutti i brani Glitchcore Italian Brainrot per massimizzare la retention."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "-Jcepvi1R_Q",
+            "rwQeI2ZILf4",
+            "qdS6ig-45Lw"
+          ],
+          "video_titles": [
+            "-10.000 d'aura 😭 | Italian Phonk Meme #shorts",
+            "Mangio al McDonald's 🍔 | Italian Phonk Meme #shorts",
+            "Ballerina Capuchina (Phonk Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Arricchisce la playlist con le uscite phonk e meme phonk virali mancanti."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS4yMUQyQTQzMjRDNzMyQTMy",
+          "video_id": "a_7VP0Fy5Rg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "r2LIhDstXTU",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "0C0zi4gEI_4",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS45NDk1REZENzhEMzU5MDQz",
+          "video_id": "FTxipxb0KaE",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy4xOTEzQzhBQzU3MDNDNjcz",
+          "video_id": "NHSZYQdDlFs",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy45RjNFMDhGQ0Q2RkFCQTc1",
+          "video_id": "UyJ7M_-0Mww",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy42MTI4Njc2QjM1RjU1MjlG",
+          "video_id": "qaFN5g8a7G8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy5CMEQ2Mjk5NTc3NDZFRUNB",
+          "video_id": "ZOyRs_yxqJA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
