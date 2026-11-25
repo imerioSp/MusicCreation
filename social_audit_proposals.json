@@ -113,7 +113,7 @@
     "platform": "tiktok",
     "buffer_channel_id": "6b05e2048541f09ecb8f5575",
     "post_id": "6b05e2070afc46e7ad6caa86",
-    "status": "approved",
+    "status": "approved_copy_sent",
     "created_at": "2026-11-25T12:36:49.732751+00:00",
     "current": {
       "text": "#chickenpotato Chicken Potato Song",
@@ -135,6 +135,7 @@
         "spim ai project",
         "AI music"
       ]
-    }
+    },
+    "applied_at": "2026-11-25T12:37:24.980073+00:00"
   }
 ]
