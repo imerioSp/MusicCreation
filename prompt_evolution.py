@@ -299,7 +299,13 @@ def evolve_all_domains(force: bool = False) -> List[str]:
         ("yt_audit", "yt_audit_prompts.json", 2),
         ("gmail", "gmail_prompts.json", 2),
     ]
-    return [evolve_prompt_file(dom, path, min_sig, force=force) for dom, path, min_sig in targets]
+    results = [evolve_prompt_file(dom, path, min_sig, force=force) for dom, path, min_sig in targets]
+    try:
+        import smart_scheduler as ss
+        results.append(ss.adapt_schedule_profile())
+    except Exception as exc:
+        results.append(f"⚠️ scheduler_profile.json: adattamento saltato ({str(exc)[:100]}).")
+    return results
 
 
 if __name__ == "__main__":

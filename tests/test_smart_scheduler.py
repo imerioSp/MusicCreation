@@ -1,3 +1,6 @@
+import json
+import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 import unittest
 from unittest.mock import MagicMock
@@ -51,6 +54,64 @@ class TestSmartScheduler(unittest.TestCase):
         self.assertEqual(info["best_weekdays"][0], 4)  # Venerdi
         self.assertEqual(len(info["booked_datetimes"]), 1)
 
+
+
+    def test_adapt_schedule_profile_learns_best_hours_and_weekdays(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            yt_props = tmp_p / "yt_audit_proposals.json"
+            prof_p = tmp_p / "scheduler_profile.json"
+            # 4 video su itphonk: i video di Sabato alle 21:00 CET hanno resa molto piu alta di Lunedi alle 11:00 CET
+            yt_props.write_text(json.dumps([
+                {"video_id": "v1", "channel": "itphonk", "current": {"published_at": "2026-11-07T20:00:00Z", "views_per_day": 500, "engagement_rate": 0.08, "is_short": False}},
+                {"video_id": "v2", "channel": "itphonk", "current": {"published_at": "2026-11-14T20:00:00Z", "views_per_day": 600, "engagement_rate": 0.09, "is_short": False}},
+                {"video_id": "v3", "channel": "itphonk", "current": {"published_at": "2026-11-02T10:00:00Z", "views_per_day": 20, "engagement_rate": 0.01, "is_short": False}},
+                {"video_id": "v4", "channel": "itphonk", "current": {"published_at": "2026-11-09T10:00:00Z", "views_per_day": 25, "engagement_rate": 0.01, "is_short": False}},
+            ]), encoding="utf-8")
+
+            msg = ss.adapt_schedule_profile(
+                history_path=str(tmp_p / "missing_hist.json"),
+                yt_proposals_path=str(yt_props),
+                social_proposals_path=str(tmp_p / "missing_soc.json"),
+                profile_path=str(prof_p),
+                now_utc=datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc),
+            )
+            self.assertIn("v2", msg)
+            data = json.loads(prof_p.read_text(encoding="utf-8"))
+            yt_itp = data["profiles"]["youtube"]["itphonk"]
+            self.assertEqual(yt_itp["best_hours"][0], 21)
+            self.assertEqual(yt_itp["best_weekdays"][0], 5)  # Sabato
+            # Verifica propagazione cross-platform su TikTok
+            self.assertEqual(data["profiles"]["tiktok"]["itphonk"]["best_hours"][0], 21)
+
+    def test_compute_best_schedule_uses_learned_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prof_p = Path(tmp) / "scheduler_profile.json"
+            prof_p.write_text(json.dumps({
+                "version": 2,
+                "updated_at": "2026-11-25T07:00:00+00:00",
+                "profiles": {
+                    "instagram": {
+                        "spim": {
+                            "best_hours": [22],
+                            "best_weekdays": [3, 4],  # Giovedi #1
+                            "samples": 10,
+                            "avg_score": 120.0,
+                        }
+                    }
+                },
+            }), encoding="utf-8")
+            # Mercoledi 25/11 10:00 UTC -> Giovedi 26/11 e top day appreso con fascia 22:00 CET (21:00 UTC)
+            now = datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc)
+            iso_utc, label = ss.compute_best_schedule(
+                "instagram",
+                artist="spim ai project",
+                market="Italian",
+                now_utc=now,
+                profile_path=str(prof_p),
+            )
+            self.assertEqual(iso_utc, "2026-11-26T21:00:00Z")
+            self.assertTrue(label.startswith("Gio 26/11 22:00"))
 
 if __name__ == "__main__":
     unittest.main()
