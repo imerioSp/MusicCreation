@@ -604,7 +604,7 @@ def _render_visualizer_worker(args):
             audio_bitrate="320k",
             preset="medium",
             ffmpeg_params=["-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart"],
-            temp_audiofile=f"temp-audio-{width}x{height}.m4a",
+            temp_audiofile=os.path.join(tempfile.gettempdir(), f"temp-audio-{width}x{height}.m4a"),
             remove_temp=True,
         )
         print(f"-> Video visualizer HQ salvato in: {output_path}")
@@ -1213,7 +1213,6 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         booked_datetimes_utc=booked_yt,
     )
     # Lo Short esce 30 minuti dopo il video 16:9 sullo stesso giorno scelto
-    from datetime import datetime, timedelta
     yt_long_dt = datetime.fromisoformat(yt_long_utc.replace("Z", "+00:00"))
     yt_short_dt = yt_long_dt + timedelta(minutes=30)
     yt_short_utc = yt_short_dt.strftime("%Y-%m-%dT%H:%M:%SZ")

@@ -43,10 +43,14 @@ CURATORS_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/cu
 DIGEST_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/gmail_digest_cron.yml/dispatches"
 WORKFLOW_RUNS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/runs?per_page=8"
 
-GH_HEADERS = {
-    "Authorization": f"Bearer {GITHUB_TOKEN}",
-    "Accept": "application/vnd.github+json",
-}
+def _gh_headers():
+    tok = os.environ.get("GITHUB_TOKEN") or GITHUB_TOKEN
+    return {
+        "Authorization": f"Bearer {tok}",
+        "Accept": "application/vnd.github+json",
+    }
+
+GH_HEADERS = _gh_headers()
 
 
 def tg_post(method, payload):
@@ -138,14 +142,14 @@ def trigger_music_workflow(idea):
             "idea_id": str(idea.get("id", "")),
         },
     }
-    r = requests.post(DISPATCH_URL, headers=GH_HEADERS, json=payload, timeout=10)
+    r = requests.post(DISPATCH_URL, headers=_gh_headers(), json=payload, timeout=10)
     return r.status_code == 204, artist_name
 
 
 
 def _mutate_github_json_with_retry(url, mutator_fn, commit_msg, retries=3):
     for attempt in range(retries):
-        r = requests.get(url, headers=GH_HEADERS, timeout=10)
+        r = requests.get(url, headers=_gh_headers(), timeout=10)
         r.raise_for_status()
         data = r.json()
         sha = data["sha"]
@@ -156,7 +160,7 @@ def _mutate_github_json_with_retry(url, mutator_fn, commit_msg, retries=3):
         encoded = base64.b64encode(json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
         put_r = requests.put(
             url,
-            headers=GH_HEADERS,
+            headers=_gh_headers(),
             json={"message": commit_msg, "content": encoded, "sha": sha, "branch": "main"},
             timeout=10,
         )
@@ -211,7 +215,7 @@ def update_subscription_status(sub_id, new_status):
 
 def handle_spese_command(chat_id):
     try:
-        r = requests.get(SUBSCRIPTIONS_URL, headers=GH_HEADERS, timeout=10)
+        r = requests.get(SUBSCRIPTIONS_URL, headers=_gh_headers(), timeout=10)
         r.raise_for_status()
         subs = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
         active = [s for s in subs if s.get("status") == "active"]
@@ -238,14 +242,14 @@ def handle_spese_command(chat_id):
 
 
 def _gh_get_json_content(url):
-    r = requests.get(url, headers=GH_HEADERS, timeout=10)
+    r = requests.get(url, headers=_gh_headers(), timeout=10)
     r.raise_for_status()
     return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
 
 
 def handle_digest_command(chat_id):
     try:
-        r = requests.post(DIGEST_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        r = requests.post(DIGEST_DISPATCH_URL, headers=_gh_headers(), json={"ref": "main"}, timeout=10)
         if r.status_code == 204:
             tg_post("sendMessage", {
                 "chat_id": chat_id,
@@ -301,7 +305,7 @@ def handle_curators_command(chat_id):
 
 def handle_status_command(chat_id):
     try:
-        r = requests.get(WORKFLOW_RUNS_URL, headers=GH_HEADERS, timeout=10)
+        r = requests.get(WORKFLOW_RUNS_URL, headers=_gh_headers(), timeout=10)
         r.raise_for_status()
         runs = r.json().get("workflow_runs", [])[:6]
         if not runs:
@@ -339,7 +343,7 @@ def handle_status_command(chat_id):
 
 def handle_ideas_command(chat_id):
     try:
-        r = requests.post(IDEAS_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        r = requests.post(IDEAS_DISPATCH_URL, headers=_gh_headers(), json={"ref": "main"}, timeout=10)
         if r.status_code == 204:
             tg_post("sendMessage", {
                 "chat_id": chat_id,
@@ -395,7 +399,7 @@ def handle_ytstats_command(chat_id):
 
 def handle_ytaudit_command(chat_id):
     try:
-        r = requests.post(YT_AUDIT_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        r = requests.post(YT_AUDIT_DISPATCH_URL, headers=_gh_headers(), json={"ref": "main"}, timeout=10)
         if r.status_code == 204:
             tg_post("sendMessage", {
                 "chat_id": chat_id,
@@ -410,7 +414,7 @@ def handle_ytaudit_command(chat_id):
 
 def handle_pulse_command(chat_id):
     try:
-        r = requests.post(WEEKLY_PULSE_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main"}, timeout=10)
+        r = requests.post(WEEKLY_PULSE_DISPATCH_URL, headers=_gh_headers(), json={"ref": "main"}, timeout=10)
         if r.status_code == 204:
             tg_post("sendMessage", {
                 "chat_id": chat_id,
@@ -487,7 +491,7 @@ def handle_callback(call):
             if action == "ytpl_apply":
                 disp = requests.post(
                     YT_PLAYLIST_APPLY_DISPATCH_URL,
-                    headers=GH_HEADERS,
+                    headers=_gh_headers(),
                     json={"ref": "main", "inputs": {"proposal_id": idea_id}},
                     timeout=10,
                 )
@@ -542,7 +546,7 @@ def handle_callback(call):
             if dispatch_mode:
                 disp = requests.post(
                     YT_APPLY_DISPATCH_URL,
-                    headers=GH_HEADERS,
+                    headers=_gh_headers(),
                     json={"ref": "main", "inputs": {"target_id": idea_id, "apply_mode": dispatch_mode}},
                     timeout=10,
                 )
@@ -601,7 +605,7 @@ def handle_callback(call):
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
                 return
             if action == "unsub_yes":
-                r = requests.post(UNSUB_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main", "inputs": {"unsub_id": idea_id}}, timeout=10)
+                r = requests.post(UNSUB_DISPATCH_URL, headers=_gh_headers(), json={"ref": "main", "inputs": {"unsub_id": idea_id}}, timeout=10)
                 if r.status_code == 204:
                     tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Disiscrizione avviata!"})
                     tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
@@ -650,7 +654,7 @@ def handle_callback(call):
             if action == "reply_send":
                 r = requests.post(
                     SEND_REPLY_DISPATCH_URL,
-                    headers=GH_HEADERS,
+                    headers=_gh_headers(),
                     json={"ref": "main", "inputs": {"reply_id": idea_id}},
                     timeout=10,
                 )
@@ -678,7 +682,7 @@ def handle_callback(call):
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
                 return
             if action == "mail_send":
-                r = requests.post(SEND_MAIL_DISPATCH_URL, headers=GH_HEADERS, json={"ref": "main", "inputs": {"mail_id": idea_id}}, timeout=10)
+                r = requests.post(SEND_MAIL_DISPATCH_URL, headers=_gh_headers(), json={"ref": "main", "inputs": {"mail_id": idea_id}}, timeout=10)
                 if r.status_code == 204:
                     tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Invio avviato!"})
                     tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
