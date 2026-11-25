@@ -228,15 +228,27 @@ def handle_spese_command(chat_id):
         active.sort(key=lambda x: x.get("next_renewal_date") or "9999-12-31")
         tot_m = 0.0
         lines = ["💶 <b>Scadenzario Abbonamenti Attivi</b>\n"]
+        unpriced = []
         for s in active:
             amt = float(s.get("amount_eur") or 0.0)
             freq = s.get("frequency", "monthly")
+            delta_v = s.get("last_delta_eur")
+            badge = ""
+            if isinstance(delta_v, (int, float)) and abs(float(delta_v)) >= 0.5:
+                badge = f" {'📈 +' if delta_v > 0 else '📉 '}{float(delta_v):.2f} €"
+            if amt <= 0:
+                unpriced.append(s)
+                continue
             m_cost = amt / 12.0 if freq == "yearly" else (amt / 3.0 if freq == "quarterly" else (amt * 4.33 if freq == "weekly" else amt))
             tot_m += m_cost
             lines.append(
-                f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq})\n"
+                f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq}){badge}\n"
                 f"  📅 Rinnovo: <code>{html.escape(s.get('next_renewal_date', 'N/D'))}</code> | <code>{html.escape(s.get('account', ''))}</code>"
             )
+        if unpriced:
+            lines.append("\n⚠️ <b>Da verificare (importo 0 €):</b>")
+            for u in unpriced:
+                lines.append(f"• {html.escape(u.get('service', ''))} (<code>{html.escape(u.get('next_renewal_date', 'N/D'))}</code>)")
         lines.append(f"\n📊 <b>Totale stimato:</b> ~{tot_m:.2f} €/mese (~{tot_m * 12:.2f} €/anno)")
         tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
     except Exception as e:

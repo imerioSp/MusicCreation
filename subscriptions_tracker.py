@@ -11,6 +11,9 @@ NON_SUBSCRIPTION_KEYWORDS = (
     "notifica bonifico",
 )
 
+ANOMALY_MIN_ABS_EUR = 0.50
+ANOMALY_MIN_PCT = 5.0
+
 
 def add_months(d, months):
     month = d.month - 1 + months
@@ -79,9 +82,82 @@ def compute_totals(subscriptions):
     return len(active), monthly, yearly
 
 
-def upsert_subscriptions(subscriptions, billing_items, today=None):
-    """Aggiorna o inserisce abbonamenti ricorrenti estratti dalle email."""
+def cleanup_non_subscriptions(subscriptions):
+    """Archivia vecchi record spurii (estratti conto / domiciliazioni generiche) per mantenere pulito lo scadenzario."""
+    changed = False
+    for sub in subscriptions or []:
+        if not isinstance(sub, dict) or sub.get("status") != "active":
+            continue
+        svc = str(sub.get("service") or "").lower()
+        if any(kw in svc for kw in NON_SUBSCRIPTION_KEYWORDS):
+            sub["status"] = "archived_non_sub"
+            sub["updated_at"] = int(time.time())
+            changed = True
+    return changed
+
+
+def _record_amount_history(sub, amount, date_iso):
+    if amount <= 0:
+        return
+    hist = sub.setdefault("amount_history", [])
+    if not isinstance(hist, list):
+        hist = []
+        sub["amount_history"] = hist
+    if hist and hist[-1].get("date") == date_iso and float(hist[-1].get("amount_eur", 0)) == amount:
+        return
+    hist.append({"date": date_iso, "amount_eur": round(float(amount), 2)})
+    if len(hist) > 6:
+        sub["amount_history"] = hist[-6:]
+
+
+def _detect_amount_anomaly(existing, new_amount, new_freq, notes="", today_iso=""):
+    """Rileva una variazione anomala di importo (>= 0.50 EUR e >= 5% oppure >= 2.00 EUR) rispetto al ciclo precedente."""
+    old_amount = round(float(existing.get("amount_eur") or 0.0), 2)
+    if old_amount <= 0 or new_amount <= 0:
+        return None
+    old_freq = existing.get("frequency", "monthly")
+    if old_freq != new_freq:
+        return {
+            "id": existing.get("id", ""),
+            "service": existing.get("service", ""),
+            "account": existing.get("account", ""),
+            "kind": "frequency_change",
+            "old_amount": old_amount,
+            "new_amount": new_amount,
+            "old_frequency": old_freq,
+            "new_frequency": new_freq,
+            "delta_eur": round(new_amount - old_amount, 2),
+            "delta_pct": round(((new_amount - old_amount) / old_amount) * 100.0, 1),
+            "notes": str(notes or existing.get("notes") or "")[:200],
+            "detected_at": today_iso,
+        }
+
+    delta_eur = round(new_amount - old_amount, 2)
+    abs_delta = abs(delta_eur)
+    delta_pct = round((delta_eur / old_amount) * 100.0, 1)
+    if abs_delta < ANOMALY_MIN_ABS_EUR or (abs(delta_pct) < ANOMALY_MIN_PCT and abs_delta < 2.0):
+        return None
+
+    return {
+        "id": existing.get("id", ""),
+        "service": existing.get("service", ""),
+        "account": existing.get("account", ""),
+        "kind": "increase" if delta_eur > 0 else "decrease",
+        "old_amount": old_amount,
+        "new_amount": new_amount,
+        "old_frequency": old_freq,
+        "new_frequency": new_freq,
+        "delta_eur": delta_eur,
+        "delta_pct": delta_pct,
+        "notes": str(notes or existing.get("notes") or "")[:200],
+        "detected_at": today_iso,
+    }
+
+
+def upsert_subscriptions(subscriptions, billing_items, today=None, anomalies_out=None):
+    """Aggiorna o inserisce abbonamenti ricorrenti estratti dalle email, rilevando eventuali anomalie di prezzo."""
     today = today or datetime.date.today()
+    today_iso = today.isoformat()
     changed = False
     ts = int(time.time())
 
@@ -119,10 +195,19 @@ def upsert_subscriptions(subscriptions, billing_items, today=None):
         existing = by_key.get(key)
 
         if existing:
-            if existing.get("status") == "cancelled":
+            if existing.get("status") in ("cancelled", "archived_non_sub"):
                 continue
+            anomaly = _detect_amount_anomaly(existing, amount, freq, notes=item.get("notes", ""), today_iso=today_iso)
+            if anomaly:
+                existing["previous_amount_eur"] = anomaly["old_amount"]
+                existing["last_delta_eur"] = anomaly["delta_eur"]
+                existing["last_delta_pct"] = anomaly["delta_pct"]
+                existing["last_anomaly_date"] = today_iso
+                if isinstance(anomalies_out, list):
+                    anomalies_out.append(anomaly)
             if amount > 0:
                 existing["amount_eur"] = amount
+                _record_amount_history(existing, amount, today_iso)
             existing["frequency"] = freq
             existing["next_renewal_date"] = next_date.isoformat()
             if item.get("notes"):
@@ -142,6 +227,7 @@ def upsert_subscriptions(subscriptions, billing_items, today=None):
                 "next_renewal_date": next_date.isoformat(),
                 "notes": str(item.get("notes", ""))[:200],
                 "last_alerted_for": "",
+                "amount_history": [{"date": today_iso, "amount_eur": amount}] if amount > 0 else [],
                 "created_at": ts,
                 "updated_at": ts,
             }
@@ -150,6 +236,65 @@ def upsert_subscriptions(subscriptions, billing_items, today=None):
             changed = True
 
     return changed
+
+
+def notify_price_anomalies(anomalies, send_telegram_fn):
+    """Invia un alert Telegram per ogni variazione anomala di prezzo o frequenza rilevata."""
+    if not anomalies or not send_telegram_fn:
+        return 0
+    sent = 0
+    freq_it = {
+        "monthly": "mensile",
+        "yearly": "annuale",
+        "quarterly": "trimestrale",
+        "weekly": "settimanale",
+    }
+    for an in anomalies:
+        kind = an.get("kind", "increase")
+        delta = float(an.get("delta_eur") or 0.0)
+        pct = float(an.get("delta_pct") or 0.0)
+        freq = an.get("new_frequency", "monthly")
+        mult = 12.0 if freq == "monthly" else (4.0 if freq == "quarterly" else (52.0 if freq == "weekly" else 1.0))
+        yearly_impact = round(delta * mult, 2)
+
+        if kind == "frequency_change":
+            header = "🔄 <b>Cambio Piano / Frequenza Abbonamento</b>"
+            diff_line = (
+                f"💶 <b>Prima:</b> {an['old_amount']:.2f} € ({freq_it.get(an.get('old_frequency', ''), an.get('old_frequency', ''))})\n"
+                f"💶 <b>Ora:</b> {an['new_amount']:.2f} € ({freq_it.get(freq, freq)})"
+            )
+        elif kind == "increase":
+            header = "🚨 <b>Anomalia Abbonamento: Rincaro Rilevato!</b>"
+            diff_line = (
+                f"📈 <b>Variazione:</b> {an['old_amount']:.2f} € → <b>{an['new_amount']:.2f} €</b> "
+                f"(<b>+{delta:.2f} €</b> / +{pct:.1f}%)\n"
+                f"📆 <b>Impatto annuo stimato:</b> +{yearly_impact:.2f} €/anno"
+            )
+        else:
+            header = "📉 <b>Variazione Abbonamento: Importo Ridotto</b>"
+            diff_line = (
+                f"💶 <b>Variazione:</b> {an['old_amount']:.2f} € → <b>{an['new_amount']:.2f} €</b> "
+                f"(<b>{delta:.2f} €</b> / {pct:.1f}%)"
+            )
+
+        note_line = f"\n📝 <b>Note:</b> {html.escape(an['notes'])}" if an.get("notes") else ""
+        msg = (
+            f"{header}\n"
+            f"🏷️ <b>Servizio:</b> {html.escape(an.get('service', ''))}\n"
+            f"📥 <b>Account:</b> <code>{html.escape(an.get('account', ''))}</code>\n"
+            f"{diff_line}{note_line}"
+        )
+        kb = None
+        if an.get("id"):
+            kb = {
+                "inline_keyboard": [[
+                    {"text": "✅ Mantieni attivo", "callback_data": f"sub_keep:{an['id']}"},
+                    {"text": "❌ Disdetto / Archivia", "callback_data": f"sub_cancel:{an['id']}"},
+                ]]
+            }
+        send_telegram_fn(msg, reply_markup=kb)
+        sent += 1
+    return sent
 
 
 def advance_expired_renewals(subscriptions, today=None):

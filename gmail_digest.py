@@ -624,13 +624,19 @@ def main():
         billing_html = run_subprompt_2_billing(billing_items)
         send_telegram_html(f"💶 <b>Confronto Prezzi &amp; Alternative</b>\n\n{billing_html}")
 
-    # 2b. Scadenzario abbonamenti (upsert + alert 5 giorni prima)
+    # 2b. Scadenzario abbonamenti (pulizia spurie + upsert + alert anomalie prezzo + alert 5gg prima)
     subscriptions = load_json(SUBSCRIPTIONS_FILE, [])
     subs_changed = False
+    price_anomalies = []
+    if subscriptions_tracker.cleanup_non_subscriptions(subscriptions):
+        subs_changed = True
     if subscriptions_tracker.advance_expired_renewals(subscriptions):
         subs_changed = True
-    if billing_items and subscriptions_tracker.upsert_subscriptions(subscriptions, billing_items):
+    if billing_items and subscriptions_tracker.upsert_subscriptions(subscriptions, billing_items, anomalies_out=price_anomalies):
         subs_changed = True
+    if price_anomalies:
+        subscriptions_tracker.notify_price_anomalies(price_anomalies, send_telegram_html)
+        print(f"Inviati {len(price_anomalies)} alert anomalie abbonamenti su Telegram.")
     if subscriptions_tracker.check_upcoming_renewals(subscriptions, send_telegram_html, days_ahead=5):
         subs_changed = True
     if subs_changed:

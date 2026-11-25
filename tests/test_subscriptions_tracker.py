@@ -93,5 +93,83 @@ class TestSubscriptionsTracker(unittest.TestCase):
         self.assertFalse(changed)
         self.assertEqual(subs, [])
 
+
+    def test_detects_price_increase_anomaly_and_notifies(self):
+        subs = [{
+            "id": "s_tim",
+            "key": "imerio91_gmail_com_tim_linea_fissa",
+            "status": "active",
+            "account": "imerio91@gmail.com",
+            "service": "TIM Linea Fissa",
+            "amount_eur": 39.90,
+            "frequency": "monthly",
+            "next_renewal_date": "2026-12-09",
+            "notes": "",
+            "last_alerted_for": "",
+        }]
+        anomalies = []
+        changed = st.upsert_subscriptions(
+            subs,
+            [{
+                "account": "imerio91@gmail.com",
+                "service": "TIM Linea Fissa",
+                "amount_eur": 44.90,
+                "frequency": "monthly",
+                "next_renewal_date": "2027-01-09",
+                "is_recurring": True,
+                "notes": "Adeguamento ISTAT",
+            }],
+            today=datetime.date(2026, 12, 9),
+            anomalies_out=anomalies,
+        )
+        self.assertTrue(changed)
+        self.assertEqual(len(anomalies), 1)
+        self.assertEqual(anomalies[0]["kind"], "increase")
+        self.assertEqual(anomalies[0]["delta_eur"], 5.0)
+        self.assertEqual(subs[0]["previous_amount_eur"], 39.90)
+
+        sent = []
+        n = st.notify_price_anomalies(anomalies, lambda txt, reply_markup=None: sent.append((txt, reply_markup)))
+        self.assertEqual(n, 1)
+        self.assertIn("Rincaro Rilevato", sent[0][0])
+        self.assertIn("+5.00 €", sent[0][0])
+        self.assertIn("+60.00 €/anno", sent[0][0])
+
+    def test_ignores_tiny_rounding_difference_and_cleans_bank_statements(self):
+        subs = [
+            {
+                "id": "s_1",
+                "key": "a_b_it_spotify",
+                "status": "active",
+                "account": "a@b.it",
+                "service": "Spotify",
+                "amount_eur": 10.99,
+                "frequency": "monthly",
+                "next_renewal_date": "2026-12-01",
+            },
+            {
+                "id": "s_2",
+                "key": "a_b_it_ing",
+                "status": "active",
+                "account": "a@b.it",
+                "service": "ING Domiciliazione Bancaria",
+                "amount_eur": 231.44,
+                "frequency": "monthly",
+                "next_renewal_date": "2026-12-23",
+            },
+        ]
+        cleaned = st.cleanup_non_subscriptions(subs)
+        self.assertTrue(cleaned)
+        self.assertEqual(subs[1]["status"], "archived_non_sub")
+
+        anomalies = []
+        st.upsert_subscriptions(
+            subs,
+            [{"account": "a@b.it", "service": "Spotify", "amount_eur": 11.09, "frequency": "monthly", "is_recurring": True}],
+            today=datetime.date(2026, 11, 25),
+            anomalies_out=anomalies,
+        )
+        self.assertEqual(anomalies, [])
+
 if __name__ == "__main__":
     unittest.main()
