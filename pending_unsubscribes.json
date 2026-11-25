@@ -495,15 +495,15 @@
   },
   {
     "id": "u_1795605166_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795605166,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "BTICINO",
     "sender_email": "professionisti.it-bt@crm.bticino.it",
     "sample_subject": "Novità di novembre e il nuovo accesso a MyBTicino",
     "reason": "Newsletter commerciale e comunicazioni marketing di prodotto non richieste",
-    "unsubscribe_url": "https://crm.bticino.it/oneclickunsubscribe?gid=2600163983&uid=26210480803&mid=2600715504&sig=JMKKPEDOHELCMJFE",
-    "unsubscribe_mailto": "mailto:listunsubscribe-2600163983-2600715504-26210480803@crm.bticino.it",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
