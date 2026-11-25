@@ -210,6 +210,57 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
     if kind == "yt":
         prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
         cur = item.get("current") if isinstance(item.get("current"), dict) else {}
+        old_t = _short_txt(cur.get("title") or item.get("video_id") or "", 40)
+        new_t = _short_txt(prop.get("new_title") or old_t, 55)
+        n_tags = len(prop.get("new_tags") or [])
+        lang = f"{prop.get('default_language') or '-'}/{prop.get('default_audio_language') or '-'}"
+        cat = str(prop.get("category_id") or "10")
+        cov = " + nuova cover" if prop.get("suggest_new_thumbnail") else " (no nuova cover)"
+        rat = _short_txt(prop.get("rationale") or "", 70)
+        base = (
+            f"Titolo: <i>{html.escape(old_t)}</i> → <b>{html.escape(new_t)}</b> | "
+            f"cat <code>{html.escape(cat)}</code>, lang <code>{html.escape(lang)}</code>, {n_tags} tag{html.escape(cov)}"
+        )
+        return f"{base}
+    <i>Motivo:</i> {html.escape(rat)}" if rat else base
+    if kind == "pl":
+        plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
+        n_new = len(plan.get("new_playlists") or [])
+        n_add = sum(len(a.get("video_ids") or []) for a in (plan.get("add_to_existing") or []))
+        n_rem = len(plan.get("remove_from_existing") or [])
+        rat = _short_txt(plan.get("rationale") or "", 85)
+        base = f"Crea <b>{n_new}</b> playlist, aggiunge <b>+{n_add}</b> video, rimuove <b>-{n_rem}</b> video"
+        return f"{base}
+    <i>Piano:</i> {html.escape(rat)}" if rat else base
+    if kind == "idea":
+        title = _short_txt(item.get("title") or item.get("id"), 48)
+        genre = _short_txt(item.get("genre") or "-", 24)
+        mkt = _short_txt(item.get("market") or "-", 18)
+        ch = _short_txt(item.get("channel") or "-", 22)
+        summ = _short_txt(item.get("summary") or "", 75)
+        base = f"Brano <b>{html.escape(title)}</b> ({html.escape(ch)}) • <code>{html.escape(genre)}</code> [{html.escape(mkt)}]"
+        return f"{base}
+    <i>Spunto:</i> {html.escape(summ)}" if summ else base
+    if kind == "unsub":
+        snd = _short_txt(item.get("sender_name") or item.get("sender_email") or "", 38)
+        acc = _short_txt(item.get("account") or "", 28)
+        rsn = _short_txt(item.get("reason") or "", 75)
+        return f"Mittente <b>{html.escape(snd)}</b> su <code>{html.escape(acc)}</code>
+    <i>Dettaglio:</i> {html.escape(rsn)}"
+    if kind == "mail":
+        to_e = _short_txt(item.get("to_email") or item.get("curator_name") or "", 36)
+        pl_n = _short_txt(item.get("playlist_name") or "", 28)
+        subj = _short_txt(item.get("subject") or "", 65)
+        return f"A <b>{html.escape(to_e)}</b> (pl: <i>{html.escape(pl_n)}</i>)
+    <i>Oggetto:</i> {html.escape(subj)}"
+    return html.escape(_short_txt(str(item), 80))
+
+
+
+def _summarize_pending_item(kind: str, item: dict) -> str:
+    if kind == "yt":
+        prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
+        cur = item.get("current") if isinstance(item.get("current"), dict) else {}
         new_t = _short_txt(prop.get("new_title") or cur.get("title") or item.get("video_id"), 60)
         n_tags = len(prop.get("new_tags") or [])
         lang = f"{prop.get('default_language') or '-'}/{prop.get('default_audio_language') or '-'}"
