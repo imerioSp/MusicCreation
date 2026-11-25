@@ -3288,10 +3288,10 @@
     "batch_id": "b1795589436",
     "channel": "itphonk",
     "video_id": "I0IFuTU4-n8",
-    "status": "approved_meta",
+    "status": "applied_meta",
     "prompt_version": 11,
     "created_at": "2026-11-25T06:50:58.456619+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1795589436_I0IFuTU4-n8.jpg",
+    "preview_thumb_path": null,
     "current": {
       "channel": "itphonk",
       "video_id": "I0IFuTU4-n8",
