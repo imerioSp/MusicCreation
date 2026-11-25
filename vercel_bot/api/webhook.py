@@ -465,8 +465,6 @@ def handle_callback(call):
 
     action, idea_id = raw_data.split(":", 1)
 
-            if _handle_pending_quick_callback(action, payload_data, chat_id, message_id, cb_id):
-                return {"ok": True}, 200
     if action in ("ytpl_apply", "ytpl_ignore"):
         new_status = "approved" if action == "ytpl_apply" else "ignored"
         try:
