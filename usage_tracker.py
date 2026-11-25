@@ -101,7 +101,7 @@ class RunUsageTracker:
             },
         }
 
-    def log_and_persist(self, notify_telegram: bool = False) -> dict:
+    def log_and_persist(self, notify_telegram: bool = True) -> dict:
         s = self.summary()
         print(
             f"\n📊 [AI Usage — {self.script_name}] chiamate={s['calls']} | "
@@ -127,7 +127,13 @@ class RunUsageTracker:
         except Exception as e:
             print(f"[!] Salvataggio {USAGE_LOG_FILE} non riuscito: {e}")
 
-        want_tg = notify_telegram or (os.environ.get("AI_USAGE_TELEGRAM_NOTIFY", "").strip().lower() in ("1", "true", "yes"))
+        env_tg = os.environ.get("AI_USAGE_TELEGRAM_NOTIFY", "").strip().lower()
+        if env_tg in ("0", "false", "no", "off"):
+            want_tg = False
+        elif env_tg in ("1", "true", "yes", "on"):
+            want_tg = True
+        else:
+            want_tg = bool(notify_telegram)
         tg_tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
         tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
         if want_tg and tg_tok and tg_chat and s["calls"] > 0:
