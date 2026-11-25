@@ -605,6 +605,7 @@ def handle_extra_command(text, chat_id, ctx):
             ("🎵 Musica", "prompts.json"),
             ("✉️ Gmail", "gmail_prompts.json"),
             ("📺 YT Audit", "yt_audit_prompts.json"),
+            ("📱 Social IG/TT", "social_audit_prompts.json"),
         ]
         lines = ["🧠 <b>Stato Prompt Auto-Optimizer</b>\n"]
         for label, fname in files:
@@ -637,7 +638,7 @@ def handle_extra_command(text, chat_id, ctx):
     # 5) /optimize
     if cmd == "/optimize":
         results = []
-        for label, wf in [("Musica", "optimize_prompts.yml"), ("Gmail", "optimize_gmail_prompts.yml")]:
+        for label, wf in [("Musica", "optimize_prompts.yml"), ("Gmail", "optimize_gmail_prompts.yml"), ("Tutti i Flussi", "evolve_all_prompts.yml")]:
             ok, code = _gh_dispatch(owner, repo, wf, gh_headers)
             if ok:
                 results.append(f"✅ <b>{label}</b> (<code>{wf}</code>): avviato")

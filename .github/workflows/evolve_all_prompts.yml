@@ -1,0 +1,44 @@
+name: Evolve All Workflow Prompts
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Forza evoluzione anche con pochi segnali (true/false)"
+        required: false
+        default: "false"
+        type: string
+  schedule:
+    # Ogni domenica alle 07:00 UTC prima del weekly pulse
+    - cron: '0 7 * * 0'
+
+permissions:
+  contents: write
+
+jobs:
+  evolve_prompts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install google-genai pydantic
+
+      - name: Run Unified Prompt Evolution
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          EVOLVE_FORCE: ${{ github.event.inputs.force }}
+        run: python -u prompt_evolution.py
+
+      - name: Commit evolved prompts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prompts.json social_audit_prompts.json yt_audit_prompts.json gmail_prompts.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-evolve workflow prompts across music, social, yt_audit and gmail"
+            for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
+          fi
