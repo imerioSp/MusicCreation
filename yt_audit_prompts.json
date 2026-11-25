@@ -1,8 +1,8 @@
 {
-  "version": 10,
-  "last_updated": "2026-11-24T22:50:16.480395+00:00",
+  "version": 11,
+  "last_updated": "2026-11-25T06:50:35.868339+00:00",
   "previous_snapshot": {
-    "version": 9,
+    "version": 10,
     "guidelines": {
       "itphonk": [
         "Titolo Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., Hook in ALL CAPS o Title Case).",
@@ -12,18 +12,18 @@
         "Tag video: query esatta del meme virale, varianti slang, italian phonk e brazilian phonk."
       ],
       "spim": [
-        "Titolo SEMPRE ALL CAPS: specificare genere/BPM o lingua es. TITOLO (Hard Techno Remix 150 BPM) - Artista.",
-        "Lingue: 'TITOLO auf Deutsch – Artista (Mix)', 'TITOLO (Versione Italiana) – Artista' o 'TITOLO in English'.",
-        "AI Cover con franchise/genere esplicito (es. K-Pop Demon Hunters AI Cover); vietato '(AI Cover)' generico.",
-        "Bandito 'Style Remix': indicare tassativamente il subgenre reale (Brazilian Phonk, Hard Techno, Pop Dance).",
-        "Shorts: inserire sempre #Shorts a chiusura titolo senza alterare la struttura traccia/artista.",
-        "Prime 2 righe descrizione: lingua target, genere esatto, artista originale e link streaming prioritari.",
+        "Titolo con traccia in evidenza, tag lingua/subgenre e artista: es. TITOLO (Genere Remix) – Artista.",
+        "Vietato ridurre a '(AI Cover)' generico: includere franchise o subgenre (es. K-Pop Demon Hunters AI Cover).",
+        "Bandito tassativamente 'Style Remix': indicare sempre il vero subgenre (Hard Techno, Brazilian Phonk).",
+        "Diciture linguistiche native approvate: 'auf Deutsch', 'in English', 'Versiunea în Română', 'Në Shqip'.",
+        "Shorts: inserire #Shorts a chiusura titolo preservando artista e subgenre esatto.",
+        "Prime 2 righe descrizione: lingua target, subgenre esatto, artista originale e link streaming prioritari.",
         "Tag SEO: combinazione di artista originale, subgenre esatto, lingua e contesto franchise/meme virale."
       ],
       "thumbnails": [
         "Soggetto focale nel terzo destro con rim light netto; safe zone timestamp libera in basso a destra.",
         "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
-        "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, no font AI artefatti.",
+        "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, no font artefatti.",
         "Color grading tematico: contrasti neon/dark per Phonk; toni saturi e vivaci per multilingua e dance."
       ]
     }
@@ -37,13 +37,13 @@
       "Tag video: query esatta del meme virale, varianti slang, italian phonk e brazilian phonk."
     ],
     "spim": [
-      "Titolo con traccia in evidenza, tag lingua/subgenre e artista: es. TITOLO (Genere Remix) – Artista.",
-      "Vietato ridurre a '(AI Cover)' generico: includere franchise o subgenre (es. K-Pop Demon Hunters AI Cover).",
-      "Bandito tassativamente 'Style Remix': indicare sempre il vero subgenre (Hard Techno, Brazilian Phonk).",
-      "Diciture linguistiche native approvate: 'auf Deutsch', 'in English', 'Versiunea în Română', 'Në Shqip'.",
-      "Shorts: inserire #Shorts a chiusura titolo preservando artista e subgenre esatto.",
+      "Titolo: [TRACCIA] ([Lingua / Subgenre]) – Artista ([Franchise] AI Cover se presente).",
+      "Vietato eliminare il franchise o lore (es. K-Pop Demon Hunters) appiattendo il titolo a solo '(AI Cover)'.",
+      "Bandito tassativamente 'Style Remix': specificare sempre il subgenre reale (es. Italo Dance, Hard Techno).",
+      "Diciture lingua native approvate: 'Versione Italiana', 'in English', 'magyarul', 'Versiunea în Română', 'Në Shqip'.",
+      "Shorts: inserire #Shorts a chiusura preservando formula completa con artista e subgenre.",
       "Prime 2 righe descrizione: lingua target, subgenre esatto, artista originale e link streaming prioritari.",
-      "Tag SEO: combinazione di artista originale, subgenre esatto, lingua e contesto franchise/meme virale."
+      "Tag SEO: artista originale, subgenre esatto, combinazione lingua e contesto franchise/meme."
     ],
     "thumbnails": [
       "Soggetto focale nel terzo destro con rim light netto; safe zone timestamp libera in basso a destra.",
