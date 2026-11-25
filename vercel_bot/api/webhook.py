@@ -799,7 +799,10 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
         return False
     parts = str(data_payload or "").split(":", 1)
     if len(parts) != 2:
-        return False
+        tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "ID non valido"})
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "⚠️ Formato callback pend_ok/pend_ko non valido."})
+        return True
+
     kind, item_id = parts[0].strip(), parts[1].strip()
     is_ok = action == "pend_ok"
 
@@ -810,11 +813,14 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 for it in items:
                     if isinstance(it, dict) and str(it.get("id") or "") == item_id:
                         it["status"] = new_st
+                        if not is_ok:
+                            it["preview_thumb_path"] = None
                         return it, True
                 return None, False
             res_it = _mutate_github_json_with_retry(YT_PROPOSALS_URL, _mut_yt, f"Pending {action} yt {item_id}")
             if not res_it:
-                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta YT non trovata."})
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta YT non trovata"})
+                tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Proposta YT <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
             if is_ok:
                 r = requests.post(
@@ -823,15 +829,16 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                     json={"ref": "main", "inputs": {"target_id": item_id, "apply_mode": "all"}},
                     timeout=10,
                 )
-                status_txt = "✅ OK: approvata e avviata applicazione YT Audit." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
+                status_txt = "✅ OK: proposta YT Audit approvata e workflow avviato." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
             else:
-                status_txt = "🗑️ KO: proposta YT Audit scartata."
+                status_txt = "🗑️ KO: proposta YT Audit cancellata/scartata (rejected)."
 
         elif kind == "idea":
             new_st = "approved" if is_ok else "rejected"
             idea_obj, already = update_history_and_get_idea(item_id, new_st)
             if not idea_obj:
-                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Idea non trovata."})
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Idea non trovata"})
+                tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Idea <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
             if is_ok and not already:
                 if is_translation_idea(idea_obj):
@@ -841,13 +848,14 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                     ok_m, art_m = trigger_music_workflow(idea_obj)
                     status_txt = f"✅ OK: idea approvata e avviata ({art_m})." if ok_m else "✅ OK salvato (errore workflow)."
             else:
-                status_txt = "🗑️ KO: idea scartata." if not is_ok else "ℹ️ Già elaborata."
+                status_txt = "🗑️ KO: idea scartata (rejected)." if not is_ok else "ℹ️ Già elaborata."
 
         elif kind == "unsub":
             new_st = "approved" if is_ok else "kept"
             u_obj, already = update_pending_unsub(item_id, new_st)
             if not u_obj:
-                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Disiscrizione non trovata."})
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Disiscrizione non trovata"})
+                tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Disiscrizione <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
             if is_ok and not already:
                 r = requests.post(
@@ -858,7 +866,7 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 )
                 status_txt = "✅ OK: disiscrizione avviata." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
             else:
-                status_txt = "✅ KO: servizio mantenuto." if not is_ok else "ℹ️ Già gestita."
+                status_txt = "🗑️ KO: disiscrizione scartata (servizio mantenuto)." if not is_ok else "ℹ️ Già gestita."
 
         elif kind == "pl":
             new_st = "approved" if is_ok else "ignored"
@@ -870,7 +878,8 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 return None, False
             res_pl = _mutate_github_json_with_retry(YT_PLAYLIST_PROPOSALS_URL, _mut_pl, f"Pending {action} pl {item_id}")
             if not res_pl:
-                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta playlist non trovata."})
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta playlist non trovata"})
+                tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Proposta playlist <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
             if is_ok:
                 r = requests.post(
@@ -879,15 +888,16 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                     json={"ref": "main", "inputs": {"proposal_id": item_id}},
                     timeout=10,
                 )
-                status_txt = "✅ OK: playlist approvata e in applicazione." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
+                status_txt = "✅ OK: proposta playlist approvata e in applicazione." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
             else:
-                status_txt = "🗑️ KO: proposta playlist scartata."
+                status_txt = "🗑️ KO: proposta playlist scartata (ignored)."
 
         elif kind == "mail":
             new_st = "approved" if is_ok else "discarded"
             m_obj, already = update_pending_mail(item_id, new_st)
             if not m_obj:
-                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Email non trovata."})
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Email non trovata"})
+                tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Email <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
             if is_ok and not already:
                 r = requests.post(
@@ -898,10 +908,12 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 )
                 status_txt = "✅ OK: invio email curatore avviato." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
             else:
-                status_txt = "🗑️ KO: email cestinata." if not is_ok else "ℹ️ Già gestita."
+                status_txt = "🗑️ KO: email cancellata/scartata (discarded)."
 
         else:
-            return False
+            tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Tipo non supportato"})
+            tg_post("sendMessage", {"chat_id": chat_id, "text": f"⚠️ Tipo proposta <code>{html.escape(kind)}</code> non supportato.", "parse_mode": "HTML"})
+            return True
 
         tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": status_txt[:180]})
         tg_post("sendMessage", {
@@ -911,7 +923,7 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
         })
         return True
     except Exception as exc:
-        tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Errore esecuzione"})
+        tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Errore KO/OK"})
         tg_post("sendMessage", {
             "chat_id": chat_id,
             "text": f"❌ Errore su <code>{html.escape(item_id)}</code>: <code>{html.escape(str(exc)[:180])}</code>",
@@ -933,6 +945,20 @@ def webhook():
     if "message" in update and handle_extra_message(update["message"]):
         return "OK", 200
     if "callback_query" in update:
+        _cb_raw = update["callback_query"]
+        _cb_data = str(_cb_raw.get("data") or "")
+        if _cb_data.startswith(("pend_ok:", "pend_ko:")):
+            _cb_from = str((_cb_raw.get("from") or {}).get("id", ""))
+            _cb_id = str(_cb_raw.get("id") or "")
+            if ALLOWED_USER_ID and _cb_from != str(ALLOWED_USER_ID):
+                tg_post("answerCallbackQuery", {"callback_query_id": _cb_id, "text": "Non autorizzato."})
+                return "OK", 200
+            _cb_msg = _cb_raw.get("message") or {}
+            _cb_chat = (_cb_msg.get("chat") or {}).get("id")
+            _cb_mid = _cb_msg.get("message_id", 0)
+            _p_act, _p_rest = _cb_data.split(":", 1)
+            if _handle_pending_quick_callback(_p_act, _p_rest, _cb_chat, _cb_mid, _cb_id):
+                return "OK", 200
         handle_callback(update["callback_query"])
     elif "message" in update:
         msg = update["message"]
