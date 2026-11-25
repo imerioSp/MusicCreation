@@ -231,7 +231,7 @@
   },
   {
     "id": "m_1795605469_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795605469,
     "spotify_url": "https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4",
     "sender_account": "itphonk0@gmail.com",
@@ -248,7 +248,11 @@
       "message_id": "1a1f851e85e5d204",
       "filename": "distrokid_promocard_Cowboy_Boots_%28808s_Honky_Tonk_Drift%29.jpg",
       "attachment_id": "ANGjdJ87RvY3DFOhekrMBMqcKL1NDKgWDEPHEerDvjTpMFve3d6c5TjDt5CPT1WyCceEeQNOzXuG0emEGLiwRxBosVIqY4nU5vxhCLKvyndKkd6AUZ5s--p2FKIO5VIXvKAwAvCCm8uqmt-4VmGqdef2NeOZzgalHII7gGMxL2p5dqsyafqQ4CLl0FS-Ac_VCPlox-cqemqEAJmLSOGSbGJF4XtBHdx8jVwn9QfS3Ms7GyCEs5hgQj6euEV36EiPPqirzLvrT6SeT5hBRLw6adhdAXSk_m9Tpz8DKgx1LIK516TR11N4Fe23ZtiKduZqivy64kDwNYCUp7riTtL2V5UX2O4PR8uTewQAdqd_5_3a32U382CAs1ZLXluIRYRzOvFACc8Alsqr-_TTkhPQ"
-    }
+    },
+    "sent_at": 1795606103,
+    "gmail_message_id": "1a21276c562e5cc3",
+    "gmail_thread_id": "1a21276c562e5cc3",
+    "rfc_message_id": "<179560610214.2172.5718910416777286509@gmail.com>"
   },
   {
     "id": "m_1795605469_3",
