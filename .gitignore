@@ -5,3 +5,15 @@ output/
 repo_dump*.txt
 nome:
 .env
+
+# Credenziali locali (mai in repo)
+token.json
+token*.json
+credentials*.json
+service_account*.json
+rclone.conf
+*.pem
+*.p12
+.env.*
+.venv/
+.pytest_cache/
