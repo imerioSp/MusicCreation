@@ -70,6 +70,7 @@ class TestExtraCommands(unittest.TestCase):
             {"version": 2, "last_updated": "2026-11-24", "songwriting": {"itphonk": {"learned_guidelines": ["r1", "r2"]}}},
             None,
             None,
+            None,
         ]
         resp2 = self.client.post("/api/webhook", json=self._msg_update("/prompts"))
         self.assertEqual(resp2.status_code, 200)
