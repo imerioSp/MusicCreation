@@ -77,11 +77,11 @@ class TestExtraCommands(unittest.TestCase):
         self.assertIn("v2", mock_tg.call_args.args[1]["text"])
 
     @patch("api.webhook.tg_post")
-    @patch("api.extra_commands._gh_dispatch", side_effect=[(True, 204), (False, 404)])
+    @patch("api.extra_commands._gh_dispatch", side_effect=[(True, 204), (False, 404), (True, 204)])
     def test_optimize_command(self, mock_disp, mock_tg):
         resp = self.client.post("/api/webhook", json=self._msg_update("/optimize"))
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(mock_disp.call_count, 2)
+        self.assertEqual(mock_disp.call_count, 3)
         self.assertIn("avviato", mock_tg.call_args.args[1]["text"])
 
 
