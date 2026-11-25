@@ -38,6 +38,7 @@ PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
 GMAIL_PROMPTS_FILE = "gmail_prompts.json"
 SUBSCRIPTIONS_FILE = "subscriptions.json"
 HISTORY_FILE = "history.json"
+DISTROKID_PROCESSED_FILE = "distrokid_processed.json"
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
@@ -135,11 +136,13 @@ def parse_unsubscribe_headers(headers):
 
 
 def extract_body_and_attachments(payload):
-    body_text = ""
+    plain_text = ""
+    html_text = ""
+    html_spotify_links = []
     attachments = []
 
     def walk(part):
-        nonlocal body_text
+        nonlocal plain_text, html_text
         mime = part.get("mimeType", "")
         filename = part.get("filename", "")
         body = part.get("body", {})
@@ -149,28 +152,36 @@ def extract_body_and_attachments(payload):
                 "attachment_id": body["attachmentId"],
                 "mime_type": mime,
             })
-        elif mime == "text/plain" and body.get("data") and not body_text:
-            body_text = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
-        elif mime == "text/html" and body.get("data") and not body_text:
+        elif mime == "text/plain" and body.get("data") and not plain_text:
+            plain_text = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
+        elif mime == "text/html" and body.get("data"):
             raw_html = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
-            raw_html = re.sub(r"<(?:br|p|div|li|tr)[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
-            body_text = re.sub(r"<[^>]+>", " ", raw_html)
+            for href in re.findall(r'href=["\'](https?://[^"\']+)["\']', raw_html, flags=re.IGNORECASE):
+                u = html.unescape(href).strip()
+                if "open.spotify.com/" in u.lower() and u not in html_spotify_links:
+                    html_spotify_links.append(u)
+            if not html_text:
+                cleaned_h = re.sub(r"<(?:br|p|div|li|tr)[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
+                html_text = re.sub(r"<[^>]+>", " ", cleaned_h)
         for sub in part.get("parts", []):
             walk(sub)
 
     walk(payload)
-    # Preserva i ritorni a capo per le regex (es. DistroKid Artista/Titolo)
+    body_text = plain_text or html_text
     lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in body_text.splitlines()]
     clean_body = "\n".join(ln for ln in lines if ln)
-    return clean_body, attachments
+    missing_links = [u for u in html_spotify_links if u not in clean_body]
+    if missing_links:
+        clean_body = f"{clean_body}\n" + "\n".join(missing_links)
+    return clean_body.strip(), attachments
 
 
-def fetch_unread_last_24h(account_email, refresh_token):
+def _fetch_gmail_by_query(account_email, refresh_token, query, max_results=40):
     if not refresh_token:
         return []
     service = get_gmail_service(refresh_token)
     res = service.users().messages().list(
-        userId="me", q="is:unread newer_than:1d", maxResults=40
+        userId="me", q=query, maxResults=max_results
     ).execute()
     msgs = res.get("messages", [])
     results = []
@@ -193,10 +204,20 @@ def fetch_unread_last_24h(account_email, refresh_token):
             "date": headers.get("date", ""),
             "snippet": full.get("snippet", ""),
             "body": body_text[:1800],
+            "full_text": body_text[:12000],
             "attachments": attachments,
             "unsubscribe_info": parse_unsubscribe_headers(headers),
         })
     return results
+
+
+def fetch_unread_last_24h(account_email, refresh_token):
+    return _fetch_gmail_by_query(account_email, refresh_token, "is:unread newer_than:1d", max_results=40)
+
+
+def fetch_recent_distrokid_emails(account_email, refresh_token, days=7):
+    """Cerca email DistroKid degli ultimi N giorni (anche gia lette) per non perdere uscite Spotify o Promo Card."""
+    return _fetch_gmail_by_query(account_email, refresh_token, f"from:distrokid.com newer_than:{int(days)}d", max_results=25)
 
 
 def detect_distrokid_spotify(all_emails):
@@ -205,30 +226,37 @@ def detect_distrokid_spotify(all_emails):
     seen_urls = set()
 
     for e in all_emails:
-        if "distrokid.com" not in e["from"].lower():
+        if "distrokid.com" not in str(e.get("from", "")).lower():
             continue
-        for att in e["attachments"]:
-            if att["filename"].lower().endswith((".jpg", ".jpeg", ".png")):
+        for att in (e.get("attachments") or []):
+            if str(att.get("filename", "")).lower().endswith((".jpg", ".jpeg", ".png")):
                 promo_cards.append({
                     "account": e["account"],
                     "message_id": e["message_id"],
-                    "subject": e["subject"],
+                    "subject": e.get("subject", ""),
                     "filename": att["filename"],
                     "decoded_filename": urllib.parse.unquote(att["filename"]),
                     "attachment_id": att["attachment_id"],
                 })
 
     for e in all_emails:
-        if "distrokid.com" not in e["from"].lower():
+        if "distrokid.com" not in str(e.get("from", "")).lower():
             continue
-        subj = e["subject"]
-        body = e["body"]
-        if "spotify" not in subj.lower() and "spotify" not in body.lower():
-            continue
-        url_match = re.search(r"https://open\.spotify\.com/(?:album|track)/[A-Za-z0-9]+", body)
+        subj = str(e.get("subject", ""))
+        body = str(e.get("full_text") or e.get("body") or "")
+        url_match = re.search(
+            r"https?://open\.spotify\.com/(?:intl-[a-z]{2}/)?(?:album|track)/[A-Za-z0-9]+",
+            body,
+            re.IGNORECASE,
+        )
         if not url_match:
             continue
-        spotify_url = url_match.group(0)
+        spotify_url = re.sub(
+            r"https?://open\.spotify\.com/(?:intl-[a-z]{2}/)?",
+            "https://open.spotify.com/",
+            url_match.group(0),
+            flags=re.IGNORECASE,
+        )
         if spotify_url in seen_urls:
             continue
         seen_urls.add(spotify_url)
@@ -239,12 +267,18 @@ def detect_distrokid_spotify(all_emails):
             re.IGNORECASE | re.MULTILINE,
         )
         title_m = re.search(
-            r"(?:Titolo dell'album|Album title|Title)\s*:\s*([^\n\*]+?)(?:\s+(?:Numero|Tracks|Questo)|$)",
+            r"(?:Titolo dell'album|Titolo|Album title|Title)\s*:\s*([^\n\*]+?)(?:\s+(?:Numero|Tracks|Questo)|$)",
             body,
             re.IGNORECASE | re.MULTILINE,
         )
-        artist = artist_m.group(1).strip() if artist_m else "spim ai project"
-        title = title_m.group(1).strip() if title_m else subj
+        subj_quote = re.search(r'[«"]([^«"]{2,100})[»"]', subj)
+        if artist_m:
+            artist = artist_m.group(1).strip()
+        elif "itphonk" in f"{e.get('account', '')} {subj} {body[:400]}".lower():
+            artist = "ItPhonk"
+        else:
+            artist = "spim ai project"
+        title = title_m.group(1).strip() if title_m else (subj_quote.group(1).strip() if subj_quote else subj)
         is_itphonk = "itphonk" in artist.lower()
 
         matched_card = None
@@ -755,37 +789,88 @@ def main():
         save_json(CURATORS_HISTORY_FILE, curators_history)
         save_json(PENDING_EMAILS_FILE, pending_emails)
 
-    # 4. DistroKid Spotify -> Curatori + Pulsanti Telegram
-    releases = detect_distrokid_spotify(all_emails)
+    # 4. DistroKid Spotify (ricerca dedicata 7gg anche se gia lette + non lette 24h)
+    distrokid_pool = list(all_emails)
+    seen_msg_keys = {(e.get("account", "").lower(), e.get("message_id", "")) for e in distrokid_pool}
+    for acc, token in ACCOUNTS:
+        if not token:
+            continue
+        try:
+            dk_emails = fetch_recent_distrokid_emails(acc, token, days=7)
+            for de in dk_emails:
+                mk = (de.get("account", "").lower(), de.get("message_id", ""))
+                if mk not in seen_msg_keys:
+                    distrokid_pool.append(de)
+                    seen_msg_keys.add(mk)
+        except Exception as e:
+            print(f"[!] Errore ricerca DistroKid su {acc}: {e}")
+
+    releases = detect_distrokid_spotify(distrokid_pool)
     if not releases:
-        print("Nessuna nuova uscita DistroKid su Spotify nelle ultime 24h.")
+        print("Nessuna uscita DistroKid su Spotify trovata (ultimi 7 giorni).")
         return
 
-    # 4a. Aggiornamento automatico link Spotify nelle descrizioni YouTube (da history.json)
-    try:
-        music_history = load_json(HISTORY_FILE, [])
-        if youtube_spotify_sync.sync_releases_to_youtube(releases, music_history, send_telegram_html):
-            save_json(HISTORY_FILE, music_history)
-            print("Aggiornato history.json con i link Spotify sincronizzati su YouTube.")
-    except Exception as e:
-        print(f"[!] Errore sync YouTube-Spotify: {e}")
+    dk_state = load_json(DISTROKID_PROCESSED_FILE, {})
+    if not isinstance(dk_state, dict):
+        dk_state = {}
+    dk_state_changed = False
 
-    processed_spotify_urls = {
+    legacy_processed_urls = {
         item.get("spotify_url") for item in pending_emails if item.get("spotify_url")
     }
+    for rel in releases:
+        surl = rel["spotify_url"]
+        entry = dk_state.setdefault(surl, {
+            "title": rel["title"],
+            "artist": rel["artist"],
+            "detected_at": int(time.time()),
+        })
+        if surl in legacy_processed_urls:
+            entry.setdefault("curators_proposed", True)
+            entry.setdefault("buffer_relaunched", True)
+
+    # 4a. Aggiornamento automatico link Spotify nelle descrizioni YouTube (da history.json)
+    yt_targets = [r for r in releases if not dk_state[r["spotify_url"]].get("youtube_synced")]
+    if yt_targets:
+        try:
+            music_history = load_json(HISTORY_FILE, [])
+            if youtube_spotify_sync.sync_releases_to_youtube(yt_targets, music_history, send_telegram_html):
+                save_json(HISTORY_FILE, music_history)
+                print("Aggiornato history.json con i link Spotify sincronizzati su YouTube.")
+            synced_urls = {h.get("spotify_url") for h in music_history if h.get("yt_spotify_synced") and h.get("spotify_url")}
+            for r in yt_targets:
+                if r["spotify_url"] in synced_urls:
+                    dk_state[r["spotify_url"]]["youtube_synced"] = True
+                    dk_state_changed = True
+        except Exception as e:
+            print(f"[!] Errore sync YouTube-Spotify: {e}")
 
     # 4b. Rilancio automatico su Buffer (Instagram + Threads) con Promo Card DistroKid
-    try:
-        tokens_map = {acc.lower(): tok for acc, tok in ACCOUNTS if tok}
-        buffer_spotify_relaunch.relaunch_releases_on_buffer(
-            releases,
-            processed_spotify_urls,
-            get_gmail_service,
-            tokens_map,
-            send_telegram_fn=send_telegram_html,
-        )
-    except Exception as e:
-        print(f"[!] Errore rilancio Spotify su Buffer: {e}")
+    tokens_map = {acc.lower(): tok for acc, tok in ACCOUNTS if tok}
+    already_buf = legacy_processed_urls | {u for u, st in dk_state.items() if st.get("buffer_relaunched")}
+    for rel in releases:
+        surl = rel["spotify_url"]
+        if surl in already_buf:
+            continue
+        try:
+            posted = buffer_spotify_relaunch.relaunch_releases_on_buffer(
+                [rel],
+                already_buf,
+                get_gmail_service,
+                tokens_map,
+                send_telegram_fn=send_telegram_html,
+            )
+            if posted > 0:
+                dk_state[surl]["buffer_relaunched"] = True
+                dk_state_changed = True
+                already_buf.add(surl)
+        except Exception as e:
+            print(f"[!] Errore rilancio Spotify su Buffer per {rel['title']}: {e}")
+            send_telegram_html(
+                f"⚠️ <b>Rilancio Buffer fallito per {html.escape(rel['title'])}</b>: <code>{html.escape(str(e)[:180])}</code>"
+            )
+
+    # 4c. Ricerca Curatori Spotify + Bozza Email su Telegram
     cutoff = time.time() - (30 * 86400)
     excluded = sorted({
         item["to_email"].strip().lower()
@@ -794,12 +879,23 @@ def main():
     })
 
     for rel in releases:
-        if rel["spotify_url"] in processed_spotify_urls:
-            print(f"Uscita già processata in precedenza: {rel['title']} ({rel['spotify_url']})")
+        surl = rel["spotify_url"]
+        if dk_state[surl].get("curators_proposed"):
+            print(f"Curatori già proposti in precedenza: {rel['title']} ({surl})")
             continue
 
-        proposals = run_subprompt_3_curators(rel, excluded)
+        try:
+            proposals = run_subprompt_3_curators(rel, excluded) or []
+        except Exception as e:
+            print(f"[!] Errore ricerca curatori per {rel['title']}: {e}")
+            send_telegram_html(
+                f"⚠️ <b>Nuova uscita Spotify rilevata</b> (<b>{html.escape(rel['title'])}</b> — {html.escape(rel['artist'])}), "
+                f"ma la ricerca curatori è fallita: <code>{html.escape(str(e)[:180])}</code>"
+            )
+            continue
+
         ts = int(time.time())
+        sent_for_rel = 0
         for idx, p in enumerate(proposals, start=1):
             to_email = str(p.get("to_email", "")).strip().lower()
             if not to_email or to_email in excluded:
@@ -821,7 +917,7 @@ def main():
                 "id": mail_id,
                 "status": "pending",
                 "timestamp": ts,
-                "spotify_url": rel["spotify_url"],
+                "spotify_url": surl,
                 "sender_account": rel["sender_account"],
                 "source_account": rel["source_account"],
                 "artist": rel["artist"],
@@ -834,6 +930,7 @@ def main():
                 "promo_card": rel["promo_card"],
             }
             pending_emails.append(record)
+            sent_for_rel += 1
 
             card_label = rel["promo_card"]["filename"] if rel["promo_card"] else "Nessuno"
             msg = (
@@ -853,9 +950,20 @@ def main():
             }
             send_telegram_html(msg, reply_markup=kb)
 
+        if sent_for_rel > 0:
+            dk_state[surl]["curators_proposed"] = True
+            dk_state_changed = True
+        else:
+            send_telegram_html(
+                f"ℹ️ <b>Uscita Spotify rilevata</b> (<b>{html.escape(rel['title'])}</b> — {html.escape(rel['artist'])}), "
+                f"ma nessun nuovo curatore fuori blacklist è stato trovato in questo run."
+            )
+
     save_json(CURATORS_HISTORY_FILE, curators_history)
     save_json(PENDING_EMAILS_FILE, pending_emails)
-    print("Aggiornati curators_history.json e pending_emails.json.")
+    if dk_state_changed:
+        save_json(DISTROKID_PROCESSED_FILE, dk_state)
+    print("Aggiornati curators_history.json, pending_emails.json e distrokid_processed.json.")
 
 
 if __name__ == "__main__":

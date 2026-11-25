@@ -136,10 +136,14 @@ class TestGmailDigest(unittest.TestCase):
             with open(subs_path, "w", encoding="utf-8") as f:
                 json.dump([], f)
 
+            dk_path = os.path.join(tmp, "distrokid_processed.json")
+            with open(dk_path, "w", encoding="utf-8") as f:
+                json.dump({}, f)
             with patch.object(gd, "CURATORS_HISTORY_FILE", hist_path), \
                  patch.object(gd, "PENDING_EMAILS_FILE", pend_path), \
                  patch.object(gd, "PENDING_UNSUBS_FILE", unsub_path), \
-                 patch.object(gd, "SUBSCRIPTIONS_FILE", subs_path):
+                 patch.object(gd, "SUBSCRIPTIONS_FILE", subs_path), \
+                 patch.object(gd, "DISTROKID_PROCESSED_FILE", dk_path):
                 gd.main()
 
             # Sotto-prompt 2 non deve partire se billing_items è vuoto
@@ -156,6 +160,35 @@ class TestGmailDigest(unittest.TestCase):
             self.assertEqual(pending[0]["to_email"], "fresh@curator.com")
             self.assertEqual(pending[0]["sender_account"], "itphonk0@gmail.com")
 
+
+
+    def test_detect_distrokid_html_href_and_intl_spotify_url(self):
+        long_pad = "Newsletter header " * 140  # > 2500 caratteri prima del link
+        html_raw = (
+            f"<html><body><p>{long_pad}</p>"
+            f'<p>Artista: ItPhonk<br>Titolo: Turbo Drift</p>'
+            f'<a href="https://open.spotify.com/intl-it/album/XYZ987654321">Ascolta su Spotify</a>'
+            f"</body></html>"
+        )
+        encoded = base64.urlsafe_b64encode(html_raw.encode("utf-8")).decode("utf-8")
+        full_body, atts = gd.extract_body_and_attachments({
+            "mimeType": "text/html",
+            "body": {"data": encoded},
+        })
+        emails = [{
+            "account": "imerio91@gmail.com",
+            "message_id": "m_html_1",
+            "from": "DistroKid <mailbot@distrokid.com>",
+            "subject": 'Sei online! "Turbo Drift" è su Spotify',
+            "body": full_body[:1800],
+            "full_text": full_body,
+            "attachments": atts,
+        }]
+        releases = gd.detect_distrokid_spotify(emails)
+        self.assertEqual(len(releases), 1)
+        self.assertEqual(releases[0]["spotify_url"], "https://open.spotify.com/album/XYZ987654321")
+        self.assertEqual(releases[0]["artist"], "ItPhonk")
+        self.assertEqual(releases[0]["title"], "Turbo Drift")
 
 if __name__ == "__main__":
     unittest.main()
