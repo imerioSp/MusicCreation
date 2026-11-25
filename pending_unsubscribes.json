@@ -547,15 +547,15 @@
   },
   {
     "id": "u_1795626055_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795626055,
     "account": "imerio91@gmail.com",
     "sender_name": "Le Cannibale",
     "sender_email": "info@lecannibale.it",
     "sample_subject": "Sabato Dekmantel a Milano",
     "reason": "Newsletter commerciale su serate ed eventi a Milano",
-    "unsubscribe_url": "https://customer34052.musvc3.net/e/o?q=3%3dGVWUF%26D%3dN%26D%3dEZNS%263%3dXPUEX%265%3dUM6NUL7U-VK6y-TqYN-Xs3Q-RpYWRoVQ2oZP%265%3dwE2HwGVQ_6spp_Hb4CoA9.33E%266I%3dHaQS%265%3d5QNI4.2CoA9I4.5BC%26r%3dEHI05P.DsL%26139%3d0GJ4_Jnsd_Ux_Heum_Rt_Jnsd_T33HPR2.sEx9zKC.33E_Eqgr_O6tJBD87A4_6spp_F8BF8GHJ_3HG93FF.17HK_Heum_StA1_Heum_SrXPUEX_Eqgr_OVv3F8_6spp_G6RYrSRXsZ-SWr4-Q3KS-U5oV-O2KbO1HVy1LU_Eqgr1o3x_OVw6i97L_Eqgr_P4E_Jnsd_TS9rpi_Heum_SrSUQG%26L%3dNRMWRTJWSW",
-    "unsubscribe_mailto": "mailto:34052.63516.59d158e8-67db-4c71-8ea4-2b702a44ba83.1.1813@unsubscribe.musvc.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
