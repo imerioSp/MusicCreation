@@ -438,6 +438,98 @@ def proposed_seo_health_score(v: dict, prop_dict: dict) -> int:
     return seo_health_score(simulated)
 
 
+
+LANG_TITLE_MARKERS = [
+    ("it", ("versione italiana", "in italiano", "italian version", "italiano")),
+    ("cs", ("v češtině", "v cestine", "česká verze", "ceska verze", "czech version", "in czech")),
+    ("de", ("auf deutsch", "deutsche version", "in german", "german version")),
+    ("es", ("versión en español", "version en espanol", "en español", "en espanol", "spanish version")),
+    ("fr", ("en français", "en francais", "version française", "french version")),
+    ("ro", ("versiunea în română", "versiunea in romana", "în română", "in romana")),
+    ("sq", ("në shqip", "ne shqip", "shqip")),
+    ("hu", ("magyarul", "magyar verzió", "magyar verzio")),
+    ("pl", ("po polsku", "polska wersja", "polish version")),
+    ("en", ("in english", "english version", "english lyrics")),
+]
+
+
+def infer_expected_language(v: dict) -> Optional[str]:
+    """Deduce il codice lingua ISO atteso dai marker espliciti nel titolo o nei primi 200 char della descrizione."""
+    hay = f"{v.get('title') or ''} {str(v.get('description') or '')[:200]}".lower()
+    for code, markers in LANG_TITLE_MARKERS:
+        if any(m in hay for m in markers):
+            return code
+    return None
+
+
+def detect_language_mismatch(v: dict) -> Optional[str]:
+    """Segnala se default_language o default_audio_language sono incoerenti con la lingua dichiarata nel titolo."""
+    expected = infer_expected_language(v)
+    if not expected:
+        return None
+    dl = str(v.get("default_language") or "").strip().lower()[:2]
+    dal = str(v.get("default_audio_language") or "").strip().lower()[:2]
+    if (dl and dl != expected) or (dal and dal != expected) or (not dl and not dal):
+        return f"lang_mismatch:atteso={expected}(attuale={dl or '-'}/{dal or '-'})"
+    return None
+
+
+def is_sleeping_gem(v: dict) -> bool:
+    """Video/Short con buon engagement (>=4% su >=30 views) ma bassa trazione giornaliera (<5 views/gg)."""
+    views = int(v.get("views") or 0)
+    eng = float(v.get("engagement_rate") or 0.0)
+    vpd = float(v.get("views_per_day") or 0.0)
+    return views >= 30 and eng >= 0.04 and 0.0 < vpd < 5.0
+
+
+def _norm_cannib_title(title: str) -> str:
+    s = str(title or "").lower()
+    s = re.sub(r"#\w+", " ", s)
+    s = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", s)
+    s = re.sub(r"[^a-z0-9àèéìòùčřšžýáíéůäöüßñç]+", " ", s)
+    tokens = [t for t in s.split() if t not in ("ai", "cover", "remix", "official", "audio", "video", "music", "version", "versione")]
+    return " ".join(tokens[:6]).strip()
+
+
+def annotate_catalog_diagnostics(catalog: List[dict]) -> dict:
+    """
+    Arricchisce ogni video pubblico del catalogo con `diagnostic_flags`:
+    - sleeping_gem: alto engagement ma basse views/giorno (candidato ideale refresh CTR)
+    - lang_mismatch: incoerenza tra lingua nel titolo e metadati YouTube
+    - cannibalization: titolo/query sovrapposto ad un altro video stesso canale & formato
+    """
+    groups: dict[tuple[str, bool, str], List[dict]] = {}
+    for v in catalog:
+        if v.get("privacy_status") != "public":
+            continue
+        key_title = _norm_cannib_title(v.get("title", ""))
+        if len(key_title) >= 6:
+            groups.setdefault((str(v.get("channel") or ""), bool(v.get("is_short")), key_title), []).append(v)
+
+    stats = {"sleeping_gems": 0, "lang_mismatches": 0, "cannibalized": 0}
+    for v in catalog:
+        flags: List[str] = []
+        if is_sleeping_gem(v):
+            flags.append("sleeping_gem")
+            stats["sleeping_gems"] += 1
+        lm = detect_language_mismatch(v)
+        if lm:
+            flags.append(lm)
+            stats["lang_mismatches"] += 1
+        v["diagnostic_flags"] = flags
+
+    for _, members in groups.items():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda x: (float(x.get("views_per_day") or 0.0), int(x.get("views") or 0)), reverse=True)
+        leader = members[0]
+        for dup in members[1:]:
+            dup.setdefault("diagnostic_flags", []).append(f"cannibalization:vs_{leader.get('video_id')}")
+            stats["cannibalized"] += 1
+
+    return stats
+
+
 def opportunity_score(v):
     if v["privacy_status"] != "public":
         return -1
@@ -463,6 +555,13 @@ def opportunity_score(v):
     if not v["is_short"]:
         score += 10
     if _has_unwanted_parenthetical_cues(desc):
+        score += 12
+    flags = v.get("diagnostic_flags") or []
+    if "sleeping_gem" in flags or is_sleeping_gem(v):
+        score += 18
+    if any(str(f).startswith("lang_mismatch") for f in flags) or detect_language_mismatch(v):
+        score += 20
+    if any(str(f).startswith("cannibalization") for f in flags):
         score += 12
     return score
 
@@ -565,6 +664,7 @@ DATI ATTUALI DEL VIDEO:
 - Tag attuali: {v['tags']}
 - Categoria: {v['category_id']} | Lingua titolo: {v['default_language']} | Lingua audio: {v['default_audio_language']}
 - Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}
+- Diagnosi automatica: {', '.join(v.get('diagnostic_flags') or []) or 'nessuna anomalia critica'} (se sleeping_gem: spingi CTR titolo/cover; se lang_mismatch: allinea default_language/default_audio_language; se cannibalization: differenzia angolo/subgenre/hook dal video gemello)
 
 APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
 1. TITOLO (CTR + Mobile SEO):
@@ -823,6 +923,7 @@ def build_proposal_html(p, is_photo: bool) -> str:
         f"<b>Hashtag:</b> {html.escape(hashtags_preview)}\n"
         f"<b>Config:</b> cat {html.escape(cat_diff)} | lang {html.escape(lang_diff)}\n\n"
         f"<i>Perché:</i> {html.escape(_clip(new.get('rationale', ''), rat_limit))}"
+        + (f"\n🎯 <b>Diagnosi:</b> <code>{html.escape(_clip(', '.join(cur.get('diagnostic_flags') or []), 90))}</code>" if (not is_photo and cur.get("diagnostic_flags")) else "")
         + (f"\n💬 <b>Pin:</b> {html.escape(_clip(new.get('pinned_comment', ''), 120))}" if (not is_photo and new.get("pinned_comment")) else "")
     )
 
@@ -1127,6 +1228,9 @@ def main():
         except Exception as e:
             print(f"[!] Errore scansione catalogo {ch}: {e}")
 
+    diag_stats = annotate_catalog_diagnostics(full_catalog)
+    if any(diag_stats.values()):
+        print(f"[Diagnostics] {diag_stats}")
     catalog_by_id = {v["video_id"]: v for v in full_catalog}
 
     try:

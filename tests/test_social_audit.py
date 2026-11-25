@@ -76,5 +76,36 @@ class TestSocialAudit(unittest.TestCase):
             sap.apply_social_proposal(target)
 
 
+
+    @patch("social_apply.nb.buffer_graphql")
+    def test_apply_saves_pre_snapshot_and_verify_marks_published(self, mock_gql):
+        mock_gql.return_value = {"updatePost": {"post": {"id": "p_fb_1", "status": "scheduled"}}}
+        target = {
+            "id": "sa_fb_1",
+            "kind": "scheduled_fix",
+            "channel": "itphonk",
+            "artist": "ItPhonk",
+            "platform": "instagram",
+            "post_id": "p_fb_1",
+            "status": "approved",
+            "current": {"text": "Short #fyp", "seo_score": 30, "due_at": "2026-11-26T18:00:00Z"},
+            "proposed": {
+                "new_caption": "Enrico Papi Funk: bassi 808 per car edit e gym!\n\nManda in DM a un amico 🔥\n\n#italianphonk #brazilianfunk #itphonk"
+            },
+        }
+        with patch.dict(os.environ, {"BUFFER_API_ITPHONK": "tok_itp"}):
+            st, _ = sap.apply_social_proposal(target)
+        target["status"] = st
+        self.assertEqual(st, "applied")
+        self.assertTrue(target["post_check_due"])
+        self.assertFalse(target["published_verified"])
+        self.assertGreater(target["seo_delta"], 0)
+        self.assertEqual(target["pre_snapshot"]["seo_score_before"], 30)
+
+        verified = sa.verify_applied_social_posts([target], "itphonk", "instagram", sent_ids={"p_fb_1"}, scheduled_ids=set())
+        self.assertEqual(verified, 1)
+        self.assertTrue(target["published_verified"])
+        self.assertFalse(target["post_check_due"])
+
 if __name__ == "__main__":
     unittest.main()

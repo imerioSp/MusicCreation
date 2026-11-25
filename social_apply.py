@@ -81,8 +81,10 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
 
 
 def apply_social_proposal(target: dict) -> tuple[str, str]:
-    plat = str(target.get("platform", "")).upper()
+    plat_raw = str(target.get("platform", "instagram")).lower()
+    plat = plat_raw.upper()
     artist = str(target.get("artist", target.get("channel", "")))
+    cur = target.get("current") or {}
     prop = target.get("proposed") or {}
     new_cap = str(prop.get("new_caption") or "").strip()
     if not new_cap:
@@ -92,13 +94,32 @@ def apply_social_proposal(target: dict) -> tuple[str, str]:
         target.get("channel", "spim"),
         str(target.get("post_id") or ""),
         new_cap,
-        target.get("platform", "instagram"),
+        plat_raw,
     )
     if not ok:
         raise RuntimeError(f"Aggiornamento Buffer fallito: {detail}")
 
+    score_before = int(cur.get("seo_score") or 0)
+    score_after = score_before
+    try:
+        import social_audit as sa
+        score_after, _ = sa.social_seo_health_score(new_cap, plat_raw)
+    except Exception:
+        pass
+
+    target["pre_snapshot"] = {
+        "text_before": str(cur.get("text") or "")[:500],
+        "seo_score_before": score_before,
+        "due_at": str(cur.get("due_at") or ""),
+    }
+    target["seo_score_after"] = int(score_after)
+    target["seo_delta"] = int(score_after) - score_before
+    target["post_check_due"] = True
+    target["published_verified"] = False
+
+    delta_txt = f" (SEO {score_before} → <b>{score_after}/100</b>)" if score_before else ""
     return "applied", (
-        f"✅ <b>Post programmato aggiornato automaticamente su Buffer!</b>\n"
+        f"✅ <b>Post programmato aggiornato automaticamente su Buffer!</b>{delta_txt}\n"
         f"📱 <b>{html.escape(plat)}</b> ({html.escape(artist)})\n\n"
         f"<code>{html.escape(new_cap[:1200])}</code>"
     )

@@ -172,16 +172,23 @@ def _build_compact_signals(domain: str) -> dict:
     if domain == "social":
         soc_props = load_json("social_audit_proposals.json", [])
         if isinstance(soc_props, list):
-            for p in reversed(soc_props):
-                if not isinstance(p, dict):
-                    continue
+            verified_first = sorted(
+                [p for p in soc_props if isinstance(p, dict)],
+                key=lambda x: (bool(x.get("published_verified")), int(x.get("seo_delta") or 0)),
+                reverse=True,
+            )
+            for p in verified_first:
                 plat = p.get("platform", "")
-                hook = ((p.get("proposed") or {}).get("hook_preview") or "")[:60]
-                if p.get("status") in ("applied", "approved_copy_sent", "approved") and len(signals["wins"]) < 5:
-                    signals["wins"].append(f"{plat}: {hook}")
+                ch = p.get("channel", "")
+                hook = ((p.get("proposed") or {}).get("hook_preview") or "")[:55]
+                if p.get("status") in ("applied", "approved_copy_sent", "approved") and len(signals["wins"]) < 6:
+                    delta = int(p.get("seo_delta") or 0)
+                    tag = f"+{delta}SEO" if delta > 0 else "ok"
+                    ver = "✓pub" if p.get("published_verified") else "app"
+                    signals["wins"].append(f"{ch}/{plat}[{ver},{tag}]: {hook}")
                 elif p.get("status") == "rejected" and len(signals["losses"]) < 5:
-                    why = ((p.get("proposed") or {}).get("rationale") or "")[:70]
-                    signals["losses"].append(f"{plat}: {why}")
+                    why = ((p.get("proposed") or {}).get("rationale") or "")[:65]
+                    signals["losses"].append(f"{ch}/{plat}: {why}")
 
     if domain == "yt_audit":
         yt_hist = load_json("yt_audit_history.json", [])

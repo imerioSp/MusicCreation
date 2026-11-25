@@ -339,5 +339,47 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertIn("phonk", kw_fmt)
         self.assertNotIn("#", kw_fmt)
 
+
+    def test_diagnostics_detect_sleeping_gem_lang_mismatch_and_cannibalization(self):
+        v_leader = {
+            "channel": "spim",
+            "video_id": "v_lead",
+            "privacy_status": "public",
+            "is_short": False,
+            "title": "SIGMA BOY (Versione Italiana) - AI Cover",
+            "description": "Ascolta su https://open.spotify.com/track/1 #aimusic #italiano #dance",
+            "tags": ["sigma boy", "italiano", "dance", "ai cover", "spim"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 5000,
+            "views_per_day": 80.0,
+            "engagement_rate": 0.05,
+        }
+        v_dup_gem_lang = {
+            "channel": "spim",
+            "video_id": "v_dup",
+            "privacy_status": "public",
+            "is_short": False,
+            "title": "Sigma Boy (Versione Italiana) Remix",
+            "description": "Ascolta su https://open.spotify.com/track/1 #aimusic #italiano #dance",
+            "tags": ["sigma boy", "italiano", "dance", "ai cover", "spim"],
+            "category_id": "10",
+            "default_language": "en",
+            "default_audio_language": "en",
+            "views": 120,
+            "views_per_day": 1.8,
+            "engagement_rate": 0.08,
+        }
+        stats = yca.annotate_catalog_diagnostics([v_leader, v_dup_gem_lang])
+        self.assertEqual(stats["sleeping_gems"], 1)
+        self.assertEqual(stats["lang_mismatches"], 1)
+        self.assertEqual(stats["cannibalized"], 1)
+        flags = v_dup_gem_lang["diagnostic_flags"]
+        self.assertIn("sleeping_gem", flags)
+        self.assertTrue(any(f.startswith("lang_mismatch:atteso=it") for f in flags))
+        self.assertTrue(any(f.startswith("cannibalization:vs_v_lead") for f in flags))
+        self.assertGreater(yca.opportunity_score(v_dup_gem_lang), yca.opportunity_score(v_leader))
+
 if __name__ == "__main__":
     unittest.main()

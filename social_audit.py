@@ -191,6 +191,60 @@ def fetch_buffer_scheduled_posts(org_id: str, channel_id: str, limit: int = 20) 
         return []
 
 
+def fetch_buffer_sent_post_ids(org_id: str, channel_id: str, limit: int = 30) -> set[str]:
+    """Legge gli ID dei post recentemente pubblicati ('sent') su Buffer per chiudere il loop di feedback."""
+    if not org_id or not channel_id:
+        return set()
+    query = """
+    query GetSentAuditPosts($input: PostsInput!) {
+      posts(input: $input) {
+        edges {
+          node {
+            id
+            status
+          }
+        }
+      }
+    }
+    """
+    try:
+        data = nb.buffer_graphql(
+            query,
+            {"input": {"organizationId": org_id, "filter": {"channelIds": [channel_id], "status": ["sent"]}}},
+            retries=1,
+        )
+        edges = (data.get("posts") or {}).get("edges") or []
+        return {str((e.get("node") or {}).get("id") or "").strip() for e in edges[:limit] if (e.get("node") or {}).get("id")}
+    except Exception as e:
+        print(f"[SocialAudit] Verifica post sent canale {channel_id} saltata: {e}")
+        return set()
+
+
+def verify_applied_social_posts(proposals: List[dict], channel_key: str, platform: str, sent_ids: set[str], scheduled_ids: set[str]) -> int:
+    """Marca come published_verified i post applicati che risultano effettivamente pubblicati su Buffer."""
+    verified = 0
+    now_iso = datetime.now(timezone.utc).isoformat()
+    for p in proposals:
+        if not isinstance(p, dict):
+            continue
+        if p.get("status") != "applied" or not p.get("post_check_due"):
+            continue
+        if p.get("channel") != channel_key or p.get("platform") != platform:
+            continue
+        pid = str(p.get("post_id") or "")
+        if not pid:
+            continue
+        if pid in sent_ids:
+            p["published_verified"] = True
+            p["post_check_due"] = False
+            p["verified_at"] = now_iso
+            verified += 1
+        elif pid not in scheduled_ids and days_since(p.get("applied_at") or p.get("created_at") or "") >= 7.0:
+            p["post_check_due"] = False
+            p["verified_at"] = now_iso
+    return verified
+
+
 def generate_caption_proposal(
     artist: str,
     channel_key: str,
@@ -369,6 +423,17 @@ def main():
             buf_ch_id = ch["id"]
 
             scheduled_posts = fetch_buffer_scheduled_posts(org_id, buf_ch_id, limit=20)
+            has_pending_checks = any(
+                isinstance(p, dict) and p.get("status") == "applied" and p.get("post_check_due")
+                and p.get("channel") == ch_key and p.get("platform") == plat
+                for p in proposals
+            )
+            if has_pending_checks:
+                sent_ids = fetch_buffer_sent_post_ids(org_id, buf_ch_id, limit=30)
+                sched_ids = {sp["post_id"] for sp in scheduled_posts}
+                n_ver = verify_applied_social_posts(proposals, ch_key, plat, sent_ids, sched_ids)
+                if n_ver:
+                    print(f"[SocialAudit] Verificati pubblicati {n_ver} post ottimizzati ({ch_key}/{plat}).")
             for post in scheduled_posts:
                 if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
                     break
