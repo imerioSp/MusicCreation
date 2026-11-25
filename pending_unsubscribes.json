@@ -573,15 +573,15 @@
   },
   {
     "id": "u_1795626055_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795626055,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "info@danoisi.it",
     "sender_email": "info@danoisi.it",
     "sample_subject": "Continua il Black Friday!",
     "reason": "Comunicazioni commerciali e marketing Black Friday non richieste",
-    "unsubscribe_url": "https://app.infomail.ai/subscriptions/unsubscribe/2fadc5c0-3cfa-405f-bc4c-e20ce41f4b6f?signature=69eab0807f3ae2c1a2c43682801814f4f673c72d4409590d337ed75ad03f3850",
-    "unsubscribe_mailto": "mailto:unsubscribe@bounces.infomail.ai?subject=unsubscribe__1__2fadc5c0-3cfa-405f-bc4c-e20ce41f4b6f",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
