@@ -143,7 +143,8 @@ class TestGmailDigest(unittest.TestCase):
                  patch.object(gd, "PENDING_EMAILS_FILE", pend_path), \
                  patch.object(gd, "PENDING_UNSUBS_FILE", unsub_path), \
                  patch.object(gd, "SUBSCRIPTIONS_FILE", subs_path), \
-                 patch.object(gd, "DISTROKID_PROCESSED_FILE", dk_path):
+                 patch.object(gd, "DISTROKID_PROCESSED_FILE", dk_path), \
+                 patch("usage_tracker.USAGE_LOG_FILE", os.path.join(tmp, "ai_usage_log.json")):
                 gd.main()
 
             # Sotto-prompt 2 non deve partire se billing_items è vuoto
