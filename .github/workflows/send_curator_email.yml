@@ -42,11 +42,13 @@ jobs:
         run: python send_curator_email.py
 
       - name: Commit updated pending_emails.json
+        env:
+          INPUT_ID: ${{ github.event.inputs.mail_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pending_emails.json
           if ! git diff --staged --quiet; then
-            git commit -m "Mark curator email ${{ github.event.inputs.mail_id }} as sent"
+            git commit -m "Mark curator email ${INPUT_ID} as sent"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
           fi

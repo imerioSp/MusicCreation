@@ -40,11 +40,13 @@ jobs:
         run: python unsubscribe_service.py
 
       - name: Commit updated pending_unsubscribes.json
+        env:
+          INPUT_ID: ${{ github.event.inputs.unsub_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pending_unsubscribes.json
           if ! git diff --staged --quiet; then
-            git commit -m "Update unsubscribe status for ${{ github.event.inputs.unsub_id }}"
+            git commit -m "Update unsubscribe status for ${INPUT_ID}"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
           fi
