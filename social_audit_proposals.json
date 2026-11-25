@@ -1,1 +1,104 @@
-[]
+[
+  {
+    "id": "sa1795603391_bio_itp_ti",
+    "kind": "bio_seo",
+    "batch_id": "sa1795603391",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e8698541f09ecb8f9d52",
+    "post_id": "",
+    "status": "pending",
+    "created_at": "2026-11-25T10:43:25.349665+00:00",
+    "current": {
+      "seo_score": 0,
+      "issues": [
+        "Aggiornamento mensile Bio SEO"
+      ]
+    },
+    "proposed": {
+      "rationale": "Posizionamento mirato sulle chiavi di ricerca virali Italian Phonk e Brazilian Funk, intercettando il trend dei meme audio italiani e convertendo subito verso streaming Spotify e YouTube.",
+      "new_bio": "Italian Phonk & Brazilian Funk. Ascolta le hit su Spotify & YT 👇",
+      "cta_line": "Linktree / Beacons con pulsanti diretti a Spotify e YouTube"
+    }
+  },
+  {
+    "id": "sa1795603391_spi_ti_r2",
+    "kind": "sent_relaunch",
+    "batch_id": "sa1795603391",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "6b05e2070afc46e7ad6caa44",
+    "status": "pending",
+    "created_at": "2026-11-25T10:43:37.853795+00:00",
+    "current": {
+      "text": "Per sempre sì Techno Remix",
+      "due_at": "2026-03-12T21:15:28.000Z",
+      "seo_score": 35,
+      "issues": [
+        "Caption troppo breve (<40 caratteri)",
+        "Nessun hashtag di nicchia",
+        "Manca CTA per commenti/salvataggi/DM"
+      ]
+    },
+    "proposed": {
+      "rationale": "Hook indicizzato per la ricerca TikTok con brano e genere, CTA conversazionale per stimolare commenti e salvataggi audio, con hashtag mirati di nicchia ed eliminazione del vuoto SEO.",
+      "new_caption": "Per sempre sì Techno Remix: il meme del matrimonio trasformato in rave dance. Chi ha il coraggio di usarlo per il primo ballo? Salva l'audio e dicci nei commenti se approvi o chiami il prete!\n\n#persempresi #technoremix #memedance #spimaiproject",
+      "hook_preview": "Per sempre sì Techno Remix: il meme del matrimonio trasformato in rave dance. Chi ha il coraggio di ",
+      "target_keywords": [
+        "Per sempre sì",
+        "Techno Remix",
+        "Meme Dance",
+        "spim ai project"
+      ]
+    }
+  },
+  {
+    "id": "sa1795603391_bio_spi_ti",
+    "kind": "bio_seo",
+    "batch_id": "sa1795603391",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "",
+    "status": "pending",
+    "created_at": "2026-11-25T10:43:53.868373+00:00",
+    "current": {
+      "seo_score": 0,
+      "issues": [
+        "Aggiornamento mensile Bio SEO"
+      ]
+    },
+    "proposed": {
+      "rationale": "Posizionamento mirato su AI Music e Meme Hits per intercettare le ricerche di trend audio, valorizzando il format multilingua e monetizzando con CTA diretta a Spotify e YouTube.",
+      "new_bio": "AI Music & Meme Hits 🎶 Versioni multilingua virali. Spotify & YT 👇",
+      "cta_line": "Linktree con pulsanti in evidenza per gli streaming completi su Spotify e YouTube."
+    }
+  },
+  {
+    "id": "sa1795603391_bio_spi_in",
+    "kind": "bio_seo",
+    "batch_id": "sa1795603391",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "instagram",
+    "buffer_channel_id": "6b05e1eb8541f09ecb8f53dd",
+    "post_id": "",
+    "status": "pending",
+    "created_at": "2026-11-25T10:44:05.503189+00:00",
+    "current": {
+      "seo_score": 0,
+      "issues": [
+        "Aggiornamento mensile Bio SEO"
+      ]
+    },
+    "proposed": {
+      "rationale": "Il posizionamento unisce le keyword più ricercate nella nicchia emergente (AI Music, Eurodance, Viral Meme Hits) evidenziando l'unicità delle versioni multilingua (IT/CZ) per massimizzare la discoverability SEO e la conversione a Spotify/YouTube.",
+      "new_bio": "AI Music • Viral Meme Hits & Eurodance 🤖 Versioni multilingua IT/CZ 🌍 Ascolta le nuove uscite su Spotify & YT 👇",
+      "cta_line": "Stream su Spotify & YouTube"
+    }
+  }
+]
