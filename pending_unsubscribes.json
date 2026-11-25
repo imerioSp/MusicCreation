@@ -492,5 +492,31 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795605166_1",
+    "status": "pending",
+    "timestamp": 1795605166,
+    "account": "imerio.spagnuolo@gmail.com",
+    "sender_name": "BTICINO",
+    "sender_email": "professionisti.it-bt@crm.bticino.it",
+    "sample_subject": "Novità di novembre e il nuovo accesso a MyBTicino",
+    "reason": "Newsletter commerciale e comunicazioni marketing di prodotto non richieste",
+    "unsubscribe_url": "https://crm.bticino.it/oneclickunsubscribe?gid=2600163983&uid=26210480803&mid=2600715504&sig=JMKKPEDOHELCMJFE",
+    "unsubscribe_mailto": "mailto:listunsubscribe-2600163983-2600715504-26210480803@crm.bticino.it",
+    "one_click": true
+  },
+  {
+    "id": "u_1795605166_2",
+    "status": "pending",
+    "timestamp": 1795605166,
+    "account": "itphonk0@gmail.com",
+    "sender_name": "TikTok",
+    "sender_email": "notification@service.tiktok.com",
+    "sample_subject": "ItPhonk, ecco le tue metriche su TikTok",
+    "reason": "Notifiche promozionali e report periodici sulle metriche social",
+    "unsubscribe_url": "https://www.tiktok.com/edm/unsubscribe?ab_info=1&campaign=Analytics&msg_id=7711707524055225377&token=Pm%2F3tiqXMowk8jsOnPs%2F312UWdYEaZ4Tu4L%2B%2Bhh0GUe8JNmAuc09Zzhrsq1n%2B9VcC14fOQsHRvjvoFXh",
+    "unsubscribe_mailto": "",
+    "one_click": true
   }
 ]

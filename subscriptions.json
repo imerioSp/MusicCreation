@@ -54,5 +54,19 @@
     "last_alerted_for": "2026-11-28",
     "created_at": 1795603898,
     "updated_at": 1795604636
+  },
+  {
+    "id": "s_1795605165_5",
+    "key": "imerio91_gmail_com_facile_it_assicurazio",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Facile.it (Assicurazione Tesla)",
+    "amount_eur": 303.48,
+    "frequency": "yearly",
+    "next_renewal_date": "2026-11-28",
+    "notes": "Scadenza polizza indicata entro 3 giorni dalla ricezione (28/11/2026). Offerta da 303,48€.",
+    "last_alerted_for": "2026-11-28",
+    "created_at": 1795605165,
+    "updated_at": 1795605165
   }
 ]

@@ -1,1 +1,33 @@
-{}
+{
+  "https://open.spotify.com/album/6DfLLl57z0CcE0uDEDc2Ce": {
+    "title": "VADUZ VAULT",
+    "artist": "spim ai project",
+    "detected_at": 1795605173,
+    "buffer_relaunched": true,
+    "curators_proposed": true
+  },
+  "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx": {
+    "title": "10 Lei Barosănel pe Bord",
+    "artist": "ItPhonk",
+    "detected_at": 1795605173,
+    "curators_proposed": true
+  },
+  "https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5": {
+    "title": "Mamadou Mama-doux",
+    "artist": "spim ai project",
+    "detected_at": 1795605173,
+    "curators_proposed": true
+  },
+  "https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4": {
+    "title": "Cowboy Boots (808s Honky Tonk Drift)",
+    "artist": "ItPhonk",
+    "detected_at": 1795605173,
+    "curators_proposed": true
+  },
+  "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu": {
+    "title": "Tiki Taka",
+    "artist": "ItPhonk",
+    "detected_at": 1795605173,
+    "curators_proposed": true
+  }
+}
