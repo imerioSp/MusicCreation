@@ -586,15 +586,15 @@
   },
   {
     "id": "u_1795626055_6",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795626055,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "Abbonamento Musei",
     "sender_email": "no-reply@news.abbonamentomusei.it",
     "sample_subject": "Marina Abramović / Sant’Elia / Due musei per Tiziano",
     "reason": "Newsletter informativa e promozionale su mostre e musei",
-    "unsubscribe_url": "https://tr.abbonamentomusei.it/e/o?q=0%3dKWIYQR%264%3dX%268%3dRNYS%26F%3dJaRaIX%262%3dSIgTRKZw-2NcP-UR0M-YLfP-XOdu4RfT7JaR%266%3d1JyI1L.CGsD8L7I9_Iizj_URD721I.wF5%26FC%3dVJbNT%269%3d8P2JDK.6583CAM.wF5%26A%3d%26x4C%3dEDK8_Okth_Zu_Iizj_Sx_Okth_Yz2N8L8I.B721ICG.uL7_Iizj_SxCBF6QyEv_Okth_YzF8Q9LB_L0K1L8J.sP0O_0xmq_KC35_0xmq_KALUPgKR_0xmq_Jc22AE_Brkw_M5JXTaIZM4-scPW-LgwT-PaSW-OdQ2ugSaxYNY_8u2s0xmq_Jc35dFCK_0xmq_KAK_Iizj_SNFxod_Okth_ZxRNYS%26K%3d-KYLSNbPTR",
-    "unsubscribe_mailto": "mailto:161271.248011.2100133c-a666-40c3-8496-777ac090f248.1.1629@unsubscribe.musvc.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
