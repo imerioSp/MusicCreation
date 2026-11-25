@@ -57,6 +57,9 @@ def _run_ffmpeg(cmd, label):
         raise
 
 
+_USAGE = RunUsageTracker("main.py")
+
+
 def _call_with_retry(fn, label, retries=3, delays=(5, 15, 30)):
     last_err = None
     for attempt in range(retries):
@@ -194,7 +197,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
                 response_schema=SongPackage,
             ),
         )
-        _usage.record_response(TEXT_MODEL, r, extra_kind="text")
+        _USAGE.record_response(TEXT_MODEL, r, extra_kind="text")
         if r.parsed is None:
             raise ValueError("Phase 1: risposta Gemini vuota (parsed=None).")
         return r.parsed
@@ -268,7 +271,7 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
                 contents=prompt,
                 config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
             )
-            _usage.record_response(TEXT_MODEL, r, extra_kind="text")
+            _USAGE.record_response(TEXT_MODEL, r, extra_kind="text")
             if not r.text or not r.text.strip():
                 raise ValueError("Phase 2: risposta Gemini vuota.")
             return r.text.strip()
@@ -294,7 +297,7 @@ def phase_3_generate_cover(image_prompt, song_slug, destination_folder):
         ),
         label="Phase 3 (Cover Image)",
     )
-    _usage.record_response(IMAGE_MODEL, image_result, extra_kind="image")
+    _USAGE.record_response(IMAGE_MODEL, image_result, extra_kind="image")
 
     image_bytes = None
     if image_result.candidates and image_result.candidates[0].content.parts:
@@ -337,7 +340,7 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
         ),
         label="Phase 4 (Lyria Audio)",
     )
-    _usage.record_response(MUSIC_MODEL, resp, extra_kind="audio")
+    _USAGE.record_response(MUSIC_MODEL, resp, extra_kind="audio")
 
     audio_bytes = None
     mime_type = "audio/wav"
@@ -1344,7 +1347,6 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
 def run_creative_agent(theme, genre):
     if not theme:
         raise ValueError("USER_PROMPT_INPUT è vuoto.")
-    _usage = RunUsageTracker("main.py")
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -1363,7 +1365,7 @@ def run_creative_agent(theme, genre):
     thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)
     phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private", audio_path=audio_path)
 
-    _usage.log_and_persist()
+    _USAGE.log_and_persist()
     print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 
 

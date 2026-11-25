@@ -58,6 +58,9 @@ def save_json(path, data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
+_USAGE = RunUsageTracker("gmail_digest.py")
+
+
 def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
     last_err = None
     for attempt in range(retries):
@@ -375,7 +378,7 @@ REGOLE DI OUTPUT:
                 response_schema=DigestResponse,
             ),
         )
-        _usage.record_response(MODEL, resp, extra_kind="text")
+        _USAGE.record_response(MODEL, resp, extra_kind="text")
         if resp.parsed is not None:
             return resp.parsed.model_dump()
         return parse_json_text(resp.text, expect_array=False)
@@ -543,7 +546,7 @@ Per ogni voce segui esattamente questo schema:
             contents=prompt,
             config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
         )
-        _usage.record_response(MODEL, resp, extra_kind="text", search_grounded=True)
+        _USAGE.record_response(MODEL, resp, extra_kind="text", search_grounded=True)
         return resp.text.strip()
 
     return _call_with_retry(_call)
@@ -586,7 +589,7 @@ Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi
             contents=prompt,
             config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
         )
-        _usage.record_response(MODEL, resp, extra_kind="text", search_grounded=True)
+        _USAGE.record_response(MODEL, resp, extra_kind="text", search_grounded=True)
         return parse_json_text(resp.text, expect_array=True)
 
     return _call_with_retry(_call)
@@ -913,7 +916,7 @@ def main():
     save_json(PENDING_EMAILS_FILE, pending_emails)
     if dk_state_changed:
         save_json(DISTROKID_PROCESSED_FILE, dk_state)
-    _usage.log_and_persist()
+    _USAGE.log_and_persist()
     print("Aggiornati curators_history.json, pending_emails.json e distrokid_processed.json.")
 
 if __name__ == "__main__":
