@@ -1,33 +1,141 @@
 {
-  "https://open.spotify.com/album/6DfLLl57z0CcE0uDEDc2Ce": {
+  "spim::vaduz_vault": {
     "title": "VADUZ VAULT",
     "artist": "spim ai project",
+    "spotify_url": "https://open.spotify.com/album/6DfLLl57z0CcE0uDEDc2Ce",
+    "track_count": 1,
+    "stores": [
+      "spotify",
+      "itunes",
+      "apple_music",
+      "amazon"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a21151e4744f3e5",
+      "filename": "distrokid_promocard_VADUZ_VAULT.jpg",
+      "attachment_id": "ANGjdJ9mslFOXdqmZGnrrQqmq0CL55D_3a6DffoGULlq8SZF638KfatWt9etxJpiqA9Zz04YU2aIxNb-Bwd439nM-yntxtPHL_YmDIex84G6zRsvN2A4sw3n_ahOyY9yIpGKv8CzXbWmVkEBnLPCMULMY3uMrzw84IqKghAWzkAjeDK1QITZCjckwklr_CVLi6OI_TWTQww_t3kMUFUNpeM0Aq2tlDWackTzR7oyQCn-cETnre9rS734tfO8OA2jOXtuw4OsfM-Fbym_ikAAhpZ20trNPaUIMXXNCCW8XjEqTDlU3g0Zh7yXgwvr7ChQRZhghANf3B8wyJup-JQ5w9GJMLnLFrdGplTc5IPgV7BiYP3m3vv8TWP2AaXW15O5QIMT1tiquuoasg9Ajojn"
+    },
     "detected_at": 1795605173,
-    "buffer_relaunched": true,
-    "curators_proposed": true
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": true,
+      "buffer_threads": true,
+      "curators_proposed": true
+    }
   },
-  "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx": {
+  "itphonk::10_lei_barosanel_pe_bord": {
     "title": "10 Lei Barosănel pe Bord",
     "artist": "ItPhonk",
+    "spotify_url": "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx",
+    "track_count": 1,
+    "stores": [
+      "apple_music",
+      "itunes",
+      "spotify",
+      "amazon"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a201e8332c84e49",
+      "filename": "distrokid_promocard_10_Lei_Baros%C4%83nel_pe_Bord.jpg",
+      "attachment_id": "ANGjdJ8zT9BoZaoD-KAEGZhleBoXrLqgr0Vx5TS_N9jL2A-w9oGEVhEpwoRFfJw8Gdoc9LuE31aQI93fNZNvQj9VOKQGRYY-8cRZhUNnSwqSviLZWT0tEvl7-2C7lnVuQKcdQqnGeDfxlzDpGEaHm_kVI_3q8sf1G7JxXJALpOe2BTj5H-0YkegDpfMQEKKfz33VLxm9vif4zPwnMTVnNvAc1Lq7cg20XpBtRKzNDQ5DuQN6hoLb-MLlIyXAHtl6fz8n5F0yxkjrU82siZM2ywRK_qaBUYCKIQWdUuP4_LWf3lLPLD6s0VbtNK3MI3TTVaFIschmEams99HC71hSrbdOFGapignBlG4lopFLOuirODoPvadySnS7l20vAFTHJNDXjLWt3sp-PH8puUL9"
+    },
     "detected_at": 1795605173,
-    "curators_proposed": true
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": true
+    }
   },
-  "https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5": {
+  "spim::meme_fever": {
+    "title": "Meme Fever",
+    "artist": "spim ai project",
+    "spotify_url": "",
+    "track_count": 4,
+    "stores": [
+      "amazon"
+    ],
+    "promo_card": null,
+    "detected_at": 1795626067,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": false
+    }
+  },
+  "spim::mamadou_mama_doux": {
     "title": "Mamadou Mama-doux",
     "artist": "spim ai project",
+    "spotify_url": "https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5",
+    "track_count": 3,
+    "stores": [
+      "amazon",
+      "itunes",
+      "spotify"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a1f9414a4c23568",
+      "filename": "distrokid_promocard_Mamadou_Mama-doux.jpg",
+      "attachment_id": "ANGjdJ8NzoOzxUaXUVnVWvP8vjlBCDHu7lp76djCY66I-bIOq-EfJAydMPuGMpWn_iZ2s0kn6ByMEuDAryM1L-_E7GzUf-En5htd5tnKxKqwi5UZgvA4YGVj-qoFNPr5c6uGpMQCY3TRkju_YqNeD-Pg4xOjhc34ZL_CRIvOCOFXe8MBAdLB_2LcuTb_k8MXWCTojf9Lo7vNx1akHzw9GZ9-mjPRSjPop_Ea-inrPRuWghFuU2bAesHCdvtwnF7qkx9Act1UwO2c7tUc-xK3JayyW93e2gbMSE6FlJnNkYJBppUIYGFxQdyeycJu-J_qY3pZJAUDOntWyDXXNSKoqJmYdHycFCG9gxJMBlbYEU8dfByKFfHpB-yt0xPDWeD03KW-woxlxpA4QL0t8WUU"
+    },
     "detected_at": 1795605173,
-    "curators_proposed": true
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": true
+    },
+    "last_error": "buffer: Chiamata Buffer fallita dopo 3 tentativi: Buffer GraphQL errors: [{'message': 'Variable \"$input\" got invalid value { ima"
   },
-  "https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4": {
+  "itphonk::cowboy_boots_808s_honky_tonk_drift": {
     "title": "Cowboy Boots (808s Honky Tonk Drift)",
     "artist": "ItPhonk",
+    "spotify_url": "https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4",
+    "track_count": 1,
+    "stores": [
+      "apple_music",
+      "spotify"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a1f851e85e5d204",
+      "filename": "distrokid_promocard_Cowboy_Boots_%28808s_Honky_Tonk_Drift%29.jpg",
+      "attachment_id": "ANGjdJ-j6F2-2m3G8OCk9Hb0x9wbggAz-ngvp9srizwW9IYroNoHSi5hOiblmDTx2qwztCSAYvTdXsCRk6OrqcSEUD0mvRQO8lHsk_H6950xHFErUiq71btSM6Iv5cHLci7BKuHaU0ro7Ds7nqZeJ9xnuEahfdo5R9RUc9nDWFFp-4x-KQbMachJm_L0Srnqx1k5p3mXu2HaLLIll2ULpqh5Il_UySZ46YdsblrmRJPvBn9K17vHkZYvJ2U4LyaIQRatWESa6HorcStmbTZYBFUePvYLOQyFTJkTYlG3fz5a32Gaaolw5_2ZvEk6b4wcPKiGsXDE2rj9lMAHhfDLdiT9AptDIbOaZ3V0HBhBEpeoLAhBdwaBtrl1PEbZzW9Ml4avdxvKRQ9n2SmNV-ll"
+    },
     "detected_at": 1795605173,
-    "curators_proposed": true
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": true
+    }
   },
-  "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu": {
+  "itphonk::tiki_taka": {
     "title": "Tiki Taka",
     "artist": "ItPhonk",
+    "spotify_url": "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu",
+    "track_count": 4,
+    "stores": [
+      "apple_music",
+      "itunes",
+      "spotify"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a1f80f2acf07e23",
+      "filename": "distrokid_promocard_Tiki_Taka.jpg",
+      "attachment_id": "ANGjdJ_x74s-dCxj0bH7hE8R8CMAgPgl-w4ErsbTlnqJXDGqapY9-PmP_SbHWLHGS-9ffkDjqFqB8acxsYYtj1XHHk6cuLABKTcOdoHvZcBBMH3FNXgnshhixPEIFGK6BGfRJ2_I7JDK6CETNLeUm6uFxNqDlh6jP9lIqLFaUvEee38aFCyuPipHVavzPSsS6Le-PjWbclDqASo3s3d7LxJP0cE6mqf-jVTVC57N4Si0Tey2KuEOSLgF2U6dnMOBCIO8nDBxWgZkGnfUcGk_Do0Q0y44BW4JebzrRReswmdiIhkVpcqyOgaakxmKJ5T00Ep1rGHCuanvJG9q6b0mIsxM5Vn6irM1h1tol8boAmLqCqyhOKsEHQSoCHg2NgBMyIUjN3QguETn9ooBd7YS"
+    },
     "detected_at": 1795605173,
-    "curators_proposed": true
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": true
+    }
   }
 }

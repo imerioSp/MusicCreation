@@ -16,7 +16,7 @@
   {
     "id": "s_1795519466_2",
     "key": "imerio_spagnuolo_gmail_com_ing_domicilia",
-    "status": "active",
+    "status": "archived_non_sub",
     "account": "imerio.spagnuolo@gmail.com",
     "service": "ING Domiciliazione Bancaria",
     "amount_eur": 231.44,
@@ -25,12 +25,12 @@
     "notes": "Addebito diretto di 231.44 EUR eseguito il 23/11/2026 su Conto Corrente Arancio ***5811.",
     "last_alerted_for": "",
     "created_at": 1795519466,
-    "updated_at": 1795519466
+    "updated_at": 1795626055
   },
   {
     "id": "s_1795519466_3",
     "key": "imerio_spagnuolo_gmail_com_american_expr",
-    "status": "active",
+    "status": "archived_non_sub",
     "account": "imerio.spagnuolo@gmail.com",
     "service": "American Express Estratto Conto",
     "amount_eur": 0.0,
@@ -39,7 +39,7 @@
     "notes": "Estratto conto periodico disponibile online; importo e scadenza addebito non indicati nel testo.",
     "last_alerted_for": "",
     "created_at": 1795519466,
-    "updated_at": 1795561597
+    "updated_at": 1795626055
   },
   {
     "id": "s_1795603898_4",
@@ -68,5 +68,25 @@
     "last_alerted_for": "2026-11-28",
     "created_at": 1795605165,
     "updated_at": 1795605796
+  },
+  {
+    "id": "s_1795626055_6",
+    "key": "imerio91_gmail_com_assicurazione_auto_te",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Assicurazione Auto Tesla (Facile.it)",
+    "amount_eur": 303.48,
+    "frequency": "yearly",
+    "next_renewal_date": "2026-11-28",
+    "notes": "Polizza auto in scadenza tra 3 giorni (28/11/2026); preventivi proposti a partire da 303,48€",
+    "last_alerted_for": "2026-11-28",
+    "amount_history": [
+      {
+        "date": "2026-11-25",
+        "amount_eur": 303.48
+      }
+    ],
+    "created_at": 1795626055,
+    "updated_at": 1795626055
   }
 ]
