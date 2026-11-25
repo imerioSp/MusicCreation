@@ -622,5 +622,31 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795626633_1",
+    "status": "pending",
+    "timestamp": 1795626633,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Enilive",
+    "sender_email": "enilive@mail.enilive.com",
+    "sample_subject": "2 Bombe a 9,90€: arriva il Black Friday di ALT",
+    "reason": "Newsletter promozionale retail / Black Friday sui punti ristoro ALT",
+    "unsubscribe_url": "http://cloud.mail.enistation.com/SubscriptionCenter/Manager?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MDAwMDc3ODciLCJzIjoiMTUxOTkzNjQiLCJsaWQiOiI4NCIsImoiOiIxNjM1NjcxIiwiamIiOiIyNjAiLCJkIjoiNTAwMDI4In0.TmXMCFjt7Szr-DMANbc5bz-Z9gzUU8jmfFPgZkI93ks",
+    "unsubscribe_mailto": "mailto:leave-B22OHHSGDY7E7BQX7N6AIMJRIE.500028@leave.mail.enistation.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795626633_2",
+    "status": "pending",
+    "timestamp": 1795626633,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Luke - Matchfy",
+    "sender_email": "hello@matchfy.io",
+    "sample_subject": "New Subscription from €6.90 /month",
+    "reason": "Email promozionale per la sottoscrizione dell'abbonamento Matchfy",
+    "unsubscribe_url": "https://matchfy.us11.list-manage.com/unsubscribe?u=0fb55229378ab16d5a9c3aec3&id=f59c7f493d&t=h&e=3adcfb5c0f&c=c9b962c47a",
+    "unsubscribe_mailto": "mailto:unsubscribe-mc.us11_0fb55229378ab16d5a9c3aec3.c9b962c47a-3adcfb5c0f@unsubscribe.mailchimpapp.net?subject=unsubscribe",
+    "one_click": true
   }
 ]

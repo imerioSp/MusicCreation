@@ -50,10 +50,16 @@
     "amount_eur": 303.48,
     "frequency": "yearly",
     "next_renewal_date": "2026-11-28",
-    "notes": "Polizza in scadenza tra 3 giorni (28/11/2026). Offerta di rinnovo a partire da 303,48€",
+    "notes": "Polizza auto in scadenza tra 3 giorni; preventivo a partire da 303,48€",
     "last_alerted_for": "2026-11-28",
     "created_at": 1795603898,
-    "updated_at": 1795604636
+    "updated_at": 1795626633,
+    "amount_history": [
+      {
+        "date": "2026-11-25",
+        "amount_eur": 303.48
+      }
+    ]
   },
   {
     "id": "s_1795605165_5",
