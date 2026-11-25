@@ -1,0 +1,42 @@
+name: Apply Social Audit Optimization
+
+on:
+  workflow_dispatch:
+    inputs:
+      proposal_id:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  apply_social:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install requests
+
+      - name: Apply Approved Social Optimization
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          PROPOSAL_ID: ${{ github.event.inputs.proposal_id }}
+        run: python -u social_apply.py
+
+      - name: Commit updated social audit proposals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add social_audit_proposals.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Apply social audit proposal ${{ github.event.inputs.proposal_id }}"
+            for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
+          fi

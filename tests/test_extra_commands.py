@@ -29,6 +29,7 @@ class TestExtraCommands(unittest.TestCase):
             [],                                                # emails
             [{"status": "pending"}],                           # unsubs
             [],                                                # yt_playlist_proposals
+            [],                                                # social_audit_proposals
         ]
         resp = self.client.post("/api/webhook", json=self._msg_update("/pending"))
         self.assertEqual(resp.status_code, 200)

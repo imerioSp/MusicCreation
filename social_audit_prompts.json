@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "last_updated": "init",
+  "guidelines": {
+    "itphonk": {
+      "tiktok": [
+        "Inserisci query esatta (titolo + Brazilian Funk / Italian Phonk + use-case car edit/gym/gaming) nei primi 90 caratteri.",
+        "Aggiungi una micro-CTA diretta per commenti o salvataggi (es. voto 1-10 o richiesta prossimo meme).",
+        "Usa esattamente 3-5 hashtag di nicchia (mai #fyp, #foryou, #viral, #trending)."
+      ],
+      "instagram": [
+        "Hook prima riga sotto i 90 caratteri con energia diretta e keyword ricercabile.",
+        "Chiudi con una DM-Share CTA ('Manda questo Reel a...') per massimizzare le condivisioni in chat.",
+        "Usa 3-5 hashtag mirati in coda (mai #reels, #explorepage, #instagood)."
+      ]
+    },
+    "spim": {
+      "tiktok": [
+        "Metti titolo meme/brano e genere (Eurodance / Meme Dance / AI Translation) nei primi 90 caratteri per TikTok Search.",
+        "Tono ironico e conversazionale con domanda breve per stimolare i commenti.",
+        "Usa 3-5 hashtag specifici su brano, lingua e trend (zero hashtag generici spam)."
+      ],
+      "instagram": [
+        "Hook immediato <90 caratteri + 2 righe naturali ricche di parole chiave per Instagram Search.",
+        "Inserisci CTA per taggare o inviare in DM a un amico + invito al link in bio per Spotify/YouTube.",
+        "Usa 3-5 hashtag mirati in fondo alla caption."
+      ]
+    }
+  }
+}

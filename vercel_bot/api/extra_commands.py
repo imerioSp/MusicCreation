@@ -271,6 +271,19 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
             f"    <i>Dettaglio:</i> {html.escape(rsn)}",
         ])
 
+    if kind == "social":
+        plat = str(item.get("platform") or "").upper()
+        art = _short_txt(item.get("artist") or item.get("channel") or "", 24)
+        prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
+        cur = item.get("current") if isinstance(item.get("current"), dict) else {}
+        k_sub = item.get("kind") or "scheduled_fix"
+        if k_sub == "bio_seo":
+            preview = _short_txt(prop.get("new_bio") or "", 70)
+            return f"📱 Bio {html.escape(plat)} ({html.escape(art)}): <b>{html.escape(preview)}</b>"
+        hook = _short_txt(prop.get("hook_preview") or prop.get("new_caption") or "", 65)
+        sc = cur.get("seo_score", "?")
+        return f"📱 {html.escape(plat)} ({html.escape(art)}) SEO {html.escape(str(sc))}/100 → <b>{html.escape(hook)}</b>"
+
     if kind == "mail":
         to_e = _short_txt(item.get("to_email") or item.get("curator_name") or "", 36)
         pl_n = _short_txt(item.get("playlist_name") or "", 28)
@@ -308,19 +321,22 @@ def handle_extra_command(text, chat_id, ctx):
         emails = _gh_read_json(owner, repo, "pending_emails.json", gh_headers, [])
         unsubs = _gh_read_json(owner, repo, "pending_unsubscribes.json", gh_headers, [])
         yt_pl = _gh_read_json(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
+        social_aud = _gh_read_json(owner, repo, "social_audit_proposals.json", gh_headers, [])
 
         history = history if isinstance(history, list) else []
         yt_audit = yt_audit if isinstance(yt_audit, list) else []
         emails = emails if isinstance(emails, list) else []
         unsubs = unsubs if isinstance(unsubs, list) else []
         yt_pl = yt_pl if isinstance(yt_pl, list) else []
+        social_aud = social_aud if isinstance(social_aud, list) else []
 
         n_ideas = sum(1 for h in history if isinstance(h, dict) and h.get("status") == "proposed")
         n_audit = _count_pending(yt_audit)
         n_pl = _count_pending(yt_pl)
         n_emails = _count_pending(emails)
         n_unsubs = _count_pending(unsubs)
-        tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs
+        n_social = _count_pending(social_aud)
+        tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs + n_social
 
         audit_statuses = Counter(
             str(x.get("status") or "pending") for x in yt_audit if isinstance(x, dict)
@@ -337,6 +353,7 @@ def handle_extra_command(text, chat_id, ctx):
             f"💡 Idee brani da approvare: <b>{n_ideas}</b>",
             f"📺 Proposte YouTube Audit: <b>{n_audit}</b>",
             f"📂 Proposte Playlist YouTube: <b>{n_pl}</b>",
+            f"📱 Proposte Social Audit (IG/TikTok): <b>{n_social}</b>",
             f"✉️ Email curatori in sospeso: <b>{n_emails}</b>",
             f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>",
             "",
@@ -460,6 +477,12 @@ def handle_extra_command(text, chat_id, ctx):
                 rid = str(it.get("id") or "").strip()
                 if rid:
                     candidates_queue.append(("mail", rid, it.get("curator_name") or it.get("to_email") or rid, it))
+
+        for it in social_aud:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                rid = str(it.get("id") or "").strip()
+                if rid:
+                    candidates_queue.append(("social", rid, f"{str(it.get('platform') or 'soc')[:2]}-{rid[-8:]}", it))
 
         for knd, raw_id, lbl_src, raw_item in candidates_queue:
             if collected_btns >= max_btn_rows:
@@ -637,6 +660,16 @@ def handle_extra_command(text, chat_id, ctx):
         return True
 
     # 7) /pulse
+    # 8) /socialaudit
+    if cmd == "/socialaudit":
+        ok, code = _gh_dispatch(owner, repo, "social_audit.yml", gh_headers)
+        if ok:
+            msg = "📱 <b>Social Audit (Instagram &amp; TikTok) avviato!</b>\nRiceverai le proposte SEO su Telegram con i pulsanti OK/KO."
+        else:
+            msg = f"❌ Errore avvio /socialaudit (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
     if cmd == "/pulse":
         ok, code = _gh_dispatch(owner, repo, "weekly_pulse.yml", gh_headers)
         if ok:

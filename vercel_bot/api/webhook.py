@@ -24,6 +24,8 @@ REPO = "MusicCreation"
 HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.json"
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
 YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
+SOCIAL_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/social_audit_proposals.json"
+SOCIAL_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_social_audit.yml/dispatches"
 YT_PLAYLIST_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_playlist_proposals.json"
 YT_PLAYLIST_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_playlist.yml/dispatches"
 YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
@@ -892,6 +894,29 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
             else:
                 status_txt = "🗑️ KO: proposta playlist scartata (ignored)."
 
+        elif kind == "social":
+            new_st = "approved" if is_ok else "rejected"
+            def _mut_soc(items):
+                for it in items:
+                    if isinstance(it, dict) and str(it.get("id") or "") == item_id:
+                        it["status"] = new_st
+                        return it, True
+                return None, False
+            res_soc = _mutate_github_json_with_retry(SOCIAL_PROPOSALS_URL, _mut_soc, f"Social {action} {item_id}")
+            if not res_soc:
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta social non trovata"})
+                return True
+            if is_ok:
+                r = requests.post(
+                    SOCIAL_APPLY_DISPATCH_URL,
+                    headers=_gh_headers(),
+                    json={"ref": "main", "inputs": {"proposal_id": item_id}},
+                    timeout=10,
+                )
+                status_txt = "✅ OK: proposta Social Audit approvata e in applicazione." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
+            else:
+                status_txt = "🗑️ KO: proposta Social Audit scartata (rejected)."
+
         elif kind == "mail":
             new_st = "approved" if is_ok else "discarded"
             m_obj, already = update_pending_mail(item_id, new_st)
@@ -947,7 +972,7 @@ def webhook():
     if "callback_query" in update:
         _cb_raw = update["callback_query"]
         _cb_data = str(_cb_raw.get("data") or "")
-        if _cb_data.startswith(("pend_ok:", "pend_ko:")):
+        if _cb_data.startswith(("pend_ok:", "pend_ko:", "social_ok:", "social_ko:")):
             _cb_from = str((_cb_raw.get("from") or {}).get("id", ""))
             _cb_id = str(_cb_raw.get("id") or "")
             if ALLOWED_USER_ID and _cb_from != str(ALLOWED_USER_ID):
@@ -957,6 +982,9 @@ def webhook():
             _cb_chat = (_cb_msg.get("chat") or {}).get("id")
             _cb_mid = _cb_msg.get("message_id", 0)
             _p_act, _p_rest = _cb_data.split(":", 1)
+            if _p_act in ("social_ok", "social_ko"):
+                _p_act = "pend_ok" if _p_act == "social_ok" else "pend_ko"
+                _p_rest = f"social:{_p_rest}"
             if _handle_pending_quick_callback(_p_act, _p_rest, _cb_chat, _cb_mid, _cb_id):
                 return "OK", 200
         handle_callback(update["callback_query"])
