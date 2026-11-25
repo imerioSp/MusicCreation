@@ -35,10 +35,24 @@
     "service": "American Express Estratto Conto",
     "amount_eur": 0.0,
     "frequency": "monthly",
-    "next_renewal_date": "2026-11-24",
+    "next_renewal_date": "2026-12-24",
     "notes": "Estratto conto periodico disponibile online; importo e scadenza addebito non indicati nel testo.",
-    "last_alerted_for": "2026-11-24",
+    "last_alerted_for": "",
     "created_at": 1795519466,
     "updated_at": 1795561597
+  },
+  {
+    "id": "s_1795603898_4",
+    "key": "imerio91_gmail_com_assicurazione_tesla_f",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Assicurazione Tesla (Facile.it)",
+    "amount_eur": 303.48,
+    "frequency": "yearly",
+    "next_renewal_date": "2026-11-28",
+    "notes": "Polizza in scadenza tra 3 giorni (28/11/2026). Offerta di rinnovo a partire da 303,48€",
+    "last_alerted_for": "2026-11-28",
+    "created_at": 1795603898,
+    "updated_at": 1795603898
   }
 ]

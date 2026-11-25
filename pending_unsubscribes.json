@@ -440,5 +440,57 @@
     "unsubscribe_url": "https://b4.metricool.com/email/unsubscribe/6b0544e769f8b667416341/itphonk0@gmail.com/c5d689223c982f91544ad27db8880152539580b1db46426bd949afda40db2423",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795603899_1",
+    "status": "pending",
+    "timestamp": 1795603899,
+    "account": "imerio91@gmail.com",
+    "sender_name": "LinkedIn Premium",
+    "sender_email": "linkedin@em.linkedin.com",
+    "sample_subject": "Imerio, riattiva il tuo periodo di prova Premium",
+    "reason": "Promozione per riattivazione periodo di prova LinkedIn Premium",
+    "unsubscribe_url": "https://www.linkedin.com/mysettings-api/settingsApiEmailSubscriptionPost?loid=AQHM-ozPUe4g_gAAAaIHfWeMgvL-HJOejgF-0yXcbEaPIVfLG2Q1I23HMFuBBuG-VkWiUxV3orLHag&eid=eml-adobe-unsub%3ACAMPAIGNID%3Alinkedin.4302878%3BLAUNCHID%3A12750463%3BLAUNCHDATE%3A2026-11-25",
+    "unsubscribe_mailto": "mailto:bounce@em.linkedin.com?subject=unsubscribe%3CNMFFDA5b7a5023-6879-4057-8508-7013f126ab0e009436E7lnkd_mid_prod3@em.linkedin.com%3E",
+    "one_click": true
+  },
+  {
+    "id": "u_1795603899_2",
+    "status": "pending",
+    "timestamp": 1795603899,
+    "account": "imerio91@gmail.com",
+    "sender_name": "The Substack Post",
+    "sender_email": "post@substack.com",
+    "sample_subject": "Recipes that taste like Thanksgiving",
+    "reason": "Newsletter editoriale generica (The Substack Post)",
+    "unsubscribe_url": "https://post.substack.com/action/disable_email/disable?token=eyJ1c2VyX2lkIjoyODUyMzI4OTcsInBvc3RfaWQiOjIyNjM5NDU4OCwiaWF0IjoxNzk1NTczODA4LCJleHAiOjE4MjcxMDk4MDgsImlzcyI6InB1Yi03MzcyMzciLCJzdWIiOiJkaXNhYmxlX2VtYWlsIn0.NYAooI1JiEe5mqdQ-udO4pTYihwnSMMt8DJXdvQs6DE&all_sections=true",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795603899_3",
+    "status": "pending",
+    "timestamp": 1795603899,
+    "account": "imerio91@gmail.com",
+    "sender_name": "info@aisongcontest.com",
+    "sender_email": "info@aisongcontest.com",
+    "sample_subject": "Join us this Sunday for a very special AI Song Contest 2026",
+    "reason": "Newsletter promozionale per evento AI Song Contest",
+    "unsubscribe_url": "https://campaign-preferences.com/unsubscribe/SxGDO5RaZdFzYmysRn49ho0Jlt_pXvygAajZ_KxxE8SvF00uEM0wxNPsHB9hY-ZQonw8aGkS4Esclot6NvQwHDMZZlhRx8y57IzbilsdOzwlOfaxLYBv25w0rb8OZdOYqrfxcG8rePCXo_i6WrQgaT93NZzEYj2eACgKvEYcKnrMLGQf9k5XGxKzXguXovs7c2cCxzOLkJ1Ycl0wkVlaaF9CSxfFpZLkvKROWGN5cBQVAFFGFHFElbtV0gV7pjY8EUPvfCF8H44-UNzTCumYzAd_euf6FADk__shCIuviIDh1OLK64rm0UQQNGnqA6PvOKCUG0vEUZVqLpxhYAQQ-mqZJbQ0Ssh1eMqw3ZGElWc3EjTvM5iFVqQ=",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795603899_4",
+    "status": "pending",
+    "timestamp": 1795603899,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "eRank",
+    "sender_email": "support@erank.com",
+    "sample_subject": "🎄 What are Etsy shoppers searching for right now?",
+    "reason": "Newsletter marketing su tendenze Etsy non attinente alla produzione musicale",
+    "unsubscribe_url": "https://newsletters.erank.com/unsubscribe/ZLt892hGA7p0SNPx9RFpZREhJ4XqSTXlzkJ763iEJrsIrww/mVgVeW892JpL6XTMTrPmnf4Q/FO5SWXtTp89244ve6892CLBUXA",
+    "unsubscribe_mailto": "",
+    "one_click": true
   }
 ]
