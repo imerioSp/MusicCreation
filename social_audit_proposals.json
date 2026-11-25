@@ -103,5 +103,38 @@
       "new_bio": "AI Music • Viral Meme Hits & Eurodance 🤖 Versioni multilingua IT/CZ 🌍 Ascolta le nuove uscite su Spotify & YT 👇",
       "cta_line": "Stream su Spotify & YouTube"
     }
+  },
+  {
+    "id": "sa1795610197_spi_ti_r1",
+    "kind": "sent_relaunch",
+    "batch_id": "sa1795610197",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "6b05e2070afc46e7ad6caa86",
+    "status": "pending",
+    "created_at": "2026-11-25T12:36:49.732751+00:00",
+    "current": {
+      "text": "#chickenpotato Chicken Potato Song",
+      "due_at": "2026-01-18T14:07:49.000Z",
+      "seo_score": 50,
+      "issues": [
+        "Caption troppo breve (<40 caratteri)",
+        "Manca CTA per commenti/salvataggi/DM"
+      ]
+    },
+    "proposed": {
+      "rationale": "Ottimizzata la ricerca TikTok inserendo titolo e genere meme dance nei primi 90 caratteri, aggiunta CTA per stimolare commenti e salvataggi, e selezionati hashtag di nicchia privi di spam.",
+      "new_caption": "Chicken Potato Song in full Eurodance meme dance mode! L'inno definitivo a base di pollo e patate creato da spim ai project. Quante volte l'hai riascoltata oggi? Salva il video e votala nei commenti da 1 a 10!\n\n#chickenpotato #memedance #eurodance #aimusic #spimaiproject",
+      "hook_preview": "Chicken Potato Song in full Eurodance meme dance mode! L'inno definitivo a base di pollo e patate cr",
+      "target_keywords": [
+        "Chicken Potato Song",
+        "Eurodance",
+        "meme dance",
+        "spim ai project",
+        "AI music"
+      ]
+    }
   }
 ]
