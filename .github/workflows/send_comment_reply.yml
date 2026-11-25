@@ -36,11 +36,13 @@ jobs:
         run: python -u send_comment_reply.py
 
       - name: Commit updated replies state
+        env:
+          INPUT_ID: ${{ github.event.inputs.reply_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pending_comment_replies.json
           if ! git diff --staged --quiet; then
-            git commit -m "Mark comment reply ${{ github.event.inputs.reply_id }} as sent"
+            git commit -m "Mark comment reply ${INPUT_ID} as sent"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
           fi

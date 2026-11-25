@@ -63,6 +63,8 @@ def main():
     if target.get("status") == "sent":
         print(f"Email {MAIL_ID} già inviata in precedenza.")
         return
+    if target.get("status") != "approved":
+        raise ValueError(f"Email {MAIL_ID} non approvata (stato: {target.get('status')}), invio annullato.")
 
     msg = EmailMessage()
     msg["From"] = target["sender_account"]

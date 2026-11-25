@@ -5,25 +5,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 import notify_buffer as nb
 import smart_scheduler
 
 BUFFER_MODE = os.environ.get("BUFFER_RELAUNCH_MODE", "addToQueue").strip()
-
-
-def _cleanup_old_promo_cards(promo_dir: Path, max_age_sec: int = 7 * 86400) -> None:
-    if not promo_dir.is_dir():
-        return
-    now = __import__("time").time()
-    for f in promo_dir.iterdir():
-        if f.name == ".gitkeep" or not f.is_file():
-            continue
-        try:
-            if (now - f.stat().st_mtime) > max_age_sec:
-                f.unlink()
-        except Exception:
-            pass
 
 
 def _cleanup_old_promo_cards(promo_dir: Path, max_age_sec: int = 7 * 86400) -> None:

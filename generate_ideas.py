@@ -15,6 +15,7 @@ TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 HISTORY_FILE = "history.json"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
+_USAGE = RunUsageTracker("generate_ideas.py")
 
 
 def load_history():
@@ -114,6 +115,7 @@ Ogni oggetto deve avere queste chiavi esatte:
                 tools=[{"google_search": {}}],
             ),
         )
+        _USAGE.record_response("gemini-3.8-flash", resp, extra_kind="text", search_grounded=True)
         return parse_json_response(resp.text)
 
     return _call_with_retry(_run)
@@ -149,7 +151,6 @@ def send_to_telegram(idea):
 
 
 def main():
-    _ut = RunUsageTracker("generate_ideas.py")
     history = load_history()
     new_ideas = generate_new_ideas(history)
     ts = int(time.time())
@@ -162,6 +163,7 @@ def main():
 
     save_history(history)
     print(f"Inviate {len(new_ideas)} idee su Telegram e salvate in {HISTORY_FILE}.")
+    _USAGE.log_and_persist()
 
 
 if __name__ == "__main__":

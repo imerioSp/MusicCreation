@@ -32,11 +32,13 @@ jobs:
         run: python -u social_apply.py
 
       - name: Commit updated social audit proposals
+        env:
+          INPUT_ID: ${{ github.event.inputs.proposal_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add social_audit_proposals.json
           if ! git diff --staged --quiet; then
-            git commit -m "Apply social audit proposal ${{ github.event.inputs.proposal_id }}"
+            git commit -m "Apply social audit proposal ${INPUT_ID}"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
           fi

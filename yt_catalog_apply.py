@@ -145,7 +145,7 @@ def _apply_ai_sponsorship_and_monetization(youtube, video_id: str, snippet: dict
             part="status",
             body={"id": video_id, "status": new_status},
         ).execute()
-    except Exception as e:
+    except Exception:
         new_status.pop("paidProductPlacement", None)
         try:
             youtube.videos().update(

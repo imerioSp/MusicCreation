@@ -1,4 +1,5 @@
 import base64
+import hmac
 import html
 import json
 import os
@@ -11,7 +12,7 @@ app = Flask(__name__)
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
-ALLOWED_USER_ID = os.environ.get("ALLOWED_USER_ID", "")
+ALLOWED_USER_ID = os.environ.get("ALLOWED_USER_ID", "").strip()
 TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "").strip()
 GROK_TRANSLATION_WEBHOOK_URL = (
     os.environ.get("GROK_TRANSLATION_WEBHOOK_URL", "").strip()
@@ -44,6 +45,11 @@ SUBSCRIPTIONS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/subsc
 CURATORS_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/curators_history.json"
 DIGEST_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/gmail_digest_cron.yml/dispatches"
 WORKFLOW_RUNS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/runs?per_page=8"
+
+
+def _is_authorized(user_id) -> bool:
+    """Fail-closed: senza ALLOWED_USER_ID configurato nessuno è autorizzato."""
+    return bool(ALLOWED_USER_ID) and str(user_id or "") == str(ALLOWED_USER_ID)
 
 def _gh_headers():
     tok = os.environ.get("GITHUB_TOKEN") or GITHUB_TOKEN
@@ -470,7 +476,7 @@ def handle_callback(call):
     chat_id = call["message"]["chat"]["id"]
     message_id = call["message"]["message_id"]
 
-    if ALLOWED_USER_ID and user_id != str(ALLOWED_USER_ID):
+    if not _is_authorized(user_id):
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Non autorizzato."})
         return
 
@@ -793,7 +799,7 @@ def handle_callback(call):
 
 def handle_extra_message(msg):
     user_id = str(msg.get("from", {}).get("id", ""))
-    if ALLOWED_USER_ID and user_id != str(ALLOWED_USER_ID):
+    if not _is_authorized(user_id):
         return False
     text = str(msg.get("text") or "").strip()
     low = text.lower()
@@ -1008,7 +1014,8 @@ def webhook():
         return "Bot webhook attivo!", 200
 
     if TELEGRAM_WEBHOOK_SECRET:
-        if request.headers.get("X-Telegram-Bot-Api-Secret-Token", "") != TELEGRAM_WEBHOOK_SECRET:
+        got = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "").encode("utf-8")
+        if not hmac.compare_digest(got, TELEGRAM_WEBHOOK_SECRET.encode("utf-8")):
             return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}
@@ -1020,7 +1027,7 @@ def webhook():
         if _cb_data.startswith(("pend_ok:", "pend_ko:", "social_ok:", "social_ko:")):
             _cb_from = str((_cb_raw.get("from") or {}).get("id", ""))
             _cb_id = str(_cb_raw.get("id") or "")
-            if ALLOWED_USER_ID and _cb_from != str(ALLOWED_USER_ID):
+            if not _is_authorized(_cb_from):
                 tg_post("answerCallbackQuery", {"callback_query_id": _cb_id, "text": "Non autorizzato."})
                 return "OK", 200
             _cb_msg = _cb_raw.get("message") or {}
@@ -1037,7 +1044,7 @@ def webhook():
         msg = update["message"]
         uid = str(msg.get("from", {}).get("id", ""))
         text = str(msg.get("text", "")).strip()
-        if not ALLOWED_USER_ID or uid == str(ALLOWED_USER_ID):
+        if _is_authorized(uid):
             cmd = text.split()[0].split("@")[0].lower() if text.startswith("/") else ""
             chat_id = msg["chat"]["id"]
             if cmd == "/spese":

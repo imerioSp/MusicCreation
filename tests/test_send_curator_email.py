@@ -77,6 +77,20 @@ class TestSendCuratorEmail(unittest.TestCase):
             self.assertEqual(updated[0]["status"], "sent")
             mock_tg.assert_called_once()
 
+    @patch("send_curator_email.notify_telegram")
+    @patch("send_curator_email.get_gmail_service")
+    def test_refuses_to_send_when_not_approved(self, mock_get_svc, mock_tg):
+        for status in ("pending", "discarded"):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp:
+                pend_path = os.path.join(tmp, "pending_emails.json")
+                with open(pend_path, "w", encoding="utf-8") as f:
+                    json.dump([{"id": "m_test_2", "status": status, "sender_account": "itphonk0@gmail.com",
+                                "to_email": "curator@example.com", "subject": "s", "body": "b"}], f)
+                with patch.object(sce, "PENDING_FILE", pend_path), patch.object(sce, "MAIL_ID", "m_test_2"):
+                    with self.assertRaises(ValueError):
+                        sce.main()
+                mock_get_svc.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

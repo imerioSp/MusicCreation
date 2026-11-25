@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import math
 import os
+import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 SCHEDULER_PROFILE_FILE = "scheduler_profile.json"
@@ -82,10 +83,11 @@ PLATFORM_SLOTS = {
 
 
 def resolve_timezone(market: str):
-    key = str(market or "Italian").strip().lower()
+    # Confronto per parola intera ("it" non deve fare match dentro "British").
+    words = set(re.findall(r"[a-z]+", str(market or "Italian").lower()))
     tz_name = "Europe/Rome"
     for token, candidate in MARKET_TIMEZONES.items():
-        if token in key:
+        if token in words:
             tz_name = candidate
             break
     try:

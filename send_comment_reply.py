@@ -87,6 +87,8 @@ def main():
     if target.get("status") == "sent":
         print(f"Risposta {REPLY_ID} gia inviata.")
         return
+    if target.get("status") != "approved":
+        raise ValueError(f"Risposta {REPLY_ID} non approvata (stato: {target.get('status')}), invio annullato.")
 
     dest = send_reply_to_platform(target)
     target["status"] = "sent"
