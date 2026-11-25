@@ -323,5 +323,19 @@
     "views_before": 0,
     "views_per_day_before": 0.0,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795589436_i87ZRVBl650",
+    "channel": "spim",
+    "video_id": "i87ZRVBl650",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 11,
+    "applied_at": "2026-11-25T06:55:41.441628+00:00",
+    "views_before": 8908,
+    "views_per_day_before": 13.06,
+    "evaluated": false
   }
 ]
