@@ -343,7 +343,89 @@ def handle_extra_command(text, chat_id, ctx):
                 break
             safe_lines.append(ln)
             cur_len += add_len
-        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(safe_lines), "parse_mode": "HTML"})
+        btn_rows = []
+        collected_btns = 0
+        max_btn_rows = 6
+
+        for it in yt_audit:
+            if collected_btns >= max_btn_rows:
+                break
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                raw_id = str(it.get("id") or it.get("proposal_id") or "").strip()
+                cb_ok = f"pend_ok:yt:{raw_id}"
+                cb_ko = f"pend_ko:yt:{raw_id}"
+                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
+                    short_lbl = raw_id[-14:]
+                    btn_rows.append([
+                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
+                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
+                    ])
+                    collected_btns += 1
+
+        for idx, h in enumerate(history):
+            if collected_btns >= max_btn_rows:
+                break
+            if isinstance(h, dict) and h.get("status") == "proposed":
+                raw_id = str(h.get("id") or "").strip()
+                cb_ok = f"pend_ok:idea:{raw_id}"
+                cb_ko = f"pend_ko:idea:{raw_id}"
+                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
+                    short_lbl = str(h.get("title") or raw_id)[:12]
+                    btn_rows.append([
+                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
+                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
+                    ])
+                    collected_btns += 1
+
+        for it in unsubs:
+            if collected_btns >= max_btn_rows:
+                break
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                raw_id = str(it.get("id") or "").strip()
+                cb_ok = f"pend_ok:unsub:{raw_id}"
+                cb_ko = f"pend_ko:unsub:{raw_id}"
+                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
+                    short_lbl = raw_id[-14:]
+                    btn_rows.append([
+                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
+                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
+                    ])
+                    collected_btns += 1
+
+        for it in yt_pl:
+            if collected_btns >= max_btn_rows:
+                break
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                raw_id = str(it.get("id") or "").strip()
+                cb_ok = f"pend_ok:pl:{raw_id}"
+                cb_ko = f"pend_ko:pl:{raw_id}"
+                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
+                    short_lbl = raw_id[-14:]
+                    btn_rows.append([
+                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
+                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
+                    ])
+                    collected_btns += 1
+
+        for it in emails:
+            if collected_btns >= max_btn_rows:
+                break
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                raw_id = str(it.get("id") or "").strip()
+                cb_ok = f"pend_ok:mail:{raw_id}"
+                cb_ko = f"pend_ko:mail:{raw_id}"
+                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
+                    short_lbl = raw_id[-14:]
+                    btn_rows.append([
+                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
+                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
+                    ])
+                    collected_btns += 1
+
+        payload_msg = {"chat_id": chat_id, "text": "\n".join(safe_lines), "parse_mode": "HTML"}
+        if btn_rows:
+            payload_msg["reply_markup"] = {"inline_keyboard": btn_rows}
+        tg_post("sendMessage", payload_msg)
         return True
     # 2) /genera canale | genere | prompt [| mercato]  OPPURE  /genera canale prompt (rapido mobile)
     if cmd == "/genera":
