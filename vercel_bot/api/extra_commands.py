@@ -201,6 +201,43 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
     return f"❓ Nessuna proposta trovata con ID <code>{html.escape(tid)}</code>."
 
 
+def _short_txt(val, limit=75):
+    s = " ".join(str(val or "").split())
+    return (s[: limit - 1] + "…") if len(s) > limit else s
+
+
+def _summarize_pending_item(kind: str, item: dict) -> str:
+    if kind == "yt":
+        prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
+        cur = item.get("current") if isinstance(item.get("current"), dict) else {}
+        new_t = _short_txt(prop.get("new_title") or cur.get("title") or item.get("video_id"), 60)
+        n_tags = len(prop.get("new_tags") or [])
+        lang = f"{prop.get('default_language') or '-'}/{prop.get('default_audio_language') or '-'}"
+        cov = " +cover" if prop.get("suggest_new_thumbnail") else ""
+        return f"Titolo→ {html.escape(new_t)} | {n_tags} tag | lang {html.escape(lang)}{html.escape(cov)}"
+    if kind == "pl":
+        plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
+        n_new = len(plan.get("new_playlists") or [])
+        n_add = sum(len(a.get("video_ids") or []) for a in (plan.get("add_to_existing") or []))
+        n_rem = len(plan.get("remove_from_existing") or [])
+        rat = _short_txt(plan.get("rationale") or "", 65)
+        return f"+{n_new} pl, +{n_add}/-{n_rem} video" + (f" ({html.escape(rat)})" if rat else "")
+    if kind == "idea":
+        title = _short_txt(item.get("title") or item.get("id"), 50)
+        genre = _short_txt(item.get("genre") or "-", 25)
+        mkt = _short_txt(item.get("market") or "-", 20)
+        return f"{html.escape(title)} [{html.escape(genre)} • {html.escape(mkt)}]"
+    if kind == "unsub":
+        snd = _short_txt(item.get("sender_name") or item.get("sender_email") or "", 40)
+        rsn = _short_txt(item.get("reason") or "", 55)
+        return f"{html.escape(snd)} — {html.escape(rsn)}"
+    if kind == "mail":
+        to_e = _short_txt(item.get("to_email") or item.get("curator_name") or "", 35)
+        subj = _short_txt(item.get("subject") or "", 55)
+        return f"A {html.escape(to_e)}: {html.escape(subj)}"
+    return html.escape(_short_txt(str(item), 70))
+
+
 def handle_extra_command(text, chat_id, ctx):
     """
     Ritorna True se il comando è stato gestito, False altrimenti.
@@ -344,84 +381,60 @@ def handle_extra_command(text, chat_id, ctx):
             safe_lines.append(ln)
             cur_len += add_len
         btn_rows = []
+        preview_blocks = []
         collected_btns = 0
         max_btn_rows = 6
 
+        candidates_queue = []
         for it in yt_audit:
-            if collected_btns >= max_btn_rows:
-                break
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                raw_id = str(it.get("id") or it.get("proposal_id") or "").strip()
-                cb_ok = f"pend_ok:yt:{raw_id}"
-                cb_ko = f"pend_ko:yt:{raw_id}"
-                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
-                    short_lbl = raw_id[-14:]
-                    btn_rows.append([
-                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
-                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
-                    ])
-                    collected_btns += 1
-
-        for idx, h in enumerate(history):
-            if collected_btns >= max_btn_rows:
-                break
-            if isinstance(h, dict) and h.get("status") == "proposed":
-                raw_id = str(h.get("id") or "").strip()
-                cb_ok = f"pend_ok:idea:{raw_id}"
-                cb_ko = f"pend_ko:idea:{raw_id}"
-                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
-                    short_lbl = str(h.get("title") or raw_id)[:12]
-                    btn_rows.append([
-                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
-                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
-                    ])
-                    collected_btns += 1
-
-        for it in unsubs:
-            if collected_btns >= max_btn_rows:
-                break
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                raw_id = str(it.get("id") or "").strip()
-                cb_ok = f"pend_ok:unsub:{raw_id}"
-                cb_ko = f"pend_ko:unsub:{raw_id}"
-                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
-                    short_lbl = raw_id[-14:]
-                    btn_rows.append([
-                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
-                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
-                    ])
-                    collected_btns += 1
+                rid = str(it.get("id") or it.get("proposal_id") or "").strip()
+                if rid:
+                    candidates_queue.append(("yt", rid, it.get("id") or rid, it))
 
         for it in yt_pl:
-            if collected_btns >= max_btn_rows:
-                break
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                raw_id = str(it.get("id") or "").strip()
-                cb_ok = f"pend_ok:pl:{raw_id}"
-                cb_ko = f"pend_ko:pl:{raw_id}"
-                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
-                    short_lbl = raw_id[-14:]
-                    btn_rows.append([
-                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
-                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
-                    ])
-                    collected_btns += 1
+                rid = str(it.get("id") or it.get("proposal_id") or "").strip()
+                if rid:
+                    candidates_queue.append(("pl", rid, it.get("id") or rid, it))
+
+        for idx, h in enumerate(history):
+            if isinstance(h, dict) and h.get("status") == "proposed":
+                rid = str(h.get("id") or "").strip()
+                if rid:
+                    candidates_queue.append(("idea", rid, str(h.get("title") or rid)[:14], h))
+
+        for it in unsubs:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                rid = str(it.get("id") or "").strip()
+                if rid:
+                    candidates_queue.append(("unsub", rid, it.get("sender_name") or rid, it))
 
         for it in emails:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                rid = str(it.get("id") or "").strip()
+                if rid:
+                    candidates_queue.append(("mail", rid, it.get("curator_name") or it.get("to_email") or rid, it))
+
+        for knd, raw_id, lbl_src, raw_item in candidates_queue:
             if collected_btns >= max_btn_rows:
                 break
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                raw_id = str(it.get("id") or "").strip()
-                cb_ok = f"pend_ok:mail:{raw_id}"
-                cb_ko = f"pend_ko:mail:{raw_id}"
-                if raw_id and len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
-                    short_lbl = raw_id[-14:]
-                    btn_rows.append([
-                        {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
-                        {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
-                    ])
-                    collected_btns += 1
+            cb_ok = f"pend_ok:{knd}:{raw_id}"
+            cb_ko = f"pend_ko:{knd}:{raw_id}"
+            if len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
+                short_lbl = _short_txt(lbl_src, 14)
+                summary_line = _summarize_pending_item(knd, raw_item)
+                preview_blocks.append(f"• <code>{html.escape(raw_id)}</code>: {summary_line}\n  ↳ Premi <b>OK {html.escape(short_lbl)}</b> per applicare o <b>KO {html.escape(short_lbl)}</b> per cancellare.")
+                btn_rows.append([
+                    {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
+                    {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
+                ])
+                collected_btns += 1
 
+        if preview_blocks:
+            lines.append("")
+            lines.append("📝 <b>Riepilogo modifiche prima dei pulsanti</b>")
+            lines.extend(preview_blocks)
         payload_msg = {"chat_id": chat_id, "text": "\n".join(safe_lines), "parse_mode": "HTML"}
         if btn_rows:
             payload_msg["reply_markup"] = {"inline_keyboard": btn_rows}
