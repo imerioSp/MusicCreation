@@ -1029,5 +1029,140 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-25T10:40:07.088177+00:00"
+  },
+  {
+    "id": "pl_1795632261_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-25T18:45:24.645527+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione colma lacune critiche inserendo le tracce più viste del canale (Enrico Papi Phonk e le versioni internazionali di Soda Pop/TOC TOC) nelle rispettive playlist tematiche e nella raccolta dei migliori Shorts per massimizzare la retention. Inoltre, vengono create due nuove playlist verticali ad alto intento di ricerca (K-Pop in italiano ed Eurodance meme remix) per valorizzare contenu",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "HYshi63wck0"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale la Tua Auto? Meme"
+          ],
+          "reason": "Mancava la traccia Phonk più vista del canale (66k view), fondamentale per la retention."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "1fg4QHTUw44",
+            "-qhR7RZHglw"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Hard Techno) – spim #Shorts",
+            "BUBS & SKULLS (Swedish Candy Song) (Eurodance / Meme Dance) #Shorts"
+          ],
+          "reason": "Shorts Hard Techno e meme dance perfettamente coerenti con il target della playlist."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "Dg5Px38X-EE",
+            "aU3r3Y5KJKE",
+            "qiwXEz5-mUI"
+          ],
+          "video_titles": [
+            "Mamadou Funk (Brazilian Phonk) – Mama-doux #Shorts",
+            "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts",
+            "Chicken Potato Dance 🐔🥔 | Viral Meme 2026 #shorts"
+          ],
+          "reason": "Aggiunta degli Shorts con le migliori metriche di visualizzazioni ancora esclusi."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "2r2u0MUSdNg",
+            "-PIzeGEvMOc",
+            "NKDjnplJwJ8",
+            "eeKqegIcpnY"
+          ],
+          "video_titles": [
+            "Soda Pop v češtině 🇨🇿 (Sodovka) | Saja Boys – KPop Demon Hunters | český text (AI)",
+            "Soda Pop στα ελληνικά 🇬🇷 | Saja Boys – KPop Demon Hunters | Στίχοι (AI)",
+            "Soda Pop auf Deutsch 🇩🇪 | Saja Boys – KPop Demon Hunters | Deutsche Version, Text (KI)",
+            "TOC TOC auf Deutsch – Patrick Sébastien (Deutsche Version)"
+          ],
+          "reason": "Inclusione delle cover/traduzioni AI più performanti per amplificare i suggeriti YouTube."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy41QUZGQTY5OTE4QTREQUU4",
+          "video_id": "rumVBe26RKw",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy4yQUE2Q0JEMTk4NTM3RTZC",
+          "video_id": "aSQfD5w4dEQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy43MTI1NDIwOTMwQjIxMzNG",
+          "video_id": "JMKCGDBP7PA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "Xez3Rm0rJcA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy4zRjM0MkVCRTg0MkYyQTM0",
+          "video_id": "xlgFwjargwE",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "qtEYWp5X8Po",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "lq53USw_awI",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "J3D4sTfz5t8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 18
+    }
   }
 ]
