@@ -420,5 +420,48 @@ class TestWebhook(unittest.TestCase):
         mock_post.assert_called_once()
         self.assertEqual(mock_post.call_args.kwargs["json"]["inputs"], {"proposal_id": "pl_1_spim"})
 
+
+    def test_root_route_healthcheck_get(self):
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("attivo", resp.get_data(as_text=True))
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook._mutate_github_json_with_retry")
+    def test_pend_ok_removes_only_clicked_button_row(self, mock_mut, mock_post, mock_tg):
+        mock_mut.return_value = ({"id": "b1_v1", "status": "approved_all"}, False)
+        mock_post.return_value.status_code = 204
+        update = {
+            "callback_query": {
+                "id": "cb_p1",
+                "from": {"id": 42},
+                "message": {
+                    "chat": {"id": 10},
+                    "message_id": 77,
+                    "reply_markup": {
+                        "inline_keyboard": [
+                            [
+                                {"text": "✅ OK b1_v1", "callback_data": "pend_ok:yt:b1_v1"},
+                                {"text": "❌ KO b1_v1", "callback_data": "pend_ko:yt:b1_v1"},
+                            ],
+                            [
+                                {"text": "✅ OK b1_v2", "callback_data": "pend_ok:yt:b1_v2"},
+                                {"text": "❌ KO b1_v2", "callback_data": "pend_ko:yt:b1_v2"},
+                            ],
+                        ]
+                    },
+                },
+                "data": "pend_ok:yt:b1_v1",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        edit_calls = [c for c in mock_tg.call_args_list if c.args[0] == "editMessageReplyMarkup"]
+        self.assertEqual(len(edit_calls), 1)
+        remaining = edit_calls[0].args[1]["reply_markup"]["inline_keyboard"]
+        self.assertEqual(len(remaining), 1)
+        self.assertEqual(remaining[0][0]["callback_data"], "pend_ok:yt:b1_v2")
+
 if __name__ == "__main__":
     unittest.main()

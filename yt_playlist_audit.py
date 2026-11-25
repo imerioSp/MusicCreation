@@ -27,15 +27,15 @@ except ImportError:
 
 import yt_audit_common as yac
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
 TEXT_MODEL = "gemini-3.8-flash"
 MAX_OPS_PER_CHANNEL = 20
 
-client = genai.Client(api_key=GOOGLE_API_KEY) if genai is not None else None
+client = genai.Client(api_key=GOOGLE_API_KEY) if (genai is not None and GOOGLE_API_KEY) else None
 
 
 class NewPlaylistItem(BaseModel):
@@ -157,6 +157,7 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
     # 1) Rileva automaticamente duplicati e video rimossi/privati nelle playlist esistenti
     removals_out = []
     seen_remove_item_ids = set()
+    deleted_removed_count = 0
 
     for p in playlists:
         seen_vids_in_pl = set()
@@ -166,8 +167,7 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
             vid = it["video_id"]
             pid = it["playlist_item_id"]
             is_deleted_item = it.get("privacy") in ("private", "privacyStatusUnspecified") or it.get("title") in ("Deleted video", "Private video")
-            del_count = sum(1 for r in removals_out if r.get("reason") == "Video privato/eliminato")
-            if is_deleted_item and del_count < 8:
+            if is_deleted_item and deleted_removed_count < 8:
                 removals_out.append({
                     "playlist_id": p["playlist_id"],
                     "playlist_title": p["title"],
@@ -177,6 +177,7 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
                     "reason": "Video privato/eliminato",
                 })
                 seen_remove_item_ids.add(pid)
+                deleted_removed_count += 1
                 ops_left -= 1
             elif vid in seen_vids_in_pl:
                 removals_out.append({
@@ -284,7 +285,7 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
 
 
 def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list[dict]) -> PlaylistAuditPlan:
-    compact_videos = [{"id": v["video_id"], "title": v["title"], "views": v["views"]} for v in videos[:80]]
+    compact_videos = [{"id": v["video_id"], "title": v["title"][:75], "views": v["views"]} for v in videos[:80]]
     compact_playlists = [
         {
             "id": p["playlist_id"],
@@ -305,10 +306,10 @@ Sei un YouTube Channel Manager SEO specializzato in canali musicali.
 Canale da ottimizzare: {channel_focus}
 
 VIDEO PUBBLICI DEL CANALE:
-{json.dumps(compact_videos, ensure_ascii=False)}
+{json.dumps(compact_videos, ensure_ascii=False, separators=(",", ":"))}
 
 PLAYLIST ESISTENTI DEL CANALE:
-{json.dumps(compact_playlists, ensure_ascii=False)}
+{json.dumps(compact_playlists, ensure_ascii=False, separators=(",", ":"))}
 
 Compito:
 1. "add_to_existing": aggiungi alle playlist esistenti i video pertinenti che mancano (usando SOLO id presenti nella lista video) e indica in "reason" un breve motivo in italiano (max 100 car.).

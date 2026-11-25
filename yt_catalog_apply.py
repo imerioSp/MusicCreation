@@ -240,8 +240,18 @@ def apply_single(p, mode):
         status = items[0]["status"]
 
         snippet["title"] = sanitize_title(new["new_title"])
+        raw_desc = str(new["new_description"] or "")
+        dur_s = float((p.get("current") or {}).get("duration_s") or 0.0)
+        recovered = _recover_lyrics_and_sections(video_id, snippet.get("description", ""), duration_s=dur_s)
+        if recovered and recovered not in raw_desc:
+            room = 4950 - len(raw_desc) - 2
+            if room > 100:
+                raw_desc = f"{raw_desc}\n\n{recovered[:room]}".strip()
+        m_lyr = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", raw_desc, flags=re.IGNORECASE)
+        if m_lyr:
+            raw_desc = f"{raw_desc[:m_lyr.start()].rstrip()}\n\n{strip_parenthetical_cues(raw_desc[m_lyr.start():])}".strip()
         snippet["description"] = sanitize_description(
-            new["new_description"],
+            raw_desc,
             original_description=snippet.get("description", ""),
         )
         snippet["tags"] = sanitize_tags(new.get("new_tags", []))
@@ -255,6 +265,7 @@ def apply_single(p, mode):
             "privacyStatus": status.get("privacyStatus", "public"),
             "selfDeclaredMadeForKids": False,
             "embeddable": True,
+            "containsSyntheticMedia": True,
         }
         yt.videos().update(
             part="snippet,status",
@@ -303,23 +314,28 @@ def main():
         try:
             parts = apply_single(p, effective_mode)
             p["status"] = f"applied_{effective_mode}"
+            is_channel_meta = p.get("kind") == "channel_meta"
             history.append({
                 "proposal_id": p["id"],
+                "kind": p.get("kind", "video"),
                 "channel": p["channel"],
                 "video_id": p["video_id"],
                 "applied_mode": effective_mode,
                 "applied_parts": parts,
                 "prompt_version": p.get("prompt_version", 1),
                 "applied_at": datetime.now(timezone.utc).isoformat(),
-                "views_before": p["current"]["views"],
-                "views_per_day_before": p["current"]["views_per_day"],
-                "evaluated": False,
+                "views_before": (p.get("current") or {}).get("views", 0),
+                "views_per_day_before": (p.get("current") or {}).get("views_per_day", 0.0),
+                "evaluated": is_channel_meta,
             })
-            pin_txt = (p.get("proposed") or {}).get("pinned_comment", "").strip()
-            line = f"✅ https://youtu.be/{p['video_id']} ({' + '.join(parts)})"
-            if pin_txt and effective_mode in ("all", "meta"):
-                line += f"\n   💬 <i>Commento da fissare:</i> <code>{html.escape(pin_txt[:180])}</code>"
-            results.append(line)
+            if is_channel_meta:
+                results.append(f"✅ 🏛️ Canale <b>{html.escape(str(p['channel']))}</b> ({' + '.join(parts)})")
+            else:
+                pin_txt = (p.get("proposed") or {}).get("pinned_comment", "").strip()
+                line = f"✅ https://youtu.be/{p['video_id']} ({' + '.join(parts)})"
+                if pin_txt and effective_mode in ("all", "meta"):
+                    line += f"\n   💬 <i>Commento da fissare:</i> <code>{html.escape(pin_txt[:180])}</code>"
+                results.append(line)
         except Exception as e:
             p["status"] = "error"
             results.append(f"❌ {p['video_id']}: {html.escape(str(e)[:150])}")

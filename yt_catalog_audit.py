@@ -205,7 +205,7 @@ def cleanup_proposals_and_previews(proposals, previews_dir=PREVIEWS_DIR):
         elif thumb:
             p["preview_thumb_path"] = None
 
-        if status not in ("pending", "approved_all", "approved_meta", "approved_thumb", "approved_batch") and age >= COMPACT_AGE_DAYS:
+        if status not in ("pending", "approved_all", "approved_meta", "approved_thumb", "approved_batch", "approved_batch_meta") and age >= COMPACT_AGE_DAYS:
             cur = p.get("current") or {}
             prop = p.get("proposed") or {}
             if "description" in cur or "new_description" in prop:
@@ -251,12 +251,13 @@ def evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg):
         updated_evals += 1
 
     evaluated = [h for h in history if h.get("evaluated")]
-    rejected = [p for p in proposals if p.get("status") == "rejected"][-15:]
-    approved = [p for p in proposals if str(p.get("status", "")).startswith("applied")][-15:]
+    rejected = [p for p in proposals if p.get("kind") != "channel_meta" and p.get("status") == "rejected"][-15:]
+    approved = [p for p in proposals if p.get("kind") != "channel_meta" and str(p.get("status", "")).startswith("applied")][-15:]
 
     cur_ver = prompts_cfg.get("version", 1)
     cur_evals = [h for h in evaluated if h.get("prompt_version") == cur_ver]
-    prev_evals = [h for h in evaluated if h.get("prompt_version") == cur_ver - 1]
+    snap_ver = int((prompts_cfg.get("previous_snapshot") or {}).get("version", cur_ver - 1))
+    prev_evals = [h for h in evaluated if h.get("prompt_version") == snap_ver]
     if len(cur_evals) >= 3 and len(prev_evals) >= 3 and prompts_cfg.get("previous_snapshot"):
         avg_cur = sum(h["delta_vpd_pct"] for h in cur_evals) / len(cur_evals)
         avg_prev = sum(h["delta_vpd_pct"] for h in prev_evals) / len(prev_evals)
@@ -288,7 +289,7 @@ Sei un Meta-Ottimizzatore SEO YouTube per i canali "spim ai project" e "ItPhonk"
 Analizza gli esiti reali (delta views/giorno incrementali a 14gg) e i feedback dell'utente (approvati vs scartati) per migliorare le linee guida di ottimizzazione.
 
 LINEE GUIDA ATTUALI:
-{json.dumps(prompts_cfg['guidelines'], ensure_ascii=False)}
+{json.dumps(prompts_cfg["guidelines"], ensure_ascii=False, separators=(",", ":"))}
 
 OTTIMIZZAZIONI VINCENTI:
 {json.dumps(wins, ensure_ascii=False)}
@@ -355,25 +356,34 @@ def strip_parenthetical_cues(text: str) -> str:
     return text_out.strip()
 
 
+_AI_STAGE_CUE_RE = re.compile(
+    r"\(\s*(?:regia|cue|voce|voice|intro|outro|beat|drop|sfx|spoken|whisper|synth|fade)\b[^()]*\)",
+    re.IGNORECASE,
+)
+
+
+def _has_unwanted_parenthetical_cues(desc: str) -> bool:
+    s = str(desc or "")
+    marker = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", s, flags=re.IGNORECASE)
+    if marker and "(" in s[marker.start():] and ")" in s[marker.start():]:
+        return True
+    return bool(_AI_STAGE_CUE_RE.search(s))
+
+
 def _clean_audit_description_parentheses(desc: str, original_desc: str = "") -> str:
-    """Rimuove le parentesi (...) nella sezione lyrics/testo senza alterare link o sezioni normali."""
+    """Rimuove le parentesi (...) nella sezione lyrics/testo e le sole note di regia AI senza toccare (AI)/(Remix)."""
     s = str(desc or "")
     if "(" not in s:
         return sanitize_description(s, original_description=original_desc)
     marker = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", s, flags=re.IGNORECASE)
     if marker:
         idx = marker.start()
-        head = s[:idx]
+        head = _AI_STAGE_CUE_RE.sub("", s[:idx])
         tail = strip_parenthetical_cues(s[idx:])
         s = f"{head.rstrip()}\n\n{tail}".strip()
     else:
-        # Se l'intera descrizione contiene blocchi di testo con parentesi e nessun marker esplicito
-        lines = []
-        for ln in s.splitlines():
-            if "(" in ln and ")" in ln and not re.search(r"https?://", ln):
-                ln = strip_parenthetical_cues(ln)
-            lines.append(ln)
-        s = "\n".join(lines).strip()
+        s = _AI_STAGE_CUE_RE.sub("", s)
+        s = re.sub(r"[ \t]{2,}", " ", s).strip()
     return sanitize_description(s, original_description=original_desc)
 
 
@@ -409,7 +419,7 @@ def seo_health_score(v: dict) -> int:
     if v.get("is_short") and "#shorts" not in title.lower() and "#shorts" not in desc.lower():
         score -= 6
 
-    if "(" in desc and ")" in desc:
+    if _has_unwanted_parenthetical_cues(desc):
         score -= 8
     return max(0, min(100, score))
 
@@ -452,7 +462,7 @@ def opportunity_score(v):
         score += 15
     if not v["is_short"]:
         score += 10
-    if "(" in desc and ")" in desc:
+    if _has_unwanted_parenthetical_cues(desc):
         score += 12
     return score
 
@@ -507,11 +517,15 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
             "Se sembra una bozza, e' spenta, confusa o migliorabile per aumentare il CTR, rispondi already_optimized=False."
         )
 
+        buf_v = io.BytesIO()
+        img.resize((640, 360), Image.Resampling.BILINEAR).save(buf_v, "JPEG", quality=75, optimize=True)
+        compact_thumb_bytes = buf_v.getvalue()
+
         def _run_check():
             r = client.models.generate_content(
                 model=TEXT_MODEL,
                 contents=[
-                    types.Part.from_bytes(data=raw_bytes, mime_type="image/jpeg"),
+                    types.Part.from_bytes(data=compact_thumb_bytes, mime_type="image/jpeg"),
                     prompt,
                 ],
                 config=types.GenerateContentConfig(
@@ -547,7 +561,7 @@ DATI ATTUALI DEL VIDEO:
 - Canale: {v['channel']}
 - Tipo: {'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false, mantieni #Shorts)' if v['is_short'] else 'Video 16:9 standard'}
 - Titolo attuale: {v['title']}
-- Descrizione attuale: {v['description'][:1500]}
+- Descrizione attuale: {v['description'][:1000]}
 - Tag attuali: {v['tags']}
 - Categoria: {v['category_id']} | Lingua titolo: {v['default_language']} | Lingua audio: {v['default_audio_language']}
 - Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}
@@ -1039,7 +1053,7 @@ def send_channel_proposal_card(p: dict):
     )
 
 
-def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], prompts_cfg: dict, batch_id: str, created: List[dict]):
+def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], prompts_cfg: dict, batch_id: str, created: List[dict], yt_services: Optional[dict] = None):
     """Verifica i metadati SEO dei canali e propone modifiche se sotto soglia e fuori cooldown."""
     for ch in ("itphonk", "spim"):
         has_recent = any(
@@ -1054,7 +1068,7 @@ def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], pro
         if has_recent:
             continue
         try:
-            yt = get_youtube_service(ch)
+            yt = (yt_services or {}).get(ch) or get_youtube_service(ch)
             if not yt:
                 continue
             ch_meta = fetch_channel_metadata(yt, ch)
@@ -1100,11 +1114,13 @@ def main():
         print(f"[GC] Pulizia completata: {gc_stats}")
 
     full_catalog = []
+    yt_services = {}
     for ch in ("itphonk", "spim"):
         try:
             yt = get_youtube_service(ch)
             if not yt:
                 continue
+            yt_services[ch] = yt
             vids = fetch_full_catalog(yt, ch)
             print(f"[Info] Scansionati {len(vids)} video su {ch}.")
             full_catalog.extend(vids)
@@ -1184,7 +1200,7 @@ def main():
         except Exception as e:
             print(f"[!] Errore proposta per {v['video_id']}: {e}")
 
-    _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created)
+    _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
 
     if created:
         tg_post(

@@ -443,7 +443,9 @@ def handle_help_command(chat_id):
         "• /pending — Riepilogo elementi in attesa (idee, audit, email, unsub)\n"
         "• /genera — Genera brano al volo (canale | genere | prompt)\n"
         "• /tracks — Ultimi brani generati con stats e voto\n"
-        "• /prompts — Versione e regole dei 3 auto-optimizer\n"
+        "• /socialaudit — Avvia subito l'audit SEO Instagram &amp; TikTok\n"
+        "• /prompts — Versione e regole dei 4 auto-optimizer\n"
+        "• ok &lt;id&gt; / ko &lt;id&gt; — Approva o scarta al volo una proposta\n"
         "• /optimize — Lancia subito l'auto-ottimizzazione prompt\n"
         "• /pulse — Invia subito il report settimanale unificato\n"
         "• /help — Mostra questo menu"
@@ -782,21 +784,38 @@ def handle_extra_message(msg):
     if ALLOWED_USER_ID and user_id != str(ALLOWED_USER_ID):
         return False
     text = str(msg.get("text") or "").strip()
-    if not text.startswith("/"):
+    low = text.lower()
+    if not (text.startswith("/") or low.startswith(("ok ", "ko ")) or low in ("ok", "ko")):
         return False
     chat_id = msg["chat"]["id"]
     ctx = {
         "owner": OWNER,
         "repo": REPO,
-        "gh_headers": GH_HEADERS,
+        "gh_headers": _gh_headers(),
         "tg_post": tg_post,
         "trigger_music_workflow": trigger_music_workflow,
         "trigger_grok_translation": trigger_grok_translation,
     }
     return handle_extra_command(text, chat_id, ctx)
 
-@app.route("/", methods=["GET", "POST"])
-def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int, message_id: int, cb_id: str) -> bool:
+def _remove_clicked_button_row(chat_id: int, message_id: int, raw_cb_data: str, orig_msg: dict | None = None):
+    """Rimuove solo la riga cliccata dalla tastiera (o tutta la tastiera se non restano bottoni)."""
+    if not chat_id or not message_id:
+        return
+    remaining_rows = []
+    if isinstance(orig_msg, dict):
+        orig_kb = (orig_msg.get("reply_markup") or {}).get("inline_keyboard") or []
+        for row in orig_kb:
+            if not any(str(btn.get("callback_data") or "") == raw_cb_data for btn in row):
+                remaining_rows.append(row)
+    tg_post("editMessageReplyMarkup", {
+        "chat_id": chat_id,
+        "message_id": message_id,
+        "reply_markup": {"inline_keyboard": remaining_rows},
+    })
+
+
+def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int, message_id: int, cb_id: str, raw_cb_data: str = "", orig_msg: dict | None = None) -> bool:
     if action not in ("pend_ok", "pend_ko"):
         return False
     parts = str(data_payload or "").split(":", 1)
@@ -814,17 +833,21 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
             def _mut_yt(items):
                 for it in items:
                     if isinstance(it, dict) and str(it.get("id") or "") == item_id:
+                        if str(it.get("status") or "pending") != "pending":
+                            return (it, True), False
                         it["status"] = new_st
                         if not is_ok:
                             it["preview_thumb_path"] = None
-                        return it, True
-                return None, False
-            res_it = _mutate_github_json_with_retry(YT_PROPOSALS_URL, _mut_yt, f"Pending {action} yt {item_id}")
+                        return (it, False), True
+                return (None, False), False
+            res_it, already = _mutate_github_json_with_retry(YT_PROPOSALS_URL, _mut_yt, f"Pending {action} yt {item_id}")
             if not res_it:
                 tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta YT non trovata"})
                 tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Proposta YT <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
-            if is_ok:
+            if already:
+                status_txt = "ℹ️ Proposta YT Audit già elaborata."
+            elif is_ok:
                 r = requests.post(
                     YT_APPLY_DISPATCH_URL,
                     headers=_gh_headers(),
@@ -875,15 +898,19 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
             def _mut_pl(items):
                 for it in items:
                     if isinstance(it, dict) and str(it.get("id") or "") == item_id:
+                        if str(it.get("status") or "pending") != "pending":
+                            return (it, True), False
                         it["status"] = new_st
-                        return it, True
-                return None, False
-            res_pl = _mutate_github_json_with_retry(YT_PLAYLIST_PROPOSALS_URL, _mut_pl, f"Pending {action} pl {item_id}")
+                        return (it, False), True
+                return (None, False), False
+            res_pl, already = _mutate_github_json_with_retry(YT_PLAYLIST_PROPOSALS_URL, _mut_pl, f"Pending {action} pl {item_id}")
             if not res_pl:
                 tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta playlist non trovata"})
                 tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Proposta playlist <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
-            if is_ok:
+            if already:
+                status_txt = "ℹ️ Proposta playlist già elaborata."
+            elif is_ok:
                 r = requests.post(
                     YT_PLAYLIST_APPLY_DISPATCH_URL,
                     headers=_gh_headers(),
@@ -899,14 +926,18 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
             def _mut_soc(items):
                 for it in items:
                     if isinstance(it, dict) and str(it.get("id") or "") == item_id:
+                        if str(it.get("status") or "pending") != "pending":
+                            return (it, True), False
                         it["status"] = new_st
-                        return it, True
-                return None, False
-            res_soc = _mutate_github_json_with_retry(SOCIAL_PROPOSALS_URL, _mut_soc, f"Social {action} {item_id}")
+                        return (it, False), True
+                return (None, False), False
+            res_soc, already = _mutate_github_json_with_retry(SOCIAL_PROPOSALS_URL, _mut_soc, f"Social {action} {item_id}")
             if not res_soc:
                 tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta social non trovata"})
                 return True
-            if is_ok:
+            if already:
+                status_txt = "ℹ️ Proposta Social Audit già elaborata."
+            elif is_ok:
                 r = requests.post(
                     SOCIAL_APPLY_DISPATCH_URL,
                     headers=_gh_headers(),
@@ -940,6 +971,7 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
             tg_post("sendMessage", {"chat_id": chat_id, "text": f"⚠️ Tipo proposta <code>{html.escape(kind)}</code> non supportato.", "parse_mode": "HTML"})
             return True
 
+        _remove_clicked_button_row(chat_id, message_id, raw_cb_data or f"{action}:{data_payload}", orig_msg)
         tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": status_txt[:180]})
         tg_post("sendMessage", {
             "chat_id": chat_id,
@@ -957,6 +989,7 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
         return True
 
 
+@app.route("/", methods=["GET", "POST"])
 @app.route("/api/webhook", methods=["GET", "POST"])
 def webhook():
     if request.method == "GET":
@@ -985,7 +1018,7 @@ def webhook():
             if _p_act in ("social_ok", "social_ko"):
                 _p_act = "pend_ok" if _p_act == "social_ok" else "pend_ko"
                 _p_rest = f"social:{_p_rest}"
-            if _handle_pending_quick_callback(_p_act, _p_rest, _cb_chat, _cb_mid, _cb_id):
+            if _handle_pending_quick_callback(_p_act, _p_rest, _cb_chat, _cb_mid, _cb_id, raw_cb_data=_cb_data, orig_msg=_cb_msg):
                 return "OK", 200
         handle_callback(update["callback_query"])
     elif "message" in update:

@@ -69,6 +69,9 @@ def sanitize_description(description: str, original_description: str = "") -> st
             block = "\n\nLinks:\n" + "\n".join(missing)
             if len(cleaned) + len(block) <= 5000:
                 cleaned = cleaned + block
+            else:
+                room = max(0, 5000 - len(block))
+                cleaned = cleaned[:room].rstrip() + block
     return cleaned[:5000]
 
 

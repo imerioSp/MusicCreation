@@ -106,5 +106,25 @@ class TestExtraCommands(unittest.TestCase):
         mock_disp.assert_called_once()
         self.assertIn("Audit Playlist YouTube avviato", mock_tg.call_args.args[1]["text"])
 
+
+    @patch("api.webhook.tg_post")
+    @patch("api.extra_commands._gh_read_json")
+    def test_pending_shows_change_descriptions_and_handles_no_yt_audit(self, mock_read, mock_tg):
+        mock_read.side_effect = [
+            [{"id": "idea_99", "status": "proposed", "title": "Meme Hit", "genre": "Phonk", "market": "Italian", "channel": "ItPhonk", "summary": "Hook 3s"}],
+            [],  # yt_audit vuoto (prima causava UnboundLocalError su pid)
+            [],  # emails
+            [],  # unsubs
+            [],  # yt_pl
+            [],  # social_aud
+        ]
+        resp = self.client.post("/api/webhook", json=self._msg_update("/pending"))
+        self.assertEqual(resp.status_code, 200)
+        sent = mock_tg.call_args.args[1]
+        self.assertIn("Riepilogo modifiche prima dei pulsanti", sent["text"])
+        self.assertIn("Meme Hit", sent["text"])
+        self.assertIn("ok idea_99", sent["text"])
+        self.assertIn("reply_markup", sent)
+
 if __name__ == "__main__":
     unittest.main()

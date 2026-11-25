@@ -89,10 +89,13 @@ def main():
 
     # 1. RFC 8058 One-Click POST (metodo più pulito e affidabile)
     if one_click and url:
-        r = requests.post(url, data={"List-Unsubscribe": "One-Click"}, timeout=15)
-        if 200 <= r.status_code < 400:
-            done = True
-            method_used = "One-Click POST automatico"
+        try:
+            r = requests.post(url, data={"List-Unsubscribe": "One-Click"}, timeout=15)
+            if 200 <= r.status_code < 400:
+                done = True
+                method_used = "One-Click POST automatico"
+        except requests.RequestException as req_err:
+            print(f"[!] One-Click POST fallito per {UNSUB_ID} ({req_err}), provo fallback.")
 
     # 2. Fallback mailto: via Gmail API dall'account che ha ricevuto l'email
     if not done and mailto:
@@ -103,6 +106,8 @@ def main():
     # 3. Fallback manuale: invia il link diretto su Telegram (sicuro per siti con captcha/conferma)
     if done:
         target["status"] = "unsubscribed"
+        target["unsubscribe_url"] = ""
+        target["unsubscribe_mailto"] = ""
         notify_telegram(
             f"🚫 <b>Disiscrizione completata!</b>\n"
             f"🏷️ <b>Servizio:</b> {html.escape(name)} (<code>{html.escape(target['sender_email'])}</code>)\n"

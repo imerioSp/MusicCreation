@@ -115,6 +115,8 @@ def update_video_description(youtube, video_id, spotify_url):
         update_snippet["tags"] = snippet["tags"]
     if snippet.get("defaultLanguage"):
         update_snippet["defaultLanguage"] = snippet["defaultLanguage"]
+    if snippet.get("defaultAudioLanguage"):
+        update_snippet["defaultAudioLanguage"] = snippet["defaultAudioLanguage"]
 
     youtube.videos().update(
         part="snippet",

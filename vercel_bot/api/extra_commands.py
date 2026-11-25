@@ -79,6 +79,32 @@ def _gh_read_json_with_sha(owner, repo, path, gh_headers, default):
         return default, None
 
 
+def _gh_mutate_list_item(owner, repo, path, gh_headers, match_fn, new_status, commit_msg, retries=3):
+    for attempt in range(retries):
+        items, sha = _gh_read_json_with_sha(owner, repo, path, gh_headers, [])
+        if not isinstance(items, list) or not sha:
+            return None, False, 404
+        found = None
+        for it in items:
+            if isinstance(it, dict) and match_fn(it):
+                found = it
+                break
+        if found is None:
+            return None, False, 404
+        cur_st = str(found.get("status") or "pending")
+        if cur_st not in ("pending", "proposed"):
+            return found, True, 200
+        found["status"] = new_status
+        ok_put, code = _gh_put_json(owner, repo, path, gh_headers, items, sha, commit_msg)
+        if ok_put:
+            return found, False, code
+        if code == 409 and attempt < retries - 1:
+            time.sleep(0.5 * (attempt + 1))
+            continue
+        return found, False, code
+    return None, False, 409
+
+
 def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, gh_headers: dict, ctx: dict) -> str:
     tid = str(target_id or "").strip()
     if not tid:
@@ -87,115 +113,137 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
     is_ok = decision == "ok"
 
     # 1) yt_audit_proposals.json
-    audit_list, sha = _gh_read_json_with_sha(owner, repo, "yt_audit_proposals.json", gh_headers, [])
-    if isinstance(audit_list, list) and sha:
-        for it in audit_list:
-            if isinstance(it, dict) and str(it.get("id") or it.get("proposal_id") or "") == tid:
-                it["status"] = "approved_all" if is_ok else "rejected"
-                ok_put, st_code = _gh_put_json(
-                    owner, repo, "yt_audit_proposals.json", gh_headers, audit_list, sha,
-                    f"{'Approve' if is_ok else 'Reject'} YT audit proposal {tid}"
-                )
-                if not ok_put:
-                    return f"❌ Errore salvataggio proposta YT Audit <code>{html.escape(tid)}</code> (HTTP {st_code})."
-                if is_ok:
-                    disp_ok, disp_code = _gh_dispatch(
-                        owner, repo, "apply_yt_audit.yml", gh_headers,
-                        inputs={"target_id": tid, "apply_mode": "all"}
-                    )
-                    if disp_ok:
-                        return f"✅ <b>OK applicato</b> su YT Audit <code>{html.escape(tid)}</code> — workflow <code>apply_yt_audit.yml</code> avviato."
-                    return f"✅ Stato impostato su <code>approved_all</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
-                return f"🗑️ <b>KO applicato</b>: proposta YT Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
+    it, already, code = _gh_mutate_list_item(
+        owner, repo, "yt_audit_proposals.json", gh_headers,
+        lambda x: str(x.get("id") or x.get("proposal_id") or "") == tid,
+        "approved_all" if is_ok else "rejected",
+        f"{'Approve' if is_ok else 'Reject'} YT audit proposal {tid}",
+    )
+    if it is not None:
+        if already:
+            return f"ℹ️ Proposta YT Audit <code>{html.escape(tid)}</code> già gestita (<code>{html.escape(str(it.get('status')))}</code>)."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio proposta YT Audit <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            disp_ok, disp_code = _gh_dispatch(
+                owner, repo, "apply_yt_audit.yml", gh_headers,
+                inputs={"target_id": tid, "apply_mode": "all"},
+            )
+            if disp_ok:
+                return f"✅ <b>OK applicato</b> su YT Audit <code>{html.escape(tid)}</code> — workflow <code>apply_yt_audit.yml</code> avviato."
+            return f"✅ Stato impostato su <code>approved_all</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
+        return f"🗑️ <b>KO applicato</b>: proposta YT Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
     # 2) yt_playlist_proposals.json
-    pl_list, sha = _gh_read_json_with_sha(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
-    if isinstance(pl_list, list) and sha:
-        for it in pl_list:
-            if isinstance(it, dict) and str(it.get("id") or it.get("proposal_id") or "") == tid:
-                it["status"] = "approved" if is_ok else "ignored"
-                ok_put, st_code = _gh_put_json(
-                    owner, repo, "yt_playlist_proposals.json", gh_headers, pl_list, sha,
-                    f"{'Approve' if is_ok else 'Ignore'} YT playlist proposal {tid}"
-                )
-                if not ok_put:
-                    return f"❌ Errore salvataggio proposta playlist <code>{html.escape(tid)}</code> (HTTP {st_code})."
-                if is_ok:
-                    disp_ok, disp_code = _gh_dispatch(
-                        owner, repo, "apply_yt_playlist.yml", gh_headers,
-                        inputs={"proposal_id": tid}
-                    )
-                    if disp_ok:
-                        return f"✅ <b>OK applicato</b> su Playlist <code>{html.escape(tid)}</code> — workflow <code>apply_yt_playlist.yml</code> avviato."
-                    return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
-                return f"🗑️ <b>KO applicato</b>: proposta playlist <code>{html.escape(tid)}</code> scartata (<code>ignored</code>)."
+    it, already, code = _gh_mutate_list_item(
+        owner, repo, "yt_playlist_proposals.json", gh_headers,
+        lambda x: str(x.get("id") or x.get("proposal_id") or "") == tid,
+        "approved" if is_ok else "ignored",
+        f"{'Approve' if is_ok else 'Ignore'} YT playlist proposal {tid}",
+    )
+    if it is not None:
+        if already:
+            return f"ℹ️ Proposta playlist <code>{html.escape(tid)}</code> già gestita."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio proposta playlist <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            disp_ok, disp_code = _gh_dispatch(
+                owner, repo, "apply_yt_playlist.yml", gh_headers,
+                inputs={"proposal_id": tid},
+            )
+            if disp_ok:
+                return f"✅ <b>OK applicato</b> su Playlist <code>{html.escape(tid)}</code> — workflow <code>apply_yt_playlist.yml</code> avviato."
+            return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
+        return f"🗑️ <b>KO applicato</b>: proposta playlist <code>{html.escape(tid)}</code> scartata (<code>ignored</code>)."
 
-    # 3) history.json (idee brani)
-    hist_list, sha = _gh_read_json_with_sha(owner, repo, "history.json", gh_headers, [])
-    if isinstance(hist_list, list) and sha:
-        for it in hist_list:
-            if isinstance(it, dict) and str(it.get("id") or "") == tid:
-                it["status"] = "approved" if is_ok else "rejected"
-                ok_put, st_code = _gh_put_json(
-                    owner, repo, "history.json", gh_headers, hist_list, sha,
-                    f"{'Approve' if is_ok else 'Reject'} idea {tid}"
-                )
-                if not ok_put:
-                    return f"❌ Errore salvataggio idea <code>{html.escape(tid)}</code> (HTTP {st_code})."
-                if is_ok:
-                    ch = str(it.get("channel") or "").lower()
-                    if "traduz" in ch or "translat" in ch:
-                        g_ok, g_det = ctx["trigger_grok_translation"](it)
-                        return f"✅ <b>OK applicato</b> su idea <code>{html.escape(tid)}</code> — Grok: {html.escape(str(g_det))} (ok={g_ok})."
-                    m_ok, art = ctx["trigger_music_workflow"](it)
-                    if m_ok:
-                        return f"✅ <b>OK applicato</b> su idea <code>{html.escape(tid)}</code> — workflow musicale avviato ({html.escape(str(art))})."
-                    return f"✅ Idea <code>{html.escape(tid)}</code> approvata, ma avvio workflow fallito."
-                return f"🗑️ <b>KO applicato</b>: idea <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
+    # 3) social_audit_proposals.json
+    it, already, code = _gh_mutate_list_item(
+        owner, repo, "social_audit_proposals.json", gh_headers,
+        lambda x: str(x.get("id") or "") == tid,
+        "approved" if is_ok else "rejected",
+        f"{'Approve' if is_ok else 'Reject'} social audit proposal {tid}",
+    )
+    if it is not None:
+        if already:
+            return f"ℹ️ Proposta Social Audit <code>{html.escape(tid)}</code> già gestita."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio proposta Social Audit <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            disp_ok, disp_code = _gh_dispatch(
+                owner, repo, "apply_social_audit.yml", gh_headers,
+                inputs={"proposal_id": tid},
+            )
+            if disp_ok:
+                return f"✅ <b>OK applicato</b> su Social Audit <code>{html.escape(tid)}</code> — workflow <code>apply_social_audit.yml</code> avviato."
+            return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
+        return f"🗑️ <b>KO applicato</b>: proposta Social Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
-    # 4) pending_unsubscribes.json
-    unsub_list, sha = _gh_read_json_with_sha(owner, repo, "pending_unsubscribes.json", gh_headers, [])
-    if isinstance(unsub_list, list) and sha:
-        for it in unsub_list:
-            if isinstance(it, dict) and str(it.get("id") or "") == tid:
-                it["status"] = "approved" if is_ok else "kept"
-                ok_put, st_code = _gh_put_json(
-                    owner, repo, "pending_unsubscribes.json", gh_headers, unsub_list, sha,
-                    f"{'Approve' if is_ok else 'Keep'} unsubscribe {tid}"
-                )
-                if not ok_put:
-                    return f"❌ Errore salvataggio disiscrizione <code>{html.escape(tid)}</code> (HTTP {st_code})."
-                if is_ok:
-                    disp_ok, disp_code = _gh_dispatch(
-                        owner, repo, "unsubscribe_service.yml", gh_headers,
-                        inputs={"unsub_id": tid}
-                    )
-                    if disp_ok:
-                        return f"✅ <b>OK applicato</b> su disiscrizione <code>{html.escape(tid)}</code> — workflow <code>unsubscribe_service.yml</code> avviato."
-                    return f"✅ Disiscrizione <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
-                return f"🗑️ <b>KO applicato</b>: disiscrizione <code>{html.escape(tid)}</code> scartata/mantenuta (<code>kept</code>)."
+    # 4) history.json (idee brani)
+    it, already, code = _gh_mutate_list_item(
+        owner, repo, "history.json", gh_headers,
+        lambda x: str(x.get("id") or "") == tid,
+        "approved" if is_ok else "rejected",
+        f"{'Approve' if is_ok else 'Reject'} idea {tid}",
+    )
+    if it is not None:
+        if already:
+            return f"ℹ️ Idea <code>{html.escape(tid)}</code> già gestita."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio idea <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            ch = str(it.get("channel") or "").lower()
+            if "traduz" in ch or "translat" in ch:
+                g_ok, g_det = ctx["trigger_grok_translation"](it)
+                return f"✅ <b>OK applicato</b> su idea <code>{html.escape(tid)}</code> — Grok: {html.escape(str(g_det))} (ok={g_ok})."
+            m_ok, art = ctx["trigger_music_workflow"](it)
+            if m_ok:
+                return f"✅ <b>OK applicato</b> su idea <code>{html.escape(tid)}</code> — workflow musicale avviato ({html.escape(str(art))})."
+            return f"✅ Idea <code>{html.escape(tid)}</code> approvata, ma avvio workflow fallito."
+        return f"🗑️ <b>KO applicato</b>: idea <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
-    # 5) pending_emails.json
-    mail_list, sha = _gh_read_json_with_sha(owner, repo, "pending_emails.json", gh_headers, [])
-    if isinstance(mail_list, list) and sha:
-        for it in mail_list:
-            if isinstance(it, dict) and str(it.get("id") or "") == tid:
-                it["status"] = "approved" if is_ok else "discarded"
-                ok_put, st_code = _gh_put_json(
-                    owner, repo, "pending_emails.json", gh_headers, mail_list, sha,
-                    f"{'Approve' if is_ok else 'Discard'} mail {tid}"
-                )
-                if not ok_put:
-                    return f"❌ Errore salvataggio email <code>{html.escape(tid)}</code> (HTTP {st_code})."
-                if is_ok:
-                    disp_ok, disp_code = _gh_dispatch(
-                        owner, repo, "send_curator_email.yml", gh_headers,
-                        inputs={"mail_id": tid}
-                    )
-                    if disp_ok:
-                        return f"✅ <b>OK applicato</b> su email <code>{html.escape(tid)}</code> — workflow <code>send_curator_email.yml</code> avviato."
-                    return f"✅ Email <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
-                return f"🗑️ <b>KO applicato</b>: email <code>{html.escape(tid)}</code> scartata (<code>discarded</code>)."
+    # 5) pending_unsubscribes.json
+    it, already, code = _gh_mutate_list_item(
+        owner, repo, "pending_unsubscribes.json", gh_headers,
+        lambda x: str(x.get("id") or "") == tid,
+        "approved" if is_ok else "kept",
+        f"{'Approve' if is_ok else 'Keep'} unsubscribe {tid}",
+    )
+    if it is not None:
+        if already:
+            return f"ℹ️ Disiscrizione <code>{html.escape(tid)}</code> già gestita."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio disiscrizione <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            disp_ok, disp_code = _gh_dispatch(
+                owner, repo, "unsubscribe_service.yml", gh_headers,
+                inputs={"unsub_id": tid},
+            )
+            if disp_ok:
+                return f"✅ <b>OK applicato</b> su disiscrizione <code>{html.escape(tid)}</code> — workflow <code>unsubscribe_service.yml</code> avviato."
+            return f"✅ Disiscrizione <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
+        return f"🗑️ <b>KO applicato</b>: disiscrizione <code>{html.escape(tid)}</code> scartata/mantenuta (<code>kept</code>)."
+
+    # 6) pending_emails.json
+    it, already, code = _gh_mutate_list_item(
+        owner, repo, "pending_emails.json", gh_headers,
+        lambda x: str(x.get("id") or "") == tid,
+        "approved" if is_ok else "discarded",
+        f"{'Approve' if is_ok else 'Discard'} mail {tid}",
+    )
+    if it is not None:
+        if already:
+            return f"ℹ️ Email <code>{html.escape(tid)}</code> già gestita."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio email <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            disp_ok, disp_code = _gh_dispatch(
+                owner, repo, "send_curator_email.yml", gh_headers,
+                inputs={"mail_id": tid},
+            )
+            if disp_ok:
+                return f"✅ <b>OK applicato</b> su email <code>{html.escape(tid)}</code> — workflow <code>send_curator_email.yml</code> avviato."
+            return f"✅ Email <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
+        return f"🗑️ <b>KO applicato</b>: email <code>{html.escape(tid)}</code> scartata (<code>discarded</code>)."
 
     return f"❓ Nessuna proposta trovata con ID <code>{html.escape(tid)}</code>."
 
@@ -370,7 +418,7 @@ def handle_extra_command(text, chat_id, ctx):
 
         no_decision = []
         shown = 0
-        max_detail = 18
+        max_detail = 12
 
         for it in yt_audit:
             if not isinstance(it, dict):
@@ -385,7 +433,7 @@ def handle_extra_command(text, chat_id, ctx):
                     lines.append(f"• [<code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>, batch=<code>{bid}</code>, vid=<code>{vid}</code>)")
                     shown += 1
                 if st == "pending":
-                    no_decision.append(f"  - <code>{pid}</code> [YT_AUDIT ch=<code>{ch}</code> vid=<code>{vid}</code>] → <code>ok {pid}</code> o <code>ko {pid}</code>")
+                    no_decision.append(f"  - <code>{pid}</code> [YT_AUDIT ch=<code>{ch}</code>] → <code>ok {pid}</code> / <code>ko {pid}</code>")
 
         for it in yt_pl:
             if not isinstance(it, dict):
@@ -394,29 +442,43 @@ def handle_extra_command(text, chat_id, ctx):
             if st == "pending" or st.startswith("approved"):
                 pid = html.escape(str(it.get("id") or it.get("proposal_id") or "?"))
                 ch = html.escape(str(it.get("channel") or "-"))
-                vid = html.escape(str(it.get("video_id") or "-"))
                 if shown < max_detail:
-                    lines.append(f"• [YT_PL <code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>, vid=<code>{vid}</code>)")
+                    lines.append(f"• [YT_PL <code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>)")
                     shown += 1
                 if st == "pending":
-                    no_decision.append(f"  - <code>{pid}</code> [YT_PL ch=<code>{ch}</code> vid=<code>{vid}</code>] → <code>ok {pid}</code> o <code>ko {pid}</code>")
+                    no_decision.append(f"  - <code>{pid}</code> [YT_PL ch=<code>{ch}</code>] → <code>ok {pid}</code> / <code>ko {pid}</code>")
+
+        for it in social_aud:
+            if not isinstance(it, dict):
+                continue
+            st = str(it.get("status") or "pending")
+            if st == "pending" or st.startswith("approved"):
+                sid = html.escape(str(it.get("id") or "?"))
+                plat = html.escape(str(it.get("platform") or "-"))
+                ch = html.escape(str(it.get("channel") or "-"))
+                if shown < max_detail:
+                    lines.append(f"• [SOCIAL <code>{html.escape(st)}</code>] <code>{sid}</code> ({plat}/{ch})")
+                    shown += 1
+                if st == "pending":
+                    no_decision.append(f"  - <code>{sid}</code> [SOCIAL {plat}] → <code>ok {sid}</code> / <code>ko {sid}</code>")
 
         for idx, h in enumerate(history):
             if isinstance(h, dict) and h.get("status") == "proposed":
-                title = html.escape(str(h.get("title") or f"idea_{idx}")[:45])
+                idea_id = html.escape(str(h.get("id") or f"idea_{idx}"))
+                title = html.escape(str(h.get("title") or idea_id)[:45])
                 ch = html.escape(str(h.get("channel") or "-"))
                 if shown < max_detail:
-                    lines.append(f"• [IDEA proposed] <b>{title}</b> (ch=<code>{ch}</code>)")
+                    lines.append(f"• [IDEA proposed] <b>{title}</b> (<code>{idea_id}</code>, ch=<code>{ch}</code>)")
                     shown += 1
-                no_decision.append(f"  - <b>{title}</b> [IDEA ch=<code>{ch}</code>] → <code>ok {pid}</code> o <code>ko {pid}</code>")
+                no_decision.append(f"  - <b>{title}</b> [IDEA] → <code>ok {idea_id}</code> / <code>ko {idea_id}</code>")
 
         for it in unsubs:
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                uid = html.escape(str(it.get("id") or it.get("sender") or it.get("email") or "?")[:45])
+                uid = html.escape(str(it.get("id") or it.get("sender_email") or "?")[:45])
                 if shown < max_detail:
                     lines.append(f"• [UNSUB pending] <code>{uid}</code>")
                     shown += 1
-                no_decision.append(f"  - <code>{uid}</code> [UNSUB] → <code>ok {pid}</code> o <code>ko {pid}</code>")
+                no_decision.append(f"  - <code>{uid}</code> [UNSUB] → <code>ok {uid}</code> / <code>ko {uid}</code>")
 
         for it in emails:
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
@@ -424,24 +486,11 @@ def handle_extra_command(text, chat_id, ctx):
                 if shown < max_detail:
                     lines.append(f"• [MAIL pending] <code>{eid}</code>")
                     shown += 1
-                no_decision.append(f"  - <code>{eid}</code> [MAIL] → <code>ok {pid}</code> o <code>ko {pid}</code>")
+                no_decision.append(f"  - <code>{eid}</code> [MAIL] → <code>ok {eid}</code> / <code>ko {eid}</code>")
 
         if shown == 0:
             lines.append("• Nessuna voce aperta in dettaglio.")
 
-        if no_decision:
-            lines.append("")
-            lines.append(f"⚠️ <b>Proposte senza OK/KO ({len(no_decision)})</b> — indicami <b>OK</b> o <b>KO</b>:")
-            lines.extend(no_decision[:15])
-
-        safe_lines = []
-        cur_len = 0
-        for ln in lines:
-            add_len = len(ln) + (1 if safe_lines else 0)
-            if cur_len + add_len > 3900:
-                break
-            safe_lines.append(ln)
-            cur_len += add_len
         btn_rows = []
         preview_blocks = []
         collected_btns = 0
@@ -459,6 +508,12 @@ def handle_extra_command(text, chat_id, ctx):
                 rid = str(it.get("id") or it.get("proposal_id") or "").strip()
                 if rid:
                     candidates_queue.append(("pl", rid, it.get("id") or rid, it))
+
+        for it in social_aud:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                rid = str(it.get("id") or "").strip()
+                if rid:
+                    candidates_queue.append(("social", rid, f"{str(it.get('platform') or 'soc')[:2]}-{rid[-8:]}", it))
 
         for idx, h in enumerate(history):
             if isinstance(h, dict) and h.get("status") == "proposed":
@@ -478,12 +533,6 @@ def handle_extra_command(text, chat_id, ctx):
                 if rid:
                     candidates_queue.append(("mail", rid, it.get("curator_name") or it.get("to_email") or rid, it))
 
-        for it in social_aud:
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                rid = str(it.get("id") or "").strip()
-                if rid:
-                    candidates_queue.append(("social", rid, f"{str(it.get('platform') or 'soc')[:2]}-{rid[-8:]}", it))
-
         for knd, raw_id, lbl_src, raw_item in candidates_queue:
             if collected_btns >= max_btn_rows:
                 break
@@ -492,7 +541,10 @@ def handle_extra_command(text, chat_id, ctx):
             if len(cb_ok.encode("utf-8")) <= 64 and len(cb_ko.encode("utf-8")) <= 64:
                 short_lbl = _short_txt(lbl_src, 14)
                 summary_line = _summarize_pending_item(knd, raw_item)
-                preview_blocks.append(f"• <code>{html.escape(raw_id)}</code>: {summary_line}\n  ↳ Premi <b>OK {html.escape(short_lbl)}</b> per applicare o <b>KO {html.escape(short_lbl)}</b> per cancellare.")
+                preview_blocks.append(
+                    f"• <code>{html.escape(raw_id)}</code>: {summary_line}\n"
+                    f"  ↳ <b>OK {html.escape(short_lbl)}</b> applica | <b>KO {html.escape(short_lbl)}</b> scarta"
+                )
                 btn_rows.append([
                     {"text": f"✅ OK {short_lbl}", "callback_data": cb_ok},
                     {"text": f"❌ KO {short_lbl}", "callback_data": cb_ko},
@@ -503,11 +555,27 @@ def handle_extra_command(text, chat_id, ctx):
             lines.append("")
             lines.append("📝 <b>Riepilogo modifiche prima dei pulsanti</b>")
             lines.extend(preview_blocks)
+
+        if no_decision:
+            lines.append("")
+            lines.append(f"⚠️ <b>Proposte senza OK/KO ({len(no_decision)})</b> — usa i pulsanti sotto o scrivi <b>OK</b> / <b>KO</b>:")
+            lines.extend(no_decision[:10])
+
+        safe_lines = []
+        cur_len = 0
+        for ln in lines:
+            add_len = len(ln) + (1 if safe_lines else 0)
+            if cur_len + add_len > 3900:
+                break
+            safe_lines.append(ln)
+            cur_len += add_len
+
         payload_msg = {"chat_id": chat_id, "text": "\n".join(safe_lines), "parse_mode": "HTML"}
         if btn_rows:
             payload_msg["reply_markup"] = {"inline_keyboard": btn_rows}
         tg_post("sendMessage", payload_msg)
         return True
+
     # 2) /genera canale | genere | prompt [| mercato]  OPPURE  /genera canale prompt (rapido mobile)
     if cmd == "/genera":
         channel_raw, genre, prompt_text, market = "", "", "", "Italian"
@@ -660,8 +728,7 @@ def handle_extra_command(text, chat_id, ctx):
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
-    # 7) /pulse
-    # 8) /socialaudit
+    # 7) /socialaudit
     if cmd == "/socialaudit":
         ok, code = _gh_dispatch(owner, repo, "social_audit.yml", gh_headers)
         if ok:
@@ -671,6 +738,7 @@ def handle_extra_command(text, chat_id, ctx):
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
+    # 8) /pulse
     if cmd == "/pulse":
         ok, code = _gh_dispatch(owner, repo, "weekly_pulse.yml", gh_headers)
         if ok:
@@ -680,6 +748,7 @@ def handle_extra_command(text, chat_id, ctx):
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
+    # 9) ok <id> / ko <id>
     if cmd in ("ok", "ko"):
         res_msg = _apply_ok_ko_decision(arg, cmd, owner, repo, gh_headers, ctx)
         tg_post("sendMessage", {"chat_id": chat_id, "text": res_msg, "parse_mode": "HTML"})
