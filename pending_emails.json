@@ -139,7 +139,7 @@
   },
   {
     "id": "m_1795605414_1",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795605414,
     "spotify_url": "https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5",
     "sender_account": "spimaiproject@gmail.com",
@@ -156,7 +156,11 @@
       "message_id": "1a1f9414a4c23568",
       "filename": "distrokid_promocard_Mamadou_Mama-doux.jpg",
       "attachment_id": "ANGjdJ_6VCgKSTrfIw-ou2Jziyx6SdzoxnKIazKMzxQDI8UNpa26-a_yQ-i6CXYimQfd04OVIzoDvVq7i01X_G6XbeWJMi1FG78NYg42VtnREltyGLfrrmgSKTWpFHbdZxe3aes5RIJ1BS1o3UqH2089UhUWaruBXv9SzHXeIhx5Na4SXDajjHPru7PZOqJxuH7Uo-hV39zdgbRXoEI7Wuw2-t2J0t5JoWAa07jfQOJV-iBc_MkhJDXenpcQ1uLmZre30jivmtXnSc7P1AJhGdSULcpQYz5LCCzMb4Z33g0kvHktc-J0RFa3zIOFdMO6P6R3F5liOVSJeB7YcIZTdxijWGPbaSc7CZF8zj6KHcK5H2yGRGG6jHVz9rKEwY3ONcLVscdLEtrsBZKAOCYJ"
-    }
+    },
+    "sent_at": 1795606094,
+    "gmail_message_id": "1a21276a2dacca53",
+    "gmail_thread_id": "1a21276a2dacca53",
+    "rfc_message_id": "<179560609335.2323.10314352275337707476@gmail.com>"
   },
   {
     "id": "m_1795605414_2",
