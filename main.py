@@ -847,11 +847,13 @@ MARKET_LANG_CODES = {
 
 
 def _resolve_lang_code(market: str) -> str:
-    low = str(market or "Italian").strip().lower()
+    # Confronto per parola intera: con la ricerca per sottostringa "it"/"es"
+    # facevano match dentro "British", "Japanese", "Portuguese"...
+    tokens = set(re.findall(r"[a-z]+", str(market or "Italian").lower()))
     for k, code in MARKET_LANG_CODES.items():
-        if k in low:
+        if k in tokens:
             return code
-    return "en" if "eng" in low else "it"
+    return "it"
 
 
 def _format_yt_tags_500(tags, max_total_chars: int = 490, max_count: int = 25) -> list[str]:
