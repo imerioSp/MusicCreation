@@ -221,6 +221,9 @@ def adapt_schedule_profile(
         for h in history:
             if not isinstance(h, dict):
                 continue
+            vids_h = h.get("youtube_video_ids") or []
+            if any(str(v) in seen_yt_ids for v in vids_h):
+                continue
             yt_stats = h.get("yt_stats") or {}
             if not isinstance(yt_stats, dict):
                 continue

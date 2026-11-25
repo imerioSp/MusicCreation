@@ -12,7 +12,6 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 import notify_buffer as nb
-import smart_scheduler
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -95,14 +94,20 @@ def _call_with_retry(fn, label="Gemini SocialAudit", retries=3, delays=(5, 15, 3
     raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
 
 
+_AI_STAGE_CUE_RE = re.compile(
+    r"\(\s*(?:regia|cue|voce|voice|intro|outro|beat|drop|sfx|spoken|whisper|synth|fade)\b[^()]*\)",
+    re.IGNORECASE,
+)
+
+
 def strip_ai_parentheses(text: str) -> str:
-    """Rimuove eventuali parentesi di regia AI (...) preservando URL e struttura."""
+    """Rimuove solo parentesi di regia/audio AI preservando URL e tag musicali come (Remix) o (ItPhonk)."""
     out_lines = []
     for line in str(text or "").splitlines():
         if re.search(r"https?://", line):
             out_lines.append(line)
             continue
-        cleaned = re.sub(r"\([^()]*\)", "", line)
+        cleaned = _AI_STAGE_CUE_RE.sub("", line)
         cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
         if cleaned or not line.strip():
             out_lines.append(cleaned)
@@ -126,7 +131,7 @@ def social_seo_health_score(text: str, platform: str) -> tuple[int, List[str]]:
         score -= 15
         issues.append(f"Prima riga hook troppo lunga ({len(first_line)} char)")
 
-    tags = re.findall(r"#\w+", raw)
+    tags = re.findall(r"(?<!\S)#\w+", raw)
     spam_found = [t for t in tags if t.lower() in nb.SPAM_HASHTAGS]
     if spam_found:
         score -= 20
@@ -145,7 +150,7 @@ def social_seo_health_score(text: str, platform: str) -> tuple[int, List[str]]:
         score -= 15
         issues.append("Manca CTA per commenti/salvataggi/DM")
 
-    if "(" in raw and ")" in raw and not re.search(r"https?://", raw):
+    if _AI_STAGE_CUE_RE.search(raw):
         score -= 10
         issues.append("Parentesi di regia/rumore nel testo")
 
@@ -248,6 +253,10 @@ REGOLE RIGIDE DI OUTPUT:
 
     prop = _call_with_retry(_run, label=f"SocialCaption {channel_key}/{platform}")
     cleaned = strip_ai_parentheses(prop.new_caption)
+    orig_urls = re.findall(r"https?://\S+", str(post.get("text") or ""))
+    missing_urls = [u for u in orig_urls if u not in cleaned]
+    if missing_urls:
+        cleaned = f"{cleaned}\n\n{' '.join(missing_urls)}".strip()
     prop.new_caption = nb.sanitize_social_copy(cleaned, platform)
     prop.hook_preview = (prop.new_caption.splitlines()[0] if prop.new_caption else prop.hook_preview)[:100]
     return prop

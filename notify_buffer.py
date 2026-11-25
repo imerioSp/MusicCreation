@@ -164,7 +164,7 @@ def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
     max_chars = 490 if svc == "threads" else 2100
 
     # Estrae tutti gli hashtag preservando l'ordine, filtrando quelli generici spam
-    found_tags = re.findall(r"#\w+", text)
+    found_tags = re.findall(r"(?<!\S)#\w+", text)
     clean_tags = []
     seen = set()
     for tag in found_tags:
@@ -177,7 +177,7 @@ def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
             break
 
     # Pulisce il corpo dagli hashtag sparsi/eccessivi per accodare solo quelli mirati
-    body = re.sub(r"#\w+", "", text)
+    body = re.sub(r"(?<!\S)#\w+", "", text)
     body = re.sub(r"[ \t]+", " ", body)
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
 

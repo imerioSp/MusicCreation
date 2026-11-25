@@ -382,7 +382,7 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
                 )
             ],
         }
-        for e in all_emails
+        for e in all_emails[:80]
     ]
     compact_unsub = [
         {
@@ -401,10 +401,10 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
     prompt = f"""
 Sei un assistente esecutivo. Data odierna: {today_iso}.
 Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
-{json.dumps(compact, ensure_ascii=False)}
+{json.dumps(compact, ensure_ascii=False, separators=(",", ":"))}
 
 Candidati con header List-Unsubscribe rilevati oggi:
-{json.dumps(compact_unsub, ensure_ascii=False)}
+{json.dumps(compact_unsub, ensure_ascii=False, separators=(",", ":"))}
 {digest_rules}{unsub_rules}
 REGOLE DI OUTPUT:
 1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano.
@@ -648,8 +648,15 @@ def main():
     pending_unsubs = load_json(PENDING_UNSUBS_FILE, [])
     unsub_candidates = collect_unsubscribe_candidates(all_emails, pending_unsubs)
 
-    # 1. Resoconto principale + selezione disiscrizioni
-    digest_data = run_subprompt_1_digest(all_emails, unsub_candidates)
+    # 1. Resoconto principale + selezione disiscrizioni (0 token se nessuna email non letta)
+    if all_emails:
+        digest_data = run_subprompt_1_digest(all_emails, unsub_candidates)
+    else:
+        digest_data = {
+            "digest_html": "Nessuna nuova email non letta nelle ultime 24 ore su tutte e 4 le caselle.",
+            "billing_items": [],
+            "recommended_unsubscribes": [],
+        }
     today_str = datetime.datetime.now().strftime("%d/%m/%Y")
     send_telegram_html(f"📬 <b>Resoconto Gmail — {today_str}</b>\n\n{digest_data.get('digest_html', 'Nessun dato.')}")
 

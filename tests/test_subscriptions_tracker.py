@@ -82,5 +82,16 @@ class TestSubscriptionsTracker(unittest.TestCase):
         self.assertEqual(subs[0]["last_alerted_for"], "")
 
 
+
+    def test_respects_explicit_non_recurring_and_skips_bank_statements(self):
+        subs = []
+        billing = [
+            {"account": "a@b.it", "service": "American Express Estratto Conto", "amount_eur": 0.0, "frequency": "monthly", "is_recurring": False},
+            {"account": "a@b.it", "service": "ING Domiciliazione Bancaria", "amount_eur": 200.0, "frequency": "monthly", "is_recurring": True},
+        ]
+        changed = st.upsert_subscriptions(subs, billing, today=datetime.date(2026, 11, 25))
+        self.assertFalse(changed)
+        self.assertEqual(subs, [])
+
 if __name__ == "__main__":
     unittest.main()

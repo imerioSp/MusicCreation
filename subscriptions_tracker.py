@@ -4,6 +4,13 @@ import html
 import re
 import time
 
+NON_SUBSCRIPTION_KEYWORDS = (
+    "estratto conto",
+    "domiciliazione bancaria",
+    "addebito diretto",
+    "notifica bonifico",
+)
+
 
 def add_months(d, months):
     month = d.month - 1 + months
@@ -84,6 +91,11 @@ def upsert_subscriptions(subscriptions, billing_items, today=None):
         service = str(item.get("service", "")).strip()
         if not service:
             continue
+        if any(kw in service.lower() for kw in NON_SUBSCRIPTION_KEYWORDS):
+            continue
+        if "is_recurring" in item and item["is_recurring"] is False:
+            continue
+
         freq = normalize_frequency(item.get("frequency"))
         is_rec = bool(item.get("is_recurring")) or freq in ("monthly", "quarterly", "yearly", "weekly")
         if not is_rec:

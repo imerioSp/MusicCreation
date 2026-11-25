@@ -1,22 +1,26 @@
-import json
 import colorsys
+from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timedelta, timezone
 import io
+import json
 import os
 import re
 import subprocess
+import tempfile
 import time
-from concurrent.futures import ProcessPoolExecutor
+
+from google import genai
+from google.genai import types
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 import imageio_ffmpeg
-import smart_scheduler
-import numpy as np
-from google import genai
-from google.genai import types
 from moviepy import AudioFileClip, VideoClip
+import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from pydantic import BaseModel
+
+import smart_scheduler
 
 # ============================================================
 # CONFIGURAZIONE DA VARIABILI D'AMBIENTE (GITHUB ACTIONS)
@@ -82,8 +86,8 @@ class SongPackage(BaseModel):
     instagram_caption: str
     threads_post: str
     hashtags: list[str]
-    thumbnail_hook: str  # <-- AGGIUNGI QUESTA RIGA
-
+    thumbnail_hook: str
+    cover_art_prompt: str = ""
 
 
 def _load_learned_block(section, channel_key=None):
@@ -107,6 +111,7 @@ def _load_learned_block(section, channel_key=None):
     except Exception:
         return ""
 
+
 def _get_prompt_version():
     if not os.path.exists(PROMPTS_FILE):
         return 1
@@ -115,6 +120,7 @@ def _get_prompt_version():
             return int(json.load(f).get("version", 1))
     except Exception:
         return 1
+
 
 _IS_TRANSLATION = any(k in USER_PROMPT_INPUT.lower() for k in ("traduz", "versione", "translate", "translation", "cover"))
 _CHANNEL_KEY = "itphonk" if "itphonk" in ARTIST_NAME.lower() else ("traduzioni" if _IS_TRANSLATION else "spim")
@@ -150,7 +156,9 @@ Populate all fields of the JSON schema:
 - threads_post: Conversational Threads post in {MARKET} (max 320 chars so a YouTube link fits under 500 chars). Include natural keywords and a direct question to spark replies. Use MAX 1 hashtag (or zero) — never hashtag-stuff on Threads.
 - hashtags: 10 targeted hashtags (without the # symbol).
 - thumbnail_hook: 2 to 3 ultra-punchy uppercase words in {MARKET} for a high-CTR YouTube thumbnail (e.g. "BASSI ASSURDI", "NON CLICCARE", "TROPPO FORTE").
+- cover_art_prompt: Single detailed English image prompt for a 3000x3000px 1:1 album cover (iconic central focal subject readable at 64x64px, dramatic rim lighting, saturated dual-tone palette with 1 dominant accent color, explicitly "no text inside the image, no watermarks, 3000x3000px").
 {_LEARNED_SONGWRITING}
+{_LEARNED_COVER}
 """
 
 SYSTEM_PROMPT_COVER_ART = """
@@ -232,33 +240,39 @@ def phase_1_generate_song(theme, genre, destination_folder):
         "youtube_description": pkg.youtube_description,
         "hashtags": [t.lstrip("#").replace(" ", "") for t in pkg.hashtags],
         "thumbnail_hook": pkg.thumbnail_hook.strip().upper(),
+        "cover_art_prompt": str(pkg.cover_art_prompt or "").strip(),
     }
 
 
-
 # ============================================================
-# PHASE 2 — COVER ART PROMPT
+# PHASE 2 — COVER ART PROMPT (RIUSA FASE 1 PER RISPARMIARE TOKEN)
 # ============================================================
 def phase_2_cover_art_prompt(song_data, destination_folder):
     print("\n=== PHASE 2: Creazione Prompt per Copertina ===")
-    prompt = (
-        f"Create the best possible image-generation prompt for a 1:1 square album cover "
-        f"(target 3000x3000px). Genre: {song_data['style']}. Title: {song_data['display_title']}\n"
-        f"Lyrics:\n{song_data['lyrics'][:1500]}"
-    )
-    def _gen_cover_prompt():
-        r = client.models.generate_content(
-            model=TEXT_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
+    image_prompt = str(song_data.get("cover_art_prompt") or "").strip()
+
+    if len(image_prompt) >= 40:
+        print("-> Riutilizzato cover_art_prompt generato in Fase 1 (0 token extra).")
+    else:
+        prompt = (
+            f"Create the best possible image-generation prompt for a 1:1 square album cover "
+            f"(target 3000x3000px). Genre: {song_data['style']}. Title: {song_data['display_title']}\n"
+            f"Lyrics:\n{song_data['lyrics'][:1200]}"
         )
-        if not r.text or not r.text.strip():
-            raise ValueError("Phase 2: risposta Gemini vuota.")
-        return r.text.strip()
 
-    image_prompt = _call_with_retry(_gen_cover_prompt, label="Phase 2 (Cover Prompt)")
+        def _gen_cover_prompt():
+            r = client.models.generate_content(
+                model=TEXT_MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
+            )
+            if not r.text or not r.text.strip():
+                raise ValueError("Phase 2: risposta Gemini vuota.")
+            return r.text.strip()
+
+        image_prompt = _call_with_retry(_gen_cover_prompt, label="Phase 2 (Cover Prompt)")
+
     print(f"Prompt Generato:\n{image_prompt}\n")
-
     path = os.path.join(destination_folder, f"{song_data['slug']}_image_prompt.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(image_prompt)
@@ -338,22 +352,25 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
         f.write(audio_bytes)
     print(f"-> Sorgente Lyria ricevuta ({mime_type})")
 
-    # Standardizza in WAV 24-bit / 44.1 kHz Stereo con normalizzazione loudness (-11 LUFS)
     wav_path = os.path.join(destination_folder, f"{song_data['slug']}_studio_24bit.wav")
-    _run_ffmpeg(
-        [
-            imageio_ffmpeg.get_ffmpeg_exe(), "-y",
-            "-i", temp_raw_path,
-            "-vn",
-            "-af", "loudnorm=I=-11:TP=-1.0:LRA=7",
-            "-ar", "44100",
-            "-ac", "2",
-            "-c:a", "pcm_s24le",
-            wav_path,
-        ],
-        label="Phase 4 loudnorm",
-    )
-    os.remove(temp_raw_path)
+    try:
+        _run_ffmpeg(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(), "-y",
+                "-i", temp_raw_path,
+                "-vn",
+                "-af", "loudnorm=I=-11:TP=-1.0:LRA=7",
+                "-ar", "44100",
+                "-ac", "2",
+                "-c:a", "pcm_s24le",
+                wav_path,
+            ],
+            label="Phase 4 loudnorm",
+        )
+    finally:
+        if os.path.exists(temp_raw_path):
+            os.remove(temp_raw_path)
+
     print(f"-> Audio WAV 24-bit normalizzato salvato in: {wav_path}")
     return wav_path
 
@@ -427,7 +444,6 @@ def _extract_accent_color(image):
         score = s * v
         if score > best_score and v > 0.35:
             best_score = score
-            # Spinge leggermente saturazione e luminosità per risaltare sullo sfondo scuro
             rr, gg, bb = colorsys.hsv_to_rgb(h, min(1.0, max(0.65, s)), min(1.0, max(0.85, v)))
             best_rgb = (int(rr * 255), int(gg * 255), int(bb * 255))
     return best_rgb
@@ -497,7 +513,6 @@ def _render_visualizer_worker(args):
     orig = Image.open(image_path).convert("RGB")
     accent_color = _extract_accent_color(orig)
 
-    # Sfondo sfocato e scurito in alta qualità
     bg_scale = max(width / orig.width, height / orig.height)
     bg_w, bg_h = int(orig.width * bg_scale), int(orig.height * bg_scale)
     bg = orig.resize((bg_w, bg_h), Image.Resampling.LANCZOS)
@@ -507,7 +522,6 @@ def _render_visualizer_worker(args):
     bg = bg.filter(ImageFilter.GaussianBlur(radius=34))
     bg = ImageEnhance.Brightness(bg).enhance(0.35)
 
-    # Disegna titolo e artista sullo sfondo statico (calcolato una sola volta)
     title_font = _load_font(54 if is_vertical else 44)
     artist_font = _load_font(34 if is_vertical else 28)
 
@@ -515,7 +529,6 @@ def _render_visualizer_worker(args):
     cover_center_x = width // 2
     cover_center_y = int(height * 0.38) if is_vertical else int(height * 0.40)
 
-    # Drop shadow morbida dietro la copertina (pre-renderizzata sullo sfondo)
     shadow_pad = 40
     shadow_size = base_cover_size + shadow_pad * 2
     shadow = Image.new("RGBA", (shadow_size, shadow_size), (0, 0, 0, 0))
@@ -530,7 +543,6 @@ def _render_visualizer_worker(args):
     bg_rgba.alpha_composite(shadow, (cover_center_x - shadow_size // 2, cover_center_y - shadow_size // 2 + 12))
     bg = bg_rgba.convert("RGB")
 
-    # Testo titolo + artista sotto le barre
     num_bars = bars_env.shape[1]
     vis_width = int(width * 0.76) if is_vertical else int(width * 0.52)
     vis_start_x = (width - vis_width) // 2
@@ -544,12 +556,10 @@ def _render_visualizer_worker(args):
     bg_draw.text((width // 2, text_y), display_title, font=title_font, fill=(255, 255, 255), anchor="mm")
     bg_draw.text((width // 2, text_y + (58 if is_vertical else 46)), artist_name, font=artist_font, fill=(200, 200, 200), anchor="mm")
 
-    # Barra di avanzamento (traccia di fondo)
     prog_y = text_y + (110 if is_vertical else 85)
     prog_x0, prog_x1 = vis_start_x, vis_start_x + vis_width
     bg_draw.rounded_rectangle([prog_x0, prog_y, prog_x1, prog_y + 6], radius=3, fill=(90, 90, 90))
 
-    # Pre-calcola cache di 25 livelli di zoom LANCZOS (3-5x più veloce, stessa nitidezza)
     cache_steps = 25
     cover_cache = []
     for k in range(cache_steps):
@@ -568,7 +578,6 @@ def _render_visualizer_worker(args):
 
         frame = bg.copy()
 
-        # 1. Copertina dalla cache + micro-shake sui bassi
         cache_idx = min(cache_steps - 1, int(bass * (cache_steps - 1)))
         cov = cover_cache[cache_idx]
         cur_size = cov.width
@@ -578,7 +587,6 @@ def _render_visualizer_worker(args):
         dy = int(np.cos(idx * 3.1) * shake_amp)
         frame.paste(cov, (cover_center_x - cur_size // 2 + dx, cover_center_y - cur_size // 2 + dy))
 
-        # 2. Barre visualizer con colore dominante
         draw = ImageDraw.Draw(frame)
         for b in range(num_bars):
             bh = max(6, int(bars[b] * max_bar_h))
@@ -586,7 +594,6 @@ def _render_visualizer_worker(args):
             x1 = x0 + bar_w
             draw.rounded_rectangle([x0, vis_base_y - bh, x1, vis_base_y], radius=bar_w // 2, fill=accent_color)
 
-        # 3. Progresso canzone
         progress = min(1.0, max(0.0, t / duration)) if duration > 0 else 0.0
         cur_prog_x = int(prog_x0 + vis_width * progress)
         if cur_prog_x > prog_x0 + 4:
@@ -623,7 +630,6 @@ def _find_hook_start_time(bass_env, fps=60, clip_duration=18.0):
     win = max(1, int(clip_duration * fps))
     cumsum = np.cumsum(np.insert(bass_env, 0, 0.0))
     window_sums = cumsum[win:] - cumsum[:-win]
-    # Evita i primi 2 secondi di intro se il brano è abbastanza lungo
     min_idx = min(int(2 * fps), max(0, len(window_sums) - 1))
     best_idx = int(np.argmax(window_sums[min_idx:])) + min_idx
     return round(best_idx / float(fps), 2)
@@ -659,7 +665,6 @@ def _create_short_hook_clip(vertical_video_path, bass_env, fps, output_path, cli
 def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_folder):
     print("\n=== PHASE 5: Creazione Video Music Visualizer 2.0 HQ (Parallelo 60fps) ===")
     fps = 60
-    
     artist = "ItPhonk" if ARTIST_NAME.strip().lower() == "itphonk" else (ARTIST_NAME or "spim ai project")
 
     audio_clip = AudioFileClip(audio_path)
@@ -679,14 +684,13 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
 
     print(f"-> Avvio rendering parallelo TikTok 9:16 + YouTube 16:9 ({fps}fps, crf 18)...")
     with ProcessPoolExecutor(max_workers=2) as executor:
-        created_videos = list(executor.map(_render_visualizer_worker, tasks))
+        list(executor.map(_render_visualizer_worker, tasks))
 
     short_hook_path = os.path.join(destination_folder, f"{song_data['slug']}_short_18s_9x16.mp4")
     _create_short_hook_clip(tiktok_path, bass_env, fps, short_hook_path, clip_duration=18.0)
 
-    # Restituisce lo Short da 18s (per YouTube Shorts) + il video 16:9 completo;
-    # il 9:16 intero resta comunque salvato in output/ per Google Drive.
     return [short_hook_path, youtube_path]
+
 
 # ============================================================
 # PHASE 5B — MINIATURE HIGH-CTR (16:9 YOUTUBE + 9:16 REELS/TIKTOK)
@@ -727,14 +731,12 @@ def phase_5b_create_thumbnails(image_path, song_data, destination_folder):
     artist = "ItPhonk" if ARTIST_NAME.strip().lower() == "itphonk" else (ARTIST_NAME or "spim ai project")
     hook = song_data.get("thumbnail_hook") or song_data["display_title"].upper()
 
-    # --- 1) MINIATURA YOUTUBE 16:9 (1280x720) ---
     w, h = 1280, 720
     bg = orig.resize((w, w), Image.Resampling.LANCZOS).crop((0, (w - h) // 2, w, (w + h) // 2))
     bg = bg.filter(ImageFilter.GaussianBlur(radius=18))
     bg = ImageEnhance.Brightness(bg).enhance(0.45)
     bg = ImageEnhance.Contrast(bg).enhance(1.25)
 
-    # Copertina nitida sulla destra con bordo luminoso
     cov_sz = 540
     cov = orig.resize((cov_sz, cov_sz), Image.Resampling.LANCZOS)
     cov_x, cov_y = w - cov_sz - 60, (h - cov_sz) // 2
@@ -743,18 +745,15 @@ def phase_5b_create_thumbnails(image_path, song_data, destination_folder):
     draw.rounded_rectangle([cov_x - 8, cov_y - 8, cov_x + cov_sz + 8, cov_y + cov_sz + 8], radius=20, fill=accent)
     bg.paste(cov, (cov_x, cov_y))
 
-    # Badge genere/artista in alto a sinistra
     badge_font = _load_font(34)
     badge_text = f" {song_data['style'].upper()} • {artist.upper()} "
     bw = int(draw.textlength(badge_text, font=badge_font)) + 28
     draw.rounded_rectangle([60, 75, 60 + bw, 130], radius=12, fill=accent)
     draw.text((74, 84), badge_text, font=badge_font, fill=(10, 10, 10))
 
-    # Hook gigante ad alto CTR a sinistra
     hook_font = _load_font(96)
     _draw_wrapped_stroked_text(draw, hook, hook_font, 60, 175, max_w=580, fill=(255, 255, 255), stroke_w=10)
 
-    # Titolo traccia in basso a sinistra
     sub_font = _load_font(42)
     draw.text((60, 610), song_data["display_title"][:28], font=sub_font, fill=(235, 235, 235), stroke_width=5, stroke_fill=(0, 0, 0))
 
@@ -762,7 +761,6 @@ def phase_5b_create_thumbnails(image_path, song_data, destination_folder):
     bg.save(thumb_16x9, "JPEG", quality=90, optimize=True)
     print(f"-> Miniatura YouTube 16:9 salvata in: {thumb_16x9}")
 
-    # --- 2) COPERTINA VERTICALE 9:16 (1080x1920 per TikTok / Reels) ---
     vw, vh = 1080, 1920
     vbg = orig.resize((vh, vh), Image.Resampling.LANCZOS).crop(((vh - vw) // 2, 0, (vh + vw) // 2, vh))
     vbg = vbg.filter(ImageFilter.GaussianBlur(radius=22))
@@ -788,6 +786,7 @@ def phase_5b_create_thumbnails(image_path, song_data, destination_folder):
     print(f"-> Copertina 9:16 salvata in: {thumb_9x16}")
 
     return {"16x9": thumb_16x9, "9x16": thumb_9x16}
+
 
 # ============================================================
 # PHASE 6 — UPLOAD AUTOMATICO SU YOUTUBE (ROUTING CANALE)
@@ -905,7 +904,7 @@ def _upload_single_video(
             "title": title[:100],
             "description": clean_desc,
             "tags": clean_tags,
-            "categoryId": "10",  # 10 = Music
+            "categoryId": "10",
             "defaultLanguage": resolved_lang,
             "defaultAudioLanguage": resolved_lang,
         },
@@ -924,7 +923,6 @@ def _upload_single_video(
         while response is None:
             _, response = request.next_chunk()
     except Exception:
-        # Fallback se il parametro publishToSubscriptionsFeed non e accettato dalla versione client
         body["status"].pop("publishToSubscriptionsFeed", None)
         media_fb = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
         request = youtube.videos().insert(part="snippet,status", body=body, media_body=media_fb)
@@ -940,14 +938,14 @@ def _upload_single_video(
     return video_id
 
 
-
-def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
+def _record_youtube_ids_in_history(video_ids, song_data, channel_label, published_at=""):
     if not video_ids:
         return
     history = []
     if os.path.exists(HISTORY_FILE):
         with open(HISTORY_FILE, "r", encoding="utf-8") as f:
             history = json.load(f)
+    pub_iso = published_at or datetime.now(timezone.utc).isoformat()
     matched = False
     if IDEA_ID:
         for item in history:
@@ -957,6 +955,7 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
                 item["prompt_version"] = _get_prompt_version()
                 item["bpm"] = song_data.get("bpm")
                 item["thumbnail_hook"] = song_data.get("thumbnail_hook")
+                item["yt_published_at"] = pub_iso
                 matched = True
                 break
     if not matched:
@@ -970,9 +969,11 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label):
             "prompt_version": _get_prompt_version(),
             "bpm": song_data.get("bpm"),
             "thumbnail_hook": song_data.get("thumbnail_hook"),
+            "yt_published_at": pub_iso,
         })
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2, ensure_ascii=False)
+
 
 def _ensure_ai_disclosure_in_description(description: str) -> str:
     desc = str(description or "").strip()
@@ -1018,7 +1019,6 @@ def _select_best_playlist_id(youtube, song_data: dict, channel_label: str) -> tu
             continue
 
         score = 0
-        # Match parole chiave significative del titolo playlist
         for tok in set(w for w in pl_title.lower().split() if len(w) >= 3):
             if tok in haystack:
                 score += 3
@@ -1125,7 +1125,6 @@ def strip_parenthetical_cues(text: str) -> str:
     out_lines = []
     for line in raw.splitlines():
         cleaned = re.sub(r"\([^()]*\)", "", line)
-        # Ripassa eventuali parentesi rimaste annidate
         for _ in range(3):
             prev = cleaned
             cleaned = re.sub(r"\([^()]*\)", "", cleaned)
@@ -1212,7 +1211,6 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         preferred_weekdays=best_days,
         booked_datetimes_utc=booked_yt,
     )
-    # Lo Short esce 30 minuti dopo il video 16:9 sullo stesso giorno scelto
     yt_long_dt = datetime.fromisoformat(yt_long_utc.replace("Z", "+00:00"))
     yt_short_dt = yt_long_dt + timedelta(minutes=30)
     yt_short_utc = yt_short_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1284,13 +1282,12 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                 "is_short": is_short,
                 "url": url_watch,
                 "title": title,
-                "description": desc,
+                "description": _ensure_ai_disclosure_in_description(desc),
                 "tags": tags,
             })
         except Exception as e:
             print(f"[!] Errore upload YouTube su {channel_label} per {video_path}: {e}")
 
-    # Cross-linking finale (stile end-screen/card) + commento guida tra Short e Video 16:9
     if len(uploaded_entries) >= 2:
         long_entry = next((e for e in uploaded_entries if not e["is_short"]), None)
         short_entry = next((e for e in uploaded_entries if e["is_short"]), None)
@@ -1301,7 +1298,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             ]
             for entry, peer_url in pairs:
                 cta_block = _build_end_cta_block(song_data, channel_label, entry["is_short"], related_url=peer_url)
-                updated_desc = f"{entry['description']}\n\n{cta_block}"[:5000]
+                updated_desc = _ensure_ai_disclosure_in_description(f"{entry['description']}\n\n{cta_block}")
                 try:
                     youtube.videos().update(
                         part="snippet",
@@ -1328,11 +1325,12 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             if other:
                 peer_url = other["url"]
         _post_pinned_style_comment(youtube, entry["video_id"], song_data, entry["is_short"], related_url=peer_url)
+
     if uploaded_links:
         links_path = os.path.join(OUTPUT_DIR, "youtube_links.txt")
         with open(links_path, "w", encoding="utf-8") as f:
             f.write("\n".join(uploaded_links) + "\n")
-    _record_youtube_ids_in_history(uploaded_video_ids, song_data, channel_label)
+    _record_youtube_ids_in_history(uploaded_video_ids, song_data, channel_label, published_at=yt_long_utc)
 
 
 # ============================================================

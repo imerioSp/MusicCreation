@@ -66,9 +66,9 @@ def load_learned_idea_rules():
         return ""
 
 def generate_new_ideas(history):
-    approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-20:]
-    rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-20:]
-    all_titles = [h["title"] for h in history][-120:]
+    approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-12:]
+    rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-12:]
+    all_titles = [h["title"] for h in history][-80:]
 
     prompt = f"""
 Data odierna: {datetime.date.today().isoformat()}.
@@ -133,8 +133,9 @@ def send_to_telegram(idea):
     )
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
-        "text": text,
+        "text": text[:3900],
         "parse_mode": "HTML",
+        "disable_web_page_preview": True,
         "reply_markup": {
             "inline_keyboard": [[
                 {"text": "✅ Approva e Genera", "callback_data": f"approve:{idea['id']}"},

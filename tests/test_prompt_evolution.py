@@ -83,5 +83,56 @@ class TestPromptEvolution(unittest.TestCase):
                 os.chdir(cwd)
 
 
+
+    def test_evolve_root_schema_preserves_top_examples_and_clean_rules(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cwd = os.getcwd()
+            try:
+                os.chdir(tmpdir)
+                Path("history.json").write_text(
+                    json.dumps([
+                        {"status": "approved", "channel": "ItPhonk", "title": "Track A", "yt_stats": {"score": 90}},
+                        {"status": "rejected", "channel": "ItPhonk", "title": "Track B"},
+                    ]),
+                    encoding="utf-8",
+                )
+                pfile = Path("prompts.json")
+                pfile.write_text(
+                    json.dumps({
+                        "version": 2,
+                        "songwriting": {
+                            "itphonk": {
+                                "learned_guidelines": ["Regola 1 (mai #fyp)"],
+                                "top_examples": ["Ciao sono Enrico Papi Funk"],
+                            }
+                        },
+                    }),
+                    encoding="utf-8",
+                )
+
+                class FakeResp:
+                    parsed = pe.EvolvedGuidelines(
+                        sections={"songwriting.itphonk.learned_guidelines": ["Hook forte (mai #fyp) (regia: urlo)"]},
+                        change_summary="Hook affinato.",
+                    )
+                    text = ""
+
+                class FakeClient:
+                    def __init__(self, api_key=None):
+                        self.models = type("M", (), {"generate_content": lambda self, **kw: FakeResp()})()
+
+                with patch.dict(os.environ, {"GOOGLE_API_KEY": "fake"}), patch.object(pe.genai, "Client", FakeClient):
+                    res = pe.evolve_prompt_file("music", "prompts.json", min_signals=1)
+
+                self.assertIn("v3", res)
+                updated = json.loads(pfile.read_text(encoding="utf-8"))
+                self.assertNotIn("guidelines", updated)
+                self.assertEqual(updated["songwriting"]["itphonk"]["top_examples"], ["Ciao sono Enrico Papi Funk"])
+                rule0 = updated["songwriting"]["itphonk"]["learned_guidelines"][0]
+                self.assertIn("(mai #fyp)", rule0)
+                self.assertNotIn("(regia:", rule0)
+            finally:
+                os.chdir(cwd)
+
 if __name__ == "__main__":
     unittest.main()

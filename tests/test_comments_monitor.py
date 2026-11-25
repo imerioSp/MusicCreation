@@ -84,5 +84,29 @@ class TestCommentsMonitor(unittest.TestCase):
         mock_yt.comments().insert.assert_called_once()
 
 
+
+    def test_fetch_youtube_new_comments_skips_prefixed_seen_id(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [{
+                "snippet": {
+                    "topLevelComment": {
+                        "id": "c_seen_before",
+                        "snippet": {
+                            "authorChannelId": {"value": "CH_FAN"},
+                            "authorDisplayName": "Fan",
+                            "videoId": "v1",
+                            "textOriginal": "Bellissimo brano!",
+                        },
+                    }
+                }
+            }]
+        }
+        seen = {"yt_c_seen_before"}
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("itphonk", seen)
+        self.assertEqual(out, [])
+
 if __name__ == "__main__":
     unittest.main()

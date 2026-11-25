@@ -141,6 +141,8 @@ def refresh_youtube_stats(history: list[dict]) -> int:
             }
             raw["days_online"] = round(days_online, 1)
             raw["score"] = compute_normalized_score(raw, days_online)
+            if pub_str:
+                raw["published_at"] = pub_str
             stats_by_id[v["id"]] = raw
 
     updated = 0
@@ -157,6 +159,8 @@ def refresh_youtube_stats(history: list[dict]) -> int:
                 agg["likes"] += stats_by_id[vid]["likes"]
                 agg["comments"] += stats_by_id[vid]["comments"]
                 agg["score"] = round(agg["score"] + stats_by_id[vid]["score"], 2)
+                if stats_by_id[vid].get("published_at") and not agg.get("published_at"):
+                    agg["published_at"] = stats_by_id[vid]["published_at"]
         if found:
             item["yt_stats"] = agg
             updated += 1
@@ -189,7 +193,7 @@ def check_rollback(history: list[dict], current_prompts: dict) -> tuple[bool, st
     prev_scores = [
         h["yt_stats"]["score"]
         for h in history
-        if h.get("prompt_version") == cur_ver - 1 and h.get("yt_stats", {}).get("views", 0) > 0
+        if h.get("prompt_version") == int(prev_snap.get("version", cur_ver - 1)) and h.get("yt_stats", {}).get("views", 0) > 0
     ]
 
     if len(cur_scores) >= 3 and len(prev_scores) >= 3:
@@ -236,10 +240,11 @@ def optimize_prompts(history: list[dict], current_prompts: dict) -> tuple[dict, 
     rejected = [h for h in history if h.get("status") == "rejected"][-10:]
 
     def _compact(items):
-        return [
-            {
+        out = []
+        for t in items:
+            rec = {
                 "title": t.get("title"),
-                "channel": t.get("channel"),
+                "ch": t.get("channel"),
                 "genre": t.get("genre"),
                 "market": t.get("market"),
                 "bpm": t.get("bpm"),
@@ -247,8 +252,8 @@ def optimize_prompts(history: list[dict], current_prompts: dict) -> tuple[dict, 
                 "rating": t.get("quality_rating"),
                 "stats": t.get("yt_stats"),
             }
-            for t in items
-        ]
+            out.append({k: v for k, v in rec.items() if v not in (None, "", {})})
+        return out
 
     prompt = f"""
 Sei un Meta-Prompt Engineer specializzato in musica virale AI (YouTube Shorts, TikTok, Spotify).
@@ -261,7 +266,7 @@ REGOLE RIGIDE:
 - Ottimizza separatamente ItPhonk, spim ai project e Traduzioni Multilingua (sfruttando il campo market/lingua).
 
 PROMPTS ATTUALI:
-{json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, indent=2, ensure_ascii=False)}
+{json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, ensure_ascii=False, separators=(",", ":"))}
 
 TOP 5 YOUTUBE (score normalizzato views/giorno + engagement):
 {json.dumps(_compact(top_tracks), ensure_ascii=False)}

@@ -9,8 +9,8 @@ on:
         default: "false"
         type: string
   schedule:
-    # Ogni domenica alle 07:00 UTC prima del weekly pulse
-    - cron: '0 7 * * 0'
+    # Ogni domenica alle 21:00 UTC (dopo optimize_prompts 20:00 e optimize_gmail_prompts 20:30)
+    - cron: '0 21 * * 0'
 
 permissions:
   contents: write
@@ -25,11 +25,13 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-      - run: pip install google-genai pydantic
+      - run: pip install google-genai pydantic requests
 
       - name: Run Unified Prompt Evolution
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           EVOLVE_FORCE: ${{ github.event.inputs.force }}
         run: python -u prompt_evolution.py
 

@@ -1,15 +1,25 @@
+import copy
+from datetime import datetime, timezone
 import json
 import os
 import re
 import time
-from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+import requests
 
 TEXT_MODEL = os.environ.get("EVOLUTION_TEXT_MODEL", "gemini-3.8-flash")
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+
+META_KEYS = {"previous_snapshot", "version", "last_updated", "top_examples"}
+_AI_CUE_PARENS_RE = re.compile(
+    r"\(\s*(?:regia|cue|voce|voice|intro|outro|beat|drop|sfx|spoken|whisper|synth|fade)\b[^()]*\)",
+    re.IGNORECASE,
+)
 
 
 class EvolvedGuidelines(BaseModel):
@@ -33,12 +43,30 @@ def save_json(path: str, data):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
+def _days_since_update(raw_ts: str) -> float:
+    if not raw_ts or str(raw_ts).strip().lower() == "init":
+        return 999.0
+    s = str(raw_ts).strip()
+    for fmt in (None, "%Y-%m-%d %H:%M UTC", "%Y-%m-%d"):
+        try:
+            if fmt is None:
+                dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            else:
+                dt = datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return max(0.0, (datetime.now(timezone.utc) - dt).total_seconds() / 86400.0)
+        except Exception:
+            continue
+    return 999.0
+
+
 def clean_rule_list(rules, max_items: int = 6, max_len: int = 150) -> List[str]:
     out: List[str] = []
     seen = set()
     for r in rules or []:
-        s = re.sub(r"\s+", " ", str(r or "")).strip()
-        s = re.sub(r"\([^()]{1,60}\)", "", s).strip()
+        s = _AI_CUE_PARENS_RE.sub("", str(r or ""))
+        s = re.sub(r"\s+", " ", s).strip()
         if not s:
             continue
         clipped = s[:max_len].rstrip(" ,;")
@@ -52,54 +80,38 @@ def clean_rule_list(rules, max_items: int = 6, max_len: int = 150) -> List[str]:
     return out
 
 
-def _extract_flat_sections(guidelines: dict) -> Dict[str, List[str]]:
-    """Appiattisce in modo deterministico sezioni annidate a 1-2 livelli in 'sezione' -> [regole]."""
+def _extract_flat_sections(node: dict, prefix: str = "") -> Dict[str, List[str]]:
+    """Appiattisce ricorsivamente le liste di regole preservando la gerarchia reale del file JSON."""
     result: Dict[str, List[str]] = {}
-    if not isinstance(guidelines, dict):
+    if not isinstance(node, dict):
         return result
-    for k, v in guidelines.items():
-        if k in ("previous_snapshot", "version", "last_updated", "top_examples"):
+    for k, v in node.items():
+        if k in META_KEYS:
             continue
-        if isinstance(v, list):
-            result[str(k)] = clean_rule_list(v)
+        full_k = f"{prefix}.{k}" if prefix else str(k)
+        if isinstance(v, list) and all(isinstance(x, str) for x in v):
+            result[full_k] = clean_rule_list(v)
         elif isinstance(v, dict):
-            for sub_k, sub_v in v.items():
-                if isinstance(sub_v, list):
-                    result[f"{k}.{sub_k}"] = clean_rule_list(sub_v)
+            result.update(_extract_flat_sections(v, full_k))
     return result
 
 
-def _reconstruct_nested(original_guidelines: dict, flat_updates: Dict[str, List[str]]) -> dict:
-    """Ricompone la struttura originale delle linee guida preservando le chiavi esistenti."""
-    if not isinstance(original_guidelines, dict):
-        return {k: clean_rule_list(v) for k, v in flat_updates.items()}
-
+def _reconstruct_nested(original_node: dict, flat_updates: Dict[str, List[str]], prefix: str = "") -> dict:
+    """Ricompone la struttura originale preservando chiavi annidate e top_examples."""
+    if not isinstance(original_node, dict):
+        return {}
     out = {}
-    for k, v in original_guidelines.items():
-        if k in ("previous_snapshot", "version", "last_updated", "top_examples"):
+    for k, v in original_node.items():
+        if k in META_KEYS:
+            out[k] = copy.deepcopy(v)
             continue
-        if isinstance(v, list):
-            out[k] = clean_rule_list(flat_updates.get(k, v))
+        full_k = f"{prefix}.{k}" if prefix else str(k)
+        if isinstance(v, list) and all(isinstance(x, str) for x in v):
+            out[k] = clean_rule_list(flat_updates.get(full_k, v))
         elif isinstance(v, dict):
-            sub_out = {}
-            for sub_k, sub_v in v.items():
-                flat_key = f"{k}.{sub_k}"
-                if isinstance(sub_v, list):
-                    sub_out[sub_k] = clean_rule_list(flat_updates.get(flat_key, sub_v))
-                else:
-                    sub_out[sub_k] = sub_v
-            out[k] = sub_out
+            out[k] = _reconstruct_nested(v, flat_updates, full_k)
         else:
-            out[k] = v
-
-    for fk, fv in flat_updates.items():
-        if "." in fk:
-            top_k, sub_k = fk.split(".", 1)
-            out.setdefault(top_k, {})
-            if isinstance(out[top_k], dict) and sub_k not in out[top_k]:
-                out[top_k][sub_k] = clean_rule_list(fv)
-        elif fk not in out:
-            out[fk] = clean_rule_list(fv)
+            out[k] = copy.deepcopy(v)
     return out
 
 
@@ -108,7 +120,7 @@ def check_and_apply_rollback(cfg: dict, scores_by_version: Dict[int, List[float]
     if not isinstance(cfg, dict):
         return None
     snap = cfg.get("previous_snapshot")
-    if not isinstance(snap, dict) or not snap.get("guidelines"):
+    if not isinstance(snap, dict):
         return None
     cur_ver = int(cfg.get("version") or 1)
     prev_ver = int(snap.get("version") or (cur_ver - 1))
@@ -119,7 +131,12 @@ def check_and_apply_rollback(cfg: dict, scores_by_version: Dict[int, List[float]
     avg_cur = sum(cur_scores) / len(cur_scores)
     avg_prev = sum(prev_scores) / len(prev_scores)
     if avg_cur < avg_prev - drop_threshold:
-        cfg["guidelines"] = snap["guidelines"]
+        if "guidelines" in snap and isinstance(snap["guidelines"], dict):
+            cfg["guidelines"] = copy.deepcopy(snap["guidelines"])
+        else:
+            for k, v in snap.items():
+                if k not in ("version", "last_updated", "previous_snapshot"):
+                    cfg[k] = copy.deepcopy(v)
         cfg["version"] = cur_ver + 1
         cfg["last_updated"] = datetime.now(timezone.utc).isoformat()
         cfg["previous_snapshot"] = None
@@ -147,10 +164,10 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["rejected_reasons"].append(f"{ch}:{title}")
                 yt_stats = h.get("yt_stats") or {}
                 if isinstance(yt_stats, dict) and "score" in yt_stats:
-                    scored.append((float(yt_stats.get("score") or 0), f"{ch}:{title} (score={yt_stats.get('score')})"))
+                    scored.append((float(yt_stats.get("score") or 0), f"{ch}:{title} ({yt_stats.get('score')})"))
             scored.sort(key=lambda x: x[0], reverse=True)
             signals["wins"] = [x[1] for x in scored[:4]]
-            signals["losses"] = [x[1] for x in scored[-4:]]
+            signals["losses"] = [x[1] for x in scored[-4:]] if len(scored) > 4 else []
 
     if domain == "social":
         soc_props = load_json("social_audit_proposals.json", [])
@@ -172,7 +189,7 @@ def _build_compact_signals(domain: str) -> dict:
             evals = [h for h in yt_hist if isinstance(h, dict) and h.get("evaluated") and "delta_vpd_pct" in h]
             evals.sort(key=lambda x: float(x.get("delta_vpd_pct") or 0), reverse=True)
             signals["wins"] = [f"{e.get('channel')}:{e.get('video_id')} ({float(e.get('delta_vpd_pct')):+.1f}%)" for e in evals[:4]]
-            signals["losses"] = [f"{e.get('channel')}:{e.get('video_id')} ({float(e.get('delta_vpd_pct')):+.1f}%)" for e in evals[-4:]]
+            signals["losses"] = [f"{e.get('channel')}:{e.get('video_id')} ({float(e.get('delta_vpd_pct')):+.1f}%)" for e in evals[-4:]] if len(evals) > 4 else []
         yt_props = load_json("yt_audit_proposals.json", [])
         if isinstance(yt_props, list):
             for p in reversed(yt_props):
@@ -185,10 +202,17 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["rejected_reasons"].append(f"{nt} — {((p.get('proposed') or {}).get('rationale') or '')[:60]}")
 
     if domain == "gmail":
-        cur_hist = load_json("curators_history.json", {})
-        if isinstance(cur_hist, dict):
-            replied = [k for k, v in cur_hist.items() if isinstance(v, dict) and v.get("replied")]
-            signals["wins"] = [f"risposta_curatore:{k}" for k in replied[-5:]]
+        cur_hist = load_json("curators_history.json", [])
+        if isinstance(cur_hist, list):
+            for c in reversed(cur_hist):
+                if not isinstance(c, dict):
+                    continue
+                out = c.get("reply_outcome")
+                lbl = f"{c.get('artist', '')}:{c.get('playlist_name') or c.get('to_email', '')}"[:55]
+                if out in ("positive_added", "needs_assets") and len(signals["wins"]) < 5:
+                    signals["wins"].append(f"crm_{out}:{lbl}")
+                elif out in ("rejected", "paid_pitch_scam") and len(signals["losses"]) < 5:
+                    signals["losses"].append(f"crm_{out}:{lbl}")
         mails = load_json("pending_emails.json", [])
         if isinstance(mails, list):
             for m in reversed(mails):
@@ -199,23 +223,40 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["approved_titles"].append(subj)
                 elif m.get("status") in ("rejected", "discarded") and len(signals["rejected_reasons"]) < 5:
                     signals["rejected_reasons"].append(subj)
+        unsubs = load_json("pending_unsubscribes.json", [])
+        if isinstance(unsubs, list):
+            for u in reversed(unsubs):
+                if not isinstance(u, dict):
+                    continue
+                snd = str(u.get("sender_name") or u.get("sender_email") or "")[:35]
+                if u.get("status") in ("unsubscribed", "manual_link_sent") and len(signals["approved_titles"]) < 6:
+                    signals["approved_titles"].append(f"unsub:{snd}")
+                elif u.get("status") == "kept" and len(signals["rejected_reasons"]) < 6:
+                    signals["rejected_reasons"].append(f"keep:{snd}")
 
     signals["approved_titles"] = signals["approved_titles"][-5:]
     signals["rejected_reasons"] = signals["rejected_reasons"][-5:]
     return signals
 
 
-def evolve_prompt_file(domain: str, prompt_path: str, min_signals: int = 2, force: bool = False) -> str:
+def evolve_prompt_file(
+    domain: str,
+    prompt_path: str,
+    min_signals: int = 2,
+    force: bool = False,
+    cooldown_days: float = 0.0,
+) -> str:
     """Evolve in modo incrementale un file di prompt JSON con rollback automatico e risparmio token."""
     cfg = load_json(prompt_path, None)
     if not isinstance(cfg, dict):
         return f"⏭️ {prompt_path}: file non presente o non valido."
 
     cfg.setdefault("version", 1)
-    cfg.setdefault("guidelines", {})
+    if not force and cooldown_days > 0 and _days_since_update(cfg.get("last_updated", "")) < cooldown_days:
+        return f"⏭️ {prompt_path} (v{cfg['version']}): già aggiornato negli ultimi {int(cooldown_days)} giorni."
+
     signals = _build_compact_signals(domain)
 
-    # Verifica eventuale rollback prima di evolvere
     scores_by_ver: Dict[int, List[float]] = {}
     if domain == "yt_audit":
         for h in load_json("yt_audit_history.json", []):
@@ -240,22 +281,20 @@ def evolve_prompt_file(domain: str, prompt_path: str, min_signals: int = 2, forc
     if not api_key:
         return f"⚠️ {prompt_path}: GOOGLE_API_KEY non impostata."
 
-    flat_current = _extract_flat_sections(cfg["guidelines"])
-    prompt = f"""
-Sei un Prompt Optimization Engineer per un sistema automatizzato di produzione e distribuzione musicale AI.
-Migliora le linee guida operative per il dominio "{domain}" usando SOLO i segnali sintetici qui sotto.
+    uses_guidelines_wrapper = isinstance(cfg.get("guidelines"), dict)
+    target_root = cfg["guidelines"] if uses_guidelines_wrapper else cfg
+    flat_current = _extract_flat_sections(target_root)
+    if not flat_current:
+        return f"⏭️ {prompt_path}: nessuna sezione regole trovata."
 
-LINEE GUIDA ATTUALI:
-{json.dumps(flat_current, ensure_ascii=False)}
-
-SEGNALI OSSERVATI:
-{json.dumps(signals, ensure_ascii=False)}
-
-REGOLE:
-1. Mantieni le stesse chiavi di sezione presenti in LINEE GUIDA ATTUALI.
-2. Ogni regola deve essere concreta, azionabile, senza markup e lunga al massimo 150 caratteri (max 6 regole per sezione).
-3. Rafforza ciò che funziona ("wins" / "approved_titles") e riduci pattern deboli o scartati ("losses" / "rejected_reasons").
-"""
+    prompt = (
+        f'Sei un Prompt Optimization Engineer per un sistema musicale AI. Migliora le linee guida "{domain}" usando i segnali reali.\n'
+        f'ATTUALI:{json.dumps(flat_current, ensure_ascii=False, separators=(",", ":"))}\n'
+        f'SEGNALI:{json.dumps(signals, ensure_ascii=False, separators=(",", ":"))}\n'
+        'REGOLE: 1) Mantieni esattamente le stesse chiavi di sezione. '
+        '2) Max 6 regole concrete e brevi (<=150 char, zero markdown) per sezione. '
+        '3) Rafforza wins/approved e riduci pattern presenti in losses/rejected.'
+    )
 
     client = genai.Client(api_key=api_key)
     last_err = None
@@ -281,25 +320,36 @@ REGOLE:
         return f"❌ {prompt_path}: errore evoluzione ({str(last_err)[:120]})."
 
     cur_ver = int(cfg.get("version") or 1)
-    cfg["previous_snapshot"] = {
-        "version": cur_ver,
-        "guidelines": cfg["guidelines"],
-    }
+    if uses_guidelines_wrapper:
+        cfg["previous_snapshot"] = {
+            "version": cur_ver,
+            "guidelines": copy.deepcopy(cfg["guidelines"]),
+        }
+        cfg["guidelines"] = _reconstruct_nested(cfg["guidelines"], upd.sections)
+    else:
+        snapshot = {k: copy.deepcopy(v) for k, v in cfg.items() if k != "previous_snapshot"}
+        rebuilt = _reconstruct_nested(snapshot, upd.sections)
+        cfg.clear()
+        cfg.update(rebuilt)
+        cfg["previous_snapshot"] = snapshot
+
     cfg["version"] = cur_ver + 1
-    cfg["last_updated"] = datetime.now(timezone.utc).isoformat()
-    cfg["guidelines"] = _reconstruct_nested(cfg["guidelines"], upd.sections)
+    cfg["last_updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     save_json(prompt_path, cfg)
     return f"✅ {prompt_path} → <b>v{cfg['version']}</b>: {upd.change_summary}"
 
 
 def evolve_all_domains(force: bool = False) -> List[str]:
     targets = [
-        ("music", "prompts.json", 2),
-        ("social", "social_audit_prompts.json", 2),
-        ("yt_audit", "yt_audit_prompts.json", 2),
-        ("gmail", "gmail_prompts.json", 2),
+        ("music", "prompts.json", 2, 5.0),
+        ("social", "social_audit_prompts.json", 2, 5.0),
+        ("yt_audit", "yt_audit_prompts.json", 2, 5.0),
+        ("gmail", "gmail_prompts.json", 2, 5.0),
     ]
-    results = [evolve_prompt_file(dom, path, min_sig, force=force) for dom, path, min_sig in targets]
+    results = [
+        evolve_prompt_file(dom, path, min_sig, force=force, cooldown_days=cd)
+        for dom, path, min_sig, cd in targets
+    ]
     try:
         import smart_scheduler as ss
         results.append(ss.adapt_schedule_profile())
@@ -308,7 +358,25 @@ def evolve_all_domains(force: bool = False) -> List[str]:
     return results
 
 
+def _notify_telegram(lines: List[str]):
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    if not any(ln.startswith(("✅", "⏪")) for ln in lines):
+        return
+    text = "🧬 <b>Auto-Evoluzione Flussi &amp; Orari</b>\n\n" + "\n".join(lines)
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+            json={"chat_id": TELEGRAM_CHAT_ID, "text": text[:3900], "parse_mode": "HTML"},
+            timeout=15,
+        )
+    except Exception as e:
+        print(f"[!] Errore notifica Telegram prompt_evolution: {e}")
+
+
 if __name__ == "__main__":
     force_flag = os.environ.get("EVOLVE_FORCE", "").strip().lower() in ("1", "true", "yes")
-    for line in evolve_all_domains(force=force_flag):
+    res_lines = evolve_all_domains(force=force_flag)
+    for line in res_lines:
         print(line)
+    _notify_telegram(res_lines)

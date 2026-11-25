@@ -1,12 +1,13 @@
 import html
-import json
 import os
+import re
 import time
 from typing import Literal
-import requests
+
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
+import requests
 
 import notify_buffer as nb
 import yt_audit_common as yac
@@ -19,6 +20,8 @@ SEEN_COMMENTS_FILE = "seen_comments.json"
 PENDING_REPLIES_FILE = "pending_comment_replies.json"
 MODEL = "gemini-3.8-flash"
 MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
+
+SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
 
@@ -42,6 +45,17 @@ def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
     raise RuntimeError(f"Gemini comments fallito dopo {retries} tentativi: {last_err}") from last_err
 
 
+def _is_obvious_spam_or_empty(text: str) -> bool:
+    raw = str(text or "").strip()
+    low = raw.lower()
+    if any(p in low for p in SPAM_PATTERNS):
+        return True
+    plain_alnum = re.sub(r"[^\w\s]", "", raw).strip()
+    if len(plain_alnum) < 3 and "?" not in raw:
+        return True
+    return False
+
+
 def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict]:
     """Recupera i commenti recenti sui video del canale YouTube non ancora processati."""
     yt = yac.get_youtube_service(channel_key)
@@ -57,11 +71,15 @@ def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dic
     except Exception:
         own_channel_id = ""
 
+    if not own_channel_id:
+        print(f"[YT Comments] Channel ID non risolto per {artist_label}, salto.")
+        return []
+
     comments_out = []
     try:
         resp = yt.commentThreads().list(
             part="snippet",
-            allThreadsRelatedToChannelId=own_channel_id or "mine",
+            allThreadsRelatedToChannelId=own_channel_id,
             maxResults=40,
             order="time",
             textFormat="plainText",
@@ -73,12 +91,14 @@ def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dic
     for item in resp.get("items", []):
         top = (item.get("snippet") or {}).get("topLevelComment") or {}
         cid = top.get("id") or item.get("id", "")
+        uid = f"yt_{cid}"
         snip = top.get("snippet") or {}
         author_ch = snip.get("authorChannelId", {}).get("value", "")
-        if not cid or cid in seen_ids:
+        if not cid or cid in seen_ids or uid in seen_ids:
             continue
-        if own_channel_id and author_ch == own_channel_id:
+        if author_ch == own_channel_id:
             seen_ids.add(cid)
+            seen_ids.add(uid)
             continue
 
         vid = snip.get("videoId", "")
@@ -87,7 +107,7 @@ def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dic
             continue
 
         comments_out.append({
-            "id": f"yt_{cid}",
+            "id": uid,
             "raw_comment_id": cid,
             "platform": "youtube",
             "channel": channel_key,
@@ -164,7 +184,7 @@ def fetch_buffer_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict
                     raw_id = str(cnode.get("id") or "")
                     uid = f"buf_{svc}_{raw_id}"
                     ctext = str(cnode.get("text") or "").strip()
-                    if not raw_id or not ctext or uid in seen_ids:
+                    if not raw_id or not ctext or uid in seen_ids or raw_id in seen_ids:
                         continue
                     found.append({
                         "id": uid,
@@ -178,14 +198,13 @@ def fetch_buffer_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict
                         "text": ctext[:600],
                     })
         except Exception:
-            # Alcuni account/piani Buffer non espongono comments via GraphQL: non blocca il flusso
             continue
 
     return found
 
 
 def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
-    """Valuta se rispondere e genera una risposta perfetta da Social Media Manager nella lingua del commento."""
+    """Valuta se rispondere e genera una risposta naturale da SMM nella lingua del commento."""
     artist = comment.get("artist", "spim ai project")
     platform = comment.get("platform", "youtube")
     vibe_guide = (
@@ -194,22 +213,12 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
         else "spim ai project: stile fresco, ironico, coinvolgente su meme, remix e traduzioni multilingua."
     )
 
-    prompt = f"""
-Sei un Senior Social Media Manager per il progetto musicale AI "{artist}" su {platform.upper()}.
-Linea editoriale: {vibe_guide}
-
-COMMENTO RICEVUTO:
-- Autore: {comment.get('author', 'Utente')}
-- Testo: "{comment.get('text', '')}"
-
-Compito:
-1. Decidi "should_reply" (true/false):
-   - Rispondi (true) se il commento è una domanda, chiede una traduzione/remix/lingua o un nuovo brano, esprime entusiasmo/feedback reale, o coinvolge amici.
-   - NON rispondere (false) se è spam, link promozionali/truffe, bot o semplice emoji/parola vuota senza gancio conversazionale.
-2. Classifica "category" con uno tra: "question", "request_idea_lang", "hype_feedback", "spam_bot", "low_value".
-3. Scrivi "reason_it" (1 frase breve in italiano).
-4. Se should_reply=true, scrivi "reply_text" nella STESSA LINGUA del commento (breve, naturale, zero frasi robotiche o hashtag eccessivi; max 220 caratteri su TikTok/IG, max 350 su YouTube; se chiede un brano/lingua ringrazia e segnala che è annotato per i prossimi drop). Se should_reply=false, lascia "reply_text" vuoto "".
-"""
+    prompt = (
+        f'SMM per "{artist}" su {platform.upper()}. Stile: {vibe_guide}\n'
+        f'Autore: {comment.get("author", "Utente")} | Commento: "{comment.get("text", "")}"\n'
+        'Rispondi solo se domanda, richiesta brano/lingua, hype o feedback reale (no spam/bot/vuoto). '
+        'Usa STESSA LINGUA del commento, naturale, zero frasi robotiche (max 220 char IG/TikTok, max 350 YT).'
+    )
     resp = _call_with_retry(
         lambda: client.models.generate_content(
             model=MODEL,
@@ -247,7 +256,8 @@ def send_telegram_html(text: str, reply_markup: dict | None = None):
 
 def main():
     seen_map = yac.load_json(SEEN_COMMENTS_FILE, {})
-    seen_ids = set(seen_map.get("ids", []))
+    seen_order = list(dict.fromkeys(seen_map.get("ids", [])))
+    seen_ids = set(seen_order)
     pending = yac.load_json(PENDING_REPLIES_FILE, [])
 
     incoming = []
@@ -255,23 +265,29 @@ def main():
         incoming.extend(fetch_youtube_new_comments(ch, seen_ids))
         incoming.extend(fetch_buffer_new_comments(ch, seen_ids))
 
+    for new_id in seen_ids:
+        if new_id not in seen_order:
+            seen_order.append(new_id)
+
     if not incoming:
         print("Nessun nuovo commento da valutare.")
-        seen_map["ids"] = list(seen_ids)[-1000:]
+        seen_map["ids"] = seen_order[-1000:]
         yac.save_json(SEEN_COMMENTS_FILE, seen_map)
         return
 
     ts = int(time.time())
     proposed_count = 0
 
-    import re as _re
     for idx, c in enumerate(incoming, start=1):
-        seen_ids.add(c["id"])
+        for k_id in (c["id"], c.get("raw_comment_id", "")):
+            if k_id and k_id not in seen_ids:
+                seen_ids.add(k_id)
+                seen_order.append(k_id)
+
         if proposed_count >= MAX_REPLIES_PER_RUN:
             continue
-        plain_alnum = _re.sub(r"[^\w\s]", "", str(c.get("text") or "")).strip()
-        if len(plain_alnum) < 3 and "?" not in str(c.get("text") or ""):
-            print(f"[SMM] Pre-filtro salto commento {c['id']}: testo troppo breve/emoji.")
+        if _is_obvious_spam_or_empty(c.get("text", "")):
+            print(f"[SMM] Pre-filtro salto commento {c['id']}: testo breve/emoji o link spam.")
             continue
 
         decision = evaluate_comment_with_smm(c)
@@ -319,7 +335,7 @@ def main():
         }
         send_telegram_html(msg, reply_markup=kb)
 
-    seen_map["ids"] = list(seen_ids)[-1000:]
+    seen_map["ids"] = seen_order[-1000:]
     yac.save_json(SEEN_COMMENTS_FILE, seen_map)
     if len(pending) > 100:
         pending = pending[-100:]

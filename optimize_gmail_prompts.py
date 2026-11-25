@@ -130,7 +130,7 @@ REGOLE RIGIDE:
 - Scrivi in italiano chiaro e sintetico.
 
 PROMPTS ATTUALI:
-{json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, indent=2, ensure_ascii=False)}
+{json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, ensure_ascii=False, separators=(",", ":"))}
 
 EMAIL CURATORI APPROVATE E INVIATE (piacciono all'utente):
 {json.dumps(_c_mail(sent_mails), ensure_ascii=False)}
@@ -169,6 +169,8 @@ SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
     new_prompts["previous_snapshot"] = snapshot
     new_prompts["digest_guidelines"] = sanitize_rules(res.digest_guidelines, 6)
     new_prompts["billing_guidelines"] = sanitize_rules(res.billing_guidelines, 5)
+    new_prompts.setdefault("curator_guidelines", {})
+    new_prompts.setdefault("curator_guidelines", {})
     new_prompts["curator_guidelines"]["itphonk"] = sanitize_rules(res.itphonk_curators, 7)
     new_prompts["curator_guidelines"]["spim"] = sanitize_rules(res.spim_curators, 7)
     new_prompts["unsubscribe_guidelines"] = sanitize_rules(res.unsubscribe_guidelines, 7)

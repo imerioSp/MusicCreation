@@ -1,18 +1,13 @@
 import os
+from pathlib import Path
 import tempfile
 import unittest
-
-import tempfile as _tempfile
-from pathlib import Path as _Path
-
-_TMP_DIR = _tempfile.TemporaryDirectory()
-_DUMMY_MP4_PATH = str(_Path(_TMP_DIR.name) / 'fake.mp4')
-_Path(_DUMMY_MP4_PATH).write_bytes(b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom')
-import tempfile
-from pathlib import Path as _Path
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 from PIL import Image
+
+_TMP_DIR = tempfile.TemporaryDirectory()
+_DUMMY_MP4_PATH = str(Path(_TMP_DIR.name) / "fake.mp4")
+Path(_DUMMY_MP4_PATH).write_bytes(b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom")
 
 os.environ.setdefault("GOOGLE_API_KEY", "test-key")
 
