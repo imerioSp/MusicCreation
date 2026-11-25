@@ -13,6 +13,7 @@ from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 import imageio_ffmpeg
 from moviepy import AudioFileClip, VideoClip
@@ -880,6 +881,11 @@ def _format_yt_tags_500(tags, max_total_chars: int = 490, max_count: int = 25) -
     return out
 
 
+def _strip_angle_brackets(text) -> str:
+    """YouTube rifiuta titoli/descrizioni che contengono "<" o ">" (invalidTitle/invalidDescription)."""
+    return re.sub(r"[<>]", "", str(text or ""))
+
+
 def _enable_monetization_best_effort(youtube, video_id: str):
     """Tenta l'attivazione monetizzazione se supportata dall'account/API, senza mai bloccare l'upload."""
     try:
@@ -905,6 +911,8 @@ def _upload_single_video(
     notify_subscribers=False,
     enable_monetization=True,
 ):
+    title = _strip_angle_brackets(title)
+    description = _strip_angle_brackets(description)
     clean_desc = _ensure_ai_disclosure_in_description(description) if contains_ai else description[:5000]
     resolved_lang = lang_code or _resolve_lang_code(MARKET)
     clean_tags = _format_yt_tags_500(tags, max_total_chars=490, max_count=25)
@@ -926,19 +934,26 @@ def _upload_single_video(
             **({"publishAt": publish_at} if publish_at else {}),
         },
     }
-    media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
-    try:
+    def _do_upload():
+        media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
         request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-        response = None
-        while response is None:
-            _, response = request.next_chunk()
-    except Exception:
+        resp = None
+        while resp is None:
+            # num_retries: ritenta i chunk su errori 5xx/429 con backoff, senza ricominciare da zero.
+            _, resp = request.next_chunk(num_retries=3)
+        return resp
+
+    try:
+        response = _do_upload()
+    except HttpError as e:
+        # Fallback solo per richiesta rifiutata (400), es. campo publishToSubscriptionsFeed non accettato.
+        # Su quota esaurita/5xx non si ricarica il video: si eviterebbero doppioni e spreco di quota.
+        status_code = getattr(getattr(e, "resp", None), "status", None)
+        if status_code != 400 or "publishToSubscriptionsFeed" not in body["status"]:
+            raise
+        print(f"[!] Upload rifiutato (400), riprovo senza publishToSubscriptionsFeed: {e}")
         body["status"].pop("publishToSubscriptionsFeed", None)
-        media_fb = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True)
-        request = youtube.videos().insert(part="snippet,status", body=body, media_body=media_fb)
-        response = None
-        while response is None:
-            _, response = request.next_chunk()
+        response = _do_upload()
 
     video_id = response["id"]
     if enable_monetization:
@@ -1291,8 +1306,8 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                 "video_id": video_id,
                 "is_short": is_short,
                 "url": url_watch,
-                "title": title,
-                "description": _ensure_ai_disclosure_in_description(desc),
+                "title": _strip_angle_brackets(title),
+                "description": _ensure_ai_disclosure_in_description(_strip_angle_brackets(desc)),
                 "tags": tags,
             })
         except Exception as e:
