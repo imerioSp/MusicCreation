@@ -56,9 +56,13 @@ video_exts = (".mp4", ".mov")
 audio_exts = (".wav", ".mp3", ".m4a", ".flac")
 image_exts = (".jpg", ".jpeg", ".png", ".webp")
 
-tiktok_drive = find_file_url(files, ("tiktok", "9x16", "vertical", "short", "reel"), video_exts)
-instagram_drive = find_file_url(files, ("instagram", "reel", "ig", "9x16", "vertical", "tiktok"), video_exts)
-audio_drive = find_file_url(files, ("master", "final", "audio", "track", "song", "lyria"), audio_exts)
+# Le parole chiave seguono i nomi file prodotti da main.py (<slug>_tiktok_9x16.mp4,
+# <slug>_short_18s_9x16.mp4, <slug>_studio_24bit.wav). Niente chiavi generiche come
+# "ig"/"song"/"track": facevano match dentro lo slug (es. "night", "song_...") e
+# restituivano il video 16:9 o una variante phonk al posto del master.
+tiktok_drive = find_file_url(files, ("_tiktok_9x16", "9x16", "vertical", "reel"), video_exts)
+instagram_drive = find_file_url(files, ("instagram", "_short_18s_9x16", "_tiktok_9x16", "9x16", "vertical"), video_exts)
+audio_drive = find_file_url(files, ("_studio_24bit", "master", "final", "lyria"), audio_exts)
 cover_drive = find_file_url(files, ("cover", "thumb_16x9", "thumb_9x16", "artwork"), image_exts)
 
 title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
