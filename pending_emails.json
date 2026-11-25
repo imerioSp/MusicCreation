@@ -64,7 +64,7 @@
   },
   {
     "id": "m_1795605364_1",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795605364,
     "spotify_url": "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx",
     "sender_account": "itphonk0@gmail.com",
@@ -81,7 +81,11 @@
       "message_id": "1a201e8332c84e49",
       "filename": "distrokid_promocard_10_Lei_Baros%C4%83nel_pe_Bord.jpg",
       "attachment_id": "ANGjdJ-BGinKNS6ie5AFDaUNltzgwxxpVDoji-yIp8rgwaXtF3WRIi-19H7UoX9mmaX4tWUIuSAyU6aH2BWe9kneWlb89Srq4N5_A0_lAbnUhj_1y_ypymlg7qVd5NRaEqWqtCfquTSWcod_7yssh11Lwji4LsKWowy8R34zuUzx3BWNu7iTDsxnSBmeAB6-lCbd71_vy_C9HToS9Fgk-n8HlYEHtb_6x82dV3-opN-ym_PlPAWfI0riXAD-6J7kVkUy3vc0x5JTQSc9xd7zzaJ69Ja22rShpUQ2rtRSw-8C4VbwEapGr6NpOCq9N8SdAXhDfQ7_pcXlVwxRXmjI2A-_hQCHvk4g2Hzu_atPuBkSYCZQsAQoK8PAclSNpeDn1fMFkJOLjuB-zFhfPzDD"
-    }
+    },
+    "sent_at": 1795606077,
+    "gmail_message_id": "1a212765c11ec8c1",
+    "gmail_thread_id": "1a212765c11ec8c1",
+    "rfc_message_id": "<179560607551.2112.11227948450627343954@gmail.com>"
   },
   {
     "id": "m_1795605364_2",
