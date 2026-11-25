@@ -206,6 +206,22 @@ def _short_txt(val, limit=75):
 
 
 def _summarize_pending_item(kind: str, item: dict) -> str:
+    if kind == "yt" and item.get("kind") == "channel_meta":
+        prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
+        cur = item.get("current") if isinstance(item.get("current"), dict) else {}
+        ch_name = _short_txt(cur.get("title") or item.get("channel") or "canale", 30)
+        sc = cur.get("seo_score", "?")
+        n_kw = len(prop.get("new_keywords") or [])
+        lang = f"{prop.get('default_language') or '-'}/{prop.get('country') or '-'}"
+        rat = _short_txt(prop.get("rationale") or "", 70)
+        parts = [
+            f"🏛️ Canale <b>{html.escape(ch_name)}</b> (SEO {html.escape(str(sc))}/100) → "
+            f"nuova desc, {n_kw} keyword, lang/paese <code>{html.escape(lang)}</code>"
+        ]
+        if rat:
+            parts.append(f"    <i>Motivo:</i> {html.escape(rat)}")
+        return "\n".join(parts)
+
     if kind == "yt":
         prop = item.get("proposed") if isinstance(item.get("proposed"), dict) else {}
         cur = item.get("current") if isinstance(item.get("current"), dict) else {}

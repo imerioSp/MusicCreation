@@ -62,6 +62,15 @@ class VideoOptimizationProposal(BaseModel):
     pinned_comment: str = Field(default="", description="Breve domanda/CTA nella lingua del video da fissare nei commenti per stimolare risposte.")
 
 
+class ChannelOptimizationProposal(BaseModel):
+    rationale: str = Field(description="Spiegazione breve in italiano del perche queste modifiche migliorano la SEO del canale.")
+    new_description: str = Field(description="Descrizione SEO del canale (350-950 char, max 1000, keyword principali nei primi 150 char).")
+    new_keywords: List[str] = Field(description="10-18 keyword/frasi chiave SEO per il canale (senza #).")
+    default_language: Optional[str] = Field(default=None, description="Codice ISO lingua principale del canale (es. it, en).")
+    country: Optional[str] = Field(default=None, description="Codice paese ISO-3166 alpha-2 (es. IT, US).")
+    recommended_trailer_video_id: Optional[str] = Field(default=None, description="ID video 16:9 migliore come trailer per non iscritti.")
+
+
 class MetaPromptUpdate(BaseModel):
     itphonk: List[str] = Field(description="Max 7 regole operative brevi (<160 char) per ottimizzare video ItPhonk.")
     spim: List[str] = Field(description="Max 7 regole operative brevi (<160 char) per ottimizzare video spim ai project.")
@@ -847,6 +856,240 @@ def send_proposal_card(p):
         )
 
 
+CHANNEL_COOLDOWN_DAYS = int(os.environ.get("CHANNEL_AUDIT_COOLDOWN_DAYS", "30"))
+CHANNEL_SEO_THRESHOLD = int(os.environ.get("CHANNEL_SEO_THRESHOLD", "85"))
+
+
+def _format_channel_keywords(keywords: List[str], max_chars: int = 480) -> str:
+    """Formatta le keyword canale YouTube racchiudendo tra virgolette le frasi composte."""
+    parts = []
+    seen = set()
+    used = 0
+    for raw in keywords or []:
+        kw = re.sub(r'["<>#]', "", str(raw or "")).strip()
+        kw = re.sub(r"\s+", " ", kw)
+        if not kw or kw.lower() in seen:
+            continue
+        token = f'"{kw}"' if " " in kw else kw
+        add_len = len(token) + (1 if parts else 0)
+        if used + add_len > max_chars:
+            continue
+        seen.add(kw.lower())
+        parts.append(token)
+        used += add_len
+    return " ".join(parts)
+
+
+def fetch_channel_metadata(youtube, channel_key: str) -> Optional[dict]:
+    """Legge i metadati SEO attuali del canale (brandingSettings, snippet, statistics)."""
+    resp = youtube.channels().list(part="snippet,brandingSettings,statistics", mine=True).execute()
+    items = resp.get("items", [])
+    if not items:
+        return None
+    item = items[0]
+    snip = item.get("snippet", {}) or {}
+    brand_ch = (item.get("brandingSettings") or {}).get("channel") or {}
+    stats = item.get("statistics", {}) or {}
+    return {
+        "channel": channel_key,
+        "channel_id": item.get("id", ""),
+        "title": snip.get("title") or brand_ch.get("title") or channel_key,
+        "description": brand_ch.get("description") or snip.get("description") or "",
+        "keywords": brand_ch.get("keywords") or "",
+        "default_language": brand_ch.get("defaultLanguage") or snip.get("defaultLanguage") or "",
+        "country": brand_ch.get("country") or snip.get("country") or "",
+        "unsubscribed_trailer": brand_ch.get("unsubscribedTrailer") or "",
+        "subscribers": int(stats.get("subscriberCount", 0) or 0),
+        "views": int(stats.get("viewCount", 0) or 0),
+        "views_per_day": 0.0,
+    }
+
+
+def channel_seo_health_score(ch_meta: dict) -> int:
+    """Calcola un punteggio SEO 0-100 per i metadati del canale YouTube."""
+    score = 100
+    desc = str(ch_meta.get("description") or "").strip()
+    kw_raw = str(ch_meta.get("keywords") or "").strip()
+    kw_tokens = re.findall(r'"[^"]+"|\S+', kw_raw)
+
+    if len(desc) < 120:
+        score -= 30
+    elif len(desc) < 300:
+        score -= 15
+    elif len(desc) > 1000:
+        score -= 10
+
+    if len(kw_tokens) == 0:
+        score -= 25
+    elif len(kw_tokens) < 8:
+        score -= 15
+
+    if not ch_meta.get("default_language"):
+        score -= 10
+    if not ch_meta.get("country"):
+        score -= 10
+    if not ch_meta.get("unsubscribed_trailer"):
+        score -= 15
+
+    return max(0, min(100, score))
+
+
+def generate_channel_proposal(ch_meta: dict, channel_videos: List[dict], prompts_cfg: dict) -> ChannelOptimizationProposal:
+    """Genera una proposta SEO per i metadati del canale usando Gemini."""
+    ch_key = ch_meta["channel"]
+    ch_rules = (prompts_cfg.get("guidelines") or {}).get(ch_key, [])
+    top_long = sorted(
+        [v for v in channel_videos if v.get("privacy_status") == "public" and not v.get("is_short")],
+        key=lambda x: (x.get("views_per_day", 0.0), x.get("views", 0)),
+        reverse=True,
+    )[:5]
+    top_summary = [
+        {"video_id": v["video_id"], "title": v["title"][:70], "views": v["views"], "vpd": v["views_per_day"]}
+        for v in top_long
+    ]
+    best_trailer_id = top_long[0]["video_id"] if top_long else (ch_meta.get("unsubscribed_trailer") or "")
+
+    prompt = f"""
+Sei un YouTube Channel SEO Strategist. Ottimizza i metadati principali del canale musicale AI "{ch_meta.get('title')}" ({ch_key}).
+
+LINEE GUIDA DEL CANALE:
+{json.dumps(ch_rules, ensure_ascii=False)}
+
+STATO ATTUALE CANALE:
+- Titolo: {ch_meta.get('title')}
+- Descrizione attuale ({len(ch_meta.get('description') or '')} char): {(ch_meta.get('description') or '')[:950]}
+- Keyword attuali: {ch_meta.get('keywords') or '(vuote)'}
+- Lingua default: {ch_meta.get('default_language') or '(non impostata)'} | Paese: {ch_meta.get('country') or '(non impostato)'}
+- Trailer attuale (unsubscribedTrailer): {ch_meta.get('unsubscribed_trailer') or '(nessuno)'}
+- Iscritti: {ch_meta.get('subscribers')} | Views totali: {ch_meta.get('views')}
+
+TOP VIDEO 16:9 DEL CANALE (candidati trailer):
+{json.dumps(top_summary, ensure_ascii=False)}
+
+REGOLE SEO OBBLIGATORIE:
+1. "new_description": 350-900 caratteri (MAX 1000). Inserisci le keyword primarie e la proposta di valore nei primi 150 caratteri (anteprima ricerca). Includi generi/format, invito chiaro all'iscrizione e preserva eventuali link/email già presenti. Nessun tag HTML e niente parentesi di regia AI.
+2. "new_keywords": 10-18 keyword mirate e realistiche (es. italian phonk, brazilian funk, drift phonk, ai music, traduzioni canzoni ai, eurodance meme), senza simbolo # e senza spam.
+3. "default_language" e "country": codici ISO coerenti (es. "it" / "IT" oppure "en" / "IT").
+4. "recommended_trailer_video_id": usa "{best_trailer_id}" se valido, altrimenti uno dei video_id della lista top sopra.
+"""
+
+    def _run_ch():
+        r = client.models.generate_content(
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=ChannelOptimizationProposal,
+            ),
+        )
+        if not r.text:
+            raise ValueError("ChannelOptimizationProposal risposta vuota.")
+        return ChannelOptimizationProposal.model_validate_json(r.text)
+
+    prop = _call_with_retry(_run_ch, label=f"ChannelAudit {ch_key}")
+    prop.new_description = str(prop.new_description or "").strip()[:1000]
+    prop.new_keywords = [re.sub(r'["<>#]', "", str(k)).strip() for k in (prop.new_keywords or []) if str(k).strip()][:18]
+    if prop.country:
+        prop.country = str(prop.country).strip().upper()[:2]
+    if prop.default_language:
+        prop.default_language = str(prop.default_language).strip().lower()[:5]
+    valid_ids = {v["video_id"] for v in top_long}
+    if prop.recommended_trailer_video_id not in valid_ids:
+        prop.recommended_trailer_video_id = best_trailer_id or None
+    return prop
+
+
+def send_channel_proposal_card(p: dict):
+    """Invia su Telegram la scheda di approvazione per i metadati SEO del canale."""
+    cur = p["current"]
+    new = p["proposed"]
+    ch_badge = "🔥 ItPhonk" if p["channel"] == "itphonk" else "🎵 spim ai project"
+    score_before = cur.get("seo_score", 0)
+    kw_str = _format_channel_keywords(new.get("new_keywords", []))
+    trailer_id = new.get("recommended_trailer_video_id") or ""
+    trailer_line = f"🎬 <b>Trailer:</b> https://youtu.be/{html.escape(trailer_id)}\n" if trailer_id else ""
+
+    text = (
+        f"🏛️ <b>AUDIT SEO CANALE — {ch_badge}</b>\n"
+        f"📊 SEO Health attuale: <b>{score_before}/100</b> | 👥 {cur.get('subscribers', 0)} iscritti\n\n"
+        f"<b>Nuova Descrizione ({len(new.get('new_description', ''))}/1000):</b>\n"
+        f"{html.escape(_clip(new.get('new_description', ''), 480))}\n\n"
+        f"<b>Keyword canale ({len(new.get('new_keywords', []))}):</b> {html.escape(_clip(kw_str, 260))}\n"
+        f"<b>Lingua / Paese:</b> <code>{html.escape(str(cur.get('default_language') or '-'))}/{html.escape(str(cur.get('country') or '-'))}</code>"
+        f" → <code>{html.escape(str(new.get('default_language') or '-'))}/{html.escape(str(new.get('country') or '-'))}</code>\n"
+        f"{trailer_line}\n"
+        f"<i>Perché:</i> {html.escape(_clip(new.get('rationale', ''), 320))}"
+    )
+
+    markup = {
+        "inline_keyboard": [[
+            {"text": "✅ Approva Canale", "callback_data": f"ytaudit_all:{p['id']}"},
+            {"text": "❌ Scarta", "callback_data": f"ytaudit_reject:{p['id']}"},
+        ]]
+    }
+    tg_post(
+        "sendMessage",
+        payload={
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": text[:3900],
+            "parse_mode": "HTML",
+            "reply_markup": markup,
+            "disable_web_page_preview": True,
+        },
+    )
+
+
+def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], prompts_cfg: dict, batch_id: str, created: List[dict]):
+    """Verifica i metadati SEO dei canali e propone modifiche se sotto soglia e fuori cooldown."""
+    for ch in ("itphonk", "spim"):
+        has_recent = any(
+            p.get("kind") == "channel_meta"
+            and p.get("channel") == ch
+            and (
+                p.get("status") in ("pending", "approved_all", "approved_meta", "approved_batch")
+                or days_since(p.get("created_at", "")) < CHANNEL_COOLDOWN_DAYS
+            )
+            for p in proposals
+        )
+        if has_recent:
+            continue
+        try:
+            yt = get_youtube_service(ch)
+            if not yt:
+                continue
+            ch_meta = fetch_channel_metadata(yt, ch)
+            if not ch_meta:
+                continue
+            seo_sc = channel_seo_health_score(ch_meta)
+            ch_meta["seo_score"] = seo_sc
+            print(f"[Channel Audit] {ch}: SEO score {seo_sc}/100 (soglia {CHANNEL_SEO_THRESHOLD}).")
+            if seo_sc >= CHANNEL_SEO_THRESHOLD:
+                continue
+
+            ch_vids = [v for v in full_catalog if v.get("channel") == ch]
+            prop = generate_channel_proposal(ch_meta, ch_vids, prompts_cfg)
+            pid = f"ch_{batch_id}_{ch}"
+            record = {
+                "id": pid,
+                "kind": "channel_meta",
+                "batch_id": batch_id,
+                "channel": ch,
+                "video_id": f"channel_{ch}",
+                "status": "pending",
+                "prompt_version": prompts_cfg.get("version", 1),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "preview_thumb_path": None,
+                "current": ch_meta,
+                "proposed": prop.model_dump(),
+            }
+            send_channel_proposal_card(record)
+            proposals.append(record)
+            created.append(record)
+            save_json(PROPOSALS_FILE, proposals)
+        except Exception as e:
+            print(f"[!] Errore audit metadati canale {ch}: {e}")
+
+
 def main():
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
@@ -940,6 +1183,8 @@ def main():
             save_json(PROPOSALS_FILE, proposals)
         except Exception as e:
             print(f"[!] Errore proposta per {v['video_id']}: {e}")
+
+    _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created)
 
     if created:
         tg_post(

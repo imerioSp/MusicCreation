@@ -164,7 +164,65 @@ def _apply_ai_sponsorship_and_monetization(youtube, video_id: str, snippet: dict
         print(f"[!] Monetizzazione via API non applicata per {video_id} ({e}).")
 
 
+def _format_channel_keywords_apply(keywords, max_chars: int = 480) -> str:
+    parts = []
+    seen = set()
+    used = 0
+    for raw in keywords or []:
+        kw = re.sub(r'["<>#]', "", str(raw or "")).strip()
+        kw = re.sub(r"\s+", " ", kw)
+        if not kw or kw.lower() in seen:
+            continue
+        token = f'"{kw}"' if " " in kw else kw
+        add_len = len(token) + (1 if parts else 0)
+        if used + add_len > max_chars:
+            continue
+        seen.add(kw.lower())
+        parts.append(token)
+        used += add_len
+    return " ".join(parts)
+
+
+def apply_channel_meta(p: dict) -> list:
+    """Aggiorna brandingSettings del canale preservando tutti i campi esistenti non modificati."""
+    yt = get_youtube_service(p["channel"])
+    if not yt:
+        raise RuntimeError(f"Credenziali YouTube mancanti per {p['channel']}.")
+
+    cur_resp = yt.channels().list(part="brandingSettings,snippet", mine=True).execute()
+    items = cur_resp.get("items", [])
+    if not items:
+        raise RuntimeError(f"Canale {p['channel']} non trovato.")
+
+    ch_id = items[0]["id"]
+    branding = dict(items[0].get("brandingSettings") or {})
+    ch_brand = dict(branding.get("channel") or {})
+    new = p.get("proposed") or {}
+
+    if new.get("new_description"):
+        ch_brand["description"] = str(new["new_description"]).strip()[:1000]
+    if new.get("new_keywords"):
+        kw_str = _format_channel_keywords_apply(new["new_keywords"])
+        if kw_str:
+            ch_brand["keywords"] = kw_str
+    if new.get("default_language"):
+        ch_brand["defaultLanguage"] = str(new["default_language"]).strip().lower()[:5]
+    if new.get("country"):
+        ch_brand["country"] = str(new["country"]).strip().upper()[:2]
+    if new.get("recommended_trailer_video_id"):
+        ch_brand["unsubscribedTrailer"] = str(new["recommended_trailer_video_id"]).strip()
+
+    branding["channel"] = ch_brand
+    yt.channels().update(
+        part="brandingSettings",
+        body={"id": ch_id, "brandingSettings": branding},
+    ).execute()
+    return ["Channel SEO"]
+
+
 def apply_single(p, mode):
+    if p.get("kind") == "channel_meta":
+        return apply_channel_meta(p)
     yt = get_youtube_service(p["channel"])
     if not yt:
         raise RuntimeError(f"Credenziali YouTube mancanti per {p['channel']}.")

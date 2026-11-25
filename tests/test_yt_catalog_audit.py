@@ -322,5 +322,22 @@ class TestYtCatalogAudit(unittest.TestCase):
         }
         self.assertLess(yca.seo_health_score(before), yca.proposed_seo_health_score(before, after))
 
+
+    def test_channel_seo_health_score_and_format_keywords(self):
+        weak = {"description": "breve", "keywords": "", "default_language": "", "country": "", "unsubscribed_trailer": ""}
+        strong = {
+            "description": "Canale ufficiale musica AI, Brazilian Funk e Italian Phonk. " * 8,
+            "keywords": '"italian phonk" "brazilian funk" phonk drift gym gaming anime edit remix music',
+            "default_language": "it",
+            "country": "IT",
+            "unsubscribed_trailer": "vid123",
+        }
+        self.assertLess(yca.channel_seo_health_score(weak), 40)
+        self.assertEqual(yca.channel_seo_health_score(strong), 100)
+        kw_fmt = yca._format_channel_keywords(["#italian phonk", "phonk", "Italian Phonk", "drift phonk"])
+        self.assertIn('"italian phonk"', kw_fmt)
+        self.assertIn("phonk", kw_fmt)
+        self.assertNotIn("#", kw_fmt)
+
 if __name__ == "__main__":
     unittest.main()
