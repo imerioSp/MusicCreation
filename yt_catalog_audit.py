@@ -324,6 +324,50 @@ Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientat
     return f"🧠 Audit Prompt aggiornato a v{prompts_cfg['version']}: {upd.change_summary}"
 
 
+def strip_parenthetical_cues(text: str) -> str:
+    """Rimuove le indicazioni tra parentesi (...) dai testi/lyrics preservando linee vuote e tag [sezione]."""
+    raw = str(text or "")
+    if "(" not in raw:
+        return raw.strip()
+    out_lines = []
+    for line in raw.splitlines():
+        cleaned = re.sub(r"\([^()]*\)", "", line)
+        # Ripassa eventuali parentesi rimaste annidate
+        for _ in range(3):
+            prev = cleaned
+            cleaned = re.sub(r"\([^()]*\)", "", cleaned)
+            if cleaned == prev:
+                break
+        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+        if cleaned or not line.strip():
+            out_lines.append(cleaned)
+    text_out = "\n".join(out_lines)
+    text_out = re.sub(r"\n{3,}", "\n\n", text_out)
+    return text_out.strip()
+
+
+def _clean_audit_description_parentheses(desc: str, original_desc: str = "") -> str:
+    """Rimuove le parentesi (...) nella sezione lyrics/testo senza alterare link o sezioni normali."""
+    s = str(desc or "")
+    if "(" not in s:
+        return sanitize_description(s, original_description=original_desc)
+    marker = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", s, flags=re.IGNORECASE)
+    if marker:
+        idx = marker.start()
+        head = s[:idx]
+        tail = strip_parenthetical_cues(s[idx:])
+        s = f"{head.rstrip()}\n\n{tail}".strip()
+    else:
+        # Se l'intera descrizione contiene blocchi di testo con parentesi e nessun marker esplicito
+        lines = []
+        for ln in s.splitlines():
+            if "(" in ln and ")" in ln and not re.search(r"https?://", ln):
+                ln = strip_parenthetical_cues(ln)
+            lines.append(ln)
+        s = "\n".join(lines).strip()
+    return sanitize_description(s, original_description=original_desc)
+
+
 def seo_health_score(v: dict) -> int:
     """Calcola un punteggio 0-100 sulla qualita/completezza SEO e configurazione del video."""
     score = 100
@@ -356,6 +400,8 @@ def seo_health_score(v: dict) -> int:
     if v.get("is_short") and "#shorts" not in title.lower() and "#shorts" not in desc.lower():
         score -= 6
 
+    if "(" in desc and ")" in desc:
+        score -= 8
     return max(0, min(100, score))
 
 
@@ -397,6 +443,8 @@ def opportunity_score(v):
         score += 15
     if not v["is_short"]:
         score += 10
+    if "(" in desc and ")" in desc:
+        score += 12
     return score
 
 
@@ -503,6 +551,7 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
 2. DESCRIZIONE (SEO Semantica & Above-the-Fold):
    - Prime 150 caratteri: 1-2 frasi naturali con keyword primaria e secondaria (e la porzione piu indicizzata e visibile nello snippet).
    - Inserisci/preserva subito dopo i link (Spotify, playlist, altre lingue, crediti) senza mai rimuovere URL gia presenti.
+   - RIMUOVI SEMPRE dai testi/lyrics qualsiasi indicazione o nota tra parentesi tonde (...), includendo solo i versi cantati.
    - Chiudi con ESATTAMENTE 3-5 hashtag mirati: metti i 3 piu importanti per primi (YouTube mostra sopra al titolo solo i primi 3).
 3. TAG (Disambiguazione & Long-Tail):
    - 10-15 tag puliti (totale <480 char): query esatte, varianti senza accenti/errori comuni, titolo originale in lingua nativa se cover/traduzione, sottogenere e contesto d'uso.
@@ -536,7 +585,7 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
     prop = _call_with_retry(_run_prop, label=f"Proposal {v['video_id']}")
     # Sanitizzazione deterministica gia in fase di proposta (anteprima == applicato)
     prop.new_title = sanitize_title(prop.new_title)
-    prop.new_description = sanitize_description(prop.new_description, v.get("description", ""))
+    prop.new_description = _clean_audit_description_parentheses(prop.new_description, v.get("description", ""))
     prop.new_tags = sanitize_tags(prop.new_tags)
     prop.new_hashtags = [h.lstrip("#").strip() for h in prop.new_hashtags if h.strip()][:5]
     if v["is_short"]:

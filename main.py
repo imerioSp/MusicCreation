@@ -1117,6 +1117,28 @@ def _format_mm_ss(seconds: float) -> str:
     return f"{mins}:{rem:02d}"
 
 
+def strip_parenthetical_cues(text: str) -> str:
+    """Rimuove le indicazioni tra parentesi (...) dai testi/lyrics preservando linee vuote e tag [sezione]."""
+    raw = str(text or "")
+    if "(" not in raw:
+        return raw.strip()
+    out_lines = []
+    for line in raw.splitlines():
+        cleaned = re.sub(r"\([^()]*\)", "", line)
+        # Ripassa eventuali parentesi rimaste annidate
+        for _ in range(3):
+            prev = cleaned
+            cleaned = re.sub(r"\([^()]*\)", "", cleaned)
+            if cleaned == prev:
+                break
+        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+        if cleaned or not line.strip():
+            out_lines.append(cleaned)
+    text_out = "\n".join(out_lines)
+    text_out = re.sub(r"\n{3,}", "\n\n", text_out)
+    return text_out.strip()
+
+
 def _build_chapters_and_lyrics_block(song_data: dict, audio_path: str = "", include_lyrics: bool = True) -> str:
     """Costruisce i capitoli (sezioni con timestamp) e il testo del brano per la descrizione YouTube."""
     raw_lyrics = _extract_lyrics_text(song_data.get("lyrics", ""))
@@ -1152,7 +1174,9 @@ def _build_chapters_and_lyrics_block(song_data: dict, audio_path: str = "", incl
             parts.append("\n".join(chap_lines))
 
     if include_lyrics:
-        parts.append(f"🎤 Testo / Lyrics:\n{raw_lyrics}")
+        clean_lyrics = strip_parenthetical_cues(raw_lyrics)
+        if clean_lyrics:
+            parts.append(f"🎤 Testo / Lyrics:\n{clean_lyrics}")
 
     return "\n\n".join(parts).strip()
 

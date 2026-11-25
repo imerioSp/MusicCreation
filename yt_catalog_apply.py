@@ -60,6 +60,28 @@ def _format_mm_ss(seconds: float) -> str:
     return f"{mins}:{rem:02d}"
 
 
+def strip_parenthetical_cues(text: str) -> str:
+    """Rimuove le indicazioni tra parentesi (...) dai testi/lyrics preservando linee vuote e tag [sezione]."""
+    raw = str(text or "")
+    if "(" not in raw:
+        return raw.strip()
+    out_lines = []
+    for line in raw.splitlines():
+        cleaned = re.sub(r"\([^()]*\)", "", line)
+        # Ripassa eventuali parentesi rimaste annidate
+        for _ in range(3):
+            prev = cleaned
+            cleaned = re.sub(r"\([^()]*\)", "", cleaned)
+            if cleaned == prev:
+                break
+        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+        if cleaned or not line.strip():
+            out_lines.append(cleaned)
+    text_out = "\n".join(out_lines)
+    text_out = re.sub(r"\n{3,}", "\n\n", text_out)
+    return text_out.strip()
+
+
 def _recover_lyrics_and_sections(video_id: str, existing_desc: str, duration_s: float = 0.0) -> str:
     """Recupera testo e/o sezioni solo se gia presenti in history.json o nella descrizione; mai inventa."""
     recovered_lyrics = ""
@@ -106,7 +128,9 @@ def _recover_lyrics_and_sections(video_id: str, existing_desc: str, duration_s: 
                 parts.append("\n".join(ch_lines))
 
     if recovered_lyrics and "testo / lyrics:" not in existing_desc.lower() and recovered_lyrics not in existing_desc:
-        parts.append(f"🎤 Testo / Lyrics:\n{recovered_lyrics}")
+        clean_rec = strip_parenthetical_cues(recovered_lyrics)
+        if clean_rec:
+            parts.append(f"🎤 Testo / Lyrics:\n{clean_rec}")
 
     return "\n\n".join(parts).strip()
 
