@@ -70,10 +70,16 @@
     "amount_eur": 303.48,
     "frequency": "yearly",
     "next_renewal_date": "2026-11-28",
-    "notes": "Scadenza polizza indicata entro 3 giorni dalla ricezione (28/11/2026). Offerta da 303,48€.",
+    "notes": "Promemoria rinnovo polizza in scadenza tra 3 giorni per vettura Tesla.",
     "last_alerted_for": "2026-11-28",
     "created_at": 1795605165,
-    "updated_at": 1795605796
+    "updated_at": 1795629435,
+    "amount_history": [
+      {
+        "date": "2026-11-25",
+        "amount_eur": 303.48
+      }
+    ]
   },
   {
     "id": "s_1795626055_6",

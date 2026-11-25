@@ -89,7 +89,7 @@
       "buffer_threads": false,
       "curators_proposed": true
     },
-    "last_error": "buffer: Chiamata Buffer fallita dopo 3 tentativi: Buffer GraphQL errors: [{'message': 'Variable \"$input\" got invalid value { ima"
+    "last_error": "buffer: Chiamata Buffer fallita dopo 3 tentativi: Buffer GraphQL errors: [{'message': 'Variable \"$input\" got invalid value { typ"
   },
   "itphonk::cowboy_boots_808s_honky_tonk_drift": {
     "title": "Cowboy Boots (808s Honky Tonk Drift)",
