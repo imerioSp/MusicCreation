@@ -599,14 +599,14 @@
   },
   {
     "id": "u_1795626055_7",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795626055,
     "account": "spimaiproject@gmail.com",
     "sender_name": "Spotify",
     "sender_email": "no-reply@spotify.com",
     "sample_subject": "Torna e ascolta in modalità offline. Ottieni 2 mesi di Premium a 6 €.",
     "reason": "Offerte promozionali e sconti commerciali per riattivare Spotify Premium",
-    "unsubscribe_url": "https://www.spotify.com/api/notifs-preferences/v4/unsubscribe/mail-user-agent?token=JcVLDoUgDADAq3gBEltoDcehfMTEFBWJ4fZv8WYzFq5o9zk%2BfcbHckyprlY3Fdu9aHuPMk2%2F%2FrdS8tNN0GRkaDpzXwiII1JmjB7EAaCP4jZOCJaDrAl9YCL5AQ%3D%3D",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
