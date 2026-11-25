@@ -697,5 +697,213 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-24T22:55:58.762285+00:00"
+  },
+  {
+    "id": "pl_1795589420_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-11-25T06:50:35.224774+00:00",
+    "plan": {
+      "rationale": "Abbiamo integrato la traccia basata sul celebre meme 'Stacca Stacca' nella playlist principale per consolidare i brani meme phonk in un unico punto focale. Non sono state create nuove playlist poiché il catalogo attuale è contenuto, favorendo la concentrazione delle visualizzazioni e della retention su una raccolta ben posizionata.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "I0IFuTU4-n8"
+          ],
+          "video_titles": [
+            "STACCA STACCA! ⚠️ Brazilian Phonk (136 BPM Bass Boosted Workout)"
+          ],
+          "reason": "Brano phonk ispirato al celebre meme audio italiano Stacca Stacca."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "GyTa9Xvyeok",
+          "video_title": "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "AfCZp35GMFA",
+          "video_title": "Signora I Limoni Funk - Brazilian Phonk Aggressivo",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 3
+    }
+  },
+  {
+    "id": "pl_1795589420_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-25T06:51:30.018323+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione consolida le serie linguistiche e i sottogeneri ad alto traffico (come Phonk e Glitchcore Brainrot), colmando i vuoti nelle playlist esistenti. Viene inoltre creata una playlist tematica per i brani dedicati a GTA 6, intercettando una query di ricerca globale e ad altissimo volume.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLI0kDRgB8j7Y",
+          "playlist_title": "Bonito Bonito – All Languages 🌍",
+          "video_ids": [
+            "Ox4T2lu1obs",
+            "h21xgEnT4SQ"
+          ],
+          "video_titles": [
+            "Bonito Bonito in English 🇬🇧 How beautiful to live! #shorts",
+            "Bonito Bonito en français 🇫🇷 Qu'il est beau de vivre ! #shorts"
+          ],
+          "reason": "Completa il raggruppamento di tutte le versioni e Shorts di Bonito Bonito multilingua."
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "ArfMcAa2IOw",
+            "Ox4T2lu1obs"
+          ],
+          "video_titles": [
+            "Recházame in English 🇬🇧 \"Understand, understand, corazón\" #shorts",
+            "Bonito Bonito in English 🇬🇧 How beautiful to live! #shorts"
+          ],
+          "reason": "Aggiunge canzoni e adattamenti virali interpretati in lingua inglese."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "video_ids": [
+            "h21xgEnT4SQ"
+          ],
+          "video_titles": [
+            "Bonito Bonito en français 🇫🇷 Qu'il est beau de vivre ! #shorts"
+          ],
+          "reason": "Integra lo short virale in lingua francese di Bonito Bonito."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "dybq4psd3-A",
+            "a45pE16Vc9g",
+            "kFE9KjDslxc"
+          ],
+          "video_titles": [
+            "Palm Coast Drift 🌴🔥 GTA 6 Phonk Vibes #shorts #phonk",
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts",
+            "Ciao sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale? #shorts"
+          ],
+          "reason": "Inclusione di tracce drift phonk e Brazilian remix mancanti nel catalogo ritmico."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "video_ids": [
+            "T9loJ0tM4kU"
+          ],
+          "video_titles": [
+            "Cappuccino Assassino (Glitchcore Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Raggruppa le release virali Glitchcore e Brainrot italiano per massimizzare la retention."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "qYUOawBihfk",
+          "video_title": "Buldak Carbonara (Eurodance / Meme Dance) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy5DNzE1RjZEMUZCMjA0RDBB",
+          "video_id": "NpGsBP3FRso",
+          "video_title": "Buldak Carbonara - Eurodance Rave Anthem",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy40NzZCMERDMjVEN0RFRThB",
+          "video_id": "MLbAEubEkGs",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy45NDk1REZENzhEMzU5MDQz",
+          "video_id": "sWpXvIsI15I",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "xPctLagLv94",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "jKA_r9jepMc",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "d23Bxpo2-2M",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS4yMDhBMkNBNjRDMjQxQTg1",
+          "video_id": "GPMJP4pkh-Q",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUkh4ejA1aXo0bVR5RlBxa0k3a1Rqay5GMDBDNkJGMzYzREUyMTYw",
+          "video_id": "sEI-_NoU5qw",
+          "video_title": "Queen of Drama in italiano 🇮🇹 | Traduzione – Betsy #shorts",
+          "reason": "Duplicato nella playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUkh4ejA1aXo0bVR5RlBxa0k3a1Rqay4wQUE0QzM4MkJGQ0YwQjUx",
+          "video_id": "FJj9_C5j6xM",
+          "video_title": "Cuoricini (Dance Remix) 💕 | Ma tu volevi solo Cuoricini #shorts",
+          "reason": "Duplicato nella playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "rNNxEGkC_Jg",
+          "video_title": "Duck Banana – Techno DJ Remix | Meme Song #shorts",
+          "reason": "Traccia Techno DJ Remix non coerente con il genere Glitchcore/Hyperpop."
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
