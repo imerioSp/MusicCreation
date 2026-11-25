@@ -906,8 +906,7 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
         tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": status_txt[:180]})
         tg_post("sendMessage", {
             "chat_id": chat_id,
-            "text": f"{status_txt}
-ID: <code>{html.escape(item_id)}</code>",
+            "text": f"{status_txt}\nID: <code>{html.escape(item_id)}</code>",
             "parse_mode": "HTML",
         })
         return True
