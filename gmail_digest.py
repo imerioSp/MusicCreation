@@ -161,7 +161,7 @@ def extract_body_and_attachments(payload):
                 if "open.spotify.com/" in u.lower() and u not in html_spotify_links:
                     html_spotify_links.append(u)
             if not html_text:
-                cleaned_h = re.sub(r"<(?:br|p|div|li|tr)[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
+                cleaned_h = re.sub(r"</?(?:br|p|div|li|tr|h[1-6])[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
                 html_text = re.sub(r"<[^>]+>", " ", cleaned_h)
         for sub in part.get("parts", []):
             walk(sub)
