@@ -37,11 +37,13 @@ def build_relaunch_copies(release: dict) -> dict[str, str]:
     title = release.get("title", "New Track").strip()
     artist = release.get("artist", "spim ai project").strip()
     spotify_url = release.get("spotify_url", "").strip()
+    track_count = int(release.get("track_count") or 1)
+    pack_note = f" ({track_count} tracce / pack completo)" if track_count > 1 else ""
     is_itphonk = "itphonk" in artist.lower()
 
     if is_itphonk:
         ig_raw = (
-            f"🔥 \"{title}\" è finalmente OUT su Spotify!\n\n"
+            f"🔥 \"{title}\"{pack_note} è finalmente OUT su Spotify!\n\n"
             f"Bassi 808 pesanti e ritmo Brazilian Funk / Italian Phonk perfetti per car edits, gym e gaming.\n"
             f"🎧 Ascoltala ora dal link in bio e manda questo post a chi ha bisogno di carica!\n\n"
             f"#italianphonk #brazilianfunk #driftphonk #itphonk #phonkmusic"
@@ -53,7 +55,7 @@ def build_relaunch_copies(release: dict) -> dict[str, str]:
         )
     else:
         ig_raw = (
-            f"🚀 \"{title}\" è ora disponibile su Spotify!\n\n"
+            f"🚀 \"{title}\"{pack_note} è ora disponibile su Spotify!\n\n"
             f"Nuova uscita {artist}: energia Dance / Eurodance super catchy pensata per restare in testa dal primo ascolto.\n"
             f"🎧 Trovi il link in bio — salvala in playlist e condividila con un amico!\n\n"
             f"#aimusic #eurodance #newmusic #spimaiproject #dancemusic"
@@ -117,7 +119,7 @@ def _create_image_or_text_post(channel_id: str, service: str, text: str, image_u
         raise
 
 
-def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_service_fn, accounts_tokens_map, send_telegram_fn=None):
+def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_service_fn, accounts_tokens_map, send_telegram_fn=None, allowed_services=None, service_results=None):
     """Pubblica su Buffer (Instagram + Threads) la Promo Card DistroKid + link Spotify per ogni nuova uscita."""
     tok_spim = os.environ.get("BUFFER_API_TOKEN", "").strip()
     tok_itphonk = os.environ.get("BUFFER_API_ITPHONK", "").strip()
@@ -164,9 +166,10 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
         copies = build_relaunch_copies(rel)
         outcomes = []
 
+        target_svcs = set(allowed_services) if allowed_services else {"instagram", "threads"}
         for ch in channels:
             svc = str(ch.get("service", "")).lower()
-            if svc not in ("instagram", "threads"):
+            if svc not in target_svcs:
                 continue
             if svc == "instagram" and not image_url:
                 outcomes.append("⚠️ instagram (no Promo Card)")
@@ -183,6 +186,8 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
             else:
                 outcomes.append(f"✅ {svc} ({due_lbl})")
                 posted_count += 1
+                if isinstance(service_results, dict):
+                    service_results.setdefault(spotify_url, {})[svc] = True
 
         if outcomes and send_telegram_fn:
             send_telegram_fn(

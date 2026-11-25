@@ -12,6 +12,7 @@ import curator_crm
 import subscriptions_tracker
 import youtube_spotify_sync
 import buffer_spotify_relaunch
+import distrokid_releases
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -221,92 +222,7 @@ def fetch_recent_distrokid_emails(account_email, refresh_token, days=7):
 
 
 def detect_distrokid_spotify(all_emails):
-    releases = []
-    promo_cards = []
-    seen_urls = set()
-
-    for e in all_emails:
-        if "distrokid.com" not in str(e.get("from", "")).lower():
-            continue
-        for att in (e.get("attachments") or []):
-            if str(att.get("filename", "")).lower().endswith((".jpg", ".jpeg", ".png")):
-                promo_cards.append({
-                    "account": e["account"],
-                    "message_id": e["message_id"],
-                    "subject": e.get("subject", ""),
-                    "filename": att["filename"],
-                    "decoded_filename": urllib.parse.unquote(att["filename"]),
-                    "attachment_id": att["attachment_id"],
-                })
-
-    for e in all_emails:
-        if "distrokid.com" not in str(e.get("from", "")).lower():
-            continue
-        subj = str(e.get("subject", ""))
-        body = str(e.get("full_text") or e.get("body") or "")
-        url_match = re.search(
-            r"https?://open\.spotify\.com/(?:intl-[a-z]{2}/)?(?:album|track)/[A-Za-z0-9]+",
-            body,
-            re.IGNORECASE,
-        )
-        if not url_match:
-            continue
-        spotify_url = re.sub(
-            r"https?://open\.spotify\.com/(?:intl-[a-z]{2}/)?",
-            "https://open.spotify.com/",
-            url_match.group(0),
-            flags=re.IGNORECASE,
-        )
-        if spotify_url in seen_urls:
-            continue
-        seen_urls.add(spotify_url)
-
-        artist_m = re.search(
-            r"(?:Artista|Artist)\s*:\s*([^\n\*]+?)(?:\s+(?:Titolo|Album|Title|Numero)|$)",
-            body,
-            re.IGNORECASE | re.MULTILINE,
-        )
-        title_m = re.search(
-            r"(?:Titolo dell'album|Titolo|Album title|Title)\s*:\s*([^\n\*]+?)(?:\s+(?:Numero|Tracks|Questo)|$)",
-            body,
-            re.IGNORECASE | re.MULTILINE,
-        )
-        subj_quote = re.search(r'[«"]([^«"]{2,100})[»"]', subj)
-        if artist_m:
-            artist = artist_m.group(1).strip()
-        elif "itphonk" in f"{e.get('account', '')} {subj} {body[:400]}".lower():
-            artist = "ItPhonk"
-        else:
-            artist = "spim ai project"
-        title = title_m.group(1).strip() if title_m else (subj_quote.group(1).strip() if subj_quote else subj)
-        is_itphonk = "itphonk" in artist.lower()
-
-        matched_card = None
-        norm_title = re.sub(r"[^a-z0-9]+", "", title.lower())
-        needle = norm_title[:12] if len(norm_title) >= 4 else norm_title
-        for pc in promo_cards:
-            norm_subj = re.sub(r"[^a-z0-9]+", "", pc["subject"].lower())
-            norm_fn = re.sub(r"[^a-z0-9]+", "", pc["decoded_filename"].lower())
-            if needle and (needle in norm_subj or needle in norm_fn):
-                matched_card = {
-                    "account": pc["account"],
-                    "message_id": pc["message_id"],
-                    "filename": pc["filename"],
-                    "attachment_id": pc["attachment_id"],
-                }
-                break
-
-        releases.append({
-            "source_account": e["account"],
-            "sender_account": "itphonk0@gmail.com" if is_itphonk else "spimaiproject@gmail.com",
-            "artist": "ItPhonk" if is_itphonk else "spim ai project",
-            "genre": "Phonk / Brazilian Funk / Drift Phonk" if is_itphonk else "Dance / EDM / Eurodance / Hard Techno / Glitchcore",
-            "title": title,
-            "spotify_url": spotify_url,
-            "promo_card": matched_card,
-        })
-    return releases
-
+    return distrokid_releases.detect_spotify_releases(all_emails)
 
 def collect_unsubscribe_candidates(all_emails, pending_unsubs):
     """Raccoglie mittenti con header List-Unsubscribe non ancora gestiti (né kept né unsubscribed né pending)."""
@@ -642,6 +558,8 @@ def run_subprompt_3_curators(release, excluded_emails):
 - Titolo: {release['title']}
 - Link Spotify: {release['spotify_url']}
 - Genere: {release['genre']}
+- Formato: {'EP / Pack da ' + str(release.get('track_count', 1)) + ' tracce' if int(release.get('track_count') or 1) > 1 else 'Singolo (1 traccia)'}
+- Store rilevati: {', '.join(release.get('stores') or ['spotify'])}
 - Promo Card da allegare: {promo_name}
 {curator_rules}
 BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
@@ -789,7 +707,7 @@ def main():
         save_json(CURATORS_HISTORY_FILE, curators_history)
         save_json(PENDING_EMAILS_FILE, pending_emails)
 
-    # 4. DistroKid Spotify (ricerca dedicata 7gg anche se gia lette + non lette 24h)
+    # 4. DistroKid Multi-Store & Multi-Traccia (finestra 7gg, stato granulare per step)
     distrokid_pool = list(all_emails)
     seen_msg_keys = {(e.get("account", "").lower(), e.get("message_id", "")) for e in distrokid_pool}
     for acc, token in ACCOUNTS:
@@ -805,9 +723,9 @@ def main():
         except Exception as e:
             print(f"[!] Errore ricerca DistroKid su {acc}: {e}")
 
-    releases = detect_distrokid_spotify(distrokid_pool)
-    if not releases:
-        print("Nessuna uscita DistroKid su Spotify trovata (ultimi 7 giorni).")
+    all_dk_releases = distrokid_releases.aggregate_distrokid_releases(distrokid_pool)
+    if not all_dk_releases:
+        print("Nessuna uscita DistroKid rilevata negli ultimi 7 giorni.")
         return
 
     dk_state = load_json(DISTROKID_PROCESSED_FILE, {})
@@ -818,19 +736,25 @@ def main():
     legacy_processed_urls = {
         item.get("spotify_url") for item in pending_emails if item.get("spotify_url")
     }
-    for rel in releases:
-        surl = rel["spotify_url"]
-        entry = dk_state.setdefault(surl, {
-            "title": rel["title"],
-            "artist": rel["artist"],
-            "detected_at": int(time.time()),
-        })
-        if surl in legacy_processed_urls:
-            entry.setdefault("curators_proposed", True)
-            entry.setdefault("buffer_relaunched", True)
 
-    # 4a. Aggiornamento automatico link Spotify nelle descrizioni YouTube (da history.json)
-    yt_targets = [r for r in releases if not dk_state[r["spotify_url"]].get("youtube_synced")]
+    spotify_releases = []
+    for rel in all_dk_releases:
+        entry, chg = distrokid_releases.merge_release_into_state(dk_state, rel, legacy_processed_urls)
+        if chg:
+            dk_state_changed = True
+        if rel.get("spotify_url"):
+            spotify_releases.append((rel, entry))
+        else:
+            print(f"[DistroKid] Rilascio '{rel['title']}' ({rel['artist']}) rilevato su {rel.get('stores')} — in attesa di Spotify.")
+
+    if not spotify_releases:
+        if dk_state_changed:
+            save_json(DISTROKID_PROCESSED_FILE, dk_state)
+        print("Nessuna uscita DistroKid attiva su Spotify negli ultimi 7 giorni.")
+        return
+
+    # 4a. Step 1: Sync automatico link Spotify su YouTube
+    yt_targets = [rel for rel, entry in spotify_releases if not entry["steps"].get("youtube_synced")]
     if yt_targets:
         try:
             music_history = load_json(HISTORY_FILE, [])
@@ -838,39 +762,47 @@ def main():
                 save_json(HISTORY_FILE, music_history)
                 print("Aggiornato history.json con i link Spotify sincronizzati su YouTube.")
             synced_urls = {h.get("spotify_url") for h in music_history if h.get("yt_spotify_synced") and h.get("spotify_url")}
-            for r in yt_targets:
-                if r["spotify_url"] in synced_urls:
-                    dk_state[r["spotify_url"]]["youtube_synced"] = True
+            for rel, entry in spotify_releases:
+                if rel["spotify_url"] in synced_urls and not entry["steps"].get("youtube_synced"):
+                    entry["steps"]["youtube_synced"] = True
                     dk_state_changed = True
         except Exception as e:
             print(f"[!] Errore sync YouTube-Spotify: {e}")
 
-    # 4b. Rilancio automatico su Buffer (Instagram + Threads) con Promo Card DistroKid
+    # 4b. Step 2: Rilancio su Buffer granulare (recupera Instagram se la Promo Card arriva dopo!)
     tokens_map = {acc.lower(): tok for acc, tok in ACCOUNTS if tok}
-    already_buf = legacy_processed_urls | {u for u, st in dk_state.items() if st.get("buffer_relaunched")}
-    for rel in releases:
-        surl = rel["spotify_url"]
-        if surl in already_buf:
+    for rel, entry in spotify_releases:
+        steps = entry["steps"]
+        needed_svcs = {svc for svc in ("instagram", "threads") if not steps.get(f"buffer_{svc}")}
+        if not needed_svcs:
+            continue
+        if needed_svcs == {"instagram"} and not rel.get("promo_card"):
             continue
         try:
-            posted = buffer_spotify_relaunch.relaunch_releases_on_buffer(
+            svc_res = {}
+            buffer_spotify_relaunch.relaunch_releases_on_buffer(
                 [rel],
-                already_buf,
+                set(),
                 get_gmail_service,
                 tokens_map,
                 send_telegram_fn=send_telegram_html,
+                allowed_services=needed_svcs,
+                service_results=svc_res,
             )
-            if posted > 0:
-                dk_state[surl]["buffer_relaunched"] = True
-                dk_state_changed = True
-                already_buf.add(surl)
+            posted_map = svc_res.get(rel["spotify_url"], {})
+            for svc, ok_flag in posted_map.items():
+                if ok_flag and not steps.get(f"buffer_{svc}"):
+                    steps[f"buffer_{svc}"] = True
+                    dk_state_changed = True
         except Exception as e:
+            entry["last_error"] = f"buffer: {str(e)[:120]}"
+            dk_state_changed = True
             print(f"[!] Errore rilancio Spotify su Buffer per {rel['title']}: {e}")
             send_telegram_html(
                 f"⚠️ <b>Rilancio Buffer fallito per {html.escape(rel['title'])}</b>: <code>{html.escape(str(e)[:180])}</code>"
             )
 
-    # 4c. Ricerca Curatori Spotify + Bozza Email su Telegram
+    # 4c. Step 3: Ricerca Curatori Spotify + Bozza Email su Telegram
     cutoff = time.time() - (30 * 86400)
     excluded = sorted({
         item["to_email"].strip().lower()
@@ -878,15 +810,17 @@ def main():
         if item.get("timestamp", 0) >= cutoff and item.get("to_email")
     })
 
-    for rel in releases:
+    for rel, entry in spotify_releases:
         surl = rel["spotify_url"]
-        if dk_state[surl].get("curators_proposed"):
+        if entry["steps"].get("curators_proposed"):
             print(f"Curatori già proposti in precedenza: {rel['title']} ({surl})")
             continue
 
         try:
             proposals = run_subprompt_3_curators(rel, excluded) or []
         except Exception as e:
+            entry["last_error"] = f"curators: {str(e)[:120]}"
+            dk_state_changed = True
             print(f"[!] Errore ricerca curatori per {rel['title']}: {e}")
             send_telegram_html(
                 f"⚠️ <b>Nuova uscita Spotify rilevata</b> (<b>{html.escape(rel['title'])}</b> — {html.escape(rel['artist'])}), "
@@ -933,11 +867,14 @@ def main():
             sent_for_rel += 1
 
             card_label = rel["promo_card"]["filename"] if rel["promo_card"] else "Nessuno"
+            stores_lbl = ", ".join(rel.get("stores") or ["spotify"])
+            tracks_lbl = f" • {rel.get('track_count', 1)} tracce" if int(rel.get("track_count") or 1) > 1 else ""
             msg = (
-                f"🎧 <b>Proposta Email Curatore ({html.escape(rel['artist'])})</b>\n"
+                f"🎧 <b>Proposta Email Curatore ({html.escape(rel['artist'])}{tracks_lbl})</b>\n"
                 f"📤 <b>Da:</b> <code>{html.escape(rel['sender_account'])}</code>\n"
                 f"👤 <b>A:</b> {html.escape(record['curator_name'])} (<code>{html.escape(to_email)}</code>)\n"
                 f"🎵 <b>Playlist:</b> {html.escape(record['playlist_name'])}\n"
+                f"🌍 <b>Store:</b> <code>{html.escape(stores_lbl)}</code>\n"
                 f"📎 <b>Allegato:</b> <code>{html.escape(card_label)}</code>\n\n"
                 f"<b>Oggetto:</b> {html.escape(record['subject'])}\n\n"
                 f"{html.escape(record['body'])}"
@@ -951,7 +888,8 @@ def main():
             send_telegram_html(msg, reply_markup=kb)
 
         if sent_for_rel > 0:
-            dk_state[surl]["curators_proposed"] = True
+            entry["steps"]["curators_proposed"] = True
+            entry.pop("last_error", None)
             dk_state_changed = True
         else:
             send_telegram_html(
@@ -964,7 +902,6 @@ def main():
     if dk_state_changed:
         save_json(DISTROKID_PROCESSED_FILE, dk_state)
     print("Aggiornati curators_history.json, pending_emails.json e distrokid_processed.json.")
-
 
 if __name__ == "__main__":
     main()
