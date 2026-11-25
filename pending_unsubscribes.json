@@ -612,14 +612,14 @@
   },
   {
     "id": "u_1795626055_8",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795626055,
     "account": "spimaiproject@gmail.com",
     "sender_name": "Musosoup",
     "sender_email": "team@musosoup.com",
     "sample_subject": "This Week in Music: 94% of Chart Hits Went Viral on TikTok First",
     "reason": "Newsletter promozionale e articoli di settore musicale di Musosoup",
-    "unsubscribe_url": "https://bpjabz.clicks.mlsend.com/tb/c/eyJ2Ijoie1wiYVwiOjkyMDIyNSxcImxcIjoyMDUwOTg4NTU1OTg5MTY5MjksXCJyXCI6MjA1MDk4OTAwNzQ5NTUxMDY2fSIsInMiOiI5MGM3YWNlNDhjNjJiNmIyIn0",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   }
