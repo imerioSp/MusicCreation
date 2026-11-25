@@ -52,6 +52,155 @@ def _count_pending(obj):
     return 0
 
 
+def _gh_put_json(owner, repo, path, gh_headers, items, sha, commit_msg):
+    url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
+    encoded = base64.b64encode(json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
+    r = requests.put(
+        url,
+        headers=gh_headers,
+        json={"message": commit_msg, "content": encoded, "sha": sha, "branch": "main"},
+        timeout=15,
+    )
+    if r.status_code in (200, 201):
+        clear_read_cache()
+        return True, r.status_code
+    return False, r.status_code
+
+
+def _gh_read_json_with_sha(owner, repo, path, gh_headers, default):
+    url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
+    try:
+        r = requests.get(url, headers=gh_headers, timeout=10)
+        if r.status_code != 200:
+            return default, None
+        data = r.json()
+        raw = base64.b64decode(data["content"]).decode("utf-8")
+        return json.loads(raw), data.get("sha")
+    except Exception:
+        return default, None
+
+
+def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, gh_headers: dict, ctx: dict) -> str:
+    tid = str(target_id or "").strip()
+    if not tid:
+        return "⚠️ Specifica un ID: es. <code>ok b123_vid1</code> oppure <code>ko b123_vid1</code>."
+
+    is_ok = decision == "ok"
+
+    # 1) yt_audit_proposals.json
+    audit_list, sha = _gh_read_json_with_sha(owner, repo, "yt_audit_proposals.json", gh_headers, [])
+    if isinstance(audit_list, list) and sha:
+        for it in audit_list:
+            if isinstance(it, dict) and str(it.get("id") or it.get("proposal_id") or "") == tid:
+                it["status"] = "approved_all" if is_ok else "rejected"
+                ok_put, st_code = _gh_put_json(
+                    owner, repo, "yt_audit_proposals.json", gh_headers, audit_list, sha,
+                    f"{'Approve' if is_ok else 'Reject'} YT audit proposal {tid}"
+                )
+                if not ok_put:
+                    return f"❌ Errore salvataggio proposta YT Audit <code>{html.escape(tid)}</code> (HTTP {st_code})."
+                if is_ok:
+                    disp_ok, disp_code = _gh_dispatch(
+                        owner, repo, "apply_yt_audit.yml", gh_headers,
+                        inputs={"target_id": tid, "apply_mode": "all"}
+                    )
+                    if disp_ok:
+                        return f"✅ <b>OK applicato</b> su YT Audit <code>{html.escape(tid)}</code> — workflow <code>apply_yt_audit.yml</code> avviato."
+                    return f"✅ Stato impostato su <code>approved_all</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
+                return f"🗑️ <b>KO applicato</b>: proposta YT Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
+
+    # 2) yt_playlist_proposals.json
+    pl_list, sha = _gh_read_json_with_sha(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
+    if isinstance(pl_list, list) and sha:
+        for it in pl_list:
+            if isinstance(it, dict) and str(it.get("id") or it.get("proposal_id") or "") == tid:
+                it["status"] = "approved" if is_ok else "ignored"
+                ok_put, st_code = _gh_put_json(
+                    owner, repo, "yt_playlist_proposals.json", gh_headers, pl_list, sha,
+                    f"{'Approve' if is_ok else 'Ignore'} YT playlist proposal {tid}"
+                )
+                if not ok_put:
+                    return f"❌ Errore salvataggio proposta playlist <code>{html.escape(tid)}</code> (HTTP {st_code})."
+                if is_ok:
+                    disp_ok, disp_code = _gh_dispatch(
+                        owner, repo, "apply_yt_playlist.yml", gh_headers,
+                        inputs={"proposal_id": tid}
+                    )
+                    if disp_ok:
+                        return f"✅ <b>OK applicato</b> su Playlist <code>{html.escape(tid)}</code> — workflow <code>apply_yt_playlist.yml</code> avviato."
+                    return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
+                return f"🗑️ <b>KO applicato</b>: proposta playlist <code>{html.escape(tid)}</code> scartata (<code>ignored</code>)."
+
+    # 3) history.json (idee brani)
+    hist_list, sha = _gh_read_json_with_sha(owner, repo, "history.json", gh_headers, [])
+    if isinstance(hist_list, list) and sha:
+        for it in hist_list:
+            if isinstance(it, dict) and str(it.get("id") or "") == tid:
+                it["status"] = "approved" if is_ok else "rejected"
+                ok_put, st_code = _gh_put_json(
+                    owner, repo, "history.json", gh_headers, hist_list, sha,
+                    f"{'Approve' if is_ok else 'Reject'} idea {tid}"
+                )
+                if not ok_put:
+                    return f"❌ Errore salvataggio idea <code>{html.escape(tid)}</code> (HTTP {st_code})."
+                if is_ok:
+                    ch = str(it.get("channel") or "").lower()
+                    if "traduz" in ch or "translat" in ch:
+                        g_ok, g_det = ctx["trigger_grok_translation"](it)
+                        return f"✅ <b>OK applicato</b> su idea <code>{html.escape(tid)}</code> — Grok: {html.escape(str(g_det))} (ok={g_ok})."
+                    m_ok, art = ctx["trigger_music_workflow"](it)
+                    if m_ok:
+                        return f"✅ <b>OK applicato</b> su idea <code>{html.escape(tid)}</code> — workflow musicale avviato ({html.escape(str(art))})."
+                    return f"✅ Idea <code>{html.escape(tid)}</code> approvata, ma avvio workflow fallito."
+                return f"🗑️ <b>KO applicato</b>: idea <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
+
+    # 4) pending_unsubscribes.json
+    unsub_list, sha = _gh_read_json_with_sha(owner, repo, "pending_unsubscribes.json", gh_headers, [])
+    if isinstance(unsub_list, list) and sha:
+        for it in unsub_list:
+            if isinstance(it, dict) and str(it.get("id") or "") == tid:
+                it["status"] = "approved" if is_ok else "kept"
+                ok_put, st_code = _gh_put_json(
+                    owner, repo, "pending_unsubscribes.json", gh_headers, unsub_list, sha,
+                    f"{'Approve' if is_ok else 'Keep'} unsubscribe {tid}"
+                )
+                if not ok_put:
+                    return f"❌ Errore salvataggio disiscrizione <code>{html.escape(tid)}</code> (HTTP {st_code})."
+                if is_ok:
+                    disp_ok, disp_code = _gh_dispatch(
+                        owner, repo, "unsubscribe_service.yml", gh_headers,
+                        inputs={"unsub_id": tid}
+                    )
+                    if disp_ok:
+                        return f"✅ <b>OK applicato</b> su disiscrizione <code>{html.escape(tid)}</code> — workflow <code>unsubscribe_service.yml</code> avviato."
+                    return f"✅ Disiscrizione <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
+                return f"🗑️ <b>KO applicato</b>: disiscrizione <code>{html.escape(tid)}</code> scartata/mantenuta (<code>kept</code>)."
+
+    # 5) pending_emails.json
+    mail_list, sha = _gh_read_json_with_sha(owner, repo, "pending_emails.json", gh_headers, [])
+    if isinstance(mail_list, list) and sha:
+        for it in mail_list:
+            if isinstance(it, dict) and str(it.get("id") or "") == tid:
+                it["status"] = "approved" if is_ok else "discarded"
+                ok_put, st_code = _gh_put_json(
+                    owner, repo, "pending_emails.json", gh_headers, mail_list, sha,
+                    f"{'Approve' if is_ok else 'Discard'} mail {tid}"
+                )
+                if not ok_put:
+                    return f"❌ Errore salvataggio email <code>{html.escape(tid)}</code> (HTTP {st_code})."
+                if is_ok:
+                    disp_ok, disp_code = _gh_dispatch(
+                        owner, repo, "send_curator_email.yml", gh_headers,
+                        inputs={"mail_id": tid}
+                    )
+                    if disp_ok:
+                        return f"✅ <b>OK applicato</b> su email <code>{html.escape(tid)}</code> — workflow <code>send_curator_email.yml</code> avviato."
+                    return f"✅ Email <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
+                return f"🗑️ <b>KO applicato</b>: email <code>{html.escape(tid)}</code> scartata (<code>discarded</code>)."
+
+    return f"❓ Nessuna proposta trovata con ID <code>{html.escape(tid)}</code>."
+
+
 def handle_extra_command(text, chat_id, ctx):
     """
     Ritorna True se il comando è stato gestito, False altrimenti.
@@ -61,6 +210,8 @@ def handle_extra_command(text, chat_id, ctx):
     if not parts:
         return False
     cmd = parts[0].split("@")[0].lower()
+    if cmd.startswith("/") and cmd[1:] in ("ok", "ko"):
+        cmd = cmd[1:]
     arg = parts[1].strip() if len(parts) > 1 else ""
 
     owner = ctx["owner"]
@@ -135,7 +286,7 @@ def handle_extra_command(text, chat_id, ctx):
                     lines.append(f"• [<code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>, batch=<code>{bid}</code>, vid=<code>{vid}</code>)")
                     shown += 1
                 if st == "pending":
-                    no_decision.append(f"  - <code>{pid}</code> [YT_AUDIT ch=<code>{ch}</code> vid=<code>{vid}</code>] → <b>OK</b> o <b>KO</b>?")
+                    no_decision.append(f"  - <code>{pid}</code> [YT_AUDIT ch=<code>{ch}</code> vid=<code>{vid}</code>] → <code>ok {pid}</code> o <code>ko {pid}</code>")
 
         for it in yt_pl:
             if not isinstance(it, dict):
@@ -149,7 +300,7 @@ def handle_extra_command(text, chat_id, ctx):
                     lines.append(f"• [YT_PL <code>{html.escape(st)}</code>] <code>{pid}</code> (ch=<code>{ch}</code>, vid=<code>{vid}</code>)")
                     shown += 1
                 if st == "pending":
-                    no_decision.append(f"  - <code>{pid}</code> [YT_PL ch=<code>{ch}</code> vid=<code>{vid}</code>] → <b>OK</b> o <b>KO</b>?")
+                    no_decision.append(f"  - <code>{pid}</code> [YT_PL ch=<code>{ch}</code> vid=<code>{vid}</code>] → <code>ok {pid}</code> o <code>ko {pid}</code>")
 
         for idx, h in enumerate(history):
             if isinstance(h, dict) and h.get("status") == "proposed":
@@ -158,7 +309,7 @@ def handle_extra_command(text, chat_id, ctx):
                 if shown < max_detail:
                     lines.append(f"• [IDEA proposed] <b>{title}</b> (ch=<code>{ch}</code>)")
                     shown += 1
-                no_decision.append(f"  - <b>{title}</b> [IDEA ch=<code>{ch}</code>] → <b>OK</b> o <b>KO</b>?")
+                no_decision.append(f"  - <b>{title}</b> [IDEA ch=<code>{ch}</code>] → <code>ok {pid}</code> o <code>ko {pid}</code>")
 
         for it in unsubs:
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
@@ -166,7 +317,7 @@ def handle_extra_command(text, chat_id, ctx):
                 if shown < max_detail:
                     lines.append(f"• [UNSUB pending] <code>{uid}</code>")
                     shown += 1
-                no_decision.append(f"  - <code>{uid}</code> [UNSUB] → <b>OK</b> o <b>KO</b>?")
+                no_decision.append(f"  - <code>{uid}</code> [UNSUB] → <code>ok {pid}</code> o <code>ko {pid}</code>")
 
         for it in emails:
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
@@ -174,7 +325,7 @@ def handle_extra_command(text, chat_id, ctx):
                 if shown < max_detail:
                     lines.append(f"• [MAIL pending] <code>{eid}</code>")
                     shown += 1
-                no_decision.append(f"  - <code>{eid}</code> [MAIL] → <b>OK</b> o <b>KO</b>?")
+                no_decision.append(f"  - <code>{eid}</code> [MAIL] → <code>ok {pid}</code> o <code>ko {pid}</code>")
 
         if shown == 0:
             lines.append("• Nessuna voce aperta in dettaglio.")
@@ -353,6 +504,11 @@ def handle_extra_command(text, chat_id, ctx):
         else:
             msg = f"❌ Errore avvio /pulse (HTTP {code})."
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    if cmd in ("ok", "ko"):
+        res_msg = _apply_ok_ko_decision(arg, cmd, owner, repo, gh_headers, ctx)
+        tg_post("sendMessage", {"chat_id": chat_id, "text": res_msg, "parse_mode": "HTML"})
         return True
 
     return False
