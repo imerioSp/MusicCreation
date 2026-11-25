@@ -22,7 +22,7 @@
   },
   {
     "id": "m_1795605307_2",
-    "status": "sent",
+    "status": "approved",
     "timestamp": 1795605307,
     "spotify_url": "https://open.spotify.com/album/6DfLLl57z0CcE0uDEDc2Ce",
     "sender_account": "spimaiproject@gmail.com",
@@ -39,11 +39,7 @@
       "message_id": "1a21151e4744f3e5",
       "filename": "distrokid_promocard_VADUZ_VAULT.jpg",
       "attachment_id": "ANGjdJ-iKCTO7VjPBvnlrUtZRXel7pBY11zZHT12-u9wKSd8UF1u0seETKp-KuSfiafB180oZ5Htqo0cjLovx1nalzyIT4JygIZiWoA_3VTMFcOj0wix28Sy4jl3006eMcJEOWlVVrJoS1OBLmzGDn1QnK-Pn4pM3hqmwKS8lR-Bc9C_tJMS7qNv-hiNnU5IGCCgyr-Gl3wpZtR_NgSXI5s-W0QHLItbqG1db3yIBKVogcX4yu-4ePwGt1gPyuNReV4xotCyBPovYs3s6fp-TxV-W_wBFUyHyaYuFpCW6MJo740vO29lRKJgkS0rm4xjrRDg8ZZ5D63Gq0LmmQFE9fBQPX7OTLEOLIMVdFTT2D7Ut5_bn7j87UU6aOGVyYjgqeieNj-rX692-Kbwxw8R"
-    },
-    "sent_at": 1795606063,
-    "gmail_message_id": "1a2127629260d378",
-    "gmail_thread_id": "1a2127629260d378",
-    "rfc_message_id": "<179560606195.2176.17706096267542666630@gmail.com>"
+    }
   },
   {
     "id": "m_1795605307_3",
@@ -89,7 +85,7 @@
   },
   {
     "id": "m_1795605364_2",
-    "status": "pending",
+    "status": "approved",
     "timestamp": 1795605364,
     "spotify_url": "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx",
     "sender_account": "itphonk0@gmail.com",
