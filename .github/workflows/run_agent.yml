@@ -89,6 +89,7 @@ jobs:
           else
             DRIVE_URL="suno_viral_agent/${FOLDER_NAME}"
           fi
+          echo "drive_url=${DRIVE_URL}" >> "$GITHUB_OUTPUT"
 
           YT_SECTION=""
           if [ -s output/youtube_links.txt ]; then
