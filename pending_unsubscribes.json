@@ -690,15 +690,15 @@
   },
   {
     "id": "u_1795714629_4",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795714629,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "Segugio.it",
     "sender_email": "news@news.segugio.it",
     "sample_subject": "🚗Risparmia sulla tua RC Auto",
     "reason": "Newsletter promozionale comparatore assicurativo/RC auto",
-    "unsubscribe_url": "https://t.segugio.it/unsubscription_form/segugio/default/14849001/01a2174e-e4dd-7589-9eee-4bdc64418975/227521288",
-    "unsubscribe_mailto": "mailto:m4-segugio-14849001-1309812531@news.segugio.it?subject=https://t.segugio.it/unsubscription_form/segugio/default/14849001/01a217 4e-e4dd-7589-9eee-4bdc64418975/227521288&body=https://t.segugio.it/unsubscription_form/segugio/default/14849001/01a2174e-e4dd-7589-9eee-4bdc64418975/227521288",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
