@@ -677,15 +677,15 @@
   },
   {
     "id": "u_1795714629_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795714629,
     "account": "imerio91@gmail.com",
     "sender_name": "Narwal IT",
     "sender_email": "info.it@global.narwal.com",
     "sample_subject": "Da 199€: il Black Friday Narwal sta per finire!",
     "reason": "Marketing promozionale retail hardware/elettrodomestici",
-    "unsubscribe_url": "https://manage.kmail-lists.com/subscriptions/unsubscribe?a=VL5mgi&c=01JYB6RNYP7FMF70M1APF305MB&k=b85568a4492044aa80b7bf5a34990b7d&st=gAAAAABrCEi7HZhLZh46ZdUrLumHgN3Yxnvh1lRG_7Bz1egVsTMDdVAZ6QPfl2KjW2SEIdsSKMhpsWjgPG2np6D-lIUtlOQx1usXXHLztwSlMtlieUfZk-U%3D&m=01M88YWPSFVJ7YK7DKV114GFFT&r=01M8C5QV0YT66Y6BGC4F3M6389",
-    "unsubscribe_mailto": "mailto:unsub1-01JYB6RNYP7FMF70M1APF305MB-KZGDK3LHNE======@shared.klaviyomail.com?subject=request%20unsubscribe%20ME6VMTBVNVTWSJTDHUYDCSSZII3FETSZKA3UMTKGG4YE2MKBKBDDGMBVJVBCM2Z5MI4DKNJWHBQTINBZGIYDINDBME4DAYRXMJTDKYJTGQ4TSMDCG5SCM43UHVTUCQKBIFAUE4SDIVUTOSC2NBGFU2BUGZNGIVLSJR2W2SDHJYZVS6DOOZUDC3CSI5PTOQT2GFSWOVTTKRGUIZCWIFNDMUKQMZWDES3KK4ZFGRKJMRZVGS2NNBYHGV3KM5IEOMTOOA3EILLMJFKXI3CPKF4DC5LTLBMEQTD2OR3VG3CNORWGSZKVMZNGWLKVEUZUIJTNHUYDCTJYHBMVOUCTIZLEUN2ZJM3UIS2WGEYTIR2GIZKCM4R5GAYU2OCDGVIVMMCZKQ3DMWJWIJDUGNCGGNGTMMZYHE======",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
