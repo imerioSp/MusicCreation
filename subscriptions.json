@@ -100,5 +100,25 @@
     ],
     "created_at": 1795626055,
     "updated_at": 1795626307
+  },
+  {
+    "id": "s_1795714629_7",
+    "key": "imerio91_gmail_com_octopus_energy",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Octopus Energy",
+    "amount_eur": 23.51,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-16",
+    "notes": "Bolletta luce periodo 06/10/2026 - 31/10/2026, addebito diretto SDD programmato per il 16/12/2026",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-26",
+        "amount_eur": 23.51
+      }
+    ],
+    "created_at": 1795714629,
+    "updated_at": 1795714629
   }
 ]
