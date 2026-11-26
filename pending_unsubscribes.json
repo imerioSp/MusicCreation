@@ -703,15 +703,15 @@
   },
   {
     "id": "u_1795714629_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795714629,
     "account": "spimaiproject@gmail.com",
     "sender_name": "Daily Playlists",
     "sender_email": "info@dailyplaylists.com",
     "sample_subject": "Triple your weekly submissions",
     "reason": "Marketing promozionale per upgrade a piani a pagamento",
-    "unsubscribe_url": "https://r.mail.dailyplaylists.com/mk/un/li/sh/WCPxRrWByckTgNu5IcYffomvxGYKoxUJ/D33asKKRq7uz",
-    "unsubscribe_mailto": "mailto:unsubscribe@mail.dailyplaylists.com?subject=unsub-5e4qg6sygee5yfj&body=5e4qg6sygee5yfj",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
