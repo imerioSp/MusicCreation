@@ -664,15 +664,15 @@
   },
   {
     "id": "u_1795714629_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795714629,
     "account": "imerio91@gmail.com",
     "sender_name": "Best Hotels",
     "sender_email": "besthotels@email.besthotels.es",
     "sample_subject": "Hasta -30% ¡Reserva YA! BLACKFRIDAY2026 Exclusivo",
     "reason": "Marketing promozionale viaggi e catena hotel",
-    "unsubscribe_url": "https://click.email.besthotels.es/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDYzMzUiLCJzIjoiMjkzMjc5MjciLCJsaWQiOiI4NTciLCJqIjoiMjY4NjA2IiwiamIiOiI2MDA4IiwiZCI6IjUxMDAwOSJ9.3GU0VVInSg5R3UOtODDWgw5Z1Szsn1uyWYXSm4R5bDo",
-    "unsubscribe_mailto": "mailto:leave-64ZGYHGT3SSU3IW5DUYXEK4GNI.510009@leave.email.besthotels.es",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
