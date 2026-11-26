@@ -266,5 +266,38 @@
     "market": "Czech",
     "id": "1795633186_3",
     "status": "rejected"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Saluta Antonio Funk",
+    "summary": "Concept & Gancio vocale: Campionamento immediato a 0:01 del celebre tormentone trash/meme virale italiano 'Saluta Antonio! Fai ciao con la manina!'. BPM & Stile: 136 BPM, Brazilian Phonk / Italian Funk aggressivo con kick saturo, basso 808 distorto e lead di cowbell sincopato montagem style. Strategia & Conversione: Hook vocale istantaneo perfetto per sync TikTok/Shorts (car edit, clip comedy, gaming clips); il contrasto tra l'audio comico cult e il drop pesante garantisce alto tasso di completamento e rimbalzo diretto su Spotify.",
+    "prompt": "Aggressive Brazilian Phonk and Italian Funk fusion, 136 BPM. Saturated heavy 808 sub bass, distorted punchy kick, syncopated Brazilian phonk cowbells playing an infectious bounce melody. Prominent Italian spoken meme vocal sample in the first 2 seconds: 'Saluta Antonio! Fai ciao con la manina!', chopped and looped on the drop with high energy percussion, baile funk snare rolls, dark drift phonk atmosphere, club banger mix.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795719060_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Chamoy Pickle",
+    "summary": "Concept & Gancio vocale: Snack virale food-nonsense da centinaia di milioni di visualizzazioni su TikTok/Shorts (il mega pickle aspro imbevuto di salsa Chamoy rossa e polvere Tajin). Hook vocale ossessivo e martellante: 'Chamoy pickle crunch, sour sweet punch!'. BPM & Stile: 150 BPM, Eurodance / Hard Techno Meme Dance con supersaw anni '90, cassa dritta pompante e vocal pitchato glitchcore. Finestra temporale: trend food ancora in fortissima rotazione organica nei video ASMR e mukbang; titolo calibrato esattamente sulla query di ricerca per sfondare rapidamente i 1.000 ascolti organici su Spotify.",
+    "prompt": "High-energy Eurodance and Meme Hard Techno, 150 BPM. Fast driving four-on-the-floor kick, rolling bassline, bright 90s supersaw synth chords, playful arcade glitches. Ultra-catchy pitched vocal hook chanting 'Chamoy pickle crunch, sour sweet punch, dripping red chamoy, pickle pickle boy!' with fast rhythmic phrasing, comedic eurodance build-up, euphoric festival drop, hyper-commercial meme club track.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795719060_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Gata Only (Adattamento Italiano Dance)",
+    "summary": "Concept & Gancio vocale: Riadattamento metrico in lingua italiana del ritornello globale di 'Gata Only', convertito da reggaeton a Slap House / Dance Pop a 128 BPM ('Mami dimmi se ci stai per me / Ho gli occhi solo su di te'). Analisi saturazione lingue: IT (priorità 1, altissimo volume di ricerca per testo/traduzione cantata ma pochissimi remix dance rifatti con qualità AI); CS (ceco: potenziale enorme a concorrenza zero riadattando lo Short come 'Jenom Moje Kočka'); mercati bonus a saturazione quasi nulla: Polacco (PL) e Albanese (AL) con conversioni Short superiori al 15% CTR. Strategia: Short da 18 secondi focalizzato sul ritornello con lyric-video sincronizzato ad alto contrasto per spingere il video completo da 2:15 su YouTube indicizzato per 'Gata Only testo italiano dance'.",
+    "prompt": "Upbeat modern Italian Dance Pop adaptation of Gata Only, 128 BPM. Deep bouncy slap house bassline, crisp punchy dance drums, lush melodic piano chords, bright emotional synth plucks. Melodic autotuned Italian male vocal singing an infectious translated chorus: 'Mami dimmi se ci stai per me, ho gli occhi solo su di te', commercial radio-ready pop arrangement, driving energetic club groove, clean pristine mix.",
+    "genre": "Pop / Dance",
+    "market": "Italian",
+    "id": "1795719060_3",
+    "status": "proposed"
   }
 ]
