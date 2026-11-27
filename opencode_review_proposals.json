@@ -29,7 +29,7 @@
   },
   {
     "id": "oc_1795797873_2",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T16:44:33.344413+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -52,7 +52,8 @@
         "description": "Sollevare eccezione e bloccare il job. Massima visibilita' ma puo' fermare l'audit settimanale."
       }
     ],
-    "recommended": "B"
+    "recommended": "B",
+    "selected_option": "B"
   },
   {
     "id": "oc_1795797873_3",
