@@ -1,30 +1,63 @@
 {
-  "version": 1,
-  "last_updated": "init",
+  "version": 2,
+  "last_updated": "2026-11-27 12:37 UTC",
   "guidelines": {
     "itphonk": {
       "tiktok": [
-        "Inserisci query esatta (titolo + Brazilian Funk / Italian Phonk + use-case car edit/gym/gaming) nei primi 90 caratteri.",
-        "Aggiungi una micro-CTA diretta per commenti o salvataggi (es. voto 1-10 o richiesta prossimo meme).",
-        "Usa esattamente 3-5 hashtag di nicchia (mai #fyp, #foryou, #viral, #trending)."
+        "Hook nei primi 90 char con titolo meme virale italiano ('Ma E Del Mestiere', 'Saluta Antonio') + genere Italian Phonk / Brazilian Funk.",
+        "Associa sempre l'use-case esatto per la nicchia: gym edit, car edit o clip gaming ad alta intensita.",
+        "Inserisci micro-CTA diretta per salvataggi o commenti chiedendo quale meme/sample campionare nel prossimo brano.",
+        "Usa 3-5 hashtag ultra-specifici (#italianphonk, #brazilianfunk, #phonkitaly) evitando tag generici come #fyp o #viral."
       ],
       "instagram": [
-        "Hook prima riga sotto i 90 caratteri con energia diretta e keyword ricercabile.",
-        "Chiudi con una DM-Share CTA ('Manda questo Reel a...') per massimizzare le condivisioni in chat.",
-        "Usa 3-5 hashtag mirati in coda (mai #reels, #explorepage, #instagood)."
+        "Prima riga <90 caratteri con keyword ricercabili sul meme cult italiano campionato e sound energico.",
+        "Chiudi con DM-Share CTA ad alta conversione mirata a community gym/car ('Invia questo Reel a chi fa PR di panca').",
+        "Aggiungi invito chiaro all'audio trend per riutilizzarlo nei propri video o salvare la traccia.",
+        "Usa esattamente 3-5 hashtag verticali in coda escludendo tassativamente #reels, #explorepage e #instagood."
       ]
     },
     "spim": {
       "tiktok": [
-        "Metti titolo meme/brano e genere (Eurodance / Meme Dance / AI Translation) nei primi 90 caratteri per TikTok Search.",
-        "Tono ironico e conversazionale con domanda breve per stimolare i commenti.",
-        "Usa 3-5 hashtag specifici su brano, lingua e trend (zero hashtag generici spam)."
+        "Includi nei primi 90 char titolo meme/food trend virale (es. Buldak, Crumbl Cookie) e genere preciso (Eurodance / Techno Remix).",
+        "Evita traduzioni ceche e multilingue complesse nei titoli; privilegia adattamenti dance diretti in italiano.",
+        "Usa copy ironico e domanda secca orientata al dibattito nei commenti per stimolare la discussione sul meme.",
+        "Inserisci da 3 a 5 hashtag di nicchia focalizzati su food viral trend e meme dance (es. #eurodance, #technoremix)."
       ],
       "instagram": [
-        "Hook immediato <90 caratteri + 2 righe naturali ricche di parole chiave per Instagram Search.",
-        "Inserisci CTA per taggare o inviare in DM a un amico + invito al link in bio per Spotify/YouTube.",
-        "Usa 3-5 hashtag mirati in fondo alla caption."
+        "Hook rapido <90 char focalizzato sull'assurdita del concept meme o remix dance virale approvato.",
+        "Corpo di 2 righe con parole chiave SEO organiche legate a musica remix, trend virali e sound dance.",
+        "CTA doppia: invia il reel nei DM a un amico ossessionato dal trend e ascolta il brano completo al link in bio.",
+        "Aggiungi in fondo 3-5 hashtag puliti sul genere e concept (niente tag spam o generici)."
       ]
+    }
+  },
+  "previous_snapshot": {
+    "version": 1,
+    "guidelines": {
+      "itphonk": {
+        "tiktok": [
+          "Inserisci query esatta (titolo + Brazilian Funk / Italian Phonk + use-case car edit/gym/gaming) nei primi 90 caratteri.",
+          "Aggiungi una micro-CTA diretta per commenti o salvataggi (es. voto 1-10 o richiesta prossimo meme).",
+          "Usa esattamente 3-5 hashtag di nicchia (mai #fyp, #foryou, #viral, #trending)."
+        ],
+        "instagram": [
+          "Hook prima riga sotto i 90 caratteri con energia diretta e keyword ricercabile.",
+          "Chiudi con una DM-Share CTA ('Manda questo Reel a...') per massimizzare le condivisioni in chat.",
+          "Usa 3-5 hashtag mirati in coda (mai #reels, #explorepage, #instagood)."
+        ]
+      },
+      "spim": {
+        "tiktok": [
+          "Metti titolo meme/brano e genere (Eurodance / Meme Dance / AI Translation) nei primi 90 caratteri per TikTok Search.",
+          "Tono ironico e conversazionale con domanda breve per stimolare i commenti.",
+          "Usa 3-5 hashtag specifici su brano, lingua e trend (zero hashtag generici spam)."
+        ],
+        "instagram": [
+          "Hook immediato <90 caratteri + 2 righe naturali ricche di parole chiave per Instagram Search.",
+          "Inserisci CTA per taggare o inviare in DM a un amico + invito al link in bio per Spotify/YouTube.",
+          "Usa 3-5 hashtag mirati in fondo alla caption."
+        ]
+      }
     }
   }
 }
