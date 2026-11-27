@@ -231,7 +231,8 @@ def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
     # Protegge il link: se già presente nel corpo lo sposta nel footer per non troncarlo.
     link_part = ""
     if svc == "threads" and yt_url:
-        body = body.replace(yt_url, "")
+        # Rimuove solo il link esatto: evita di corrompere URL più lunghi che lo contengono.
+        body = re.sub(rf"(?:▶️\s*)?(?<![\w/]){re.escape(yt_url)}(?![\w/])", "", body)
         link_part = f"▶️ {yt_url}"
 
     body = re.sub(r"[ \t]+", " ", body)
