@@ -414,7 +414,7 @@
   },
   {
     "id": "oc_1795817315_2",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T22:08:35.863482+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -433,7 +433,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:19:04.895047+00:00"
   },
   {
     "id": "oc_1795817315_3",
@@ -503,6 +504,50 @@
       }
     ],
     "recommended": "A"
+  },
+  {
+    "id": "oc_1795817944_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:19:04.895047+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Riorganizzare i moduli Python sparsi nella radice",
+    "context": "La radice contiene circa 50 moduli .py eseguibili, con entrypoint richiamati dai workflow .github. Una riorganizzazione in package migliorerebbe la leggibilita ma richiede aggiornamenti diffusi di import e workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Pacchetto src/ con shim compatibilita",
+        "description": "Sposta i moduli in src/ mantenendo shim agli entrypoint; struttura pulita ma piu lavoro e rischio su workflow."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere flat e documentare indice",
+        "description": "Nessun rischio funzionale; aggiunge un indice/README dei moduli. Miglioramento limitato della leggibilita."
+      }
+    ],
+    "recommended": "B"
+  },
+  {
+    "id": "oc_1795817944_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:19:04.895047+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Separare i file JSON di stato runtime dalla radice",
+    "context": "History, seen_comments, pending_emails e simili risiedono nella radice insieme al codice. Spostarli in una cartella state/ ridurrebbe il rumore, ma richiede percorsi configurabili e attenzione ai workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Cartella state/ configurabile",
+        "description": "Sposta i JSON in state/ con path via variabile d'ambiente; piu ordine ma tocca molti moduli e workflow."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare invariati e documentare",
+        "description": "Zero rischio sui dati runtime; la radice resta affollata ma i file sono riconoscibili per nome."
+      }
+    ],
+    "recommended": "B"
   },
   {
     "id": "oc_1795817992_1",
