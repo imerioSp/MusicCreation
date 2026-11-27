@@ -15,6 +15,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 import ai_config
+import yt_analytics_client as ytac
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -538,6 +539,27 @@ def annotate_catalog_diagnostics(catalog: List[dict]) -> dict:
     return stats
 
 
+
+def apply_analytics_diagnostics(catalog: List[dict]) -> dict:
+    """Aggiunge flag diagnostici da YouTube Analytics (low_ctr_high_retention / low_retention_audio)."""
+    stats = {"low_ctr_high_retention": 0, "low_retention_audio": 0, "subscriber_magnets": 0}
+    for v in catalog or []:
+        diag = str(v.get("bottleneck_diagnosis") or "")
+        if not diag or diag in ("no_data", "no_analytics", "low_sample", "balanced"):
+            continue
+        flags = v.setdefault("diagnostic_flags", [])
+        if diag == "weak_packaging_ctr" and "low_ctr_high_retention" not in flags:
+            flags.append("low_ctr_high_retention")
+            stats["low_ctr_high_retention"] += 1
+        elif diag == "weak_intro_retention" and "low_retention_audio" not in flags:
+            flags.append("low_retention_audio")
+            stats["low_retention_audio"] += 1
+        elif diag == "subscriber_magnet" and "subscriber_magnet" not in flags:
+            flags.append("subscriber_magnet")
+            stats["subscriber_magnets"] += 1
+    return stats
+
+
 def opportunity_score(v):
     privacy = str(v.get("privacy_status") or "public").lower()
     if privacy not in ("public", "private"):
@@ -570,6 +592,8 @@ def opportunity_score(v):
     flags = v.get("diagnostic_flags") or []
     if "sleeping_gem" in flags or is_sleeping_gem(v):
         score += 18
+    if "low_ctr_high_retention" in flags:
+        score += 22
     if any(str(f).startswith("lang_mismatch") for f in flags) or detect_language_mismatch(v):
         score += 20
     if any(str(f).startswith("cannibalization") for f in flags):
@@ -676,7 +700,7 @@ DATI ATTUALI DEL VIDEO:
 - Descrizione attuale: {v['description'][:1000]}
 - Tag attuali: {v['tags']}
 - Categoria: {v['category_id']} | Lingua titolo: {v['default_language']} | Lingua audio: {v['default_audio_language']}
-- Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}
+- Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}{f" | Retention: {v['avg_view_pct']}% | Iscritti netti: {v.get('net_subscribers', 0):+d}" if v.get('avg_view_pct') else ''}
 - Diagnosi automatica: {', '.join(v.get('diagnostic_flags') or []) or 'nessuna anomalia critica'} (se sleeping_gem: spingi CTR titolo/cover; se lang_mismatch: allinea default_language/default_audio_language; se cannibalization: differenzia angolo/subgenre/hook dal video gemello)
 
 APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
@@ -1450,7 +1474,13 @@ def main():
         except Exception as e:
             print(f"[!] Errore scansione catalogo {ch}: {e}")
 
+    an_count, _an_perm = ytac.enrich_catalog_with_analytics(full_catalog)
+    if an_count:
+        print(f"[YT Analytics] Arricchiti {an_count} video del catalogo con retention e iscritti.")
     diag_stats = annotate_catalog_diagnostics(full_catalog)
+    an_diag = apply_analytics_diagnostics(full_catalog)
+    if any(an_diag.values()):
+        print(f"[Analytics Diagnostics] {an_diag}")
     if any(diag_stats.values()):
         print(f"[Diagnostics] {diag_stats}")
     catalog_by_id = {v["video_id"]: v for v in full_catalog}

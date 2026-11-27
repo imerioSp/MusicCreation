@@ -10,6 +10,9 @@ from google.genai import types
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
+import ai_config
+from core_utils import atomic_write_json
+import yt_analytics_client as ytac
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -71,20 +74,35 @@ def load_json(path, default):
 
 
 def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, data)
 
 
 def compute_normalized_score(stats: dict, days_online: float = 1.0) -> float:
-    """Calcola uno score normalizzato basato su views/giorno e tasso di engagement."""
-    views = int(stats.get("views", 0))
-    likes = int(stats.get("likes", 0))
-    comments = int(stats.get("comments", 0))
+    """
+    Calcola uno score normalizzato basato su views/giorno, engagement e (se disponibili da YouTube Analytics)
+    retention media (averageViewPercentage) + conversione iscritti netti.
+    """
+    views = int(stats.get("views", 0) or 0)
+    likes = int(stats.get("likes", 0) or 0)
+    comments = int(stats.get("comments", 0) or 0)
+    shares = int(stats.get("shares", 0) or 0)
     safe_days = max(1.0, float(days_online))
     views_per_day = views / safe_days
-    engagement_rate = ((likes + comments * 5) / views) if views > 0 else 0.0
-    # Premia la velocita di crescita ponderata per l'engagement reale
-    return round(views_per_day * (1.0 + min(engagement_rate * 10.0, 3.0)), 2)
+    engagement_rate = ((likes + comments * 5 + shares * 3) / views) if views > 0 else 0.0
+    base_score = views_per_day * (1.0 + min(engagement_rate * 10.0, 3.0))
+
+    avg_pct = stats.get("avg_view_pct")
+    if avg_pct is not None and float(avg_pct) > 0.0:
+        # 45% di retention = 1.0x; <25% penalizza fino a 0.65x; >=75% premia fino a 1.55x
+        ret_mult = max(0.65, min(1.55, 0.55 + (float(avg_pct) / 100.0)))
+        base_score *= ret_mult
+
+    net_subs = stats.get("net_subscribers")
+    if net_subs is not None and int(net_subs) != 0:
+        sub_bonus = max(-5.0, min(40.0, (int(net_subs) / safe_days) * 12.0))
+        base_score = max(0.0, base_score + sub_bonus)
+
+    return round(base_score, 2)
 
 
 def _build_youtube_read_client():
@@ -109,26 +127,33 @@ def _build_youtube_read_client():
 
 
 def refresh_youtube_stats(history: list[dict]) -> int:
-    """Aggiorna views/likes/comments e views/giorno da YouTube Data API v3."""
+    """Aggiorna views/likes/comments da Data API v3 e retention/iscritti da YouTube Analytics API v2."""
     video_ids = []
+    vids_by_channel = {"itphonk": [], "spim": []}
     for item in history:
+        ch_low = str(item.get("channel", "")).lower()
+        ch_key = "itphonk" if "itphonk" in ch_low else "spim"
         for vid in item.get("youtube_video_ids", []):
-            if vid and vid not in video_ids:
-                video_ids.append(vid)
+            if vid:
+                if vid not in video_ids:
+                    video_ids.append(vid)
+                if vid not in vids_by_channel[ch_key]:
+                    vids_by_channel[ch_key].append(vid)
 
     if not video_ids:
         return 0
 
-    youtube = _build_youtube_read_client()
+    youtube = build("youtube", "v3", developerKey=GOOGLE_API_KEY)
     now = datetime.now(timezone.utc)
     stats_by_id = {}
 
     for i in range(0, len(video_ids), 50):
         batch = video_ids[i : i + 50]
-        resp = youtube.videos().list(part="statistics,snippet", id=",".join(batch)).execute()
+        resp = youtube.videos().list(part="statistics,snippet,contentDetails", id=",".join(batch)).execute()
         for v in resp.get("items", []):
             s = v.get("statistics", {})
-            pub_str = v.get("snippet", {}).get("publishedAt", "")
+            snip = v.get("snippet", {})
+            pub_str = snip.get("publishedAt", "")
             days_online = 1.0
             if pub_str:
                 try:
@@ -136,16 +161,38 @@ def refresh_youtube_stats(history: list[dict]) -> int:
                     days_online = max(1.0, (now - pub_dt).total_seconds() / 86400.0)
                 except ValueError:
                     days_online = 1.0
+            title_low = str(snip.get("title") or "").lower()
             raw = {
                 "views": int(s.get("viewCount", 0)),
                 "likes": int(s.get("likeCount", 0)),
                 "comments": int(s.get("commentCount", 0)),
+                "days_online": round(days_online, 1),
+                "is_short": "#shorts" in title_low,
             }
-            raw["days_online"] = round(days_online, 1)
             raw["score"] = compute_normalized_score(raw, days_online)
-            if pub_str:
-                raw["published_at"] = pub_str
             stats_by_id[v["id"]] = raw
+
+    # Integrazione YouTube Analytics API v2 (graceful fallback se scope non ancora attivo)
+    analytics_by_id, perm_missing = ytac.fetch_all_channels_analytics(vids_by_channel, lookback_days=365)
+    if analytics_by_id:
+        print(f"[YT Analytics] Arricchiti {len(analytics_by_id)} video con retention media e iscritti.")
+    elif perm_missing:
+        print("[YT Analytics] Scope yt-analytics.readonly non ancora presente sui token: uso solo Data API v3.")
+
+    for vid, raw in stats_by_id.items():
+        am = analytics_by_id.get(vid)
+        if am:
+            raw.update({
+                "avg_view_pct": am["avg_view_pct"],
+                "avg_view_duration_s": am["avg_view_duration_s"],
+                "watch_minutes": am["watch_minutes"],
+                "subscribers_gained": am["subscribers_gained"],
+                "subscribers_lost": am["subscribers_lost"],
+                "net_subscribers": am["net_subscribers"],
+                "subs_per_1k_views": am["subs_per_1k_views"],
+                "shares": am["shares"],
+            })
+            raw["score"] = compute_normalized_score(raw, raw["days_online"])
 
     updated = 0
     for item in history:
@@ -154,16 +201,46 @@ def refresh_youtube_stats(history: list[dict]) -> int:
             continue
         agg = {"views": 0, "likes": 0, "comments": 0, "score": 0.0}
         found = False
+        weighted_ret_num = 0.0
+        weighted_ret_den = 0.0
+        watch_min_tot = 0.0
+        subs_gained_tot = 0
+        subs_lost_tot = 0
+        shares_tot = 0
+        has_analytics = False
+        max_days = 1.0
+
         for vid in vids:
-            if vid in stats_by_id:
-                found = True
-                agg["views"] += stats_by_id[vid]["views"]
-                agg["likes"] += stats_by_id[vid]["likes"]
-                agg["comments"] += stats_by_id[vid]["comments"]
-                agg["score"] = round(agg["score"] + stats_by_id[vid]["score"], 2)
-                if stats_by_id[vid].get("published_at") and not agg.get("published_at"):
-                    agg["published_at"] = stats_by_id[vid]["published_at"]
+            st = stats_by_id.get(vid)
+            if not st:
+                continue
+            found = True
+            agg["views"] += st["views"]
+            agg["likes"] += st["likes"]
+            agg["comments"] += st["comments"]
+            agg["score"] = round(agg["score"] + st["score"], 2)
+            max_days = max(max_days, float(st.get("days_online") or 1.0))
+
+            if st.get("avg_view_pct") is not None:
+                has_analytics = True
+                w = max(1.0, float(st.get("views") or 1.0))
+                weighted_ret_num += float(st["avg_view_pct"]) * w
+                weighted_ret_den += w
+                watch_min_tot += float(st.get("watch_minutes") or 0.0)
+                subs_gained_tot += int(st.get("subscribers_gained") or 0)
+                subs_lost_tot += int(st.get("subscribers_lost") or 0)
+                shares_tot += int(st.get("shares") or 0)
+
         if found:
+            if has_analytics and weighted_ret_den > 0:
+                agg["avg_view_pct"] = round(weighted_ret_num / weighted_ret_den, 1)
+                agg["watch_minutes"] = round(watch_min_tot, 1)
+                agg["subscribers_gained"] = subs_gained_tot
+                agg["subscribers_lost"] = subs_lost_tot
+                agg["net_subscribers"] = subs_gained_tot - subs_lost_tot
+                agg["shares"] = shares_tot
+                agg["days_online"] = round(max_days, 1)
+                agg["bottleneck_diagnosis"] = ytac.diagnose_video_bottleneck(agg, is_short=False)
             item["yt_stats"] = agg
             updated += 1
     return updated
@@ -265,6 +342,10 @@ REGOLE RIGIDE:
 - Ogni linea guida deve essere breve, concreta e azionabile (max 150 caratteri).
 - Non inserire mai istruzioni che contraddicano lo schema JSON o il divieto di testo nelle copertine.
 - Mantieni sempre la regola 80/20 nelle idee (2 idee sui pattern vincenti + 1 esplorativa).
+- USA I DATI YOUTUBE ANALYTICS (avg_view_pct, net_subscribers, bottleneck_diagnosis) se presenti in stats:
+  * weak_intro_retention (retention bassa): rafforza le regole songwriting su hook 0-3s, drop piu rapido ed energia vocale.
+  * weak_packaging_ctr (alta retention ma poche views/gg): NON cambiare la formula musicale; migliora le regole cover_art/hook CTR.
+  * subscriber_magnet (alto tasso nuovi iscritti): replica il format/tema nelle linee guida ideas e songwriting.
 - Ottimizza separatamente ItPhonk, spim ai project e Traduzioni Multilingua (sfruttando il campo market/lingua).
 
 PROMPTS ATTUALI:
