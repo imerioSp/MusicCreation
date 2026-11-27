@@ -93,9 +93,11 @@ def generate_with_fallback(
     )
 
 
+FALLBACK_TEXT_MODEL = globals().get("TEXT_MODEL") or "gemini-2.5-flash"
+
 def _gemini_generate_with_fallback(client, model: str, contents, config=None, fallback_model: str | None = None):
     """Chiamata diretta a Gemini SDK con fallback modello 404/NOT_FOUND."""
-    fb = fallback_model or FALLBACK_TEXT_MODEL
+    fb = fallback_model or globals().get("FALLBACK_TEXT_MODEL") or globals().get("TEXT_MODEL") or "gemini-2.5-flash"
     try:
         resp = client.models.generate_content(model=model, contents=contents, config=config)
         return resp, model
