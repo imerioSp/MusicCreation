@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""
+Merge deterministico 3-way per i file JSON di stato runtime (0 token AI).
+Usato sia da scripts/git_safe_push.sh durante conflitti di rebase sia dagli script
+pr_conflict_resolver.py / pr_merge_watcher.py prima di salvare opencode_review_state.json.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+AUTO_MERGEABLE_STATE_FILES = {
+    "opencode_review_state.json",
+    "opencode_review_proposals.json",
+    "seen_comments.json",
+    "ai_usage_log.json",
+}
+
+
+def _iso_max(a: Any, b: Any) -> str:
+    sa, sb = str(a or "").strip(), str(b or "").strip()
+    return sa if sa >= sb else sb
+
+
+def merge_opencode_state(base: dict | None, remote: dict | None, local: dict | None) -> dict:
+    """
+    Fonde 3-way `opencode_review_state.json`:
+    - somma i delta reali dei contatori di `model_stats` (runs, successes, failures, tests_passed)
+    - mantiene i timestamp ISO più recenti e `initialized = True` se attivo su uno dei rami
+    """
+    b = base if isinstance(base, dict) else {}
+    r = remote if isinstance(remote, dict) else {}
+    l = local if isinstance(local, dict) else {}
+
+    merged = dict(r)
+    merged["initialized"] = bool(r.get("initialized")) or bool(l.get("initialized"))
+
+    b_tot = int(b.get("total_reviews") or 0)
+    r_tot = int(r.get("total_reviews") or 0)
+    l_tot = int(l.get("total_reviews") or 0)
+    if b:
+        merged["total_reviews"] = r_tot + max(0, l_tot - b_tot)
+    else:
+        merged["total_reviews"] = max(r_tot, l_tot)
+
+    # Campi timestamp *_at -> sempre il più recente
+    all_keys = set(r.keys()) | set(l.keys())
+    for k in all_keys:
+        if k.endswith("_at"):
+            merged[k] = _iso_max(r.get(k), l.get(k))
+
+    # Campi metadati review -> prende quelli del lato con last_review_at più recente
+    r_rev_at = str(r.get("last_review_at") or "")
+    l_rev_at = str(l.get("last_review_at") or "")
+    prefer_local_meta = l_rev_at > r_rev_at
+    for k in ("last_reviewed_sha", "last_mode", "model_used", "last_selection_reason"):
+        if prefer_local_meta and l.get(k):
+            merged[k] = l[k]
+        elif not merged.get(k) and l.get(k):
+            merged[k] = l[k]
+
+    # Altre chiavi sconosciute presenti solo in local
+    for k, v in l.items():
+        if k not in merged and k != "model_stats":
+            merged[k] = v
+
+    # Deep-merge 3-way di model_stats
+    b_stats = b.get("model_stats") if isinstance(b.get("model_stats"), dict) else {}
+    r_stats = r.get("model_stats") if isinstance(r.get("model_stats"), dict) else {}
+    l_stats = l.get("model_stats") if isinstance(l.get("model_stats"), dict) else {}
+    merged_stats: dict[str, dict] = {}
+
+    for mid in sorted(set(r_stats.keys()) | set(l_stats.keys())):
+        rs = r_stats.get(mid) if isinstance(r_stats.get(mid), dict) else None
+        ls = l_stats.get(mid) if isinstance(l_stats.get(mid), dict) else None
+        bs = b_stats.get(mid) if isinstance(b_stats.get(mid), dict) else {}
+
+        if rs is None and ls is not None:
+            merged_stats[mid] = dict(ls)
+            continue
+        if ls is None and rs is not None:
+            merged_stats[mid] = dict(rs)
+            continue
+        if rs is None or ls is None:
+            continue
+
+        b_runs = int(bs.get("runs") or 0)
+        r_runs = int(rs.get("runs") or 0)
+        l_runs = int(ls.get("runs") or 0)
+        delta_runs = max(0, l_runs - b_runs) if bs else max(0, l_runs - r_runs)
+        new_runs = r_runs + delta_runs if bs else max(r_runs, l_runs)
+
+        def _merge_counter(field: str) -> int:
+            bv = int(bs.get(field) or 0)
+            rv = int(rs.get(field) or 0)
+            lv = int(ls.get(field) or 0)
+            if bs:
+                return rv + max(0, lv - bv)
+            return max(rv, lv)
+
+        r_avg = float(rs.get("avg_duration_s") or 0.0)
+        l_avg = float(ls.get("avg_duration_s") or 0.0)
+        if new_runs > 0 and delta_runs > 0:
+            new_avg = round(((r_avg * r_runs) + (l_avg * delta_runs)) / new_runs, 1)
+        else:
+            new_avg = l_avg if str(ls.get("last_used_at") or "") > str(rs.get("last_used_at") or "") else r_avg
+
+        rec = dict(rs)
+        rec["runs"] = new_runs
+        rec["successes"] = min(new_runs, _merge_counter("successes"))
+        rec["failures"] = min(new_runs, _merge_counter("failures"))
+        rec["tests_passed"] = min(new_runs, _merge_counter("tests_passed"))
+        rec["avg_duration_s"] = new_avg
+        rec["last_used_at"] = _iso_max(rs.get("last_used_at"), ls.get("last_used_at"))
+        rec["last_error_at"] = _iso_max(rs.get("last_error_at"), ls.get("last_error_at"))
+        if str(ls.get("last_error_at") or "") >= str(rs.get("last_error_at") or "") and ls.get("last_error"):
+            rec["last_error"] = ls["last_error"]
+        merged_stats[mid] = rec
+
+    merged["model_stats"] = merged_stats
+    return merged
+
+
+def merge_opencode_proposals(remote: list | None, local: list | None) -> list:
+    """Unisce `opencode_review_proposals.json` per `id`, privilegiando stati conclusivi su `pending`."""
+    status_rank = {"pending": 0, "error": 1, "skipped": 2, "applied": 3}
+    by_id: dict[str, dict] = {}
+    order: list[str] = []
+
+    for src in (remote or [], local or []):
+        if not isinstance(src, list):
+            continue
+        for item in src:
+            if not isinstance(item, dict):
+                continue
+            pid = str(item.get("id") or "").strip()
+            if not pid:
+                continue
+            if pid not in by_id:
+                by_id[pid] = dict(item)
+                order.append(pid)
+            else:
+                cur = by_id[pid]
+                cur_r = status_rank.get(str(cur.get("status") or "pending").lower(), 0)
+                new_r = status_rank.get(str(item.get("status") or "pending").lower(), 0)
+                if new_r > cur_r or (
+                    new_r == cur_r and str(item.get("applied_at") or "") > str(cur.get("applied_at") or "")
+                ):
+                    by_id[pid] = {**cur, **item}
+
+    return [by_id[pid] for pid in order][-60:]
+
+
+def merge_seen_comments(remote: dict | None, local: dict | None) -> dict:
+    r = remote if isinstance(remote, dict) else {}
+    l = local if isinstance(local, dict) else {}
+    ids: list[str] = []
+    seen: set[str] = set()
+    for src in (r.get("ids") or [], l.get("ids") or []):
+        for cid in src:
+            s = str(cid)
+            if s and s not in seen:
+                seen.add(s)
+                ids.append(s)
+    return {**r, **l, "ids": ids[-1000:]}
+
+
+def merge_usage_log(remote: list | None, local: list | None) -> list:
+    items: list[dict] = []
+    seen_keys: set[tuple[str, str]] = set()
+    for src in (remote or [], local or []):
+        if not isinstance(src, list):
+            continue
+        for row in src:
+            if not isinstance(row, dict):
+                continue
+            key = (str(row.get("timestamp") or ""), str(row.get("script") or ""))
+            if key not in seen_keys:
+                seen_keys.add(key)
+                items.append(row)
+    items.sort(key=lambda x: str(x.get("timestamp") or ""))
+    return items[-200:]
+
+
+def _git_show_stage_json(stage: int, rel_path: str) -> Any:
+    proc = subprocess.run(
+        ["git", "show", f":{stage}:{rel_path}"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    if proc.returncode != 0 or not (proc.stdout or "").strip():
+        return None
+    try:
+        return json.loads(proc.stdout)
+    except Exception:
+        return None
+
+
+def resolve_git_conflict_for_state_file(rel_path: str) -> bool:
+    """Risolve in-place un conflitto git (stages :1:, :2:, :3:) per un file JSON di stato supportato."""
+    name = Path(rel_path).name
+    if name not in AUTO_MERGEABLE_STATE_FILES:
+        return False
+
+    base_obj = _git_show_stage_json(1, rel_path)
+    remote_obj = _git_show_stage_json(2, rel_path)  # durante rebase :2: = upstream (origin/main)
+    local_obj = _git_show_stage_json(3, rel_path)   # durante rebase :3: = commit locale rigiocato
+
+    if remote_obj is None and local_obj is None:
+        return False
+
+    if name == "opencode_review_state.json":
+        merged: Any = merge_opencode_state(base_obj, remote_obj, local_obj)
+    elif name == "opencode_review_proposals.json":
+        merged = merge_opencode_proposals(remote_obj, local_obj)
+    elif name == "seen_comments.json":
+        merged = merge_seen_comments(remote_obj, local_obj)
+    elif name == "ai_usage_log.json":
+        merged = merge_usage_log(remote_obj, local_obj)
+    else:
+        return False
+
+    Path(rel_path).write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return True
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        print("Uso: merge_state_json.py <file_in_conflitto>", file=sys.stderr)
+        return 2
+    target = sys.argv[1]
+    if resolve_git_conflict_for_state_file(target):
+        print(f"✅ Conflitto JSON risolto automaticamente (3-way merge): {target}")
+        return 0
+    print(f"❌ Impossibile risolvere automaticamente: {target}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
