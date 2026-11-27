@@ -211,5 +211,19 @@
         "ratio_pct": 2342
       }
     }
+  },
+  "ArfMcAa2IOw": {
+    "channel": "spim",
+    "title": "Recházame (English Bachata) – Prince Royce (AI Cover) #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-11-27T19:09:03.288183+00:00",
+        "verdict": "breakout",
+        "views": 313,
+        "vpd": 51.76,
+        "median_vpd": 4.15,
+        "ratio_pct": 1247
+      }
+    }
   }
 }
