@@ -21,6 +21,7 @@ PENDING_REPLIES_FILE = "pending_comment_replies.json"
 SOCIAL_AUDIT_PROMPTS_FILE = "social_audit_prompts.json"
 SOCIAL_AUDIT_PROPOSALS_FILE = "social_audit_proposals.json"
 SCHEDULER_PROFILE_FILE = "scheduler_profile.json"
+AI_USAGE_LOG_FILE = "ai_usage_log.json"
 
 
 def _load_json(path: str, default):
@@ -125,6 +126,33 @@ def build_weekly_pulse_html() -> str:
         f"• Stima: <b>~{tot_m:.2f} €/mese</b> (~{tot_y:.2f} €/anno)\n"
         f"• Prossime scadenze: <code>{next_txt}</code>"
     )
+
+
+    # 5) Consumi & Costi AI (ultimi 7 giorni)
+    ai_logs = _load_json(AI_USAGE_LOG_FILE, [])
+    if isinstance(ai_logs, list) and ai_logs:
+        now_dt = datetime.now(timezone.utc)
+        eur_7, usd_7, tok_7, runs_7 = 0.0, 0.0, 0, 0
+        for entry in ai_logs:
+            if not isinstance(entry, dict):
+                continue
+            ts_raw = str(entry.get("timestamp") or "")
+            try:
+                dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                if (now_dt - dt).total_seconds() <= 7 * 86400:
+                    eur_7 += float(entry.get("cost_eur") or 0.0)
+                    usd_7 += float(entry.get("cost_usd") or 0.0)
+                    tok_7 += int(entry.get("total_tokens") or 0)
+                    runs_7 += 1
+            except ValueError:
+                continue
+        if runs_7 > 0:
+            lines.append(
+                f"\n<b>🤖 Consumi AI (7gg)</b>\n"
+                f"• Run: <b>{runs_7}</b> | Token: <b>{tok_7:,}</b> | Stima: <b>~€{eur_7:.4f}</b> (${usd_7:.4f})"
+            )
 
     out = []
     cur = 0

@@ -112,14 +112,15 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
 
     is_ok = decision == "ok"
 
-    # 1) yt_audit_proposals.json
-    it, already, code = _gh_mutate_list_item(
-        owner, repo, "yt_audit_proposals.json", gh_headers,
-        lambda x: str(x.get("id") or x.get("proposal_id") or "") == tid,
-        "approved_all" if is_ok else "rejected",
-        f"{'Approve' if is_ok else 'Reject'} YT audit proposal {tid}",
-    )
-    if it is not None:
+    def _try_yt():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "yt_audit_proposals.json", gh_headers,
+            lambda x: str(x.get("id") or x.get("proposal_id") or "") == tid,
+            "approved_all" if is_ok else "rejected",
+            f"{'Approve' if is_ok else 'Reject'} YT audit proposal {tid}",
+        )
+        if it is None:
+            return None
         if already:
             return f"ℹ️ Proposta YT Audit <code>{html.escape(tid)}</code> già gestita (<code>{html.escape(str(it.get('status')))}</code>)."
         if code not in (200, 201):
@@ -134,14 +135,15 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Stato impostato su <code>approved_all</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
         return f"🗑️ <b>KO applicato</b>: proposta YT Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
-    # 2) yt_playlist_proposals.json
-    it, already, code = _gh_mutate_list_item(
-        owner, repo, "yt_playlist_proposals.json", gh_headers,
-        lambda x: str(x.get("id") or x.get("proposal_id") or "") == tid,
-        "approved" if is_ok else "ignored",
-        f"{'Approve' if is_ok else 'Ignore'} YT playlist proposal {tid}",
-    )
-    if it is not None:
+    def _try_pl():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "yt_playlist_proposals.json", gh_headers,
+            lambda x: str(x.get("id") or x.get("proposal_id") or "") == tid,
+            "approved" if is_ok else "ignored",
+            f"{'Approve' if is_ok else 'Ignore'} YT playlist proposal {tid}",
+        )
+        if it is None:
+            return None
         if already:
             return f"ℹ️ Proposta playlist <code>{html.escape(tid)}</code> già gestita."
         if code not in (200, 201):
@@ -156,14 +158,15 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
         return f"🗑️ <b>KO applicato</b>: proposta playlist <code>{html.escape(tid)}</code> scartata (<code>ignored</code>)."
 
-    # 3) social_audit_proposals.json
-    it, already, code = _gh_mutate_list_item(
-        owner, repo, "social_audit_proposals.json", gh_headers,
-        lambda x: str(x.get("id") or "") == tid,
-        "approved" if is_ok else "rejected",
-        f"{'Approve' if is_ok else 'Reject'} social audit proposal {tid}",
-    )
-    if it is not None:
+    def _try_social():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "social_audit_proposals.json", gh_headers,
+            lambda x: str(x.get("id") or "") == tid,
+            "approved" if is_ok else "rejected",
+            f"{'Approve' if is_ok else 'Reject'} social audit proposal {tid}",
+        )
+        if it is None:
+            return None
         if already:
             return f"ℹ️ Proposta Social Audit <code>{html.escape(tid)}</code> già gestita."
         if code not in (200, 201):
@@ -178,14 +181,15 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
         return f"🗑️ <b>KO applicato</b>: proposta Social Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
-    # 4) history.json (idee brani)
-    it, already, code = _gh_mutate_list_item(
-        owner, repo, "history.json", gh_headers,
-        lambda x: str(x.get("id") or "") == tid,
-        "approved" if is_ok else "rejected",
-        f"{'Approve' if is_ok else 'Reject'} idea {tid}",
-    )
-    if it is not None:
+    def _try_idea():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "history.json", gh_headers,
+            lambda x: str(x.get("id") or "") == tid,
+            "approved" if is_ok else "rejected",
+            f"{'Approve' if is_ok else 'Reject'} idea {tid}",
+        )
+        if it is None:
+            return None
         if already:
             return f"ℹ️ Idea <code>{html.escape(tid)}</code> già gestita."
         if code not in (200, 201):
@@ -201,14 +205,15 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Idea <code>{html.escape(tid)}</code> approvata, ma avvio workflow fallito."
         return f"🗑️ <b>KO applicato</b>: idea <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
-    # 5) pending_unsubscribes.json
-    it, already, code = _gh_mutate_list_item(
-        owner, repo, "pending_unsubscribes.json", gh_headers,
-        lambda x: str(x.get("id") or "") == tid,
-        "approved" if is_ok else "kept",
-        f"{'Approve' if is_ok else 'Keep'} unsubscribe {tid}",
-    )
-    if it is not None:
+    def _try_unsub():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "pending_unsubscribes.json", gh_headers,
+            lambda x: str(x.get("id") or "") == tid,
+            "approved" if is_ok else "kept",
+            f"{'Approve' if is_ok else 'Keep'} unsubscribe {tid}",
+        )
+        if it is None:
+            return None
         if already:
             return f"ℹ️ Disiscrizione <code>{html.escape(tid)}</code> già gestita."
         if code not in (200, 201):
@@ -223,14 +228,15 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Disiscrizione <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
         return f"🗑️ <b>KO applicato</b>: disiscrizione <code>{html.escape(tid)}</code> scartata/mantenuta (<code>kept</code>)."
 
-    # 6) pending_emails.json
-    it, already, code = _gh_mutate_list_item(
-        owner, repo, "pending_emails.json", gh_headers,
-        lambda x: str(x.get("id") or "") == tid,
-        "approved" if is_ok else "discarded",
-        f"{'Approve' if is_ok else 'Discard'} mail {tid}",
-    )
-    if it is not None:
+    def _try_mail():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "pending_emails.json", gh_headers,
+            lambda x: str(x.get("id") or "") == tid,
+            "approved" if is_ok else "discarded",
+            f"{'Approve' if is_ok else 'Discard'} mail {tid}",
+        )
+        if it is None:
+            return None
         if already:
             return f"ℹ️ Email <code>{html.escape(tid)}</code> già gestita."
         if code not in (200, 201):
@@ -244,6 +250,35 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
                 return f"✅ <b>OK applicato</b> su email <code>{html.escape(tid)}</code> — workflow <code>send_curator_email.yml</code> avviato."
             return f"✅ Email <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
         return f"🗑️ <b>KO applicato</b>: email <code>{html.escape(tid)}</code> scartata (<code>discarded</code>)."
+
+    handlers = {
+        "yt": _try_yt,
+        "pl": _try_pl,
+        "social": _try_social,
+        "idea": _try_idea,
+        "unsub": _try_unsub,
+        "mail": _try_mail,
+    }
+    low_id = tid.lower()
+    if low_id.startswith(("m_", "r_", "f_")):
+        order = ("mail", "yt", "pl", "social", "idea", "unsub")
+    elif low_id.startswith("u_"):
+        order = ("unsub", "mail", "yt", "pl", "social", "idea")
+    elif low_id.startswith("pl_"):
+        order = ("pl", "yt", "social", "idea", "unsub", "mail")
+    elif low_id.startswith("sa"):
+        order = ("social", "yt", "pl", "idea", "unsub", "mail")
+    elif low_id.startswith(("ch_", "b")):
+        order = ("yt", "pl", "social", "idea", "unsub", "mail")
+    elif low_id.startswith(("idea_", "cmd_", "manual_")) or (low_id[:1].isdigit() and "_" in low_id):
+        order = ("idea", "yt", "pl", "social", "unsub", "mail")
+    else:
+        order = ("yt", "pl", "social", "idea", "unsub", "mail")
+
+    for k in order:
+        out = handlers[k]()
+        if out is not None:
+            return out
 
     return f"❓ Nessuna proposta trovata con ID <code>{html.escape(tid)}</code>."
 
@@ -742,6 +777,59 @@ def handle_extra_command(text, chat_id, ctx):
         else:
             msg = f"❌ Errore avvio /pulse (HTTP {code})."
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    # 8b) /costi (o /ai)
+    if cmd in ("/costi", "/ai"):
+        from datetime import datetime, timezone
+        logs = _gh_read_json(owner, repo, "ai_usage_log.json", gh_headers, [])
+        logs = logs if isinstance(logs, list) else []
+        if not logs:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": "📊 Nessun consumo AI registrato in <code>ai_usage_log.json</code>.", "parse_mode": "HTML"})
+            return True
+
+        now_dt = datetime.now(timezone.utc)
+        tot_7_eur = tot_30_eur = 0.0
+        tok_7 = tok_30 = runs_7 = runs_30 = 0
+        by_script: dict[str, float] = {}
+
+        for entry in logs:
+            if not isinstance(entry, dict):
+                continue
+            eur = float(entry.get("cost_eur") or 0.0)
+            toks = int(entry.get("total_tokens") or 0)
+            sc = str(entry.get("script") or "altro")
+            age_d = 999.0
+            ts_raw = str(entry.get("timestamp") or "")
+            if ts_raw:
+                try:
+                    dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                    age_d = max(0.0, (now_dt - dt).total_seconds() / 86400.0)
+                except ValueError:
+                    pass
+            if age_d <= 30.0:
+                tot_30_eur += eur
+                tok_30 += toks
+                runs_30 += 1
+                by_script[sc] = by_script.get(sc, 0.0) + eur
+            if age_d <= 7.0:
+                tot_7_eur += eur
+                tok_7 += toks
+                runs_7 += 1
+
+        lines = [
+            "📊 <b>Report Consumi &amp; Costi AI (Gemini / Lyria)</b>\n",
+            f"• <b>Ultimi 7 giorni:</b> ~<b>€{tot_7_eur:.4f}</b> ({runs_7} run • {tok_7:,} token)",
+            f"• <b>Ultimi 30 giorni:</b> ~<b>€{tot_30_eur:.4f}</b> ({runs_30} run • {tok_30:,} token)",
+        ]
+        if by_script:
+            lines.append("\n<b>Top script (30gg):</b>")
+            for sc, cost in sorted(by_script.items(), key=lambda x: x[1], reverse=True)[:5]:
+                lines.append(f"• <code>{html.escape(sc)}</code>: ~€{cost:.4f}")
+
+        tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
         return True
 
     # 9) ok <id> / ko <id>

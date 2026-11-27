@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import html
 import json
 import os
 import requests
@@ -11,7 +12,18 @@ DEFAULT_RATES_PER_1M = {
     "gemini-2.5-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
     "gemini-2.5-pro": {"in": 1.25, "out": 10.00, "cached": 0.3125},
     "gemini-3.1-flash-lite-image": {"in": 0.10, "out": 0.40, "cached": 0.025},
+    "lyria-3.5": {"in": 0.0, "out": 0.0, "cached": 0.0},
 }
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return float(default)
+    try:
+        return float(raw)
+    except ValueError:
+        return float(default)
 
 
 class RunUsageTracker:
@@ -34,9 +46,10 @@ class RunUsageTracker:
 
         billable_in = max(0, in_tok - cached_tok)
         rates = DEFAULT_RATES_PER_1M.get(m, {"in": 0.15, "out": 0.60, "cached": 0.0375})
-        in_rate = float(os.environ.get("GEMINI_INPUT_PER_1M", rates["in"]))
-        out_rate = float(os.environ.get("GEMINI_OUTPUT_PER_1M", rates["out"]))
-        cached_rate = float(os.environ.get("GEMINI_CACHED_PER_1M", rates["cached"]))
+        is_text_flash = "flash" in m.lower() and "image" not in m.lower()
+        in_rate = _env_float("GEMINI_INPUT_PER_1M", rates["in"]) if is_text_flash else rates["in"]
+        out_rate = _env_float("GEMINI_OUTPUT_PER_1M", rates["out"]) if is_text_flash else rates["out"]
+        cached_rate = _env_float("GEMINI_CACHED_PER_1M", rates["cached"]) if is_text_flash else rates["cached"]
 
         cost_usd = (
             (billable_in / 1_000_000.0) * in_rate
@@ -44,11 +57,11 @@ class RunUsageTracker:
             + (out_tok / 1_000_000.0) * out_rate
         )
         if extra_kind == "image":
-            cost_usd += float(os.environ.get("GEMINI_IMAGE_COST_USD", "0.02"))
+            cost_usd += _env_float("GEMINI_IMAGE_COST_USD", 0.02)
         elif extra_kind == "audio":
-            cost_usd += float(os.environ.get("GEMINI_AUDIO_COST_USD", "0.05"))
+            cost_usd += _env_float("GEMINI_AUDIO_COST_USD", 0.05)
         if search_grounded:
-            cost_usd += float(os.environ.get("GEMINI_SEARCH_COST_USD", "0.0"))
+            cost_usd += _env_float("GEMINI_SEARCH_COST_USD", 0.0)
 
         bucket = self.by_model.setdefault(m, {
             "calls": 0,
@@ -83,7 +96,7 @@ class RunUsageTracker:
         tot_out = sum(b["out_tokens"] for b in self.by_model.values())
         tot_tok = sum(b["total_tokens"] for b in self.by_model.values())
         tot_usd = round(sum(b["cost_usd"] for b in self.by_model.values()), 5)
-        fx = float(os.environ.get("USD_TO_EUR_RATE", "0.92"))
+        fx = _env_float("USD_TO_EUR_RATE", 0.92)
         tot_eur = round(tot_usd * fx, 5)
         return {
             "script": self.script_name,
@@ -103,6 +116,10 @@ class RunUsageTracker:
 
     def log_and_persist(self, notify_telegram: bool = True) -> dict:
         s = self.summary()
+        if s["calls"] == 0:
+            print(f"📊 [AI Usage — {self.script_name}] 0 chiamate AI eseguite, salto salvataggio/notifica.")
+            return s
+
         print(
             f"\n📊 [AI Usage — {self.script_name}] chiamate={s['calls']} | "
             f"token={s['total_tokens']} (in={s['input_tokens']}, out={s['output_tokens']}) | "
@@ -136,20 +153,25 @@ class RunUsageTracker:
             want_tg = bool(notify_telegram)
         tg_tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
         tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-        if want_tg and tg_tok and tg_chat and s["calls"] > 0:
+        if want_tg and tg_tok and tg_chat:
             lines = [
-                f"📊 <b>Consumo AI — <code>{self.script_name}</code></b>",
+                f"📊 <b>Consumo AI — <code>{html.escape(self.script_name)}</code></b>",
                 f"• Chiamate: <b>{s['calls']}</b> | Token totali: <b>{s['total_tokens']}</b> (in: {s['input_tokens']} / out: {s['output_tokens']})",
                 f"• Costo stimato: <b>${s['cost_usd']:.4f}</b> (~<b>€{s['cost_eur']:.4f}</b>)",
             ]
             for m_name, mb in s["by_model"].items():
-                lines.append(f"  ↳ <code>{m_name}</code>: {mb['total_tokens']} tok • ~€{mb['cost_eur']:.4f}")
+                lines.append(f"  ↳ <code>{html.escape(m_name)}</code>: {mb['total_tokens']} tok • ~€{mb['cost_eur']:.4f}")
+            payload = {
+                "chat_id": tg_chat,
+                "text": "\n".join(lines)[:3900],
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            }
             try:
-                requests.post(
-                    f"https://api.telegram.org/bot{tg_tok}/sendMessage",
-                    json={"chat_id": tg_chat, "text": "\n".join(lines), "parse_mode": "HTML", "disable_web_page_preview": True},
-                    timeout=10,
-                )
+                r = requests.post(f"https://api.telegram.org/bot{tg_tok}/sendMessage", json=payload, timeout=10)
+                if not r.ok and r.status_code == 400:
+                    payload.pop("parse_mode", None)
+                    requests.post(f"https://api.telegram.org/bot{tg_tok}/sendMessage", json=payload, timeout=10)
             except Exception:
                 pass
         return s

@@ -273,6 +273,8 @@ def evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg):
 
     if updated_evals == 0 and (len(approved) + len(rejected)) < 4:
         return None
+    if updated_evals == 0 and prompts_cfg.get("last_updated") not in (None, "", "init") and days_since(prompts_cfg.get("last_updated", "")) < 6.0:
+        return None
 
     def _c_eval(e):
         return {
@@ -294,16 +296,16 @@ LINEE GUIDA ATTUALI:
 {json.dumps(prompts_cfg["guidelines"], ensure_ascii=False, separators=(",", ":"))}
 
 OTTIMIZZAZIONI VINCENTI:
-{json.dumps(wins, ensure_ascii=False)}
+{json.dumps(wins, ensure_ascii=False, separators=(",", ":"))}
 
 OTTIMIZZAZIONI PERDENTI:
-{json.dumps(losses, ensure_ascii=False)}
+{json.dumps(losses, ensure_ascii=False, separators=(",", ":"))}
 
 PROPOSTE APPROVATE:
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'mode': p['status']} for p in approved], ensure_ascii=False)}
+{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'mode': p['status']} for p in approved], ensure_ascii=False, separators=(',', ':'))}
 
 PROPOSTE SCARTATE (evita questo stile):
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'why': p['proposed']['rationale']} for p in rejected], ensure_ascii=False)}
+{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'why': p['proposed']['rationale']} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
 
 Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientate al CTR e alla ricerca organica.
 """
@@ -635,6 +637,7 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
                     response_schema=ExistingThumbnailCheck,
                 ),
             )
+            _UT.record_response(TEXT_MODEL, r, extra_kind="text")
             if not r.text:
                 raise ValueError("Risposta verifica miniatura vuota.")
             return ExistingThumbnailCheck.model_validate_json(r.text)
@@ -654,10 +657,9 @@ def generate_proposal_for_video(v, prompts_cfg):
 Sei un YouTube Growth Strategist specializzato nei canali musicali AI "spim ai project" (traduzioni multilingua AI, dance/meme) e "ItPhonk" (Brazilian Funk, Italian Phonk, Drift Phonk).
 
 LINEE GUIDA APPRESE PER QUESTO CANALE:
-{json.dumps(ch_rules, ensure_ascii=False)}
+{json.dumps(ch_rules, ensure_ascii=False, separators=(",", ":"))}
 
-LINEE GUIDA COPERTINE:
-{json.dumps(thumb_rules, ensure_ascii=False)}
+{("" if v["is_short"] else "LINEE GUIDA COPERTINE: " + json.dumps(thumb_rules, ensure_ascii=False, separators=(",", ":")))}
 
 DATI ATTUALI DEL VIDEO:
 - Canale: {v['channel']}
@@ -683,14 +685,7 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
    - 10-15 tag puliti (totale <480 char): query esatte, varianti senza accenti/errori comuni, titolo originale in lingua nativa se cover/traduzione, sottogenere e contesto d'uso.
 4. CONFIGURAZIONI:
    - category_id="10" (Music) e codici ISO coerenti per default_language e default_audio_language.
-5. MINIATURA 16:9 — PROMPT ENGINEER & GRAPHIC DESIGNER YOUTUBE (solo se NON e uno Short):
-   - Scrivi `thumbnail_prompt` in inglese con precisione fotografica:
-     (a) Soggetto focale ENORME e iper-espressivo sul lato DESTRO (primo piano / medium close-up, posa dinamica);
-     (b) Camera & Ottica: 35mm anamorphic lens, f/1.8 shallow depth of field, fuoco chirurgico sul soggetto;
-     (c) Luce & Atmosfera: dramatic split lighting + strong colored rim light, volumetric glow;
-     (d) Color Script: 2 colori complementari ad altissimo contrasto (es. cyan/magenta, electric yellow/deep black, crimson/cobalt);
-     (e) Composizione: terzo SINISTRO scuro e minimalista (spazio negativo per il testo), angolo in basso a destra pulito (timestamp YouTube), ZERO testo/scritte/watermark nell'immagine.
-   - Compila `thumbnail_title_text` con 2-4 parole chiave tratte direttamente dal TITOLO del video (testo hero principale) e `thumbnail_hook` con 2-3 parole di spinta CTR complementari.
+{("5. MINIATURA: Video Short -> imposta suggest_new_thumbnail=false e lascia vuoti tutti i campi thumbnail_*." if v["is_short"] else "5. MINIATURA 16:9: scrivi `thumbnail_prompt` in inglese (soggetto focale enorme a destra, 35mm f/1.8 bokeh, dramatic rim light, palette dual-tone ad alto contrasto, terzo sinistro scuro/sgombro per testo, angolo basso-destro libero, ZERO testo). Compila `thumbnail_title_text` (2-4 parole MAIUSCOLE dal titolo), `thumbnail_hook` (2-3 parole CTR) e `thumbnail_badge` (1-2 parole).")}
 6. PINNED COMMENT:
    - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
@@ -880,7 +875,8 @@ def generate_preview_thumbnail(prompt_text, proposal_id, title_text="", hook_tex
             retries=2,
             delays=(5, 15),
         )
-        for part in res.candidates[0].content.parts:
+        parts = (res.candidates[0].content.parts if (res.candidates and res.candidates[0].content and res.candidates[0].content.parts) else [])
+        for part in parts:
             if part.inline_data:
                 _UT.record_response(IMAGE_MODEL, res, extra_kind="image")
                 raw_img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
@@ -1073,7 +1069,7 @@ def generate_channel_proposal(ch_meta: dict, channel_videos: List[dict], prompts
 Sei un YouTube Channel SEO Strategist. Ottimizza i metadati principali del canale musicale AI "{ch_meta.get('title')}" ({ch_key}).
 
 LINEE GUIDA DEL CANALE:
-{json.dumps(ch_rules, ensure_ascii=False)}
+{json.dumps(ch_rules, ensure_ascii=False, separators=(",", ":"))}
 
 STATO ATTUALE CANALE:
 - Titolo: {ch_meta.get('title')}
@@ -1084,7 +1080,7 @@ STATO ATTUALE CANALE:
 - Iscritti: {ch_meta.get('subscribers')} | Views totali: {ch_meta.get('views')}
 
 TOP VIDEO 16:9 DEL CANALE (candidati trailer):
-{json.dumps(top_summary, ensure_ascii=False)}
+{json.dumps(top_summary, ensure_ascii=False, separators=(",", ":"))}
 
 REGOLE SEO OBBLIGATORIE:
 1. "new_description": 350-900 caratteri (MAX 1000). Inserisci le keyword primarie e la proposta di valore nei primi 150 caratteri (anteprima ricerca). Includi generi/format, invito chiaro all'iscrizione e preserva eventuali link/email già presenti. Nessun tag HTML e niente parentesi di regia AI.

@@ -18,8 +18,8 @@ from yt_audit_common import (
     tg_post_safe,
 )
 
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 TARGET_ID = os.environ.get("TARGET_ID", "").strip()
 APPLY_MODE = os.environ.get("APPLY_MODE", "all").strip()
 AUTO_POST_COMMENT = os.environ.get("AUTO_POST_COMMENT", "0").strip() == "1"
@@ -244,7 +244,7 @@ def apply_single(p, mode):
         dur_s = float((p.get("current") or {}).get("duration_s") or 0.0)
         recovered = _recover_lyrics_and_sections(video_id, snippet.get("description", ""), duration_s=dur_s)
         if recovered and recovered not in raw_desc:
-            room = 4950 - len(raw_desc) - 2
+            room = 4700 - len(raw_desc) - 2
             if room > 100:
                 raw_desc = f"{raw_desc}\n\n{recovered[:room]}".strip()
         m_lyr = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", raw_desc, flags=re.IGNORECASE)
@@ -267,6 +267,8 @@ def apply_single(p, mode):
             "embeddable": True,
             "containsSyntheticMedia": True,
         }
+        if status.get("publishAt"):
+            status_body["publishAt"] = status["publishAt"]
         yt.videos().update(
             part="snippet,status",
             body={"id": video_id, "snippet": snippet, "status": status_body},
@@ -343,7 +345,7 @@ def main():
     save_json(PROPOSALS_FILE, proposals)
     save_json(HISTORY_FILE, history)
 
-    if results:
+    if results and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         tg_post_safe(
             TELEGRAM_TOKEN,
             "sendMessage",

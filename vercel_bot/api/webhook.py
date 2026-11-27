@@ -63,7 +63,11 @@ GH_HEADERS = _gh_headers()
 
 def tg_post(method, payload):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{method}"
-    requests.post(url, json=payload, timeout=10)
+    r = requests.post(url, json=payload, timeout=10)
+    if getattr(r, "status_code", 200) == 400 and isinstance(payload, dict) and payload.get("parse_mode"):
+        fb = dict(payload)
+        fb.pop("parse_mode", None)
+        requests.post(url, json=fb, timeout=10)
 
 
 def resolve_artist_name(idea):
@@ -465,6 +469,7 @@ def handle_help_command(chat_id):
         "• /prompts — Versione e regole dei 4 auto-optimizer\n"
         "• ok &lt;id&gt; / ko &lt;id&gt; — Approva o scarta al volo una proposta\n"
         "• /optimize — Lancia subito l'auto-ottimizzazione prompt\n"
+        "• /costi — Report token e costi AI stimati (7gg / 30gg)\n"
         "• /pulse — Invia subito il report settimanale unificato\n"
         "• /help — Mostra questo menu"
     )
@@ -553,6 +558,8 @@ def handle_callback(call):
                     ) if "batch" in action else (item.get("id") == idea_id and item.get("status") == "pending")
                     if is_match:
                         item["status"] = new_status
+                        if new_status in ("rejected", "ignored"):
+                            item["preview_thumb_path"] = None
                         matched += 1
                 return matched, matched > 0
 
@@ -973,7 +980,9 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Email non trovata"})
                 tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Email <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
                 return True
-            if is_ok and not already:
+            if already:
+                status_txt = "ℹ️ Email già gestita in precedenza."
+            elif is_ok:
                 r = requests.post(
                     SEND_MAIL_DISPATCH_URL,
                     headers=_gh_headers(),
