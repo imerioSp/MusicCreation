@@ -60,6 +60,54 @@ def _is_obvious_spam_or_empty(text: str) -> bool:
     return False
 
 
+def _reply_author_channel_id(reply: dict) -> str:
+    """Estrae in modo difensivo l'ID canale dell'autore di una risposta."""
+    snippet = (reply or {}).get("snippet") or {}
+    return (snippet.get("authorChannelId") or {}).get("value") or ""
+
+
+def _owner_already_replied_youtube(yt, thread_item: dict, cid: str, own_channel_id: str) -> bool:
+    """Ritorna True se il canale proprietario ha già risposto al commento (inline o via comments.list)."""
+    if not own_channel_id:
+        return False
+
+    inline_replies = ((thread_item.get("replies") or {}).get("comments")) or []
+    for rep in inline_replies:
+        if _reply_author_channel_id(rep) == own_channel_id:
+            return True
+
+    try:
+        total_replies = int((thread_item.get("snippet") or {}).get("totalReplyCount") or 0)
+    except (TypeError, ValueError):
+        total_replies = 0
+    if total_replies <= len(inline_replies) or not cid:
+        return False
+
+    page_token = None
+    for _ in range(10):
+        try:
+            params = {
+                "part": "snippet",
+                "parentId": cid,
+                "maxResults": 100,
+                "textFormat": "plainText",
+            }
+            if page_token:
+                params["pageToken"] = page_token
+            rep_resp = yt.comments().list(**params).execute()
+        except Exception as exc:
+            print(f"[YT Comments] Controllo risposte extra fallito per {cid}: {exc}")
+            return False
+        for rep in rep_resp.get("items") or []:
+            if _reply_author_channel_id(rep) == own_channel_id:
+                return True
+        page_token = rep_resp.get("nextPageToken")
+        if not page_token:
+            break
+
+    return False
+
+
 def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict]:
     """Recupera i commenti recenti sui video del canale YouTube non ancora processati."""
     yt = yac.get_youtube_service(channel_key)
@@ -82,7 +130,7 @@ def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dic
     comments_out = []
     try:
         resp = yt.commentThreads().list(
-            part="snippet",
+            part="snippet,replies",
             allThreadsRelatedToChannelId=own_channel_id,
             maxResults=40,
             order="time",
@@ -108,6 +156,11 @@ def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dic
         vid = snip.get("videoId", "")
         text = str(snip.get("textOriginal") or snip.get("textDisplay") or "").strip()
         if not text:
+            continue
+
+        if own_channel_id and _owner_already_replied_youtube(yt, item, cid, own_channel_id):
+            seen_ids.add(cid)
+            seen_ids.add(f"yt_{cid}")
             continue
 
         comments_out.append({
@@ -294,6 +347,14 @@ def main():
     seen_order = list(dict.fromkeys(seen_map.get("ids", [])))
     seen_ids = set(seen_order)
     pending = yac.load_json(PENDING_REPLIES_FILE, [])
+    for _p in pending:
+        if isinstance(_p, dict) and _p.get("raw_comment_id"):
+            _rcid = str(_p["raw_comment_id"])
+            seen_ids.add(_rcid)
+            if _p.get("platform") == "youtube":
+                seen_ids.add(f"yt_{_rcid}")
+            elif _p.get("platform"):
+                seen_ids.add(f"buf_{_p['platform']}_{_rcid}")
 
     incoming = []
     for ch in ("itphonk", "spim"):
