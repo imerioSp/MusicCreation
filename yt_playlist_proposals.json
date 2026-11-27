@@ -1165,5 +1165,222 @@
       "total_ops": 18
     },
     "applied_at": "2026-11-25T19:47:32.580842+00:00"
+  },
+  {
+    "id": "pl_1795769095_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-11-27T08:45:06.721259+00:00",
+    "plan": {
+      "rationale": "Ottimizzata la playlist principale includendo i brani meme mancanti per massimizzare il watch time interno. Creata una playlist verticale su Brazilian Phonk Gym per intercettare la forte domanda di ricerca legata al fitness.",
+      "new_playlists": [
+        {
+          "title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "description": "La migliore selezione di Brazilian Phonk e Funk ad alta intensità per i tuoi workout. Bassi potenziati ed energia pura con i trend e meme più virali.",
+          "video_ids": [
+            "AfCZp35GMFA",
+            "I0IFuTU4-n8",
+            "GyTa9Xvyeok"
+          ],
+          "video_titles": [
+            "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+            "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+            "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "GyTa9Xvyeok",
+            "AfCZp35GMFA"
+          ],
+          "video_titles": [
+            "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+            "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)"
+          ],
+          "reason": "Tracce Italian Meme Phonk perfettamente a tema con la playlist."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "c-RunfVKrr4",
+          "video_title": "Del Mestiere Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "fO_Ezo-ZwQE",
+          "video_title": "DEL MESTIERE FUNK (Brazilian Phonk) | Bass Boosted 138 BPM",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "qC12N5Rna_c",
+          "video_title": "Saluta Antonio Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC45NDk1REZENzhEMzU5MDQz",
+          "video_id": "xVZdKt-IaUY",
+          "video_title": "Saluta Antonio Funk (Brazilian Phonk 136 BPM)",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 10
+    }
+  },
+  {
+    "id": "pl_1795769095_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-27T08:46:23.727553+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione intercetta la forte domanda di ricerca legata a GTA 6 raggruppando i remix dedicati e consolida i bootleg ad alte visualizzazioni nelle playlist strategiche. Viene inoltre ripulita la playlist EDM originale rimuovendo meme remix e cover non ufficiali per massimizzare la rilevanza tematica.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "55dNUAEfEzc"
+          ],
+          "video_titles": [
+            "Passo Bem Solto (Versione Italiana Brazilian Funk) – ATLXS #Shorts"
+          ],
+          "reason": "Traccia Brazilian Funk pertinente mancante nella raccolta dedicata al genere."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "pb3OWDGG4ek",
+            "FOYYd_rqvKE",
+            "Dg5Px38X-EE",
+            "uKYXOtG73zo",
+            "LafVWiajXKI"
+          ],
+          "video_titles": [
+            "Disfruto 🇮🇹 Versione Italiana | Carla Morrison – Testo e Traduzione (AI)",
+            "BONITO BONITO (Versione Italiana) – Thiago Navarro (AI Cover)",
+            "Mamadou Funk (Brazilian Phonk) – Mama-doux #Shorts",
+            "Soda Pop în română 🇷🇴 | Saja Boys – KPop Demon Hunters | Versuri (AI)",
+            "GOLDEN (Versiunea în Română) – HUNTR/X (K-Pop Demon Hunters AI Cover)"
+          ],
+          "reason": "Top cover e bootleg virali del canale con milioni di ricerche e alto retention."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "e5J_oyYo8a0",
+            "rsqxttYWfJ4",
+            "115vAvGDoNs",
+            "IWErFScZOw8"
+          ],
+          "video_titles": [
+            "Aura Battle Anthem (Italian Phonk) – spim ai project #Shorts",
+            "Per Sempre Sì (Techno Remix) | Sal Da Vinci – Eurovision 2026 #shorts",
+            "Sigma Sire ⚔️ Sigma Boy in stile medievale (Bardcore) #shorts",
+            "WE ARE BROTHERS IN A PERFECT WORLD (Brazilian Funk Remix) #Shorts"
+          ],
+          "reason": "Shorts performanti e virali assenti dalla selezione principale dei migliori Shorts."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy4yQUE2Q0JEMTk4NTM3RTZC",
+          "video_id": "zxldfeF-ecU",
+          "video_title": "Chamoy Pickle (Eurodance / Meme Dance) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy5DMkU4NTY1QUFGQTYwMDE3",
+          "video_id": "dhxBHuOft_U",
+          "video_title": "Chamoy Pickle - Official Eurodance Meme Anthem (150 BPM)",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy40NzZCMERDMjVEN0RFRThB",
+          "video_id": "xqh8E6QiFP0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4yNkM4QUUzQkY2ODdDMzEw",
+          "video_id": "6tRDPBRg87g",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4zNzc2MEFBNDdGMDZBREI3",
+          "video_id": "i189rZmn7QM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC5FRDJBNjdDRkUwOTZDNERB",
+          "video_id": "HSkwxkfu1dM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4xRjNBNzI3Njc3OTE1Q0E5",
+          "video_id": "AxMuXJXw_k8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC41MDBCOTA5RjdCQ0U2OTg4",
+          "video_id": "9kwDObkYfqw",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC42QUVERTU3RkM1QUE1MTFG",
+          "video_id": "aU3r3Y5KJKE",
+          "video_title": "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts",
+          "reason": "Meme remix e bootleg non ufficiali, fuori tema nella raccolta di produzioni EDM originali."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC42RUM2RjEyQzFGMjkxMjY4",
+          "video_id": "xs1I_87BBa0",
+          "video_title": "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+          "reason": "Meme remix e bootleg non ufficiali, fuori tema nella raccolta di produzioni EDM originali."
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
