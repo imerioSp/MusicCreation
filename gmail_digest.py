@@ -116,10 +116,7 @@ def get_gmail_service(refresh_token):
         token_uri="https://oauth2.googleapis.com/token",
         client_id=CLIENT_ID,
         client_secret=CLIENT_SECRET,
-        scopes=[
-            "https://www.googleapis.com/auth/gmail.readonly",
-            "https://www.googleapis.com/auth/gmail.send",
-        ],
+        scopes=None,
     )
     return build("gmail", "v1", credentials=creds, cache_discovery=False)
 
@@ -214,6 +211,99 @@ def _fetch_gmail_by_query(account_email, refresh_token, query, max_results=40):
             "unsubscribe_info": parse_unsubscribe_headers(headers),
         })
     return results
+
+
+
+ACCOUNT_TO_ALIAS = {
+    "imerio91@gmail.com": "i1",
+    "imerio.spagnuolo@gmail.com": "i2",
+    "spimaiproject@gmail.com": "sp",
+    "itphonk0@gmail.com": "ip",
+}
+
+ACCOUNT_SHORT_TAG = {
+    "imerio91@gmail.com": "im91",
+    "imerio.spagnuolo@gmail.com": "spag",
+    "spimaiproject@gmail.com": "spim",
+    "itphonk0@gmail.com": "itph",
+}
+
+AUTO_READ_OLDER_THAN_DAYS = int(os.environ.get("GMAIL_AUTO_READ_DAYS", "7"))
+
+
+def auto_mark_old_unread_as_read(account_email, refresh_token, days=AUTO_READ_OLDER_THAN_DAYS, max_messages=500):
+    """Flagga automaticamente come lette tutte le email non lette piu vecchie di `days` giorni."""
+    if not refresh_token or int(days) <= 0:
+        return 0, False
+    try:
+        service = get_gmail_service(refresh_token)
+        msg_ids = []
+        next_page = None
+        query = f"is:unread older_than:{int(days)}d"
+        while len(msg_ids) < max_messages:
+            page_size = min(200, max_messages - len(msg_ids))
+            res = service.users().messages().list(
+                userId="me", q=query, maxResults=page_size, pageToken=next_page
+            ).execute()
+            batch = [m["id"] for m in res.get("messages", []) if m.get("id")]
+            msg_ids.extend(batch)
+            next_page = res.get("nextPageToken")
+            if not next_page or not batch:
+                break
+
+        if not msg_ids:
+            return 0, False
+
+        marked = 0
+        for i in range(0, len(msg_ids), 100):
+            chunk = msg_ids[i : i + 100]
+            service.users().messages().batchModify(
+                userId="me",
+                body={"ids": chunk, "removeLabelIds": ["UNREAD"]},
+            ).execute()
+            marked += len(chunk)
+        return marked, False
+    except Exception as e:
+        err_s = str(e)
+        perm_err = ("403" in err_s) or ("insufficient" in err_s.lower()) or ("scope" in err_s.lower())
+        print(f"[!] Auto-read >{days}gg non riuscito su {account_email}: {e}")
+        return 0, perm_err
+
+
+def build_mark_read_keyboard_batches(all_emails, batch_size=8):
+    """Costruisce gruppi di pulsanti inline 'Segna come letto' (1 per email, callback_data <= 64 byte)."""
+    rows = []
+    seen = set()
+    for e in all_emails or []:
+        acc = str(e.get("account", "")).strip().lower()
+        mid = str(e.get("message_id", "")).strip()
+        alias = ACCOUNT_TO_ALIAS.get(acc)
+        if not alias or not mid or (alias, mid) in seen:
+            continue
+        cb = f"gm_read:{alias}:{mid}"
+        if len(cb.encode("utf-8")) > 64:
+            continue
+        seen.add((alias, mid))
+        tag = ACCOUNT_SHORT_TAG.get(acc, alias)
+        sender = " ".join(str(e.get("sender_name") or e.get("sender_email") or "").split())[:18]
+        subj = " ".join(str(e.get("subject") or "(senza oggetto)").split())[:28]
+        label = f"📖 [{tag}] {sender}: {subj}" if sender else f"📖 [{tag}] {subj}"
+        rows.append([{"text": label[:58], "callback_data": cb}])
+
+    return [rows[i : i + batch_size] for i in range(0, len(rows), batch_size)]
+
+
+def send_mark_read_buttons(all_emails):
+    batches = build_mark_read_keyboard_batches(all_emails, batch_size=8)
+    total = sum(len(b) for b in batches)
+    if not batches:
+        return
+    for idx, kb_rows in enumerate(batches, start=1):
+        part_lbl = f" ({idx}/{len(batches)})" if len(batches) > 1 else ""
+        send_telegram_html(
+            f"📖 <b>Segna come lette su Gmail{part_lbl}</b> — tocca una mail per rimuovere <i>Non letta</i> ({total} tot.):",
+            reply_markup={"inline_keyboard": kb_rows},
+        )
 
 
 def fetch_unread_last_24h(account_email, refresh_token):
@@ -609,6 +699,16 @@ def main():
 
 
 def _run_main():
+    auto_read_total = 0
+    auto_read_perm_missing = False
+    for acc, token in ACCOUNTS:
+        marked_n, perm_err = auto_mark_old_unread_as_read(acc, token, days=AUTO_READ_OLDER_THAN_DAYS)
+        auto_read_total += marked_n
+        if perm_err:
+            auto_read_perm_missing = True
+        if marked_n:
+            print(f"[{acc}] Auto-segnate come lette {marked_n} email piu vecchie di {AUTO_READ_OLDER_THAN_DAYS} giorni.")
+
     all_emails = []
     for acc, token in ACCOUNTS:
         try:
@@ -631,7 +731,14 @@ def _run_main():
             "recommended_unsubscribes": [],
         }
     today_str = datetime.datetime.now().strftime("%d/%m/%Y")
-    send_telegram_html(f"📬 <b>Resoconto Gmail — {today_str}</b>\n\n{digest_data.get('digest_html', 'Nessun dato.')}")
+    auto_note = ""
+    if auto_read_total > 0:
+        auto_note = f"\n\n🧹 <i>Auto-segnate come lette (&gt;{AUTO_READ_OLDER_THAN_DAYS}gg):</i> <b>{auto_read_total}</b> email"
+    elif auto_read_perm_missing:
+        auto_note = "\n\n⚠️ <i>Auto-read &gt;7gg saltato: rigenera i token Gmail con scope <code>gmail.modify</code>.</i>"
+    send_telegram_html(f"📬 <b>Resoconto Gmail — {today_str}</b>\n\n{digest_data.get('digest_html', 'Nessun dato.')}{auto_note}")
+    if all_emails:
+        send_mark_read_buttons(all_emails)
 
     # 2. Confronto prezzi (solo se ci sono bollette/abbonamenti)
     billing_items = digest_data.get("billing_items", [])

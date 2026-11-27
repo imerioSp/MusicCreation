@@ -46,6 +46,7 @@ UNSUB_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workf
 SUBSCRIPTIONS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/subscriptions.json"
 CURATORS_HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/curators_history.json"
 DIGEST_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/gmail_digest_cron.yml/dispatches"
+MARK_READ_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/mark_gmail_read.yml/dispatches"
 WORKFLOW_RUNS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/runs?per_page=8"
 
 
@@ -533,6 +534,27 @@ def handle_callback(call):
             else:
                 tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta programmazione ignorata."})
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
+
+    if action == "gm_read":
+        if ":" not in idea_id:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Dati mail non validi."})
+            return
+        acc_alias, msg_id = idea_id.split(":", 1)
+        try:
+            r = requests.post(
+                MARK_READ_DISPATCH_URL,
+                headers=_gh_headers(),
+                json={"ref": "main", "inputs": {"account_alias": acc_alias, "message_id": msg_id}},
+                timeout=10,
+            )
+            if r.status_code == 204:
+                _remove_clicked_button_row(chat_id, message_id, raw_data, orig_msg=call.get("message"))
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "✅ Segnata come letta su Gmail!"})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore dispatch (HTTP {r.status_code})."})
         except Exception as e:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
