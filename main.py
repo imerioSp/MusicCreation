@@ -21,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from pydantic import BaseModel
 
+import audio_video_variants as avv
 import smart_scheduler
 from usage_tracker import RunUsageTracker
 
@@ -695,8 +696,18 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
     with ProcessPoolExecutor(max_workers=2) as executor:
         list(executor.map(_render_visualizer_worker, tasks))
 
+    primary_start_sec = _find_hook_start_time(bass_env, fps=fps, clip_duration=18.0)
     short_hook_path = os.path.join(destination_folder, f"{song_data['slug']}_short_18s_9x16.mp4")
     _create_short_hook_clip(tiktok_path, bass_env, fps, short_hook_path, clip_duration=18.0)
+
+    if avv.ENABLE_BONUS_VARIANTS:
+        try:
+            clip_b_path = os.path.join(destination_folder, f"{song_data['slug']}_short_clipB_18s_9x16.mp4")
+            avv.create_secondary_short_clip(
+                tiktok_path, bass_env, primary_start_sec, fps, clip_b_path, clip_duration=18.0
+            )
+        except Exception as cb_err:
+            print(f"[!] Errore generazione Clip B 9:16 (non bloccante): {cb_err}")
 
     return [short_hook_path, youtube_path]
 
@@ -1380,6 +1391,15 @@ def run_creative_agent(theme, genre):
 
     created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
     thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)
+    bonus_pack = {}
+    if audio_path and avv.ENABLE_BONUS_VARIANTS:
+        try:
+            bonus_pack = avv.generate_bonus_video_pack(
+                audio_path, image_path, thumbnails, song_data, genre, OUTPUT_DIR
+            )
+        except Exception as bp_err:
+            print(f"[!] Errore generazione Bonus Variants Pack (non bloccante): {bp_err}")
+
     phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private", audio_path=audio_path)
 
     _USAGE.log_and_persist()

@@ -3,7 +3,7 @@ import os
 import re
 import subprocess
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import smart_scheduler
 import requests
@@ -135,16 +135,40 @@ def drive_direct_url(folder_name: str, file_obj: dict) -> str:
     return f"https://drive.google.com/uc?export=download&id={file_obj['ID']}"
 
 
-def find_drive_file(files: list[dict], keywords: tuple[str, ...], exts: tuple[str, ...]) -> dict | None:
+def find_drive_file(
+    files: list[dict],
+    keywords: tuple[str, ...],
+    exts: tuple[str, ...],
+    allow_fallback: bool = True,
+) -> dict | None:
     for kw in keywords:
         for f in files:
             name = f["Name"].lower()
             if name.endswith(exts) and kw in name:
                 return f
+    if not allow_fallback:
+        return None
     for f in files:
         if f["Name"].lower().endswith(exts):
             return f
     return None
+
+
+def build_clip_b_copy(base_copy: str, service: str, title: str, artist: str) -> str:
+    """Costruisce una caption alternativa (Part 2 / Drop alternativo) per la 2a clip social +4gg."""
+    tags = re.findall(r"#\w+", str(base_copy or ""))
+    tag_str = " ".join(tags[:5])
+    if service.lower() == "tiktok":
+        raw = (
+            f"Part 2 di {title} ({artist}) — questo drop picchia ancora più forte! 🔥\n"
+            f"Meglio Parte 1 o Parte 2? Scrivilo nei commenti e salva il suono!\n\n{tag_str}"
+        )
+    else:
+        raw = (
+            f"{title} — Parte 2 🔥 ({artist})\n"
+            f"Quale drop preferisci tra Parte 1 e Parte 2? Salva questo Reel e mandalo a chi ama questo mood!\n\n{tag_str}"
+        )
+    return sanitize_social_copy(raw, service)
 
 
 def get_youtube_url() -> str:
@@ -299,9 +323,13 @@ def main():
 
     files = get_drive_files(FOLDER_NAME)
     short_file = find_drive_file(files, ("short_18s", "tiktok", "9x16"), (".mp4", ".mov"))
+    clip_b_file = find_drive_file(files, ("short_clipb", "clipb_18s"), (".mp4", ".mov"), allow_fallback=False)
+    if clip_b_file and short_file and clip_b_file.get("ID") == short_file.get("ID"):
+        clip_b_file = None
     cover_file = find_drive_file(files, ("cover", "thumb_9x16"), (".jpg", ".jpeg", ".png"))
 
     video_url = drive_direct_url(FOLDER_NAME, short_file) if short_file else ""
+    clip_b_url = drive_direct_url(FOLDER_NAME, clip_b_file) if clip_b_file else ""
     image_url = drive_direct_url(FOLDER_NAME, cover_file) if cover_file else ""
     yt_url = get_youtube_url()
 
@@ -355,6 +383,29 @@ def main():
             post_id = result.get("post", {}).get("id", "ok")
             print(f"✅ Buffer ({svc} - {ch_name}): programmato per {due_lbl} ({post_id})")
             outcomes.append(f"✅ {svc} ({due_lbl})")
+
+            # 2a Clip 9:16 (Clip B) distanziata di +4 giorni su Instagram Reels & TikTok
+            if clip_b_url and svc in ("instagram", "tiktok"):
+                try:
+                    clip_a_dt = smart_scheduler.parse_utc_iso(due_utc) or datetime.now(timezone.utc)
+                    cb_due_utc, cb_due_lbl = smart_scheduler.compute_best_schedule(
+                        svc,
+                        artist=ARTIST,
+                        market=market,
+                        not_before_utc=clip_a_dt + timedelta(days=4),
+                        booked_datetimes_utc=[clip_a_dt],
+                        min_gap_hours=24.0,
+                        search_days=30,
+                    )
+                    cb_text = build_clip_b_copy(text, svc, title, ARTIST)
+                    cb_res = create_buffer_post(ch_id, svc, cb_text, video_url=clip_b_url, due_at=cb_due_utc)
+                    if cb_res.get("message"):
+                        print(f"[!] Buffer Clip B ({svc}): {cb_res['message']}")
+                    else:
+                        print(f"✅ Buffer Clip B ({svc} - {ch_name}): programmata per {cb_due_lbl}")
+                        outcomes.append(f"✅ {svc} Pt.2 ({cb_due_lbl})")
+                except Exception as cb_buf_err:
+                    print(f"[!] Errore programmazione Clip B su Buffer ({svc}): {cb_buf_err}")
 
     if outcomes and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         summary = f"📣 Buffer ({ARTIST} — Smart Schedule): " + " | ".join(outcomes)
