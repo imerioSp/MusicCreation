@@ -528,9 +528,11 @@ def compute_best_schedule(
 
 
 def clear_profile_cache() -> None:
-    """Azzera qualsiasi cache di modulo legata a scheduler_profile.json (utile nei test)."""
+    """Azzera le sole variabili private di cache profilo (escludendo funzioni e tipi)."""
     g = globals()
     for _name, _val in list(g.items()):
+        if not _name.startswith("_") or callable(_val):
+            continue
         up = _name.upper()
         if "CACHE" not in up and not (
             up.startswith("_PROFILE_") and any(k in up for k in ("MTIME", "DATA", "TS", "PATH"))
