@@ -109,7 +109,7 @@
   },
   {
     "id": "oc_1795798212_2",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T16:50:12.965048+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -127,6 +127,7 @@
         "description": "Import diretto di Babel senza fallback. Segnala subito dipendenze mancanti ma puo' rompere script in ambienti non aggiornati."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "A"
   }
 ]
