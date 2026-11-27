@@ -171,5 +171,16 @@ class TestSubscriptionsTracker(unittest.TestCase):
         )
         self.assertEqual(anomalies, [])
 
+    def test_parse_amount_eur_handles_thousands_separators_and_currency(self):
+        self.assertEqual(st.parse_amount_eur("1.234,56 €"), 1234.56)
+        self.assertEqual(st.parse_amount_eur("1,234.56"), 1234.56)
+        self.assertEqual(st.parse_amount_eur("1.234.567,89"), 1234567.89)
+        self.assertEqual(st.parse_amount_eur("€ 12,50"), 12.5)
+        self.assertEqual(st.parse_amount_eur("39.90"), 39.9)
+        self.assertEqual(st.parse_amount_eur("1,234"), 1234.0)
+        self.assertEqual(st.parse_amount_eur(""), 0.0)
+        self.assertEqual(st.parse_amount_eur("nessun importo"), 0.0)
+        self.assertEqual(st.parse_amount_eur(True), 0.0)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,1 +1,83 @@
-[]
+[
+  {
+    "id": "oc_1795797873_1",
+    "status": "pending",
+    "created_at": "2026-11-27T16:44:33.344413+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Scheduling video privati durante l'audit metadati canale",
+    "context": "Il blocco rimosso in _run_channel_meta_audit tentava di programmare video privati ma usava variabili locali di main(). Lo scheduling video resta gia' coperto dall'audit video: decidere se e come reintrodurlo a livello canale.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Solo audit video",
+        "description": "Lo scheduling dei privati resta nell'audit video gia' funzionante. Semplice e senza rischio di doppie prenotazioni."
+      },
+      {
+        "key": "B",
+        "label": "Passare channel_sched_state",
+        "description": "Iniettare lo stato canale in _run_channel_meta_audit per programmare anche qui. Piu' copertura ma rischio di duplicati."
+      },
+      {
+        "key": "C",
+        "label": "Funzione dedicata",
+        "description": "Estrarre lo scheduling in una funzione condivisa richiamata da entrambi gli audit. Piu' pulito ma refactoring piu' ampio."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795797873_2",
+    "status": "pending",
+    "created_at": "2026-11-27T16:44:33.344413+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Politica di recupero per file JSON di stato corrotti",
+    "context": "load_json ora ritorna il default con warning, evitando crash ma rischiando di sovrascrivere dati persi. Scegliere la politica di recupero per history, proposals e prompts.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Default + warning",
+        "description": "Comportamento attuale: log e fallback al default. Semplice ma puo' mascherare corruzioni dei dati."
+      },
+      {
+        "key": "B",
+        "label": "Backup del file corrotto",
+        "description": "Rinominare il file corrotto in .bak prima del default. Preserva i dati per analisi con costo minimo."
+      },
+      {
+        "key": "C",
+        "label": "Fail-fast in produzione",
+        "description": "Sollevare eccezione e bloccare il job. Massima visibilita' ma puo' fermare l'audit settimanale."
+      }
+    ],
+    "recommended": "B"
+  },
+  {
+    "id": "oc_1795797873_3",
+    "status": "pending",
+    "created_at": "2026-11-27T16:44:33.344413+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Formato importi: euristica locale o parsing esplicito",
+    "context": "parse_amount_eur usa euristiche per separatori migliaia/decimali. Per importi ambigui (es. '1,234') la scelta cambia il risultato: valutare se introdurre un formato esplicito.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Euristica attuale",
+        "description": "Mantiene la logica locale attuale senza dipendenze. Sufficiente per email italiane ma ambigua su formati misti."
+      },
+      {
+        "key": "B",
+        "label": "Campo valuta/format esplicito",
+        "description": "Aggiungere currency/locale al dato di billing e parsare di conseguenza. Piu' corretto ma richiede modifiche a monte."
+      },
+      {
+        "key": "C",
+        "label": "Libreria Babel",
+        "description": "Usare Babel per il parsing localizzato. Robusto ma aggiunge una dipendenza e complessita'."
+      }
+    ],
+    "recommended": "A"
+  }
+]

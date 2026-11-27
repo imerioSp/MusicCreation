@@ -19,8 +19,12 @@ URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 def load_json(path, default):
     if not os.path.exists(path):
         return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"[!] JSON non leggibile ({path}), uso default: {e}")
+        return default
 
 
 def save_json(path, data):

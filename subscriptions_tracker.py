@@ -24,11 +24,31 @@ def add_months(d, months):
 
 
 def parse_amount_eur(val):
+    if isinstance(val, bool):
+        return 0.0
     if isinstance(val, (int, float)):
         return round(float(val), 2)
-    s = str(val or "").replace(",", ".")
-    m = re.search(r"(\d+(?:\.\d{1,2})?)", s)
-    return round(float(m.group(1)), 2) if m else 0.0
+    s = re.sub(r"[^\d,.\-]", "", str(val or "").strip())
+    if not re.search(r"\d", s):
+        return 0.0
+    if "," in s and "." in s:
+        # L'ultimo separatore e' quello decimale: "1.234,56" e "1,234.56" valgono entrambi 1234.56.
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "," in s:
+        if s.count(",") > 1 or len(s) - s.rfind(",") - 1 == 3:
+            s = s.replace(",", "")
+        else:
+            s = s.replace(",", ".")
+    elif s.count(".") > 1:
+        s = s.replace(".", "")
+    try:
+        return round(float(s), 2)
+    except ValueError:
+        m = re.search(r"(\d+(?:\.\d{1,2})?)", s)
+        return round(float(m.group(1)), 2) if m else 0.0
 
 
 def normalize_frequency(freq):

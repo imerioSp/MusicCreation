@@ -1,8 +1,20 @@
 {
-  "initialized": false,
-  "last_reviewed_sha": "",
-  "last_review_at": "",
-  "last_mode": "",
-  "model_used": "",
-  "total_reviews": 0
+  "initialized": true,
+  "last_reviewed_sha": "f1b4066a2decd2d231dab1991e7ce6a716a65d72",
+  "last_review_at": "2026-11-27T16:44:33.344413+00:00",
+  "last_mode": "all",
+  "model_used": "opencode/deepseek-v4.1-flash-free",
+  "total_reviews": 1,
+  "model_stats": {
+    "opencode/deepseek-v4.1-flash-free": {
+      "runs": 1,
+      "successes": 1,
+      "failures": 0,
+      "tests_passed": 1,
+      "avg_duration_s": 187.5,
+      "last_used_at": "2026-11-27T16:44:33.344397+00:00",
+      "last_error_at": ""
+    }
+  },
+  "last_selection_reason": "Score elevato (109.0) e architettura DeepSeek eccellente per analisi statica, bug fixing e review Python."
 }

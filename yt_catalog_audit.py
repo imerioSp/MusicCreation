@@ -102,11 +102,11 @@ def tg_post(method, payload=None, files=None, data=None):
 
 
 def parse_iso_duration_seconds(iso_dur):
-    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso_dur or "")
+    m = re.match(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", iso_dur or "")
     if not m:
         return 0
-    h, mn, s = (int(x) if x else 0 for x in m.groups())
-    return h * 3600 + mn * 60 + s
+    d, h, mn, s = (int(x) if x else 0 for x in m.groups())
+    return d * 86400 + h * 3600 + mn * 60 + s
 
 
 def fetch_full_catalog(youtube, channel_key):
@@ -1303,20 +1303,6 @@ def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], pro
             prop = generate_channel_proposal(ch_meta, ch_vids, prompts_cfg)
             pid = f"ch_{batch_id}_{ch}"
             prop_dict = prop.model_dump()
-            if str(v.get("privacy_status") or "").lower() == "private":
-                st_ch = channel_sched_state.get(ch) or {"best_hour": None, "best_weekdays": None, "booked_datetimes": []}
-                s_utc, s_lbl = propose_schedule_for_private_video(
-                    v,
-                    ch,
-                    st_ch["booked_datetimes"],
-                    best_hour=st_ch.get("best_hour"),
-                    best_weekdays=st_ch.get("best_weekdays"),
-                    min_gap_hours=24.0,
-                )
-                if s_utc and s_lbl:
-                    prop_dict["publish_at"] = s_utc
-                    prop_dict["publish_label"] = s_lbl
-                    prop_dict["change_privacy_to_scheduled"] = True
 
             record = {
                 "id": pid,

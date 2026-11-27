@@ -33,6 +33,7 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertEqual(yca.parse_iso_duration_seconds("PT45S"), 45)
         self.assertEqual(yca.parse_iso_duration_seconds("PT3M12S"), 192)
         self.assertEqual(yca.parse_iso_duration_seconds("PT1H2M5S"), 3725)
+        self.assertEqual(yca.parse_iso_duration_seconds("P1DT2H3M4S"), 93784)
         self.assertEqual(yca.parse_iso_duration_seconds(""), 0)
 
     def test_opportunity_score_prioritizes_unoptimized_public_videos(self):
@@ -382,6 +383,30 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertTrue(any(f.startswith("lang_mismatch:atteso=it") for f in flags))
         self.assertTrue(any(f.startswith("cannibalization:vs_v_lead") for f in flags))
         self.assertGreater(yca.opportunity_score(v_dup_gem_lang), yca.opportunity_score(v_leader))
+
+    def test_run_channel_meta_audit_creates_proposals_without_undefined_video(self):
+        fake_prop = MagicMock()
+        fake_prop.model_dump.return_value = {"new_description": "SEO canale", "new_keywords": ["phonk"]}
+        created = []
+        with patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
+             patch.object(yca, "fetch_channel_metadata", return_value={"description": "breve"}), \
+             patch.object(yca, "channel_seo_health_score", return_value=10), \
+             patch.object(yca, "generate_channel_proposal", return_value=fake_prop), \
+             patch.object(yca, "send_channel_proposal_card"), \
+             patch.object(yca, "save_json"):
+            yca._run_channel_meta_audit([], [], {"version": 1}, "b_test", created)
+
+        self.assertEqual(len(created), 2)
+        self.assertEqual({r["channel"] for r in created}, {"itphonk", "spim"})
+        self.assertTrue(all(r["kind"] == "channel_meta" for r in created))
+        self.assertTrue(all(r["proposed"] for r in created))
+
+    def test_load_json_returns_default_on_corrupt_or_missing_file(self):
+        self.assertEqual(yac.load_json("/tmp/definitely_missing_musiccreation.json", {"ok": True}), {"ok": True})
+        with tempfile.TemporaryDirectory() as tmpdir:
+            corrupt = Path(tmpdir) / "corrupt.json"
+            corrupt.write_text("{not valid json", encoding="utf-8")
+            self.assertEqual(yac.load_json(corrupt, []), [])
 
 if __name__ == "__main__":
     unittest.main()
