@@ -1,3 +1,6 @@
+import json
+import os
+import tempfile
 import time
 import unittest
 from unittest.mock import MagicMock
@@ -53,6 +56,42 @@ class TestCuratorCRM(unittest.TestCase):
         self.assertEqual(pending_emails[1]["gmail_thread_id"], "thr_123")
         self.assertEqual(len(sent_tg), 1)
         self.assertIn("AGGIUNTO IN PLAYLIST", sent_tg[0][0])
+
+    def test_blacklist_persists_atomically_and_deduplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "blacklist.json")
+            self.assertTrue(crm.add_to_curator_blacklist("Pay@Curator.com", path=path))
+            self.assertFalse(crm.add_to_curator_blacklist("pay@curator.com", path=path))
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertEqual(len(data), 1)
+            self.assertEqual(data[0]["email"], "pay@curator.com")
+            self.assertEqual(crm.get_blacklisted_curator_emails(path), {"pay@curator.com"})
+
+    def test_followup_tolerates_missing_optional_fields(self):
+        mock_client = MagicMock()
+        mock_client.models.generate_content.return_value.parsed = crm.FollowupDraft(
+            subject="Quick bump",
+            body="Hi, just checking in. Best, Imerio",
+        )
+        sent_tg = []
+        eight_days_ago = int(time.time()) - (8 * 86400)
+        pending_emails = [{
+            "id": "m_sparse",
+            "kind": "pitch",
+            "status": "sent",
+            "sent_at": eight_days_ago,
+            "to_email": "sparse@phonk.com",
+        }]
+        changed = crm.propose_7day_followups(
+            pending_emails, [], mock_client, "gemini-3.8-flash",
+            lambda txt, reply_markup=None: sent_tg.append((txt, reply_markup)),
+        )
+        self.assertTrue(changed)
+        self.assertEqual(len(pending_emails), 2)
+        self.assertEqual(pending_emails[1]["kind"], "followup")
+        self.assertEqual(pending_emails[1]["artist"], "")
+        self.assertEqual(len(sent_tg), 1)
 
     def test_proposes_followup_after_7_days_without_reply(self):
         mock_client = MagicMock()

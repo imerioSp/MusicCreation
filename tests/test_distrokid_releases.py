@@ -65,6 +65,26 @@ class TestDistroKidReleases(unittest.TestCase):
         self.assertTrue(entry2["steps"]["buffer_threads"])
         self.assertFalse(entry2["steps"]["buffer_instagram"])
 
+    def test_short_title_does_not_false_match_promo_card(self):
+        promo_cards = [{
+            "account": "imerio91@gmail.com",
+            "message_id": "m_card",
+            "subject": "Here is Oxygen Track promo card",
+            "filename": "oxygen_track.jpg",
+            "decoded_filename": "oxygen_track.jpg",
+            "attachment_id": "att_x",
+        }]
+        self.assertIsNone(dr._match_promo_card("Oxy", promo_cards))
+        exact = [{
+            "account": "imerio91@gmail.com",
+            "message_id": "m_exact",
+            "subject": "Oxy",
+            "filename": "oxy.jpg",
+            "decoded_filename": "oxy.jpg",
+            "attachment_id": "att_y",
+        }]
+        self.assertEqual(dr._match_promo_card("Oxy", exact)["attachment_id"], "att_y")
+
     def test_migrates_legacy_url_keyed_state(self):
         legacy_url = "https://open.spotify.com/album/OLD999"
         state = {

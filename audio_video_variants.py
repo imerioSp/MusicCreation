@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -378,6 +379,12 @@ def generate_bonus_video_pack(
     return pack
 
 
+def extract_original_youtube_url(text: str) -> str:
+    """Estrae il primo link youtu.be valido, ignorando URL troncati o con punteggiatura finale."""
+    m = re.search(r"https://youtu\.be/([A-Za-z0-9_-]+)", str(text or ""))
+    return f"https://youtu.be/{m.group(1)}" if m else ""
+
+
 def upload_bonus_assets_to_youtube(
     bonus_pack: dict,
     song_data: dict,
@@ -418,10 +425,7 @@ def upload_bonus_assets_to_youtube(
     orig_long_url = ""
     yt_links_path = Path(destination_folder) / "youtube_links.txt"
     if yt_links_path.is_file():
-        for line in yt_links_path.read_text(encoding="utf-8").splitlines():
-            if "https://youtu.be/" in line:
-                orig_long_url = "https://youtu.be/" + line.split("https://youtu.be/", 1)[1].strip().split()[0]
-                break
+        orig_long_url = extract_original_youtube_url(yt_links_path.read_text(encoding="utf-8"))
 
     tz = smart_scheduler.resolve_timezone(market or "Italian")
     ch_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)

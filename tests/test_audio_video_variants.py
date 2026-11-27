@@ -109,6 +109,21 @@ class TestAudioVideoVariantsBlock2(unittest.TestCase):
             self.assertGreaterEqual(abs((dt_var - dt_cb).total_seconds()), 24 * 3600)
             mock_yt.thumbnails().set.assert_called_once()
 
+    def test_extract_original_youtube_url_handles_truncated_and_punctuated_links(self):
+        self.assertEqual(
+            avv.extract_original_youtube_url("📺 Video: https://youtu.be/ORIG123\n"),
+            "https://youtu.be/ORIG123",
+        )
+        self.assertEqual(avv.extract_original_youtube_url("https://youtu.be/"), "")
+        self.assertEqual(
+            avv.extract_original_youtube_url("Guarda https://youtu.be/abc_12-DE)."),
+            "https://youtu.be/abc_12-DE",
+        )
+        self.assertEqual(
+            avv.extract_original_youtube_url("https://youtu.be/FIRST\nhttps://youtu.be/SECOND"),
+            "https://youtu.be/FIRST",
+        )
+
     def test_notify_buffer_clip_b_lookup_and_copy(self):
         files_only_a = [{"Name": "song_short_18s_9x16.mp4", "ID": "ID_A"}]
         self.assertIsNone(nb.find_drive_file(files_only_a, ("short_clipb",), (".mp4",), allow_fallback=False))

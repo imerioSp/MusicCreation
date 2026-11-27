@@ -4,6 +4,7 @@ import time
 from google.genai import types
 from typing import Literal
 import ai_config
+from core_utils import atomic_write_json
 from pydantic import BaseModel
 
 
@@ -34,8 +35,7 @@ def _load_blacklist(path: str = CURATOR_BLACKLIST_FILE) -> list[dict]:
 
 
 def _save_blacklist(items: list[dict], path: str = CURATOR_BLACKLIST_FILE) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(items, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, items)
 
 
 def get_blacklisted_curator_emails(path: str = CURATOR_BLACKLIST_FILE) -> set[str]:
@@ -325,10 +325,10 @@ Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo i
             "status": "pending",
             "timestamp": now,
             "parent_mail_id": item.get("id", ""),
-            "sender_account": item["sender_account"],
-            "source_account": item.get("source_account", item["sender_account"]),
-            "artist": item["artist"],
-            "title": item["title"],
+            "sender_account": item.get("sender_account", ""),
+            "source_account": item.get("source_account") or item.get("sender_account", ""),
+            "artist": item.get("artist", ""),
+            "title": item.get("title", ""),
             "curator_name": item.get("curator_name", ""),
             "playlist_name": item.get("playlist_name", ""),
             "to_email": to_email,
@@ -341,10 +341,10 @@ Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo i
         pending_emails.append(fu_record)
 
         msg = (
-            f"⏰ <b>Follow-up a 7 giorni ({html.escape(item['artist'])})</b>\n"
+            f"⏰ <b>Follow-up a 7 giorni ({html.escape(str(item.get('artist', '')))})</b>\n"
             f"📤 <b>Da:</b> <code>{html.escape(fu_record['sender_account'])}</code>\n"
             f"👤 <b>A:</b> {html.escape(fu_record['curator_name'])} (<code>{html.escape(to_email)}</code>)\n"
-            f"🎵 <b>Brano:</b> {html.escape(item['title'])}\n\n"
+            f"🎵 <b>Brano:</b> {html.escape(str(item.get('title', '')))}\n\n"
             f"<b>Oggetto:</b> {html.escape(fu_record['subject'])}\n\n"
             f"{html.escape(fu_record['body'])}"
         )

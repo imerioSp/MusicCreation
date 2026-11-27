@@ -95,11 +95,16 @@ def _match_promo_card(title: str, promo_cards: list[dict]) -> dict | None:
     norm_title = re.sub(r"[^a-z0-9]+", "", normalize_release_title(title))
     if not norm_title:
         return None
-    needle = norm_title[:12] if len(norm_title) >= 4 else norm_title
+    short_title = len(norm_title) < 4
+    needle = norm_title[:12]
     for pc in promo_cards:
         norm_subj = re.sub(r"[^a-z0-9]+", "", normalize_release_title(pc.get("subject", "")))
         norm_fn = re.sub(r"[^a-z0-9]+", "", normalize_release_title(pc.get("decoded_filename", "")))
-        if needle in norm_subj or needle in norm_fn or (len(norm_fn) >= 6 and norm_fn in norm_title):
+        if short_title:
+            matched = norm_title == norm_subj or norm_title == norm_fn
+        else:
+            matched = needle in norm_subj or needle in norm_fn or (len(norm_fn) >= 6 and norm_fn in norm_title)
+        if matched:
             return {
                 "account": pc["account"],
                 "message_id": pc["message_id"],

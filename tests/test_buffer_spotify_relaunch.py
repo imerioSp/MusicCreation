@@ -105,5 +105,20 @@ class TestBufferSpotifyRelaunch(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertTrue(svc_res["https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5"].get("threads"))
 
+    @patch("buffer_spotify_relaunch.nb.get_buffer_channels")
+    def test_unsupported_allowed_service_is_skipped_without_keyerror(self, mock_ch):
+        mock_ch.return_value = [{"id": "c_tt", "service": "tiktok", "name": "TT"}]
+        releases = [{
+            "artist": "spim ai project",
+            "title": "No Copy Service",
+            "spotify_url": "https://open.spotify.com/album/NOCopy",
+        }]
+        with patch.dict(os.environ, {"BUFFER_API_TOKEN": "tok_spim", "BUFFER_API_ITPHONK": "tok_itp"}):
+            count = bsr.relaunch_releases_on_buffer(
+                releases, set(), lambda tok: MagicMock(), {}, allowed_services={"tiktok"}
+            )
+        self.assertEqual(count, 0)
+        mock_ch.assert_called_once()
+
 if __name__ == "__main__":
     unittest.main()
