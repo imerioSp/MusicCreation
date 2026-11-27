@@ -156,7 +156,7 @@
   },
   {
     "id": "oc_1795798444_2",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T16:54:04.688906+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -175,6 +175,29 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "B"
+    "selected_option": "B",
+    "applied_at": "2026-11-27T16:57:53.450460+00:00"
+  },
+  {
+    "id": "oc_1795798673_1",
+    "status": "pending",
+    "created_at": "2026-11-27T16:57:53.450460+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Test CI compatibilita Babel minima e ultima versione",
+    "context": "Con il solo lower bound Babel>=2.14.0, future major potrebbero cambiare il parsing locale in subscriptions_tracker.py. La CI attuale testa solo la versione installata da requirements.txt.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Matrice Babel min + latest",
+        "description": "Aggiungere job CI con Babel==2.14.0 e ultima release; pro: intercetta breaking futuri, contro: CI piu lenta e piu complessa."
+      },
+      {
+        "key": "B",
+        "label": "Solo versione da requirements",
+        "description": "Continuare a testare la sola versione risolta da pip; pro: CI semplice e veloce, contro: nessun rilevamento precoce di breaking major."
+      }
+    ],
+    "recommended": "A"
   }
 ]

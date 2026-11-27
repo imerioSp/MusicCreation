@@ -1,20 +1,20 @@
 {
   "initialized": true,
   "last_reviewed_sha": "f1b4066a2decd2d231dab1991e7ce6a716a65d72",
-  "last_review_at": "2026-11-27T16:54:04.688906+00:00",
+  "last_review_at": "2026-11-27T16:57:53.450460+00:00",
   "last_mode": "apply",
   "model_used": "opencode/deepseek-v4.1-flash-free",
-  "total_reviews": 3,
+  "total_reviews": 4,
   "model_stats": {
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 3,
-      "successes": 3,
+      "runs": 4,
+      "successes": 4,
       "failures": 0,
-      "tests_passed": 3,
-      "avg_duration_s": 137.5,
-      "last_used_at": "2026-11-27T16:54:04.688889+00:00",
+      "tests_passed": 4,
+      "avg_duration_s": 127.8,
+      "last_used_at": "2026-11-27T16:57:53.450445+00:00",
       "last_error_at": ""
     }
   },
-  "last_selection_reason": "Miglior punteggio globale e storico verificato 2/2 per applicazione patch affidabile."
+  "last_selection_reason": "Miglior punteggio (110.25) e storico perfetto 3/3 per affidabilità e code review."
 }
