@@ -1545,5 +1545,164 @@
       "total_ops": 8
     },
     "applied_at": "2026-11-27T12:44:15.904604+00:00"
+  },
+  {
+    "id": "pl_1795823420_spim",
+    "channel": "spim",
+    "status": "applied_with_errors",
+    "created_at": "2026-11-27T23:50:53.954995+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione consolida i contenuti virali nelle rispettive playlist tematiche e linguistiche, valorizzando i cluster Eurodance ed Enrico Papi. Le nuove inclusioni massimizzano la scopribilità organica e il watch time tramite una catalogazione coerente dei remix.",
+      "new_playlists": [
+        {
+          "title": "Eurodance & 90s Dance Revival (spim AI)",
+          "description": "I migliori brani Eurodance anni '90 e dance revival prodotti da spim AI.\nRitmi energici, casse dritte e melodie contagiose in perfetto stile dance.",
+          "video_ids": [
+            "13tVE9InYD8",
+            "-qhR7RZHglw",
+            "7gOAwkybRcQ"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+            "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+            "Swedish Candy (90s Eurodance Anthem) – spim AI"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLeQn4TAl0d0Y",
+          "playlist_title": "Medieval & Bardcore Remix (AI Tavern Songs)",
+          "video_ids": [
+            "fPlyJT4g2Cc"
+          ],
+          "video_titles": [
+            "Cuoricini in stile medievale ⚔️ | Bardcore Remix #shorts"
+          ],
+          "reason": "Brano medievale Bardcore perfettamente allineato al tema della playlist."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim"
+          ],
+          "reason": "Traccia dance/techno ad alto BPM ideale per il pubblico dei meme remix."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim"
+          ],
+          "reason": "Produzione EDM/Dance originale di spim AI ad alta energia."
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "IWErFScZOw8"
+          ],
+          "video_titles": [
+            "WE ARE BROTHERS IN A PERFECT WORLD (Brazilian Funk Remix) #Shorts"
+          ],
+          "reason": "Traccia vocale virale cantata interamente in lingua inglese."
+        },
+        {
+          "playlist_id": "PLSCmnBygln-w",
+          "playlist_title": "Enrico Papi, Aura & Italian Brainrot Phonk",
+          "video_ids": [
+            "a45pE16Vc9g"
+          ],
+          "video_titles": [
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts"
+          ],
+          "reason": "Iconico brano Brazilian Phonk e meme brainrot molto affine al pubblico."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "RjVgccUPV-Y"
+          ],
+          "video_titles": [
+            "Per Sempre Sì in inglese 🇬🇧 | Sal Da Vinci – Eurovision 2026 (AI) #shorts"
+          ],
+          "reason": "Cover e adattamento italiano del brano virale di Sal Da Vinci."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "video_ids": [
+            "qdS6ig-45Lw"
+          ],
+          "video_titles": [
+            "Ballerina Capuchina (Phonk Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Meme song glitchcore/brainrot coerente con il filone Cappuccina."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "wAAatK-7VWo",
+            "DNKrnsvqn8Y",
+            "LIB8-gpmJqE",
+            "p1wGttWyIQs",
+            "p1avcfq2Q6A"
+          ],
+          "video_titles": [
+            "Free (Versiunea în Română) – K-Pop Demon Hunters (AI Cover)",
+            "Soda Pop (Në Shqip) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "TAKEDOWN (Versiunea Română) – HUNTR/X Demon Hunters (AI Cover)",
+            "Passo Bem Solto (Versione Italiana Brazilian Funk) – ATLXS #Shorts",
+            "Lava Chicken (Versione Italiana) – Steve (Minecraft AI Cover) #Shorts"
+          ],
+          "reason": "Bootleg e remix AI non ufficiali e traduzioni multilingue virali."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy5DQ0MyQ0Y4Mzg0M0VGOEYw",
+          "video_id": "-qhR7RZHglw",
+          "video_title": "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+          "reason": "Brani prettamente Eurodance '90s fuori focus rispetto all'Hard Techno."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy4zRjM0MkVCRTg0MkYyQTM0",
+          "video_id": "7gOAwkybRcQ",
+          "video_title": "Swedish Candy (90s Eurodance Anthem) – spim AI",
+          "reason": "Brani prettamente Eurodance '90s fuori focus rispetto all'Hard Techno."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4wRTc1MDhCODRBM0I3NDM0",
+          "video_id": "-qhR7RZHglw",
+          "video_title": "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+          "reason": "Spostati nella nuova playlist dedicata esclusivamente all'Eurodance."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC42NEI5MTcyMUVCNEFGRDgx",
+          "video_id": "7gOAwkybRcQ",
+          "video_title": "Swedish Candy (90s Eurodance Anthem) – spim AI",
+          "reason": "Spostati nella nuova playlist dedicata esclusivamente all'Eurodance."
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-27T23:51:38.535322+00:00"
   }
 ]
