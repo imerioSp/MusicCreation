@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 import ai_config
 import yt_analytics_client as ytac
+from core_utils import normalize_base_language
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -476,8 +477,8 @@ def detect_language_mismatch(v: dict) -> Optional[str]:
     expected = infer_expected_language(v)
     if not expected:
         return None
-    dl = str(v.get("default_language") or "").strip().lower()[:2]
-    dal = str(v.get("default_audio_language") or "").strip().lower()[:2]
+    dl = normalize_base_language(v.get("default_language"))
+    dal = normalize_base_language(v.get("default_audio_language"))
     if (dl and dl != expected) or (dal and dal != expected) or (not dl and not dal):
         return f"lang_mismatch:atteso={expected}(attuale={dl or '-'}/{dal or '-'})"
     return None

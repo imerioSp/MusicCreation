@@ -7,6 +7,9 @@ import tempfile
 import unicodedata
 from googleapiclient.http import MediaFileUpload
 
+from core_utils import LANG_NAME_TO_CODE as _LONG_LANG_HINTS
+from core_utils import SHORT_LANG_CODES as _SHORT_LANG_CODES
+
 DEFAULT_DRIVE_FOLDER_IDS = (
     "1etgHCWxXUyJ5tt1dcjZyt9kHHTxvwswj",
     "1Vp7z9GCnsh3LhTSVUs3C6CCu5H4FCey-",
@@ -16,25 +19,6 @@ _STOP_WORDS = {
     "official", "video", "audio", "visualizer", "lyric", "lyrics", "shorts",
     "short", "music", "song", "version", "versione", "adattamento", "testo",
     "remix", "edit", "ai", "spim", "project", "itphonk", "full", "hd", "4k",
-}
-
-_LONG_LANG_HINTS = {
-    "ita": "it", "italian": "it", "italiano": "it",
-    "eng": "en", "english": "en",
-    "cze": "cs", "czech": "cs", "cestina": "cs",
-    "fra": "fr", "french": "fr", "francese": "fr",
-    "esp": "es", "spanish": "es", "spagnolo": "es",
-    "ger": "de", "german": "de", "tedesco": "de",
-    "rom": "ro", "romanian": "ro",
-    "pol": "pl", "polish": "pl",
-    "gre": "el", "greek": "el",
-    "alb": "sq", "albanian": "sq",
-}
-
-_SHORT_LANG_CODES = {
-    "it": "it", "en": "en", "cs": "cs", "cz": "cs",
-    "fr": "fr", "es": "es", "de": "de", "ro": "ro",
-    "pl": "pl", "el": "el", "sq": "sq",
 }
 
 _SRT_TRAILING_NOISE = {
