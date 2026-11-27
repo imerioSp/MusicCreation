@@ -52,6 +52,16 @@ def load_json_safe(path: str | os.PathLike, default):
         return default
 
 
+def load_json(path: str | os.PathLike, default):
+    """Alias retrocompatibile di :func:`load_json_safe` per gli helper JSON condivisi."""
+    return load_json_safe(path, default)
+
+
+def save_json(path: str | os.PathLike, data) -> None:
+    """Alias retrocompatibile di :func:`atomic_write_json` per gli helper JSON condivisi."""
+    atomic_write_json(path, data)
+
+
 def atomic_write_json(path: str | os.PathLike, data) -> None:
     """Scrive un JSON in modo atomico (temp file + fsync + os.replace) per evitare corruzioni parziali."""
     target = Path(path)

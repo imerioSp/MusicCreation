@@ -11,7 +11,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
 import ai_config
-from core_utils import atomic_write_json
+from core_utils import load_json, save_json
 import yt_analytics_client as ytac
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
@@ -64,17 +64,6 @@ def compact_history(history: list[dict], max_age_days: int = 45) -> int:
                 item.pop("summary", None)
                 compacted += 1
     return compacted
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_json(path, data):
-    atomic_write_json(path, data)
 
 
 def compute_normalized_score(stats: dict, days_online: float = 1.0) -> float:

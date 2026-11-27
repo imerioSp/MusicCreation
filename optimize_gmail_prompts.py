@@ -4,7 +4,7 @@ import os
 import time
 from datetime import datetime, timezone
 import requests
-from core_utils import atomic_write_json
+from core_utils import load_json, save_json
 from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
@@ -45,17 +45,6 @@ def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
             if attempt < retries - 1:
                 time.sleep(delays[min(attempt, len(delays) - 1)])
     raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_json(path, data):
-    atomic_write_json(path, data)
 
 
 def sanitize_rules(rules, max_items, max_len=160):

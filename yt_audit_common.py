@@ -1,5 +1,4 @@
-import json
-from core_utils import atomic_write_json
+from core_utils import load_json, save_json
 import os
 import re
 from datetime import datetime, timezone
@@ -14,21 +13,6 @@ PROMPTS_FILE = "yt_audit_prompts.json"
 PREVIEWS_DIR = "yt_audit_previews"
 
 URL_RE = re.compile(r"https?://[^\s<>\"')]+")
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError) as e:
-        print(f"[!] JSON non leggibile ({path}), uso default: {e}")
-        return default
-
-
-def save_json(path, data):
-    atomic_write_json(path, data)
 
 
 def days_since(iso_str):
