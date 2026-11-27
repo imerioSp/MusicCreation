@@ -924,15 +924,15 @@
   },
   {
     "id": "u_1795776452_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795776452,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "Calvin Klein",
     "sender_email": "news@mailing.calvinklein.com",
     "sample_subject": "Black Friday: 10% di sconto extra",
     "reason": "Newsletter promozionale retail abbigliamento non prioritaria",
-    "unsubscribe_url": "https://click.mailing.calvinklein.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI2NDA3NTgxIiwicyI6IjQyNzgzNDg0NCIsImxpZCI6IjI1MTAyIiwiaiI6IjE3NjA5NDQwIiwiamIiOiIxMDkwIiwiZCI6IjYwMjc3In0.3GisL3Xc1fP62rVtuNZ4V-S4JPJgf8R9I-6ZcUE9Qlk",
-    "unsubscribe_mailto": "mailto:leave-I2M65QJZK6EU7FUOGONWEXR7YE.60277@leave.mailing.calvinklein.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
