@@ -85,6 +85,17 @@ class TestDistroKidReleases(unittest.TestCase):
         }]
         self.assertEqual(dr._match_promo_card("Oxy", exact)["attachment_id"], "att_y")
 
+    def test_short_title_matches_real_promo_card_format(self):
+        promo_cards = [{
+            "account": "imerio91@gmail.com",
+            "message_id": "m_real",
+            "subject": 'Here is "Oxy" promo card',
+            "filename": "distrokid_promocard_Oxy.jpg",
+            "decoded_filename": "distrokid_promocard_Oxy.jpg",
+            "attachment_id": "att_z",
+        }]
+        self.assertEqual(dr._match_promo_card("Oxy", promo_cards)["attachment_id"], "att_z")
+
     def test_migrates_legacy_url_keyed_state(self):
         legacy_url = "https://open.spotify.com/album/OLD999"
         state = {

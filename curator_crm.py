@@ -325,12 +325,12 @@ Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo i
             "status": "pending",
             "timestamp": now,
             "parent_mail_id": item.get("id", ""),
-            "sender_account": item.get("sender_account", ""),
-            "source_account": item.get("source_account") or item.get("sender_account", ""),
-            "artist": item.get("artist", ""),
-            "title": item.get("title", ""),
-            "curator_name": item.get("curator_name", ""),
-            "playlist_name": item.get("playlist_name", ""),
+            "sender_account": str(item.get("sender_account") or ""),
+            "source_account": str(item.get("source_account") or item.get("sender_account") or ""),
+            "artist": str(item.get("artist") or ""),
+            "title": str(item.get("title") or ""),
+            "curator_name": str(item.get("curator_name") or ""),
+            "playlist_name": str(item.get("playlist_name") or ""),
             "to_email": to_email,
             "subject": fu_subj,
             "body": draft.body.strip(),
@@ -341,10 +341,10 @@ Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo i
         pending_emails.append(fu_record)
 
         msg = (
-            f"⏰ <b>Follow-up a 7 giorni ({html.escape(str(item.get('artist', '')))})</b>\n"
+            f"⏰ <b>Follow-up a 7 giorni ({html.escape(fu_record['artist'])})</b>\n"
             f"📤 <b>Da:</b> <code>{html.escape(fu_record['sender_account'])}</code>\n"
             f"👤 <b>A:</b> {html.escape(fu_record['curator_name'])} (<code>{html.escape(to_email)}</code>)\n"
-            f"🎵 <b>Brano:</b> {html.escape(str(item.get('title', '')))}\n\n"
+            f"🎵 <b>Brano:</b> {html.escape(fu_record['title'])}\n\n"
             f"<b>Oggetto:</b> {html.escape(fu_record['subject'])}\n\n"
             f"{html.escape(fu_record['body'])}"
         )

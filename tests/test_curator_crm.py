@@ -82,6 +82,12 @@ class TestCuratorCRM(unittest.TestCase):
             "status": "sent",
             "sent_at": eight_days_ago,
             "to_email": "sparse@phonk.com",
+            "sender_account": None,
+            "source_account": None,
+            "artist": None,
+            "title": None,
+            "curator_name": None,
+            "playlist_name": None,
         }]
         changed = crm.propose_7day_followups(
             pending_emails, [], mock_client, "gemini-3.8-flash",
@@ -90,7 +96,8 @@ class TestCuratorCRM(unittest.TestCase):
         self.assertTrue(changed)
         self.assertEqual(len(pending_emails), 2)
         self.assertEqual(pending_emails[1]["kind"], "followup")
-        self.assertEqual(pending_emails[1]["artist"], "")
+        for field in ("sender_account", "source_account", "artist", "title", "curator_name", "playlist_name"):
+            self.assertEqual(pending_emails[1][field], "")
         self.assertEqual(len(sent_tg), 1)
 
     def test_proposes_followup_after_7_days_without_reply(self):
