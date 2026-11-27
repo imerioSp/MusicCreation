@@ -1384,5 +1384,99 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-27T08:49:53.895114+00:00"
+  },
+  {
+    "id": "pl_1795772191_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-11-27T09:36:39.781439+00:00",
+    "plan": {
+      "rationale": "Abbiamo integrato la traccia Brazilian Phonk mancante nella playlist dedicata al gym workout per massimizzarne il tempo di visualizzazione e la fidelizzazione. Il catalogo attuale risulta così perfettamente ottimizzato sia per la nicchia fitness sia per i trend dei meme musicali italiani.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "video_ids": [
+            "AfCZp35GMFA"
+          ],
+          "video_titles": [
+            "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)"
+          ],
+          "reason": "Traccia Brazilian Phonk Gym Workout perfetta per la playlist fitness."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 1
+    }
+  },
+  {
+    "id": "pl_1795772191_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-27T09:37:46.952885+00:00",
+    "plan": {
+      "rationale": "Ottimizzata la catalogazione dei brani originali EDM e dei bootleg/remix non ufficiali ad alto traffico nelle rispettive playlist tematiche. Integrati inoltre gli Shorts con le migliori metriche di visualizzazione per massimizzare la retention e la scopribilità SEO del canale.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "7gOAwkybRcQ",
+            "-qhR7RZHglw",
+            "Ii4MXxnnsRQ",
+            "jufWg8SyTq8",
+            "y1I_HBti7P4",
+            "GAKTVIR4bFA"
+          ],
+          "video_titles": [
+            "Swedish Candy (90s Eurodance Anthem) – spim AI",
+            "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+            "Capitale Calabria (Hard Techno 154 BPM) – spim AI",
+            "IA IA A A YEE YEE (Hard Dance) – Spim AI Project #Shorts",
+            "IA IA A A YEE YEE (Hard Techno Remix) – Spim AI Project #Shorts",
+            "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme"
+          ],
+          "reason": "Produzioni originali EDM, Eurodance e Hard Techno firmate spim AI."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "p1wGttWyIQs",
+            "VnoanEj8V2s",
+            "PtLZCmeLpJ8"
+          ],
+          "video_titles": [
+            "Passo Bem Solto (Versione Italiana Brazilian Funk) – ATLXS #Shorts",
+            "Sigma Dad (Sigma Boy Remix 2026) | Betsy & Maria #shorts",
+            "Stop the Wedding! (Versione Italiana) – Pop AI Cover #Shorts"
+          ],
+          "reason": "Shorts virali ad alte visualizzazioni mancanti nella raccolta principale."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "ntRoiPzQQA4",
+            "THOn4rl2wDw",
+            "4sjG_88sXP0",
+            "Tc9ViELMR7I",
+            "a45pE16Vc9g"
+          ],
+          "video_titles": [
+            "No Tiene Sentido (Versione Italiana) – Beéle (AI Cover)",
+            "Dame Hombro 🇮🇹 Versione Italiana | Bulin 47 x Kevin Wai – Testo (AI)",
+            "TAKEDOWN (Versione Italiana) – HUNTR/X (K-Pop Demon Hunters AI Cover)",
+            "PINKY UP (Versione Italiana) – KATSEYE (AI Cover)",
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts"
+          ],
+          "reason": "Cover e bootleg AI virali non ufficiali con alto volume di visualizzazioni."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 14
+    }
   }
 ]

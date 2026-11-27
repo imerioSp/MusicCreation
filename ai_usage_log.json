@@ -184,5 +184,30 @@
         "cost_eur": 0.09501
       }
     }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-27T09:37:47.344125+00:00",
+    "calls": 2,
+    "input_tokens": 6626,
+    "output_tokens": 9983,
+    "total_tokens": 16609,
+    "cost_usd": 0.00698,
+    "cost_eur": 0.00642,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 6626,
+        "out_tokens": 9983,
+        "cached_tokens": 0,
+        "total_tokens": 16609,
+        "cost_usd": 0.00698,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00643
+      }
+    }
   }
 ]
