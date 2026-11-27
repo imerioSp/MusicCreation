@@ -1480,5 +1480,69 @@
       "total_ops": 14
     },
     "applied_at": "2026-11-27T09:38:46.701413+00:00"
+  },
+  {
+    "id": "pl_1795783404_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-27T12:43:39.354545+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione massimizza la scopribilità multilingua e dei formati virali (Shorts e Brainrot Phonk), assicurando che i video siano inseriti nelle rispettive playlist tematiche e linguistiche. Nessuna rimozione necessaria poiché le associazioni attuali risultano coerenti con il catalogo.",
+      "new_playlists": [
+        {
+          "title": "Medieval & Bardcore Remix (AI Tavern Songs)",
+          "description": "I migliori remix medievali e versioni Bardcore taverna create da spim ai project. Rivisitazioni epiche in stile medioevo dei tormentoni virali di TikTok e YouTube.",
+          "video_ids": [
+            "fPlyJT4g2Cc",
+            "115vAvGDoNs"
+          ],
+          "video_titles": [
+            "Cuoricini in stile medievale ⚔️ | Bardcore Remix #shorts",
+            "Sigma Sire ⚔️ Sigma Boy in stile medievale (Bardcore) #shorts"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "-qhR7RZHglw",
+            "Ox4T2lu1obs",
+            "X_1FZ4maCqM"
+          ],
+          "video_titles": [
+            "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+            "Bonito Bonito in English 🇬🇧 How beautiful to live! #shorts",
+            "CHICKEN POTATO (Viral TikTok Meme) - spim ai project (AI Song) #Shorts"
+          ],
+          "reason": "Shorts virali del canale mancanti nella playlist dedicata."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "P02EEvXNXp0"
+          ],
+          "video_titles": [
+            "Corriere distrutto 📦 | La canzone dei corrieri d'Italia #vitadacorriere #shorts"
+          ],
+          "reason": "Canzone originale comica/meme in italiano."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "rsqxttYWfJ4"
+          ],
+          "video_titles": [
+            "Per Sempre Sì (Techno Remix) | Sal Da Vinci – Eurovision 2026 #shorts"
+          ],
+          "reason": "Remix dance techno originale EDM."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 8
+    }
   }
 ]
