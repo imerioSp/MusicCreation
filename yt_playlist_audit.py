@@ -355,52 +355,49 @@ def build_proposal_message(proposal: dict) -> str:
     n_rem = len(plan.get("remove_from_existing", []))
 
     lines = [
-        f"📂 <b>Audit Playlist YouTube — {html.escape(ch_label)}</b>",
-        f"📊 <b>Piano:</b> ➕ {n_new} nuove | 📥 +{n_add} video | 🗑️ -{n_rem} video",
+        f"📂 <b>AUDIT PLAYLIST — {html.escape(ch_label)}</b>",
+        f"📊 ➕ {n_new} nuove | 📥 +{n_add} aggiunte | 🗑️ -{n_rem} rimozioni",
     ]
     if plan.get("rationale"):
-        lines.append(f"💡 <i>{html.escape(_clip(plan['rationale'], 300))}</i>")
+        lines.append(f"💡 <b>Perché:</b> {html.escape(_clip(plan['rationale'], 240))}")
 
     if plan.get("new_playlists"):
-        lines.append("\n<b>➕ NUOVE PLAYLIST DA CREARE</b>")
+        lines.append("\n<b>➕ Nuove playlist:</b>")
         for np in plan["new_playlists"]:
-            lines.append(f"• <b>{html.escape(_clip(np['title'], 70))}</b> ({len(np['video_ids'])} video)")
-            if np.get("description"):
-                lines.append(f"  <i>Desc:</i> {html.escape(_clip(np['description'], 110))}")
-            for vt in np.get("video_titles", [])[:6]:
+            lines.append(f"• <b>{html.escape(_clip(np['title'], 65))}</b> ({len(np['video_ids'])} video)")
+            for vt in np.get("video_titles", [])[:5]:
                 lines.append(f"  ↳ {html.escape(_clip(vt, 55))}")
-            extra = len(np.get("video_titles", [])) - 6
+            extra = len(np.get("video_titles", [])) - 5
             if extra > 0:
-                lines.append(f"  ↳ <i>… e altri {extra} video</i>")
+                lines.append(f"  ↳ <i>… +{extra} altri</i>")
 
     if plan.get("add_to_existing"):
-        lines.append("\n<b>📥 VIDEO DA AGGIUNGERE</b>")
+        lines.append("\n<b>📥 Aggiunte a playlist:</b>")
         for add in plan["add_to_existing"]:
             pl_url = f"https://www.youtube.com/playlist?list={add['playlist_id']}"
-            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(add["playlist_title"], 55))}</a>'
-            lines.append(f"• {pl_link} (<b>+{len(add['video_ids'])}</b>)")
-            if add.get("reason"):
-                lines.append(f"  <i>Motivo:</i> {html.escape(_clip(add['reason'], 110))}")
-            for vt in add.get("video_titles", [])[:6]:
+            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(add["playlist_title"], 50))}</a>'
+            reason_s = f" — <i>{html.escape(_clip(add['reason'], 85))}</i>" if add.get("reason") else ""
+            lines.append(f"• {pl_link} (<b>+{len(add['video_ids'])}</b>){reason_s}")
+            for vt in add.get("video_titles", [])[:5]:
                 lines.append(f"  ↳ + {html.escape(_clip(vt, 55))}")
-            extra = len(add.get("video_titles", [])) - 6
+            extra = len(add.get("video_titles", [])) - 5
             if extra > 0:
-                lines.append(f"  ↳ <i>… e altri {extra} video</i>")
+                lines.append(f"  ↳ <i>… +{extra} altri</i>")
 
     if plan.get("remove_from_existing"):
-        lines.append("\n<b>🗑️ VIDEO DA RIMUOVERE</b>")
+        lines.append("\n<b>🗑️ Rimozioni:</b>")
         for rem in plan["remove_from_existing"][:8]:
             pl_url = f"https://www.youtube.com/playlist?list={rem['playlist_id']}"
-            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(rem["playlist_title"], 45))}</a>'
+            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(rem["playlist_title"], 40))}</a>'
             lines.append(
-                f"• Da {pl_link}: <b>{html.escape(_clip(rem['video_title'], 50))}</b>\n"
-                f"  <i>Motivo:</i> {html.escape(_clip(rem.get('reason', 'Fuori tema'), 90))}"
+                f"• Da {pl_link}: <b>{html.escape(_clip(rem['video_title'], 48))}</b> "
+                f"(<i>{html.escape(_clip(rem.get('reason', 'Fuori tema'), 70))}</i>)"
             )
         extra_rem = len(plan["remove_from_existing"]) - 8
         if extra_rem > 0:
-            lines.append(f"  <i>… e altre {extra_rem} rimozioni</i>")
+            lines.append(f"  <i>… +{extra_rem} altre rimozioni</i>")
 
-    footer = f"\n⚙️ <b>Totale operazioni API:</b> {plan['total_ops']}"
+    footer = f"\n⚙️ <b>Operazioni API:</b> {plan['total_ops']}"
 
     max_len = 3850 - len(footer)
     out = []
@@ -415,7 +412,7 @@ def build_proposal_message(proposal: dict) -> str:
         cur_len += add_len
 
     if truncated:
-        out.append("<i>… (elenco abbreviato per limite lunghezza Telegram)</i>")
+        out.append("<i>… (abbreviato per limite Telegram)</i>")
     out.append(footer)
     return "\n".join(out)
 

@@ -48,7 +48,7 @@ _UT = RunUsageTracker("yt_catalog_audit.py")
 
 
 class VideoOptimizationProposal(BaseModel):
-    rationale: str = Field(description="Spiegazione sintetica in italiano del perche queste modifiche aumenteranno CTR/views.")
+    rationale: str = Field(description="Max 2 frasi brevi e schematiche in italiano: [problema rilevato] -> [impatto atteso su CTR/SEO] (<=180 char).")
     new_title: str = Field(description="Titolo SEO ottimizzato (max 100 caratteri, senza < o >).")
     new_description: str = Field(description="Descrizione completa ottimizzata comprensiva di 3-5 hashtag finali.")
     new_tags: List[str] = Field(description="Lista di 8-15 tag YouTube pertinenti (senza #).")
@@ -65,7 +65,7 @@ class VideoOptimizationProposal(BaseModel):
 
 
 class ChannelOptimizationProposal(BaseModel):
-    rationale: str = Field(description="Spiegazione breve in italiano del perche queste modifiche migliorano la SEO del canale.")
+    rationale: str = Field(description="Max 2 frasi brevi e schematiche in italiano: [lacuna SEO canale] -> [beneficio atteso] (<=180 char).")
     new_description: str = Field(description="Descrizione SEO del canale (350-950 char, max 1000, keyword principali nei primi 150 char).")
     new_keywords: List[str] = Field(description="10-18 keyword/frasi chiave SEO per il canale (senza #).")
     default_language: Optional[str] = Field(default=None, description="Codice ISO lingua principale del canale (es. it, en).")
@@ -900,39 +900,98 @@ def _clip(text: str, limit: int) -> str:
     return (s[: limit - 1] + "…") if len(s) > limit else s
 
 
+def _join_within_limit(lines: list[str], max_len: int) -> str:
+    out = []
+    cur_len = 0
+    for ln in lines:
+        add = len(ln) + (1 if out else 0)
+        if cur_len + add > max_len:
+            break
+        out.append(ln)
+        cur_len += add
+    return "\n".join(out)
+
+
 def build_proposal_html(p, is_photo: bool) -> str:
-    """Costruisce HTML sempre valido (tronca i campi prima dei tag, mai a meta di un tag)."""
-    cur = p["current"]
-    new = p["proposed"]
+    """Scheda Telegram schematica: intestazione compatta, elenco puntato delle sole modifiche e sezione Perché."""
+    cur = p.get("current") or {}
+    new = p.get("proposed") or {}
+    drive_ctx = p.get("drive_context") or {}
+
     vid_url = f"https://youtu.be/{p['video_id']}"
-    ch_badge = "🔥 ItPhonk" if p["channel"] == "itphonk" else "🎵 spim ai project"
-    kind = "Short" if cur["is_short"] else "Video 16:9"
+    ch_badge = "🔥 ItPhonk" if p.get("channel") == "itphonk" else "🎵 spim ai project"
+    kind = "Short" if cur.get("is_short") else "16:9"
     if str(cur.get("privacy_status") or "").lower() == "private":
         pub_tag = cur.get("auto_scheduled_label") or str(cur.get("publish_at") or "")[:16].replace("T", " ")
-        kind = f"{kind} • 🔒 Privato" + (f" (⏰ {pub_tag})" if pub_tag else "")
+        kind += " • 🔒 Privato" + (f" ({pub_tag})" if pub_tag else "")
 
-    desc_limit = 130 if is_photo else 320
-    rat_limit = 160 if is_photo else 400
-    tags_preview = _clip(", ".join(new.get("new_tags", [])[:8]), 120)
-    hashtags_preview = _clip(" ".join("#" + h.lstrip("#") for h in new.get("new_hashtags", [])), 80)
+    seo_before = seo_health_score(cur)
+    seo_after = proposed_seo_health_score(cur, new)
+    seo_txt = f"SEO {seo_before}→<b>{seo_after}</b>"
 
-    cat_diff = f"{cur.get('category_id')}→{new.get('category_id')}"
-    lang_diff = f"{cur.get('default_language')}/{cur.get('default_audio_language')}→{new.get('default_language')}/{new.get('default_audio_language')}"
+    title_lim = 72 if is_photo else 96
+    desc_lim = 95 if is_photo else 220
+    rat_lim = 155 if is_photo else 260
 
-    return (
-        f"{ch_badge} | <b>{kind}</b>\n"
-        f"🔗 {vid_url}\n"
-        f"📊 {cur['views']} views ({cur['views_per_day']}/gg)\n\n"
-        f"<b>Titolo:</b> {html.escape(_clip(cur['title'], 80))}\n"
-        f"<b>➡️ Nuovo:</b> {html.escape(_clip(new['new_title'], 100))}\n\n"
-        f"<b>Desc:</b> {html.escape(_clip(new.get('new_description', ''), desc_limit))}\n"
-        f"<b>Tag ({len(new.get('new_tags', []))}):</b> {html.escape(tags_preview)}\n"
-        f"<b>Hashtag:</b> {html.escape(hashtags_preview)}\n"
-        f"<b>Config:</b> cat {html.escape(cat_diff)} | lang {html.escape(lang_diff)}\n\n"
-        f"<i>Perché:</i> {html.escape(_clip(new.get('rationale', ''), rat_limit))}"
-        + (f"\n🎯 <b>Diagnosi:</b> <code>{html.escape(_clip(', '.join(cur.get('diagnostic_flags') or []), 90))}</code>" if (not is_photo and cur.get("diagnostic_flags")) else "")
-        + (f"\n💬 <b>Pin:</b> {html.escape(_clip(new.get('pinned_comment', ''), 120))}" if (not is_photo and new.get("pinned_comment")) else "")
-    )
+    cur_title = str(cur.get("title") or "").strip()
+    new_title = str(new.get("new_title") or cur_title).strip()
+    cur_tags = cur.get("tags") or []
+    new_tags = new.get("new_tags") or []
+    hashtags = [f"#{str(h).lstrip('#').strip()}" for h in (new.get("new_hashtags") or []) if str(h).strip()][:5]
+
+    changes = []
+    if new_title and new_title != cur_title:
+        changes.append(f"• <b>Titolo:</b> {html.escape(_clip(new_title, title_lim))}")
+    else:
+        changes.append(f"• <b>Titolo:</b> <i>invariato</i> ({html.escape(_clip(cur_title, 55))})")
+
+    if new.get("new_description"):
+        changes.append(f"• <b>Desc:</b> {html.escape(_clip(new['new_description'], desc_lim))}")
+
+    if new_tags:
+        tag_sample = _clip(", ".join(new_tags[:5]), 75 if is_photo else 120)
+        changes.append(f"• <b>Tag ({len(cur_tags)}→{len(new_tags)}):</b> {html.escape(tag_sample)}")
+
+    if hashtags:
+        changes.append(f"• <b>Hashtag:</b> {html.escape(_clip(' '.join(hashtags), 70))}")
+
+    cfg_parts = []
+    if str(cur.get("category_id") or "") != str(new.get("category_id") or "10"):
+        cfg_parts.append(f"cat {cur.get('category_id') or '-'}→{new.get('category_id') or '10'}")
+    cur_lang = f"{cur.get('default_language') or '-'}/{cur.get('default_audio_language') or '-'}"
+    new_lang = f"{new.get('default_language') or '-'}/{new.get('default_audio_language') or '-'}"
+    if cur_lang != new_lang:
+        cfg_parts.append(f"lang {cur_lang}→{new_lang}")
+    if cfg_parts:
+        changes.append(f"• <b>Config:</b> <code>{html.escape(' | '.join(cfg_parts))}</code>")
+
+    if is_photo or new.get("suggest_new_thumbnail"):
+        changes.append("• <b>Cover:</b> 🖼️ nuova miniatura 16:9")
+
+    missing_srt = drive_ctx.get("missing_srt") or []
+    if missing_srt:
+        langs_srt = ", ".join(str(s.get("language") or "it") for s in missing_srt)
+        changes.append(f"• <b>Sottotitoli:</b> 📝 allega SRT (<code>{html.escape(langs_srt)}</code>)")
+    elif drive_ctx.get("folder_name"):
+        changes.append(f"• <b>Drive:</b> 📂 {html.escape(_clip(drive_ctx['folder_name'], 38))}")
+
+    lines = [
+        f"{ch_badge} | <b>{html.escape(kind)}</b> | {seo_txt}",
+        f"🔗 {vid_url} • 👁 {cur.get('views', 0)} ({cur.get('views_per_day', 0)}/gg)",
+        "",
+        "<b>🔧 Modifiche proposte:</b>",
+        *changes,
+        "",
+        f"💡 <b>Perché:</b> {html.escape(_clip(new.get('rationale', ''), rat_lim))}",
+    ]
+
+    if not is_photo:
+        if cur.get("diagnostic_flags"):
+            lines.append(f"🎯 <b>Diagnosi:</b> <code>{html.escape(_clip(', '.join(cur['diagnostic_flags']), 90))}</code>")
+        if new.get("pinned_comment"):
+            lines.append(f"💬 <b>Pin:</b> {html.escape(_clip(new['pinned_comment'], 120))}")
+
+    return _join_within_limit(lines, 1000 if is_photo else 3850)
 
 
 def send_proposal_card(p):
@@ -1123,26 +1182,31 @@ REGOLE SEO OBBLIGATORIE:
 
 
 def send_channel_proposal_card(p: dict):
-    """Invia su Telegram la scheda di approvazione per i metadati SEO del canale."""
+    """Invia su Telegram la scheda schematica di approvazione per i metadati SEO del canale."""
     cur = p["current"]
     new = p["proposed"]
     ch_badge = "🔥 ItPhonk" if p["channel"] == "itphonk" else "🎵 spim ai project"
     score_before = cur.get("seo_score", 0)
     kw_str = _format_channel_keywords(new.get("new_keywords", []))
     trailer_id = new.get("recommended_trailer_video_id") or ""
-    trailer_line = f"🎬 <b>Trailer:</b> https://youtu.be/{html.escape(trailer_id)}\n" if trailer_id else ""
 
-    text = (
-        f"🏛️ <b>AUDIT SEO CANALE — {ch_badge}</b>\n"
-        f"📊 SEO Health attuale: <b>{score_before}/100</b> | 👥 {cur.get('subscribers', 0)} iscritti\n\n"
-        f"<b>Nuova Descrizione ({len(new.get('new_description', ''))}/1000):</b>\n"
-        f"{html.escape(_clip(new.get('new_description', ''), 480))}\n\n"
-        f"<b>Keyword canale ({len(new.get('new_keywords', []))}):</b> {html.escape(_clip(kw_str, 260))}\n"
-        f"<b>Lingua / Paese:</b> <code>{html.escape(str(cur.get('default_language') or '-'))}/{html.escape(str(cur.get('country') or '-'))}</code>"
-        f" → <code>{html.escape(str(new.get('default_language') or '-'))}/{html.escape(str(new.get('country') or '-'))}</code>\n"
-        f"{trailer_line}\n"
-        f"<i>Perché:</i> {html.escape(_clip(new.get('rationale', ''), 320))}"
-    )
+    changes = [
+        f"• <b>Descrizione ({len(new.get('new_description', ''))}/1000):</b> {html.escape(_clip(new.get('new_description', ''), 320))}",
+        f"• <b>Keyword ({len(new.get('new_keywords', []))}):</b> {html.escape(_clip(kw_str, 200))}",
+        f"• <b>Lingua/Paese:</b> <code>{html.escape(str(cur.get('default_language') or '-'))}/{html.escape(str(cur.get('country') or '-'))}</code> → <code>{html.escape(str(new.get('default_language') or '-'))}/{html.escape(str(new.get('country') or '-'))}</code>",
+    ]
+    if trailer_id:
+        changes.append(f"• <b>Trailer:</b> https://youtu.be/{html.escape(trailer_id)}")
+
+    lines = [
+        f"🏛️ <b>AUDIT SEO CANALE — {ch_badge}</b>",
+        f"📊 SEO: <b>{score_before}/100</b> • 👥 {cur.get('subscribers', 0)} iscritti",
+        "",
+        "<b>🔧 Modifiche proposte:</b>",
+        *changes,
+        "",
+        f"💡 <b>Perché:</b> {html.escape(_clip(new.get('rationale', ''), 280))}",
+    ]
 
     markup = {
         "inline_keyboard": [[
@@ -1154,7 +1218,7 @@ def send_channel_proposal_card(p: dict):
         "sendMessage",
         payload={
             "chat_id": TELEGRAM_CHAT_ID,
-            "text": text[:3900],
+            "text": _join_within_limit(lines, 3850),
             "parse_mode": "HTML",
             "reply_markup": markup,
             "disable_web_page_preview": True,

@@ -323,25 +323,25 @@ def build_social_card_html(p: dict) -> str:
     artist = str(p.get("artist", p.get("channel", "")))
     cur = p.get("current") or {}
     prop = p.get("proposed") or {}
-    due_line = f"📅 <b>Slot:</b> <code>{html.escape(cur.get('due_at', ''))}</code>" if cur.get("due_at") else ""
-    issues_txt = ", ".join(cur.get("issues") or [])
+    new_cap = str(prop.get("new_caption") or "")
+    score_before = int(cur.get("seo_score") or 0)
+    score_after, _ = social_seo_health_score(new_cap, plat.lower())
+    issues = cur.get("issues") or []
 
     lines = [
         f"{plat_icon} <b>SOCIAL AUDIT {html.escape(plat)} — {html.escape(artist)}</b>",
-        f"⚡ <b>Modifica automatica Buffer</b> | SEO: <b>{cur.get('seo_score', 0)}/100</b>",
+        f"📊 SEO {score_before}→<b>{score_after}/100</b>"
+        + (f" • 📅 <code>{html.escape(str(cur['due_at'])[:16].replace('T', ' '))}</code>" if cur.get("due_at") else ""),
+        "",
+        "<b>🔧 Modifica proposta (Auto Buffer):</b>",
+        f"• <b>Prima:</b> <i>{html.escape(_clip(cur.get('text', ''), 140))}</i>",
+        f"• <b>Dopo:</b>\n<code>{html.escape(new_cap[:750])}</code>",
     ]
-    if due_line:
-        lines.append(due_line)
-    if issues_txt:
-        lines.append(f"⚠️ <b>Problemi:</b> {html.escape(_clip(issues_txt, 180))}")
+    if issues:
+        lines.append(f"• <b>Corregge:</b> {html.escape(_clip(', '.join(issues), 160))}")
     lines.extend([
         "",
-        f"<b>Prima:</b> <i>{html.escape(_clip(cur.get('text', ''), 220))}</i>",
-        "",
-        "<b>➡️ Dopo (aggiornamento automatico Buffer):</b>",
-        f"<code>{html.escape(prop.get('new_caption', '')[:900])}</code>",
-        "",
-        f"<i>Perché:</i> {html.escape(_clip(prop.get('rationale', ''), 240))}",
+        f"💡 <b>Perché:</b> {html.escape(_clip(prop.get('rationale', ''), 220))}",
     ])
 
     out = []
