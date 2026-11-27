@@ -356,7 +356,7 @@ def build_proposal_message(proposal: dict) -> str:
 
     lines = [
         f"📂 <b>AUDIT PLAYLIST — {html.escape(ch_label)}</b>",
-        f"📊 ➕ {n_new} nuove | 📥 +{n_add} aggiunte | 🗑️ -{n_rem} rimozioni",
+        f"📊 ➕ {n_new} nuove | 📥 +{n_add} video | 🗑️ -{n_rem} video",
     ]
     if plan.get("rationale"):
         lines.append(f"💡 <b>Perché:</b> {html.escape(_clip(plan['rationale'], 240))}")
