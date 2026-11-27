@@ -307,7 +307,7 @@
     "sender_email": "promotion-it@amazon.it",
     "sample_subject": "Tech Hub di Amazon: Nuove tecnologie, nuove possibilità",
     "reason": "Comunicazioni promozionali frequenti e offerte generiche tech di Amazon",
-    "unsubscribe_url": "https://www.amazon.it/gp/r.html?C=3UAJZW97QP89U&K=E1TO6THYZ04Y&M=urn:rtn:msg:2026112409161834948f20b446467db8e34a0c3730p0eu&R=3SFIN73WEHB51&T=X&U=https%3A%2F%2Fwww.amazon.it%2Fgp%2Fgss%2Fo%2F1.yobwt.A3K7yzf8iMGI.37RdkDkpD6zylrROu3d-IG25bLBE5g1y26mpsB2rUZSg&H=DLV8V2ULMNTFQN8ZHPEHMDKI5UIA",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -320,8 +320,8 @@
     "sender_email": "ups@emails.ups.com",
     "sample_subject": "Preparati alla STAGIONE DI PICCO con UPS!",
     "reason": "Newsletter commerciale e promozionale stagionale non richiesta",
-    "unsubscribe_url": "https://go.ups.com/u/OTM1LUtLRS0yNDAAAAGlrAZ0a50PBIJBBIK-3xnh8Rqn_jvXB8mMmnag2_8OrNr4cWwP80mTOXuKXUe-A5XLlXhLCi4=?emailAddress=OTM1LUtLRS0yNDAAAAGlrAZ0ZYclV5nxhTKX4d2WQaRFBf34jjOddewAMRPdj-8kgJWzMCOYSh74DUpHxCbwHoM",
-    "unsubscribe_mailto": "mailto:O53FMVTVNZJFS3TLKVUFKZ2XHFQVOZBXPB2G2Q3RG5BWI2CRKU3EQ3RUMJUTIVCEO5RFCPI=.263248.94502.9@unsub-ab.mktomail.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -385,7 +385,7 @@
     "sender_email": "jobalerts-noreply@linkedin.com",
     "sample_subject": "Analista Tecnico- Team Leader Sviluppo Software presso Banca Mediolanum",
     "reason": "Frequenza eccessiva di notifiche per offerte di lavoro (15 email nelle ultime 24 ore).",
-    "unsubscribe_url": "https://www.linkedin.com/job-alert-email-unsubscribe?savedSearchId=1733328538&lipi=urn%3Ali%3Apage%3Aemail_email_job_alert_digest_01%3BmbnDmUtgTrihMfjhV716%2BQ%3D%3D&midToken=AQHuZXrpoLDrXQ&midSig=21VLz3U1l6EIw1&ek=email_job_alert_digest_01&e=6hvjsg-mwv8kf4m-z8&eid=6hvjsg-mwv8kf4m-z8&m=unsub&ts=unsub&li=0&t=plh",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -398,8 +398,8 @@
     "sender_email": "info@nau.it",
     "sample_subject": "BLACK FRIDAY | UP TO 30% OFF",
     "reason": "Newsletter promozionale e sconti retail non essenziali.",
-    "unsubscribe_url": "https://ausp-zcmp.maillist-manage.eu/ua/optout?od=3z71d6e3f16e7252a4bedb284f3797b55e&rd=1362b853e6799bee&sd=1362b853e673f641&n=11699e4bf3fa345",
-    "unsubscribe_mailto": "mailto:leave_20107073393+1362b853e6799bee_1362b853e673f641@eu.zcsend.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -411,7 +411,7 @@
     "sender_email": "info@metricool.com",
     "sample_subject": "Your audience has a lot to say",
     "reason": "Guide e consigli marketing non richiesti su casella personale.",
-    "unsubscribe_url": "https://b4.metricool.com/email/unsubscribe/6b0544da7cfd4440689576/imerio91@gmail.com/060fd52e22a76d17560182dafb9f1d79754fea11bf0b8cc55700c5e58cbf7c6e",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -424,8 +424,8 @@
     "sender_email": "onboarding@buffermail.com",
     "sample_subject": "Welcome to Buffer 👋",
     "reason": "Email promozionali e suggerimenti di onboarding Buffer non strettamente operativi.",
-    "unsubscribe_url": "https://email-links.buffermail.com/unsubscribe/dgSoqQUBAL-enA29npwNAaIPFTYr5dAdu4PuI1jfag==?sig=23d0df0d393f7bd209c8aadfb7391ff2",
-    "unsubscribe_mailto": "mailto:1EPIN6DJZH555FKFJAUAQBP46TQG33HU4BUA2EDYVGYV6LUA5XOB64I2Y35VA@unsubscribe2.customer.io",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -437,7 +437,7 @@
     "sender_email": "info@metricool.com",
     "sample_subject": "Your audience has a lot to say",
     "reason": "Newsletter divulgativa Metricool non legata alle notifiche operative dei post.",
-    "unsubscribe_url": "https://b4.metricool.com/email/unsubscribe/6b0544e769f8b667416341/itphonk0@gmail.com/c5d689223c982f91544ad27db8880152539580b1db46426bd949afda40db2423",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -450,8 +450,8 @@
     "sender_email": "linkedin@em.linkedin.com",
     "sample_subject": "Imerio, riattiva il tuo periodo di prova Premium",
     "reason": "Promozione per riattivazione periodo di prova LinkedIn Premium",
-    "unsubscribe_url": "https://www.linkedin.com/mysettings-api/settingsApiEmailSubscriptionPost?loid=AQHM-ozPUe4g_gAAAaIHfWeMgvL-HJOejgF-0yXcbEaPIVfLG2Q1I23HMFuBBuG-VkWiUxV3orLHag&eid=eml-adobe-unsub%3ACAMPAIGNID%3Alinkedin.4302878%3BLAUNCHID%3A12750463%3BLAUNCHDATE%3A2026-11-25",
-    "unsubscribe_mailto": "mailto:bounce@em.linkedin.com?subject=unsubscribe%3CNMFFDA5b7a5023-6879-4057-8508-7013f126ab0e009436E7lnkd_mid_prod3@em.linkedin.com%3E",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -463,7 +463,7 @@
     "sender_email": "post@substack.com",
     "sample_subject": "Recipes that taste like Thanksgiving",
     "reason": "Newsletter editoriale generica (The Substack Post)",
-    "unsubscribe_url": "https://post.substack.com/action/disable_email/disable?token=eyJ1c2VyX2lkIjoyODUyMzI4OTcsInBvc3RfaWQiOjIyNjM5NDU4OCwiaWF0IjoxNzk1NTczODA4LCJleHAiOjE4MjcxMDk4MDgsImlzcyI6InB1Yi03MzcyMzciLCJzdWIiOiJkaXNhYmxlX2VtYWlsIn0.NYAooI1JiEe5mqdQ-udO4pTYihwnSMMt8DJXdvQs6DE&all_sections=true",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -476,7 +476,7 @@
     "sender_email": "info@aisongcontest.com",
     "sample_subject": "Join us this Sunday for a very special AI Song Contest 2026",
     "reason": "Newsletter promozionale per evento AI Song Contest",
-    "unsubscribe_url": "https://campaign-preferences.com/unsubscribe/SxGDO5RaZdFzYmysRn49ho0Jlt_pXvygAajZ_KxxE8SvF00uEM0wxNPsHB9hY-ZQonw8aGkS4Esclot6NvQwHDMZZlhRx8y57IzbilsdOzwlOfaxLYBv25w0rb8OZdOYqrfxcG8rePCXo_i6WrQgaT93NZzEYj2eACgKvEYcKnrMLGQf9k5XGxKzXguXovs7c2cCxzOLkJ1Ycl0wkVlaaF9CSxfFpZLkvKROWGN5cBQVAFFGFHFElbtV0gV7pjY8EUPvfCF8H44-UNzTCumYzAd_euf6FADk__shCIuviIDh1OLK64rm0UQQNGnqA6PvOKCUG0vEUZVqLpxhYAQQ-mqZJbQ0Ssh1eMqw3ZGElWc3EjTvM5iFVqQ=",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -515,7 +515,7 @@
     "sender_email": "notification@service.tiktok.com",
     "sample_subject": "ItPhonk, ecco le tue metriche su TikTok",
     "reason": "Notifiche promozionali e report periodici sulle metriche social",
-    "unsubscribe_url": "https://www.tiktok.com/edm/unsubscribe?ab_info=1&campaign=Analytics&msg_id=7711707524055225377&token=Pm%2F3tiqXMowk8jsOnPs%2F312UWdYEaZ4Tu4L%2B%2Bhh0GUe8JNmAuc09Zzhrsq1n%2B9VcC14fOQsHRvjvoFXh",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -528,7 +528,7 @@
     "sender_email": "games-discovery-noreply@linkedin.com",
     "sample_subject": "I tuoi colleghi in ING Italia giocano ai rompicapo di LinkedIn. Tocca a te. 🥇",
     "reason": "Notifiche e inviti a giochi/rompicapo social di LinkedIn a basso valore aggiunto",
-    "unsubscribe_url": "https://www.linkedin.com/mysettings-api/settingsApiEmailSubscriptionPost?lipi=urn%3Ali%3Apage%3Aemail_email_games_discovery_social%3BSR%2FhXLj%2FTfeMEW3MocSGvA%3D%3D&midToken=AQHuZXrpoLDrXQ&midSig=2Pj4jYmXkcFIw1&trk=eml-email_games_discovery_social-oneClickUnsub-0-oneClickUnsub&trkEmail=eml-email_games_discovery_social-oneClickUnsub-0-oneClickUnsub-null-6hvjsg~mww72sro~e0-null-null&eid=6hvjsg-mww72sro-e0&loid=AQF3M4DbP5XuPAAAAaITBWh093FI8DLLN4FLeS1lxpkEqhXZsgGvxd1AwLaeebJicjBJQ0OCbdZdb7XaIMrtO6WTMJbb",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
@@ -632,8 +632,8 @@
     "sender_email": "enilive@mail.enilive.com",
     "sample_subject": "2 Bombe a 9,90€: arriva il Black Friday di ALT",
     "reason": "Newsletter promozionale retail / Black Friday sui punti ristoro ALT",
-    "unsubscribe_url": "http://cloud.mail.enistation.com/SubscriptionCenter/Manager?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MDAwMDc3ODciLCJzIjoiMTUxOTkzNjQiLCJsaWQiOiI4NCIsImoiOiIxNjM1NjcxIiwiamIiOiIyNjAiLCJkIjoiNTAwMDI4In0.TmXMCFjt7Szr-DMANbc5bz-Z9gzUU8jmfFPgZkI93ks",
-    "unsubscribe_mailto": "mailto:leave-B22OHHSGDY7E7BQX7N6AIMJRIE.500028@leave.mail.enistation.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -762,8 +762,8 @@
     "sender_email": "info@newsletter.qcterme.com",
     "sample_subject": "Wellness Days",
     "reason": "Newsletter commerciale e promozioni wellness.",
-    "unsubscribe_url": "https://click.newsletter.qcterme.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDc4NjMiLCJzIjoiMjY2NDU3OSIsImxpZCI6IjkyIiwiaiI6IjgxODExIiwiamIiOiI2ODQ4IiwiZCI6IjUxMDAxMSJ9.8bUr7m2BiVsLzXqoYRy5g5OkfhYXmDd6S9a6MpbEWUs",
-    "unsubscribe_mailto": "mailto:leave-6E4WEM3RHHVUXDSWHKY4TRETCM.510011@leave.newsletter.qcterme.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {

@@ -1,10 +1,10 @@
 {
-  "version": 2,
-  "last_updated": "2026-11-24 22:49 UTC",
+  "version": 3,
+  "last_updated": "2026-11-27 12:37 UTC",
   "digest_guidelines": [
     "Metti sempre in cima gli avvisi operativi critici (deploy falliti, disconnessioni social, sicurezza, scadenze).",
     "Per ogni email importante offri 2-3 righe dettagliate (importi, date, errori) con link diretto <a href> per aprirla su Gmail.",
-    "Raggruppa offerte di lavoro generiche e newsletter promozionali in righe compatte per preservare la leggibilità."
+    "Raggruppa offerte di lavoro e newsletter promozionali in righe compatte per preservare la leggibilita."
   ],
   "billing_guidelines": [
     "Confronta sempre i prezzi in Euro per il mercato IT/EU, evidenziando differenze web diretto vs store mobile.",
@@ -12,44 +12,47 @@
   ],
   "curator_guidelines": {
     "itphonk": [
-      "Privilegia playlist Spotify Phonk, Brazilian Funk e Drift Phonk attive con email pubblica verificata.",
-      "Mantieni il pitch diretto e conciso, valorizzando il ritmo per car edits, palestra e short-form video."
+      "Privilegia playlist Spotify Brazilian Phonk, Drift, Car Music, Gym/Rage e Gaming con email pubblica verificata.",
+      "Evidenzia nel pitch il ritmo per car edits, workout e trend video virali su TikTok e Reels.",
+      "Mantieni la candidatura concisa, diretta e focalizzata sulle metriche di impatto energetico del brano."
     ],
     "spim": [
-      "Privilegia playlist Spotify Dance, Eurodance, Hard Techno e trend TikTok con email pubblica verificata.",
-      "Evidenzia nei pitch il hook immediato, l'alta replayability e l'adattabilità a video virali."
+      "Privilegia playlist Spotify Dance, Eurodance, Hard Techno ed EDM con contatto email pubblico verificato.",
+      "Evidenzia nei pitch hook immediato, alta replayability, energia club e potenziale virale."
     ]
   },
   "unsubscribe_guidelines": [
-    "Proponi l'unsubscribe per viaggi/voli, catene retail, farmacie, marketing UPS/Buffer e promo streaming o LinkedIn.",
-    "Includi newsletter promozionali plugin e store musicali, ma risparmia brand di abbigliamento confermati (es. Colmar).",
-    "Non proporre mai servizi transazionali o essenziali (DistroKid, GitHub, Vercel, Google, PayPal, banche, tracking attivi)."
+    "Proponi unsubscribe per viaggi, hotel, noleggi auto, impianti sciistici, catene retail e tessere fedelta.",
+    "Includi piattaforme promo musicali (Matchfy, Musosoup, LISTN, Nova Wave) e indagini di mercato fintech.",
+    "Risparmia brand confermati (Colmar, QC Spa, Enilive, Amazon) e comunicazioni da LinkedIn e Buffer.",
+    "Non proporre mai servizi transazionali o essenziali (DistroKid, GitHub, Vercel, banche, tracking ordini)."
   ],
   "previous_snapshot": {
-    "version": 1,
-    "last_updated": "init",
+    "version": 2,
+    "last_updated": "2026-11-24 22:49 UTC",
     "digest_guidelines": [
       "Metti sempre in cima gli avvisi operativi critici (deploy falliti, disconnessioni social, sicurezza, scadenze).",
-      "Per ogni email importante fornisci 2-3 righe dettagliate con importi, date, errori o azioni richieste e includi sempre il link <a href> per aprirla su Gmail.",
-      "Raggruppa offerte di lavoro generiche e newsletter promozionali in righe compatte per non disperdere le informazioni chiave."
+      "Per ogni email importante offri 2-3 righe dettagliate (importi, date, errori) con link diretto <a href> per aprirla su Gmail.",
+      "Raggruppa offerte di lavoro generiche e newsletter promozionali in righe compatte per preservare la leggibilità."
     ],
     "billing_guidelines": [
-      "Confronta sempre i prezzi in Euro sul mercato italiano/europeo, includendo eventuali trucchi come abbonamento web diretto vs Google Play.",
-      "Per ogni alternativa proposta inserisci sempre un link HTML cliccabile diretto (<a href>) alla pagina ufficiale/prezzi verificata via Google Search."
+      "Confronta sempre i prezzi in Euro per il mercato IT/EU, evidenziando differenze web diretto vs store mobile.",
+      "Per ogni alternativa inserisci sempre un link HTML cliccabile diretto (<a href>) alla pagina prezzi ufficiale verificata."
     ],
     "curator_guidelines": {
       "itphonk": [
         "Privilegia playlist Spotify Phonk, Brazilian Funk e Drift Phonk attive con email pubblica verificata.",
-        "Mantieni il pitch diretto, citando energia per car edits, gym e short-form video."
+        "Mantieni il pitch diretto e conciso, valorizzando il ritmo per car edits, palestra e short-form video."
       ],
       "spim": [
-        "Privilegia playlist Spotify Dance, Eurodance, Hard Techno e virali TikTok con email pubblica verificata.",
-        "Evidenzia la natura catchy e l'alta replayability del brano."
+        "Privilegia playlist Spotify Dance, Eurodance, Hard Techno e trend TikTok con email pubblica verificata.",
+        "Evidenzia nei pitch il hook immediato, l'alta replayability e l'adattabilità a video virali."
       ]
     },
     "unsubscribe_guidelines": [
-      "Proponi la disiscrizione per negozi, promo Black Friday, moda, viaggi e newsletter ad alta frequenza.",
-      "Non proporre mai servizi transazionali o essenziali (DistroKid, GitHub, Vercel, Google, PayPal, banche, utenze)."
+      "Proponi l'unsubscribe per viaggi/voli, catene retail, farmacie, marketing UPS/Buffer e promo streaming o LinkedIn.",
+      "Includi newsletter promozionali plugin e store musicali, ma risparmia brand di abbigliamento confermati (es. Colmar).",
+      "Non proporre mai servizi transazionali o essenziali (DistroKid, GitHub, Vercel, Google, PayPal, banche, tracking attivi)."
     ]
   }
 }
