@@ -7,14 +7,15 @@
   "total_reviews": 6,
   "model_stats": {
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 6,
-      "successes": 6,
+      "runs": 7,
+      "successes": 7,
       "failures": 0,
-      "tests_passed": 6,
-      "avg_duration_s": 139.0,
-      "last_used_at": "2026-11-27T17:26:51.423445+00:00",
+      "tests_passed": 7,
+      "avg_duration_s": 126.5,
+      "last_used_at": "2026-11-27T18:12:38.076454+00:00",
       "last_error_at": ""
     }
   },
-  "last_selection_reason": "Miglior punteggio combinato a uno storico affidabile 5/5, ideale per code review e patching Python."
+  "last_selection_reason": "Miglior punteggio combinato a uno storico affidabile 5/5, ideale per code review e patching Python.",
+  "last_conflict_check_at": "2026-11-27T18:12:40.669127+00:00"
 }
