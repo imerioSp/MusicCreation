@@ -7,6 +7,9 @@ from pathlib import Path
 from scripts.merge_state_json import (
     merge_opencode_proposals,
     merge_opencode_state,
+    merge_seen_comments,
+    merge_usage_log,
+    resolve_git_conflict_for_state_file,
 )
 
 
@@ -84,6 +87,59 @@ class TestGitSafePushStateMerge(unittest.TestCase):
         by_id = {x["id"]: x for x in out}
         self.assertEqual(by_id["oc_1"]["status"], "applied")
         self.assertEqual(by_id["oc_2"]["status"], "pending")
+
+    def test_merge_opencode_state_without_base_uses_max_not_sum(self):
+        remote = {
+            "initialized": True,
+            "total_reviews": 3,
+            "model_stats": {
+                "m": {
+                    "runs": 3,
+                    "successes": 3,
+                    "failures": 0,
+                    "tests_passed": 3,
+                    "avg_duration_s": 10.0,
+                    "last_used_at": "2026-11-27T10:00:00+00:00",
+                }
+            },
+        }
+        local = {
+            "initialized": False,
+            "total_reviews": 2,
+            "model_stats": {
+                "m": {
+                    "runs": 2,
+                    "successes": 1,
+                    "failures": 1,
+                    "tests_passed": 1,
+                    "avg_duration_s": 20.0,
+                    "last_used_at": "2026-11-27T11:00:00+00:00",
+                }
+            },
+        }
+        merged = merge_opencode_state(None, remote, local)
+        self.assertEqual(merged["total_reviews"], 3)
+        self.assertTrue(merged["initialized"])
+        self.assertEqual(merged["model_stats"]["m"]["runs"], 3)
+        self.assertEqual(merged["model_stats"]["m"]["successes"], 3)
+        self.assertEqual(merged["model_stats"]["m"]["failures"], 1)
+
+    def test_merge_seen_comments_deduplicates_and_keeps_latest_keys(self):
+        merged = merge_seen_comments({"ids": ["1", "2"], "updated_at": "old"}, {"ids": [2, "3"], "updated_at": "new"})
+        self.assertEqual(merged["ids"], ["1", "2", "3"])
+        self.assertEqual(merged["updated_at"], "new")
+
+    def test_merge_usage_log_dedupes_and_sorts(self):
+        remote = [{"timestamp": "2026-11-27T10:00:00Z", "script": "a", "cost": 1}]
+        local = [
+            {"timestamp": "2026-11-27T09:00:00Z", "script": "b", "cost": 2},
+            {"timestamp": "2026-11-27T10:00:00Z", "script": "a", "cost": 1},
+        ]
+        out = merge_usage_log(remote, local)
+        self.assertEqual([row["script"] for row in out], ["b", "a"])
+
+    def test_resolve_git_conflict_rejects_unsupported_file(self):
+        self.assertFalse(resolve_git_conflict_for_state_file("unrelated_config.json"))
 
     def test_git_safe_push_auto_resolves_opencode_state_rebase_conflict(self):
         repo_root = Path(__file__).resolve().parents[1]

@@ -3,6 +3,10 @@ set -u
 
 COMMIT_MSG="${1:-Automated update [skip ci]}"
 BRANCH="${2:-$(git rev-parse --abbrev-ref HEAD)}"
+# Su HEAD detached (es. checkout di un commit) manteniamo il vecchio comportamento su main
+if [ -z "$BRANCH" ] || [ "$BRANCH" = "HEAD" ]; then
+  BRANCH="main"
+fi
 MAX_ATTEMPTS="${GIT_SAFE_PUSH_RETRIES:-6}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -23,6 +27,12 @@ if [ "$AHEAD_COUNT" = "0" ]; then
 fi
 
 resolve_rebase_conflicts_if_state_only() {
+  # Chiamata solo dopo un rebase fallito: se non c'è un rebase in corso il fallimento
+  # non dipende da conflitti risolvibili, quindi va segnalato come errore.
+  if [ ! -d ".git/rebase-merge" ] && [ ! -d ".git/rebase-apply" ]; then
+    return 1
+  fi
+
   local max_steps=10
   local step=0
   while [ -d ".git/rebase-merge" ] || [ -d ".git/rebase-apply" ]; do
@@ -66,7 +76,7 @@ while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
   git fetch origin "$BRANCH" || true
 
   rebase_ok=0
-  if git rebase "origin/${BRANCH}"; then
+  if git rebase --autostash "origin/${BRANCH}"; then
     rebase_ok=1
   else
     if resolve_rebase_conflicts_if_state_only; then
