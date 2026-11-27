@@ -8,7 +8,9 @@ from typing import Dict, List, Optional
 
 from google import genai
 from google.genai import types
-from pydantic import BaseModel, Field
+import ai_config
+from core_utils import atomic_write_json
+from pydantic import BaseModel, Field, field_validator
 import requests
 
 TEXT_MODEL = os.environ.get("EVOLUTION_TEXT_MODEL", "gemini-3.8-flash")
@@ -22,13 +24,35 @@ _AI_CUE_PARENS_RE = re.compile(
 )
 
 
+class GuidelineSection(BaseModel):
+    key: str = Field(description="Nome esatto della chiave di sezione presente in ATTUALI.")
+    rules: List[str] = Field(description="Lista di regole operative brevi (max 6 regole, <=150 char ciascuna).")
+
+
 class EvolvedGuidelines(BaseModel):
-    sections: Dict[str, List[str]] = Field(
-        description="Mappa sezione -> lista di regole operative brevi (max 6 regole per sezione, <=150 char ciascuna)."
+    sections: List[GuidelineSection] = Field(
+        description="Lista di sezioni aggiornate, una per ciascuna chiave presente in ATTUALI."
     )
     change_summary: str = Field(
         description="Sintesi in 2 righe in italiano delle migliorie introdotte."
     )
+
+    @field_validator("sections", mode="before")
+    @classmethod
+    def _coerce_sections_dict(cls, value):
+        if isinstance(value, dict):
+            return [{"key": str(k), "rules": list(v or [])} for k, v in value.items()]
+        return value
+
+    def sections_map(self) -> Dict[str, List[str]]:
+        out: Dict[str, List[str]] = {}
+        for item in self.sections or []:
+            if isinstance(item, GuidelineSection):
+                out[item.key] = list(item.rules)
+            elif isinstance(item, dict) and item.get("key"):
+                out[str(item["key"])] = list(item.get("rules") or [])
+        return out
+
 
 
 def load_json(path: str, default):
@@ -39,8 +63,7 @@ def load_json(path: str, default):
 
 
 def save_json(path: str, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, data)
 
 
 def _days_since_update(raw_ts: str) -> float:
@@ -298,7 +321,7 @@ def evolve_prompt_file(
         f'Sei un Prompt Optimization Engineer per un sistema musicale AI. Migliora le linee guida "{domain}" usando i segnali reali.\n'
         f'ATTUALI:{json.dumps(flat_current, ensure_ascii=False, separators=(",", ":"))}\n'
         f'SEGNALI:{json.dumps(signals, ensure_ascii=False, separators=(",", ":"))}\n'
-        'REGOLE: 1) Mantieni esattamente le stesse chiavi di sezione. '
+        'REGOLE: 1) Restituisci ogni sezione come oggetto {key, rules} mantenendo esattamente le stesse chiavi presenti in ATTUALI. '
         '2) Max 6 regole concrete e brevi (<=150 char, zero markdown) per sezione. '
         '3) Rafforza wins/approved e riduci pattern presenti in losses/rejected.'
     )
@@ -311,9 +334,11 @@ def evolve_prompt_file(
             resp = client.models.generate_content(
                 model=TEXT_MODEL,
                 contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
+                config=ai_config.build_genai_config(
+                    system_instruction="Prompt Optimization Engineer musicale AI. Restituisci esclusivamente JSON valido conforme allo schema.",
                     response_schema=EvolvedGuidelines,
+                    temperature=0.25,
+                    thinking_budget=0,
                 ),
             )
             upd = resp.parsed if resp.parsed is not None else EvolvedGuidelines.model_validate_json(resp.text)
@@ -332,10 +357,10 @@ def evolve_prompt_file(
             "version": cur_ver,
             "guidelines": copy.deepcopy(cfg["guidelines"]),
         }
-        cfg["guidelines"] = _reconstruct_nested(cfg["guidelines"], upd.sections)
+        cfg["guidelines"] = _reconstruct_nested(cfg["guidelines"], upd.sections_map())
     else:
         snapshot = {k: copy.deepcopy(v) for k, v in cfg.items() if k != "previous_snapshot"}
-        rebuilt = _reconstruct_nested(snapshot, upd.sections)
+        rebuilt = _reconstruct_nested(snapshot, upd.sections_map())
         cfg.clear()
         cfg.update(rebuilt)
         cfg["previous_snapshot"] = snapshot
