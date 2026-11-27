@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-27T08:24:35.751862+00:00",
+    "calls": 6,
+    "input_tokens": 7839,
+    "output_tokens": 7432,
+    "total_tokens": 15271,
+    "cost_usd": 0.00564,
+    "cost_eur": 0.00519,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 6,
+        "in_tokens": 7839,
+        "out_tokens": 7432,
+        "cached_tokens": 0,
+        "total_tokens": 15271,
+        "cost_usd": 0.00564,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00518
+      }
+    }
+  }
+]
