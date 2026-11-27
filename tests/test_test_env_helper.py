@@ -12,14 +12,16 @@ from tests._test_env import (
 
 
 class TestTestEnvHelper(unittest.TestCase):
-    def test_install_sets_defaults_without_overriding_existing_values(self):
+    def test_install_sets_all_defaults_without_overriding_existing_values(self):
         with patch.dict(os.environ, {}, clear=True):
             os.environ["TELEGRAM_TOKEN"] = "custom-token"
             install_test_env()
             self.assertEqual(os.environ["TELEGRAM_TOKEN"], "custom-token")
-            self.assertEqual(os.environ["GOOGLE_API_KEY"], _DEFAULT_TEST_ENV["GOOGLE_API_KEY"])
-            self.assertEqual(os.environ["TESTING"], "1")
-            self.assertEqual(os.environ["OPENCODE_LLM_ROUTER"], "0")
+            for key, value in _DEFAULT_TEST_ENV.items():
+                if key == "TELEGRAM_TOKEN":
+                    continue
+                with self.subTest(key=key):
+                    self.assertEqual(os.environ[key], value)
 
     def test_install_accepts_extra_defaults(self):
         with patch.dict(os.environ, {}, clear=True):
