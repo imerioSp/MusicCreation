@@ -781,14 +781,14 @@
   },
   {
     "id": "u_1795758957_6",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795758957,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "careers@jobs.eni.com",
     "sender_email": "careers@jobs.eni.com",
     "sample_subject": "Nuove opportunità di lavoro su EniJobs",
     "reason": "Avviso generico di offerte di lavoro (recruitment Eni).",
-    "unsubscribe_url": "https://fa-evkm-saasfaprod1.fa.ocs.oraclecloud.com:443/hcmRestApi/recruiting/emailUnsubscribe/jobAlert?id=Aenc2_3aXN0ajyub2mEUFnQoEbEM_2bkUyWnR0KqYpJDxHOO601uHSar_2f3F_2faV2PE_2bxLUQ_2bTHTZNmG2yaaGOMtmgXR6VYNVdN25zAa41PmQAUBRVLv_2bLfD0jOL_2bO4srkC3P4X3IdjzZEkGCcuJ3T7mj9PxYxZVNtcsew_3d_3d",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
