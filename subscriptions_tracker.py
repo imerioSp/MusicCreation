@@ -4,6 +4,14 @@ import html
 import re
 import time
 
+try:
+    from babel.core import UnknownLocaleError
+    from babel.numbers import NumberFormatError, parse_decimal
+except ImportError:  # pragma: no cover - dipendenza opzionale
+    UnknownLocaleError = LookupError
+    NumberFormatError = ValueError
+    parse_decimal = None
+
 NON_SUBSCRIPTION_KEYWORDS = (
     "estratto conto",
     "domiciliazione bancaria",
@@ -23,14 +31,20 @@ def add_months(d, months):
     return datetime.date(year, month, day)
 
 
-def parse_amount_eur(val):
-    if isinstance(val, bool):
-        return 0.0
-    if isinstance(val, (int, float)):
-        return round(float(val), 2)
-    s = re.sub(r"[^\d,.\-]", "", str(val or "").strip())
-    if not re.search(r"\d", s):
-        return 0.0
+def _detect_amount_locale(s):
+    if "," in s and "." in s:
+        # L'ultimo separatore e' quello decimale: "1.234,56" (it) vs "1,234.56" (en).
+        return "it_IT" if s.rfind(",") > s.rfind(".") else "en_US"
+    if "," in s:
+        if s.count(",") > 1 or len(s) - s.rfind(",") - 1 == 3:
+            return "en_US"
+        return "it_IT"
+    if s.count(".") > 1:
+        return "it_IT"
+    return "en_US"
+
+
+def _parse_amount_eur_heuristic(s):
     if "," in s and "." in s:
         # L'ultimo separatore e' quello decimale: "1.234,56" e "1,234.56" valgono entrambi 1234.56.
         if s.rfind(",") > s.rfind("."):
@@ -49,6 +63,22 @@ def parse_amount_eur(val):
     except ValueError:
         m = re.search(r"(\d+(?:\.\d{1,2})?)", s)
         return round(float(m.group(1)), 2) if m else 0.0
+
+
+def parse_amount_eur(val, locale=None):
+    if isinstance(val, bool):
+        return 0.0
+    if isinstance(val, (int, float)):
+        return round(float(val), 2)
+    s = re.sub(r"[^\d,.\-]", "", str(val or "").strip())
+    if not re.search(r"\d", s):
+        return 0.0
+    if parse_decimal is not None:
+        try:
+            return round(float(parse_decimal(s, locale=locale or _detect_amount_locale(s))), 2)
+        except (NumberFormatError, UnknownLocaleError, ValueError, ArithmeticError):
+            pass
+    return _parse_amount_eur_heuristic(s)
 
 
 def normalize_frequency(freq):

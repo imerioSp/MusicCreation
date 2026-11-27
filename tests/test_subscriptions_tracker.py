@@ -182,5 +182,23 @@ class TestSubscriptionsTracker(unittest.TestCase):
         self.assertEqual(st.parse_amount_eur("nessun importo"), 0.0)
         self.assertEqual(st.parse_amount_eur(True), 0.0)
 
+    def test_parse_amount_eur_uses_babel_for_localized_parsing(self):
+        self.assertEqual(st.parse_amount_eur("1.234,56 €", locale="it_IT"), 1234.56)
+        self.assertEqual(st.parse_amount_eur("1,234.56 USD", locale="en_US"), 1234.56)
+        self.assertEqual(st.parse_amount_eur("1,234", locale="it_IT"), 1.23)
+        self.assertEqual(st.parse_amount_eur("1,234", locale="en_US"), 1234.0)
+        self.assertEqual(st.parse_amount_eur("-1.234,56 €", locale="it_IT"), -1234.56)
+        self.assertEqual(st.parse_amount_eur("  €  1.234,56  ", locale="it_IT"), 1234.56)
+
+    def test_parse_amount_eur_falls_back_without_babel_or_on_invalid_locale(self):
+        self.assertEqual(st.parse_amount_eur("1,234", locale="not_a_locale"), 1234.0)
+        original = st.parse_decimal
+        try:
+            st.parse_decimal = None
+            self.assertEqual(st.parse_amount_eur("1.234,56 €"), 1234.56)
+            self.assertEqual(st.parse_amount_eur("1,234"), 1234.0)
+        finally:
+            st.parse_decimal = original
+
 if __name__ == "__main__":
     unittest.main()

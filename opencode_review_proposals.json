@@ -57,7 +57,7 @@
   },
   {
     "id": "oc_1795797873_3",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T16:44:33.344413+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -81,6 +81,51 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "C"
+    "selected_option": "C",
+    "applied_at": "2026-11-27T16:50:12.965048+00:00"
+  },
+  {
+    "id": "oc_1795798212_1",
+    "status": "pending",
+    "created_at": "2026-11-27T16:50:12.965048+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Origine del locale per il parsing degli importi",
+    "context": "parse_amount_eur accetta un locale esplicito e, se assente, lo deduce dai separatori. Decidere se propagare un locale dal billing a monte o mantenere l'auto-rilevamento nei moduli che consumano gli importi.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Auto-rilevamento",
+        "description": "Mantiene il comportamento attuale basato sui separatori. Nessuna modifica a monte, ma resta ambiguo sui formati misti."
+      },
+      {
+        "key": "B",
+        "label": "Locale esplicito dal billing",
+        "description": "Aggiungere currency/locale ai dati di billing e passarlo a parse_amount_eur. Piu' corretto ma richiede modifiche a gmail_digest e ai chiamanti."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795798212_2",
+    "status": "pending",
+    "created_at": "2026-11-27T16:50:12.965048+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Gestione della dipendenza Babel",
+    "context": "Babel e' ora in requirements.txt ma subscriptions_tracker mantiene un fallback all'euristica se l'import fallisce. Decidere se renderla obbligatoria o lasciarla opzionale.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Opzionale con fallback",
+        "description": "Comportamento attuale: usa Babel se presente, altrimenti euristica storica. Massima robustezza in ambienti diversi."
+      },
+      {
+        "key": "B",
+        "label": "Obbligatoria fail-fast",
+        "description": "Import diretto di Babel senza fallback. Segnala subito dipendenze mancanti ma puo' rompere script in ambienti non aggiornati."
+      }
+    ],
+    "recommended": "A"
   }
 ]
