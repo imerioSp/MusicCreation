@@ -8,6 +8,7 @@ from pathlib import Path
 import opencode_reviewer as ocr
 import pr_conflict_resolver as pcr
 from core_utils import atomic_write_json, load_json_safe
+from scripts.merge_state_json import merge_opencode_state
 
 PR_NUMBER = os.environ.get("PR_NUMBER", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
@@ -445,6 +446,7 @@ def main():
     state = load_json_safe(ocr.STATE_FILE, {})
     if not isinstance(state, dict):
         state = {}
+    initial_state = json.loads(json.dumps(state))
 
     prs = list_pending_prs(target_pr_number=PR_NUMBER)
     if not prs:
@@ -479,9 +481,13 @@ def main():
             }
         results.append(res)
 
+    ocr._run_cmd(["git", "fetch", "origin", "main"], timeout=45)
     ocr._run_cmd(["git", "checkout", "main"], timeout=30)
+    ocr._run_cmd(["git", "pull", "--ff-only", "origin", "main"], timeout=45)
+    remote_state = load_json_safe(ocr.STATE_FILE, {})
     state["last_pr_watch_at"] = datetime.now(timezone.utc).isoformat()
-    atomic_write_json(ocr.STATE_FILE, state)
+    merged_state = merge_opencode_state(initial_state, remote_state, state)
+    atomic_write_json(ocr.STATE_FILE, merged_state)
 
     ocr.tg_send(format_telegram_report(results))
 
