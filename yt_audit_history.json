@@ -396,5 +396,110 @@
     "views_before": 365,
     "views_per_day_before": 1.13,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795766627_AfCZp35GMFA",
+    "kind": "video",
+    "channel": "itphonk",
+    "video_id": "AfCZp35GMFA",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:32.228779+00:00",
+    "views_before": 3,
+    "views_per_day_before": 3.0,
+    "evaluated": false
+  },
+  {
+    "proposal_id": "b1795766627_rDMmYwuSYfs",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "rDMmYwuSYfs",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:32.704867+00:00",
+    "views_before": 1395,
+    "views_per_day_before": 2.25,
+    "evaluated": false
+  },
+  {
+    "proposal_id": "b1795766627_x0KRL0KqfNY",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "x0KRL0KqfNY",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:34.023452+00:00",
+    "views_before": 4002,
+    "views_per_day_before": 6.36,
+    "evaluated": false
+  },
+  {
+    "proposal_id": "b1795766627_yT3B7XWQTJ4",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "yT3B7XWQTJ4",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:34.771041+00:00",
+    "views_before": 736,
+    "views_per_day_before": 1.16,
+    "evaluated": false
+  },
+  {
+    "proposal_id": "b1795766627_h21xgEnT4SQ",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "h21xgEnT4SQ",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:35.581836+00:00",
+    "views_before": 120,
+    "views_per_day_before": 46.04,
+    "evaluated": false
+  },
+  {
+    "proposal_id": "ch_b1795766627_itphonk",
+    "kind": "channel_meta",
+    "channel": "itphonk",
+    "video_id": "channel_itphonk",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "Channel SEO"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:36.285837+00:00",
+    "views_before": 21839,
+    "views_per_day_before": 0.0,
+    "evaluated": true
+  },
+  {
+    "proposal_id": "ch_b1795766627_spim",
+    "kind": "channel_meta",
+    "channel": "spim",
+    "video_id": "channel_spim",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "Channel SEO"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:06:37.088214+00:00",
+    "views_before": 4967680,
+    "views_per_day_before": 0.0,
+    "evaluated": true
   }
 ]
