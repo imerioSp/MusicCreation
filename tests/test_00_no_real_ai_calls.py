@@ -2,6 +2,13 @@ import os
 import unittest
 
 try:
+    from _ai_guard import install_ai_guard
+except ImportError:
+    from tests._ai_guard import install_ai_guard
+
+install_ai_guard()
+
+try:
     from google import genai
 except ImportError:
     genai = None
