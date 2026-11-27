@@ -273,18 +273,35 @@ class TestOpenCodeIntegration(unittest.TestCase):
 
     @patch("opencode_reviewer.time.sleep")
     @patch("opencode_reviewer._run_cmd")
-    @patch("opencode_reviewer.get_pr_status", return_value={"state": "OPEN", "mergeStateStatus": "BEHIND"})
-    def test_merge_pull_request_updates_behind_branch_and_falls_back_to_auto(self, _st, mock_cmd, _sleep):
-        mock_cmd.side_effect = [
-            MagicMock(returncode=0, stdout="updated", stderr=""),          # gh pr update-branch
-            MagicMock(returncode=1, stdout="", stderr="checks pending"),   # --squash
-            MagicMock(returncode=1, stdout="", stderr="checks pending"),   # --merge
-            MagicMock(returncode=0, stdout="auto-merge enabled", stderr=""),  # --auto --squash
+    @patch("opencode_reviewer.get_pr_status")
+    def test_merge_pull_request_waits_for_ci_and_merges_without_automerge(self, mock_status, mock_cmd, _sleep):
+        mock_status.side_effect = [
+            {"state": "OPEN", "mergeStateStatus": "BEHIND", "statusCheckRollup": []},
+            {
+                "state": "OPEN",
+                "mergeStateStatus": "BLOCKED",
+                "statusCheckRollup": [
+                    {"name": "Run Unit Tests", "status": "IN_PROGRESS", "conclusion": ""},
+                    {"name": "OpenCode PR Review", "status": "IN_PROGRESS", "conclusion": ""},
+                ],
+            },
+            {
+                "state": "OPEN",
+                "mergeStateStatus": "CLEAN",
+                "statusCheckRollup": [
+                    {"name": "Run Unit Tests", "status": "COMPLETED", "conclusion": "SUCCESS"},
+                    {"name": "OpenCode PR Review", "status": "IN_PROGRESS", "conclusion": ""},
+                ],
+            },
         ]
-        ok, msg = ocr.merge_pull_request("42")
+        mock_cmd.side_effect = [
+            MagicMock(returncode=0, stdout="updated", stderr=""),  # gh pr update-branch
+            MagicMock(returncode=0, stdout="merged", stderr=""),   # gh pr merge --squash --delete-branch
+        ]
+        ok, msg = ocr.merge_pull_request("42", max_wait_s=30, poll_interval_s=5)
         self.assertTrue(ok)
-        self.assertIn("auto-merge", msg.lower())
         self.assertEqual(mock_cmd.call_args_list[0].args[0][:3], ["gh", "pr", "update-branch"])
+        self.assertEqual(mock_cmd.call_args_list[1].args[0], ["gh", "pr", "merge", "42", "--squash", "--delete-branch"])
 
     @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
     @patch("opencode_reviewer._run_cmd")

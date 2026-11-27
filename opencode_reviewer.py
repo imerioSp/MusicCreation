@@ -918,11 +918,11 @@ def post_pr_comment(pr_number: str, body: str) -> None:
 
 
 def get_pr_status(pr_number: str) -> dict:
-    """Legge stato e mergeStateStatus della PR tramite gh CLI."""
+    """Legge stato, mergeStateStatus e statusCheckRollup della PR tramite gh CLI."""
     if not pr_number:
         return {}
     proc = _run_cmd(
-        ["gh", "pr", "view", str(pr_number), "--json", "state,mergeStateStatus,headRefName,url"],
+        ["gh", "pr", "view", str(pr_number), "--json", "state,mergeStateStatus,headRefName,url,statusCheckRollup"],
         timeout=30,
     )
     if proc.returncode != 0:
@@ -934,40 +934,74 @@ def get_pr_status(pr_number: str) -> dict:
         return {}
 
 
-def merge_pull_request(pr_number: str) -> tuple[bool, str]:
+def _inspect_other_ci_checks(info: dict) -> tuple[bool, list[str]]:
     """
-    Completa la PR eseguendo squash/merge su main con gestione robusta di:
-    - PR già mergiata o chiusa
-    - branch BEHIND rispetto a main (esegue gh pr update-branch)
-    - check CI ancora in corso (fallback su --auto)
+    Controlla gli altri check CI sulla PR (escludendo OpenCode stesso per evitare deadlock).
+    Ritorna: (ci_pending, failed_names).
+    """
+    pending = False
+    failed: list[str] = []
+    for chk in info.get("statusCheckRollup") or []:
+        if not isinstance(chk, dict):
+            continue
+        name = str(chk.get("name") or chk.get("context") or "").strip()
+        if "opencode" in name.lower():
+            continue
+        status = str(chk.get("status") or chk.get("state") or "").upper()
+        concl = str(chk.get("conclusion") or "").upper()
+        if status in ("QUEUED", "IN_PROGRESS", "PENDING", "WAITING", "REQUESTED"):
+            pending = True
+        elif concl in ("FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE") or status in ("FAILURE", "ERROR"):
+            failed.append(name or "CI")
+    return pending, failed
+
+
+def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: int = 10) -> tuple[bool, str]:
+    """
+    Completa la PR con merge diretto (senza richiedere GitHub Allow auto-merge):
+    - verifica PR già mergiata o chiusa
+    - se BEHIND rispetto a main esegue gh pr update-branch
+    - attende eventuali altri check CI (es. Run Unit Tests) fino a max_wait_s
+    - esegue gh pr merge --squash --delete-branch (fallback --merge)
     """
     if not pr_number:
         return False, "numero PR mancante"
 
-    info = get_pr_status(pr_number)
-    state_str = str(info.get("state") or "").upper()
-    if state_str == "MERGED":
-        return True, "PR già mergiata su main"
-    if state_str == "CLOSED":
-        return False, "PR già chiusa"
+    waited = 0
+    while True:
+        info = get_pr_status(pr_number)
+        state_str = str(info.get("state") or "").upper()
+        if state_str == "MERGED":
+            return True, "PR già mergiata su main"
+        if state_str == "CLOSED":
+            return False, "PR già chiusa"
 
-    if str(info.get("mergeStateStatus") or "").upper() == "BEHIND":
-        upd = _run_cmd(["gh", "pr", "update-branch", str(pr_number)], timeout=45)
-        if upd.returncode == 0:
-            time.sleep(2)
+        m_status = str(info.get("mergeStateStatus") or "").upper()
+        if m_status == "BEHIND":
+            upd = _run_cmd(["gh", "pr", "update-branch", str(pr_number)], timeout=45)
+            if upd.returncode == 0 and waited < max_wait_s:
+                time.sleep(min(poll_interval_s, 5))
+                waited += min(poll_interval_s, 5)
+                continue
+
+        ci_pending, ci_failed = _inspect_other_ci_checks(info)
+        if ci_failed:
+            return False, f"check CI falliti: {', '.join(ci_failed[:4])}"
+        if (ci_pending or m_status == "UNKNOWN") and waited < max_wait_s:
+            step = min(poll_interval_s, max_wait_s - waited)
+            time.sleep(step)
+            waited += step
+            continue
+        break
 
     last_err = ""
-    for extra in (
-        ["--squash", "--delete-branch"],
-        ["--merge", "--delete-branch"],
-        ["--auto", "--squash", "--delete-branch"],
-    ):
+    for extra in (["--squash", "--delete-branch"], ["--merge", "--delete-branch"]):
         proc = _run_cmd(["gh", "pr", "merge", str(pr_number)] + extra, timeout=60)
         if proc.returncode == 0:
-            mode_note = "auto-merge abilitato (attesa check CI)" if "--auto" in extra else "PR mergiata su main"
-            return True, (proc.stdout or mode_note).strip()[:200]
+            return True, (proc.stdout or "PR mergiata su main").strip()[:200]
         last_err = (proc.stderr or proc.stdout).strip()[:240]
     return False, last_err
+
 
 
 def reconcile_stale_opencode_prs(max_age_days: int = 7) -> list[str]:
