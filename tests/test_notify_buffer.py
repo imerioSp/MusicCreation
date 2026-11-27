@@ -42,6 +42,29 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(th, footer)
         self.assertLessEqual(len(th), 490)
 
+    def test_sanitize_social_copy_protects_link_already_in_body(self):
+        url = "https://youtu.be/abc123"
+        raw = ("parola " * 120) + f"Guarda qui {url} #musica"
+        th = nb.sanitize_social_copy(raw, "threads", yt_url=url)
+        self.assertIn(url, th)
+        self.assertEqual(th.count(url), 1)
+        self.assertLessEqual(len(th), 490)
+
+    def test_sanitize_social_copy_truncates_body_at_word_boundary(self):
+        raw = ("x" * 480) + " " + ("y" * 100) + " #tag"
+        th = nb.sanitize_social_copy(raw, "threads")
+        self.assertTrue(th.startswith(("x" * 480) + "…"))
+        self.assertNotIn("y", th)
+        self.assertLessEqual(len(th), 490)
+
+    def test_sanitize_social_copy_prioritizes_link_over_hashtags_when_footer_too_long(self):
+        url = "https://youtu.be/" + ("a" * 283)
+        raw = "Testo molto lungo " * 100 + " #" + ("b" * 200)
+        th = nb.sanitize_social_copy(raw, "threads", yt_url=url)
+        self.assertIn(url, th)
+        self.assertEqual(th.count("#"), 1)
+        self.assertLessEqual(len(th), 490)
+
     @patch("notify_buffer.buffer_graphql")
     def test_create_buffer_post_formats_instagram_reel(self, mock_gql):
         mock_gql.return_value = {"createPost": {"post": {"id": "post_1", "status": "scheduled"}}}
