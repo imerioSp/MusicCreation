@@ -363,5 +363,43 @@
         "cost_eur": 0.00463
       }
     }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-11-27T12:49:43.562673+00:00",
+    "calls": 11,
+    "input_tokens": 12502,
+    "output_tokens": 7612,
+    "cached_tokens": 0,
+    "total_tokens": 20114,
+    "cost_usd": 0.06545,
+    "cost_eur": 0.06021,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 8,
+        "in_tokens": 11809,
+        "out_tokens": 2832,
+        "cached_tokens": 0,
+        "total_tokens": 14641,
+        "cost_usd": 0.00347,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00319
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 3,
+        "in_tokens": 693,
+        "out_tokens": 4780,
+        "cached_tokens": 0,
+        "total_tokens": 5473,
+        "cost_usd": 0.06198,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.05702
+      }
+    }
   }
 ]
