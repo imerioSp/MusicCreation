@@ -340,10 +340,11 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
         lang = f"{prop.get('default_language') or '-'}/{prop.get('default_audio_language') or '-'}"
         cat = str(prop.get("category_id") or "10")
         cov = " + nuova cover" if prop.get("suggest_new_thumbnail") else " (no nuova cover)"
+        sched_s = f" | 📅 Privato→Programmato ({prop['publish_label']})" if prop.get("publish_label") else ""
         rat = _short_txt(prop.get("rationale") or "", 70)
         parts = [
             f"Titolo: <i>{html.escape(old_t)}</i> → <b>{html.escape(new_t)}</b> | "
-            f"cat <code>{html.escape(cat)}</code>, lang <code>{html.escape(lang)}</code>, {n_tags} tag{html.escape(cov)}"
+            f"cat <code>{html.escape(cat)}</code>, lang <code>{html.escape(lang)}</code>, {n_tags} tag{html.escape(cov)}{html.escape(sched_s)}"
         ]
         if rat:
             parts.append(f"    <i>Motivo:</i> {html.escape(rat)}")

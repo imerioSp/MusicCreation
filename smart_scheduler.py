@@ -385,6 +385,25 @@ def detect_best_youtube_hour(youtube_service, tz, min_videos: int = 6) -> int | 
     return analyze_youtube_channel_schedule(youtube_service, tz, min_videos=min_videos)["best_hour"]
 
 
+def has_schedule_conflict(
+    candidate_utc: datetime,
+    booked_datetimes_utc: list[datetime] | None,
+    min_gap_hours: float = 24.0,
+) -> bool:
+    """Restituisce True se candidate_utc dista meno di min_gap_hours da almeno uno slot gia prenotato."""
+    if not candidate_utc or not booked_datetimes_utc:
+        return False
+    cand_u = candidate_utc.astimezone(timezone.utc)
+    min_gap_sec = max(0.0, float(min_gap_hours) * 3600.0)
+    for b in booked_datetimes_utc:
+        if not b:
+            continue
+        b_u = b.astimezone(timezone.utc)
+        if abs((cand_u - b_u).total_seconds()) < min_gap_sec:
+            return True
+    return False
+
+
 def compute_best_schedule(
     platform: str,
     artist: str = "spim ai project",
@@ -486,6 +505,12 @@ def compute_best_schedule(
         chosen_local = scored_candidates[0][2]
     else:
         chosen_local = (earliest_local + timedelta(minutes=15)).replace(second=0, microsecond=0)
+        if booked_utc and min_gap_sec > 0:
+            latest_booked = max(booked_utc)
+            min_after = max(earliest_utc, latest_booked + timedelta(seconds=min_gap_sec))
+            chosen_local = min_after.astimezone(tz).replace(second=0, microsecond=0)
+            while has_schedule_conflict(chosen_local.astimezone(timezone.utc), booked_utc, min_gap_hours=min_gap_hours):
+                chosen_local += timedelta(hours=1)
 
     chosen_utc = chosen_local.astimezone(timezone.utc)
     iso_utc = chosen_utc.strftime("%Y-%m-%dT%H:%M:%SZ")

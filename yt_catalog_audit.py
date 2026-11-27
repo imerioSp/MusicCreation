@@ -3,6 +3,7 @@ import io
 import json
 import os
 import requests
+import smart_scheduler
 import re
 import time
 from datetime import datetime, timezone
@@ -39,6 +40,7 @@ IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "20"))
 MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "10"))
 COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
+PROPOSAL_COOLDOWN_DAYS = int(os.environ.get("AUDIT_PROPOSAL_COOLDOWN_DAYS", "7"))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
@@ -157,6 +159,7 @@ def fetch_full_catalog(youtube, channel_key):
                 "default_audio_language": snip.get("defaultAudioLanguage"),
                 "published_at": snip.get("publishedAt", ""),
                 "privacy_status": status.get("privacyStatus", "public"),
+                "publish_at": status.get("publishAt", ""),
                 "contains_synthetic_media": bool(status.get("containsSyntheticMedia", False)),
                 "paid_product_placement": bool(status.get("paidProductPlacement", False)),
                 "made_for_kids": status.get("selfDeclaredMadeForKids", False),
@@ -965,6 +968,9 @@ def build_proposal_html(p, is_photo: bool) -> str:
     if cfg_parts:
         changes.append(f"• <b>Config:</b> <code>{html.escape(' | '.join(cfg_parts))}</code>")
 
+    if new.get("publish_at") and new.get("publish_label"):
+        changes.append(f"• <b>Stato:</b> 🔒 Privato → 📅 Programmato (<b>{html.escape(str(new['publish_label']))}</b>)")
+
     if is_photo or new.get("suggest_new_thumbnail"):
         changes.append("• <b>Cover:</b> 🖼️ nuova miniatura 16:9")
 
@@ -1256,6 +1262,22 @@ def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], pro
             ch_vids = [v for v in full_catalog if v.get("channel") == ch]
             prop = generate_channel_proposal(ch_meta, ch_vids, prompts_cfg)
             pid = f"ch_{batch_id}_{ch}"
+            prop_dict = prop.model_dump()
+            if str(v.get("privacy_status") or "").lower() == "private":
+                st_ch = channel_sched_state.get(ch) or {"best_hour": None, "best_weekdays": None, "booked_datetimes": []}
+                s_utc, s_lbl = propose_schedule_for_private_video(
+                    v,
+                    ch,
+                    st_ch["booked_datetimes"],
+                    best_hour=st_ch.get("best_hour"),
+                    best_weekdays=st_ch.get("best_weekdays"),
+                    min_gap_hours=24.0,
+                )
+                if s_utc and s_lbl:
+                    prop_dict["publish_at"] = s_utc
+                    prop_dict["publish_label"] = s_lbl
+                    prop_dict["change_privacy_to_scheduled"] = True
+
             record = {
                 "id": pid,
                 "kind": "channel_meta",
@@ -1267,7 +1289,7 @@ def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], pro
                 "created_at": datetime.now(timezone.utc).isoformat(),
                 "preview_thumb_path": None,
                 "current": ch_meta,
-                "proposed": prop.model_dump(),
+                "proposed": prop_dict,
             }
             send_channel_proposal_card(record)
             proposals.append(record)
@@ -1275,6 +1297,118 @@ def _run_channel_meta_audit(full_catalog: List[dict], proposals: List[dict], pro
             save_json(PROPOSALS_FILE, proposals)
         except Exception as e:
             print(f"[!] Errore audit metadati canale {ch}: {e}")
+
+
+
+def _exact_days_since(iso_str: str) -> float:
+    if not iso_str:
+        return 999.0
+    try:
+        dt = datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return max(0.0, (datetime.now(timezone.utc) - dt).total_seconds() / 86400.0)
+    except Exception:
+        return 999.0
+
+
+def get_recently_proposed_video_ids(proposals: list, cooldown_days: int = PROPOSAL_COOLDOWN_DAYS) -> set[str]:
+    """Restituisce i video_id gia proposti (qualsiasi stato) negli ultimi cooldown_days giorni o ancora pending."""
+    blocked = set()
+    for p in proposals or []:
+        if not isinstance(p, dict) or p.get("kind") == "channel_meta":
+            continue
+        vid = str(p.get("video_id") or "").strip()
+        if not vid:
+            continue
+        if p.get("status") == "pending" or _exact_days_since(p.get("created_at", "")) < float(cooldown_days):
+            blocked.add(vid)
+    return blocked
+
+
+def collect_channel_booked_datetimes(
+    youtube,
+    channel_key: str,
+    channel_videos: list,
+    proposals: list,
+    now_utc: datetime | None = None,
+) -> dict:
+    """Raccoglie ore/giorni migliori del canale e tutti gli slot gia programmati (YouTube + proposte aperte)."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    tz = smart_scheduler.resolve_timezone("Italian")
+    sched_info = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+    booked: list[datetime] = list(sched_info.get("booked_datetimes") or [])
+    seen_iso = {b.astimezone(timezone.utc).isoformat() for b in booked}
+
+    def _add_dt(iso_val: str):
+        dt = smart_scheduler.parse_utc_iso(iso_val)
+        if dt and dt > now_utc:
+            k = dt.isoformat()
+            if k not in seen_iso:
+                seen_iso.add(k)
+                booked.append(dt)
+
+    for v in channel_videos or []:
+        if str(v.get("privacy_status") or "").lower() == "private" and v.get("publish_at"):
+            _add_dt(v["publish_at"])
+
+    open_statuses = {"pending", "approved_all", "approved_meta", "approved_batch", "approved_batch_meta"}
+    for p in proposals or []:
+        if not isinstance(p, dict) or p.get("channel") != channel_key:
+            continue
+        if p.get("status") not in open_statuses:
+            continue
+        prop_pub = (p.get("proposed") or {}).get("publish_at") or p.get("applied_publish_at") or ""
+        if prop_pub:
+            _add_dt(prop_pub)
+
+    booked.sort()
+    return {
+        "best_hour": sched_info.get("best_hour"),
+        "best_weekdays": sched_info.get("best_weekdays"),
+        "booked_datetimes": booked,
+    }
+
+
+def propose_schedule_for_private_video(
+    v: dict,
+    channel_key: str,
+    booked_datetimes_utc: list[datetime],
+    best_hour: int | None = None,
+    best_weekdays: list[int] | None = None,
+    now_utc: datetime | None = None,
+    min_gap_hours: float = 24.0,
+) -> tuple[str | None, str | None]:
+    """Calcola e riserva uno slot di pubblicazione per un video privato non ancora programmato (>=24h da ogni altro)."""
+    now_utc = now_utc or datetime.now(timezone.utc)
+    if str(v.get("privacy_status") or "").lower() != "private":
+        return None, None
+
+    existing_pub = smart_scheduler.parse_utc_iso(v.get("publish_at", ""))
+    if existing_pub and existing_pub > now_utc:
+        return None, None
+
+    artist_label = "ItPhonk" if channel_key == "itphonk" else "spim ai project"
+    plat = "youtube_short" if v.get("is_short") else "youtube"
+    market_hint = v.get("default_audio_language") or v.get("default_language") or "Italian"
+
+    sched_utc, sched_lbl = smart_scheduler.compute_best_schedule(
+        plat,
+        artist=artist_label,
+        market=market_hint,
+        now_utc=now_utc,
+        min_lead_hours=2.0,
+        preferred_local_hour=best_hour,
+        preferred_weekdays=best_weekdays,
+        booked_datetimes_utc=booked_datetimes_utc,
+        min_gap_hours=min_gap_hours,
+        search_days=60,
+    )
+    sched_dt = smart_scheduler.parse_utc_iso(sched_utc)
+    if sched_dt:
+        booked_datetimes_utc.append(sched_dt)
+        booked_datetimes_utc.sort()
+    return sched_utc, sched_lbl
 
 
 def main():
@@ -1315,7 +1449,7 @@ def main():
     recent_ids = {
         h["video_id"] for h in history if days_since(h.get("applied_at", "")) < COOLDOWN_DAYS
     }
-    pending_ids = {p["video_id"] for p in proposals if p.get("status") == "pending"}
+    pending_ids = get_recently_proposed_video_ids(proposals, cooldown_days=PROPOSAL_COOLDOWN_DAYS)
 
     batch_id = f"b{int(time.time())}"
     created = []
@@ -1342,6 +1476,13 @@ def main():
                     break
         if len(selected_videos) >= MAX_TOTAL_PROPOSALS:
             break
+
+    channel_sched_state = {}
+    for ch_k in ("itphonk", "spim"):
+        ch_vids_all = [x for x in full_catalog if x.get("channel") == ch_k]
+        channel_sched_state[ch_k] = collect_channel_booked_datetimes(
+            yt_services.get(ch_k), ch_k, ch_vids_all, proposals
+        )
 
     for ch, v in selected_videos:
         try:

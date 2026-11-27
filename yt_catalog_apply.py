@@ -2,7 +2,8 @@ import html
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import smart_scheduler
 
 from googleapiclient.http import MediaFileUpload
 
@@ -220,6 +221,51 @@ def apply_channel_meta(p: dict) -> list:
     return ["Channel SEO"]
 
 
+
+def _resolve_safe_publish_at(
+    yt,
+    channel_key: str,
+    proposed_publish_at: str,
+    proposed_label: str = "",
+    is_short: bool = False,
+    market: str = "Italian",
+    min_gap_hours: float = 24.0,
+) -> tuple[str, str]:
+    """Verifica che publishAt sia futuro e distante >=24h dagli altri video programmati; altrimenti ricalcola lo slot."""
+    now_utc = datetime.now(timezone.utc)
+    tz = smart_scheduler.resolve_timezone(market or "Italian")
+    sched_info = smart_scheduler.analyze_youtube_channel_schedule(yt, tz)
+    booked_yt = list(sched_info.get("booked_datetimes") or [])
+
+    cand_dt = smart_scheduler.parse_utc_iso(proposed_publish_at)
+    if (
+        cand_dt
+        and cand_dt > (now_utc + timedelta(minutes=30))
+        and not smart_scheduler.has_schedule_conflict(cand_dt, booked_yt, min_gap_hours=min_gap_hours)
+    ):
+        lbl = proposed_label
+        if not lbl:
+            day_names = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
+            loc = cand_dt.astimezone(tz)
+            lbl = f"{day_names[loc.weekday()]} {loc.strftime('%d/%m %H:%M %Z')}"
+        return cand_dt.strftime("%Y-%m-%dT%H:%M:%SZ"), lbl
+
+    artist_label = "ItPhonk" if channel_key == "itphonk" else "spim ai project"
+    plat = "youtube_short" if is_short else "youtube"
+    return smart_scheduler.compute_best_schedule(
+        plat,
+        artist=artist_label,
+        market=market or "Italian",
+        now_utc=now_utc,
+        min_lead_hours=2.0,
+        preferred_local_hour=sched_info.get("best_hour"),
+        preferred_weekdays=sched_info.get("best_weekdays"),
+        booked_datetimes_utc=booked_yt,
+        min_gap_hours=min_gap_hours,
+        search_days=60,
+    )
+
+
 def apply_single(p, mode):
     if p.get("kind") == "channel_meta":
         return apply_channel_meta(p)
@@ -267,13 +313,33 @@ def apply_single(p, mode):
             "embeddable": True,
             "containsSyntheticMedia": True,
         }
-        if status.get("publishAt"):
+        scheduled_label_applied = ""
+        existing_pub_dt = smart_scheduler.parse_utc_iso(status.get("publishAt", ""))
+        now_utc = datetime.now(timezone.utc)
+        if existing_pub_dt and existing_pub_dt > now_utc:
             status_body["publishAt"] = status["publishAt"]
+        elif new.get("publish_at") and str(status.get("privacyStatus", "")).lower() == "private":
+            cur_meta = p.get("current") or {}
+            safe_pub_utc, scheduled_label_applied = _resolve_safe_publish_at(
+                yt,
+                p["channel"],
+                str(new["publish_at"]),
+                proposed_label=str(new.get("publish_label") or ""),
+                is_short=bool(cur_meta.get("is_short")),
+                market=str(new.get("default_audio_language") or new.get("default_language") or cur_meta.get("default_language") or "Italian"),
+                min_gap_hours=24.0,
+            )
+            # Su YouTube Data API v3, privacyStatus="private" + publishAt futuro imposta lo stato su "Programmato"
+            status_body["privacyStatus"] = "private"
+            status_body["publishAt"] = safe_pub_utc
+            p["applied_publish_at"] = safe_pub_utc
         yt.videos().update(
             part="snippet,status",
             body={"id": video_id, "snippet": snippet, "status": status_body},
         ).execute()
         applied_parts.append("SEO+Config")
+        if scheduled_label_applied:
+            applied_parts.append(f"Programmato({scheduled_label_applied})")
 
     thumb_path = p.get("preview_thumb_path")
     if mode in ("all", "thumb"):
