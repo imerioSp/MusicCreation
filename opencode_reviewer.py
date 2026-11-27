@@ -11,6 +11,8 @@ from pathlib import Path
 
 import requests
 
+import prompt_adapter
+
 from core_utils import atomic_write_json, load_json_safe
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -708,14 +710,18 @@ def run_opencode_with_fallback(
     opencode_bin: str,
     *,
     state: dict | None = None,
+    effective_mode: str = "pr",
 ) -> tuple[bool, str, str, float]:
-    """Esegue `opencode run -m <model>` provando la catena dinamica di modelli gratuiti."""
+    """Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello della catena di fallback."""
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
     last_err = ""
 
     for model in models:
-        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model}")
+        adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
+            model, prompt, effective_mode=effective_mode
+        )
+        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
@@ -724,7 +730,7 @@ def run_opencode_with_fallback(
         t0 = time.monotonic()
         try:
             proc = _run_cmd(
-                [opencode_bin, "run", "-m", model, prompt],
+                [opencode_bin, "run", "-m", model, adapted_prompt],
                 timeout=OPENCODE_TIMEOUT_SEC,
                 env=env,
             )
@@ -1141,7 +1147,7 @@ def verify_and_self_heal_tests(used_model: str, free_models: list[str], opencode
             f"```\n{test_out}\n```"
         )
         run_opencode_with_fallback(
-            heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin
+            heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin, effective_mode="self_heal"
         )
         _cleanup_report_file()
         tests_ok, test_out = run_unit_tests_gate()
@@ -1253,7 +1259,7 @@ def run_pr_review_cycle(
     print(f"🧠 [OpenCode PR #{pr_number}] Modelli runtime ({selection_reason}): {', '.join(free_models[:6])}")
 
     prompt = build_review_prompt("pr", pr_context=pr_context)
-    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state, effective_mode="pr")
     if not ok_run:
         return {"skipped": False, "merged": False, "tests_ok": False, "error": stdout_txt[:350], "used_model": "", "changed_files": []}
 
@@ -1412,7 +1418,7 @@ def main():
         custom_instruction=CUSTOM_INSTRUCTION,
     )
 
-    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state, effective_mode=effective_mode)
     if not ok_run:
         atomic_write_json(STATE_FILE, state)
         tg_send(

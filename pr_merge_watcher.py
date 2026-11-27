@@ -229,7 +229,7 @@ def attempt_opencode_problem_fix(
     print(f"🧠 [PR Watcher #{pr_num}] Modelli free per diagnosi/fix ({reason}): {', '.join(models[:6])}")
 
     prompt = build_pr_problem_fix_prompt(pr, diag_ctx)
-    ok_run, used_model, stdout_txt, run_dur = ocr.run_opencode_with_fallback(prompt, models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = ocr.run_opencode_with_fallback(prompt, models, opencode_bin, state=state, effective_mode="pr_fix")
     if not ok_run:
         ocr.rollback_working_tree_code()
         err = f"OpenCode non riuscito su PR #{pr_num}: {stdout_txt[:220]}"

@@ -9,6 +9,8 @@ from typing import Any
 
 import requests
 
+import prompt_adapter
+
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENCODE_ZEN_BASE_URL = "https://opencode.ai/zen/v1"
 
@@ -813,6 +815,18 @@ def _validate_structured_output(raw_text: str, response_schema: Any, response_mi
     return cleaned, None
 
 
+
+def _lookup_cached_context_length(provider_name: str, model_id: str) -> int:
+    key = "openrouter" if provider_name == "openrouter_free" else "opencode"
+    cached = _MODEL_CATALOG_CACHE.get(key)
+    if not cached:
+        return 0
+    for item in cached[1]:
+        if isinstance(item, dict) and item.get("id") == model_id:
+            return int(item.get("context_length") or 0)
+    return 0
+
+
 def _call_openai_compatible(
     *,
     provider_name: str,
@@ -821,6 +835,7 @@ def _call_openai_compatible(
     model_id: str,
     user_content: Any,
     config: Any = None,
+    task_kind: str = "text",
     min_text_chars: int = 0,
     timeout: int = 75,
 ) -> UnifiedAIResponse:
@@ -842,18 +857,30 @@ def _call_openai_compatible(
     elif wants_json:
         sys_parts.append("RISPONDI ESCLUSIVAMENTE CON JSON VALIDO, senza testo introduttivo né markdown.")
 
+    temp_raw = _cfg_get(config, "temperature")
+    temp_val = float(temp_raw) if temp_raw is not None else None
+    adapted = prompt_adapter.adapt_api_prompt(
+        model_id,
+        system_instruction="\n\n".join(sys_parts),
+        user_content=user_content,
+        wants_json=wants_json,
+        task_kind=task_kind,
+        provider=provider_name,
+        context_length=_lookup_cached_context_length(provider_name, model_id),
+        temperature=temp_val,
+    )
+
     messages = []
-    if sys_parts:
-        messages.append({"role": "system", "content": "\n\n".join(sys_parts)})
-    messages.append({"role": "user", "content": user_content})
+    if adapted["system_instruction"]:
+        messages.append({"role": "system", "content": adapted["system_instruction"]})
+    messages.append({"role": "user", "content": adapted["user_content"]})
 
     payload: dict[str, Any] = {
         "model": model_id,
         "messages": messages,
     }
-    temp = _cfg_get(config, "temperature")
-    if temp is not None:
-        payload["temperature"] = float(temp)
+    if adapted["temperature"] is not None:
+        payload["temperature"] = float(adapted["temperature"])
     max_tok = _cfg_get(config, "max_output_tokens")
     if max_tok is not None:
         payload["max_tokens"] = int(max_tok)
@@ -982,6 +1009,7 @@ def generate_with_free_cascade(
                         model_id=or_model,
                         user_content=user_content,
                         config=config,
+                        task_kind=task_kind,
                         min_text_chars=min_text_chars,
                     )
                     print(f"🟢 [Free AI Router] Completato via OpenRouter Free ({resp.model_used}, €0.00)")
@@ -1010,6 +1038,7 @@ def generate_with_free_cascade(
                         model_id=oc_model,
                         user_content=user_content,
                         config=config,
+                        task_kind=task_kind,
                         min_text_chars=min_text_chars,
                     )
                     print(f"🔵 [Free AI Router] Completato via OpenCode Zen Free ({resp.model_used}, €0.00)")

@@ -275,7 +275,7 @@ def resolve_single_pr_conflict(
     print(f"🧠 [Conflict Resolver PR #{pr_num}] Modelli free ({reason}): {', '.join(models[:6])}")
 
     prompt = build_conflict_resolution_prompt(pr, conflicted_files)
-    ok_run, used_model, stdout_txt, run_dur = ocr.run_opencode_with_fallback(prompt, models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = ocr.run_opencode_with_fallback(prompt, models, opencode_bin, state=state, effective_mode="conflict_resolution")
     if not ok_run:
         _abort_merge_safely()
         return {"pr_number": pr_num, "resolved": False, "error": f"OpenCode fallito: {stdout_txt[:260]}"}
