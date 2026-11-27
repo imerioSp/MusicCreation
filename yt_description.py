@@ -35,13 +35,6 @@ def has_ai_disclosure(text) -> bool:
     return any(marker in low for marker in AI_DISCLOSURE_MARKERS)
 
 
-def _missing_links(text: str, original_description: str) -> list[str]:
-    if not original_description:
-        return []
-    orig_urls = list(dict.fromkeys(URL_RE.findall(str(original_description))))
-    return [url for url in orig_urls if url not in text]
-
-
 def sanitize_youtube_description(
     description,
     original_description="",
@@ -64,23 +57,40 @@ def sanitize_youtube_description(
     """
     limit = max(1, int(max_chars or MAX_DESCRIPTION_CHARS))
     text = re.sub(r"[<>]", "", str(description or "")).strip()
-
-    suffix_blocks = []
-    if ensure_ai_disclosure and not has_ai_disclosure(text):
-        suffix_blocks.append(AI_DISCLOSURE_NOTE)
-    if preserve_links:
-        missing = _missing_links(text, original_description)
-        if missing:
-            suffix_blocks.append("Links:\n" + "\n".join(missing))
-
-    suffix = "\n\n".join(suffix_blocks)
-    if not suffix:
-        return text[:limit]
-
     separator = "\n\n" if text else ""
-    max_body = max(0, limit - len(suffix) - len(separator))
-    body = text[:max_body].rstrip() if max_body else ""
-    result = f"{body}{separator}{suffix}" if body else suffix
+
+    orig_urls = (
+        list(dict.fromkeys(URL_RE.findall(str(original_description or ""))))
+        if preserve_links
+        else []
+    )
+
+    # Il corpo viene accorciato per fare spazio a disclosure e link: i link
+    # "mancanti" vanno quindi ricalcolati sul corpo effettivamente mantenuto,
+    # altrimenti un URL presente nella descrizione ma oltre il taglio andrebbe
+    # perso senza essere reintegrato. Il ciclo converge perche' il corpo puo'
+    # solo restringersi e i link reintegrati solo aumentare.
+    body = text
+    suffix = ""
+    for _ in range(len(orig_urls) + 2):
+        blocks = []
+        if ensure_ai_disclosure and not has_ai_disclosure(body):
+            blocks.append(AI_DISCLOSURE_NOTE)
+        missing = [url for url in orig_urls if url not in body]
+        if missing:
+            blocks.append("Links:\n" + "\n".join(missing))
+        new_suffix = "\n\n".join(blocks)
+        sep_len = len(separator) if new_suffix else 0
+        max_body = max(0, limit - len(new_suffix) - sep_len)
+        new_body = text[:max_body].rstrip() if max_body else ""
+        if new_body == body and new_suffix == suffix:
+            break
+        body, suffix = new_body, new_suffix
+
+    if body and suffix:
+        result = f"{body}{separator}{suffix}"
+    else:
+        result = body or suffix
     result = result[:limit]
 
     # Compliance guard: un blocco "Links:" piu lungo del limite puo azzerare il
