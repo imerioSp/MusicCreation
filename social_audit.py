@@ -13,6 +13,7 @@ import requests
 
 import ai_config
 import notify_buffer as nb
+from core_utils import atomic_write_json, load_json_safe
 from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -58,15 +59,13 @@ class SocialCaptionProposal(BaseModel):
 
 
 def load_json(path: str, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    """Legge un JSON di stato in modo sicuro, senza bloccare l'audit su file corrotto."""
+    return load_json_safe(path, default)
 
 
 def save_json(path: str, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    """Scrive il JSON di stato in modo atomico per evitare corruzioni parziali in caso di crash."""
+    atomic_write_json(path, data)
 
 
 def days_since(iso_str: str) -> float:

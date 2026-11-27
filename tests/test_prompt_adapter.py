@@ -60,6 +60,13 @@ class TestRuntimePromptAdapter(unittest.TestCase):
         self.assertTrue(fitted.endswith("FINAL_JSON_SCHEMA_RULE"))
         self.assertLessEqual(len(fitted), 2200)
 
+    def test_fit_text_to_budget_never_exceeds_small_budget(self):
+        long_prompt = "HEAD " + ("X" * 5000) + " TAIL"
+        for budget in (1, 2, 50, 200, 500, 1000):
+            fitted, trimmed = pa.fit_text_to_budget(long_prompt, budget)
+            self.assertTrue(trimmed)
+            self.assertLessEqual(len(fitted), budget, f"budget {budget} superato: {len(fitted)} char")
+
     def test_free_ai_router_adapts_prompt_differently_across_provider_fallback(self):
         seen_payloads = []
 

@@ -177,5 +177,16 @@ class TestMain(unittest.TestCase):
         self.assertIn("Siamo in cima", block)
         self.assertNotIn("=== GEMINI MUSIC SPECIFICATIONS ===", block)
 
+    def test_ai_disclosure_survives_long_description(self):
+        long_desc = "Dettagli brano. " * 500
+        result = m._ensure_ai_disclosure_in_description(long_desc)
+        self.assertLessEqual(len(result), 5000)
+        self.assertIn("intelligenza artificiale", result.lower())
+        self.assertTrue(result.rstrip().endswith("(AI)."))
+
+    def test_ai_disclosure_not_duplicated_when_present(self):
+        desc = "Brano con testo. Contenuto creato con IA."
+        self.assertEqual(m._ensure_ai_disclosure_in_description(desc), desc)
+
 if __name__ == "__main__":
     unittest.main()

@@ -150,13 +150,27 @@ def detect_model_profile(
 
 
 def fit_text_to_budget(text: str, max_chars: int) -> tuple[str, bool]:
-    """Compatta il testo solo se supera il budget del modello, preservando testa (contesto) e coda (vincoli/schema)."""
+    """Compatta il testo solo se supera il budget del modello, preservando testa (contesto) e coda (vincoli/schema).
+
+    Garantisce sempre ``len(output) <= max_chars`` anche per budget molto piccoli, dove il
+    marker di compattazione non lascerebbe spazio sufficiente per testa e coda.
+    """
     s = str(text or "")
     if max_chars <= 0 or len(s) <= max_chars:
         return s, False
-    head_len = int(max_chars * 0.65)
-    tail_len = max(600, max_chars - head_len - 96)
+
     marker = "\n\n... [contenuto intermedio compattato automaticamente per il budget contesto del modello] ...\n\n"
+    # Budget troppo piccolo per head + marker + tail: tronca in modo sicuro con ellissi.
+    if max_chars <= len(marker) + 2:
+        if max_chars == 1:
+            return "…", True
+        return s[: max_chars - 1].rstrip() + "…", True
+
+    usable = max_chars - len(marker)
+    head_len = int(usable * 0.65)
+    tail_len = max(0, usable - head_len)
+    if tail_len <= 0:
+        return s[: max_chars - 1].rstrip() + "…", True
     return s[:head_len].rstrip() + marker + s[-tail_len:].lstrip(), True
 
 

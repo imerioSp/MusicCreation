@@ -107,5 +107,26 @@ class TestSocialAudit(unittest.TestCase):
         self.assertTrue(target["published_verified"])
         self.assertFalse(target["post_check_due"])
 
+    def test_load_json_is_resilient_to_corrupt_state_file(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "social_audit_proposals.json"
+            bad.write_text("{not valid json", encoding="utf-8")
+            self.assertEqual(sa.load_json(str(bad), []), [])
+            self.assertEqual(sa.load_json(str(Path(tmp) / "missing.json"), {"ok": True}), {"ok": True})
+
+    def test_save_json_writes_atomically(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "state.json"
+            sa.save_json(str(target), [{"id": "x"}])
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8")), [{"id": "x"}])
+            self.assertFalse(any(p.name.startswith(".state.json.") for p in Path(tmp).iterdir()))
+
 if __name__ == "__main__":
     unittest.main()
