@@ -10,6 +10,8 @@ import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
+from core_utils import atomic_write_json
+
 MAIL_ID = os.environ["MAIL_ID"].strip()
 CLIENT_ID = os.environ["GMAIL_CLIENT_ID"]
 CLIENT_SECRET = os.environ["GMAIL_CLIENT_SECRET"]
@@ -104,8 +106,7 @@ def main():
     target["gmail_thread_id"] = sent_res.get("threadId", target.get("gmail_thread_id", ""))
     target["rfc_message_id"] = rfc_id
 
-    with open(PENDING_FILE, "w", encoding="utf-8") as f:
-        json.dump(pending, f, indent=2, ensure_ascii=False)
+    atomic_write_json(PENDING_FILE, pending)
 
     kind_label = {
         "reply": "Risposta curatore inviata!",
