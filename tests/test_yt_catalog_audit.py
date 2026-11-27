@@ -1,14 +1,13 @@
 import json
-import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import yt_audit_common as yac
 import yt_catalog_audit as yca

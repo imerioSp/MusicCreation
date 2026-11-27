@@ -1,12 +1,12 @@
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-os.environ["TESTING"] = "1"
-os.environ["OPENCODE_LLM_ROUTER"] = "0"
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import pr_merge_watcher as pmw
 

@@ -1,9 +1,9 @@
-import os
 import unittest
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import yt_catalog_apply as ycap
 

@@ -1,10 +1,9 @@
-import os
 import unittest
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import comments_monitor as cm
 import send_comment_reply as scr

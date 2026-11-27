@@ -1,19 +1,16 @@
 import base64
 import json
 import os
-import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vercel_bot"))
+from tests._test_env import ensure_vercel_bot_on_path, install_test_env
 
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
-os.environ.setdefault("GITHUB_TOKEN", "ghp_test")
-os.environ.setdefault("ALLOWED_USER_ID", "42")
+install_test_env()
+ensure_vercel_bot_on_path()
 
 import core_utils as cu
 import yt_catalog_apply as ycap

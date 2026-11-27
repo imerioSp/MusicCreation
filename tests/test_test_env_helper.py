@@ -1,0 +1,41 @@
+import os
+import sys
+import unittest
+from unittest.mock import patch
+
+from tests import _test_env
+from tests._test_env import (
+    _DEFAULT_TEST_ENV,
+    ensure_vercel_bot_on_path,
+    install_test_env,
+)
+
+
+class TestTestEnvHelper(unittest.TestCase):
+    def test_install_sets_defaults_without_overriding_existing_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["TELEGRAM_TOKEN"] = "custom-token"
+            install_test_env()
+            self.assertEqual(os.environ["TELEGRAM_TOKEN"], "custom-token")
+            self.assertEqual(os.environ["GOOGLE_API_KEY"], _DEFAULT_TEST_ENV["GOOGLE_API_KEY"])
+            self.assertEqual(os.environ["TESTING"], "1")
+            self.assertEqual(os.environ["OPENCODE_LLM_ROUTER"], "0")
+
+    def test_install_accepts_extra_defaults(self):
+        with patch.dict(os.environ, {}, clear=True):
+            install_test_env({"CUSTOM_TEST_VAR": "custom"})
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "custom")
+            self.assertEqual(os.environ["GITHUB_TOKEN"], "ghp_test")
+
+    def test_ensure_vercel_bot_on_path_is_idempotent(self):
+        vercel_path = str(_test_env.VERCEL_BOT_DIR)
+        with patch.object(sys, "path", [p for p in sys.path if p != vercel_path]):
+            ensure_vercel_bot_on_path()
+            ensure_vercel_bot_on_path()
+            matches = [p for p in sys.path if p == vercel_path]
+            self.assertEqual(len(matches), 1)
+            self.assertTrue(_test_env.VERCEL_BOT_DIR.is_dir())
+
+
+if __name__ == "__main__":
+    unittest.main()

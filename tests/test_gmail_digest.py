@@ -6,11 +6,9 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "test-tg")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "12345")
-os.environ.setdefault("GMAIL_CLIENT_ID", "test-cid")
-os.environ.setdefault("GMAIL_CLIENT_SECRET", "test-csec")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import gmail_digest as gd
 
