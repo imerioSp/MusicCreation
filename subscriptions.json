@@ -132,7 +132,7 @@
     "amount_eur": 6.85,
     "frequency": "yearly",
     "next_renewal_date": "2027-11-26",
-    "notes": "Acquisto e registrazione dominio affilshield.link per $7.20 USD con rinnovo automatico attivo. Fattura IN-91127755.",
+    "notes": "Fattura IN-91127755 pagata con Mastercard. Importo addebitato: $7.20 (~6.85 EUR). Autorinnovo attivo fino al 26 novembre 2027.",
     "last_alerted_for": "",
     "amount_history": [
       {
@@ -141,6 +141,6 @@
       }
     ],
     "created_at": 1795758957,
-    "updated_at": 1795758957
+    "updated_at": 1795768153
   }
 ]
