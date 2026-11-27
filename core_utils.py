@@ -8,16 +8,16 @@ LANG_NAME_TO_CODE = {
     # Nomi estesi e codici a tre lettere -> codice ISO 639-1
     "italian": "it", "italiano": "it", "ita": "it",
     "english": "en", "inglese": "en", "eng": "en",
-    "czech": "cs", "ceco": "cs", "cestina": "cs", "cze": "cs",
-    "german": "de", "tedesco": "de", "deutsch": "de", "ger": "de",
-    "spanish": "es", "spagnolo": "es", "espanol": "es", "esp": "es",
+    "czech": "cs", "ceco": "cs", "cestina": "cs", "cze": "cs", "ces": "cs",
+    "german": "de", "tedesco": "de", "deutsch": "de", "ger": "de", "deu": "de",
+    "spanish": "es", "spagnolo": "es", "espanol": "es", "esp": "es", "spa": "es",
     "french": "fr", "francese": "fr", "francais": "fr", "fra": "fr",
-    "romanian": "ro", "rumeno": "ro", "rom": "ro",
+    "romanian": "ro", "rumeno": "ro", "rom": "ro", "ron": "ro",
     "polish": "pl", "polacco": "pl", "pol": "pl",
-    "albanian": "sq", "albanese": "sq", "alb": "sq",
-    "hungarian": "hu", "ungherese": "hu",
-    "greek": "el", "greco": "el", "gre": "el",
-    "portuguese": "pt", "portoghese": "pt",
+    "albanian": "sq", "albanese": "sq", "alb": "sq", "sqi": "sq",
+    "hungarian": "hu", "ungherese": "hu", "hun": "hu",
+    "greek": "el", "greco": "el", "gre": "el", "ell": "el",
+    "portuguese": "pt", "portoghese": "pt", "por": "pt",
 }
 
 SHORT_LANG_CODES = {
