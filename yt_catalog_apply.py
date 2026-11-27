@@ -267,6 +267,97 @@ def _resolve_safe_publish_at(
     )
 
 
+
+_LANG_NAME_MAP = {
+    "italian": "it", "italiano": "it", "ita": "it",
+    "english": "en", "inglese": "en", "eng": "en",
+    "czech": "cs", "ceco": "cs", "cz": "cs",
+    "german": "de", "tedesco": "de", "deutsch": "de",
+    "spanish": "es", "spagnolo": "es", "espanol": "es",
+    "french": "fr", "francese": "fr", "francais": "fr",
+    "romanian": "ro", "rumeno": "ro",
+    "polish": "pl", "polacco": "pl",
+    "albanian": "sq", "albanese": "sq",
+    "hungarian": "hu", "ungherese": "hu",
+    "greek": "el", "greco": "el",
+    "portuguese": "pt", "portoghese": "pt",
+}
+_BCP47_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+
+
+def _normalize_bcp47_lang(raw) -> str | None:
+    s = str(raw or "").strip().replace("_", "-")
+    if not s or s.lower() in ("none", "null", "n/a", "na", "auto", "und", "-"):
+        return None
+    low = s.lower()
+    if low in _LANG_NAME_MAP:
+        return _LANG_NAME_MAP[low]
+    if _BCP47_RE.match(low):
+        parts = low.split("-")
+        return parts[0] if len(parts) == 1 else f"{parts[0]}-{parts[1].upper()}"
+    return None
+
+
+def _clean_tags_for_youtube(tags, max_total_chars: int = 450) -> list[str]:
+    cleaned_raw = []
+    for t in tags or []:
+        s = re.sub(r'[<>",\r\n\t]+', " ", str(t or "")).strip()
+        s = re.sub(r"\s+", " ", s)
+        if s:
+            cleaned_raw.append(s)
+    return sanitize_tags(cleaned_raw, max_total_chars=max_total_chars)
+
+
+def _extract_http_error_detail(err: Exception) -> str:
+    content = getattr(err, "content", None)
+    if content:
+        try:
+            raw = content.decode("utf-8", errors="ignore") if isinstance(content, (bytes, bytearray)) else str(content)
+            payload = json.loads(raw)
+            err_obj = payload.get("error") or {}
+            msg = str(err_obj.get("message") or "").strip()
+            errs = err_obj.get("errors") or []
+            reason = str(errs[0].get("reason") or "").strip() if errs and isinstance(errs[0], dict) else ""
+            if reason and msg:
+                return f"{reason}: {msg}"
+            if msg:
+                return msg
+        except Exception:
+            pass
+    return str(err)
+
+
+def _build_clean_update_snippet(snippet: dict, new: dict, include_lang: bool = True, max_tag_chars: int = 450) -> dict:
+    title = re.sub(r"[\x00-\x1f\x7f]", " ", sanitize_title(new.get("new_title") or snippet.get("title") or "")).strip()
+    if not title:
+        title = sanitize_title(snippet.get("title") or "Untitled Video")
+    desc = re.sub(
+        r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]",
+        "",
+        sanitize_description(new.get("new_description", ""), original_description=snippet.get("description", "")),
+    )
+    cat_raw = str(new.get("category_id") or snippet.get("categoryId") or "10").strip()
+    cat_id = cat_raw if cat_raw.isdigit() else "10"
+
+    out = {
+        "title": title[:100],
+        "description": desc[:5000],
+        "categoryId": cat_id,
+    }
+    tags = _clean_tags_for_youtube(new.get("new_tags") or snippet.get("tags") or [], max_total_chars=max_tag_chars)
+    if tags:
+        out["tags"] = tags
+
+    if include_lang:
+        dl = _normalize_bcp47_lang(new.get("default_language") or snippet.get("defaultLanguage"))
+        dal = _normalize_bcp47_lang(new.get("default_audio_language") or snippet.get("defaultAudioLanguage"))
+        if dl:
+            out["defaultLanguage"] = dl
+        if dal:
+            out["defaultAudioLanguage"] = dal
+    return out
+
+
 def apply_single(p, mode):
     if p.get("kind") == "channel_meta":
         return apply_channel_meta(p)
@@ -286,27 +377,7 @@ def apply_single(p, mode):
         snippet = items[0]["snippet"]
         status = items[0]["status"]
 
-        snippet["title"] = sanitize_title(new["new_title"])
-        raw_desc = str(new["new_description"] or "")
-        dur_s = float((p.get("current") or {}).get("duration_s") or 0.0)
-        recovered = _recover_lyrics_and_sections(video_id, snippet.get("description", ""), duration_s=dur_s)
-        if recovered and recovered not in raw_desc:
-            room = 4700 - len(raw_desc) - 2
-            if room > 100:
-                raw_desc = f"{raw_desc}\n\n{recovered[:room]}".strip()
-        m_lyr = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", raw_desc, flags=re.IGNORECASE)
-        if m_lyr:
-            raw_desc = f"{raw_desc[:m_lyr.start()].rstrip()}\n\n{strip_parenthetical_cues(raw_desc[m_lyr.start():])}".strip()
-        snippet["description"] = sanitize_description(
-            raw_desc,
-            original_description=snippet.get("description", ""),
-        )
-        snippet["tags"] = sanitize_tags(new.get("new_tags", []))
-        snippet["categoryId"] = str(new.get("category_id") or "10")
-        if new.get("default_language"):
-            snippet["defaultLanguage"] = new["default_language"]
-        if new.get("default_audio_language"):
-            snippet["defaultAudioLanguage"] = new["default_audio_language"]
+        update_snippet = _build_clean_update_snippet(snippet, new, include_lang=True, max_tag_chars=450)
 
         status_body = {
             "privacyStatus": status.get("privacyStatus", "public"),
@@ -334,10 +405,21 @@ def apply_single(p, mode):
             status_body["privacyStatus"] = "private"
             status_body["publishAt"] = safe_pub_utc
             p["applied_publish_at"] = safe_pub_utc
-        yt.videos().update(
-            part="snippet,status",
-            body={"id": video_id, "snippet": snippet, "status": status_body},
-        ).execute()
+        try:
+            yt.videos().update(
+                part="snippet,status",
+                body={"id": video_id, "snippet": update_snippet, "status": status_body},
+            ).execute()
+        except Exception as upd_err:
+            if "400" in str(upd_err):
+                print(f"[!] Update 400 su {video_id} ({_extract_http_error_detail(upd_err)}), riprovo senza lang/tag lunghi...")
+                fallback_snippet = _build_clean_update_snippet(snippet, new, include_lang=False, max_tag_chars=360)
+                yt.videos().update(
+                    part="snippet,status",
+                    body={"id": video_id, "snippet": fallback_snippet, "status": status_body},
+                ).execute()
+            else:
+                raise
         applied_parts.append("SEO+Config")
         if scheduled_label_applied:
             applied_parts.append(f"Programmato({scheduled_label_applied})")
@@ -417,7 +499,7 @@ def main():
                 results.append(line)
         except Exception as e:
             p["status"] = "error"
-            results.append(f"❌ {p['video_id']}: {html.escape(str(e)[:150])}")
+            results.append(f"❌ {p['video_id']}: {html.escape(_extract_http_error_detail(e)[:260])}")
 
     save_json(PROPOSALS_FILE, proposals)
     save_json(HISTORY_FILE, history)
