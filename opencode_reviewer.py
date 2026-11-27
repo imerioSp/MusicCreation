@@ -917,16 +917,164 @@ def post_pr_comment(pr_number: str, body: str) -> None:
     _run_cmd(["gh", "pr", "comment", str(pr_number), "--body", body[:3500]], timeout=30)
 
 
-def merge_pull_request(pr_number: str) -> tuple[bool, str]:
-    """Completa la PR eseguendo squash merge su main e cancellando il branch dedicato."""
+def get_pr_status(pr_number: str) -> dict:
+    """Legge stato, mergeStateStatus e statusCheckRollup della PR tramite gh CLI."""
+    if not pr_number:
+        return {}
+    proc = _run_cmd(
+        ["gh", "pr", "view", str(pr_number), "--json", "state,mergeStateStatus,headRefName,url,statusCheckRollup"],
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        return {}
+    try:
+        data = json.loads(proc.stdout or "{}")
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _inspect_other_ci_checks(info: dict) -> tuple[bool, list[str]]:
+    """
+    Controlla gli altri check CI sulla PR (escludendo OpenCode stesso per evitare deadlock).
+    Ritorna: (ci_pending, failed_names).
+    """
+    pending = False
+    failed: list[str] = []
+    for chk in info.get("statusCheckRollup") or []:
+        if not isinstance(chk, dict):
+            continue
+        name = str(chk.get("name") or chk.get("context") or "").strip()
+        if "opencode" in name.lower():
+            continue
+        status = str(chk.get("status") or chk.get("state") or "").upper()
+        concl = str(chk.get("conclusion") or "").upper()
+        if status in ("QUEUED", "IN_PROGRESS", "PENDING", "WAITING", "REQUESTED"):
+            pending = True
+        elif concl in ("FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE") or status in ("FAILURE", "ERROR"):
+            failed.append(name or "CI")
+    return pending, failed
+
+
+def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: int = 10) -> tuple[bool, str]:
+    """
+    Completa la PR con merge diretto (senza richiedere GitHub Allow auto-merge):
+    - verifica PR già mergiata o chiusa
+    - se BEHIND rispetto a main esegue gh pr update-branch
+    - attende eventuali altri check CI (es. Run Unit Tests) fino a max_wait_s
+    - esegue gh pr merge --squash --delete-branch (fallback --merge)
+    """
     if not pr_number:
         return False, "numero PR mancante"
+
+    waited = 0
+    ci_pending = False
+    m_status = ""
+    while True:
+        info = get_pr_status(pr_number)
+        if not info:
+            # gh pr view fallito o risposta non valida: non rischiare un merge al buio.
+            if waited < max_wait_s:
+                step = max(1, min(poll_interval_s, max_wait_s - waited))
+                time.sleep(step)
+                waited += step
+                continue
+            return False, "impossibile leggere lo stato della PR"
+
+        state_str = str(info.get("state") or "").upper()
+        if state_str == "MERGED":
+            return True, "PR già mergiata su main"
+        if state_str == "CLOSED":
+            return False, "PR già chiusa"
+
+        m_status = str(info.get("mergeStateStatus") or "").upper()
+        if m_status == "BEHIND":
+            upd = _run_cmd(["gh", "pr", "update-branch", str(pr_number)], timeout=45)
+            if upd.returncode == 0 and waited < max_wait_s:
+                step = max(1, min(poll_interval_s, 5, max_wait_s - waited))
+                time.sleep(step)
+                waited += step
+                continue
+
+        ci_pending, ci_failed = _inspect_other_ci_checks(info)
+        if ci_failed:
+            return False, f"check CI falliti: {', '.join(ci_failed[:4])}"
+        if (ci_pending or m_status == "UNKNOWN") and waited < max_wait_s:
+            step = max(1, min(poll_interval_s, max_wait_s - waited))
+            time.sleep(step)
+            waited += step
+            continue
+        break
+
+    # Se dopo l'attesa i check CI sono ancora in corso (o lo stato è ignoto),
+    # non tentare il merge: si rischierebbe di mergiare codice non ancora validato.
+    if ci_pending:
+        return False, f"CI ancora in corso dopo {waited}s: merge rinviato"
+    if m_status == "UNKNOWN":
+        return False, f"stato merge PR sconosciuto dopo {waited}s: merge rinviato"
+    if m_status == "DIRTY":
+        return False, "PR in conflitto con la base (DIRTY): merge impossibile"
+
+    last_err = ""
     for extra in (["--squash", "--delete-branch"], ["--merge", "--delete-branch"]):
         proc = _run_cmd(["gh", "pr", "merge", str(pr_number)] + extra, timeout=60)
         if proc.returncode == 0:
             return True, (proc.stdout or "PR mergiata su main").strip()[:200]
         last_err = (proc.stderr or proc.stdout).strip()[:240]
     return False, last_err
+
+
+
+def reconcile_stale_opencode_prs(max_age_days: int = 7) -> list[str]:
+    """
+    Recupera eventuali PR opencode/* rimaste aperte da esecuzioni precedenti:
+    - se pronte/aggiornabili le porta a merge
+    - se ferme in conflitto da oltre max_age_days le chiude eliminando il branch
+    """
+    proc = _run_cmd(
+        ["gh", "pr", "list", "--state", "open", "--limit", "15", "--json", "number,headRefName,updatedAt,mergeStateStatus"],
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        return []
+    try:
+        prs = json.loads(proc.stdout or "[]")
+    except Exception:
+        return []
+
+    actions: list[str] = []
+    for pr in prs or []:
+        if not isinstance(pr, dict):
+            continue
+        head_ref = str(pr.get("headRefName") or "")
+        if not head_ref.startswith("opencode/"):
+            continue
+        num = str(pr.get("number") or "").strip()
+        if not num:
+            continue
+        m_status = str(pr.get("mergeStateStatus") or "").upper()
+        age_h = _hours_since_iso(str(pr.get("updatedAt") or "")) or 0.0
+
+        if m_status in ("CLEAN", "HAS_HOOKS", "BEHIND"):
+            ok, msg = merge_pull_request(num)
+            if ok:
+                actions.append(f"PR #{num} recuperata e mergiata ({msg})")
+                continue
+
+        if age_h >= max_age_days * 24.0 and m_status == "DIRTY":
+            # Chiude solo PR realmente in conflitto: un merge fallito per motivi
+            # transitori (CI lenta, permessi, rate limit) non deve distruggere lavoro.
+            c_proc = _run_cmd(
+                [
+                    "gh", "pr", "close", num, "--delete-branch",
+                    "--comment", f"Chiusura automatica: PR OpenCode obsoleta (>{max_age_days}gg, stato={m_status or 'N/D'}).",
+                ],
+                timeout=30,
+            )
+            if c_proc.returncode == 0:
+                actions.append(f"PR #{num} obsoleta chiusa ({head_ref})")
+    return actions
+
 
 
 def verify_and_self_heal_tests(used_model: str, free_models: list[str], opencode_bin: str) -> tuple[bool, str, list[str], bool]:
@@ -1169,6 +1317,14 @@ def main():
     # RAMO 2: AUDIT ANALITICO PERIODICO / SU RICHIESTA (all | apply | custom)
     #         -> modifiche su branch dedicato -> PR -> review PR -> merge su main
     # =========================================================================
+    if effective_mode == "all":
+        try:
+            reconciled = reconcile_stale_opencode_prs()
+            if reconciled:
+                print(f"🧹 [OpenCode] Riconciliate PR aperte: {'; '.join(reconciled)}")
+        except Exception as exc:
+            print(f"[OpenCode] Riconciliazione PR saltata: {exc}")
+
     target_proposal = None
     if effective_mode == "apply":
         target_proposal = next((p for p in proposals if str(p.get("id")) == PROPOSAL_ID), None)
