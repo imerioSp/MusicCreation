@@ -302,5 +302,86 @@
       }
     ],
     "recommended": "A"
+  },
+  {
+    "id": "oc_1795814848_1",
+    "status": "pending",
+    "created_at": "2026-11-27T21:27:28.632790+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare le helper _clip duplicate in 5 moduli",
+    "context": "social_audit, yt_catalog_audit, yt_playlist_audit, yt_schedule_audit e vercel_bot/api/extra_commands duplicano _clip con slicing fragile per limit<=0. Manutenzione e bug risk aumentano.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Helper condiviso in core_utils",
+        "description": "Una sola clip_text(text, limit) robusta importata dai moduli; meno duplicazione, ma tocca 5 file."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere ma irrobustire",
+        "description": "Lasciare le copie e aggiungere guardia limit<=0 in ognuna; intervento minimo ma duplicazione resta."
+      },
+      {
+        "key": "C",
+        "label": "Non intervenire",
+        "description": "Zero rischi immediati, ma il debito tecnico e il rischio di divergenza restano."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795814848_2",
+    "status": "pending",
+    "created_at": "2026-11-27T21:27:28.632790+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Scritture JSON di stato sempre atomiche",
+    "context": "main._record_youtube_ids_in_history scrive history.json con json.dump diretto; un crash può corrompere lo stato. core_utils offre già atomic_write_json.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Migrare a atomic_write_json",
+        "description": "Sostituzione mirata delle scritture dirette con helper atomico; alta affidabilità, rischio basso."
+      },
+      {
+        "key": "B",
+        "label": "Backup prima della scrittura",
+        "description": "Copiare il file in .bak prima di scrivere; recupero semplice ma non evita corruzione parziale."
+      },
+      {
+        "key": "C",
+        "label": "Lasciare invariato",
+        "description": "Nessun cambio; semplicità massima ma persistenza non transazionale."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795814848_3",
+    "status": "pending",
+    "created_at": "2026-11-27T21:27:28.632790+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Utility condivisa per descrizioni YouTube",
+    "context": "main.py e yt_catalog_apply.py gestiscono separatamente disclosure AI, preservazione link e limite 5000 char, con logiche divergenti e rischio di regressioni.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Modulo sanitizer condiviso",
+        "description": "Un unico sanitize_youtube_description con link+disclosure+limite; coerente e testabile, refactor medio."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere separato e testare",
+        "description": "Tenere le due implementazioni e coprire i casi limite con test; meno refactor ma duplicazione."
+      },
+      {
+        "key": "C",
+        "label": "Documentare solo i contratti",
+        "description": "Nessun cambio di codice, solo docstring; minimo sforzo ma divergenze future probabili."
+      }
+    ],
+    "recommended": "A"
   }
 ]

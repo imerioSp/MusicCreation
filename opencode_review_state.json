@@ -1,21 +1,21 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "268b8436b0cb63084a2400fa5bd727546e472a28",
-  "last_review_at": "2026-11-27T18:53:49.978301+00:00",
+  "last_reviewed_sha": "06005a75eab3ea0525fcd46fe8c54bd9ec217053",
+  "last_review_at": "2026-11-27T21:27:28.632790+00:00",
   "last_mode": "all",
   "model_used": "opencode/deepseek-v4.1-flash-free",
-  "total_reviews": 7,
+  "total_reviews": 8,
   "model_stats": {
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 9,
-      "successes": 9,
+      "runs": 10,
+      "successes": 10,
       "failures": 0,
-      "tests_passed": 9,
-      "avg_duration_s": 128.0,
-      "last_used_at": "2026-11-27T18:53:49.978286+00:00",
+      "tests_passed": 10,
+      "avg_duration_s": 128.9,
+      "last_used_at": "2026-11-27T21:27:28.632775+00:00",
       "last_error_at": ""
     }
   },
-  "last_selection_reason": "Miglior punteggio (122.71) e storico perfetto (8/8) ideale per code review e bug fixing affidabile.",
+  "last_selection_reason": "priorità OpenCode free | score 123.01 (storico 9/9 ok)",
   "last_conflict_check_at": "2026-11-27T18:51:33.511779+00:00"
 }
