@@ -35,6 +35,7 @@ COMMAND_CATALOG = [
     {"cmd": "digest", "cat": "ops", "short": "📬 Digest Gmail", "desc": "Controllo 4 caselle Gmail + segna letti", "menu_desc": "📬 Controllo 4 caselle Gmail", "quick": True},
     {"cmd": "status", "cat": "ops", "short": "⚙️ Stato Actions", "desc": "Ultime esecuzioni GitHub Actions", "menu_desc": "⚙️ Ultime esecuzioni GitHub Actions", "quick": True},
     # YouTube & Social
+    {"cmd": "ytcheck", "cat": "yt", "short": "🚨 Check 48h/7g", "desc": "Check Express lanci YT (48h / 7gg / 30gg)", "menu_desc": "🚨 Check Express lanci YT (48h/7g/30g)", "quick": True},
     {"cmd": "ytaudit", "cat": "yt", "short": "🎬 YT Audit", "desc": "Audit SEO catalogo YT (+ privati 24h)", "menu_desc": "🎬 Audit SEO catalogo YouTube", "quick": True},
     {"cmd": "ytplaylists", "cat": "yt", "short": "📂 YT Playlist", "desc": "Audit e riordino playlist YouTube", "menu_desc": "📂 Audit e riordino playlist YT", "quick": True},
     {"cmd": "ytstats", "cat": "yt", "short": "📊 YT Stats", "desc": "Metriche apprendimento YouTube Audit", "menu_desc": "📊 Metriche YouTube Audit", "quick": True},

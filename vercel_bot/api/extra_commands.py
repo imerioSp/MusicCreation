@@ -872,6 +872,19 @@ def handle_extra_command(text, chat_id, ctx):
         return True
 
     # 7) /socialaudit
+    # /ytcheck — avvia Check Express 48h / 7g / 30g
+    if cmd == "/ytcheck":
+        ok, code = _gh_dispatch(owner, repo, "yt_launch_express_check.yml", gh_headers)
+        if ok:
+            msg = (
+                "🚨 <b>Check Express YouTube (48h / 7gg / 30gg) avviato!</b>\n"
+                "Sto confrontando i lanci recenti con la mediana di <i>ItPhonk</i> e <i>spim ai project</i>."
+            )
+        else:
+            msg = f"❌ Errore avvio /ytcheck (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
     if cmd == "/socialaudit":
         ok, code = _gh_dispatch(owner, repo, "social_audit.yml", gh_headers)
         if ok:

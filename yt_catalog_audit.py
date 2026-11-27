@@ -1006,6 +1006,14 @@ def build_proposal_html(p, is_photo: bool) -> str:
         if new.get("pinned_comment"):
             lines.append(f"💬 <b>Pin:</b> {html.escape(_clip(new['pinned_comment'], 120))}")
 
+    exp = p.get("express_check") or {}
+    if exp:
+        exp_line = (
+            f"{exp.get('icon', '🚨')} <b>CHECK EXPRESS {html.escape(str(exp.get('label', exp.get('stage', ''))).upper())}</b> • "
+            f"{exp.get('video_vpd', 0)} vs med {exp.get('median_vpd', 0)}/gg (<b>{exp.get('ratio_pct', 0)}%</b>)"
+        )
+        lines.insert(0, exp_line)
+
     return _join_within_limit(lines, 1000 if is_photo else 3850)
 
 
