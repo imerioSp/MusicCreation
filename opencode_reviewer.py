@@ -944,6 +944,7 @@ VINCOLI CRITICI:
 
 
 
+
 def run_opencode_with_fallback(
     prompt: str,
     models: list[str],
@@ -1062,6 +1063,7 @@ def parse_review_report(stdout_text: str = "") -> dict:
         "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
         "decision_proposals": proposals_clean,
     }
+
 
 
 
