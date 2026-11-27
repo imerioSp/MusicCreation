@@ -794,15 +794,15 @@
   },
   {
     "id": "u_1795758957_7",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795758957,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "Trade Republic",
     "sender_email": "email@news.traderepublic.com",
     "sample_subject": "Dicci la tua opinione",
     "reason": "Sondaggi di opinione e comunicazioni marketing non operative di Trade Republic.",
-    "unsubscribe_url": "https://01.emailinboundprocessing.eu/enc_user/list_unsubscribe?d=%241%24mx8mAUm%2B2hFahntPu8sBGQ%3D%3D%246iq3bDI%2FDnGdYPn0Df33Qpo3eTm0MMKA6X8GbxW5QnpIMD5lPiKeSvfQUwai%0AXLz75ifUoPuX0T20PmSeQGpuUz4tEnSy7EI9mdRmN1VtrT1Ubw61sbLIU0NL%0ACqUBDfSQHGq4Hpgk4rnhjIFetO0IYHTJ8pTWMx6XPBZDG1TCyKWw9UnI2vmV%0AAXSRaLp2N88J3DXAmmcApX539SDX1Z2kQ0CdcNV2LK460XHjuqkw%2FZz5Yq0D%0A2JV%2F6T8g1SfIxVB6TWTO0Uto1qyBPII2ibltWmKw%2B2N%2FxnPWmVT%2FpLb9FhWc%0AW0rejjryWg5IPFceA6N19fbLAj2v2GSiulxX3gcHZMlGNiyDY9L0zxpglbKN%0AzxhDk7%2BShXtdMgzdBQwqe1U5goVphl%2BfhD2Ivw4TdpyAzg%3D%3D&1=1",
-    "unsubscribe_mailto": "mailto:4_oj79cbvnrk39qmasppgir0jwddxun0vq3ms226i2ssoqsjt9y85bz8@unsubscribe.emailinboundprocessing.eu?subject=Unsubscribe%20pnrcgsqy4qd6lur24sd2pdxaxwpmf6mywj2fe0i9tfqpv1pnwovcfd&body=DO_NOT_DELETE-v63yerl279evjebxik6cg20rdiyejrc9nbtli6oawjz43re05bat2qyme27di3a0ml1jh7l7yiy170yzm38j30ka31eest-DO_NOT_DELETE",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
