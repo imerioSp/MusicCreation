@@ -934,5 +934,18 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795777524_1",
+    "status": "pending",
+    "timestamp": 1795777524,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Merlata Bloom Club",
+    "sender_email": "bloomclub@merlatabloommilano.com",
+    "sample_subject": "Abbiamo aggiornato i nostri Termini e Condizioni e la nostra Privacy Policy",
+    "reason": "Newsletter promozionale e aggiornamenti marketing del programma fedeltà del centro commerciale",
+    "unsubscribe_url": "https://email-oc-unsub.eu.placewise.com/merlata-bloom-club/emails/list_unsubscribe/CkcIjcS7IBoWZW1haWwtbGlzdC11bnN1YnNjcmliZSIoCiYKGHVzZXJfYXNzaWduZWRfbWVzc2FnZV9pZBIKGggzMjU1NzIzOBoQwLYKqj2obWceFKLDyPGEsQ",
+    "unsubscribe_mailto": "",
+    "one_click": true
   }
 ]

@@ -141,18 +141,24 @@
   "spim::borsello_fake": {
     "title": "BORSELLO FAKE",
     "artist": "spim ai project",
-    "spotify_url": "",
+    "spotify_url": "https://open.spotify.com/album/6GmjVTdGkNCnyP1ziQaVfS",
     "track_count": 2,
     "stores": [
-      "amazon"
+      "amazon",
+      "spotify"
     ],
-    "promo_card": null,
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a21caae3590b9aa",
+      "filename": "distrokid_promocard_BORSELLO_FAKE.jpg",
+      "attachment_id": "ANGjdJ9Y7zvIr_PVPvZszoiAT-CjRppIXmLdJ60PQPteO5-a84RHk-vF0mfQV7c09bcKdpmtBqGAZ_sO2SoVS9e0gkjUF-Qj-gjBR_2--K2v_oAN5P2Q0b1K6DUxGxthIuMghFSA-1U33SHawFtBL5WIQ-ASXlW2Exre-qSnw_SbYK4nynB4XZfm33HQJetMZzSRKXQKZvyPlIzrO_fxS445YwJHYVL59Zuvc8LL2m0Qb_X_QRrr1_MntS0DubKzLElQX6fxVOlPskTucwG_0nZs92KC0P1PxAHmgcVN8aLhVauo3_uuzFb3LguJl4JBh_BT5BR5A8IE_ltxgKVa_P23OD-GA3FdhmxEuXcpId7dQT9dj_Sc04Pk8NERwHrxScaQMTarmUvb-Cx9Ec5x"
+    },
     "detected_at": 1795758965,
     "steps": {
       "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": false
+      "buffer_instagram": true,
+      "buffer_threads": true,
+      "curators_proposed": true
     }
   },
   "itphonk::just_a_chill_guy": {
@@ -173,7 +179,7 @@
     "detected_at": 1795758965,
     "steps": {
       "youtube_synced": false,
-      "buffer_instagram": false,
+      "buffer_instagram": true,
       "buffer_threads": false,
       "curators_proposed": true
     }

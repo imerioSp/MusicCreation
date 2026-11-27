@@ -149,18 +149,22 @@
     "status": "active",
     "account": "imerio91@gmail.com",
     "service": "Cloudflare",
-    "amount_eur": 7.2,
+    "amount_eur": 6.8,
     "frequency": "monthly",
     "next_renewal_date": "2026-12-26",
-    "notes": "Fattura IN-91127755 di 7.20 USD (indicata a parità in EUR) addebitata su Mastercard",
+    "notes": "Fattura IN-91127755 emessa il 26/11/2026 per $7.20 USD (circa 6.80 EUR) pagata con Mastercard.",
     "last_alerted_for": "",
     "amount_history": [
       {
         "date": "2026-11-27",
         "amount_eur": 7.2
+      },
+      {
+        "date": "2026-11-27",
+        "amount_eur": 6.8
       }
     ],
     "created_at": 1795776452,
-    "updated_at": 1795776452
+    "updated_at": 1795777524
   }
 ]
