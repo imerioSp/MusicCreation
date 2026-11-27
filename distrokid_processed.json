@@ -137,5 +137,39 @@
       "buffer_threads": false,
       "curators_proposed": true
     }
+  },
+  "spim::borsello_fake": {
+    "title": "BORSELLO FAKE",
+    "artist": "spim ai project",
+    "spotify_url": "",
+    "track_count": 2,
+    "stores": [
+      "amazon"
+    ],
+    "promo_card": null,
+    "detected_at": 1795758965,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": false
+    }
+  },
+  "itphonk::just_a_chill_guy": {
+    "title": "Just a chill guy",
+    "artist": "ItPhonk",
+    "spotify_url": "",
+    "track_count": 1,
+    "stores": [
+      "amazon"
+    ],
+    "promo_card": null,
+    "detected_at": 1795758965,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": false
+    }
   }
 }

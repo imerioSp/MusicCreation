@@ -120,5 +120,25 @@
     ],
     "created_at": 1795714629,
     "updated_at": 1795714629
+  },
+  {
+    "id": "s_1795758957_8",
+    "key": "imerio91_gmail_com_cloudflare_registrar_",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Cloudflare Registrar (affilshield.link)",
+    "amount_eur": 6.85,
+    "frequency": "yearly",
+    "next_renewal_date": "2027-11-26",
+    "notes": "Acquisto e registrazione dominio affilshield.link per $7.20 USD con rinnovo automatico attivo. Fattura IN-91127755.",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-27",
+        "amount_eur": 6.85
+      }
+    ],
+    "created_at": 1795758957,
+    "updated_at": 1795758957
   }
 ]
