@@ -79,7 +79,7 @@
   },
   {
     "id": "sch_1795777292_spim",
-    "status": "approved",
+    "status": "applied",
     "created_at": "2026-11-27T11:01:35.746543+00:00",
     "channel": "spim",
     "artist": "spim ai project",
@@ -148,6 +148,7 @@
         "proposed_label": "Ven 04/12 23:00 CET",
         "reason": "Privato senza programmazione"
       }
-    ]
+    ],
+    "applied_at": "2026-11-27T11:02:46.637305+00:00"
   }
 ]
