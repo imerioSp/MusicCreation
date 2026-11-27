@@ -36,8 +36,8 @@ TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 TEXT_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 
-MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "10"))
-MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "5"))
+MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "20"))
+MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "10"))
 COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
@@ -536,9 +536,12 @@ def annotate_catalog_diagnostics(catalog: List[dict]) -> dict:
 
 
 def opportunity_score(v):
-    if v["privacy_status"] != "public":
+    privacy = str(v.get("privacy_status") or "public").lower()
+    if privacy not in ("public", "private"):
         return -1
-    score = 0.0
+    score = 500.0 if privacy == "private" else 0.0
+    if privacy == "private" and (v.get("auto_scheduled_label") or v.get("publish_at")):
+        score += 50.0
     desc = v.get("description", "")
     hashtags_count = len(re.findall(r"#\w+", desc))
     if len(v["tags"]) < 5:
@@ -904,6 +907,9 @@ def build_proposal_html(p, is_photo: bool) -> str:
     vid_url = f"https://youtu.be/{p['video_id']}"
     ch_badge = "🔥 ItPhonk" if p["channel"] == "itphonk" else "🎵 spim ai project"
     kind = "Short" if cur["is_short"] else "Video 16:9"
+    if str(cur.get("privacy_status") or "").lower() == "private":
+        pub_tag = cur.get("auto_scheduled_label") or str(cur.get("publish_at") or "")[:16].replace("T", " ")
+        kind = f"{kind} • 🔒 Privato" + (f" (⏰ {pub_tag})" if pub_tag else "")
 
     desc_limit = 130 if is_photo else 320
     rat_limit = 160 if is_photo else 400
@@ -1259,7 +1265,7 @@ def main():
             and v["video_id"] not in pending_ids
             and opportunity_score(v) > 0
         ]
-        ch_cands.sort(key=opportunity_score, reverse=True)
+        ch_cands.sort(key=lambda x: (1 if str(x.get("privacy_status") or "").lower() == "private" else 0, opportunity_score(x)), reverse=True)
         per_channel_queues[ch] = ch_cands[:MAX_PROPOSALS_PER_CHANNEL]
 
     selected_videos = []
