@@ -323,5 +323,69 @@ class TestOpenCodeIntegration(unittest.TestCase):
         mock_merge.assert_called_once_with("10")
         self.assertEqual(mock_cmd.call_args_list[1].args[0][:4], ["gh", "pr", "close", "11"])
 
+    @patch("opencode_reviewer.time.sleep")
+    @patch("opencode_reviewer._run_cmd")
+    @patch("opencode_reviewer.get_pr_status")
+    def test_merge_pull_request_aborts_on_failed_ci(self, mock_status, mock_cmd, _sleep):
+        mock_status.return_value = {
+            "state": "OPEN",
+            "mergeStateStatus": "CLEAN",
+            "statusCheckRollup": [
+                {"name": "Run Unit Tests", "status": "COMPLETED", "conclusion": "FAILURE"},
+            ],
+        }
+        ok, msg = ocr.merge_pull_request("42")
+        self.assertFalse(ok)
+        self.assertIn("falliti", msg)
+        mock_cmd.assert_not_called()
+
+    @patch("opencode_reviewer.time.sleep")
+    @patch("opencode_reviewer._run_cmd")
+    @patch("opencode_reviewer.get_pr_status")
+    def test_merge_pull_request_does_not_merge_when_ci_still_pending_after_timeout(self, mock_status, mock_cmd, _sleep):
+        mock_status.return_value = {
+            "state": "OPEN",
+            "mergeStateStatus": "BLOCKED",
+            "statusCheckRollup": [
+                {"name": "Run Unit Tests", "status": "IN_PROGRESS", "conclusion": ""},
+            ],
+        }
+        ok, msg = ocr.merge_pull_request("42", max_wait_s=10, poll_interval_s=5)
+        self.assertFalse(ok)
+        self.assertIn("ancora in corso", msg)
+        mock_cmd.assert_not_called()
+
+    @patch("opencode_reviewer.time.sleep")
+    @patch("opencode_reviewer._run_cmd")
+    @patch("opencode_reviewer.get_pr_status", return_value={})
+    def test_merge_pull_request_aborts_when_status_unavailable(self, _status, mock_cmd, _sleep):
+        ok, msg = ocr.merge_pull_request("42", max_wait_s=2, poll_interval_s=1)
+        self.assertFalse(ok)
+        self.assertIn("stato", msg)
+        mock_cmd.assert_not_called()
+
+    @patch("opencode_reviewer._run_cmd")
+    @patch("opencode_reviewer.get_pr_status", return_value={"state": "OPEN", "mergeStateStatus": "DIRTY", "statusCheckRollup": []})
+    def test_merge_pull_request_aborts_on_dirty_conflict(self, _status, mock_cmd):
+        ok, msg = ocr.merge_pull_request("42")
+        self.assertFalse(ok)
+        self.assertIn("conflitto", msg)
+        mock_cmd.assert_not_called()
+
+    @patch("opencode_reviewer.merge_pull_request", return_value=(False, "CI ancora in corso"))
+    @patch("opencode_reviewer._run_cmd")
+    def test_reconcile_stale_opencode_prs_does_not_close_non_conflicting_on_merge_failure(self, mock_cmd, mock_merge):
+        mock_cmd.return_value = MagicMock(
+            returncode=0,
+            stdout=json.dumps([
+                {"number": 20, "headRefName": "opencode/all-old", "updatedAt": "2026-10-01T10:00:00Z", "mergeStateStatus": "CLEAN"},
+            ]),
+            stderr="",
+        )
+        acts = ocr.reconcile_stale_opencode_prs(max_age_days=7)
+        self.assertEqual(acts, [])
+        mock_merge.assert_called_once_with("20")
+        self.assertEqual(mock_cmd.call_count, 1)
+
 if __name__ == "__main__":
     unittest.main()

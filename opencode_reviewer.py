@@ -968,8 +968,19 @@ def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: in
         return False, "numero PR mancante"
 
     waited = 0
+    ci_pending = False
+    m_status = ""
     while True:
         info = get_pr_status(pr_number)
+        if not info:
+            # gh pr view fallito o risposta non valida: non rischiare un merge al buio.
+            if waited < max_wait_s:
+                step = max(1, min(poll_interval_s, max_wait_s - waited))
+                time.sleep(step)
+                waited += step
+                continue
+            return False, "impossibile leggere lo stato della PR"
+
         state_str = str(info.get("state") or "").upper()
         if state_str == "MERGED":
             return True, "PR già mergiata su main"
@@ -980,19 +991,29 @@ def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: in
         if m_status == "BEHIND":
             upd = _run_cmd(["gh", "pr", "update-branch", str(pr_number)], timeout=45)
             if upd.returncode == 0 and waited < max_wait_s:
-                time.sleep(min(poll_interval_s, 5))
-                waited += min(poll_interval_s, 5)
+                step = max(1, min(poll_interval_s, 5, max_wait_s - waited))
+                time.sleep(step)
+                waited += step
                 continue
 
         ci_pending, ci_failed = _inspect_other_ci_checks(info)
         if ci_failed:
             return False, f"check CI falliti: {', '.join(ci_failed[:4])}"
         if (ci_pending or m_status == "UNKNOWN") and waited < max_wait_s:
-            step = min(poll_interval_s, max_wait_s - waited)
+            step = max(1, min(poll_interval_s, max_wait_s - waited))
             time.sleep(step)
             waited += step
             continue
         break
+
+    # Se dopo l'attesa i check CI sono ancora in corso (o lo stato è ignoto),
+    # non tentare il merge: si rischierebbe di mergiare codice non ancora validato.
+    if ci_pending:
+        return False, f"CI ancora in corso dopo {waited}s: merge rinviato"
+    if m_status == "UNKNOWN":
+        return False, f"stato merge PR sconosciuto dopo {waited}s: merge rinviato"
+    if m_status == "DIRTY":
+        return False, "PR in conflitto con la base (DIRTY): merge impossibile"
 
     last_err = ""
     for extra in (["--squash", "--delete-branch"], ["--merge", "--delete-branch"]):
@@ -1040,7 +1061,9 @@ def reconcile_stale_opencode_prs(max_age_days: int = 7) -> list[str]:
                 actions.append(f"PR #{num} recuperata e mergiata ({msg})")
                 continue
 
-        if age_h >= max_age_days * 24.0:
+        if age_h >= max_age_days * 24.0 and m_status == "DIRTY":
+            # Chiude solo PR realmente in conflitto: un merge fallito per motivi
+            # transitori (CI lenta, permessi, rate limit) non deve distruggere lavoro.
             c_proc = _run_cmd(
                 [
                     "gh", "pr", "close", num, "--delete-branch",
