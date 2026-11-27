@@ -91,15 +91,37 @@ def _extract_artist_and_title(email_rec: dict, subj: str, body: str) -> tuple[st
     return ("ItPhonk" if is_itphonk else "spim ai project"), title
 
 
+def _contains_token_sequence(haystack: list[str], needle: list[str]) -> bool:
+    """True se `needle` compare come sequenza contigua di token in `haystack`."""
+    n = len(needle)
+    if n == 0 or n > len(haystack):
+        return False
+    return any(haystack[i:i + n] == needle for i in range(len(haystack) - n + 1))
+
+
 def _match_promo_card(title: str, promo_cards: list[dict]) -> dict | None:
-    norm_title = re.sub(r"[^a-z0-9]+", "", normalize_release_title(title))
+    spaced_title = normalize_release_title(title)
+    norm_title = re.sub(r"[^a-z0-9]+", "", spaced_title)
     if not norm_title:
         return None
-    needle = norm_title[:12] if len(norm_title) >= 4 else norm_title
+    short_title = len(norm_title) < 4
+    needle = norm_title[:12]
+    title_tokens = spaced_title.split()
     for pc in promo_cards:
-        norm_subj = re.sub(r"[^a-z0-9]+", "", normalize_release_title(pc.get("subject", "")))
-        norm_fn = re.sub(r"[^a-z0-9]+", "", normalize_release_title(pc.get("decoded_filename", "")))
-        if needle in norm_subj or needle in norm_fn or (len(norm_fn) >= 6 and norm_fn in norm_title):
+        spaced_subj = normalize_release_title(pc.get("subject", ""))
+        spaced_fn = normalize_release_title(pc.get("decoded_filename", ""))
+        norm_subj = re.sub(r"[^a-z0-9]+", "", spaced_subj)
+        norm_fn = re.sub(r"[^a-z0-9]+", "", spaced_fn)
+        if short_title:
+            matched = norm_title == norm_subj or norm_title == norm_fn
+            if not matched and len(norm_title) >= 3:
+                matched = (
+                    _contains_token_sequence(spaced_subj.split(), title_tokens)
+                    or _contains_token_sequence(spaced_fn.split(), title_tokens)
+                )
+        else:
+            matched = needle in norm_subj or needle in norm_fn or (len(norm_fn) >= 6 and norm_fn in norm_title)
+        if matched:
             return {
                 "account": pc["account"],
                 "message_id": pc["message_id"],

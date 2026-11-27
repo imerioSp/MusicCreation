@@ -224,7 +224,7 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
         target_svcs = set(allowed_services) if allowed_services else {"instagram", "threads"}
         for ch in channels:
             svc = str(ch.get("service", "")).lower()
-            if svc not in target_svcs:
+            if svc not in target_svcs or svc not in copies:
                 continue
             if svc == "instagram" and not image_url:
                 outcomes.append("⚠️ instagram (no Promo Card)")
