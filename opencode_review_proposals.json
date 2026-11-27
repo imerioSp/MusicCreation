@@ -332,7 +332,7 @@
   },
   {
     "id": "oc_1795814848_2",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T21:27:28.632790+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -355,7 +355,8 @@
         "description": "Nessun cambio; semplicità massima ma persistenza non transazionale."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "A"
   },
   {
     "id": "oc_1795814848_3",
