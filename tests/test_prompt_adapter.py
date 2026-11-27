@@ -1,5 +1,7 @@
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import free_ai_router as far
@@ -103,12 +105,14 @@ class TestRuntimePromptAdapter(unittest.TestCase):
             MagicMock(returncode=1, stdout="", stderr="500 error"),
             MagicMock(returncode=0, stdout='{"summary_it":"ok"}', stderr=""),
         ]
-        ok, used, _, _ = ocr.run_opencode_with_fallback(
-            "Esegui review PR",
-            ["opencode/deepseek-v4.1-flash-free", "opencode/big-pickle"],
-            "opencode",
-            effective_mode="pr",
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(ocr, "REPORT_FILE", str(Path(tmp) / ".opencode_review_report.json")):
+                ok, used, _, _ = ocr.run_opencode_with_fallback(
+                    "Esegui review PR",
+                    ["opencode/deepseek-v4.1-flash-free", "opencode/big-pickle"],
+                    "opencode",
+                    effective_mode="pr",
+                )
         self.assertTrue(ok)
         self.assertEqual(used, "opencode/big-pickle")
         prompt_1 = mock_cmd.call_args_list[0].args[0][-1]

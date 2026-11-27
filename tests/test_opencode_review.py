@@ -22,6 +22,13 @@ from api import webhook as wh
 class TestOpenCodeIntegration(unittest.TestCase):
     def setUp(self):
         self.client = wh.app.test_client()
+        self._report_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._report_dir.cleanup)
+        report_patcher = patch.object(
+            ocr, "REPORT_FILE", str(Path(self._report_dir.name) / ".opencode_review_report.json")
+        )
+        report_patcher.start()
+        self.addCleanup(report_patcher.stop)
 
     def test_select_free_review_models_prioritizes_free_and_openrouter_when_set(self):
         avail = ["opencode/big-pickle", "opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]

@@ -1,7 +1,7 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "81fbba65ff8c4e8342861327ba2729030b8632c2",
-  "last_review_at": "2026-11-27T22:19:04.895047+00:00",
+  "last_reviewed_sha": "fd33f5c8f4920cb85347019f8a92f41c7f909313",
+  "last_review_at": "2026-11-27T22:19:52.868521+00:00",
   "last_mode": "apply",
   "model_used": "opencode/deepseek-v4.1-flash-free",
   "total_reviews": 10,
@@ -11,8 +11,8 @@
       "successes": 12,
       "failures": 0,
       "tests_passed": 12,
-      "avg_duration_s": 115.0,
-      "last_used_at": "2026-11-27T22:19:04.895029+00:00",
+      "avg_duration_s": 116.2,
+      "last_used_at": "2026-11-27T22:19:52.868506+00:00",
       "last_error_at": ""
     }
   },
