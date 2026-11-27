@@ -1016,9 +1016,11 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
     matched = False
     if IDEA_ID:
         for item in history:
-            if item.get("id") == IDEA_ID:
+            if isinstance(item, dict) and item.get("id") == IDEA_ID:
                 existing = item.get("youtube_video_ids", [])
-                item["youtube_video_ids"] = list(dict.fromkeys(existing + video_ids))
+                if not isinstance(existing, list):
+                    existing = []
+                item["youtube_video_ids"] = list(dict.fromkeys(existing + list(video_ids)))
                 item["prompt_version"] = _get_prompt_version()
                 item["bpm"] = song_data.get("bpm")
                 item["thumbnail_hook"] = song_data.get("thumbnail_hook")
@@ -1032,7 +1034,7 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
             "title": song_data.get("display_title", ""),
             "genre": song_data.get("style", ""),
             "status": "approved",
-            "youtube_video_ids": video_ids,
+            "youtube_video_ids": list(video_ids),
             "prompt_version": _get_prompt_version(),
             "bpm": song_data.get("bpm"),
             "thumbnail_hook": song_data.get("thumbnail_hook"),

@@ -250,6 +250,20 @@ class TestMain(unittest.TestCase):
             self.assertEqual(data[0]["youtube_video_ids"], ["vid_x"])
             self.assertTrue(data[0]["id"].startswith("manual_"))
 
+    def test_record_youtube_ids_ignores_non_dict_history_entries(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            history_file = Path(tmpdir) / "history.json"
+            history_file.write_text(
+                json.dumps(["junk", 42, {"id": "idea_123", "youtube_video_ids": "bad"}]),
+                encoding="utf-8",
+            )
+            with patch.object(m, "HISTORY_FILE", str(history_file)), \
+                 patch.object(m, "IDEA_ID", "idea_123"), \
+                 patch.object(m, "PROMPTS_FILE", str(Path(tmpdir) / "missing_prompts.json")):
+                m._record_youtube_ids_in_history(["vid_a"], {"display_title": "T"}, "ItPhonk")
+                data = json.loads(history_file.read_text(encoding="utf-8"))
+            self.assertEqual(data[2]["youtube_video_ids"], ["vid_a"])
+
     def test_record_youtube_ids_noop_without_ids(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             history_file = Path(tmpdir) / "history.json"
