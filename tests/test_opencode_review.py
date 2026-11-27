@@ -213,5 +213,19 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertAlmostEqual(rec["avg_duration_s"], 25.0)
         self.assertTrue(bool(rec["last_error_at"]))
 
+
+    def test_interleave_by_provider_alternates_opencode_and_openrouter(self):
+        seq = [
+            "opencode/deepseek-v4.1-flash-free",
+            "opencode/glm-5.3-flash-free",
+            "openrouter/qwen/qwen3-coder:free",
+            "openrouter/deepseek/deepseek-r1:free",
+        ]
+        res = ocr.interleave_by_provider(seq)
+        self.assertEqual(res[0].split("/")[0], "opencode")
+        self.assertEqual(res[1].split("/")[0], "openrouter")
+        self.assertEqual(res[2].split("/")[0], "opencode")
+        self.assertEqual(res[3].split("/")[0], "openrouter")
+
 if __name__ == "__main__":
     unittest.main()

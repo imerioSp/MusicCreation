@@ -25,7 +25,7 @@ PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
 SELECTED_OPTION = os.environ.get("SELECTED_OPTION", "").strip()
 CUSTOM_INSTRUCTION = os.environ.get("CUSTOM_INSTRUCTION", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
-OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "480"))
+OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "240"))
 
 # Solo fallback di emergenza se `opencode models` e OpenRouter non sono raggiungibili
 FALLBACK_FREE_MODELS = [
@@ -43,7 +43,14 @@ PROTECTED_STATE_FILES = {STATE_FILE, PROPOSALS_FILE}
 
 
 def _run_cmd(cmd: list[str], *, timeout: int = 120, env: dict | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+    return subprocess.run(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        env=env,
+    )
 
 
 def _git_output(args: list[str]) -> str:
@@ -375,6 +382,44 @@ def _llm_rerank_top_candidates(
         return [c["model"] for c in ranked_candidates], ""
 
 
+def interleave_by_provider(models: list[str]) -> list[str]:
+    """Alterna modelli di provider diversi (es. opencode/* e openrouter/*) per resistere a outage di un singolo provider."""
+    buckets: dict[str, list[str]] = {}
+    order: list[str] = []
+    for m in models:
+        prov = m.split("/", 1)[0] if "/" in m else "other"
+        if prov not in buckets:
+            buckets[prov] = []
+            order.append(prov)
+        buckets[prov].append(m)
+
+    if len(order) <= 1:
+        return list(models)
+
+    out: list[str] = []
+    while any(buckets[k] for k in order):
+        for k in order:
+            if buckets[k]:
+                out.append(buckets[k].pop(0))
+    return out
+
+
+def build_repo_python_inventory(max_files: int = 30) -> str:
+    """Genera una mappa compatta dei principali file Python del repo (nome + righe) per evitare esplorazioni lente."""
+    entries = []
+    for path in list(Path(".").glob("*.py")) + list(Path("vercel_bot/api").glob("*.py")):
+        if not path.is_file():
+            continue
+        try:
+            n_lines = sum(1 for _ in path.open("r", encoding="utf-8", errors="ignore"))
+        except OSError:
+            n_lines = 0
+        entries.append((n_lines, path.as_posix()))
+    entries.sort(reverse=True)
+    lines = [f"- {fp} ({nl} righe)" for nl, fp in entries[:max_files]]
+    return "\n".join(lines)
+
+
 def select_best_models_runtime(
     available_models: list[str] | None = None,
     *,
@@ -440,9 +485,11 @@ def select_best_models_runtime(
     if explicit:
         ordered = [explicit] + [m for m in ordered if m != explicit]
         reason = "override manuale OPENCODE_MODEL"
-    elif not reason and scored:
-        top = scored[0]
-        reason = f"score runtime {top['score']} ({top['history_note']})"
+    else:
+        ordered = interleave_by_provider(ordered)
+        if not reason and scored:
+            top = scored[0]
+            reason = f"score runtime {top['score']} ({top['history_note']})"
 
     return ordered[:10], reason
 
@@ -575,15 +622,17 @@ VINCOLI CRITICI:
         )
 
     if effective_mode == "all":
+        inventory = build_repo_python_inventory(max_files=28)
         return (
-            "Sei un Senior Staff Python & AI Code Reviewer. Esegui un AUDIT COMPLETO dell'intero repository `MusicCreation` "
-            "(script root `*.py`, `vercel_bot/api/*.py`, `.github/workflows/*.yml`, `tests/*.py`).\n\n"
-            "Obiettivi:\n"
-            "1. Individua e correggi direttamente bug reali, edge-case, leak di risorse, errori di gestione eccezioni, sicurezza e colli di bottiglia.\n"
-            "2. Ottimizza il codice Python senza rompere interfacce pubbliche né test esistenti.\n"
-            "3. Rivedi i test in `tests/`: sistema eventuali test fragili e aggiungi test mirati per i bug risolti.\n"
-            "4. Per miglioramenti architetturali o feature con più approcci validi, proponi 2-4 scelte chiare in `decision_proposals` con opzioni A/B/C.\n"
-            "5. Esegui `python -m unittest discover -s tests` e verifica 0 errori.\n"
+            "Sei un Senior Staff Python & AI Code Reviewer. Esegui un AUDIT MIRATO E RAPIDO del repository `MusicCreation`.\n\n"
+            "MAPPA FILE PYTHON PRINCIPALI:\n"
+            f"{inventory}\n\n"
+            "Obiettivi (rispetta il budget di tempo ~2-3 minuti):\n"
+            "1. NON leggere file JSON di dati/log o cartelle output/previews: ispeziona SOLO i 5-7 moduli Python più critici dalla mappa sopra.\n"
+            "2. Applica direttamente 2-4 bug fix reali o ottimizzazioni sicure ad alto impatto senza rompere le firme esistenti.\n"
+            "3. Aggiungi o aggiorna i test unitari relativi ai fix applicati ed esegui `python3 -m unittest discover -s tests`.\n"
+            "4. Per miglioramenti più ampi o scelte architetturali con più strade valide, inserisci 2-3 proposte con opzioni A/B/C in `decision_proposals`.\n"
+            f"5. Scrivi subito `{REPORT_FILE}` non appena i test sono verdi.\n"
             + report_schema_instructions
         )
 
@@ -881,7 +930,10 @@ def main():
         context_summary=ctx_summary,
         state=state,
     )
-    print(f"🧠 [OpenCode] Scelta dinamica a runtime ({selection_reason}): {', '.join(free_models[:5])}")
+    has_oc_key = bool(os.environ.get("OPENCODE_API_KEY", "").strip())
+    has_or_key = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
+    print(f"🔑 [OpenCode] Auth attiva: OPENCODE_API_KEY={'sì' if has_oc_key else 'no'} | OPENROUTER_API_KEY={'sì' if has_or_key else 'no'} | scoperti={len(avail)}")
+    print(f"🧠 [OpenCode] Scelta dinamica a runtime ({selection_reason}): {', '.join(free_models[:6])}")
 
     prompt = build_review_prompt(
         effective_mode,
