@@ -1,20 +1,20 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "f1b4066a2decd2d231dab1991e7ce6a716a65d72",
-  "last_review_at": "2026-11-27T16:57:53.450460+00:00",
-  "last_mode": "apply",
+  "last_reviewed_sha": "9a19f32c2625137bf640ac4d951ac2dd6cfe84d8",
+  "last_review_at": "2026-11-27T17:19:18.760527+00:00",
+  "last_mode": "all",
   "model_used": "opencode/deepseek-v4.1-flash-free",
-  "total_reviews": 4,
+  "total_reviews": 5,
   "model_stats": {
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 4,
-      "successes": 4,
+      "runs": 5,
+      "successes": 5,
       "failures": 0,
-      "tests_passed": 4,
-      "avg_duration_s": 127.8,
-      "last_used_at": "2026-11-27T16:57:53.450445+00:00",
+      "tests_passed": 5,
+      "avg_duration_s": 140.0,
+      "last_used_at": "2026-11-27T17:19:18.760511+00:00",
       "last_error_at": ""
     }
   },
-  "last_selection_reason": "Miglior punteggio (110.25) e storico perfetto 3/3 per affidabilità e code review."
+  "last_selection_reason": "Miglior punteggio e storico 4/4 verificato, ideale per code review e bug fixing Python accurati."
 }

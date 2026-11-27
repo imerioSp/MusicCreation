@@ -264,16 +264,21 @@ def check_rollback(history: list[dict], current_prompts: dict) -> tuple[bool, st
     if cur_ver <= 1 or not prev_snap:
         return False, ""
 
-    cur_scores = [
-        h["yt_stats"]["score"]
-        for h in history
-        if h.get("prompt_version") == cur_ver and h.get("yt_stats", {}).get("views", 0) > 0
-    ]
-    prev_scores = [
-        h["yt_stats"]["score"]
-        for h in history
-        if h.get("prompt_version") == int(prev_snap.get("version", cur_ver - 1)) and h.get("yt_stats", {}).get("views", 0) > 0
-    ]
+    def _scores_for_version(ver):
+        scores = []
+        for h in history:
+            st = h.get("yt_stats")
+            if h.get("prompt_version") != ver or not isinstance(st, dict):
+                continue
+            if int(st.get("views") or 0) <= 0:
+                continue
+            score = st.get("score")
+            if isinstance(score, (int, float)):
+                scores.append(float(score))
+        return scores
+
+    cur_scores = _scores_for_version(cur_ver)
+    prev_scores = _scores_for_version(int(prev_snap.get("version", cur_ver - 1)))
 
     if len(cur_scores) >= 3 and len(prev_scores) >= 3:
         cur_avg = sum(cur_scores) / len(cur_scores)

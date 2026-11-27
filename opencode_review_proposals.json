@@ -200,5 +200,76 @@
     ],
     "recommended": "A",
     "selected_option": "A"
+  },
+  {
+    "id": "oc_1795799958_1",
+    "status": "pending",
+    "created_at": "2026-11-27T17:19:18.760527+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare la scrittura atomica di tutti i file JSON di stato",
+    "context": "Diversi moduli (smart_scheduler, optimizer, ecc.) scrivono JSON con open() diretto; un crash puo corrompere lo stato. core_utils.atomic_write_json esiste gia ma non e usato ovunque.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Adottare atomic_write_json ovunque",
+        "description": "Unifica e riduce le corruzioni; richiede di toccare piu moduli e relativi test."
+      },
+      {
+        "key": "B",
+        "label": "Solo moduli critici",
+        "description": "Meno rischio di regressioni; lascia debito tecnico nei moduli secondari."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795799958_2",
+    "status": "pending",
+    "created_at": "2026-11-27T17:19:18.760527+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Helper condiviso per la normalizzazione dei codici lingua",
+    "context": "yt_drive_matcher, yt_catalog_audit e yt_catalog_apply gestiscono mappature lingua duplicate e potenzialmente divergenti. Serve una fonte unica per evitare mismatch.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrarre in core_utils",
+        "description": "Una sola logica testata e riusabile; refactoring trasversale da validare."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare per-modulo",
+        "description": "Nessun refactoring; rischio di comportamenti incoerenti tra audit e apply."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795799958_3",
+    "status": "pending",
+    "created_at": "2026-11-27T17:19:18.760527+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Strategia di troncamento copy social con link",
+    "context": "sanitize_social_copy deve rispettare i limiti per piattaforma ma anche preservare il link YouTube su Threads. Esistono piu politiche di priorita tra body, link e hashtag.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Preserva footer/link, taglia il body",
+        "description": "Mantiene CTA e link utili; il testo puo ridursi a poco piu di un'emoji."
+      },
+      {
+        "key": "B",
+        "label": "Tronca tutto rigidamente",
+        "description": "Rispetto letterale del limite; puo spezzare link/hashtag e perdere la CTA."
+      },
+      {
+        "key": "C",
+        "label": "Rifiuta e logga se footer troppo lungo",
+        "description": "Massima integrita; richiede gestione errore a monte e puo bloccare il post."
+      }
+    ],
+    "recommended": "A"
   }
 ]

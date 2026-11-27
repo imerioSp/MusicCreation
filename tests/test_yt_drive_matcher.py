@@ -47,6 +47,12 @@ class TestYtDriveMatcher(unittest.TestCase):
         self.assertIn("en", langs)
         self.assertNotIn("it", langs)
 
+    def test_detect_srt_language_normalizes_fallback_names_and_regions(self):
+        self.assertEqual(ydm.detect_srt_language("lyrics.srt", fallback_lang="Italian"), "it")
+        self.assertEqual(ydm.detect_srt_language("lyrics.srt", fallback_lang="en-US"), "en")
+        self.assertEqual(ydm.detect_srt_language("lyrics.srt", fallback_lang="cs_CZ"), "cs")
+        self.assertEqual(ydm.detect_srt_language("lyrics.srt", fallback_lang="unknown"), "it")
+
     @patch("yt_drive_matcher._rclone_cat", return_value="1\n00:00:01,000 --> 00:00:03,000\nCiao!\n")
     def test_upload_missing_srts_to_youtube_inserts_caption(self, mock_cat):
         mock_yt = MagicMock()

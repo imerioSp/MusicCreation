@@ -97,6 +97,15 @@ class TestSmartScheduler(unittest.TestCase):
             # Verifica propagazione cross-platform su TikTok
             self.assertEqual(data["profiles"]["tiktok"]["itphonk"]["best_hours"][0], 21)
 
+    def test_save_scheduler_profile_is_atomic_and_roundtrips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prof_p = Path(tmp) / "nested" / "scheduler_profile.json"
+            data = {"version": 3, "updated_at": "2026-11-27T10:00:00+00:00", "profiles": {"youtube": {"spim": {"best_hours": [21]}}}}
+            ss.save_scheduler_profile(data, str(prof_p))
+            self.assertTrue(prof_p.is_file())
+            self.assertEqual(json.loads(prof_p.read_text(encoding="utf-8")), data)
+            self.assertEqual(list(prof_p.parent.glob(".*.tmp")), [])
+
     def test_compute_best_schedule_uses_learned_profile(self):
         with tempfile.TemporaryDirectory() as tmp:
             prof_p = Path(tmp) / "scheduler_profile.json"

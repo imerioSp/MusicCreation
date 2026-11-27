@@ -6,6 +6,8 @@ import os
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from core_utils import atomic_write_json
+
 SCHEDULER_PROFILE_FILE = "scheduler_profile.json"
 
 MARKET_TIMEZONES = {
@@ -130,8 +132,7 @@ def load_scheduler_profile(path: str  = None) -> dict:
 def save_scheduler_profile(profile: dict, path: str  = None) -> None:
     if not path:
         path = SCHEDULER_PROFILE_FILE
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(profile, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, profile)
 
 
 def _recency_weight(pub_utc: datetime, now_utc: datetime, half_life_days: float = 60.0) -> float:

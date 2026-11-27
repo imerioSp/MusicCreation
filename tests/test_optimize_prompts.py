@@ -35,6 +35,22 @@ class TestOptimizePrompts(unittest.TestCase):
 
 
 
+    def test_check_rollback_ignores_legacy_records_without_score(self):
+        history = [
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 500}},  # record legacy senza score
+            {"prompt_version": 2, "yt_stats": None},
+        ]
+        prompts = {"version": 2, "previous_snapshot": {"version": 1}}
+        should_rb, reason = op.check_rollback(history, prompts)
+        self.assertTrue(should_rb)
+        self.assertIn("v2", reason)
+
     def test_prompts_json_integrity(self):
         data = op.load_json("prompts.json", {})
         for key in ("itphonk", "spim", "traduzioni"):

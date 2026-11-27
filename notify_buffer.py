@@ -218,10 +218,14 @@ def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
 
     footer = "\n\n".join(footer_parts)
     if footer:
+        if len(footer) >= max_chars:
+            return footer[:max_chars].strip()
         budget = max_chars - len(footer) - 2
-        if len(body) > budget:
+        if budget <= 0:
+            body = ""
+        elif len(body) > budget:
             body = body[: max(0, budget - 1)].rstrip() + "…"
-        return f"{body}\n\n{footer}".strip()
+        return f"{body}\n\n{footer}".strip() if body else footer[:max_chars].strip()
 
     return body[:max_chars].strip()
 
