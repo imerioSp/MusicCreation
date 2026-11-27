@@ -7,6 +7,13 @@ import time
 import requests
 from flask import Flask, request
 from api.extra_commands import clear_read_cache, handle_extra_command
+from api.command_usage import (
+    build_menu_message,
+    get_top_commands,
+    get_usage_stats,
+    record_command_usage,
+    sync_telegram_commands,
+)
 
 app = Flask(__name__)
 
@@ -70,7 +77,8 @@ def tg_post(method, payload):
     if getattr(r, "status_code", 200) == 400 and isinstance(payload, dict) and payload.get("parse_mode"):
         fb = dict(payload)
         fb.pop("parse_mode", None)
-        requests.post(url, json=fb, timeout=10)
+        r = requests.post(url, json=fb, timeout=10)
+    return r
 
 
 def resolve_artist_name(idea):
@@ -455,29 +463,36 @@ def handle_pulse_command(chat_id):
 
 
 def handle_help_command(chat_id):
-    text = (
-        "🤖 <b>Dashboard Comandi Disponibili</b>\n\n"
-        "• /digest — Avvia subito il controllo delle 4 caselle Gmail\n"
-        "• /spese — Riepilogo abbonamenti attivi e prossime scadenze\n"
-        "• /curators — Stato CRM curatori Spotify e risposte\n"
-        "• /status — Ultime esecuzioni dei workflow GitHub Actions\n"
-        "• /ideas — Avvia subito la ricerca di nuove idee virali\n"
-        "• /ytaudit — Avvia subito la scansione e ottimizzazione catalogo YouTube\n"
-        "• /ytplaylists — Avvia subito l'audit e riordino playlist YouTube\n"
-        "• /ytschedule — Verifica video privati e propone programmazione (≥24h)\n"
-        "• /ytstats — Metriche e stato apprendimento YouTube Audit\n"
-        "• /pending — Riepilogo elementi in attesa (idee, audit, email, unsub)\n"
-        "• /genera — Genera brano al volo (canale | genere | prompt)\n"
-        "• /tracks — Ultimi brani generati con stats e voto\n"
-        "• /socialaudit — Avvia subito l'audit SEO Instagram &amp; TikTok\n"
-        "• /prompts — Versione e regole dei 4 auto-optimizer\n"
-        "• ok &lt;id&gt; / ko &lt;id&gt; — Approva o scarta al volo una proposta\n"
-        "• /optimize — Lancia subito l'auto-ottimizzazione prompt\n"
-        "• /costi — Report token e costi AI stimati (7gg / 30gg)\n"
-        "• /pulse — Invia subito il report settimanale unificato\n"
-        "• /help — Mostra questo menu"
-    )
-    tg_post("sendMessage", {"chat_id": chat_id, "text": text, "parse_mode": "HTML"})
+    usage = get_usage_stats(OWNER, REPO, _gh_headers())
+    text, markup = build_menu_message(usage)
+    tg_post("sendMessage", {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "reply_markup": markup,
+        "disable_web_page_preview": True,
+    })
+
+
+def handle_menu_command(chat_id):
+    handle_help_command(chat_id)
+
+
+def handle_syncmenu_command(chat_id):
+    usage = get_usage_stats(OWNER, REPO, _gh_headers(), force_refresh=True)
+    ok, count = sync_telegram_commands(usage, tg_post)
+    top = get_top_commands(usage, limit=5)
+    top_txt = ", ".join(f"/{it['cmd']} ({c}×)" for it, c in top) if top else "ordine default (nessun uso registrato ancora)"
+    if ok:
+        msg = (
+            f"🔄 <b>Menu comandi Telegram aggiornato ({count} comandi)!</b>\n"
+            f"⭐ <b>In cima:</b> {html.escape(top_txt)}\n"
+            f"<i>Se non li vedi subito, chiudi e riapri la chat Telegram.</i>"
+        )
+    else:
+        msg = "❌ Errore aggiornamento menu Telegram (<code>setMyCommands</code>)."
+    tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+
 
 def handle_callback(call):
     call_id = call["id"]
@@ -536,6 +551,47 @@ def handle_callback(call):
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
         except Exception as e:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
+
+    if action == "menu_sync":
+        usage = get_usage_stats(OWNER, REPO, _gh_headers(), force_refresh=True)
+        ok, count = sync_telegram_commands(usage, tg_post)
+        tg_post("answerCallbackQuery", {
+            "callback_query_id": call_id,
+            "text": f"✅ Menu Telegram aggiornato ({count} comandi)!" if ok else "❌ Errore sync menu.",
+        })
+        return
+
+    if action == "menu_run":
+        target_cmd = f"/{idea_id.lstrip('/').lower()}"
+        tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"▶️ Avvio {target_cmd}..."})
+        ctx = {
+            "owner": OWNER,
+            "repo": REPO,
+            "gh_headers": _gh_headers(),
+            "tg_post": tg_post,
+            "trigger_music_workflow": trigger_music_workflow,
+            "trigger_grok_translation": trigger_grok_translation,
+        }
+        if handle_extra_command(target_cmd, chat_id, ctx):
+            record_command_usage(target_cmd, OWNER, REPO, ctx["gh_headers"], tg_post_fn=tg_post)
+            return
+        direct_map = {
+            "/spese": handle_spese_command,
+            "/digest": handle_digest_command,
+            "/curators": handle_curators_command,
+            "/status": handle_status_command,
+            "/ideas": handle_ideas_command,
+            "/ytaudit": handle_ytaudit_command,
+            "/ytstats": handle_ytstats_command,
+            "/pulse": handle_pulse_command,
+        }
+        fn = direct_map.get(target_cmd)
+        if fn:
+            fn(chat_id)
+            record_command_usage(target_cmd, OWNER, REPO, _gh_headers(), tg_post_fn=tg_post)
+        else:
+            tg_post("sendMessage", {"chat_id": chat_id, "text": f"ℹ️ Usa il comando <code>{html.escape(target_cmd)}</code> in chat.", "parse_mode": "HTML"})
         return
 
     if action == "gm_read":
@@ -888,7 +944,10 @@ def handle_extra_message(msg):
         "trigger_music_workflow": trigger_music_workflow,
         "trigger_grok_translation": trigger_grok_translation,
     }
-    return handle_extra_command(text, chat_id, ctx)
+    handled = handle_extra_command(text, chat_id, ctx)
+    if handled:
+        record_command_usage(text, OWNER, REPO, ctx["gh_headers"], tg_post_fn=tg_post)
+    return handled
 
 def _remove_clicked_button_row(chat_id: int, message_id: int, raw_cb_data: str, orig_msg: dict | None = None):
     """Rimuove solo la riga cliccata dalla tastiera (o tutta la tastiera se non restano bottoni)."""
@@ -1151,22 +1210,35 @@ def webhook():
         if _is_authorized(uid):
             cmd = text.split()[0].split("@")[0].lower() if text.startswith("/") else ""
             chat_id = msg["chat"]["id"]
+            tracked_cmd = None
             if cmd == "/spese":
                 handle_spese_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/digest":
                 handle_digest_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/curators":
                 handle_curators_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/status":
                 handle_status_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/ideas":
                 handle_ideas_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/ytaudit":
                 handle_ytaudit_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/ytstats":
                 handle_ytstats_command(chat_id)
+                tracked_cmd = cmd
             elif cmd == "/pulse":
                 handle_pulse_command(chat_id)
-            elif cmd in ("/help", "/start"):
+                tracked_cmd = cmd
+            elif cmd == "/syncmenu":
+                handle_syncmenu_command(chat_id)
+            elif cmd in ("/menu", "/help", "/start"):
                 handle_help_command(chat_id)
+            if tracked_cmd:
+                record_command_usage(tracked_cmd, OWNER, REPO, _gh_headers(), tg_post_fn=tg_post)
     return "OK", 200
