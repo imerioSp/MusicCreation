@@ -64,12 +64,17 @@ class TestYtApplyMetadataFix(unittest.TestCase):
         parts = ycap.apply_single(proposal, "meta")
         self.assertIn("SEO+Config", parts)
 
-        first_body = mock_yt.videos().update.call_args_list[0].kwargs["body"]
+        update_bodies = [
+            c.kwargs["body"]
+            for c in mock_yt.videos().update.call_args_list
+            if "body" in c.kwargs
+        ]
+        self.assertGreaterEqual(len(update_bodies), 2)
+        first_body, second_body = update_bodies[0], update_bodies[1]
         self.assertNotIn("publishedAt", first_body["snippet"])
         self.assertNotIn("thumbnails", first_body["snippet"])
         self.assertEqual(first_body["snippet"]["defaultLanguage"], "it")
 
-        second_body = mock_yt.videos().update.call_args_list[1].kwargs["body"]
         self.assertNotIn("defaultLanguage", second_body["snippet"])
         self.assertNotIn("defaultAudioLanguage", second_body["snippet"])
 
