@@ -22,6 +22,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from pydantic import BaseModel
 
 import audio_video_variants as avv
+from core_utils import atomic_write_json, load_json_safe
 import shorts_retention_engine as sre
 import smart_scheduler
 from usage_tracker import RunUsageTracker
@@ -1008,17 +1009,18 @@ def _upload_single_video(
 def _record_youtube_ids_in_history(video_ids, song_data, channel_label, published_at=""):
     if not video_ids:
         return
-    history = []
-    if os.path.exists(HISTORY_FILE):
-        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
-            history = json.load(f)
+    history = load_json_safe(HISTORY_FILE, [])
+    if not isinstance(history, list):
+        history = []
     pub_iso = published_at or datetime.now(timezone.utc).isoformat()
     matched = False
     if IDEA_ID:
         for item in history:
-            if item.get("id") == IDEA_ID:
+            if isinstance(item, dict) and item.get("id") == IDEA_ID:
                 existing = item.get("youtube_video_ids", [])
-                item["youtube_video_ids"] = list(dict.fromkeys(existing + video_ids))
+                if not isinstance(existing, list):
+                    existing = []
+                item["youtube_video_ids"] = list(dict.fromkeys(existing + list(video_ids)))
                 item["prompt_version"] = _get_prompt_version()
                 item["bpm"] = song_data.get("bpm")
                 item["thumbnail_hook"] = song_data.get("thumbnail_hook")
@@ -1032,14 +1034,13 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
             "title": song_data.get("display_title", ""),
             "genre": song_data.get("style", ""),
             "status": "approved",
-            "youtube_video_ids": video_ids,
+            "youtube_video_ids": list(video_ids),
             "prompt_version": _get_prompt_version(),
             "bpm": song_data.get("bpm"),
             "thumbnail_hook": song_data.get("thumbnail_hook"),
             "yt_published_at": pub_iso,
         })
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(history, f, indent=2, ensure_ascii=False)
+    atomic_write_json(HISTORY_FILE, history)
 
 
 def _ensure_ai_disclosure_in_description(description: str) -> str:
