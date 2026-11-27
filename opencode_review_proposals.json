@@ -333,7 +333,7 @@
   },
   {
     "id": "oc_1795814848_2",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T21:27:28.632790+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -357,7 +357,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:08:35.863482+00:00"
   },
   {
     "id": "oc_1795814848_3",
@@ -386,5 +387,93 @@
     ],
     "recommended": "A",
     "selected_option": "A"
+  },
+  {
+    "id": "oc_1795817315_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Migrare tutte le scritture JSON residue ad atomic_write_json",
+    "context": "gmail_digest.py, send_curator_email.py, unsubscribe_service.py, generate_ideas.py, social_apply.py e audio_video_variants.py usano ancora json.dump diretto; un crash può corrompere stato persistente.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Migrazione completa",
+        "description": "Sostituire tutte le scritture dirette con atomic_write_json e aggiungere test. Alta affidabilità, rischio basso ma più file toccati."
+      },
+      {
+        "key": "B",
+        "label": "Solo file di stato critici",
+        "description": "Migrare solo pending_emails, pending_unsubscribes e history-related. Rischio minimo ma lascia copertura parziale."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817315_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Rimuovere i file placeholder vuoti alla radice",
+    "context": "I file Commento, Copertina, Miniatura e Monetizzazione sono vuoti e non hanno riferimenti nel codice o nei workflow; sembrano residui che confondono la struttura del repo.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Eliminare i placeholder",
+        "description": "Rimuovere i quattro file vuoti per pulire la radice. Zero impatto funzionale, ma verificare che non siano marker manuali."
+      },
+      {
+        "key": "B",
+        "label": "Documentarne lo scopo",
+        "description": "Mantenerli e aggiungere un README che ne spieghi l'eventuale uso manuale. Nessuna modifica distruttiva."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817315_3",
+    "status": "pending",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Riorganizzare i moduli root in package tematici",
+    "context": "La radice contiene decine di moduli Python (main, gmail_digest, yt_*, social_*, prompt_*); una struttura a package migliorerebbe navigabilità ma richiede aggiornare import, test e workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Riorganizzazione graduale",
+        "description": "Creare package per area e spostare prima i moduli a basso accoppiamento. Basso rischio incrementale, tempi più lunghi."
+      },
+      {
+        "key": "B",
+        "label": "Riorganizzazione completa",
+        "description": "Spostare tutti i moduli in package in un'unica PR con aggiornamento globale degli import. Rapida ma alto rischio di regressioni."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817315_4",
+    "status": "pending",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Scindere tests/test_main.py per area funzionale",
+    "context": "tests/test_main.py raccoglie test su upload, miniature, disclosure AI, storia e utility; un file così misto è meno leggibile e più soggetto a conflitti.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Split per area",
+        "description": "Creare test_main_upload.py, test_main_history.py e test_main_content.py mantenendo i test invariati. Migliora chiarezza senza cambiare codice produttivo."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere unico file",
+        "description": "Lasciare tutto in test_main.py per evitare spostamenti. Nessun beneficio strutturale ma zero rischio di import errati."
+      }
+    ],
+    "recommended": "A"
   }
 ]
