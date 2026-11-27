@@ -11,6 +11,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 import requests
 
+import ai_config
 import notify_buffer as nb
 from usage_tracker import RunUsageTracker
 
@@ -269,14 +270,21 @@ def generate_caption_proposal(
         '5) Zero parentesi di regia AI o Markdown (**). 6) Preserva eventuali URL.'
     )
 
+    sys_soc = (
+        f'SMM & SEO Specialist per "{artist}" su {platform.upper()}.\n'
+        f'REGOLE:{json.dumps(rules, ensure_ascii=False, separators=(",", ":"))}\n'
+        "Mantieni la lingua originale, zero hashtag spam (#fyp/#viral/#reels), preserva eventuali URL e rispetta lo schema JSON."
+    )
+
     def _run():
-        r = _get_genai_client().models.generate_content(
-            model=TEXT_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=SocialCaptionProposal,
-            ),
+        cfg = ai_config.build_genai_config(
+            system_instruction=sys_soc,
+            response_schema=SocialCaptionProposal,
+            temperature=0.4,
+            thinking_budget=0,
+        )
+        r, _used_m = ai_config.generate_with_fallback(
+            _get_genai_client(), TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL
         )
         _UT.record_response(TEXT_MODEL, r, extra_kind="text")
         if r.parsed is not None:

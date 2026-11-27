@@ -10,6 +10,8 @@ USAGE_LOG_FILE = "ai_usage_log.json"
 DEFAULT_RATES_PER_1M = {
     "gemini-3.8-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
     "gemini-2.5-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
+    "gemini-2.5-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
+    "gemini-3.1-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
     "gemini-2.5-pro": {"in": 1.25, "out": 10.00, "cached": 0.3125},
     "gemini-3.1-flash-lite-image": {"in": 0.10, "out": 0.40, "cached": 0.025},
     "lyria-3.5": {"in": 0.0, "out": 0.0, "cached": 0.0},
@@ -46,7 +48,7 @@ class RunUsageTracker:
 
         billable_in = max(0, in_tok - cached_tok)
         rates = DEFAULT_RATES_PER_1M.get(m, {"in": 0.15, "out": 0.60, "cached": 0.0375})
-        is_text_flash = "flash" in m.lower() and "image" not in m.lower()
+        is_text_flash = "flash" in m.lower() and "image" not in m.lower() and "lite" not in m.lower()
         in_rate = _env_float("GEMINI_INPUT_PER_1M", rates["in"]) if is_text_flash else rates["in"]
         out_rate = _env_float("GEMINI_OUTPUT_PER_1M", rates["out"]) if is_text_flash else rates["out"]
         cached_rate = _env_float("GEMINI_CACHED_PER_1M", rates["cached"]) if is_text_flash else rates["cached"]
@@ -94,6 +96,7 @@ class RunUsageTracker:
         tot_calls = sum(b["calls"] for b in self.by_model.values())
         tot_in = sum(b["in_tokens"] for b in self.by_model.values())
         tot_out = sum(b["out_tokens"] for b in self.by_model.values())
+        tot_cached = sum(b["cached_tokens"] for b in self.by_model.values())
         tot_tok = sum(b["total_tokens"] for b in self.by_model.values())
         tot_usd = round(sum(b["cost_usd"] for b in self.by_model.values()), 5)
         fx = _env_float("USD_TO_EUR_RATE", 0.92)
@@ -104,6 +107,7 @@ class RunUsageTracker:
             "calls": tot_calls,
             "input_tokens": tot_in,
             "output_tokens": tot_out,
+            "cached_tokens": tot_cached,
             "total_tokens": tot_tok,
             "cost_usd": tot_usd,
             "cost_eur": tot_eur,
@@ -141,6 +145,16 @@ class RunUsageTracker:
             existing.append(s)
             with open(USAGE_LOG_FILE, "w", encoding="utf-8") as f:
                 json.dump(existing[-200:], f, indent=2, ensure_ascii=False)
+            budget_eur = _env_float("AI_MONTHLY_BUDGET_EUR", 0.0)
+            if budget_eur > 0:
+                ym = datetime.now(timezone.utc).strftime("%Y-%m")
+                month_eur = sum(
+                    float(e.get("cost_eur") or 0.0)
+                    for e in existing
+                    if isinstance(e, dict) and str(e.get("timestamp") or "").startswith(ym)
+                )
+                s["month_cost_eur"] = round(month_eur, 5)
+                s["month_budget_pct"] = round((month_eur / budget_eur) * 100.0, 1)
         except Exception as e:
             print(f"[!] Salvataggio {USAGE_LOG_FILE} non riuscito: {e}")
 
@@ -154,11 +168,14 @@ class RunUsageTracker:
         tg_tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
         tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
         if want_tg and tg_tok and tg_chat:
+            cache_s = f" | cache: {s.get('cached_tokens', 0)}" if s.get("cached_tokens") else ""
             lines = [
                 f"📊 <b>Consumo AI — <code>{html.escape(self.script_name)}</code></b>",
-                f"• Chiamate: <b>{s['calls']}</b> | Token totali: <b>{s['total_tokens']}</b> (in: {s['input_tokens']} / out: {s['output_tokens']})",
+                f"• Chiamate: <b>{s['calls']}</b> | Token: <b>{s['total_tokens']}</b> (in: {s['input_tokens']} / out: {s['output_tokens']}{cache_s})",
                 f"• Costo stimato: <b>${s['cost_usd']:.4f}</b> (~<b>€{s['cost_eur']:.4f}</b>)",
             ]
+            if s.get("month_budget_pct", 0) >= 80.0:
+                lines.append(f"⚠️ <b>Budget mese:</b> €{s.get('month_cost_eur', 0):.2f} ({s['month_budget_pct']}%)")
             for m_name, mb in s["by_model"].items():
                 lines.append(f"  ↳ <code>{html.escape(m_name)}</code>: {mb['total_tokens']} tok • ~€{mb['cost_eur']:.4f}")
             payload = {

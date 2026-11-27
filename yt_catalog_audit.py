@@ -14,6 +14,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+import ai_config
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -314,15 +315,14 @@ Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientat
 """
 
     def _run_meta():
-        r = client.models.generate_content(
-            model=TEXT_MODEL,
-            contents=meta_prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=MetaPromptUpdate,
-            ),
+        cfg = ai_config.build_genai_config(
+            system_instruction='Sei un Meta-Ottimizzatore SEO YouTube per "spim ai project" e "ItPhonk". Rispetta rigorosamente lo schema JSON.',
+            response_schema=MetaPromptUpdate,
+            temperature=0.25,
+            thinking_budget=0,
         )
-        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
+        r, used_m = ai_config.generate_with_fallback(client, TEXT_MODEL, meta_prompt, config=cfg, fallback_model=TEXT_MODEL)
+        _UT.record_response(used_m, r, extra_kind="text")
         if not r.text:
             raise ValueError("MetaPromptUpdate risposta vuota.")
         return MetaPromptUpdate.model_validate_json(r.text)
@@ -632,18 +632,20 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
         compact_thumb_bytes = buf_v.getvalue()
 
         def _run_check():
-            r = client.models.generate_content(
-                model=TEXT_MODEL,
-                contents=[
-                    types.Part.from_bytes(data=compact_thumb_bytes, mime_type="image/jpeg"),
-                    prompt,
-                ],
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=ExistingThumbnailCheck,
-                ),
+            cfg = ai_config.build_genai_config(
+                system_instruction="Valutatore CTR miniature YouTube 16:9 musicali. Rispondi already_optimized=True solo se gia nitida, leggibile e ad alto contrasto.",
+                response_schema=ExistingThumbnailCheck,
+                temperature=0.1,
+                thinking_budget=0,
             )
-            _UT.record_response(TEXT_MODEL, r, extra_kind="text")
+            r, used_m = ai_config.generate_with_fallback(
+                client,
+                ai_config.LITE_MODEL,
+                [types.Part.from_bytes(data=compact_thumb_bytes, mime_type="image/jpeg"), prompt],
+                config=cfg,
+                fallback_model=TEXT_MODEL,
+            )
+            _UT.record_response(used_m, r, extra_kind="text")
             if not r.text:
                 raise ValueError("Risposta verifica miniatura vuota.")
             return ExistingThumbnailCheck.model_validate_json(r.text)
@@ -696,16 +698,23 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
    - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
 
+    sys_vid = (
+        f'Sei un YouTube Growth Strategist per "{v["channel"]}" ("spim ai project" = traduzioni multilingua/dance/meme; '
+        '"ItPhonk" = Brazilian Funk/Italian Phonk/Drift Phonk).\n'
+        f'LINEE GUIDA CANALE:{json.dumps(ch_rules, ensure_ascii=False, separators=(",", ":"))}\n'
+        + ("" if v["is_short"] else f'LINEE GUIDA COVER:{json.dumps(thumb_rules, ensure_ascii=False, separators=(",", ":"))}\n')
+        + "Mantieni sempre tutti gli URL esistenti, rimuovi note tra parentesi (...) dai lyrics e restituisci JSON conforme allo schema."
+    )
+
     def _run_prop():
-        r = client.models.generate_content(
-            model=TEXT_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=VideoOptimizationProposal,
-            ),
+        cfg = ai_config.build_genai_config(
+            system_instruction=sys_vid,
+            response_schema=VideoOptimizationProposal,
+            temperature=0.35,
+            thinking_budget=0,
         )
-        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
+        r, used_m = ai_config.generate_with_fallback(client, TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL)
+        _UT.record_response(used_m, r, extra_kind="text")
         if not r.text:
             raise ValueError("VideoOptimizationProposal risposta vuota.")
         return VideoOptimizationProposal.model_validate_json(r.text)
@@ -1161,15 +1170,14 @@ REGOLE SEO OBBLIGATORIE:
 """
 
     def _run_ch():
-        r = client.models.generate_content(
-            model=TEXT_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=ChannelOptimizationProposal,
-            ),
+        cfg = ai_config.build_genai_config(
+            system_instruction=f'YouTube Channel SEO Strategist per canale "{ch_key}". Restituisci JSON rigoroso.',
+            response_schema=ChannelOptimizationProposal,
+            temperature=0.25,
+            thinking_budget=0,
         )
-        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
+        r, used_m = ai_config.generate_with_fallback(client, TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL)
+        _UT.record_response(used_m, r, extra_kind="text")
         if not r.text:
             raise ValueError("ChannelOptimizationProposal risposta vuota.")
         return ChannelOptimizationProposal.model_validate_json(r.text)

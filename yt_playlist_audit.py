@@ -25,6 +25,7 @@ except ImportError:
     def Field(default=None, **kwargs):
         return default
 
+import ai_config
 import yt_audit_common as yac
 from usage_tracker import RunUsageTracker
 
@@ -325,15 +326,14 @@ def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list
     )
 
     def _call():
-        resp = client.models.generate_content(
-            model=TEXT_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=PlaylistAuditPlan,
-            ),
+        cfg = ai_config.build_genai_config(
+            system_instruction=f"YouTube Channel Manager SEO per {channel_focus} Usa SOLO id video presenti in input. Max 15-18 operazioni.",
+            response_schema=PlaylistAuditPlan,
+            temperature=0.2,
+            thinking_budget=0,
         )
-        _UT.record_response(TEXT_MODEL, resp, extra_kind="text")
+        resp, used_m = ai_config.generate_with_fallback(client, TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL)
+        _UT.record_response(used_m, resp, extra_kind="text")
         if resp.parsed is None:
             raise ValueError("Risposta Gemini vuota (parsed=None).")
         return resp.parsed
