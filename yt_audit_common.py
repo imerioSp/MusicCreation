@@ -8,7 +8,7 @@ import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
-from yt_description import URL_RE, sanitize_youtube_description
+from yt_description import sanitize_youtube_description
 
 PROPOSALS_FILE = "yt_audit_proposals.json"
 HISTORY_FILE = "yt_audit_history.json"

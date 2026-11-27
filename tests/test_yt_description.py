@@ -59,6 +59,24 @@ class TestSanitizeYoutubeDescription(unittest.TestCase):
         self.assertLessEqual(len(out), 5000)
         self.assertIn(AI_DISCLOSURE_NOTE, out)
 
+    def test_combines_links_and_disclosure_keeping_body(self):
+        url = "https://open.spotify.com/track/abc123"
+        out = sanitize_youtube_description(
+            "Nuova descrizione SEO",
+            original_description=f"Ascolta {url}",
+            ensure_ai_disclosure=True,
+        )
+        self.assertTrue(out.startswith("Nuova descrizione SEO"))
+        self.assertIn(url, out)
+        self.assertIn(AI_DISCLOSURE_NOTE, out)
+        self.assertLessEqual(len(out), 5000)
+
+    def test_links_are_deduplicated_in_original_order(self):
+        orig = "https://a.com/1 https://a.com/2 https://a.com/1"
+        out = sanitize_youtube_description("Nuovo", original_description=orig)
+        self.assertEqual(out.count("https://a.com/1"), 1)
+        self.assertLess(out.index("https://a.com/1"), out.index("https://a.com/2"))
+
     def test_custom_max_chars(self):
         out = sanitize_youtube_description("x" * 100, max_chars=10)
         self.assertEqual(len(out), 10)
