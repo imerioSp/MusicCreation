@@ -729,14 +729,14 @@
   },
   {
     "id": "u_1795758957_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795758957,
     "account": "imerio91@gmail.com",
     "sender_name": "Google Play",
     "sender_email": "googleplaypromo-noreply@google.com",
     "sample_subject": "Scopri le offerte della Cyber Week sui migliori brand di carte regalo digitali ⚡",
     "reason": "Email promozionali commerciali su carte regalo e Cyber Week.",
-    "unsubscribe_url": "https://myaccount.google.com/communication-preferences/auto/unsubscribe/gt/AGSJxQyLVQlc3wS15O8e2ugumE1rCJLLJArow0XMtU_VUVT03hssfo8Agkqtdz1BqW0QHAoFDUdyHyn1tI3P9TCpc0g1i9Z5sKMykB115-AYmn4pHhMepSpidb4XGfobcKflMPaaGrj3yMqVhKEQauEVFvOFl3ZRJIY1KLjWoHOstyPG0dAxn3Z7dVLljYjWYe5I04uDooSBMBFTkbChGyFHGNh92nLlkMJKXnCATyzBJUauZ8Rq7A?utm_source=gm_header&utm_medium=email",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
