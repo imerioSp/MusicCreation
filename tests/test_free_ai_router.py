@@ -188,5 +188,56 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         self.assertEqual(picked[0], "baidu/ernie-5.5-flash-preview:free")
         far._RUNTIME_HEALTH.clear()
 
+
+    def test_image_generation_uses_openrouter_free_first_and_returns_gemini_inline_data(self):
+        import base64
+        fake_png = b"\x89PNG\r\n\x1a\n" + (b"\x00" * 400)
+        or_img_reply = {
+            "data": [{"b64_json": base64.b64encode(fake_png).decode("ascii"), "media_type": "image/png"}],
+            "usage": {"prompt_tokens": 20, "completion_tokens": 0, "total_tokens": 20},
+        }
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test"}):
+            with patch("free_ai_router.discover_openrouter_free_image_models", return_value=[{"id": "recraft/recraft-v4.1-flash-v2:free", "endpoint": "images"}]):
+                with patch("free_ai_router._http_post_json", return_value=or_img_reply) as mock_post:
+                    resp, used = far.generate_with_free_cascade(
+                        lambda: (_ for _ in ()).throw(AssertionError("Gemini non doveva essere chiamato")),
+                        model="gemini-3.1-flash-lite-image",
+                        contents="Generate a 1:1 phonk album cover",
+                        task_kind="image_gen",
+                    )
+        self.assertEqual(resp.provider, "openrouter_free")
+        self.assertEqual(used, "openrouter/recraft/recraft-v4.1-flash-v2:free")
+        self.assertIn("openrouter.ai/api/v1/images", mock_post.call_args.args[0])
+        self.assertEqual(resp.candidates[0].content.parts[0].inline_data.data, fake_png)
+
+        ut = RunUsageTracker("main.py")
+        ut.record_response("gemini-3.1-flash-lite-image", resp, extra_kind="image")
+        self.assertEqual(ut.summary()["cost_usd"], 0.0)
+
+    def test_image_generation_falls_back_to_gemini_when_no_free_image_models_active(self):
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test"}):
+            with patch("free_ai_router.discover_openrouter_free_image_models", return_value=[]):
+                resp, used = far.generate_with_free_cascade(
+                    lambda: (MagicMock(text="gemini-cover"), "gemini-3.1-flash-lite-image"),
+                    model="gemini-3.1-flash-lite-image",
+                    contents="Album cover prompt",
+                    task_kind="image_gen",
+                )
+        self.assertEqual(used, "gemini-3.1-flash-lite-image")
+        self.assertEqual(resp.text, "gemini-cover")
+
+    def test_image_generation_falls_back_to_gemini_on_openrouter_error(self):
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test"}):
+            with patch("free_ai_router.discover_openrouter_free_image_models", return_value=[{"id": "demo/img:free", "endpoint": "images"}]):
+                with patch("free_ai_router._http_post_json", side_effect=RuntimeError("HTTP 429")):
+                    resp, used = far.generate_with_free_cascade(
+                        lambda: (MagicMock(text="gemini-fallback-cover"), "gemini-3.1-flash-lite-image"),
+                        model="gemini-3.1-flash-lite-image",
+                        contents="Album cover prompt",
+                        task_kind="image_gen",
+                    )
+        self.assertEqual(used, "gemini-3.1-flash-lite-image")
+        self.assertEqual(resp.text, "gemini-fallback-cover")
+
 if __name__ == "__main__":
     unittest.main()

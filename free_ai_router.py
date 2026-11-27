@@ -396,18 +396,344 @@ def _cfg_get(config: Any, key: str, default: Any = None) -> Any:
     return getattr(config, key, default)
 
 
-def _config_requires_gemini_media(model: str, config: Any, task_kind: str) -> bool:
-    """Identifica generazione audio/canzoni (Lyria) o generazione immagini che richiedono Gemini diretto."""
-    if str(task_kind or "").lower() in ("audio", "music", "song_audio", "image", "image_gen", "media_gemini"):
+def _config_requires_gemini_audio_or_video(model: str, config: Any, task_kind: str) -> bool:
+    """Generazione audio/sound canzoni (Lyria) o video: resta diretta su Gemini per preservare la qualità."""
+    if str(task_kind or "").lower() in ("audio", "music", "song_audio", "video", "audio_gemini"):
         return True
     m_low = str(model or "").lower()
-    if any(k in m_low for k in ("lyria", "imagen", "-image", "veo", "music")):
+    if any(k in m_low for k in ("lyria", "veo", "music")):
         return True
     mods = _cfg_get(config, "response_modalities") or []
     for mod in mods:
-        if str(mod).upper() in ("IMAGE", "AUDIO", "VIDEO"):
+        if str(mod).upper() in ("AUDIO", "VIDEO"):
             return True
     return False
+
+
+def _is_image_generation_request(model: str, config: Any, task_kind: str) -> bool:
+    """Identifica le richieste di generazione immagini (copertine, miniature)."""
+    if str(task_kind or "").lower() in ("image", "image_gen", "cover_image", "thumbnail"):
+        return True
+    m_low = str(model or "").lower()
+    if any(k in m_low for k in ("imagen", "-image")):
+        return True
+    mods = _cfg_get(config, "response_modalities") or []
+    for mod in mods:
+        if str(mod).upper() == "IMAGE":
+            return True
+    return False
+
+
+def _config_requires_gemini_media(model: str, config: Any, task_kind: str) -> bool:
+    """Retrocompatibilità: ora solo audio/video saltano il router OpenRouter Free."""
+    return _config_requires_gemini_audio_or_video(model, config, task_kind)
+
+
+def _extract_prompt_text_for_image(contents: Any) -> str:
+    if isinstance(contents, str):
+        return contents.strip()
+    if isinstance(contents, (list, tuple)):
+        parts = []
+        for item in contents:
+            if isinstance(item, str):
+                parts.append(item.strip())
+            elif isinstance(getattr(item, "text", None), str):
+                parts.append(item.text.strip())
+        return "\n".join(x for x in parts if x).strip()
+    return str(contents or "").strip()
+
+
+def _infer_image_aspect_ratio(prompt_text: str, config: Any = None) -> str:
+    cfg_ar = _cfg_get(config, "aspect_ratio")
+    if cfg_ar:
+        return str(cfg_ar).strip()
+    low = (prompt_text or "").lower()
+    if "16:9" in low or "1280x720" in low or "1920x1080" in low or "thumbnail" in low or "miniatura" in low:
+        return "16:9"
+    if "9:16" in low or "shorts" in low or "vertical" in low:
+        return "9:16"
+    return "1:1"
+
+
+def _detect_raster_image_mime(raw_bytes: bytes) -> str | None:
+    """Verifica che i byte ricevuti siano una vera immagine raster (PNG/JPEG/WebP) e non SVG/HTML/testo."""
+    if not raw_bytes or len(raw_bytes) < 256:
+        return None
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _is_zero_priced_openrouter_item(item: dict) -> bool:
+    mid = str(item.get("id") or "").strip()
+    if not mid:
+        return False
+    if mid.endswith(":free"):
+        return True
+    pricing = item.get("pricing") or {}
+    if not isinstance(pricing, dict) or not pricing:
+        return False
+    vals = []
+    for k in ("prompt", "completion", "image", "request"):
+        if k in pricing and pricing[k] is not None and str(pricing[k]).strip() != "":
+            try:
+                vals.append(float(pricing[k]))
+            except (TypeError, ValueError):
+                return False
+    return bool(vals) and all(v == 0.0 for v in vals)
+
+
+def _fetch_openrouter_free_image_catalog(force_refresh: bool = False) -> list[dict]:
+    """
+    Interroga a runtime i cataloghi immagine di OpenRouter:
+      1) GET /api/v1/images/models (endpoint dedicato POST /api/v1/images)
+      2) GET /api/v1/models?output_modalities=image (endpoint chat/completions con modalities=["image","text"])
+    Restituisce solo modelli a costo 0 (:free).
+    """
+    ttl = _get_cache_ttl()
+    now = time.monotonic()
+    cached = _MODEL_CATALOG_CACHE.get("openrouter_image")
+    if not force_refresh and ttl > 0 and cached and (now - cached[0]) < ttl:
+        return list(cached[1])
+
+    found: dict[str, dict] = {}
+
+    # 1) Dedicated Image Models API
+    try:
+        data = _http_get_json(f"{OPENROUTER_BASE_URL}/images/models", timeout=8)
+        for item in data.get("data") or []:
+            if not isinstance(item, dict) or not _is_zero_priced_openrouter_item(item):
+                continue
+            mid = str(item.get("id") or "").strip()
+            if "vector" in mid.lower():
+                continue
+            found[mid] = {"id": mid, "endpoint": "images"}
+    except Exception:
+        pass
+
+    # 2) Models API filtered by output_modalities=image
+    try:
+        data = _http_get_json(f"{OPENROUTER_BASE_URL}/models?output_modalities=image", timeout=8)
+        for item in data.get("data") or []:
+            if not isinstance(item, dict) or not _is_zero_priced_openrouter_item(item):
+                continue
+            mid = str(item.get("id") or "").strip()
+            if not mid or mid in found or "vector" in mid.lower():
+                continue
+            found[mid] = {"id": mid, "endpoint": "chat"}
+    except Exception:
+        pass
+
+    catalog = list(found.values())
+    _MODEL_CATALOG_CACHE["openrouter_image"] = (now, catalog)
+    return catalog
+
+
+def discover_openrouter_free_image_models(max_models: int = 3, *, force_refresh: bool = False) -> list[dict]:
+    """Seleziona a runtime i migliori modelli immagine gratuiti disponibili su OpenRouter."""
+    override = os.environ.get("OPENROUTER_FREE_IMAGE_MODEL", "").strip()
+    catalog = _fetch_openrouter_free_image_catalog(force_refresh=force_refresh)
+
+    def _img_score(item: dict) -> float:
+        mid = str(item.get("id") or "").lower()
+        sc = 50.0
+        if item.get("endpoint") == "images":
+            sc += 8.0
+        for tok, bonus in (
+            ("flux", 20.0),
+            ("seedream", 18.0),
+            ("gpt-image", 18.0),
+            ("gemini", 16.0),
+            ("imagen", 16.0),
+            ("recraft", 14.0),
+            ("riverflow", 12.0),
+        ):
+            if tok in mid:
+                sc += bonus
+        sc += _health_adjustment("openrouter_free_image", item["id"])
+        return sc
+
+    ranked = sorted(catalog, key=_img_score, reverse=True)[:max_models]
+    if override:
+        ov_entry = {"id": override, "endpoint": "images"}
+        ranked = [ov_entry] + [x for x in ranked if x["id"] != override]
+    return ranked
+
+
+def _decode_data_uri_or_b64(raw_val: str) -> bytes | None:
+    s = str(raw_val or "").strip()
+    if not s:
+        return None
+    if s.startswith("data:") and ";base64," in s:
+        s = s.split(";base64,", 1)[1]
+    if s.startswith(("http://", "https://")):
+        if os.environ.get("TESTING") == "1" and os.environ.get("FREE_AI_ROUTER_ALLOW_HTTP") != "1":
+            raise RuntimeError(f"BLOCCATO: download immagine reale {s} durante i test unitari.")
+        r = requests.get(s, timeout=30)
+        r.raise_for_status()
+        return r.content
+    try:
+        return base64.b64decode(s)
+    except Exception:
+        return None
+
+
+def _build_gemini_compatible_image_response(
+    img_bytes: bytes,
+    mime_type: str,
+    *,
+    model_id: str,
+    usage: dict | None = None,
+) -> UnifiedAIResponse:
+    label_model = model_id if model_id.startswith("openrouter/") else f"openrouter/{model_id}"
+    u = usage or {}
+    resp = UnifiedAIResponse(
+        "",
+        parsed=None,
+        provider="openrouter_free",
+        model_used=label_model,
+        prompt_tokens=int(u.get("prompt_tokens") or 0),
+        completion_tokens=int(u.get("completion_tokens") or 0),
+        total_tokens=int(u.get("total_tokens") or 0),
+    )
+    part = SimpleNamespace(
+        inline_data=SimpleNamespace(data=img_bytes, mime_type=mime_type),
+        text=None,
+    )
+    resp.candidates = [SimpleNamespace(content=SimpleNamespace(parts=[part]))]
+    return resp
+
+
+def _call_openrouter_image_model(
+    *,
+    api_key: str,
+    model_entry: dict,
+    prompt_text: str,
+    aspect_ratio: str = "1:1",
+    timeout: int = 90,
+) -> UnifiedAIResponse:
+    model_id = str(model_entry["id"])
+    endpoint = str(model_entry.get("endpoint") or "images")
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://github.com/imerioSp/MusicCreation",
+        "X-Title": "MusicCreation",
+    }
+    t0 = time.monotonic()
+    try:
+        img_bytes = None
+        usage = {}
+
+        if endpoint == "images":
+            payload = {
+                "model": model_id,
+                "prompt": prompt_text,
+                "aspect_ratio": aspect_ratio,
+                "output_format": "png",
+            }
+            try:
+                data = _http_post_json(f"{OPENROUTER_BASE_URL}/images", headers=headers, payload=payload, timeout=timeout)
+            except Exception as exc:
+                if "400" in str(exc):
+                    data = _http_post_json(
+                        f"{OPENROUTER_BASE_URL}/images",
+                        headers=headers,
+                        payload={"model": model_id, "prompt": prompt_text},
+                        timeout=timeout,
+                    )
+                else:
+                    raise
+            usage = data.get("usage") or {}
+            items = data.get("data") or []
+            if items and isinstance(items[0], dict):
+                raw_b64 = items[0].get("b64_json") or items[0].get("url") or ""
+                img_bytes = _decode_data_uri_or_b64(raw_b64)
+        else:
+            payload = {
+                "model": model_id,
+                "messages": [{"role": "user", "content": prompt_text}],
+                "modalities": ["image", "text"],
+                "image_config": {"aspect_ratio": aspect_ratio},
+            }
+            try:
+                data = _http_post_json(
+                    f"{OPENROUTER_BASE_URL}/chat/completions", headers=headers, payload=payload, timeout=timeout
+                )
+            except Exception as exc:
+                if "400" in str(exc):
+                    payload.pop("image_config", None)
+                    data = _http_post_json(
+                        f"{OPENROUTER_BASE_URL}/chat/completions", headers=headers, payload=payload, timeout=timeout
+                    )
+                else:
+                    raise
+            usage = data.get("usage") or {}
+            choices = data.get("choices") or []
+            msg = (choices[0].get("message") or {}) if choices else {}
+            for img_item in msg.get("images") or []:
+                if isinstance(img_item, dict):
+                    url_val = (img_item.get("image_url") or {}).get("url") or img_item.get("url") or img_item.get("b64_json") or ""
+                    img_bytes = _decode_data_uri_or_b64(url_val)
+                    if img_bytes:
+                        break
+            if not img_bytes and isinstance(msg.get("content"), list):
+                for part in msg["content"]:
+                    if isinstance(part, dict):
+                        url_val = (part.get("image_url") or {}).get("url") or part.get("b64_json") or ""
+                        img_bytes = _decode_data_uri_or_b64(url_val)
+                        if img_bytes:
+                            break
+
+        mime = _detect_raster_image_mime(img_bytes or b"")
+        if not img_bytes or not mime:
+            raise ValueError(f"openrouter/{model_id}: nessuna immagine raster valida restituita")
+
+        record_runtime_health("openrouter_free_image", model_id, ok=True, latency_s=time.monotonic() - t0)
+        return _build_gemini_compatible_image_response(img_bytes, mime, model_id=model_id, usage=usage)
+    except Exception:
+        record_runtime_health("openrouter_free_image", model_id, ok=False, latency_s=time.monotonic() - t0)
+        raise
+
+
+def generate_image_with_openrouter_free_fallback(
+    gemini_call_fn,
+    *,
+    contents: Any = "",
+    config: Any = None,
+) -> tuple[Any, str]:
+    """
+    Generazione immagini con priorità ai modelli gratuiti OpenRouter (:free)
+    e fallback automatico su Gemini IMAGE_MODEL se nessun modello free è disponibile o fallisce.
+    """
+    or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    prompt_text = _extract_prompt_text_for_image(contents)
+    if or_key and prompt_text:
+        candidates = discover_openrouter_free_image_models(max_models=3)
+        aspect_ratio = _infer_image_aspect_ratio(prompt_text, config=config)
+        errors = []
+        for entry in candidates:
+            try:
+                resp = _call_openrouter_image_model(
+                    api_key=or_key,
+                    model_entry=entry,
+                    prompt_text=prompt_text,
+                    aspect_ratio=aspect_ratio,
+                )
+                print(f"🖼️ [Free AI Router] Immagine generata via OpenRouter Free ({resp.model_used}, €0.00)")
+                return resp, resp.model_used
+            except Exception as exc:
+                errors.append(f"{entry['id']}: {str(exc)[:100]}")
+        if errors:
+            print(f"🟡 [Free AI Router] Immagine OpenRouter Free fallita ({'; '.join(errors[:2])}), fallback su Gemini...")
+        else:
+            print("🟡 [Free AI Router] Nessun modello immagine :free attivo ora su OpenRouter, fallback su Gemini...")
+    return gemini_call_fn()
+
 
 
 def _serialize_contents_to_openai_user_content(contents: Any) -> tuple[bool, Any]:
@@ -614,10 +940,17 @@ def generate_with_free_cascade(
         not prefer_free
         or force_song_gemini
         or not is_free_router_enabled()
-        or _config_requires_gemini_media(model, config, task_kind)
+        or _config_requires_gemini_audio_or_video(model, config, task_kind)
     ):
         resp, used = gemini_call_fn()
         return resp, used
+
+    if _is_image_generation_request(model, config, task_kind):
+        return generate_image_with_openrouter_free_fallback(
+            gemini_call_fn,
+            contents=contents,
+            config=config,
+        )
 
     supported, user_content = _serialize_contents_to_openai_user_content(contents)
     if not supported:
