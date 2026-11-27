@@ -742,14 +742,14 @@
   },
   {
     "id": "u_1795758957_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795758957,
     "account": "imerio91@gmail.com",
     "sender_name": "Suggerimenti di amicizia di Facebook",
     "sender_email": "friendsuggestion@facebookmail.com",
     "sample_subject": "👤 Laura Cilly è un nuovo suggerimento di amicizia per te",
     "reason": "Notifiche automatiche di suggerimenti d'amicizia Facebook non rilevanti.",
-    "unsubscribe_url": "https://www.facebook.com/email/oneclick/unsubscribe?identifier=Afl8NeSLlySDDVPAGzKiFnFhvP0D1jjydVBH50pP0tIhruSw49Bwf7V0r01Pk60LBz6lFFVzYijnYfOLyXLt8fu0LdLXcQtYKfTNNHg_3cYVEnAu090qFQxW7DCkr7q_gSMC6SBBHNA96lNnPtV2SCgqhDmfCDXrOZcR-DUmlFPL_6k9EfGPJIosz1u7AyUrAzOftSqvgcG4SYTDSSMXHKdlC0_-IAFdIzH2rVdWMwJLcOyqA-Z50xp8EtQr-vAIgFdV-8WZjbm__Koo44yW77Djkw4oLdBbKwGFVaFqpjMQTc6nISKjI6svdB0aR1c",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
