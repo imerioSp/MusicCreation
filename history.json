@@ -317,5 +317,38 @@
     "market": "Italian",
     "id": "1795719060_3",
     "status": "approved"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Per Me È No Funk",
+    "summary": "Concept/Gancio vocale: Sfrutta l'iconico catchphrase TV di Mara Maionchi ('Per me è... NO!'), immediatamente riconoscibile nei primi 2 secondi e perfetto per i formati meme, gaming clutch e gym transformation su TikTok/Shorts. BPM/Stile: 130 BPM, Brazilian Phonk / Baile Funk con 808 distorto e cowbell metallico favela style; il vocal chop ritmico ('Per-per-per me è NO!') funge da pre-drop prima di un'esplosione ritmica ad alta conversione su Spotify. Finestra: evergreen cult della TV italiana, ideale per diventare audio virale da edit.",
+    "prompt": "Aggressive Brazilian Funk and Italian Phonk, 130 BPM. Heavy distorted 808 sub bass, raw syncopated Baile funk percussion, sharp Brazilian cowbell riff, punchy rimshots. Lead vocal features an iconic, authoritative Italian voice shouting 'Per me è no! Assolutamente no!', chopped and gated into a syncopated vocal stutter right before a massive, explosive phonk drop. High adrenaline, gym workout aesthetic, gritty distortion, sidechain pump.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795805014_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Crookie",
+    "summary": "Concept/Gancio food: Cavalca il celeberrimo ibrido culinario croissant + cookie ('Crookie') che domina FoodTok e i food review shorts internazionali. Hook vocale: voce femminile pitched/hyperpop ultra-ripetitiva ('Crookie, Crookie, warm and gooey, crispy croissant cookie!'). BPM/Stile: 148 BPM, Eurodance / Meme Dance con cassa dritta 90s e bassline martellante. Titolo esatto alla query di ricerca per capitalizzare milioni di impression organiche su TikTok e Spotify. Finestra residua: trend consolidato e stabile nei dessert virali, ottimo potenziale per superare rapidamente 1.000 stream organici.",
+    "prompt": "High-energy Eurodance and Meme Dance, 148 BPM. Cheerful 90s rave piano chords, bouncy rolling offbeat bassline, driving four-on-the-floor kick, snappy claps. Fast hyperpop female chipmunk vocals chanting the ultra-catchy repetitive hook 'Crookie, Crookie, warm and gooey, croissant plus a cookie, give me that Crookie!'. Uplifting hands-up festival energy, playful brass stabs, hyper-addictive melody crafted for loopable short-form video content.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795805014_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Si Antes Te Hubiera Conocido (Adattamento Italiano Dance)",
+    "summary": "Concept/Adattamento: Riadattamento in metrica italiana del mega-tormentone estivo/autunnale di Karol G ('¿Qué hubiera sido si antes te hubiera conocido...'), riarrangiato in chiave Slap House / Commercial Dance a 128 BPM. Saturazione mercati: mercato italiano (IT) prioritario con altissima richiesta di club version cantabili e zero cover dance di livello; mercato ceco (CS) ideale per release parallela ('Kdybych tě znal dřív') data la concorrenza locale bassissima; mercati bonus a saturazione zero: Albanese (SQ) e Polacco (PL). Strategia: Short incentrato sul drop del ritornello (0:15) con kinetic typography che converte al video completo su YouTube con extended mix e visualizer estivo.",
+    "prompt": "Uplifting Commercial Dance Pop and Slap House, 128 BPM. Deep bouncy slap bassline, tight modern dance kick, atmospheric tropical plucks, catchy guitar riffs. Bright, polished Italian female pop vocals singing an energetic and melodic Italian dance adaptation of the chorus of 'Si Antes Te Hubiera Conocido' ('Cosa sarebbe stato se ti avessi conosciuto prima, staresti ballando qui con me'). Anthemic festival drops, crisp vocal chops, clean radio-ready mastering.",
+    "genre": "Pop / Dance",
+    "market": "Italian",
+    "id": "1795805014_3",
+    "status": "proposed"
   }
 ]

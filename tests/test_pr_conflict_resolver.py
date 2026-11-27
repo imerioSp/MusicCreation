@@ -22,6 +22,9 @@ from api import webhook as wh
 class TestPrConflictResolver(unittest.TestCase):
     def setUp(self):
         self.client = wh.app.test_client()
+        auto_merge_patcher = patch.object(pcr, "AUTO_MERGE_AFTER_RESOLVE", False)
+        auto_merge_patcher.start()
+        self.addCleanup(auto_merge_patcher.stop)
 
     @patch("pr_conflict_resolver.ocr._run_cmd")
     def test_list_conflicting_prs_detects_dirty_and_resolves_unknown(self, mock_cmd):
