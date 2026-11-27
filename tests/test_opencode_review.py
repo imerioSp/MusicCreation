@@ -270,5 +270,41 @@ class TestOpenCodeIntegration(unittest.TestCase):
         mock_comment.assert_called_once()
         mock_merge.assert_called_once_with("12")
 
+
+    @patch("opencode_reviewer.time.sleep")
+    @patch("opencode_reviewer._run_cmd")
+    @patch("opencode_reviewer.get_pr_status", return_value={"state": "OPEN", "mergeStateStatus": "BEHIND"})
+    def test_merge_pull_request_updates_behind_branch_and_falls_back_to_auto(self, _st, mock_cmd, _sleep):
+        mock_cmd.side_effect = [
+            MagicMock(returncode=0, stdout="updated", stderr=""),          # gh pr update-branch
+            MagicMock(returncode=1, stdout="", stderr="checks pending"),   # --squash
+            MagicMock(returncode=1, stdout="", stderr="checks pending"),   # --merge
+            MagicMock(returncode=0, stdout="auto-merge enabled", stderr=""),  # --auto --squash
+        ]
+        ok, msg = ocr.merge_pull_request("42")
+        self.assertTrue(ok)
+        self.assertIn("auto-merge", msg.lower())
+        self.assertEqual(mock_cmd.call_args_list[0].args[0][:3], ["gh", "pr", "update-branch"])
+
+    @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
+    @patch("opencode_reviewer._run_cmd")
+    def test_reconcile_stale_opencode_prs_merges_clean_and_closes_old_dirty(self, mock_cmd, mock_merge):
+        mock_cmd.side_effect = [
+            MagicMock(
+                returncode=0,
+                stdout=json.dumps([
+                    {"number": 10, "headRefName": "opencode/all-1", "updatedAt": "2026-11-27T10:00:00Z", "mergeStateStatus": "CLEAN"},
+                    {"number": 11, "headRefName": "opencode/all-old", "updatedAt": "2026-10-01T10:00:00Z", "mergeStateStatus": "DIRTY"},
+                    {"number": 12, "headRefName": "feature/human", "updatedAt": "2026-10-01T10:00:00Z", "mergeStateStatus": "DIRTY"},
+                ]),
+                stderr="",
+            ),
+            MagicMock(returncode=0, stdout="closed", stderr=""),
+        ]
+        acts = ocr.reconcile_stale_opencode_prs(max_age_days=7)
+        self.assertEqual(len(acts), 2)
+        mock_merge.assert_called_once_with("10")
+        self.assertEqual(mock_cmd.call_args_list[1].args[0][:4], ["gh", "pr", "close", "11"])
+
 if __name__ == "__main__":
     unittest.main()

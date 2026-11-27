@@ -4,23 +4,30 @@ on:
   push:
     branches: [ main ]
   pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ci-tests-${{ github.ref }}
+  group: unit-tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: 'pip'
-      - run: pip install -r requirements.txt flask
-      - env:
+      - name: Install dependencies
+        run: run: pip install -r requirements.txt flask
+      - name: Run unittest suite (zero AI tokens)
+        env:
           TESTING: "1"
           OPENCODE_LLM_ROUTER: "0"
           GOOGLE_API_KEY: "test-key-no-ai-calls"
