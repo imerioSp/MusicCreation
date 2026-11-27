@@ -1045,7 +1045,13 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
 def _ensure_ai_disclosure_in_description(description: str) -> str:
     desc = str(description or "").strip()
     low = desc.lower()
-    if "creato con ia" in low or "creato con ai" in low or "ai-generated" in low or "strumenti di ia" in low:
+    if (
+        "creato con ia" in low
+        or "creato con ai" in low
+        or "ai-generated" in low
+        or "strumenti di ia" in low
+        or "strumenti di intelligenza artificiale" in low
+    ):
         return desc[:5000]
     note = "⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI)."
     if not desc:
