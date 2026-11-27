@@ -1,7 +1,6 @@
 import html
 import json
 import os
-import py_compile
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,12 +8,30 @@ from pathlib import Path
 import opencode_reviewer as ocr
 from core_utils import atomic_write_json, load_json_safe
 
+
+def _env_int(name: str, default: int) -> int:
+    """Legge un intero da env con fallback sicuro su valore non numerico."""
+    try:
+        return int(os.environ.get(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _prompt_literal(value: object, max_chars: int = 200) -> str:
+    """Normalizza testo non attendibile evitando che newline/istruzioni injectino il prompt."""
+    flat = re.sub(r"[\r\n\t]+", " ", str(value or "")).strip()
+    return flat[:max_chars]
+
+
 PR_NUMBER = os.environ.get("PR_NUMBER", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
 AUTO_MERGE_AFTER_RESOLVE = os.environ.get("AUTO_MERGE_AFTER_RESOLVE", "0").strip().lower() in ("1", "true", "yes")
-MAX_PRS_PER_RUN = int(os.environ.get("MAX_CONFLICT_PRS_PER_RUN", "5"))
+MAX_PRS_PER_RUN = max(1, _env_int("MAX_CONFLICT_PRS_PER_RUN", 5))
 
-_CONFLICT_MARKER_RE = re.compile(r"^(?:<{7}(?:\s|$)|={7}$|>{7}(?:\s|$))", re.MULTILINE)
+# Riconosce i marker git non ambigui (inizio/fine conflitto e base diff3).
+# La linea di soli "=======" è volutamente esclusa: è identica all'underline
+# setext del Markdown e genererebbe falsi positivi su README/documentazione.
+_CONFLICT_MARKER_RE = re.compile(r"^(?:<{7}|>{7}|\|{7})(?:\s|$)", re.MULTILINE)
 
 
 def list_conflicting_prs(target_pr_number: str = "") -> list[dict]:
@@ -22,7 +39,7 @@ def list_conflicting_prs(target_pr_number: str = "") -> list[dict]:
     Individua le Pull Request aperte con conflitti di merge (CONFLICTING / DIRTY).
     Se GitHub restituisce mergeable=UNKNOWN, richiama `gh pr view` per forzare il calcolo.
     """
-    fields = "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,url,isDraft,isCrossRepository"
+    fields = "number,state,title,headRefName,baseRefName,mergeable,mergeStateStatus,url,isDraft,isCrossRepository"
     if target_pr_number:
         proc = ocr._run_cmd(["gh", "pr", "view", str(target_pr_number), "--json", fields], timeout=30)
         if proc.returncode != 0:
@@ -49,8 +66,10 @@ def list_conflicting_prs(target_pr_number: str = "") -> list[dict]:
             continue
         if pr.get("isDraft") or pr.get("isCrossRepository"):
             continue
+        if str(pr.get("state") or "OPEN").upper() != "OPEN":
+            continue
         num = str(pr.get("number") or "").strip()
-        if not num:
+        if not num.isdigit():
             continue
 
         mergeable = str(pr.get("mergeable") or "").upper()
@@ -120,11 +139,11 @@ def select_conflict_models_runtime(
 
 def build_conflict_resolution_prompt(pr: dict, conflicted_files: list[str]) -> str:
     """Costruisce un prompt chirurgico per risolvere i conflitti di merge preservando entrambe le modifiche."""
-    pr_num = pr.get("number", "?")
-    pr_title = pr.get("title", "")
-    head_ref = pr.get("headRefName", "")
-    base_ref = pr.get("baseRefName", "main")
-    files_list = "\n".join(f"- {f}" for f in conflicted_files)
+    pr_num = _prompt_literal(pr.get("number", "?"), 20)
+    pr_title = _prompt_literal(pr.get("title", ""), 200)
+    head_ref = _prompt_literal(pr.get("headRefName", ""), 100)
+    base_ref = _prompt_literal(pr.get("baseRefName", "main"), 100)
+    files_list = "\n".join(f"- {_prompt_literal(f, 200)}" for f in conflicted_files[:50])
 
     return (
         f"Sei un Senior Staff Python & DevOps Engineer. Devi risolvere i conflitti di git merge della Pull Request #{pr_num} "
@@ -162,21 +181,41 @@ def find_remaining_conflict_markers(file_paths: list[str]) -> list[str]:
 
 
 def verify_python_syntax(file_paths: list[str]) -> tuple[bool, str]:
-    """Verifica la compilazione sintattica di tutti i file .py coinvolti."""
+    """Verifica la compilazione sintattica di tutti i file .py coinvolti.
+
+    Usa ``compile()`` sulla sorgente per non lasciare artefatti ``.pyc`` nel
+    working tree (che verrebbero poi inclusi da ``git add -A``).
+    """
     for fp in file_paths or []:
-        if not str(fp).endswith(".py") or not Path(fp).is_file():
+        p = Path(fp)
+        if not str(fp).endswith(".py") or not p.is_file():
             continue
         try:
-            py_compile.compile(fp, doraise=True)
-        except py_compile.PyCompileError as exc:
+            compile(p.read_bytes(), fp, "exec")
+        except SyntaxError as exc:
             return False, f"SyntaxError in {fp}: {exc}"
+        except (OSError, ValueError) as exc:
+            return False, f"Impossibile compilare {fp}: {exc}"
     return True, "ok"
 
 
 def _abort_merge_safely() -> None:
     ocr._run_cmd(["git", "merge", "--abort"], timeout=30)
-    ocr._run_cmd(["git", "checkout", "--", "."], timeout=30)
+    # Ripristina i file tracciati e rimuove eventuali artefatti creati da OpenCode
+    # (nuovi file non tracciati), evitando contaminazioni tra PR successive.
+    ocr.rollback_working_tree_code()
     ocr._cleanup_report_file()
+
+
+def _discard_runtime_state_changes(conflicted_files: list[str]) -> None:
+    """Impedisce che file di stato runtime finiscano nel commit di risoluzione.
+
+    I file protetti che erano essi stessi in conflitto vengono lasciati intatti:
+    in quel caso la risoluzione fa parte del codice della PR.
+    """
+    protected = sorted(f for f in ocr.PROTECTED_STATE_FILES if f not in set(conflicted_files))
+    if protected:
+        ocr._run_cmd(["git", "checkout", "--", *protected], timeout=30)
 
 
 def resolve_single_pr_conflict(
@@ -190,6 +229,8 @@ def resolve_single_pr_conflict(
     head_ref = str(pr.get("headRefName") or "")
     base_ref = str(pr.get("baseRefName") or "main")
     pr_url = str(pr.get("url") or "")
+    if not pr_num.isdigit() or not head_ref or not base_ref:
+        return {"pr_number": pr_num, "resolved": False, "error": "PR senza numero/branch validi"}
 
     print(f"🔧 [Conflict Resolver] Analisi PR #{pr_num} ({head_ref} <- {base_ref})...")
 
@@ -264,9 +305,16 @@ def resolve_single_pr_conflict(
             "finché `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` passa al 100%.\n\n"
             f"ERRORE TEST:\n```\n{test_out}\n```"
         )
-        ocr.run_opencode_with_fallback(heal_prompt, [used_model] + [m for m in models if m != used_model][:2], opencode_bin)
+        heal_ok, _, heal_out, _ = ocr.run_opencode_with_fallback(
+            heal_prompt,
+            [used_model] + [m for m in models if m != used_model][:2],
+            opencode_bin,
+            state=state,
+        )
         ocr._cleanup_report_file()
-        if find_remaining_conflict_markers(conflicted_files):
+        if not heal_ok:
+            tests_ok, test_out = False, f"Self-heal OpenCode fallito: {heal_out[-220:]}"
+        elif find_remaining_conflict_markers(conflicted_files):
             tests_ok = False
         else:
             tests_ok, test_out = ocr.run_unit_tests_gate()
@@ -279,6 +327,7 @@ def resolve_single_pr_conflict(
     ocr.record_model_outcome(state, used_model, ok=True, tests_ok=True, duration_s=run_dur)
 
     # Stage, commit di merge e push sul branch della PR
+    _discard_runtime_state_changes(conflicted_files)
     ocr._run_cmd(["git", "add", "-A"], timeout=30)
     c_proc = ocr._run_cmd(
         ["git", "commit", "-m", f"Resolve merge conflicts with {base_ref} via OpenCode [opencode-conflict-fix]"],
@@ -340,7 +389,19 @@ def main():
 
     results = []
     for pr in conflicting_prs:
-        res = resolve_single_pr_conflict(pr, state, opencode_bin, avail_models)
+        try:
+            res = resolve_single_pr_conflict(pr, state, opencode_bin, avail_models)
+        except Exception as exc:
+            # Un errore imprevisto su una singola PR non deve bloccare le altre.
+            try:
+                _abort_merge_safely()
+            except Exception:
+                pass
+            res = {
+                "pr_number": str(pr.get("number") or "?"),
+                "resolved": False,
+                "error": f"Eccezione imprevista: {str(exc)[:200]}",
+            }
         results.append(res)
 
     # Torna su main per salvare lo storico performance dei modelli senza sporcare i branch PR
