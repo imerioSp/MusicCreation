@@ -1549,7 +1549,7 @@
   {
     "id": "pl_1795823420_spim",
     "channel": "spim",
-    "status": "approved",
+    "status": "applied_with_errors",
     "created_at": "2026-11-27T23:50:53.954995+00:00",
     "plan": {
       "rationale": "L'ottimizzazione consolida i contenuti virali nelle rispettive playlist tematiche e linguistiche, valorizzando i cluster Eurodance ed Enrico Papi. Le nuove inclusioni massimizzano la scopribilità organica e il watch time tramite una catalogazione coerente dei remix.",
@@ -1702,6 +1702,7 @@
         }
       ],
       "total_ops": 20
-    }
+    },
+    "applied_at": "2026-11-27T23:51:38.535322+00:00"
   }
 ]
