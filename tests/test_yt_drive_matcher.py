@@ -53,6 +53,15 @@ class TestYtDriveMatcher(unittest.TestCase):
         self.assertEqual(ydm.detect_srt_language("lyrics.srt", fallback_lang="cs_CZ"), "cs")
         self.assertEqual(ydm.detect_srt_language("lyrics.srt", fallback_lang="unknown"), "it")
 
+    def test_detect_srt_language_ignores_ambiguous_iso3_words_in_titles(self):
+        # "por"/"ces" sono codici ISO3 ma anche parole comuni: non devono vincere sul fallback.
+        self.assertEqual(ydm.detect_srt_language("por_la_noche.srt", fallback_lang="es"), "es")
+        self.assertEqual(ydm.detect_srt_language("ces_reves.srt", fallback_lang="fr"), "fr")
+        # I codici ISO3 restano validi se espliciti (in coda o tra parentesi).
+        self.assertEqual(ydm.detect_srt_language("track_ita.srt", fallback_lang="en"), "it")
+        self.assertEqual(ydm.detect_srt_language("track_ita_final.srt", fallback_lang="en"), "it")
+        self.assertEqual(ydm.detect_srt_language("song_(cze).srt", fallback_lang="en"), "cs")
+
     @patch("yt_drive_matcher._rclone_cat", return_value="1\n00:00:01,000 --> 00:00:03,000\nCiao!\n")
     def test_upload_missing_srts_to_youtube_inserts_caption(self, mock_cat):
         mock_yt = MagicMock()

@@ -10,6 +10,11 @@ from googleapiclient.http import MediaFileUpload
 from core_utils import LANG_NAME_TO_CODE as _LONG_LANG_HINTS
 from core_utils import SHORT_LANG_CODES as _SHORT_LANG_CODES
 
+# Nomi estesi (>=4 lettere) sicuri da cercare ovunque nel nome file.
+_LANG_NAME_HINTS = {k: v for k, v in _LONG_LANG_HINTS.items() if len(k) > 3}
+# Codici ISO a tre lettere: ambigui (es. "por", "ces"), li accettiamo solo in coda o tra parentesi.
+_LANG_CODE3_HINTS = {k: v for k, v in _LONG_LANG_HINTS.items() if len(k) == 3}
+
 DEFAULT_DRIVE_FOLDER_IDS = (
     "1etgHCWxXUyJ5tt1dcjZyt9kHHTxvwswj",
     "1Vp7z9GCnsh3LhTSVUs3C6CCu5H4FCey-",
@@ -155,17 +160,19 @@ def detect_srt_language(filename: str, fallback_lang: str = "it") -> str:
             return _SHORT_LANG_CODES[low]
 
     tokens = re.findall(r"[a-z]+", stem.lower())
-    # 2) Nomi estesi di lingua ovunque nel nome file
+    # 2) Nomi estesi di lingua ovunque nel nome file (es. italian, ceco, portuguese)
     for tok in tokens:
-        if tok in _LONG_LANG_HINTS:
-            return _LONG_LANG_HINTS[tok]
+        if tok in _LANG_NAME_HINTS:
+            return _LANG_NAME_HINTS[tok]
 
-    # 3) Codici ISO a 2 lettere solo in coda (dopo rimozione suffissi tipo _lyrics/_subs)
+    # 3) Codici ISO a 2/3 lettere solo in coda (dopo rimozione suffissi tipo _lyrics/_subs)
     trimmed = list(tokens)
     while trimmed and (trimmed[-1] in _SRT_TRAILING_NOISE or re.fullmatch(r"v\d+", trimmed[-1])):
         trimmed.pop()
     if trimmed and trimmed[-1] in _SHORT_LANG_CODES:
         return _SHORT_LANG_CODES[trimmed[-1]]
+    if trimmed and trimmed[-1] in _LANG_CODE3_HINTS:
+        return _LANG_CODE3_HINTS[trimmed[-1]]
 
     # Normalizza il fallback (es. "Italian", "en-US", "it_IT") in un codice ISO valido.
     for tok in re.findall(r"[a-z]+", str(fallback_lang or "it").strip().lower()):
