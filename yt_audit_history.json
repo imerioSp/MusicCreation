@@ -516,5 +516,20 @@
     "views_before": 3936,
     "views_per_day_before": 6.73,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795767782_Xc4nm-loleU",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "Xc4nm-loleU",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-27T08:26:19.508244+00:00",
+    "views_before": 17727,
+    "views_per_day_before": 25.96,
+    "evaluated": false
   }
 ]
