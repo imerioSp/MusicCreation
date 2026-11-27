@@ -1,13 +1,10 @@
 import json
-import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-
-import main as m
+from tests._main_fixtures import m
 
 
 class TestMainHistory(unittest.TestCase):

@@ -618,7 +618,7 @@
   },
   {
     "id": "oc_1795817992_1",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T22:19:52.868521+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -637,6 +637,29 @@
       }
     ],
     "recommended": "B",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:37:52.954934+00:00"
+  },
+  {
+    "id": "oc_1795822672_1",
+    "status": "pending",
+    "created_at": "2026-11-27T23:37:52.954934+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare il setup ambiente comune a tutti i test",
+    "context": "Molti test (gmail, yt, social, ecc.) ripetono os.environ.setdefault('GOOGLE_API_KEY', ...) e import di moduli. Un setup condiviso ridurrebbe la duplicazione ma aumenterebbe l'accoppiamento tra suite.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Setup env unico tipo conftest",
+        "description": "Spostare l'ambiente minimo in un helper comune importato da tutti i test. Pro: meno duplicazione. Contro: maggiore accoppiamento e modifiche a molti file."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare setup per-modulo",
+        "description": "Mantenere ogni test autonomo con il proprio setdefault. Pro: isolamento e lettura locale. Contro: duplicazione ripetuta e rischio di divergenze."
+      }
+    ],
+    "recommended": "A"
   }
 ]

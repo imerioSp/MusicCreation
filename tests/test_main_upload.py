@@ -1,16 +1,10 @@
-import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock
 
-_TMP_DIR = tempfile.TemporaryDirectory()
-_DUMMY_MP4_PATH = str(Path(_TMP_DIR.name) / "fake.mp4")
-Path(_DUMMY_MP4_PATH).write_bytes(b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom")
-
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-
-import main as m
+from tests._main_fixtures import DUMMY_MP4_PATH as _DUMMY_MP4_PATH
+from tests._main_fixtures import m, make_dummy_mp4
 
 
 class TestMainUpload(unittest.TestCase):
@@ -77,6 +71,14 @@ class TestMainUpload(unittest.TestCase):
         tags_used = body["snippet"]["tags"]
         total_len = sum(len(t) + (2 if " " in t else 0) for t in tags_used) + max(0, len(tags_used) - 1)
         self.assertLessEqual(total_len, 500)
+
+    def test_make_dummy_mp4_creates_reusable_file(self):
+        self.assertTrue(Path(_DUMMY_MP4_PATH).is_file())
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = make_dummy_mp4(tmpdir)
+            self.assertEqual(path, str(Path(tmpdir) / "fake.mp4"))
+            self.assertTrue(Path(path).is_file())
+            self.assertGreater(Path(path).stat().st_size, 0)
 
 
 if __name__ == "__main__":

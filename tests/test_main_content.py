@@ -5,9 +5,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 from PIL import Image
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-
-import main as m
+from tests._main_fixtures import m
 
 
 class TestMainContent(unittest.TestCase):
