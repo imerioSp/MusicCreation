@@ -1,21 +1,21 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "fd33f5c8f4920cb85347019f8a92f41c7f909313",
-  "last_review_at": "2026-11-27T22:19:52.868521+00:00",
+  "last_reviewed_sha": "106a7c377bc243a6f0fbfb2316f6b10f7700b82f",
+  "last_review_at": "2026-11-27T23:38:24.202734+00:00",
   "last_mode": "apply",
   "model_used": "opencode/deepseek-v4.1-flash-free",
-  "total_reviews": 10,
+  "total_reviews": 11,
   "model_stats": {
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 20,
-      "successes": 20,
+      "runs": 26,
+      "successes": 26,
       "failures": 0,
-      "tests_passed": 20,
-      "avg_duration_s": 110.2,
-      "last_used_at": "2026-11-27T22:48:56.549214+00:00",
+      "tests_passed": 26,
+      "avg_duration_s": 107.1,
+      "last_used_at": "2026-11-27T23:47:34.168411+00:00",
       "last_error_at": ""
     }
   },
-  "last_selection_reason": "priorità OpenCode free | score 114.48 (storico 11/11 ok)",
-  "last_conflict_check_at": "2026-11-27T22:50:34.223021+00:00"
+  "last_selection_reason": "priorità OpenCode free | score 115.68 (storico 24/24 ok)",
+  "last_conflict_check_at": "2026-11-27T23:49:10.879927+00:00"
 }

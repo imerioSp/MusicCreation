@@ -27,6 +27,7 @@ except ImportError:
 
 import ai_config
 import yt_audit_common as yac
+from core_utils import clip_text
 from usage_tracker import RunUsageTracker
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
@@ -341,11 +342,6 @@ def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list
     return _call_with_retry(_call)
 
 
-def _clip(text: str, limit: int) -> str:
-    s = " ".join(str(text or "").split())
-    return (s[: limit - 1] + "…") if len(s) > limit else s
-
-
 def build_proposal_message(proposal: dict) -> str:
     ch_label = "ItPhonk" if proposal["channel"] == "itphonk" else "spim ai project"
     plan = proposal["plan"]
@@ -359,14 +355,14 @@ def build_proposal_message(proposal: dict) -> str:
         f"📊 ➕ {n_new} nuove | 📥 +{n_add} video | 🗑️ -{n_rem} video",
     ]
     if plan.get("rationale"):
-        lines.append(f"💡 <b>Perché:</b> {html.escape(_clip(plan['rationale'], 240))}")
+        lines.append(f"💡 <b>Perché:</b> {html.escape(clip_text(plan['rationale'], 240))}")
 
     if plan.get("new_playlists"):
         lines.append("\n<b>➕ Nuove playlist:</b>")
         for np in plan["new_playlists"]:
-            lines.append(f"• <b>{html.escape(_clip(np['title'], 65))}</b> ({len(np['video_ids'])} video)")
+            lines.append(f"• <b>{html.escape(clip_text(np['title'], 65))}</b> ({len(np['video_ids'])} video)")
             for vt in np.get("video_titles", [])[:5]:
-                lines.append(f"  ↳ {html.escape(_clip(vt, 55))}")
+                lines.append(f"  ↳ {html.escape(clip_text(vt, 55))}")
             extra = len(np.get("video_titles", [])) - 5
             if extra > 0:
                 lines.append(f"  ↳ <i>… +{extra} altri</i>")
@@ -375,11 +371,11 @@ def build_proposal_message(proposal: dict) -> str:
         lines.append("\n<b>📥 Aggiunte a playlist:</b>")
         for add in plan["add_to_existing"]:
             pl_url = f"https://www.youtube.com/playlist?list={add['playlist_id']}"
-            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(add["playlist_title"], 50))}</a>'
-            reason_s = f" — <i>{html.escape(_clip(add['reason'], 85))}</i>" if add.get("reason") else ""
+            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(clip_text(add["playlist_title"], 50))}</a>'
+            reason_s = f" — <i>{html.escape(clip_text(add['reason'], 85))}</i>" if add.get("reason") else ""
             lines.append(f"• {pl_link} (<b>+{len(add['video_ids'])}</b>){reason_s}")
             for vt in add.get("video_titles", [])[:5]:
-                lines.append(f"  ↳ + {html.escape(_clip(vt, 55))}")
+                lines.append(f"  ↳ + {html.escape(clip_text(vt, 55))}")
             extra = len(add.get("video_titles", [])) - 5
             if extra > 0:
                 lines.append(f"  ↳ <i>… +{extra} altri</i>")
@@ -388,10 +384,10 @@ def build_proposal_message(proposal: dict) -> str:
         lines.append("\n<b>🗑️ Rimozioni:</b>")
         for rem in plan["remove_from_existing"][:8]:
             pl_url = f"https://www.youtube.com/playlist?list={rem['playlist_id']}"
-            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(_clip(rem["playlist_title"], 40))}</a>'
+            pl_link = f'<a href="{html.escape(pl_url, quote=True)}">{html.escape(clip_text(rem["playlist_title"], 40))}</a>'
             lines.append(
-                f"• Da {pl_link}: <b>{html.escape(_clip(rem['video_title'], 48))}</b> "
-                f"(<i>{html.escape(_clip(rem.get('reason', 'Fuori tema'), 70))}</i>)"
+                f"• Da {pl_link}: <b>{html.escape(clip_text(rem['video_title'], 48))}</b> "
+                f"(<i>{html.escape(clip_text(rem.get('reason', 'Fuori tema'), 70))}</i>)"
             )
         extra_rem = len(plan["remove_from_existing"]) - 8
         if extra_rem > 0:

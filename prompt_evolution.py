@@ -9,7 +9,7 @@ from typing import Dict, List, Optional
 from google import genai
 from google.genai import types
 import ai_config
-from core_utils import atomic_write_json
+from core_utils import load_json, save_json
 from pydantic import BaseModel, Field, field_validator
 import requests
 
@@ -53,17 +53,6 @@ class EvolvedGuidelines(BaseModel):
                 out[str(item["key"])] = list(item.get("rules") or [])
         return out
 
-
-
-def load_json(path: str, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_json(path: str, data):
-    atomic_write_json(path, data)
 
 
 def _days_since_update(raw_ts: str) -> float:

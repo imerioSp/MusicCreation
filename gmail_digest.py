@@ -10,6 +10,7 @@ import urllib.parse
 import requests
 import ai_config
 import curator_crm
+from core_utils import load_json, save_json
 from usage_tracker import RunUsageTracker
 import subscriptions_tracker
 import youtube_spotify_sync
@@ -45,18 +46,6 @@ DISTROKID_PROCESSED_FILE = "distrokid_processed.json"
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
-
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
 
 
 _USAGE = RunUsageTracker("gmail_digest.py")

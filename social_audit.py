@@ -13,7 +13,7 @@ import requests
 
 import ai_config
 import notify_buffer as nb
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import clip_text, load_json, save_json
 from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -56,16 +56,6 @@ class SocialCaptionProposal(BaseModel):
     new_caption: str = Field(description="Caption completa riscritta per il post programmato, inclusi 3-5 hashtag mirati finali.")
     hook_preview: str = Field(description="Prima riga hook (<90 char) estratta dalla nuova caption.")
     target_keywords: List[str] = Field(description="3-6 keyword semantiche principali integrate naturalmente.")
-
-
-def load_json(path: str, default):
-    """Legge un JSON di stato in modo sicuro, senza bloccare l'audit su file corrotto."""
-    return load_json_safe(path, default)
-
-
-def save_json(path: str, data):
-    """Scrive il JSON di stato in modo atomico per evitare corruzioni parziali in caso di crash."""
-    atomic_write_json(path, data)
 
 
 def days_since(iso_str: str) -> float:
@@ -319,11 +309,6 @@ def cleanup_social_proposals(proposals: List[dict]) -> dict:
     return {"expired": expired, "compacted": compacted}
 
 
-def _clip(text: str, limit: int) -> str:
-    s = " ".join(str(text or "").split())
-    return (s[: limit - 1] + "…") if len(s) > limit else s
-
-
 def build_social_card_html(p: dict) -> str:
     plat = str(p.get("platform", "")).upper()
     plat_icon = "📸" if plat == "INSTAGRAM" else "🎵"
@@ -341,14 +326,14 @@ def build_social_card_html(p: dict) -> str:
         + (f" • 📅 <code>{html.escape(str(cur['due_at'])[:16].replace('T', ' '))}</code>" if cur.get("due_at") else ""),
         "",
         "<b>🔧 Modifica proposta (Auto Buffer):</b>",
-        f"• <b>Prima:</b> <i>{html.escape(_clip(cur.get('text', ''), 140))}</i>",
+        f"• <b>Prima:</b> <i>{html.escape(clip_text(cur.get('text', ''), 140))}</i>",
         f"• <b>Dopo:</b>\n<code>{html.escape(new_cap[:750])}</code>",
     ]
     if issues:
-        lines.append(f"• <b>Corregge:</b> {html.escape(_clip(', '.join(issues), 160))}")
+        lines.append(f"• <b>Corregge:</b> {html.escape(clip_text(', '.join(issues), 160))}")
     lines.extend([
         "",
-        f"💡 <b>Perché:</b> {html.escape(_clip(prop.get('rationale', ''), 220))}",
+        f"💡 <b>Perché:</b> {html.escape(clip_text(prop.get('rationale', ''), 220))}",
     ])
 
     out = []

@@ -9,6 +9,23 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 from requests.adapters import HTTPAdapter
 
+try:
+    from core_utils import clip_text
+except Exception:  # pragma: no cover - fallback per deploy Vercel isolato
+    def clip_text(text, limit: int) -> str:
+        s = " ".join(str(text or "").split())
+        try:
+            limit = int(limit)
+        except (TypeError, ValueError):
+            return s
+        if limit <= 0:
+            return ""
+        if len(s) <= limit:
+            return s
+        if limit == 1:
+            return "…"
+        return s[: limit - 1] + "…"
+
 _HTTP_SESSION = requests.Session()
 _HTTP_ADAPTER = HTTPAdapter(pool_connections=16, pool_maxsize=16)
 _HTTP_SESSION.mount("https://", _HTTP_ADAPTER)
@@ -362,8 +379,7 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
 
 
 def _short_txt(val, limit=75):
-    s = " ".join(str(val or "").split())
-    return (s[: limit - 1] + "…") if len(s) > limit else s
+    return clip_text(val, limit)
 
 
 def _summarize_pending_item(kind: str, item: dict) -> str:

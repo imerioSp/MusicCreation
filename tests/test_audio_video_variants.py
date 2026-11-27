@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -108,6 +109,11 @@ class TestAudioVideoVariantsBlock2(unittest.TestCase):
             self.assertGreaterEqual((dt_var - main_pub).total_seconds(), 4 * 86400)
             self.assertGreaterEqual(abs((dt_var - dt_cb).total_seconds()), 24 * 3600)
             mock_yt.thumbnails().set.assert_called_once()
+
+            sched_saved = json.loads((Path(tmp) / "schedule_info.json").read_text(encoding="utf-8"))
+            self.assertEqual(sched_saved["bonus_clip_b_publish_at"], upload_calls[0]["publish_at"])
+            self.assertEqual(sched_saved["bonus_variant_publish_at"], upload_calls[1]["publish_at"])
+            self.assertEqual(sched_saved["bonus_variant_kind"], "slowed_reverb")
 
     def test_extract_original_youtube_url_handles_truncated_and_punctuated_links(self):
         self.assertEqual(

@@ -52,6 +52,16 @@ def load_json_safe(path: str | os.PathLike, default):
         return default
 
 
+def load_json(path: str | os.PathLike, default):
+    """Alias retrocompatibile di :func:`load_json_safe` per gli helper JSON condivisi."""
+    return load_json_safe(path, default)
+
+
+def save_json(path: str | os.PathLike, data) -> None:
+    """Alias retrocompatibile di :func:`atomic_write_json` per gli helper JSON condivisi."""
+    atomic_write_json(path, data)
+
+
 def atomic_write_json(path: str | os.PathLike, data) -> None:
     """Scrive un JSON in modo atomico (temp file + fsync + os.replace) per evitare corruzioni parziali."""
     target = Path(path)
@@ -82,6 +92,26 @@ def atomic_write_json(path: str | os.PathLike, data) -> None:
                 os.remove(tmp_path)
             except OSError:
                 pass
+
+
+def clip_text(text, limit: int) -> str:
+    """Normalizza gli spazi e tronca `text` a `limit` caratteri con ellissi.
+
+    Gestisce in modo sicuro limiti non positivi (ritorna stringa vuota) e limit=1
+    (solo ellissi), evitando lo slicing fragile ``s[: limit - 1]``.
+    """
+    s = " ".join(str(text or "").split())
+    try:
+        limit = int(limit)
+    except (TypeError, ValueError):
+        return s
+    if limit <= 0:
+        return ""
+    if len(s) <= limit:
+        return s
+    if limit == 1:
+        return "…"
+    return s[: limit - 1] + "…"
 
 
 def _canonicalize_bcp47(low: str) -> str:
