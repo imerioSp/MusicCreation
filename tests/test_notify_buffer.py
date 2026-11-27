@@ -35,7 +35,7 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(res["post"]["id"], "post_1")
         variables = mock_gql.call_args.args[1]["input"]
         self.assertEqual(variables["metadata"]["instagram"]["type"], "reel")
-        self.assertEqual(variables["assets"]["videos"][0]["url"], "https://example.com/v.mp4")
+        self.assertEqual(variables["assets"], [{"video": {"url": "https://example.com/v.mp4"}}])
 
     @patch("notify_buffer.get_buffer_channels")
     def test_main_skips_itphonk_if_token_missing(self, mock_ch):

@@ -82,7 +82,7 @@ def get_youtube_service(is_itphonk):
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=YT_SCOPES,
+        scopes=None,
     )
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 

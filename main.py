@@ -817,7 +817,7 @@ def _get_youtube_service(is_itphonk):
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"],
+        scopes=None,
     )
     return build("youtube", "v3", credentials=creds), channel_label
 

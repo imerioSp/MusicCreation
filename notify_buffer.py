@@ -41,8 +41,13 @@ def buffer_graphql(query: str, variables: dict | None = None, retries: int = 3) 
             r.raise_for_status()
             data = r.json()
             if data.get("errors"):
-                raise RuntimeError(f"Buffer GraphQL errors: {data['errors']}")
+                err_msg = f"Buffer GraphQL errors: {data['errors']}"
+                if any(k in err_msg.lower() for k in ("got invalid value", "cannot query field", "unknown argument")):
+                    raise ValueError(err_msg)
+                raise RuntimeError(err_msg)
             return data.get("data", {})
+        except ValueError:
+            raise
         except Exception as e:
             last_err = e
             if attempt < retries - 1:
@@ -249,11 +254,11 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
 
     svc = service.lower()
     if svc in ("instagram", "tiktok") and video_url:
-        post_input["assets"] = {"videos": [{"url": video_url}]}
+        post_input["assets"] = [{"video": {"url": video_url}}]
         if svc == "instagram":
             post_input["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
     elif svc == "threads" and image_url:
-        post_input["assets"] = {"image": {"url": image_url}}
+        post_input["assets"] = [{"image": {"url": image_url}}]
 
     try:
         res = buffer_graphql(mutation, {"input": post_input})

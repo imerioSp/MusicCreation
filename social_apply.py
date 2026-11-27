@@ -52,8 +52,8 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
     clean_text = nb.sanitize_social_copy(new_text, platform)
 
     mutation = """
-    mutation UpdateScheduledPost($input: UpdatePostInput!) {
-      updatePost(input: $input) {
+    mutation EditScheduledPost($input: EditPostInput!) {
+      editPost(input: $input) {
         ... on PostActionSuccess {
           post {
             id
@@ -72,7 +72,7 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
             {"input": {"id": post_id, "text": clean_text}},
             retries=2,
         )
-        out = res.get("updatePost") or {}
+        out = res.get("editPost") or res.get("updatePost") or {}
         if out.get("message"):
             return False, str(out["message"])
         return True, "ok"

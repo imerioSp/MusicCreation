@@ -931,7 +931,7 @@ def _run_main():
                     steps[f"buffer_{svc}"] = True
                     dk_state_changed = True
         except Exception as e:
-            entry["last_error"] = f"buffer: {str(e)[:120]}"
+            entry["last_error"] = f"buffer: {str(e)[:300]}"
             dk_state_changed = True
             print(f"[!] Errore rilancio Spotify su Buffer per {rel['title']}: {e}")
             send_telegram_html(

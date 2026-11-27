@@ -102,7 +102,7 @@ def _build_youtube_read_client():
             token_uri="https://oauth2.googleapis.com/token",
             client_id=cid,
             client_secret=csec,
-            scopes=["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"],
+            scopes=None,
         )
         return build("youtube", "v3", credentials=creds, cache_discovery=False)
     return build("youtube", "v3", developerKey=GOOGLE_API_KEY, cache_discovery=False)

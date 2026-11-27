@@ -36,10 +36,7 @@ def get_gmail_service(account):
         token_uri="https://oauth2.googleapis.com/token",
         client_id=CLIENT_ID,
         client_secret=CLIENT_SECRET,
-        scopes=[
-            "https://www.googleapis.com/auth/gmail.readonly",
-            "https://www.googleapis.com/auth/gmail.send",
-        ],
+        scopes=None,
     )
     return build("gmail", "v1", credentials=creds, cache_discovery=False)
 

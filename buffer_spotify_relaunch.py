@@ -113,35 +113,60 @@ def _create_image_or_text_post(channel_id: str, service: str, text: str, image_u
       }
     }
     """
-    post_input: dict = {
+    svc = service.lower()
+    base_input: dict = {
         "channelId": channel_id,
         "text": text,
         "schedulingType": "automatic",
         "mode": "customScheduled" if due_at else BUFFER_MODE,
         **({"dueAt": due_at} if due_at else {}),
     }
-    svc = service.lower()
     if image_url:
-        post_input["assets"] = {"image": {"url": image_url}}
+        base_input["assets"] = [{"image": {"url": image_url}}]
     if svc == "instagram":
-        post_input["metadata"] = {"instagram": {"type": "post", "shouldShareToFeed": True}}
+        base_input["metadata"] = {"instagram": {"type": "post", "shouldShareToFeed": True}}
 
-    try:
-        res = nb.buffer_graphql(mutation, {"input": post_input})
-        out = res.get("createPost", {})
-        if due_at and out.get("message"):
-            post_input.pop("dueAt", None)
-            post_input["mode"] = "addToQueue"
-            res = nb.buffer_graphql(mutation, {"input": post_input})
-            return res.get("createPost", {})
-        return out
-    except Exception:
-        if due_at:
-            post_input.pop("dueAt", None)
-            post_input["mode"] = "addToQueue"
-            res = nb.buffer_graphql(mutation, {"input": post_input})
-            return res.get("createPost", {})
-        raise
+    def _attempt(payload: dict) -> dict:
+        res = nb.buffer_graphql(mutation, {"input": payload})
+        return res.get("createPost", {})
+
+    attempts = [dict(base_input)]
+    if svc == "instagram" and "metadata" in base_input:
+        attempts.append({**base_input, "metadata": {"instagram": {"type": "post"}}})
+        attempts.append({k: v for k, v in base_input.items() if k != "metadata"})
+
+    last_err = None
+    for cand in attempts:
+        try:
+            out = _attempt(cand)
+            if due_at and out.get("message"):
+                q_cand = {k: v for k, v in cand.items() if k != "dueAt"}
+                q_cand["mode"] = "addToQueue"
+                out = _attempt(q_cand)
+            if not out.get("message"):
+                return out
+            last_err = out["message"]
+        except Exception as exc:
+            last_err = exc
+            err_low = str(exc).lower()
+            if due_at and ("dueat" in err_low or "customscheduled" in err_low):
+                q_cand = {k: v for k, v in cand.items() if k != "dueAt"}
+                q_cand["mode"] = "addToQueue"
+                try:
+                    out = _attempt(q_cand)
+                    if not out.get("message"):
+                        return out
+                    last_err = out["message"]
+                except Exception as exc2:
+                    last_err = exc2
+                    err_low = str(exc2).lower()
+            if any(k in err_low for k in ("got invalid value", "metadata", "shouldsharetofeed", "posttype")):
+                continue
+            raise
+
+    if isinstance(last_err, Exception):
+        raise last_err
+    return {"message": str(last_err or "Errore sconosciuto creazione post Buffer")}
 
 
 def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_service_fn, accounts_tokens_map, send_telegram_fn=None, allowed_services=None, service_results=None):
@@ -209,7 +234,12 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
             due_utc, due_lbl = smart_scheduler.compute_best_schedule(
                 svc, artist=artist, market="Italian", min_lead_hours=1.0, booked_datetimes_utc=booked_ch
             )
-            res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
+            try:
+                res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
+            except Exception as ch_err:
+                outcomes.append(f"❌ {svc}")
+                print(f"[!] Buffer Relaunch ({svc}): {ch_err}")
+                continue
             if res.get("message"):
                 outcomes.append(f"❌ {svc}")
                 print(f"[!] Buffer Relaunch ({svc}): {res['message']}")
