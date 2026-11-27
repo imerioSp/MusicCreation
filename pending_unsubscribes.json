@@ -869,5 +869,70 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795776452_1",
+    "status": "pending",
+    "timestamp": 1795776452,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Barcelo.com",
+    "sender_email": "news-eu@news.barcelo.com",
+    "sample_subject": "Hoy es Black Friday y... ¡quedan 72 horas para reservar!",
+    "reason": "Newsletter promozionale viaggi e catena hotel",
+    "unsubscribe_url": "https://click.news.barcelo.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiIxMDk1OTk3NCIsInMiOiIyNDY4MzQ5NTciLCJsaWQiOiIzNiIsImoiOiIxNjk3NTE2IiwiamIiOiIxMDI4IiwiZCI6IjEwMjExIn0.LnvcNlFbb7tfwmnCIha1ldTadjuKqKnXGUsdI8ra1NU",
+    "unsubscribe_mailto": "mailto:leave-GQSPLE52IUGE5FAS2J5VR7RNN4.10211@leave.news.barcelo.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795776452_2",
+    "status": "pending",
+    "timestamp": 1795776452,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Nicolas from LISTN",
+    "sender_email": "nicolas@listn.live",
+    "sample_subject": "Black Friday: 25% off every LISTN campaign",
+    "reason": "Email promozionali per campagne promo musicali",
+    "unsubscribe_url": "https://88xe6.r.ag.d.sendibm3.com/mk/un/li/sh/1t6AVsdYhqSR1mLJaugHUXrhiURn6q/phj-RvhIVTU6",
+    "unsubscribe_mailto": "mailto:unsubscribe@jz.d.sender-sib.com?subject=unsub-czki362ebpkrj&body=czki362ebpkrj",
+    "one_click": true
+  },
+  {
+    "id": "u_1795776452_3",
+    "status": "pending",
+    "timestamp": 1795776452,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Valeria Hoplix",
+    "sender_email": "supportseller@hoplix.com",
+    "sample_subject": "🎄IMERIO SPAGNUOLO BOOM di Natale: accendi i tuoi guadagni!",
+    "reason": "Comunicazioni di marketing e vendita merchandising",
+    "unsubscribe_url": "https://customer1245.musvc3.net/e/o?q=6%3dLSFX%267%3dV%26z%3dbOT%261%3dUSWJZS%269%3dHaRXL514-qX1X-F4U7-KWLZ-mbMTF7vZHY1a%26q%3dLA0y44G4H56oM_Cres_OasFv0x.60D%26uL%3dMYFXLT%263%3d4w5q.882uEDG.oH8%265%3dyNDMoV.966%267xL%3dtMEG_4tnq_E4_Cres_M7_4tnq_D9v3p8.zDmB7J2.60D_4tnq_D91I1GE6z7_Cres_M71IEF7M_0G6B0E5.4DG0_Kltb_V10p_Kltb_VySJYSXJ_Kltb_UQ9mL3_Icvk_TpYSXIcw7o-8P7I-Wvar-bORK-4TSEWy2KYQ7L4v2m_Kltb_UQ0po4J6_Kltb_VyV_4tnq_DY45Zo_Cres_N5KWN%26K%3d-KTSSIXLSE",
+    "unsubscribe_mailto": "mailto:1245.286878.68770bfc-e5f7-4a0f-9419-a9234da966f0.5.943@unsubscribe.musvc.com",
+    "one_click": true
+  },
+  {
+    "id": "u_1795776452_4",
+    "status": "pending",
+    "timestamp": 1795776452,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Nova Wave",
+    "sender_email": "novawavemusica@7043071.brevosend.com",
+    "sample_subject": "È Black Friday: il tuo 15% vale fino a lunedì",
+    "reason": "Newsletter commerciale e codici sconto promozioni musicali",
+    "unsubscribe_url": "https://chw2d.r.ag.d.sendibm3.com/mk/un/li/sh/6rqJ8GqndAnmPD2CvDlu86zZdqB/7QNCebhSWCR7",
+    "unsubscribe_mailto": "mailto:unsubscribe@im.d.sender-sib.com?subject=unsub-yda2djbk9jj&body=yda2djbk9jj",
+    "one_click": true
+  },
+  {
+    "id": "u_1795776452_5",
+    "status": "pending",
+    "timestamp": 1795776452,
+    "account": "imerio.spagnuolo@gmail.com",
+    "sender_name": "Calvin Klein",
+    "sender_email": "news@mailing.calvinklein.com",
+    "sample_subject": "Black Friday: 10% di sconto extra",
+    "reason": "Newsletter promozionale retail abbigliamento non prioritaria",
+    "unsubscribe_url": "https://click.mailing.calvinklein.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI2NDA3NTgxIiwicyI6IjQyNzgzNDg0NCIsImxpZCI6IjI1MTAyIiwiaiI6IjE3NjA5NDQwIiwiamIiOiIxMDkwIiwiZCI6IjYwMjc3In0.3GisL3Xc1fP62rVtuNZ4V-S4JPJgf8R9I-6ZcUE9Qlk",
+    "unsubscribe_mailto": "mailto:leave-I2M65QJZK6EU7FUOGONWEXR7YE.60277@leave.mailing.calvinklein.com",
+    "one_click": true
   }
 ]
