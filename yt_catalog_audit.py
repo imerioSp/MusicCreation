@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 import ai_config
 import yt_analytics_client as ytac
+from core_utils import normalize_base_language, normalize_language_code
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -476,8 +477,8 @@ def detect_language_mismatch(v: dict) -> Optional[str]:
     expected = infer_expected_language(v)
     if not expected:
         return None
-    dl = str(v.get("default_language") or "").strip().lower()[:2]
-    dal = str(v.get("default_audio_language") or "").strip().lower()[:2]
+    dl = normalize_base_language(v.get("default_language"))
+    dal = normalize_base_language(v.get("default_audio_language"))
     if (dl and dl != expected) or (dal and dal != expected) or (not dl and not dal):
         return f"lang_mismatch:atteso={expected}(attuale={dl or '-'}/{dal or '-'})"
     return None
@@ -1220,7 +1221,7 @@ REGOLE SEO OBBLIGATORIE:
     if prop.country:
         prop.country = str(prop.country).strip().upper()[:2]
     if prop.default_language:
-        prop.default_language = str(prop.default_language).strip().lower()[:5]
+        prop.default_language = normalize_language_code(prop.default_language)
     valid_ids = {v["video_id"] for v in top_long}
     if prop.recommended_trailer_video_id not in valid_ids:
         prop.recommended_trailer_video_id = best_trailer_id or None

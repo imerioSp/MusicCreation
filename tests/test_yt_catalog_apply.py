@@ -62,6 +62,19 @@ class TestYtCatalogApply(unittest.TestCase):
         mock_yt.thumbnails().set.assert_not_called()
 
     @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_channel_meta_normalizes_language_names(self, mock_get_yt):
+        mock_yt = MagicMock()
+        mock_get_yt.return_value = mock_yt
+        mock_yt.channels().list().execute.return_value = {
+            "items": [{"id": "UC1", "brandingSettings": {"channel": {"description": "old"}}}]
+        }
+
+        parts = yca.apply_channel_meta({"channel": "itphonk", "proposed": {"default_language": "Italian"}})
+        self.assertEqual(parts, ["Channel SEO"])
+        body = mock_yt.channels().update.call_args.kwargs["body"]
+        self.assertEqual(body["brandingSettings"]["channel"]["defaultLanguage"], "it")
+
+    @patch("yt_catalog_apply.get_youtube_service")
     def test_apply_single_thumb_only_raises_if_preview_missing(self, mock_get_yt):
         mock_get_yt.return_value = MagicMock()
         with self.assertRaises(FileNotFoundError):
