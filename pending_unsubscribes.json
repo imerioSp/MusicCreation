@@ -768,14 +768,14 @@
   },
   {
     "id": "u_1795758957_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795758957,
     "account": "imerio91@gmail.com",
     "sender_name": "Centauro Rent a Car",
     "sender_email": "no-reply@centaurorentacar.com",
     "sample_subject": "È tuo! 🖤 Black Friday Fino al -50% 🖤",
     "reason": "Offerte promozionali marketing noleggio auto (viaggi/mobilità).",
-    "unsubscribe_url": "https://api.centauro.net/api/Customer/OneClickUnsubscribeNewsLetter?Hash=yD_b70pLTWUkLcMNKpdAyA&Campaign=w482650_it",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
