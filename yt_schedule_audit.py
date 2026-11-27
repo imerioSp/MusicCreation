@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import smart_scheduler
 import yt_audit_common as yac
+from core_utils import clip_text
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -207,11 +208,6 @@ def plan_channel_private_schedule(
     }
 
 
-def _clip(text: str, limit: int) -> str:
-    s = " ".join(str(text or "").split())
-    return (s[: limit - 1] + "…") if len(s) > limit else s
-
-
 def build_schedule_proposal_html(proposal: dict) -> str:
     artist = proposal.get("artist") or ("ItPhonk" if proposal.get("channel") == "itphonk" else "spim ai project")
     items = proposal.get("items") or []
@@ -231,7 +227,7 @@ def build_schedule_proposal_html(proposal: dict) -> str:
     lines.append("")
     for idx, it in enumerate(items[:18], start=1):
         vid = html.escape(str(it["video_id"]))
-        title = html.escape(_clip(it.get("title", vid), 58))
+        title = html.escape(clip_text(it.get("title", vid), 58))
         badge = "🔄" if it.get("current_label") else "🆕"
         kind = "Short" if it.get("is_short") else "16:9"
         old_txt = f" (era <code>{html.escape(it['current_label'])}</code>)" if it.get("current_label") else ""

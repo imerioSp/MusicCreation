@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 import ai_config
 import yt_analytics_client as ytac
-from core_utils import normalize_base_language, normalize_language_code
+from core_utils import clip_text, normalize_base_language, normalize_language_code
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -932,11 +932,6 @@ def generate_preview_thumbnail(prompt_text, proposal_id, title_text="", hook_tex
     return None
 
 
-def _clip(text: str, limit: int) -> str:
-    s = re.sub(r"\s+", " ", str(text or "")).strip()
-    return (s[: limit - 1] + "…") if len(s) > limit else s
-
-
 def _join_within_limit(lines: list[str], max_len: int) -> str:
     out = []
     cur_len = 0
@@ -978,19 +973,19 @@ def build_proposal_html(p, is_photo: bool) -> str:
 
     changes = []
     if new_title and new_title != cur_title:
-        changes.append(f"• <b>Titolo:</b> {html.escape(_clip(new_title, title_lim))}")
+        changes.append(f"• <b>Titolo:</b> {html.escape(clip_text(new_title, title_lim))}")
     else:
-        changes.append(f"• <b>Titolo:</b> <i>invariato</i> ({html.escape(_clip(cur_title, 55))})")
+        changes.append(f"• <b>Titolo:</b> <i>invariato</i> ({html.escape(clip_text(cur_title, 55))})")
 
     if new.get("new_description"):
-        changes.append(f"• <b>Desc:</b> {html.escape(_clip(new['new_description'], desc_lim))}")
+        changes.append(f"• <b>Desc:</b> {html.escape(clip_text(new['new_description'], desc_lim))}")
 
     if new_tags:
-        tag_sample = _clip(", ".join(new_tags[:5]), 75 if is_photo else 120)
+        tag_sample = clip_text(", ".join(new_tags[:5]), 75 if is_photo else 120)
         changes.append(f"• <b>Tag ({len(cur_tags)}→{len(new_tags)}):</b> {html.escape(tag_sample)}")
 
     if hashtags:
-        changes.append(f"• <b>Hashtag:</b> {html.escape(_clip(' '.join(hashtags), 70))}")
+        changes.append(f"• <b>Hashtag:</b> {html.escape(clip_text(' '.join(hashtags), 70))}")
 
     cfg_parts = []
     if str(cur.get("category_id") or "") != str(new.get("category_id") or "10"):
@@ -1013,7 +1008,7 @@ def build_proposal_html(p, is_photo: bool) -> str:
         langs_srt = ", ".join(str(s.get("language") or "it") for s in missing_srt)
         changes.append(f"• <b>Sottotitoli:</b> 📝 allega SRT (<code>{html.escape(langs_srt)}</code>)")
     elif drive_ctx.get("folder_name"):
-        changes.append(f"• <b>Drive:</b> 📂 {html.escape(_clip(drive_ctx['folder_name'], 38))}")
+        changes.append(f"• <b>Drive:</b> 📂 {html.escape(clip_text(drive_ctx['folder_name'], 38))}")
 
     lines = [
         f"{ch_badge} | <b>{html.escape(kind)}</b> | {seo_txt}",
@@ -1022,14 +1017,14 @@ def build_proposal_html(p, is_photo: bool) -> str:
         "<b>🔧 Modifiche proposte:</b>",
         *changes,
         "",
-        f"💡 <b>Perché:</b> {html.escape(_clip(new.get('rationale', ''), rat_lim))}",
+        f"💡 <b>Perché:</b> {html.escape(clip_text(new.get('rationale', ''), rat_lim))}",
     ]
 
     if not is_photo:
         if cur.get("diagnostic_flags"):
-            lines.append(f"🎯 <b>Diagnosi:</b> <code>{html.escape(_clip(', '.join(cur['diagnostic_flags']), 90))}</code>")
+            lines.append(f"🎯 <b>Diagnosi:</b> <code>{html.escape(clip_text(', '.join(cur['diagnostic_flags']), 90))}</code>")
         if new.get("pinned_comment"):
-            lines.append(f"💬 <b>Pin:</b> {html.escape(_clip(new['pinned_comment'], 120))}")
+            lines.append(f"💬 <b>Pin:</b> {html.escape(clip_text(new['pinned_comment'], 120))}")
 
     exp = p.get("express_check") or {}
     if exp:
@@ -1238,8 +1233,8 @@ def send_channel_proposal_card(p: dict):
     trailer_id = new.get("recommended_trailer_video_id") or ""
 
     changes = [
-        f"• <b>Descrizione ({len(new.get('new_description', ''))}/1000):</b> {html.escape(_clip(new.get('new_description', ''), 320))}",
-        f"• <b>Keyword ({len(new.get('new_keywords', []))}):</b> {html.escape(_clip(kw_str, 200))}",
+        f"• <b>Descrizione ({len(new.get('new_description', ''))}/1000):</b> {html.escape(clip_text(new.get('new_description', ''), 320))}",
+        f"• <b>Keyword ({len(new.get('new_keywords', []))}):</b> {html.escape(clip_text(kw_str, 200))}",
         f"• <b>Lingua/Paese:</b> <code>{html.escape(str(cur.get('default_language') or '-'))}/{html.escape(str(cur.get('country') or '-'))}</code> → <code>{html.escape(str(new.get('default_language') or '-'))}/{html.escape(str(new.get('country') or '-'))}</code>",
     ]
     if trailer_id:
@@ -1252,7 +1247,7 @@ def send_channel_proposal_card(p: dict):
         "<b>🔧 Modifiche proposte:</b>",
         *changes,
         "",
-        f"💡 <b>Perché:</b> {html.escape(_clip(new.get('rationale', ''), 280))}",
+        f"💡 <b>Perché:</b> {html.escape(clip_text(new.get('rationale', ''), 280))}",
     ]
 
     markup = {

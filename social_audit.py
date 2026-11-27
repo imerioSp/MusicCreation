@@ -13,7 +13,7 @@ import requests
 
 import ai_config
 import notify_buffer as nb
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import atomic_write_json, clip_text, load_json_safe
 from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -319,11 +319,6 @@ def cleanup_social_proposals(proposals: List[dict]) -> dict:
     return {"expired": expired, "compacted": compacted}
 
 
-def _clip(text: str, limit: int) -> str:
-    s = " ".join(str(text or "").split())
-    return (s[: limit - 1] + "…") if len(s) > limit else s
-
-
 def build_social_card_html(p: dict) -> str:
     plat = str(p.get("platform", "")).upper()
     plat_icon = "📸" if plat == "INSTAGRAM" else "🎵"
@@ -341,14 +336,14 @@ def build_social_card_html(p: dict) -> str:
         + (f" • 📅 <code>{html.escape(str(cur['due_at'])[:16].replace('T', ' '))}</code>" if cur.get("due_at") else ""),
         "",
         "<b>🔧 Modifica proposta (Auto Buffer):</b>",
-        f"• <b>Prima:</b> <i>{html.escape(_clip(cur.get('text', ''), 140))}</i>",
+        f"• <b>Prima:</b> <i>{html.escape(clip_text(cur.get('text', ''), 140))}</i>",
         f"• <b>Dopo:</b>\n<code>{html.escape(new_cap[:750])}</code>",
     ]
     if issues:
-        lines.append(f"• <b>Corregge:</b> {html.escape(_clip(', '.join(issues), 160))}")
+        lines.append(f"• <b>Corregge:</b> {html.escape(clip_text(', '.join(issues), 160))}")
     lines.extend([
         "",
-        f"💡 <b>Perché:</b> {html.escape(_clip(prop.get('rationale', ''), 220))}",
+        f"💡 <b>Perché:</b> {html.escape(clip_text(prop.get('rationale', ''), 220))}",
     ])
 
     out = []

@@ -60,6 +60,19 @@ class TestInfraBlock4(unittest.TestCase):
         self.assertEqual(cu.normalize_base_language("por"), "pt")
         self.assertIsNone(cu.normalize_base_language("auto"))
 
+    def test_clip_text_shared_helper_handles_edge_limits(self):
+        self.assertEqual(cu.clip_text("  ciao\n mondo  ", 40), "ciao mondo")
+        self.assertEqual(cu.clip_text("abcdef", 6), "abcdef")
+        self.assertEqual(cu.clip_text("abcdef", 5), "abcd…")
+        self.assertEqual(cu.clip_text("abcdef", 2), "a…")
+        self.assertEqual(cu.clip_text("abcdef", 1), "…")
+        self.assertEqual(cu.clip_text("abcdef", 0), "")
+        self.assertEqual(cu.clip_text("abcdef", -3), "")
+        self.assertEqual(cu.clip_text(None, 10), "")
+        self.assertIs(ec.clip_text, cu.clip_text)
+        self.assertEqual(ec._short_txt("abcdef", 0), "")
+        self.assertEqual(ec._short_txt("  a   b  ", 10), "a b")
+
     def test_youtube_quota_guard_estimates_and_caps_budget(self):
         g = cu.YouTubeQuotaGuard(max_units=500)
         prop_srt = {
