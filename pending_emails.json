@@ -377,7 +377,7 @@
   },
   {
     "id": "m_1795768234_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795768234,
     "spotify_url": "https://open.spotify.com/album/5RCE2ZjRWXVtIiMUJbt5vF",
     "sender_account": "itphonk0@gmail.com",
@@ -394,7 +394,11 @@
       "message_id": "1a21beb86c0cb5a3",
       "filename": "distrokid_promocard_Just_a_chill_guy.jpg",
       "attachment_id": "ANGjdJ8SWwkG_oKrUx3QjzNKFN3VbOaRf02G4YLlV59GfTJ2zmSOpvFNRo8-UQpAl_AdgsHsjovADw82-ryVukLYCLHunqvHLKNR7PHhQGFyvJxMNAfrs1vovm5rTQ6HlHvOs8xuetYlQVpBiwz8JLsNW9yMFs3L47wBtCkk7eTYAanas2bB4E_581wLdQzNdcawT9RznbFeZPbZuyBEGjDA2DnonANlMfdk_tXvVoISehk0uEqQUzGMOj0qQkN1HAkseb1Ff0z7Hx8YMhzQAYKxMC00mjtDOfvMw-ZfciUT74fqJm-ZBIkTIrIxxNU0Wq5AD7hlLcx8RPLbi60ClsDSFuIiTNQP_Ic3Mu4xW0IcqH196jOx_H8ySEYsx7g9LFlftUnKqvEziL2f78Fi"
-    }
+    },
+    "sent_at": 1795769069,
+    "gmail_message_id": "1a21c2d6f69bdfe9",
+    "gmail_thread_id": "1a21c2d6f69bdfe9",
+    "rfc_message_id": "<179576906813.2344.10297204465993768770@gmail.com>"
   },
   {
     "id": "m_1795768234_3",
