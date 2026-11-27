@@ -1,5 +1,9 @@
 {
-  "counts": {},
-  "last_used": {},
-  "updated_at": ""
+  "counts": {
+    "optimize": 1
+  },
+  "last_used": {
+    "optimize": "2026-11-27T12:15:27.552627+00:00"
+  },
+  "updated_at": "2026-11-27T12:15:27.552627+00:00"
 }
