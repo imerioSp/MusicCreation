@@ -618,7 +618,7 @@
   },
   {
     "id": "oc_1795817992_1",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T22:19:52.868521+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -636,6 +636,7 @@
         "description": "Lasciare il setup duplicato in ogni file. Pro: test indipendenti e semplici. Contro: piccola ripetizione."
       }
     ],
-    "recommended": "B"
+    "recommended": "B",
+    "selected_option": "A"
   }
 ]
