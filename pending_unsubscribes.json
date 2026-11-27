@@ -807,15 +807,15 @@
   },
   {
     "id": "u_1795768153_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795768153,
     "account": "imerio91@gmail.com",
     "sender_name": "Havaianas",
     "sender_email": "havaianas@email.havaianas-store.com",
     "sample_subject": "Black Friday: 3 paia per 39€ 🔥",
     "reason": "Newsletter promozionale retail calzature",
-    "unsubscribe_url": "https://click.email.havaianas-store.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDYxNTEiLCJzIjoiMTA4MTQ3MzEiLCJsaWQiOiIxOTIiLCJqIjoiMzE3MjM2IiwiamIiOiI3MTEiLCJkIjoiNTEwMDEwIn0.jpNIQ5eWeSf1lPo4XzXOODFF1me5RaI3AgJ7PbseIBU",
-    "unsubscribe_mailto": "mailto:leave-62K2NSMOJQNEJMUXGPAG6XADZM.510010@leave.email.havaianas-store.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
