@@ -833,15 +833,15 @@
   },
   {
     "id": "u_1795768153_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795768153,
     "account": "imerio91@gmail.com",
     "sender_name": "77 Diamonds",
     "sender_email": "newsletter@77diamonds.com",
     "sample_subject": "Black Friday Sale 💍 Up to 35% off",
     "reason": "Newsletter promozionale e sconti gioielli",
-    "unsubscribe_url": "https://unsubscribe.eu.spmta.com/u/MMA9PQMsixzVvOWGhVtGQg~~/AAAAARA~/ikIYmtW-TYRS1ydnTUEQXRcVidwHlOoRQbyKE3IySJDGldbAlqTbD3WzPoyc2HHldKsGkCoTdMil9Vx1vYNqMg~~",
-    "unsubscribe_mailto": "mailto:unsubscribe@spe.ometria.email?subject=unsubscribe%3AHIuVd0owRx9ECtYtylQ29w81LOFfHN1dJMR9kiETHuw~%7CeyAicmNwdF90byI6ICJpbWVyaW85MUBnbWFpbC5jb20iLCAidGVuYW50X2lkIjogIm9tZXRyaWEiLCAiY3VzdG9tZXJfaWQiOiAiMSIsICJtZXNzYWdlX2lkIjogIjZiMDU5OTMxMDk2YjgwNjIxMTg5IiwgInN1YmFjY291bnRfaWQiOiAiMTMiIH0~",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
