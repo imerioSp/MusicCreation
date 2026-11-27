@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 import ai_config
 import yt_analytics_client as ytac
-from core_utils import normalize_base_language
+from core_utils import normalize_base_language, normalize_language_code
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -1221,7 +1221,7 @@ REGOLE SEO OBBLIGATORIE:
     if prop.country:
         prop.country = str(prop.country).strip().upper()[:2]
     if prop.default_language:
-        prop.default_language = str(prop.default_language).strip().lower()[:5]
+        prop.default_language = normalize_language_code(prop.default_language)
     valid_ids = {v["video_id"] for v in top_long}
     if prop.recommended_trailer_video_id not in valid_ids:
         prop.recommended_trailer_video_id = best_trailer_id or None

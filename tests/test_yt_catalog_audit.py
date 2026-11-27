@@ -418,6 +418,33 @@ class TestYtCatalogAudit(unittest.TestCase):
             "default_audio_language": "English",
         }))
 
+    @patch.object(yca, "_call_with_retry")
+    def test_generate_channel_proposal_normalizes_language_names(self, mock_retry):
+        mock_retry.return_value = yca.ChannelOptimizationProposal(
+            rationale="test",
+            new_description="descrizione canale",
+            new_keywords=["italian phonk"],
+            default_language="Italian",
+            country="it",
+        )
+        prop = yca.generate_channel_proposal(
+            {
+                "channel": "itphonk",
+                "title": "Canale",
+                "description": "",
+                "keywords": "",
+                "default_language": "",
+                "country": "",
+                "unsubscribed_trailer": "",
+                "subscribers": 0,
+                "views": 0,
+            },
+            [],
+            {"guidelines": {}},
+        )
+        self.assertEqual(prop.default_language, "it")
+        self.assertEqual(prop.country, "IT")
+
     def test_load_json_returns_default_on_corrupt_or_missing_file(self):
         self.assertEqual(yac.load_json("/tmp/definitely_missing_musiccreation.json", {"ok": True}), {"ok": True})
         with tempfile.TemporaryDirectory() as tmpdir:
