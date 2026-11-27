@@ -276,7 +276,15 @@
     "genre": "Brazilian Phonk / Funk",
     "market": "Italian",
     "id": "1795719060_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "qC12N5Rna_c",
+      "xVZdKt-IaUY"
+    ],
+    "prompt_version": 2,
+    "bpm": 136,
+    "thumbnail_hook": "BASSI ILLEGALI",
+    "yt_published_at": "2026-11-29T15:00:00Z"
   },
   {
     "channel": "spim ai project",
