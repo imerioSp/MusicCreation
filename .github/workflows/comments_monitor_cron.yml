@@ -39,6 +39,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add seen_comments.json pending_comment_replies.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
           if ! git diff --staged --quiet; then
             git commit -m "Monitor new comments and save drafted SMM replies"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done

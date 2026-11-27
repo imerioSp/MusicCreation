@@ -56,7 +56,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add tmp_media/promo_cards curators_history.json curator_blacklist.json pending_emails.json pending_unsubscribes.json subscriptions.json history.json distrokid_processed.json history.json
+          git add tmp_media/promo_cards curators_history.json curator_blacklist.json pending_emails.json pending_unsubscribes.json subscriptions.json history.json distrokid_processed.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
           if ! git diff --staged --quiet; then
             git commit -m "Update Gmail digest state files"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done

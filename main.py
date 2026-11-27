@@ -817,7 +817,7 @@ def _get_youtube_service(is_itphonk):
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=["https://www.googleapis.com/auth/youtube"],
+        scopes=["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"],
     )
     return build("youtube", "v3", credentials=creds), channel_label
 
@@ -1270,7 +1270,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             desc = base_desc if has_hashtags else f"{base_desc}\n\n{short_tags_str}"
             extra_block = _build_chapters_and_lyrics_block(song_data, audio_path=audio_path, include_lyrics=True)
             if extra_block:
-                room = 4950 - len(desc) - 2
+                room = 4600 - len(desc) - 2  # riserva spazio per cross-link CTA + AI disclosure
                 if room > 120:
                     desc = f"{desc}\n\n{extra_block[:room]}".strip()
             sched_utc, sched_lbl = yt_long_utc, yt_long_lbl

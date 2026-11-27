@@ -231,6 +231,7 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
             ),
         )
     )
+    _ut.record_response(MODEL, resp, extra_kind="text")
     if resp.parsed is None:
         return CommentReplyDecision(
             should_reply=False,

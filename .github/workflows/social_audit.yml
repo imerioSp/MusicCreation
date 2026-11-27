@@ -35,6 +35,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add social_audit_proposals.json social_audit_prompts.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
           if ! git diff --staged --quiet; then
             git commit -m "Weekly Instagram & TikTok SEO audit proposals"
             for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done

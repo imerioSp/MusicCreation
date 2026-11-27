@@ -245,6 +245,7 @@ def propose_7day_followups(
     model_name,
     send_telegram_fn,
     max_per_run=3,
+    usage_tracker=None,
 ):
     """Propone al massimo 1 follow-up educato su Telegram per i pitch inviati da 7-14 giorni senza risposta."""
     now = int(time.time())
@@ -298,6 +299,8 @@ Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo i
                 response_schema=FollowupDraft,
             ),
         ))
+        if usage_tracker is not None:
+            usage_tracker.record_response(model_name, resp, extra_kind="text")
         draft: FollowupDraft = resp.parsed
         if not draft:
             continue

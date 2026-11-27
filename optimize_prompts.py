@@ -4,6 +4,7 @@ import json
 import os
 from datetime import datetime, timezone
 import requests
+from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -20,6 +21,7 @@ PROMPTS_FILE = "prompts.json"
 TEXT_MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
+_USAGE = RunUsageTracker("optimize_prompts.py")
 
 
 class OptimizedPrompts(BaseModel):
@@ -100,7 +102,7 @@ def _build_youtube_read_client():
             token_uri="https://oauth2.googleapis.com/token",
             client_id=cid,
             client_secret=csec,
-            scopes=["https://www.googleapis.com/auth/youtube"],
+            scopes=["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"],
         )
         return build("youtube", "v3", credentials=creds, cache_discovery=False)
     return build("youtube", "v3", developerKey=GOOGLE_API_KEY, cache_discovery=False)
@@ -269,20 +271,20 @@ PROMPTS ATTUALI:
 {json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, ensure_ascii=False, separators=(",", ":"))}
 
 TOP 5 YOUTUBE (score normalizzato views/giorno + engagement):
-{json.dumps(_compact(top_tracks), ensure_ascii=False)}
+{json.dumps(_compact(top_tracks), ensure_ascii=False, separators=(",", ":"))}
 
 BOTTOM 5 YOUTUBE:
-{json.dumps(_compact(bottom_tracks), ensure_ascii=False)}
+{json.dumps(_compact(bottom_tracks), ensure_ascii=False, separators=(",", ":"))}
 
 VOTATI AUDIO/COVER TOP SU TELEGRAM:
-{json.dumps(_compact(quality_top), ensure_ascii=False)}
+{json.dumps(_compact(quality_top), ensure_ascii=False, separators=(",", ":"))}
 
 VOTATI QUALITA BASSA SU TELEGRAM:
-{json.dumps(_compact(quality_low), ensure_ascii=False)}
+{json.dumps(_compact(quality_low), ensure_ascii=False, separators=(",", ":"))}
 
 ULTIME IDEE APPROVATE / SCARTATE:
-Approvate: {json.dumps(_compact(approved), ensure_ascii=False)}
-Scartate: {json.dumps(_compact(rejected), ensure_ascii=False)}
+Approvate: {json.dumps(_compact(approved), ensure_ascii=False, separators=(",", ":"))}
+Scartate: {json.dumps(_compact(rejected), ensure_ascii=False, separators=(",", ":"))}
 """
 
     def _run_opt():
@@ -294,6 +296,7 @@ Scartate: {json.dumps(_compact(rejected), ensure_ascii=False)}
                 response_schema=OptimizedPrompts,
             ),
         )
+        _USAGE.record_response(TEXT_MODEL, r, extra_kind="text")
         if r.parsed is None:
             raise ValueError("Risposta Gemini vuota o bloccata dai filtri.")
         return r.parsed
@@ -352,6 +355,7 @@ def main():
         print(f"✅ prompts.json aggiornato alla v{new_prompts['version']}: {summary}")
     else:
         print(f"ℹ️ Nessun aggiornamento applicato: {summary}")
+    _USAGE.log_and_persist()
 
 
 if __name__ == "__main__":

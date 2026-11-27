@@ -1,30 +1,36 @@
-import importlib
 import os
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-HAS_NOTIFY_GROK = Path("notify_grok.py").is_file()
+import notify_grok as ng
 
 
-@unittest.skipUnless(HAS_NOTIFY_GROK, "notify_grok.py non ancora presente nella repo")
 class TestNotifyGrok(unittest.TestCase):
-    def test_find_file_url_matching(self):
-        # Evita l'esecuzione del codice top-level senza webhook configurato
-        with patch.dict(os.environ, {"GROK_WEBHOOK_URL": ""}):
-            with self.assertRaises(SystemExit):
-                import notify_grok  # noqa: F401
-
+    def test_build_payload_matches_audio_cover_and_channel(self):
         files = [
             {"Name": "song_tiktok_9x16.mp4", "ID": "ID_TIKTOK"},
+            {"Name": "song_short_18s_9x16.mp4", "ID": "ID_SHORT"},
             {"Name": "song_youtube_16x9.mp4", "ID": "ID_YT"},
             {"Name": "song_studio_24bit.wav", "ID": "ID_AUDIO"},
+            {"Name": "song_cover.jpg", "ID": "ID_COVER"},
         ]
-        # Verifica logica di matching dei file
-        tiktok = next(f["ID"] for f in files if "tiktok" in f["Name"])
-        audio = next(f["ID"] for f in files if f["Name"].endswith(".wav"))
-        self.assertEqual(tiktok, "ID_TIKTOK")
-        self.assertEqual(audio, "ID_AUDIO")
+        payload = ng.build_payload(
+            files=files,
+            folder_name="2026-11-27_1000_test_song",
+            drive_url="https://drive.google.com/drive/folders/F1",
+            artist="ItPhonk",
+            song_name="test_song",
+            youtube_url="https://youtu.be/ABC123",
+        )
+        self.assertEqual(payload["channel"], "itphonk")
+        self.assertIn("ID_AUDIO", payload["audio_drive"])
+        self.assertIn("ID_COVER", payload["cover_drive"])
+        self.assertIn("ID_TIKTOK", payload["tiktok_drive"])
+        self.assertEqual(payload["title"], "Test Song")
+
+    def test_main_returns_false_without_webhook(self):
+        with patch.dict(os.environ, {"GROK_WEBHOOK_URL": ""}):
+            self.assertFalse(ng.main())
 
 
 if __name__ == "__main__":

@@ -42,10 +42,14 @@ def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
     try:
         subprocess.run(["rclone", "copyto", str(repo_file), remote_path], check=True, capture_output=True, text=True, timeout=45)
         subprocess.run(["rclone", "link", remote_path], check=False, capture_output=True, text=True, timeout=20)
-        raw = subprocess.check_output(["rclone", "lsjson", remote_dir, "--files-only"], text=True, timeout=25)
+        raw = subprocess.check_output(["rclone", "lsjson", remote_dir, "--files-only", "--include", safe_name], text=True, timeout=25)
         files = json.loads(raw)
         for item in files:
             if item.get("Name") == safe_name and item.get("ID"):
+                try:
+                    repo_file.unlink(missing_ok=True)
+                except Exception:
+                    pass
                 return f"https://drive.google.com/uc?export=download&id={item['ID']}"
     except Exception as e:
         print(f"[!] Upload Drive promo card non riuscito ({e}), uso fallback raw GitHub.")
@@ -145,6 +149,7 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
     tok_spim = os.environ.get("BUFFER_API_TOKEN", "").strip()
     tok_itphonk = os.environ.get("BUFFER_API_ITPHONK", "").strip()
     posted_count = 0
+    channels_cache = {}
 
     for rel in releases or []:
         spotify_url = rel.get("spotify_url", "").strip()
@@ -178,11 +183,15 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
                     print(f"[!] Errore upload Promo Card su Drive per {rel.get('title')}: {e}")
 
         nb.BUFFER_API_TOKEN = active_token
-        try:
-            channels = nb.get_buffer_channels()
-        except Exception as e:
-            print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
-            continue
+        if active_token in channels_cache:
+            channels = channels_cache[active_token]
+        else:
+            try:
+                channels = nb.get_buffer_channels()
+                channels_cache[active_token] = channels
+            except Exception as e:
+                print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
+                continue
 
         copies = build_relaunch_copies(rel)
         outcomes = []

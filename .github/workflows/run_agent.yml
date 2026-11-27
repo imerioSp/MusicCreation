@@ -120,6 +120,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add history.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
           if ! git diff --staged --quiet; then
             git commit -m "Track YouTube video IDs in history.json"
             for i in 1 2 3; do
@@ -142,6 +143,20 @@ jobs:
             python notify_buffer.py
           else
             echo "⚠️ notify_buffer.py non trovato, salto pubblicazione Buffer."
+          fi
+
+      - name: Notify Grok Bot Webhook
+        continue-on-error: true
+        env:
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
+          DRIVE_URL: ${{ steps.upload_drive.outputs.drive_url }}
+          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
+          GROK_WEBHOOK_KEY: ${{ secrets.GROK_WEBHOOK_KEY }}
+        run: |
+          if [ -f notify_grok.py ]; then
+            python notify_grok.py
+          else
+            echo "⚠️ notify_grok.py non trovato, salto invocazione Grok Bot."
           fi
 
       - name: Notify Telegram on Failure

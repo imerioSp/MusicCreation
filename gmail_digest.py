@@ -323,21 +323,23 @@ class DigestResponse(BaseModel):
 # --- SOTTO-PROMPT 1: Triage, Bollette & Candidati Disiscrizione ---
 def run_subprompt_1_digest(all_emails, unsub_candidates):
     billing_kw = ("fattur", "bollett", "rinnov", "abbonament", "ricevut", "invoice", "receipt", "€", "eur")
-    compact = [
-        {
-            "account": e["account"],
-            "from": e["from"],
-            "subject": e["subject"],
-            "gmail_url": e.get("gmail_url", ""),
-            "body_preview": (e.get("body") or e.get("snippet") or "")[
-                :(
-                    1200 if any(k in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for k in billing_kw)
-                    else (180 if any(pk in (e.get("subject", "") + " " + e.get("snippet", "")).lower() for pk in ("black friday", "cyber monday", "% off", "sconto", "promo", "newsletter")) else 500)
-                )
-            ],
-        }
-        for e in all_emails[:80]
-    ]
+    url_map = {}
+    compact = []
+    for idx, e in enumerate(all_emails[:80], start=1):
+        uid_tok = f"__G{idx}__"
+        if e.get("gmail_url"):
+            url_map[uid_tok] = e["gmail_url"]
+        hay = (e.get("subject", "") + " " + e.get("snippet", "")).lower()
+        limit = 1100 if any(k in hay for k in billing_kw) else (
+            150 if any(pk in hay for pk in ("black friday", "cyber monday", "% off", "sconto", "promo", "newsletter")) else 420
+        )
+        compact.append({
+            "acc": e["account"],
+            "from": e.get("sender_name") or e.get("from", ""),
+            "subj": e["subject"][:140],
+            "u": uid_tok,
+            "txt": (e.get("body") or e.get("snippet") or "")[:limit],
+        })
     compact_unsub = [
         {
             "account": c["account"],
@@ -364,7 +366,7 @@ REGOLE DI OUTPUT:
 1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano.
    - Formattazione: usa SOLO tag HTML supportati da Telegram (<b>, <i>, <code>, <a href="URL">testo</a>). VIETATO usare Markdown (**, *, [testo](url)) o altri tag HTML (<br>, <ul>, <li>, <p>).
    - Suddividi per singolo indirizzo email e per categoria (Avvisi tecnici/Account, Musica/DistroKid, Finanza/Abbonamenti, Lavoro, Promo). Per gli account con 0 email scrivi "Nessuna nuova email".
-   - Per OGNI email importante o operativa: mittente, oggetto, riassunto concreto di 2-3 righe (importi, date/scadenze, errori esatti, azioni richieste) e link cliccabile <a href="GMAIL_URL">🔗 Apri mail</a> usando ESATTAMENTE il campo "gmail_url" fornito in input.
+   - Per OGNI email importante o operativa: mittente, oggetto, riassunto concreto di 2-3 righe (importi, date/scadenze, errori esatti, azioni richieste) e link cliccabile <a href="__G1__">🔗 Apri mail</a> usando ESATTAMENTE il token nel campo "u" (es. __G1__).
    - Per le email promozionali/newsletter di bassa priorità: raggruppale in modo compatto (1 riga per voce).
 2. "billing_items": estrai ogni abbonamento, bolletta, fattura, ricevuta d'ordine o rinnovo rilevato. Calcola "next_renewal_date" in formato YYYY-MM-DD usando la data odierna ({today_iso}) se c'è una scadenza relativa; se l'importo non compare nel testo imposta amount_eur=0.0 e segnalalo in "notes". Imposta is_recurring=false per estratti conto carta (es. Amex) o notifiche di addebito bancario generiche senza nome abbonamento/utenza.
 3. "recommended_unsubscribes": seleziona SOLO dai candidati sopra le newsletter promozionali/inutili da cui conviene disiscriversi (max 8/giorno). Escludi sempre servizi transazionali o essenziali.
@@ -379,9 +381,12 @@ REGOLE DI OUTPUT:
             ),
         )
         _USAGE.record_response(MODEL, resp, extra_kind="text")
-        if resp.parsed is not None:
-            return resp.parsed.model_dump()
-        return parse_json_text(resp.text, expect_array=False)
+        out = resp.parsed.model_dump() if resp.parsed is not None else parse_json_text(resp.text, expect_array=False)
+        dh = str(out.get("digest_html") or "")
+        for tok, real_url in url_map.items():
+            dh = dh.replace(tok, real_url)
+        out["digest_html"] = dh
+        return out
 
     return _call_with_retry(_call)
 
@@ -451,6 +456,7 @@ Estrai con precisione:
                 response_schema=PdfBillingExtract,
             ),
         )
+        _USAGE.record_response(MODEL, resp, extra_kind="text")
         if resp.parsed is not None:
             return resp.parsed
         return PdfBillingExtract.model_validate(parse_json_text(resp.text, expect_array=False))
@@ -526,7 +532,7 @@ def run_subprompt_2_billing(billing_items):
     billing_rules = load_prompt_guidelines("billing_guidelines")
     prompt = f"""
 Hai trovato questi abbonamenti, bollette, fatture o rinnovi nelle email dell'utente:
-{json.dumps(billing_items, ensure_ascii=False)}
+{json.dumps(billing_items, ensure_ascii=False, separators=(",", ":"))}
 {billing_rules}
 Usa Google Search per verificare i prezzi aggiornati sul mercato italiano/europeo di servizi alternativi equivalenti più economici (e controlla se esiste un piano ufficiale più conveniente, es. acquisto diretto sul sito web invece che tramite app store).
 
@@ -569,7 +575,7 @@ def run_subprompt_3_curators(release, excluded_emails):
 - Promo Card da allegare: {promo_name}
 {curator_rules}
 BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
-{json.dumps(excluded_emails, ensure_ascii=False)}
+{json.dumps(excluded_emails, ensure_ascii=False, separators=(",", ":"))}
 
 Compito:
 1. Usa Google Search per trovare 2 o 3 curatori di playlist Spotify attive e pertinenti per questo genere con indirizzo email pubblico verificato di submission e nome esatto della playlist.
@@ -595,6 +601,13 @@ Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi
     return _call_with_retry(_call)
 
 def main():
+    try:
+        return _run_main()
+    finally:
+        _USAGE.log_and_persist()
+
+
+def _run_main():
     all_emails = []
     for acc, token in ACCOUNTS:
         try:
@@ -636,6 +649,8 @@ def main():
     subs_changed = False
     price_anomalies = []
     if subscriptions_tracker.cleanup_non_subscriptions(subscriptions):
+        subs_changed = True
+    if subscriptions_tracker.deduplicate_subscriptions(subscriptions):
         subs_changed = True
     if subscriptions_tracker.advance_expired_renewals(subscriptions):
         subs_changed = True
@@ -706,11 +721,11 @@ def main():
     crm_changed = False
     try:
         if curator_crm.process_curator_replies(
-            all_emails, curators_history, pending_emails, client, MODEL, send_telegram_html
+            all_emails, curators_history, pending_emails, client, MODEL, send_telegram_html, usage_tracker=_USAGE
         ):
             crm_changed = True
         if curator_crm.propose_7day_followups(
-            pending_emails, curators_history, client, MODEL, send_telegram_html
+            pending_emails, curators_history, client, MODEL, send_telegram_html, usage_tracker=_USAGE
         ):
             crm_changed = True
     except Exception as e:
@@ -916,7 +931,6 @@ def main():
     save_json(PENDING_EMAILS_FILE, pending_emails)
     if dk_state_changed:
         save_json(DISTROKID_PROCESSED_FILE, dk_state)
-    _USAGE.log_and_persist()
     print("Aggiornati curators_history.json, pending_emails.json e distrokid_processed.json.")
 
 if __name__ == "__main__":

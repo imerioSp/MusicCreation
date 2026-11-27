@@ -134,22 +134,22 @@ PROMPTS ATTUALI:
 {json.dumps({k: v for k, v in current_prompts.items() if k != "previous_snapshot"}, ensure_ascii=False, separators=(",", ":"))}
 
 EMAIL CURATORI APPROVATE E INVIATE (piacciono all'utente):
-{json.dumps(_c_mail(sent_mails), ensure_ascii=False)}
+{json.dumps(_c_mail(sent_mails), ensure_ascii=False, separators=(",", ":"))}
 
 EMAIL CURATORI CESTINATE (non piacciono all'utente):
-{json.dumps(_c_mail(trashed_mails), ensure_ascii=False)}
+{json.dumps(_c_mail(trashed_mails), ensure_ascii=False, separators=(",", ":"))}
 
 SERVIZI DA CUI L'UTENTE SI È DISISCRITTO:
-{json.dumps(_c_unsub(unsubscribed), ensure_ascii=False)}
+{json.dumps(_c_unsub(unsubscribed), ensure_ascii=False, separators=(",", ":"))}
 
 ESITI CRM REALI POSITIVI (curatori che hanno risposto bene o aggiunto il brano — replica questo stile):
-{json.dumps(crm_wins, ensure_ascii=False)}
+{json.dumps(crm_wins, ensure_ascii=False, separators=(",", ":"))}
 
 ESITI CRM REALI NEGATIVI / PAY-TO-PLAY (evita curatori/stili simili):
-{json.dumps(crm_losses, ensure_ascii=False)}
+{json.dumps(crm_losses, ensure_ascii=False, separators=(",", ":"))}
 
 SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
-{json.dumps(_c_unsub(kept), ensure_ascii=False)}
+{json.dumps(_c_unsub(kept), ensure_ascii=False, separators=(",", ":"))}
 """
     _ut = RunUsageTracker("optimize_gmail_prompts.py")
     resp = _call_with_retry(lambda: client.models.generate_content(
@@ -161,6 +161,7 @@ SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
         ),
     ))
     _ut.record_response(MODEL, resp, extra_kind="text")
+    _ut.log_and_persist()
     if resp.parsed is None:
         raise ValueError("Risposta Gemini vuota (parsed=None).")
     res: OptimizedGmailPrompts = resp.parsed
@@ -172,7 +173,6 @@ SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
     new_prompts["previous_snapshot"] = snapshot
     new_prompts["digest_guidelines"] = sanitize_rules(res.digest_guidelines, 6)
     new_prompts["billing_guidelines"] = sanitize_rules(res.billing_guidelines, 5)
-    new_prompts.setdefault("curator_guidelines", {})
     new_prompts.setdefault("curator_guidelines", {})
     new_prompts["curator_guidelines"]["itphonk"] = sanitize_rules(res.itphonk_curators, 7)
     new_prompts["curator_guidelines"]["spim"] = sanitize_rules(res.spim_curators, 7)

@@ -70,7 +70,7 @@ def load_learned_idea_rules():
 def generate_new_ideas(history):
     approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-12:]
     rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-12:]
-    all_titles = [h["title"] for h in history][-80:]
+    all_titles = list(dict.fromkeys(str(h.get("title", "")).strip() for h in history if h.get("title")))[-60:]
 
     prompt = f"""
 Data odierna: {datetime.date.today().isoformat()}.
@@ -92,9 +92,9 @@ Fai un'analisi di mercato dei trend più cercati su YouTube e Spotify nelle ulti
 
 {load_learned_idea_rules()}
 MEMORIA STORICA (rispettala rigorosamente):
-- Titoli/temi già usati (NON RIPETERLI): {json.dumps(all_titles, ensure_ascii=False)}
-- Idee APPROVATE dall'utente (segui questo stile/vibe): {json.dumps(approved, ensure_ascii=False)}
-- Idee SCARTATE dall'utente (evita questo stile): {json.dumps(rejected, ensure_ascii=False)}
+- Titoli/temi già usati (NON RIPETERLI): {json.dumps(all_titles, ensure_ascii=False, separators=(",", ":"))}
+- Idee APPROVATE dall'utente (segui questo stile/vibe): {json.dumps(approved, ensure_ascii=False, separators=(",", ":"))}
+- Idee SCARTATE dall'utente (evita questo stile): {json.dumps(rejected, ensure_ascii=False, separators=(",", ":"))}
 
 Restituisci ESCLUSIVAMENTE un array JSON valido con ESATTAMENTE 3 oggetti (uno per blocco: 1 per ItPhonk, 1 per spim ai project, 1 per Traduzioni Multilingua).
 Ogni oggetto deve avere queste chiavi esatte:

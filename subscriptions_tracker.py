@@ -82,6 +82,70 @@ def compute_totals(subscriptions):
     return len(active), monthly, yearly
 
 
+
+_SUB_STOPWORDS = {
+    "auto", "linea", "fissa", "abbonamento", "fattura", "bolletta", "polizza",
+    "rinnovo", "piano", "servizio", "service", "italia", "italy", "com", "it",
+}
+
+
+def _service_tokens(service: str) -> set[str]:
+    toks = {t for t in re.findall(r"[a-z0-9]{3,}", str(service or "").lower()) if t not in _SUB_STOPWORDS}
+    return toks or set(re.findall(r"[a-z0-9]{2,}", str(service or "").lower()))
+
+
+def _matches_existing_subscription(existing: dict, account: str, service: str, amount: float, next_date_iso: str) -> bool:
+    if str(existing.get("account", "")).strip().lower() != account:
+        return False
+    if existing.get("key") == make_sub_key(account, service):
+        return True
+    tok_a = _service_tokens(existing.get("service", ""))
+    tok_b = _service_tokens(service)
+    inter = tok_a & tok_b
+    if not inter:
+        return False
+    union = tok_a | tok_b
+    jaccard = len(inter) / max(1, len(union))
+    if len(inter) >= 2 and jaccard >= 0.5:
+        return True
+    old_amt = float(existing.get("amount_eur") or 0.0)
+    same_date = bool(next_date_iso and existing.get("next_renewal_date") == next_date_iso)
+    same_amt = old_amt > 0 and amount > 0 and abs(old_amt - amount) <= 0.05
+    if same_date and same_amt and any(len(t) >= 4 for t in inter):
+        return True
+    return False
+
+
+def deduplicate_subscriptions(subscriptions):
+    """Unisce eventuali duplicati attivi dello stesso abbonamento archiviando le copie ridondanti."""
+    changed = False
+    kept_active = []
+    ts = int(time.time())
+    for sub in subscriptions or []:
+        if not isinstance(sub, dict) or sub.get("status") != "active":
+            continue
+        acc = str(sub.get("account", "")).strip().lower()
+        svc = str(sub.get("service", "")).strip()
+        amt = float(sub.get("amount_eur") or 0.0)
+        nd = str(sub.get("next_renewal_date") or "")
+        dup_of = next(
+            (k for k in kept_active if _matches_existing_subscription(k, acc, svc, amt, nd)),
+            None,
+        )
+        if dup_of is not None:
+            if sub.get("last_alerted_for") and not dup_of.get("last_alerted_for"):
+                dup_of["last_alerted_for"] = sub["last_alerted_for"]
+            if amt > 0 and float(dup_of.get("amount_eur") or 0.0) <= 0:
+                dup_of["amount_eur"] = amt
+            sub["status"] = "archived_duplicate"
+            sub["duplicate_of"] = dup_of.get("id", "")
+            sub["updated_at"] = ts
+            changed = True
+        else:
+            kept_active.append(sub)
+    return changed
+
+
 def cleanup_non_subscriptions(subscriptions):
     """Archivia vecchi record spurii (estratti conto / domiciliazioni generiche) per mantenere pulito lo scadenzario."""
     changed = False
@@ -193,6 +257,16 @@ def upsert_subscriptions(subscriptions, billing_items, today=None, anomalies_out
 
         key = make_sub_key(account, service)
         existing = by_key.get(key)
+        if existing is None:
+            existing = next(
+                (
+                    s for s in subscriptions
+                    if isinstance(s, dict)
+                    and s.get('status') == 'active'
+                    and _matches_existing_subscription(s, account, service, amount, next_date.isoformat())
+                ),
+                None,
+            )
 
         if existing:
             if existing.get("status") in ("cancelled", "archived_non_sub"):

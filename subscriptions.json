@@ -64,7 +64,7 @@
   {
     "id": "s_1795605165_5",
     "key": "imerio91_gmail_com_facile_it_assicurazio",
-    "status": "active",
+    "status": "archived_duplicate",
     "account": "imerio91@gmail.com",
     "service": "Facile.it (Assicurazione Tesla)",
     "amount_eur": 303.48,
@@ -73,18 +73,19 @@
     "notes": "Promemoria rinnovo polizza in scadenza tra 3 giorni per vettura Tesla.",
     "last_alerted_for": "2026-11-28",
     "created_at": 1795605165,
-    "updated_at": 1795629435,
+    "updated_at": 1795766891,
     "amount_history": [
       {
         "date": "2026-11-25",
         "amount_eur": 303.48
       }
-    ]
+    ],
+    "duplicate_of": "s_1795603898_4"
   },
   {
     "id": "s_1795626055_6",
     "key": "imerio91_gmail_com_assicurazione_auto_te",
-    "status": "active",
+    "status": "archived_duplicate",
     "account": "imerio91@gmail.com",
     "service": "Assicurazione Auto Tesla (Facile.it)",
     "amount_eur": 303.48,
@@ -99,7 +100,8 @@
       }
     ],
     "created_at": 1795626055,
-    "updated_at": 1795626307
+    "updated_at": 1795766891,
+    "duplicate_of": "s_1795603898_4"
   },
   {
     "id": "s_1795714629_7",
