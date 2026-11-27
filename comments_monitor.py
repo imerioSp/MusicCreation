@@ -60,6 +60,12 @@ def _is_obvious_spam_or_empty(text: str) -> bool:
     return False
 
 
+def _reply_author_channel_id(reply: dict) -> str:
+    """Estrae in modo difensivo l'ID canale dell'autore di una risposta."""
+    snippet = (reply or {}).get("snippet") or {}
+    return (snippet.get("authorChannelId") or {}).get("value") or ""
+
+
 def _owner_already_replied_youtube(yt, thread_item: dict, cid: str, own_channel_id: str) -> bool:
     """Ritorna True se il canale proprietario ha già risposto al commento (inline o via comments.list)."""
     if not own_channel_id:
@@ -67,27 +73,37 @@ def _owner_already_replied_youtube(yt, thread_item: dict, cid: str, own_channel_
 
     inline_replies = ((thread_item.get("replies") or {}).get("comments")) or []
     for rep in inline_replies:
-        rep_snip = rep.get("snippet") or {}
-        rep_author = (rep_snip.get("authorChannelId") or {}).get("value", "")
-        if rep_author == own_channel_id:
+        if _reply_author_channel_id(rep) == own_channel_id:
             return True
 
-    total_replies = int((thread_item.get("snippet") or {}).get("totalReplyCount") or 0)
-    if total_replies > len(inline_replies) and cid:
+    try:
+        total_replies = int((thread_item.get("snippet") or {}).get("totalReplyCount") or 0)
+    except (TypeError, ValueError):
+        total_replies = 0
+    if total_replies <= len(inline_replies) or not cid:
+        return False
+
+    page_token = None
+    for _ in range(10):
         try:
-            rep_resp = yt.comments().list(
-                part="snippet",
-                parentId=cid,
-                maxResults=50,
-                textFormat="plainText",
-            ).execute()
-            for rep in rep_resp.get("items") or []:
-                rep_snip = rep.get("snippet") or {}
-                rep_author = (rep_snip.get("authorChannelId") or {}).get("value", "")
-                if rep_author == own_channel_id:
-                    return True
+            params = {
+                "part": "snippet",
+                "parentId": cid,
+                "maxResults": 100,
+                "textFormat": "plainText",
+            }
+            if page_token:
+                params["pageToken"] = page_token
+            rep_resp = yt.comments().list(**params).execute()
         except Exception as exc:
             print(f"[YT Comments] Controllo risposte extra fallito per {cid}: {exc}")
+            return False
+        for rep in rep_resp.get("items") or []:
+            if _reply_author_channel_id(rep) == own_channel_id:
+                return True
+        page_token = rep_resp.get("nextPageToken")
+        if not page_token:
+            break
 
     return False
 

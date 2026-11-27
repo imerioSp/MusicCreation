@@ -214,5 +214,96 @@ class TestCommentsMonitor(unittest.TestCase):
         self.assertEqual(len(out), 1)
         self.assertEqual(out[0]["id"], "yt_c_unanswered")
 
+    def test_fetch_youtube_keeps_comment_when_extra_replies_have_no_owner(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {
+                    "snippet": {
+                        "totalReplyCount": 4,
+                        "topLevelComment": {
+                            "id": "c_extra_no_owner",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_FAN1"},
+                                "authorDisplayName": "Sara",
+                                "videoId": "v1",
+                                "textOriginal": "Che plugin usi?",
+                            },
+                        },
+                    },
+                    "replies": {
+                        "comments": [
+                            {"snippet": {"authorChannelId": {"value": "CH_FAN2"}, "textOriginal": "Anche io lo vorrei sapere"}}
+                        ]
+                    },
+                }
+            ]
+        }
+        replies_page = MagicMock()
+        replies_page.execute.return_value = {
+            "items": [
+                {"snippet": {"authorChannelId": {"value": "CH_FAN2"}}},
+                {"snippet": {"authorChannelId": {"value": "CH_FAN3"}}},
+                {"snippet": {"authorChannelId": {"value": "CH_FAN4"}}},
+            ]
+        }
+        mock_yt.comments.return_value.list.side_effect = [replies_page]
+        seen = set()
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("spim", seen)
+
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], "yt_c_extra_no_owner")
+        self.assertEqual(mock_yt.comments.return_value.list.call_count, 1)
+
+    def test_fetch_youtube_finds_owner_reply_on_later_page(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {
+                    "snippet": {
+                        "totalReplyCount": 120,
+                        "topLevelComment": {
+                            "id": "c_paged",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_FAN1"},
+                                "authorDisplayName": "Paolo",
+                                "videoId": "v1",
+                                "textOriginal": "Grande lavoro!",
+                            },
+                        },
+                    },
+                    "replies": {
+                        "comments": [
+                            {"snippet": {"authorChannelId": {"value": "CH_FAN2"}}}
+                        ]
+                    },
+                }
+            ]
+        }
+        first_page = MagicMock()
+        first_page.execute.return_value = {
+            "items": [{"snippet": {"authorChannelId": {"value": "CH_FAN3"}}}],
+            "nextPageToken": "PAGE_2",
+        }
+        second_page = MagicMock()
+        second_page.execute.return_value = {
+            "items": [{"snippet": {"authorChannelId": {"value": "CH_SELF"}}}],
+        }
+        mock_yt.comments.return_value.list.side_effect = [first_page, second_page]
+        seen = set()
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("itphonk", seen)
+
+        self.assertEqual(out, [])
+        self.assertIn("yt_c_paged", seen)
+        self.assertEqual(mock_yt.comments.return_value.list.call_count, 2)
+        self.assertEqual(
+            mock_yt.comments.return_value.list.call_args_list[1].kwargs.get("pageToken"),
+            "PAGE_2",
+        )
+
 if __name__ == "__main__":
     unittest.main()
