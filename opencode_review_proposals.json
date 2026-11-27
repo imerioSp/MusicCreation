@@ -389,72 +389,6 @@
     "selected_option": "A"
   },
   {
-    "id": "oc_1795817392_1",
-    "status": "pending",
-    "created_at": "2026-11-27T22:09:52.836721+00:00",
-    "mode": "apply",
-    "model_used": "opencode/deepseek-v4.1-flash-free",
-    "title": "Eliminare i file vuoti artefatto nella root",
-    "context": "Commento, Copertina, Miniatura e Monetizzazione sono file da 0 byte, tracciati ma senza alcun riferimento nel codice o nei workflow. Sembrano artefatti accidentali.",
-    "options": [
-      {
-        "key": "A",
-        "label": "Rimuovere i 4 file vuoti",
-        "description": "Elimina artefatti inutili dalla root; rischio nullo, semplifica la struttura del repo."
-      },
-      {
-        "key": "B",
-        "label": "Mantenere e documentare",
-        "description": "Li lascia come placeholder; nessun beneficio pratico ma nessuna modifica alla struttura."
-      }
-    ],
-    "recommended": "A"
-  },
-  {
-    "id": "oc_1795817392_2",
-    "status": "pending",
-    "created_at": "2026-11-27T22:09:52.836721+00:00",
-    "mode": "apply",
-    "model_used": "opencode/deepseek-v4.1-flash-free",
-    "title": "Modulo shared unico per clip_text root/Vercel",
-    "context": "core_utils.clip_text non e importabile nel deploy Vercel isolato, quindi extra_commands mantiene un fallback duplicato. Serve un modulo condiviso davvero deployabile.",
-    "options": [
-      {
-        "key": "A",
-        "label": "Creare shared/text_utils.py",
-        "description": "Modulo minimale incluso nel deploy Vercel e importato da core_utils e extra_commands; elimina il fallback duplicato."
-      },
-      {
-        "key": "B",
-        "label": "Mantenere il fallback locale",
-        "description": "Nessun rischio di packaging Vercel ma resta una copia della logica da mantenere allineata."
-      }
-    ],
-    "recommended": "A"
-  },
-  {
-    "id": "oc_1795817392_3",
-    "status": "pending",
-    "created_at": "2026-11-27T22:09:52.836721+00:00",
-    "mode": "apply",
-    "model_used": "opencode/deepseek-v4.1-flash-free",
-    "title": "Raggruppare gli script audit YouTube in un package",
-    "context": "yt_catalog_audit, yt_playlist_audit, yt_schedule_audit, yt_audit_common e i rispettivi apply occupano la root e condividono helper; la navigazione e la manutenzione sono disperse.",
-    "options": [
-      {
-        "key": "A",
-        "label": "Creare package yt_audit/",
-        "description": "Accorpa audit/apply/common in un package con entrypoint aggiornati; struttura piu chiara ma tocca workflow e import."
-      },
-      {
-        "key": "B",
-        "label": "Lasciare i file nella root",
-        "description": "Zero rischio su workflow ed entrypoint; mantiene pero la frammentazione attuale."
-      }
-    ],
-    "recommended": "A"
-  },
-  {
     "id": "oc_1795817315_1",
     "status": "applied",
     "created_at": "2026-11-27T22:08:35.863482+00:00",
@@ -550,28 +484,70 @@
     "applied_at": "2026-11-27T22:19:52.868521+00:00"
   },
   {
-    "id": "oc_1795817980_1",
-    "status": "applied",
-    "created_at": "2026-11-27T22:19:40.647000+00:00",
+    "id": "oc_1795817392_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:52.836721+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
-    "title": "Accorpare load_json/save_json duplicati in core_utils",
-    "context": "gmail_digest, social_apply, optimize_gmail_prompts e altri ridefiniscono helper JSON quasi identici; centralizzarli riduce duplicazione e bug, ma richiede aggiornare import e test in più file.",
+    "title": "Eliminare i file vuoti artefatto nella root",
+    "context": "Commento, Copertina, Miniatura e Monetizzazione sono file da 0 byte, tracciati ma senza alcun riferimento nel codice o nei workflow. Sembrano artefatti accidentali.",
     "options": [
       {
         "key": "A",
-        "label": "Centralizzare gli helper",
-        "description": "Spostare load_json/save_json in core_utils e aggiornare tutti gli import: meno duplicazione, più file toccati."
+        "label": "Rimuovere i 4 file vuoti",
+        "description": "Elimina artefatti inutili dalla root; rischio nullo, semplifica la struttura del repo."
       },
       {
         "key": "B",
-        "label": "Solo save_json centralizzato",
-        "description": "Mantenere i loader locali e centralizzare solo la scrittura atomica: intervento minimo, duplicazione residua."
+        "label": "Mantenere e documentare",
+        "description": "Li lascia come placeholder; nessun beneficio pratico ma nessuna modifica alla struttura."
       }
     ],
-    "recommended": "A",
-    "selected_option": "A",
-    "applied_at": "2026-11-27T23:38:24.202734+00:00"
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817392_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:52.836721+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Modulo shared unico per clip_text root/Vercel",
+    "context": "core_utils.clip_text non e importabile nel deploy Vercel isolato, quindi extra_commands mantiene un fallback duplicato. Serve un modulo condiviso davvero deployabile.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Creare shared/text_utils.py",
+        "description": "Modulo minimale incluso nel deploy Vercel e importato da core_utils e extra_commands; elimina il fallback duplicato."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere il fallback locale",
+        "description": "Nessun rischio di packaging Vercel ma resta una copia della logica da mantenere allineata."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817392_3",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:52.836721+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Raggruppare gli script audit YouTube in un package",
+    "context": "yt_catalog_audit, yt_playlist_audit, yt_schedule_audit, yt_audit_common e i rispettivi apply occupano la root e condividono helper; la navigazione e la manutenzione sono disperse.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Creare package yt_audit/",
+        "description": "Accorpa audit/apply/common in un package con entrypoint aggiornati; struttura piu chiara ma tocca workflow e import."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare i file nella root",
+        "description": "Zero rischio su workflow ed entrypoint; mantiene pero la frammentazione attuale."
+      }
+    ],
+    "recommended": "A"
   },
   {
     "id": "oc_1795817944_1",
@@ -618,8 +594,32 @@
     "recommended": "B"
   },
   {
+    "id": "oc_1795817980_1",
+    "status": "applied",
+    "created_at": "2026-11-27T22:19:40.647000+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Accorpare load_json/save_json duplicati in core_utils",
+    "context": "gmail_digest, social_apply, optimize_gmail_prompts e altri ridefiniscono helper JSON quasi identici; centralizzarli riduce duplicazione e bug, ma richiede aggiornare import e test in più file.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Centralizzare gli helper",
+        "description": "Spostare load_json/save_json in core_utils e aggiornare tutti gli import: meno duplicazione, più file toccati."
+      },
+      {
+        "key": "B",
+        "label": "Solo save_json centralizzato",
+        "description": "Mantenere i loader locali e centralizzare solo la scrittura atomica: intervento minimo, duplicazione residua."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:38:24.202734+00:00"
+  },
+  {
     "id": "oc_1795817992_1",
-    "status": "pending",
+    "status": "applied",
     "created_at": "2026-11-27T22:19:52.868521+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -637,7 +637,31 @@
         "description": "Lasciare il setup duplicato in ogni file. Pro: test indipendenti e semplici. Contro: piccola ripetizione."
       }
     ],
-    "recommended": "B"
+    "recommended": "B",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:37:52.954934+00:00"
+  },
+  {
+    "id": "oc_1795822672_1",
+    "status": "pending",
+    "created_at": "2026-11-27T23:37:52.954934+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare il setup ambiente comune a tutti i test",
+    "context": "Molti test (gmail, yt, social, ecc.) ripetono os.environ.setdefault('GOOGLE_API_KEY', ...) e import di moduli. Un setup condiviso ridurrebbe la duplicazione ma aumenterebbe l'accoppiamento tra suite.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Setup env unico tipo conftest",
+        "description": "Spostare l'ambiente minimo in un helper comune importato da tutti i test. Pro: meno duplicazione. Contro: maggiore accoppiamento e modifiche a molti file."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare setup per-modulo",
+        "description": "Mantenere ogni test autonomo con il proprio setdefault. Pro: isolamento e lettura locale. Contro: duplicazione ripetuta e rischio di divergenze."
+      }
+    ],
+    "recommended": "A"
   },
   {
     "id": "oc_1795822704_1",
