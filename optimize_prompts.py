@@ -257,35 +257,68 @@ def sanitize_rules(rules: list[str], max_items: int, max_len: int = 160) -> list
     return cleaned
 
 
+def _as_number(value, cast=float):
+    """Converte un valore in numero, restituendo None per dati legacy mancanti o corrotti."""
+    try:
+        return cast(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def check_rollback(history: list[dict], current_prompts: dict) -> tuple[bool, str]:
     """Verifica se la versione corrente sta performando peggio della precedente (<70%)."""
-    cur_ver = int(current_prompts.get("version", 1))
+    cur_ver = _as_number(current_prompts.get("version"), int)
+    if cur_ver is None:
+        cur_ver = 1
     prev_snap = current_prompts.get("previous_snapshot")
-    if cur_ver <= 1 or not prev_snap:
+    if cur_ver <= 1 or not isinstance(prev_snap, dict) or not prev_snap:
         return False, ""
+    prev_ver = _as_number(prev_snap.get("version"), int)
+    if prev_ver is None:
+        prev_ver = cur_ver - 1
 
     def _scores_for_version(ver):
         scores = []
         for h in history:
+            if not isinstance(h, dict):
+                continue
             st = h.get("yt_stats")
-            if h.get("prompt_version") != ver or not isinstance(st, dict):
+            if not isinstance(st, dict) or _as_number(h.get("prompt_version"), int) != ver:
                 continue
-            if int(st.get("views") or 0) <= 0:
+            views = _as_number(st.get("views"), int)
+            score = _as_number(st.get("score"), float)
+            if views is None or views <= 0 or score is None:
                 continue
-            score = st.get("score")
-            if isinstance(score, (int, float)):
-                scores.append(float(score))
+            scores.append(score)
         return scores
 
     cur_scores = _scores_for_version(cur_ver)
-    prev_scores = _scores_for_version(int(prev_snap.get("version", cur_ver - 1)))
+    prev_scores = _scores_for_version(prev_ver)
 
     if len(cur_scores) >= 3 and len(prev_scores) >= 3:
         cur_avg = sum(cur_scores) / len(cur_scores)
         prev_avg = sum(prev_scores) / len(prev_scores)
         if prev_avg > 0 and cur_avg < prev_avg * 0.70:
-            return True, f"Media score v{cur_ver} ({cur_avg:.1f}) inferiore al 70% di v{cur_ver - 1} ({prev_avg:.1f})."
+            return True, f"Media score v{cur_ver} ({cur_avg:.1f}) inferiore al 70% di v{prev_ver} ({prev_avg:.1f})."
     return False, ""
+
+
+def _scored_history(history: list[dict]) -> list[dict]:
+    """Record con views>0 e score numerico, ordinati per score decrescente (tollera dati legacy)."""
+    scored = []
+    for h in history:
+        if not isinstance(h, dict):
+            continue
+        st = h.get("yt_stats")
+        if not isinstance(st, dict):
+            continue
+        views = _as_number(st.get("views"), int)
+        score = _as_number(st.get("score"), float)
+        if views is None or views <= 0 or score is None:
+            continue
+        scored.append((score, h))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [h for _, h in scored]
 
 
 def has_enough_signals(history: list[dict], current_prompts: dict) -> bool:
@@ -313,8 +346,7 @@ def optimize_prompts(history: list[dict], current_prompts: dict) -> tuple[dict, 
     if not has_enough_signals(history, current_prompts):
         return current_prompts, "Soglia minima anti-rumore non raggiunta (servono almeno 3 nuovi brani o 5 feedback)."
 
-    scored = [h for h in history if h.get("yt_stats", {}).get("views", 0) > 0]
-    scored.sort(key=lambda x: x["yt_stats"]["score"], reverse=True)
+    scored = _scored_history(history)
 
     top_tracks = scored[:5]
     bottom_tracks = scored[-5:] if len(scored) > 5 else []
