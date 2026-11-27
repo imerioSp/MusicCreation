@@ -118,14 +118,18 @@ def _load_json_safe(path: str, default):
         return default
 
 
-def load_scheduler_profile(path: str = SCHEDULER_PROFILE_FILE) -> dict:
+def load_scheduler_profile(path: str  = None) -> dict:
+    if not path:
+        path = SCHEDULER_PROFILE_FILE
     data = _load_json_safe(path, None)
     if isinstance(data, dict) and isinstance(data.get("profiles"), dict):
         return data
     return {"version": 1, "updated_at": None, "profiles": {}}
 
 
-def save_scheduler_profile(profile: dict, path: str = SCHEDULER_PROFILE_FILE) -> None:
+def save_scheduler_profile(profile: dict, path: str  = None) -> None:
+    if not path:
+        path = SCHEDULER_PROFILE_FILE
     with open(path, "w", encoding="utf-8") as f:
         json.dump(profile, f, indent=2, ensure_ascii=False)
 
@@ -182,7 +186,7 @@ def adapt_schedule_profile(
     history_path: str = "history.json",
     yt_proposals_path: str = "yt_audit_proposals.json",
     social_proposals_path: str = "social_audit_proposals.json",
-    profile_path: str = SCHEDULER_PROFILE_FILE,
+    profile_path: str  = None,
     market: str = "Italian",
     min_samples: int = 4,
     now_utc: datetime | None = None,
@@ -191,6 +195,8 @@ def adapt_schedule_profile(
     Analizza i rendimenti reali salvati nei file di stato del repository e aggiorna
     scheduler_profile.json con le fasce orarie e i giorni migliori per piattaforma e canale.
     """
+    if not profile_path:
+        profile_path = SCHEDULER_PROFILE_FILE
     now_utc = now_utc or datetime.now(timezone.utc)
     tz = resolve_timezone(market)
     buckets: dict[tuple[str, str], list[tuple[datetime, float]]] = defaultdict(list)
@@ -417,13 +423,15 @@ def compute_best_schedule(
     min_gap_hours: float = 20.0,
     search_days: int = 14,
     use_learned_profile: bool = True,
-    profile_path: str = SCHEDULER_PROFILE_FILE,
+    profile_path: str  = None,
 ) -> tuple[str, str]:
     """
     Calcola il giorno e l'orario migliori evitando collisioni con il backlog gia programmato.
     Integra automaticamente gli orari e i giorni appresi da scheduler_profile.json se disponibili.
     Restituisce: (iso_utc_z, human_local_label) es. ("2026-11-27T17:00:00Z", "Ven 27/11 18:00 CET").
     """
+    if not profile_path:
+        profile_path = SCHEDULER_PROFILE_FILE
     now_utc = now_utc or datetime.now(timezone.utc)
     tz = resolve_timezone(market)
     earliest_utc = now_utc + timedelta(hours=min_lead_hours)
@@ -517,3 +525,24 @@ def compute_best_schedule(
     day_names = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
     human_local = f"{day_names[chosen_local.weekday()]} {chosen_local.strftime('%d/%m %H:%M %Z')}"
     return iso_utc, human_local
+
+
+def clear_profile_cache() -> None:
+    """Azzera qualsiasi cache di modulo legata a scheduler_profile.json (utile nei test)."""
+    g = globals()
+    for _name, _val in list(g.items()):
+        up = _name.upper()
+        if "CACHE" not in up and not (
+            up.startswith("_PROFILE_") and any(k in up for k in ("MTIME", "DATA", "TS", "PATH"))
+        ):
+            continue
+        if isinstance(_val, dict):
+            if set(_val.keys()) <= {"path", "mtime", "data", "profile", "ts"}:
+                for _k in list(_val.keys()):
+                    _val[_k] = None
+            else:
+                _val.clear()
+        elif isinstance(_val, list):
+            _val.clear()
+        else:
+            g[_name] = None

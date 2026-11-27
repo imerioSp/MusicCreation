@@ -19,6 +19,8 @@ class TestSmartScheduler(unittest.TestCase):
         p = patch.object(ss, 'SCHEDULER_PROFILE_FILE', missing_profile)
         p.start()
         self.addCleanup(p.stop)
+        ss.clear_profile_cache()
+        self.addCleanup(ss.clear_profile_cache)
 
     def test_prefers_better_weekday_when_close(self):
         # Lunedi 23/11 10:00 UTC -> per TikTok spim Lunedi non e top day, Martedi (24/11) e #1 -> sceglie Martedi 18:30 CET
