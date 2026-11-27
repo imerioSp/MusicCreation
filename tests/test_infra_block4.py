@@ -1,0 +1,119 @@
+import base64
+import json
+import os
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vercel_bot"))
+
+os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
+os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+os.environ.setdefault("GITHUB_TOKEN", "ghp_test")
+os.environ.setdefault("ALLOWED_USER_ID", "42")
+
+import core_utils as cu
+import yt_catalog_apply as ycap
+from api import extra_commands as ec
+
+
+class TestInfraBlock4(unittest.TestCase):
+    def test_atomic_write_and_load_json_safe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "state.json"
+            payload = {"emoji": "🔥", "items": [1, 2, 3]}
+            cu.atomic_write_json(target, payload)
+            self.assertEqual(cu.load_json_safe(target, {}), payload)
+
+            # Nessun file .tmp residuo nella directory
+            leftovers = list(Path(tmp).glob("*.tmp"))
+            self.assertEqual(leftovers, [])
+
+            # File corrotto -> fallback sicuro al default
+            target.write_text("{broken json", encoding="utf-8")
+            self.assertEqual(cu.load_json_safe(target, ["fb"]), ["fb"])
+
+    def test_youtube_quota_guard_estimates_and_caps_budget(self):
+        g = cu.YouTubeQuotaGuard(max_units=500)
+        prop_srt = {
+            "id": "p1",
+            "preview_thumb_path": "thumb.jpg",
+            "drive_context": {"missing_srt": [{"file_name": "a.srt", "language": "it"}]},
+        }
+        est = g.estimate_proposal_cost(prop_srt, "all")
+        self.assertGreaterEqual(est, 500)  # 1 + 50 + 400 + 50 = 501
+        self.assertFalse(g.can_afford(est))
+
+        prop_meta = {"id": "p2"}
+        est_meta = g.estimate_proposal_cost(prop_meta, "meta")
+        self.assertEqual(est_meta, 51)
+        self.assertTrue(g.can_afford(est_meta))
+        g.consume(est_meta, label="v2")
+        self.assertEqual(g.remaining(), 449)
+
+    def test_gh_read_json_many_runs_truly_in_parallel_and_preserves_order(self):
+        ec.clear_read_cache()
+
+        def slow_get(url, headers=None, timeout=8):
+            time.sleep(0.08)
+            fname = url.rsplit("/", 1)[-1]
+            encoded = base64.b64encode(json.dumps({"file": fname}).encode("utf-8")).decode("utf-8")
+            resp = MagicMock()
+            resp.status_code = 200
+            resp.json.return_value = {"content": encoded}
+            return resp
+
+        specs = [(f"f{i}.json", {}) for i in range(6)]
+        t0 = time.monotonic()
+        with patch.object(ec._HTTP_SESSION, "get", side_effect=slow_get):
+            out = ec._gh_read_json_many("imerioSp", "MusicCreation", specs, {"Authorization": "Bearer x"}, max_workers=6)
+        elapsed = time.monotonic() - t0
+
+        self.assertEqual([x["file"] for x in out], [f"f{i}.json" for i in range(6)])
+        # 6 chiamate da 0.08s in sequenza = 0.48s; in parallelo devono chiudere ben sotto 0.35s
+        self.assertLess(elapsed, 0.35)
+
+    @patch("yt_catalog_apply.tg_post_safe")
+    @patch("yt_catalog_apply.apply_single")
+    def test_yt_catalog_apply_stops_gracefully_on_quota_budget(self, mock_apply, mock_tg):
+        mock_apply.return_value = ["SEO+Config"]
+        with tempfile.TemporaryDirectory() as tmp:
+            prop_p = Path(tmp) / "props.json"
+            hist_p = Path(tmp) / "hist.json"
+            proposals = [
+                {"id": "b1_v1", "batch_id": "b1", "channel": "itphonk", "video_id": "v1", "status": "approved_batch_meta", "current": {"views": 10, "views_per_day": 1.0}, "proposed": {}},
+                {"id": "b1_v2", "batch_id": "b1", "channel": "itphonk", "video_id": "v2", "status": "approved_batch_meta", "current": {"views": 20, "views_per_day": 2.0}, "proposed": {}},
+                {"id": "b1_v3", "batch_id": "b1", "channel": "itphonk", "video_id": "v3", "status": "approved_batch_meta", "current": {"views": 30, "views_per_day": 3.0}, "proposed": {}},
+            ]
+            prop_p.write_text(json.dumps(proposals), encoding="utf-8")
+            hist_p.write_text("[]", encoding="utf-8")
+
+            with patch.object(ycap, "PROPOSALS_FILE", str(prop_p)), \
+                 patch.object(ycap, "HISTORY_FILE", str(hist_p)), \
+                 patch.object(ycap, "APPLY_MODE", "batch_meta"), \
+                 patch.object(ycap, "TARGET_ID", "b1"), \
+                 patch.dict(os.environ, {"YT_DAILY_QUOTA_BUDGET": "110"}):
+                ycap.main()
+
+            saved = json.loads(prop_p.read_text(encoding="utf-8"))
+            self.assertEqual(mock_apply.call_count, 2)
+            self.assertEqual(saved[0]["status"], "applied_meta")
+            self.assertEqual(saved[1]["status"], "applied_meta")
+            self.assertEqual(saved[2]["status"], "approved_batch_meta")
+            tg_text = mock_tg.call_args.kwargs["payload"]["text"]
+            self.assertIn("Quota YouTube API", tg_text)
+
+    def test_all_github_workflows_have_concurrency_configured(self):
+        wf_dir = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        wfs = list(wf_dir.glob("*.yml"))
+        self.assertGreater(len(wfs), 0)
+        for wf in wfs:
+            content = wf.read_text(encoding="utf-8")
+            self.assertIn("concurrency:", content, f"Manca concurrency: in {wf.name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

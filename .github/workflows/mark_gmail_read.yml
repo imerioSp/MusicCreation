@@ -12,6 +12,10 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: wf-${{ github.workflow }}-${{ github.event.inputs.account_alias || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   mark_read:
     runs-on: ubuntu-latest

@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import html
 import json
+from core_utils import atomic_write_json
 import os
 import requests
 
@@ -143,8 +144,7 @@ class RunUsageTracker:
                 if isinstance(loaded, list):
                     existing = loaded
             existing.append(s)
-            with open(USAGE_LOG_FILE, "w", encoding="utf-8") as f:
-                json.dump(existing[-200:], f, indent=2, ensure_ascii=False)
+            atomic_write_json(USAGE_LOG_FILE, existing[-200:])
             budget_eur = _env_float("AI_MONTHLY_BUDGET_EUR", 0.0)
             if budget_eur > 0:
                 ym = datetime.now(timezone.utc).strftime("%Y-%m")

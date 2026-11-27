@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: wf-${{ github.workflow }}-${{ github.event.inputs.reply_id || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   send_reply:
     runs-on: ubuntu-latest
@@ -44,5 +48,5 @@ jobs:
           git add pending_comment_replies.json
           if ! git diff --staged --quiet; then
             git commit -m "Mark comment reply ${INPUT_ID} as sent"
-            for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
+            for i in 1 2 3 4 5 6; do git fetch origin main && git rebase --autostash origin/main && git push origin HEAD:main && break || { git rebase --abort 2>/dev/null || true; sleep $((i * 2)); }; done
           fi

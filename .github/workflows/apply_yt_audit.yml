@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: wf-${{ github.workflow }}-${{ github.event.inputs.target_id || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -46,5 +50,5 @@ jobs:
           [ -d yt_audit_previews ] && git add -A yt_audit_previews/
           if ! git diff --staged --quiet; then
             git commit -m "Apply approved YouTube catalog optimizations"
-            for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
+            for i in 1 2 3 4 5 6; do git fetch origin main && git rebase --autostash origin/main && git push origin HEAD:main && break || { git rebase --abort 2>/dev/null || true; sleep $((i * 2)); }; done
           fi

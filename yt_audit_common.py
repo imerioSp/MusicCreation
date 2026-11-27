@@ -1,4 +1,5 @@
 import json
+from core_utils import atomic_write_json
 import os
 import re
 from datetime import datetime, timezone
@@ -23,8 +24,7 @@ def load_json(path, default):
 
 
 def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, data)
 
 
 def days_since(iso_str):

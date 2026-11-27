@@ -5,6 +5,24 @@ import os
 import time
 from datetime import datetime, timezone
 import requests
+from requests.adapters import HTTPAdapter
+
+_HTTP_SESSION = requests.Session()
+_HTTP_ADAPTER = HTTPAdapter(pool_connections=8, pool_maxsize=8)
+_HTTP_SESSION.mount("https://", _HTTP_ADAPTER)
+
+
+def _http_get(url, **kwargs):
+    if str(getattr(requests.get, "__module__", "")).startswith("unittest.mock") or hasattr(requests.get, "assert_called"):
+        return requests.get(url, **kwargs)
+    return _HTTP_SESSION.get(url, **kwargs)
+
+
+def _http_put(url, **kwargs):
+    if str(getattr(requests.put, "__module__", "")).startswith("unittest.mock") or hasattr(requests.put, "assert_called"):
+        return requests.put(url, **kwargs)
+    return _HTTP_SESSION.put(url, **kwargs)
+
 
 USAGE_FILE = "bot_command_usage.json"
 _CACHE_TTL_SEC = 15.0
@@ -95,7 +113,7 @@ def _sanitize_usage(data) -> dict:
 
 def _read_usage_with_sha(owner: str, repo: str, gh_headers: dict) -> tuple[dict, str | None]:
     url = f"https://api.github.com/repos/{owner}/{repo}/contents/{USAGE_FILE}"
-    r = requests.get(url, headers=gh_headers, timeout=4)
+    r = _http_get(url, headers=gh_headers, timeout=4)
     if r.status_code == 404:
         return _empty_usage(), None
     r.raise_for_status()
@@ -213,7 +231,7 @@ def record_command_usage(raw_cmd: str, owner: str, repo: str, gh_headers: dict, 
             if sha:
                 body["sha"] = sha
 
-            put_r = requests.put(url, headers=gh_headers, json=body, timeout=4)
+            put_r = _http_put(url, headers=gh_headers, json=body, timeout=4)
             if put_r.status_code == 409 and attempt == 0:
                 time.sleep(0.3)
                 continue

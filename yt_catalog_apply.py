@@ -1,4 +1,5 @@
 import html
+from core_utils import YouTubeQuotaGuard
 import json
 import os
 import re
@@ -377,10 +378,20 @@ def main():
         targets = [p for p in proposals if p.get("id") == TARGET_ID]
         effective_mode = APPLY_MODE
 
+    quota_guard = YouTubeQuotaGuard()
     results = []
-    for p in targets:
+    for idx_t, p in enumerate(targets):
+        est_units = quota_guard.estimate_proposal_cost(p, effective_mode)
+        if len(targets) > 1 and not quota_guard.can_afford(est_units):
+            rem = len(targets) - idx_t
+            results.append(
+                f"⏸️ Quota YouTube API prudenziale raggiunta ({quota_guard.used_units}/{quota_guard.max_units} unità): "
+                f"{rem} proposte lasciate in coda per il prossimo giro."
+            )
+            break
         try:
             parts = apply_single(p, effective_mode)
+            quota_guard.consume(est_units, label=str(p.get("video_id") or p.get("id") or ""))
             p["status"] = f"applied_{effective_mode}"
             is_channel_meta = p.get("kind") == "channel_meta"
             history.append({

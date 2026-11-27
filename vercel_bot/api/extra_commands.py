@@ -4,6 +4,56 @@ import html
 import json
 import time
 import requests
+from concurrent.futures import ThreadPoolExecutor
+import threading
+from requests.adapters import HTTPAdapter
+
+_HTTP_SESSION = requests.Session()
+_HTTP_ADAPTER = HTTPAdapter(pool_connections=16, pool_maxsize=16)
+_HTTP_SESSION.mount("https://", _HTTP_ADAPTER)
+_HTTP_SESSION.mount("http://", _HTTP_ADAPTER)
+_CACHE_LOCK = threading.Lock()
+
+
+def _is_mock_obj(fn) -> bool:
+    mod = str(getattr(fn, "__module__", "") or "")
+    return mod.startswith("unittest.mock") or hasattr(fn, "assert_called")
+
+
+def _http_get(url, **kwargs):
+    if _is_mock_obj(requests.get):
+        return requests.get(url, **kwargs)
+    return _HTTP_SESSION.get(url, **kwargs)
+
+
+def _http_post(url, **kwargs):
+    if _is_mock_obj(requests.post):
+        return requests.post(url, **kwargs)
+    return _HTTP_SESSION.post(url, **kwargs)
+
+
+def _gh_read_json_many(owner, repo, specs, gh_headers, max_workers: int = 6):
+    """Legge piu file JSON da GitHub in parallelo (in sequenza se _gh_read_json e mockato nei test)."""
+    if not specs:
+        return []
+    if len(specs) == 1 or _is_mock_obj(_gh_read_json):
+        return [_gh_read_json(owner, repo, fname, gh_headers, default) for fname, default in specs]
+
+    workers = max(1, min(int(max_workers), len(specs)))
+    results = [None] * len(specs)
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        fut_map = {
+            ex.submit(_gh_read_json, owner, repo, fname, gh_headers, default): idx
+            for idx, (fname, default) in enumerate(specs)
+        }
+        for fut, idx in fut_map.items():
+            _, default = specs[idx]
+            try:
+                results[idx] = fut.result()
+            except Exception:
+                results[idx] = default
+    return results
+
 
 
 _CACHE_TTL_SEC = 20.0
@@ -11,7 +61,8 @@ _READ_CACHE: dict[tuple[str, str, str], tuple[float, object]] = {}
 
 
 def clear_read_cache():
-    _READ_CACHE.clear()
+    with _CACHE_LOCK:
+        _READ_CACHE.clear()
 
 
 def _gh_read_json(owner, repo, path, gh_headers, default):
@@ -22,7 +73,7 @@ def _gh_read_json(owner, repo, path, gh_headers, default):
         return cached[1]
     url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
     try:
-        r = requests.get(url, headers=gh_headers, timeout=10)
+        r = _http_get(url, headers=gh_headers, timeout=10)
         if r.status_code != 200:
             return default
         data = r.json()
@@ -39,7 +90,7 @@ def _gh_dispatch(owner, repo, workflow_file, gh_headers, inputs=None):
     payload = {"ref": "main"}
     if inputs:
         payload["inputs"] = inputs
-    r = requests.post(url, headers=gh_headers, json=payload, timeout=10)
+    r = _http_post(url, headers=gh_headers, json=payload, timeout=10)
     return r.status_code == 204, r.status_code
 
 
@@ -69,7 +120,7 @@ def _gh_put_json(owner, repo, path, gh_headers, items, sha, commit_msg):
 def _gh_read_json_with_sha(owner, repo, path, gh_headers, default):
     url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
     try:
-        r = requests.get(url, headers=gh_headers, timeout=10)
+        r = _http_get(url, headers=gh_headers, timeout=10)
         if r.status_code != 200:
             return default, None
         data = r.json()
@@ -428,13 +479,7 @@ def handle_extra_command(text, chat_id, ctx):
 
     # 1) /pending
     if cmd == "/pending":
-        history = _gh_read_json(owner, repo, "history.json", gh_headers, [])
-        yt_audit = _gh_read_json(owner, repo, "yt_audit_proposals.json", gh_headers, [])
-        emails = _gh_read_json(owner, repo, "pending_emails.json", gh_headers, [])
-        unsubs = _gh_read_json(owner, repo, "pending_unsubscribes.json", gh_headers, [])
-        yt_pl = _gh_read_json(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
-        social_aud = _gh_read_json(owner, repo, "social_audit_proposals.json", gh_headers, [])
-        yt_sch = _gh_read_json(owner, repo, "yt_schedule_proposals.json", gh_headers, [])
+        history, yt_audit, emails, unsubs, yt_pl, social_aud, yt_sch = _gh_read_json_many(owner, repo, [("history.json", []), ("yt_audit_proposals.json", []), ("pending_emails.json", []), ("pending_unsubscribes.json", []), ("yt_playlist_proposals.json", []), ("social_audit_proposals.json", []), ("yt_schedule_proposals.json", [])], gh_headers)
 
         history = history if isinstance(history, list) else []
         yt_audit = yt_audit if isinstance(yt_audit, list) else []

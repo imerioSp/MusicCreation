@@ -29,6 +29,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: wf-${{ github.workflow }}-${{ github.event.inputs.prompt || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest

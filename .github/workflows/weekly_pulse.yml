@@ -6,6 +6,10 @@ on:
     # Ogni domenica alle 19:00 UTC (prima dell'ottimizzazione prompt delle 20:00 UTC)
     - cron: '0 19 * * 0'
 
+concurrency:
+  group: wf-${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   pulse:
     runs-on: ubuntu-latest
