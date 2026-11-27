@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import yt_audit_common as yac
 
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
 PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
 
@@ -37,7 +37,7 @@ def apply_playlist_proposal(proposal: dict) -> dict:
             new_pl_id = pl_resp["id"]
             created_links.append((np["title"], f"https://www.youtube.com/playlist?list={new_pl_id}"))
 
-            for vid in np.get("video_ids", []):
+            for vid in dict.fromkeys(np.get("video_ids", [])):
                 try:
                     youtube.playlistItems().insert(
                         part="snippet",
@@ -57,7 +57,7 @@ def apply_playlist_proposal(proposal: dict) -> dict:
     # 2) Aggiunge video alle playlist esistenti
     for add in plan.get("add_to_existing", []):
         pl_id = add["playlist_id"]
-        for vid in add.get("video_ids", []):
+        for vid in dict.fromkeys(add.get("video_ids", [])):
             try:
                 youtube.playlistItems().insert(
                     part="snippet",
@@ -100,9 +100,11 @@ def main():
     if not target:
         raise ValueError(f"Proposta playlist {PROPOSAL_ID} non trovata.")
 
-    if target.get("status") == "applied":
+    if target.get("status") in ("applied", "applied_with_errors"):
         print(f"Proposta {PROPOSAL_ID} gia applicata.")
         return
+    if target.get("status") in ("ignored", "rejected", "expired"):
+        raise ValueError(f"Proposta {PROPOSAL_ID} chiusa ({target.get('status')}), applicazione annullata.")
 
     res = apply_playlist_proposal(target)
     target["status"] = "applied" if not res["errors"] else "applied_with_errors"
@@ -123,17 +125,31 @@ def main():
     if res["errors"]:
         lines.append(f"\n⚠️ Avvisi ({len(res['errors'])}): <code>{html.escape(res['errors'][0][:180])}</code>")
 
-    yac.tg_post_safe(
-        TELEGRAM_TOKEN,
-        "sendMessage",
-        payload={
-            "chat_id": TELEGRAM_CHAT_ID,
-            "text": "\n".join(lines),
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        },
-    )
+    if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+        yac.tg_post_safe(
+            TELEGRAM_TOKEN,
+            "sendMessage",
+            payload={
+                "chat_id": TELEGRAM_CHAT_ID,
+                "text": "\n".join(lines),
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
+        )
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as err:
+        if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+            yac.tg_post_safe(
+                TELEGRAM_TOKEN,
+                "sendMessage",
+                payload={
+                    "chat_id": TELEGRAM_CHAT_ID,
+                    "text": f"❌ <b>Errore apply playlist ({html.escape(PROPOSAL_ID)}):</b>\n<code>{html.escape(str(err)[:240])}</code>",
+                    "parse_mode": "HTML",
+                },
+            )
+        raise

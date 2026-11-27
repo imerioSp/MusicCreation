@@ -8,11 +8,11 @@ import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
-UNSUB_ID = os.environ["UNSUB_ID"].strip()
-CLIENT_ID = os.environ["GMAIL_CLIENT_ID"]
-CLIENT_SECRET = os.environ["GMAIL_CLIENT_SECRET"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+UNSUB_ID = os.environ.get("UNSUB_ID", "").strip()
+CLIENT_ID = os.environ.get("GMAIL_CLIENT_ID", "").strip()
+CLIENT_SECRET = os.environ.get("GMAIL_CLIENT_SECRET", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 TOKENS = {
     "imerio91@gmail.com": os.environ.get("GMAIL_REFRESH_IMERIO91", ""),
@@ -43,16 +43,20 @@ def get_gmail_service(account):
 
 
 def notify_telegram(text):
-    requests.post(
-        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-        json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
-        timeout=15,
-    )
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    payload = {"chat_id": TELEGRAM_CHAT_ID, "text": text[:3900], "parse_mode": "HTML", "disable_web_page_preview": True}
+    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+    if getattr(r, "status_code", 200) == 400:
+        payload.pop("parse_mode", None)
+        requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
 
 
 def send_mailto_unsubscribe(account, mailto_uri):
     parsed = urllib.parse.urlparse(mailto_uri)
-    to_addr = parsed.path.strip()
+    to_addr = urllib.parse.unquote(parsed.path).strip()
+    if "@" not in to_addr:
+        raise ValueError(f"Indirizzo mailto non valido: {mailto_uri}")
     qs = urllib.parse.parse_qs(parsed.query)
     subject = qs.get("subject", ["Unsubscribe"])[0]
     body = qs.get("body", ["Please unsubscribe me from this mailing list."])[0]
@@ -101,9 +105,14 @@ def main():
 
     # 2. Fallback mailto: via Gmail API dall'account che ha ricevuto l'email
     if not done and mailto:
-        send_mailto_unsubscribe(target["account"], mailto)
-        done = True
-        method_used = f"Email di disiscrizione inviata da {target['account']}"
+        try:
+            send_mailto_unsubscribe(target["account"], mailto)
+            done = True
+            method_used = f"Email di disiscrizione inviata da {target['account']}"
+        except Exception as mail_err:
+            print(f"[!] Mailto unsubscribe fallito per {UNSUB_ID} ({mail_err}), provo fallback manuale.")
+            if not url:
+                raise
 
     # 3. Fallback manuale: invia il link diretto su Telegram (sicuro per siti con captcha/conferma)
     if done:
@@ -117,6 +126,8 @@ def main():
         )
     elif url:
         target["status"] = "manual_link_sent"
+        target["unsubscribe_url"] = ""
+        target["unsubscribe_mailto"] = ""
         notify_telegram(
             f"🔗 <b>Disiscrizione manuale richiesta</b>\n"
             f"🏷️ <b>Servizio:</b> {html.escape(name)}\n"

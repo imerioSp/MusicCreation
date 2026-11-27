@@ -6,7 +6,7 @@ import unicodedata
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
-YT_SCOPES = ["https://www.googleapis.com/auth/youtube"]
+YT_SCOPES = ["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"]
 
 
 def normalize_title(text):
@@ -53,7 +53,8 @@ def find_matching_history_item(release, history):
         if cand_norm == target_norm:
             return item
 
-        if target_norm in cand_norm or cand_norm in target_norm:
+        shorter, longer = (target_norm, cand_norm) if len(target_norm) <= len(cand_norm) else (cand_norm, target_norm)
+        if len(shorter) >= 4 and re.search(rf"\b{re.escape(shorter)}\b", longer):
             score = 0.90
         else:
             score = difflib.SequenceMatcher(None, target_norm, cand_norm).ratio()
@@ -128,6 +129,7 @@ def update_video_description(youtube, video_id, spotify_url):
 def sync_releases_to_youtube(releases, history, send_telegram_fn=None):
     """Sincronizza i link Spotify delle nuove uscite DistroKid nelle descrizioni dei video YouTube in history.json."""
     history_changed = False
+    yt_cache = {}
 
     for rel in releases or []:
         spotify_url = rel.get("spotify_url", "").strip()
@@ -143,7 +145,9 @@ def sync_releases_to_youtube(releases, history, send_telegram_fn=None):
             continue
 
         is_itphonk = "itphonk" in str(rel.get("artist", "")).lower()
-        youtube = get_youtube_service(is_itphonk)
+        if is_itphonk not in yt_cache:
+            yt_cache[is_itphonk] = get_youtube_service(is_itphonk)
+        youtube = yt_cache[is_itphonk]
         if not youtube:
             continue
 

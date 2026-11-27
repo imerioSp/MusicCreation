@@ -287,40 +287,42 @@ def sanitize_and_cap_plan(plan: PlaylistAuditPlan, videos: list[dict], playlists
 
 
 def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list[dict]) -> PlaylistAuditPlan:
-    compact_videos = [{"id": v["video_id"], "title": v["title"][:75], "views": v["views"]} for v in videos[:80]]
+    if client is None:
+        raise RuntimeError("Client Gemini non inizializzato (verifica GOOGLE_API_KEY e google-genai).")
+
+    # Prioritizza i video non ancora presenti in alcuna playlist cosi non restano tagliati fuori
+    categorized_ids = {it.get("video_id") for p in playlists for it in (p.get("items") or []) if it.get("video_id")}
+    uncategorized = [v for v in videos if v["video_id"] not in categorized_ids]
+    categorized = [v for v in videos if v["video_id"] in categorized_ids]
+    selected_vids = (uncategorized + categorized)[:80]
+    visible_ids = {v["video_id"] for v in selected_vids}
+
+    compact_videos = [{"id": v["video_id"], "t": v["title"][:68], "v": v["views"]} for v in selected_vids]
     compact_playlists = [
         {
             "id": p["playlist_id"],
-            "title": p["title"],
-            "video_ids": [it["video_id"] for it in p["items"]],
+            "t": p["title"][:60],
+            "n": len(p["items"]),
+            "vids": [it["video_id"] for it in p["items"] if it.get("video_id") in visible_ids],
         }
         for p in playlists
     ]
 
     channel_focus = (
-        "ItPhonk: musica Italian Phonk, Brazilian Funk, Drift Phonk e meme musicali italiani."
+        "ItPhonk: Italian Phonk, Brazilian Funk, Drift Phonk e meme musicali italiani."
         if channel_key == "itphonk"
-        else "spim ai project: traduzioni/AI cover multilingua (IT, DE, CS, EN, RO...), remix Phonk/Dance e meme song originali."
+        else "spim ai project: traduzioni/AI cover multilingua (IT, DE, CS, EN, RO...), remix Phonk/Dance e meme song."
     )
 
-    prompt = f"""
-Sei un YouTube Channel Manager SEO specializzato in canali musicali.
-Canale da ottimizzare: {channel_focus}
-
-VIDEO PUBBLICI DEL CANALE:
-{json.dumps(compact_videos, ensure_ascii=False, separators=(",", ":"))}
-
-PLAYLIST ESISTENTI DEL CANALE:
-{json.dumps(compact_playlists, ensure_ascii=False, separators=(",", ":"))}
-
-Compito:
-1. "add_to_existing": aggiungi alle playlist esistenti i video pertinenti che mancano (usando SOLO id presenti nella lista video) e indica in "reason" un breve motivo in italiano (max 100 car.).
-2. "remove_from_existing": rimuovi SOLO video chiaramente fuori tema rispetto alla playlist (non rimuovere video coerenti).
-3. "new_playlists": proponi 0-2 nuove playlist SEO ad alto potenziale SOLO se ci sono almeno 3 video affini non ancora raggruppati (es. serie multilingua, lingua specifica o sottogenere/mood). Titoli chiari e ricercabili su YouTube, descrizione SEO breve (2 righe).
-4. "rationale": spiega in 2-3 frasi in italiano il miglioramento strategico proposto.
-
-Resta sintetico: massimo 15-18 operazioni totali per canale.
-"""
+    prompt = (
+        f"YouTube Channel Manager SEO per {channel_focus}\n"
+        f"VIDEO(id,t=titolo,v=views):{json.dumps(compact_videos, ensure_ascii=False, separators=(',', ':'))}\n"
+        f"PLAYLIST(id,t=titolo,n=tot_video,vids=id_visibili_gia_presenti):{json.dumps(compact_playlists, ensure_ascii=False, separators=(',', ':'))}\n"
+        "COMPITO: 1) add_to_existing: aggiungi video pertinenti mancanti (SOLO id da VIDEO, motivo <=100 char). "
+        "2) remove_from_existing: rimuovi SOLO video chiaramente fuori tema. "
+        "3) new_playlists: 0-2 nuove playlist SEO SOLO se >=3 video affini non raggruppati (titolo ricercabile, desc 2 righe). "
+        "4) rationale: sintesi strategica in 2 frasi in italiano. Max 15-18 operazioni totali."
+    )
 
     def _call():
         resp = client.models.generate_content(
@@ -419,6 +421,8 @@ def build_proposal_message(proposal: dict) -> str:
 
 
 def send_proposal_to_telegram(proposal: dict):
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
     msg = build_proposal_message(proposal)
     kb = {
         "inline_keyboard": [[
@@ -462,47 +466,49 @@ def main():
     ts = int(time.time())
     created_any = False
 
-    for channel_key in ("itphonk", "spim"):
-        # Evita di creare un duplicato se c'e gia una proposta pending per questo canale
-        if any(p.get("channel") == channel_key and p.get("status") == "pending" for p in proposals):
-            print(f"[{channel_key}] Esiste gia una proposta playlist pending, salto.")
-            continue
+    try:
+        for channel_key in ("itphonk", "spim"):
+            if any(p.get("channel") == channel_key and p.get("status") == "pending" for p in proposals):
+                print(f"[{channel_key}] Esiste gia una proposta playlist pending, salto.")
+                continue
 
-        youtube = yac.get_youtube_service(channel_key)
-        if not youtube:
-            continue
+            try:
+                youtube = yac.get_youtube_service(channel_key)
+                if not youtube:
+                    continue
 
-        print(f"[{channel_key}] Scansione video e playlist YouTube...")
-        videos, playlists = fetch_channel_videos_and_playlists(youtube)
-        if not videos:
-            print(f"[{channel_key}] Nessun video pubblico trovato, salto.")
-            continue
+                print(f"[{channel_key}] Scansione video e playlist YouTube...")
+                videos, playlists = fetch_channel_videos_and_playlists(youtube)
+                if not videos:
+                    print(f"[{channel_key}] Nessun video pubblico trovato, salto.")
+                    continue
 
-        raw_plan = generate_playlist_plan(channel_key, videos, playlists)
-        clean_plan = sanitize_and_cap_plan(raw_plan, videos, playlists)
+                raw_plan = generate_playlist_plan(channel_key, videos, playlists)
+                clean_plan = sanitize_and_cap_plan(raw_plan, videos, playlists)
 
-        if clean_plan["total_ops"] == 0:
-            print(f"[{channel_key}] Playlist gia ottimizzate (0 operazioni proposte).")
-            continue
+                if clean_plan["total_ops"] == 0:
+                    print(f"[{channel_key}] Playlist gia ottimizzate (0 operazioni proposte).")
+                    continue
 
-        proposal = {
-            "id": f"pl_{ts}_{channel_key}",
-            "channel": channel_key,
-            "status": "pending",
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "plan": clean_plan,
-        }
-        proposals.append(proposal)
-        send_proposal_to_telegram(proposal)
-        created_any = True
-        print(f"[{channel_key}] Inviata proposta playlist {proposal['id']} ({clean_plan['total_ops']} ops).")
+                proposal = {
+                    "id": f"pl_{ts}_{channel_key}",
+                    "channel": channel_key,
+                    "status": "pending",
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "plan": clean_plan,
+                }
+                proposals.append(proposal)
+                send_proposal_to_telegram(proposal)
+                created_any = True
+                print(f"[{channel_key}] Inviata proposta playlist {proposal['id']} ({clean_plan['total_ops']} ops).")
+            except Exception as e:
+                print(f"[!] Errore audit playlist per {channel_key}: {e}")
+    finally:
+        if len(proposals) > 30:
+            proposals = proposals[-30:]
+        yac.save_json(PLAYLIST_PROPOSALS_FILE, proposals)
+        _UT.log_and_persist()
 
-    # Mantiene leggero il file (ultime 30 proposte)
-    if len(proposals) > 30:
-        proposals = proposals[-30:]
-
-    yac.save_json(PLAYLIST_PROPOSALS_FILE, proposals)
-    _UT.log_and_persist()
     if not created_any:
         print("Nessuna nuova proposta playlist inviata.")
 

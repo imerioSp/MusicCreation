@@ -1,10 +1,10 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import unicodedata
-from datetime import datetime, timezone
 from googleapiclient.http import MediaFileUpload
 
 DEFAULT_DRIVE_FOLDER_IDS = (
@@ -18,20 +18,36 @@ _STOP_WORDS = {
     "remix", "edit", "ai", "spim", "project", "itphonk", "full", "hd", "4k",
 }
 
-_LANG_HINTS = {
-    "it": "it", "ita": "it", "italian": "it", "italiano": "it",
-    "en": "en", "eng": "en", "english": "en",
-    "cs": "cs", "cz": "cs", "czech": "cs", "cestina": "cs",
-    "fr": "fr", "french": "fr", "francese": "fr",
-    "es": "es", "esp": "es", "spanish": "es", "spagnolo": "es",
-    "de": "de", "ger": "de", "german": "de", "tedesco": "de",
-    "ro": "ro", "romanian": "ro",
-    "pl": "pl", "polish": "pl",
-    "el": "el", "greek": "el",
-    "sq": "sq", "albanian": "sq",
+_LONG_LANG_HINTS = {
+    "ita": "it", "italian": "it", "italiano": "it",
+    "eng": "en", "english": "en",
+    "cze": "cs", "czech": "cs", "cestina": "cs",
+    "fra": "fr", "french": "fr", "francese": "fr",
+    "esp": "es", "spanish": "es", "spagnolo": "es",
+    "ger": "de", "german": "de", "tedesco": "de",
+    "rom": "ro", "romanian": "ro",
+    "pol": "pl", "polish": "pl",
+    "gre": "el", "greek": "el",
+    "alb": "sq", "albanian": "sq",
+}
+
+_SHORT_LANG_CODES = {
+    "it": "it", "en": "en", "cs": "cs", "cz": "cs",
+    "fr": "fr", "es": "es", "de": "de", "ro": "ro",
+    "pl": "pl", "el": "el", "sq": "sq",
+}
+
+_SRT_TRAILING_NOISE = {
+    "srt", "lyrics", "lyric", "sub", "subs", "subtitle", "subtitles",
+    "caption", "captions", "cc", "final", "official", "clean", "sync",
 }
 
 _SKIP_TEXT_PATTERNS = ("enhance_report", "image_prompt", "schedule_info", "youtube_links")
+_FOLDER_ASSETS_CACHE: dict[tuple[str, str], tuple[list[dict], str, list[str]]] = {}
+
+
+def clear_drive_cache() -> None:
+    _FOLDER_ASSETS_CACHE.clear()
 
 
 def get_audit_drive_folder_ids() -> list[str]:
@@ -55,6 +71,8 @@ def _significant_tokens(text: str) -> set[str]:
 
 
 def _rclone_lsjson(folder_id: str, subpath: str = "", dirs_only: bool = False, files_only: bool = False) -> list[dict]:
+    if not shutil.which("rclone"):
+        return []
     remote = f"gdrive:{subpath}" if subpath else "gdrive:"
     cmd = ["rclone", "lsjson", remote, "--drive-root-folder-id", folder_id]
     if dirs_only:
@@ -71,6 +89,8 @@ def _rclone_lsjson(folder_id: str, subpath: str = "", dirs_only: bool = False, f
 
 
 def _rclone_cat(folder_id: str, subpath: str) -> str:
+    if not shutil.which("rclone"):
+        return ""
     cmd = ["rclone", "cat", f"gdrive:{subpath}", "--drive-root-folder-id", folder_id]
     try:
         return subprocess.check_output(cmd, text=True, stderr=subprocess.PIPE, timeout=30)
@@ -138,10 +158,31 @@ def match_video_to_drive_folder(video_title: str, indexed_folders: list[dict]) -
 
 
 def detect_srt_language(filename: str, fallback_lang: str = "it") -> str:
-    tokens = re.findall(r"[a-z]+", str(filename or "").lower())
+    """Deduce la lingua del file .srt evitando falsi positivi su parole di 2 lettere nel titolo."""
+    raw = str(filename or "").strip()
+    stem = re.sub(r"\.srt$", "", raw, flags=re.IGNORECASE)
+
+    # 1) Tag esplicito tra parentesi/quadre es. (it) o [cs]
+    for m in re.findall(r"[(\[]([a-zA-Z]{2,12})[)\]]", stem):
+        low = m.lower()
+        if low in _LONG_LANG_HINTS:
+            return _LONG_LANG_HINTS[low]
+        if low in _SHORT_LANG_CODES:
+            return _SHORT_LANG_CODES[low]
+
+    tokens = re.findall(r"[a-z]+", stem.lower())
+    # 2) Nomi estesi di lingua ovunque nel nome file
     for tok in tokens:
-        if tok in _LANG_HINTS:
-            return _LANG_HINTS[tok]
+        if tok in _LONG_LANG_HINTS:
+            return _LONG_LANG_HINTS[tok]
+
+    # 3) Codici ISO a 2 lettere solo in coda (dopo rimozione suffissi tipo _lyrics/_subs)
+    trimmed = list(tokens)
+    while trimmed and (trimmed[-1] in _SRT_TRAILING_NOISE or re.fullmatch(r"v\d+", trimmed[-1])):
+        trimmed.pop()
+    if trimmed and trimmed[-1] in _SHORT_LANG_CODES:
+        return _SHORT_LANG_CODES[trimmed[-1]]
+
     fb = str(fallback_lang or "it").strip().lower()[:5]
     return fb or "it"
 
@@ -155,7 +196,6 @@ def list_existing_caption_languages(youtube_service, video_id: str) -> set[str]:
         langs = set()
         for item in resp.get("items", []):
             snip = item.get("snippet") or {}
-            # Ignora sottotitoli auto-generati ASR: vogliamo comunque allegare il .srt pulito
             if str(snip.get("trackKind") or "").lower() == "asr":
                 continue
             lang = str(snip.get("language") or "").strip().lower()
@@ -167,8 +207,8 @@ def list_existing_caption_languages(youtube_service, video_id: str) -> set[str]:
         return set()
 
 
-def _extract_relevant_drive_text(root_folder_id: str, folder_name: str, files: list[dict], max_chars: int = 2400) -> tuple[str, list[str]]:
-    """Legge i file testuali utili (SEO pack, lyrics, social pack, composition) per il prompt SEO."""
+def _extract_relevant_drive_text(root_folder_id: str, folder_name: str, files: list[dict], max_chars: int = 1500) -> tuple[str, list[str]]:
+    """Legge in modo compatto i file testuali utili (SEO pack, social pack, lyrics, composition) per il prompt SEO."""
     def _priority(fname: str) -> int:
         low = fname.lower()
         if any(skip in low for skip in _SKIP_TEXT_PATTERNS):
@@ -194,15 +234,16 @@ def _extract_relevant_drive_text(root_folder_id: str, folder_name: str, files: l
     used_names = []
     used_len = 0
 
-    for f in txt_files[:3]:
+    for f in txt_files[:2]:
         fname = str(f.get("Name") or "")
         content = _rclone_cat(root_folder_id, f"{folder_name}/{fname}").strip()
         if not content:
             continue
+        content = re.sub(r"\n{3,}", "\n\n", content)
         remaining = max_chars - used_len
         if remaining < 120:
             break
-        snippet = content[: min(remaining, 1100)].strip()
+        snippet = content[: min(remaining, 800)].strip()
         chunks.append(f"--- {fname} ---\n{snippet}")
         used_names.append(fname)
         used_len += len(snippet) + len(fname) + 12
@@ -218,9 +259,15 @@ def inspect_video_drive_assets(video: dict, indexed_folders: list[dict], youtube
 
     root_id = matched["root_folder_id"]
     folder_name = matched["folder_name"]
-    files = _rclone_lsjson(root_id, subpath=folder_name, files_only=True)
-    if not files:
-        return None
+    cache_key = (root_id, folder_name)
+    if cache_key in _FOLDER_ASSETS_CACHE:
+        files, text_context, used_files = _FOLDER_ASSETS_CACHE[cache_key]
+    else:
+        files = _rclone_lsjson(root_id, subpath=folder_name, files_only=True)
+        if not files:
+            return None
+        text_context, used_files = _extract_relevant_drive_text(root_id, folder_name, files)
+        _FOLDER_ASSETS_CACHE[cache_key] = (files, text_context, used_files)
 
     fallback_lang = video.get("default_audio_language") or video.get("default_language") or "it"
     srt_files = []
@@ -236,8 +283,6 @@ def inspect_video_drive_assets(video: dict, indexed_folders: list[dict], youtube
 
     existing_langs = list_existing_caption_languages(youtube_service, video.get("video_id", "")) if srt_files else set()
     missing_srt = [s for s in srt_files if s["language"].split("-")[0] not in existing_langs]
-
-    text_context, used_files = _extract_relevant_drive_text(root_id, folder_name, files)
 
     return {
         "root_folder_id": root_id,
@@ -314,13 +359,11 @@ def format_drive_seo_prompt_block(drive_context: dict | None) -> str:
     parts = []
     if drive_context.get("text_context"):
         parts.append(
-            f"\n\nFILE PRESENTI NELLA CARTELLA GOOGLE DRIVE CORRISPONDENTE ({drive_context.get('folder_name', '')}):\n"
+            f"\n\nFILE DRIVE ({drive_context.get('folder_name', '')}):\n"
             f"{drive_context['text_context']}\n"
-            "ISTRUZIONE DRIVE: Valuta criticamente se ha senso integrare nella SEO del video le informazioni presenti in Drive "
-            "(es. credits dell'originale, disclaimer adattamento AI, testo/lyrics pulito, BPM/genere, titoli o tag dal SEO pack). "
-            "Integra solo cio che migliora chiarezza, conformita e SEO; ignora note tecniche di mastering o prompt immagini."
+            "ISTRUZIONE DRIVE: Integra nella SEO solo cio che aggiunge valore (credits originale, disclaimer AI, lyrics puliti, BPM/genere, tag utili); ignora note mastering/prompt immagini."
         )
     if drive_context.get("missing_srt"):
         names = ", ".join(f"{s['file_name']} [{s['language']}]" for s in drive_context["missing_srt"])
-        parts.append(f"\nSOTTOTITOLI SRT SU DRIVE PRONTI DA ALLEGARE: {names}.")
+        parts.append(f"\nSRT PRONTI DA ALLEGARE: {names}.")
     return "".join(parts)
