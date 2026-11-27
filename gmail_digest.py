@@ -10,6 +10,7 @@ import urllib.parse
 import requests
 import ai_config
 import curator_crm
+from core_utils import atomic_write_json
 from usage_tracker import RunUsageTracker
 import subscriptions_tracker
 import youtube_spotify_sync
@@ -55,8 +56,7 @@ def load_json(path, default):
 
 
 def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, data)
 
 
 _USAGE = RunUsageTracker("gmail_digest.py")

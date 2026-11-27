@@ -8,6 +8,8 @@ import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
+from core_utils import atomic_write_json
+
 UNSUB_ID = os.environ.get("UNSUB_ID", "").strip()
 CLIENT_ID = os.environ.get("GMAIL_CLIENT_ID", "").strip()
 CLIENT_SECRET = os.environ.get("GMAIL_CLIENT_SECRET", "").strip()
@@ -133,8 +135,7 @@ def main():
     else:
         raise RuntimeError("Nessun metodo di disiscrizione disponibile.")
 
-    with open(PENDING_UNSUBS_FILE, "w", encoding="utf-8") as f:
-        json.dump(items, f, indent=2, ensure_ascii=False)
+    atomic_write_json(PENDING_UNSUBS_FILE, items)
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ import os
 import re
 import time
 import requests
+from core_utils import atomic_write_json
 from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
@@ -27,8 +28,7 @@ def load_history():
 
 
 def save_history(history):
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(history, f, indent=2, ensure_ascii=False)
+    atomic_write_json(HISTORY_FILE, history)
 
 
 def parse_json_response(text):
