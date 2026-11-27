@@ -7,15 +7,15 @@
   "total_reviews": 10,
   "model_stats": {
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 20,
-      "successes": 20,
+      "runs": 23,
+      "successes": 23,
       "failures": 0,
-      "tests_passed": 20,
-      "avg_duration_s": 110.2,
-      "last_used_at": "2026-11-27T22:48:56.549214+00:00",
+      "tests_passed": 23,
+      "avg_duration_s": 108.8,
+      "last_used_at": "2026-11-27T23:20:28.806494+00:00",
       "last_error_at": ""
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 114.48 (storico 11/11 ok)",
-  "last_conflict_check_at": "2026-11-27T22:50:34.223021+00:00"
+  "last_conflict_check_at": "2026-11-27T23:22:07.858852+00:00"
 }

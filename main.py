@@ -1296,15 +1296,14 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     yt_short_lbl = f"{day_names[s_loc.weekday()]} {s_loc.strftime('%d/%m %H:%M %Z')}"
     print(f"-> Programmazione ottimale calcolata: Video 16:9 {yt_long_lbl} | Short 18s {yt_short_lbl}")
 
-    with open(os.path.join(OUTPUT_DIR, "schedule_info.json"), "w", encoding="utf-8") as sf:
-        json.dump({
-            "market": MARKET,
-            "artist": channel_label,
-            "youtube_publish_at": yt_long_utc,
-            "youtube_publish_label": yt_long_lbl,
-            "short_publish_at": yt_short_utc,
-            "short_publish_label": yt_short_lbl,
-        }, sf, indent=2, ensure_ascii=False)
+    atomic_write_json(os.path.join(OUTPUT_DIR, "schedule_info.json"), {
+        "market": MARKET,
+        "artist": channel_label,
+        "youtube_publish_at": yt_long_utc,
+        "youtube_publish_label": yt_long_lbl,
+        "short_publish_at": yt_short_utc,
+        "short_publish_label": yt_short_lbl,
+    })
 
     uploaded_links = []
     uploaded_video_ids = []

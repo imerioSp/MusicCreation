@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timezone
 import requests
 
+from core_utils import atomic_write_json
 import notify_buffer as nb
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -20,8 +21,7 @@ def load_json(path: str, default):
 
 
 def save_json(path: str, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    atomic_write_json(path, data)
 
 
 def notify_tg(text: str):

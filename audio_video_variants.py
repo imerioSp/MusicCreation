@@ -9,6 +9,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
+from core_utils import atomic_write_json
 import shorts_retention_engine as sre
 import smart_scheduler
 
@@ -546,7 +547,7 @@ def upload_bonus_assets_to_youtube(
             if out["variant_publish_at"]:
                 sched_info["bonus_variant_publish_at"] = out["variant_publish_at"]
                 sched_info["bonus_variant_kind"] = bonus_pack.get("hero_kind", "")
-            sched_path.write_text(json.dumps(sched_info, indent=2, ensure_ascii=False), encoding="utf-8")
+            atomic_write_json(sched_path, sched_info)
         except Exception:
             pass
 
