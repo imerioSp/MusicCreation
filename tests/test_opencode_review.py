@@ -251,6 +251,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertIn("+retry = 3", ctx)
 
     @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
+    @patch("opencode_reviewer.approve_pull_request", return_value=(True, "PR approvata"))
     @patch("opencode_reviewer.post_pr_comment")
     @patch("opencode_reviewer.commit_and_push_pr_updates", return_value=(True, "push ok"))
     @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["main.py"], False))
@@ -259,7 +260,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
     @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
     @patch("opencode_reviewer.get_head_subject", return_value="feat: add helper")
     def test_run_pr_review_cycle_applies_fix_pushes_and_merges(
-        self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, mock_merge
+        self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, _approve, mock_merge
     ):
         state = {}
         with patch.dict(os.environ, {"TESTING": "1", "OPENCODE_LLM_ROUTER": "0", "OPENROUTER_API_KEY": ""}):

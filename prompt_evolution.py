@@ -331,7 +331,7 @@ def evolve_prompt_file(
     upd: Optional[EvolvedGuidelines] = None
     for attempt in range(3):
         try:
-            resp = client.models.generate_content(
+            resp = ai_config.smart_generate_content(client, 
                 model=TEXT_MODEL,
                 contents=prompt,
                 config=ai_config.build_genai_config(

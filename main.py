@@ -25,6 +25,7 @@ import audio_video_variants as avv
 import shorts_retention_engine as sre
 import smart_scheduler
 from usage_tracker import RunUsageTracker
+import ai_config
 
 # ============================================================
 # CONFIGURAZIONE DA VARIABILI D'AMBIENTE (GITHUB ACTIONS)
@@ -191,7 +192,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
     prompt = f"Write a full viral song package based on the following theme. Musical style: {genre}.\n\nTheme: {theme}"
 
     def _gen_song():
-        r = client.models.generate_content(
+        r = ai_config.smart_generate_content(client, 
             model=TEXT_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -269,11 +270,11 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
         )
 
         def _gen_cover_prompt():
-            r = client.models.generate_content(
+            r = ai_config.smart_generate_content(client, 
                 model=TEXT_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
-            )
+            task_kind="song_lyrics", min_text_chars=80)
             _USAGE.record_response(TEXT_MODEL, r, extra_kind="text")
             if not r.text or not r.text.strip():
                 raise ValueError("Phase 2: risposta Gemini vuota.")
@@ -294,10 +295,10 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
 def phase_3_generate_cover(image_prompt, song_slug, destination_folder):
     print("\n=== PHASE 3: Generazione Copertina (3000x3000px) ===")
     image_result = _call_with_retry(
-        lambda: client.models.generate_content(
+        lambda: ai_config.smart_generate_content(client, 
             model=IMAGE_MODEL,
             contents=f"Generate a high-fidelity image in high resolution of 3000x3000px matching this description: {image_prompt}",
-        ),
+        prefer_free=False, task_kind="media_gemini"),
         label="Phase 3 (Cover Image)",
     )
     _USAGE.record_response(IMAGE_MODEL, image_result, extra_kind="image")
@@ -336,11 +337,11 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
     )
 
     resp = _call_with_retry(
-        lambda: client.models.generate_content(
+        lambda: ai_config.smart_generate_content(client, 
             model=MUSIC_MODEL,
             contents=lyria_prompt,
             config=types.GenerateContentConfig(response_modalities=["AUDIO", "TEXT"]),
-        ),
+        prefer_free=False, task_kind="media_gemini"),
         label="Phase 4 (Lyria Audio)",
     )
     _USAGE.record_response(MUSIC_MODEL, resp, extra_kind="audio")

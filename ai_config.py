@@ -1,3 +1,4 @@
+import free_ai_router
 import os
 
 try:
@@ -69,41 +70,69 @@ def generate_with_fallback(
     model: str,
     contents,
     config=None,
-    fallback_model: str = TEXT_MODEL,
+    fallback_model: str | None = None,
+    *,
+    task_kind: str = "text",
+    prefer_free: bool = True,
+    min_text_chars: int = 0,
 ):
-    """Esegue generate_content con fallback automatico se il modello lite o thinking_config non sono supportati."""
-    candidates = [model]
-    if fallback_model and fallback_model != model:
-        candidates.append(fallback_model)
+    """
+    Router AI di default del repository:
+      1) OpenRouter Free
+      2) OpenCode Zen Free
+      3) Gemini (con fallback 404 interno)
+    """
+    return free_ai_router.generate_with_free_cascade(
+        lambda: _gemini_generate_with_fallback(client, model, contents, config=config, fallback_model=fallback_model),
+        model=model,
+        contents=contents,
+        config=config,
+        task_kind=task_kind,
+        prefer_free=prefer_free,
+        min_text_chars=min_text_chars,
+    )
 
-    last_err = None
-    for idx, cur_model in enumerate(candidates):
-        try:
-            resp = client.models.generate_content(
-                model=cur_model,
-                contents=contents,
-                config=config,
-            )
-            return resp, cur_model
-        except Exception as err:
-            last_err = err
-            low = str(err).lower()
-            if "thinking" in low and config is not None:
-                try:
-                    resp = client.models.generate_content(
-                        model=cur_model,
-                        contents=contents,
-                        config=_without_thinking(config),
-                    )
-                    return resp, cur_model
-                except Exception as err2:
-                    last_err = err2
-                    low = str(err2).lower()
-            is_model_err = any(
-                tok in low for tok in ("404", "not found", "not_found", "unsupported", "invalid model", "permission")
-            )
-            if idx < len(candidates) - 1 and is_model_err:
-                print(f"[AI Config] Modello {cur_model} non disponibile ({str(last_err)[:100]}), fallback su {candidates[idx + 1]}.")
-                continue
-            raise
-    raise last_err
+
+def _gemini_generate_with_fallback(client, model: str, contents, config=None, fallback_model: str | None = None):
+    """Chiamata diretta a Gemini SDK con fallback modello 404/NOT_FOUND."""
+    fb = fallback_model or FALLBACK_TEXT_MODEL
+    try:
+        resp = client.models.generate_content(model=model, contents=contents, config=config)
+        return resp, model
+    except Exception as exc:
+        err_s = str(exc).lower()
+        is_not_found = ("404" in err_s) or ("not_found" in err_s) or ("not found" in err_s)
+        if is_not_found and fb and fb != model:
+            print(f"[AI Config] Modello {model} non disponibile ({str(exc)[:120]}), fallback su {fb}.")
+            resp = client.models.generate_content(model=fb, contents=contents, config=config)
+            return resp, fb
+        raise
+
+
+def smart_generate_content(
+    client,
+    model: str,
+    contents,
+    config=None,
+    *,
+    fallback_model: str | None = None,
+    task_kind: str = "text",
+    prefer_free: bool = True,
+    min_text_chars: int = 0,
+):
+    """
+    Wrapper unificato drop-in per tutte le chiamate AI del repository:
+    OpenRouter Free -> OpenCode Zen Free -> Gemini (o diretto su Gemini per audio/immagini canzoni).
+    Ritorna l'oggetto risposta compatibile con `client.models.generate_content(...)`.
+    """
+    resp, _used = free_ai_router.generate_with_free_cascade(
+        lambda: _gemini_generate_with_fallback(client, model, contents, config=config, fallback_model=fallback_model),
+        model=model,
+        contents=contents,
+        config=config,
+        task_kind=task_kind,
+        prefer_free=prefer_free,
+        min_text_chars=min_text_chars,
+    )
+    return resp
+

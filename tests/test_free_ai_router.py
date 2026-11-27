@@ -1,0 +1,146 @@
+import json
+import os
+import unittest
+from unittest.mock import MagicMock, patch
+
+try:
+    from pydantic import BaseModel
+
+    class _DemoSchema(BaseModel):
+        title: str
+        score: int
+except ImportError:
+    class _DemoSchema:
+        def __init__(self, title: str, score: int):
+            self.title = title
+            self.score = score
+
+        @classmethod
+        def model_json_schema(cls) -> dict:
+            return {
+                "type": "object",
+                "properties": {"title": {"type": "string"}, "score": {"type": "integer"}},
+                "required": ["title", "score"],
+            }
+
+        @classmethod
+        def model_validate_json(cls, raw: str):
+            data = json.loads(raw)
+            return cls(title=str(data["title"]), score=int(data["score"]))
+
+
+import free_ai_router as far
+import opencode_reviewer as ocr
+from usage_tracker import RunUsageTracker
+
+
+class TestFreeAIRouterAndPRApprove(unittest.TestCase):
+    def test_cascade_uses_openrouter_free_primary_with_pydantic_schema(self):
+        gemini_called = False
+
+        def fake_gemini():
+            nonlocal gemini_called
+            gemini_called = True
+            return MagicMock(text="gemini"), "gemini-2.5-flash"
+
+        or_reply = {
+            "choices": [{"message": {"content": '```json\n{"title": "Phonk Hit", "score": 95}\n```'}}],
+            "usage": {"prompt_tokens": 120, "completion_tokens": 40, "total_tokens": 160},
+        }
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test", "OPENCODE_API_KEY": ""}):
+            with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3-ultra:free"]):
+                with patch("free_ai_router._http_post_json", return_value=or_reply) as mock_post:
+                    resp, used = far.generate_with_free_cascade(
+                        fake_gemini,
+                        model="gemini-3.8-flash",
+                        contents="Genera titolo",
+                        config={"response_schema": _DemoSchema},
+                    )
+        self.assertFalse(gemini_called)
+        self.assertEqual(resp.provider, "openrouter_free")
+        self.assertEqual(used, "openrouter/nvidia/nemotron-3-ultra:free")
+        self.assertIsInstance(resp.parsed, _DemoSchema)
+        self.assertEqual(resp.parsed.title, "Phonk Hit")
+        self.assertEqual(resp.parsed.score, 95)
+        self.assertIn("openrouter.ai/api/v1/chat/completions", mock_post.call_args.args[0])
+
+    def test_cascade_falls_back_to_opencode_free_when_openrouter_fails(self):
+        oc_reply = {
+            "choices": [{"message": {"content": "<think>ragionamento</think>Risposta pulita da OpenCode Zen"}}],
+            "usage": {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
+        }
+
+        def fake_post(url, **kwargs):
+            if "openrouter.ai" in url:
+                raise RuntimeError("HTTP 429 rate limited")
+            return oc_reply
+
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test", "OPENCODE_API_KEY": "oc-test"}):
+            with patch("free_ai_router.discover_openrouter_free_models", return_value=["openrouter/free"]):
+                with patch("free_ai_router.discover_opencode_free_models", return_value=["deepseek-v4.1-flash-free"]):
+                    with patch("free_ai_router._http_post_json", side_effect=fake_post):
+                        resp, used = far.generate_with_free_cascade(
+                            lambda: (_ for _ in ()).throw(AssertionError("Gemini non doveva essere chiamato")),
+                            model="gemini-3.8-flash",
+                            contents="Ciao",
+                        )
+        self.assertEqual(resp.provider, "opencode_free")
+        self.assertEqual(used, "opencode/deepseek-v4.1-flash-free")
+        self.assertEqual(resp.text, "Risposta pulita da OpenCode Zen")
+
+    def test_cascade_falls_back_to_gemini_last_if_all_free_fail(self):
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test", "OPENCODE_API_KEY": "oc-test"}):
+            with patch("free_ai_router.discover_openrouter_free_models", return_value=["openrouter/free"]):
+                with patch("free_ai_router.discover_opencode_free_models", return_value=["big-pickle"]):
+                    with patch("free_ai_router._http_post_json", side_effect=RuntimeError("down")):
+                        resp, used = far.generate_with_free_cascade(
+                            lambda: (MagicMock(text="ok-gemini"), "gemini-3.8-flash"),
+                            model="gemini-3.8-flash",
+                            contents="Test fallback",
+                        )
+        self.assertEqual(used, "gemini-3.8-flash")
+        self.assertEqual(resp.text, "ok-gemini")
+
+    def test_song_audio_and_cover_image_go_directly_to_gemini(self):
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test"}):
+            with patch("free_ai_router._http_post_json") as mock_http:
+                resp, used = far.generate_with_free_cascade(
+                    lambda: (MagicMock(text="lyria-audio"), "lyria-3-pro-preview"),
+                    model="lyria-3-pro-preview",
+                    contents="Phonk track 145 BPM",
+                    task_kind="song_audio",
+                )
+        mock_http.assert_not_called()
+        self.assertEqual(used, "lyria-3-pro-preview")
+
+    def test_usage_tracker_records_zero_cost_for_free_providers(self):
+        ut = RunUsageTracker("test_script.py")
+        free_resp = far.UnifiedAIResponse(
+            "ok",
+            provider="openrouter_free",
+            model_used="openrouter/nvidia/nemotron-3-ultra:free",
+            prompt_tokens=1000,
+            completion_tokens=500,
+        )
+        ut.record_response("gemini-3.8-flash", free_resp)
+        summary = ut.summary()
+        self.assertEqual(summary["cost_usd"], 0.0)
+        self.assertEqual(summary["cost_eur"], 0.0)
+        self.assertIn("openrouter/nvidia/nemotron-3-ultra:free", summary["by_model"])
+
+    @patch("opencode_reviewer._run_cmd")
+    def test_approve_pull_request_handles_success_and_self_authored(self, mock_cmd):
+        mock_cmd.return_value = MagicMock(returncode=0, stdout="Approved", stderr="")
+        ok, msg = ocr.approve_pull_request("44", "Looks good")
+        self.assertTrue(ok)
+        self.assertEqual(mock_cmd.call_args.args[0][:4], ["gh", "pr", "review", "44"])
+        self.assertIn("--approve", mock_cmd.call_args.args[0])
+
+        mock_cmd.return_value = MagicMock(returncode=1, stdout="", stderr="Can not approve your own pull request")
+        ok2, msg2 = ocr.approve_pull_request("44", "Self PR")
+        self.assertTrue(ok2)
+        self.assertIn("self-authored", msg2.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()

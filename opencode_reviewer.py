@@ -956,6 +956,24 @@ def _inspect_other_ci_checks(info: dict) -> tuple[bool, list[str]]:
     return pending, failed
 
 
+def approve_pull_request(pr_number: str, summary: str = "") -> tuple[bool, str]:
+    """
+    Approva formalmente la Pull Request tramite `gh pr review --approve`.
+    Gestisce in modo trasparente il limite GitHub che impedisce a un bot di auto-approvare PR da lui stesso create.
+    """
+    if not pr_number:
+        return False, "numero PR mancante"
+    body = f"✅ Approvata automaticamente da OpenCode Code Review.\n\n{summary[:600]}".strip()
+    proc = _run_cmd(["gh", "pr", "review", str(pr_number), "--approve", "--body", body], timeout=45)
+    if proc.returncode == 0:
+        return True, "PR approvata"
+    err = (proc.stderr or proc.stdout or "").strip()
+    low = err.lower()
+    if "approve your own pull request" in low or "cannot approve your own" in low:
+        return True, "PR self-authored (approvazione GitHub non richiesta)"
+    return False, err[:220]
+
+
 def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: int = 10) -> tuple[bool, str]:
     """
     Completa la PR con merge diretto (senza richiedere GitHub Allow auto-merge):
@@ -1190,6 +1208,8 @@ def run_pr_review_cycle(
     pr_context, pr_code_files = build_pr_diff_context(base_ref=base_ref, pr_number=pr_number)
     if not pr_code_files:
         print(f"ℹ️ [OpenCode PR #{pr_number}] Nessun file di codice modificato nella PR.")
+        if pr_number:
+            approve_pull_request(pr_number, "Nessun file di codice modificato: approvazione automatica.")
         merged, merge_msg = (merge_pull_request(pr_number) if AUTO_MERGE_PR and pr_number else (False, "auto-merge disattivo"))
         return {"skipped": False, "merged": merged, "merge_msg": merge_msg, "tests_ok": True, "summary": "PR senza file di codice.", "used_model": "", "changed_files": []}
 
@@ -1235,12 +1255,17 @@ def run_pr_review_cycle(
         comment_lines.append(f"- **File aggiornati nella PR:** `{', '.join(changed_files[:12])}` ({push_msg})")
     post_pr_comment(pr_number, "\n".join(comment_lines))
 
+    approved, approve_msg = False, "approvazione saltata"
     merged, merge_msg = False, "merge saltato"
-    if AUTO_MERGE_PR and pr_number and tests_ok and push_ok:
-        merged, merge_msg = merge_pull_request(pr_number)
+    if pr_number and tests_ok and push_ok:
+        approved, approve_msg = approve_pull_request(pr_number, report.get("summary_it", ""))
+        if AUTO_MERGE_PR:
+            merged, merge_msg = merge_pull_request(pr_number)
 
     return {
         "skipped": False,
+        "approved": approved,
+        "approve_msg": approve_msg,
         "merged": merged,
         "merge_msg": merge_msg,
         "tests_ok": tests_ok,

@@ -8,6 +8,7 @@ import requests
 from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
+import ai_config
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -108,7 +109,7 @@ Ogni oggetto deve avere queste chiavi esatte:
 """
 
     def _run():
-        resp = client.models.generate_content(
+        resp = ai_config.smart_generate_content(client, 
             model="gemini-3.8-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
