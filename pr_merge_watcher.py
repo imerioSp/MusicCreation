@@ -11,12 +11,15 @@ from core_utils import atomic_write_json, load_json_safe
 
 PR_NUMBER = os.environ.get("PR_NUMBER", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
-MAX_PRS_PER_RUN = int(os.environ.get("MAX_WATCH_PRS_PER_RUN", "10"))
+try:
+    MAX_PRS_PER_RUN = max(1, int(os.environ.get("MAX_WATCH_PRS_PER_RUN", "10")))
+except ValueError:
+    MAX_PRS_PER_RUN = 10
 
 
 def list_pending_prs(target_pr_number: str = "") -> list[dict]:
     """Recupera le Pull Request aperte non-draft/non-fork e aggiorna eventuali stati UNKNOWN."""
-    fields = "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,url,isDraft,isCrossRepository,statusCheckRollup"
+    fields = "number,state,title,headRefName,baseRefName,mergeable,mergeStateStatus,url,isDraft,isCrossRepository,statusCheckRollup"
     if target_pr_number:
         proc = ocr._run_cmd(["gh", "pr", "view", str(target_pr_number), "--json", fields], timeout=30)
         if proc.returncode != 0:
@@ -43,8 +46,10 @@ def list_pending_prs(target_pr_number: str = "") -> list[dict]:
             continue
         if pr.get("isDraft") or pr.get("isCrossRepository"):
             continue
+        if str(pr.get("state") or "OPEN").upper() != "OPEN":
+            continue
         num = str(pr.get("number") or "").strip()
-        if not num:
+        if not num.isdigit():
             continue
 
         mergeable = str(pr.get("mergeable") or "").upper()
@@ -142,7 +147,12 @@ def parse_problem_resolution_report(stdout_text: str = "") -> dict:
     if not isinstance(raw, dict):
         raw = {}
 
-    steps = [str(s).strip()[:240] for s in (raw.get("manual_action_steps") or []) if str(s).strip()][:8]
+    raw_steps = raw.get("manual_action_steps")
+    if isinstance(raw_steps, str):
+        raw_steps = [raw_steps]
+    elif not isinstance(raw_steps, list):
+        raw_steps = []
+    steps = [str(s).strip()[:240] for s in raw_steps if str(s).strip()][:8]
     prob_exp = str(raw.get("problem_explanation_it") or "").strip()[:450]
     auto_ok = bool(raw.get("resolved_automatically", False))
     return {
@@ -228,7 +238,8 @@ def attempt_opencode_problem_fix(
     parsed = parse_problem_resolution_report(stdout_txt)
     ocr._cleanup_report_file()
 
-    leftover = pcr.find_remaining_conflict_markers(code_files or ocr.get_modified_code_files())
+    files_to_check = sorted(set(code_files or []) | set(ocr.get_modified_code_files()))
+    leftover = pcr.find_remaining_conflict_markers(files_to_check)
     if leftover:
         ocr.rollback_working_tree_code()
         err = f"Marker di conflitto residui in: {', '.join(leftover)}"
@@ -324,6 +335,25 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
 
     # 2) Controlla se ci sono check falliti già noti prima di tentare il merge
     ci_pending, ci_failed = ocr._inspect_other_ci_checks(pr)
+
+    def _pending_result(detail: str) -> dict:
+        return {
+            "pr_number": pr_num,
+            "url": pr_url,
+            "action": "checks_pending",
+            "merged": False,
+            "model": "",
+            "detail": detail,
+            "manual_steps": [],
+        }
+
+    # Check CI in corso o stato merge non ancora determinato: non lanciare fix automatiche
+    # su una PR che potrebbe diventare pronta da sola al prossimo ciclo.
+    if not ci_failed and (ci_pending or m_state == "UNKNOWN"):
+        return _pending_result(
+            "Check CI in corso o stato merge non ancora determinato: nessuna azione automatica in questa esecuzione."
+        )
+
     if not ci_failed and m_state in ("CLEAN", "HAS_HOOKS", "BEHIND", "UNSPECIFIED", ""):
         merged, m_msg = ocr.merge_pull_request(pr_num)
         if merged:
@@ -336,6 +366,8 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
                 "detail": m_msg,
                 "manual_steps": [],
             }
+        if "CI ancora in corso" in m_msg or "stato merge PR sconosciuto" in m_msg:
+            return _pending_result(m_msg)
         blocker = m_msg
     else:
         blocker = f"check CI falliti: {', '.join(ci_failed)}" if ci_failed else f"stato merge={m_state}"
@@ -366,18 +398,23 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
 
 def format_telegram_report(results: list[dict]) -> str:
     """Formatta il report Telegram con esiti e istruzioni dettagliate per eventuali problemi non risolti."""
-    lines = [f"📬 <b>OpenCode PR Watcher — Controllo PR ({len(results)})</b>\n"]
+    header = f"📬 <b>OpenCode PR Watcher — Controllo PR ({len(results)})</b>"
+    blocks: list[str] = []
     for r in results:
         pnum = html.escape(str(r.get("pr_number") or "?"))
         act = r.get("action", "")
-        mdl = f" <code>({html.escape(r['model'])})</code>" if r.get("model") else ""
+        mdl = f" <code>({html.escape(str(r['model']))})</code>" if r.get("model") else ""
         detail = html.escape(str(r.get("detail") or "")[:320])
-        url_tag = f' • <a href="{html.escape(r["url"], quote=True)}">PR #{pnum}</a>' if r.get("url") else ""
+        url = str(r.get("url") or "")
+        url_tag = f' • <a href="{html.escape(url, quote=True)}">PR #{pnum}</a>' if url else ""
 
+        lines = []
         if r.get("merged"):
             lines.append(f"🔀 <b>PR #{pnum} mergiata</b>{mdl}{url_tag}\n   {detail}")
         elif act == "conflict_resolved":
             lines.append(f"🔧 <b>PR #{pnum}: conflitti risolti</b>{mdl}{url_tag}\n   {detail}")
+        elif act == "checks_pending":
+            lines.append(f"⏳ <b>PR #{pnum}: check in corso</b>{mdl}{url_tag}\n   {detail}")
         else:
             lines.append(f"⚠️ <b>PR #{pnum}: intervento richiesto</b>{mdl}{url_tag}\n   <b>Problema:</b> {detail}")
             steps = r.get("manual_steps") or []
@@ -385,8 +422,23 @@ def format_telegram_report(results: list[dict]) -> str:
                 lines.append("   <b>Cosa fare in dettaglio:</b>")
                 for idx, stp in enumerate(steps[:6], start=1):
                     lines.append(f"   {idx}. {html.escape(str(stp))}")
-        lines.append("")
-    return "\n".join(lines).strip()
+        blocks.append("\n".join(lines))
+
+    # tg_send tronca a 3950 caratteri: evita che le ultime PR vadano perse.
+    max_chars = 3900
+    used = len(header) + 2
+    visible: list[str] = []
+    omitted = 0
+    for block in blocks:
+        addition = len(block) + 2
+        if used + addition > max_chars:
+            omitted += 1
+            continue
+        visible.append(block)
+        used += addition
+    if omitted:
+        visible.append(f"… e altre {omitted} PR omesse per limite di lunghezza del messaggio.")
+    return (header + "\n\n" + "\n\n".join(visible)).strip()
 
 
 def main():
@@ -405,7 +457,27 @@ def main():
     avail_models = ocr.discover_available_models(opencode_bin)
     print(f"🔎 [PR Watcher] Trovate {len(prs)} PR aperte | modelli free scoperti={len(avail_models)}")
 
-    results = [process_single_pr(pr, state, opencode_bin, avail_models) for pr in prs]
+    results = []
+    for pr in prs:
+        try:
+            res = process_single_pr(pr, state, opencode_bin, avail_models)
+        except Exception as exc:
+            # Un errore imprevisto su una PR non deve bloccare l'elaborazione delle altre.
+            try:
+                pcr._abort_merge_safely()
+            except Exception:
+                ocr.rollback_working_tree_code()
+            detail = f"Eccezione imprevista durante l'elaborazione: {str(exc)[:200]}"
+            res = {
+                "pr_number": str(pr.get("number") or "?"),
+                "url": str(pr.get("url") or ""),
+                "action": "needs_manual_action",
+                "merged": False,
+                "model": "",
+                "detail": detail,
+                "manual_steps": build_default_manual_guide(pr, detail),
+            }
+        results.append(res)
 
     ocr._run_cmd(["git", "checkout", "main"], timeout=30)
     state["last_pr_watch_at"] = datetime.now(timezone.utc).isoformat()
