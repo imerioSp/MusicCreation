@@ -457,6 +457,7 @@ Estrai con precisione:
             ),
         )
         _USAGE.record_response(MODEL, resp, extra_kind="text")
+        _USAGE.record_response(MODEL, resp, extra_kind="text")
         if resp.parsed is not None:
             return resp.parsed
         return PdfBillingExtract.model_validate(parse_json_text(resp.text, expect_array=False))
