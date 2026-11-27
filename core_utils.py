@@ -84,6 +84,26 @@ def atomic_write_json(path: str | os.PathLike, data) -> None:
                 pass
 
 
+def clip_text(text, limit: int) -> str:
+    """Normalizza gli spazi e tronca `text` a `limit` caratteri con ellissi.
+
+    Gestisce in modo sicuro limiti non positivi (ritorna stringa vuota) e limit=1
+    (solo ellissi), evitando lo slicing fragile ``s[: limit - 1]``.
+    """
+    s = " ".join(str(text or "").split())
+    try:
+        limit = int(limit)
+    except (TypeError, ValueError):
+        return s
+    if limit <= 0:
+        return ""
+    if len(s) <= limit:
+        return s
+    if limit == 1:
+        return "…"
+    return s[: limit - 1] + "…"
+
+
 def _canonicalize_bcp47(low: str) -> str:
     """Applica il casing canonico BCP-47: lingua minuscola, script Titlecase, regione MAIUSCOLA."""
     parts = low.split("-")
