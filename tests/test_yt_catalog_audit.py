@@ -59,7 +59,9 @@ class TestYtCatalogAudit(unittest.TestCase):
             "views": 80000,
             "is_short": True,
         }
-        self.assertEqual(yca.opportunity_score(private_vid), -1)
+        self.assertGreater(yca.opportunity_score(private_vid), 0)
+        unlisted_vid = dict(private_vid, privacy_status="unlisted")
+        self.assertEqual(yca.opportunity_score(unlisted_vid), -1)
         self.assertGreater(yca.opportunity_score(weak_vid), yca.opportunity_score(strong_vid))
 
     def test_cleanup_expires_compacts_and_deletes_orphan_previews(self):
