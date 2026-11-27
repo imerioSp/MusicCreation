@@ -1,15 +1,23 @@
-name: OpenCode Automated Code Review
+name: OpenCode PR Review & Analytical Audit
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   schedule:
-    # Ogni giorno alle 04:00 UTC (05:00/06:00 ora italiana)
+    # Audit analitico periodico su tutto il repository (ogni giorno alle 04:00 UTC)
     - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: "Modalità: auto | incremental | all | apply | custom"
+        description: "Modalità: all | pr | apply | custom"
         required: false
-        default: "auto"
+        default: "all"
+        type: string
+      pr_number:
+        description: "Numero Pull Request (solo per mode=pr manuale)"
+        required: false
+        default: ""
         type: string
       proposal_id:
         description: "ID proposta OpenCode (solo per mode=apply)"
@@ -27,27 +35,54 @@ on:
         default: ""
         type: string
       notify_if_empty:
-        description: "Notifica Telegram anche se 0 commit nuove (1/0)"
+        description: "Notifica Telegram anche senza modifiche (1/0)"
         required: false
         default: "0"
         type: string
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
-  group: wf-opencode-review-${{ github.event.inputs.proposal_id || 'main' }}
+  group: wf-opencode-${{ github.event.pull_request.number || github.event.inputs.pr_number || github.event.inputs.proposal_id || 'main' }}
   cancel-in-progress: false
 
 jobs:
   opencode_review:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout full git history
+      - name: Checkout PR branch (on pull_request)
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@v5
         with:
+          ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
+
+      - name: Checkout main (on schedule / workflow_dispatch)
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Checkout manual PR branch (if mode=pr via dispatch)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'pr' && github.event.inputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_HEAD=$(gh pr view "${{ github.event.inputs.pr_number }}" --json headRefName -q .headRefName)
+          PR_BASE=$(gh pr view "${{ github.event.inputs.pr_number }}" --json baseRefName -q .baseRefName)
+          echo "PR_HEAD_RESOLVED=$PR_HEAD" >> "$GITHUB_ENV"
+          echo "PR_BASE_RESOLVED=$PR_BASE" >> "$GITHUB_ENV"
+          git fetch origin "$PR_HEAD" "$PR_BASE"
+          git checkout "$PR_HEAD"
+
+      - name: Fetch base branch for PR diff
+        if: github.event_name == 'pull_request'
+        run: git fetch origin "${{ github.event.pull_request.base.ref }}"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
@@ -71,15 +106,19 @@ jobs:
           export PATH="$HOME/.opencode/bin:$PATH"
           opencode --version || true
 
-      - name: Run OpenCode Automated Code Review
+      - name: Run OpenCode PR Review / Analytical Audit
         env:
+          GH_TOKEN: ${{ github.token }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
-          REVIEW_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          REVIEW_MODE: ${{ github.event_name == 'pull_request' && 'pr' || github.event.inputs.mode || 'all' }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number || '' }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || env.PR_HEAD_RESOLVED || '' }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref || env.PR_BASE_RESOLVED || 'main' }}
           PROPOSAL_ID: ${{ github.event.inputs.proposal_id || '' }}
           SELECTED_OPTION: ${{ github.event.inputs.selected_option || '' }}
           CUSTOM_INSTRUCTION: ${{ github.event.inputs.custom_instruction || '' }}
@@ -88,10 +127,14 @@ jobs:
           export PATH="$HOME/.opencode/bin:$PATH"
           python -u opencode_reviewer.py
 
-      - name: Commit & push verified changes
+      - name: Persist state-only updates on main (when no PR was opened)
+        if: github.event_name != 'pull_request' && github.event.inputs.mode != 'pr'
         run: |
           rm -f .opencode_review_report.json
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          bash scripts/git_safe_push.sh "OpenCode code review & fixes [opencode-review]"
+          CUR_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+          if [ "$CUR_BRANCH" = "main" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add opencode_review_state.json opencode_review_proposals.json
+            bash scripts/git_safe_push.sh "Update OpenCode audit state & proposals [skip ci]"
+          fi

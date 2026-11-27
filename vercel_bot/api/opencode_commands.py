@@ -124,8 +124,26 @@ def handle_review_command(arg: str, chat_id, ctx: dict) -> bool:
         ]
         for p in pending[:6]:
             lines.append(f"  ↳ <code>{html.escape(str(p.get('id')))}</code> — {html.escape(str(p.get('title', ''))[:65])}")
-        lines.append("\n<i>Comandi:</i> <code>/review</code> • <code>/review all</code> • <code>/review &lt;istruzione&gt;</code>")
+        lines.append("\n<i>Comandi:</i> <code>/review</code> • <code>/review pr &lt;n&gt;</code> • <code>/review &lt;istruzione&gt;</code>")
         tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
+        return True
+
+    if low_arg.startswith("pr "):
+        pr_num = raw_arg[3:].strip().lstrip("#")
+        if not pr_num.isdigit():
+            tg_post("sendMessage", {"chat_id": chat_id, "text": "ℹ️ Uso: <code>/review pr 12</code>", "parse_mode": "HTML"})
+            return True
+        ok, code = _dispatch_opencode_workflow(
+            owner, repo, gh_headers,
+            {"mode": "pr", "pr_number": pr_num, "proposal_id": "", "selected_option": "", "custom_instruction": "", "notify_if_empty": "1"},
+        )
+        msg = (
+            f"🛠️ <b>OpenCode PR Review avviata su PR #{html.escape(pr_num)}!</b>\n"
+            f"Revisionerà il diff, applicherà eventuali fix direttamente sulla PR e, a test verdi, completerà il merge su <code>main</code>."
+            if ok
+            else f"❌ Errore avvio /review pr {pr_num} (HTTP {code})."
+        )
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
     if low_arg == "all":
@@ -173,11 +191,11 @@ def handle_review_command(arg: str, chat_id, ctx: dict) -> bool:
     if not raw_arg:
         ok, code = _dispatch_opencode_workflow(
             owner, repo, gh_headers,
-            {"mode": "auto", "proposal_id": "", "selected_option": "", "custom_instruction": "", "notify_if_empty": "1"},
+            {"mode": "all", "pr_number": "", "proposal_id": "", "selected_option": "", "custom_instruction": "", "notify_if_empty": "1"},
         )
         msg = (
-            "🛠️ <b>OpenCode Code Review avviata!</b>\n"
-            "Recupero le ultime commit non revisionate (al primo run analizza tutto il repository) con modello gratuito."
+            "🛠️ <b>OpenCode Audit Analitico avviato!</b>\n"
+            "Analizzerà il repository; eventuali modifiche passeranno da <b>branch dedicato → Pull Request → review → merge su main</b>."
             if ok
             else f"❌ Errore avvio /review (HTTP {code})."
         )

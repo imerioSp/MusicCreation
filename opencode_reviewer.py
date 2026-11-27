@@ -20,14 +20,17 @@ STATE_FILE = "opencode_review_state.json"
 PROPOSALS_FILE = "opencode_review_proposals.json"
 REPORT_FILE = ".opencode_review_report.json"
 
-REVIEW_MODE = os.environ.get("REVIEW_MODE", "auto").strip().lower() or "auto"
+REVIEW_MODE = os.environ.get("REVIEW_MODE", "all").strip().lower() or "all"
+PR_NUMBER = os.environ.get("PR_NUMBER", "").strip()
+PR_HEAD_REF = os.environ.get("PR_HEAD_REF", "").strip()
+PR_BASE_REF = os.environ.get("PR_BASE_REF", "main").strip() or "main"
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
 SELECTED_OPTION = os.environ.get("SELECTED_OPTION", "").strip()
 CUSTOM_INSTRUCTION = os.environ.get("CUSTOM_INSTRUCTION", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
+AUTO_MERGE_PR = os.environ.get("AUTO_MERGE_PR", "1").strip().lower() not in ("0", "false", "no")
 OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "240"))
 
-# Solo fallback di emergenza se `opencode models` e OpenRouter non sono raggiungibili
 FALLBACK_FREE_MODELS = [
     "opencode/deepseek-v4.1-flash-free",
     "opencode/glm-5.3-flash-free",
@@ -38,7 +41,7 @@ FALLBACK_FREE_MODELS = [
 
 CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
 CODE_EXACT_NAMES = ("vercel.json", "opencode.json", "requirements.txt", "pyproject.toml")
-SKIP_COMMIT_MARKERS = ("[opencode-review]", "[skip ci]", "[ci skip]")
+SKIP_COMMIT_MARKERS = ("[opencode-review]", "[opencode-pr-review]", "[skip ci]", "[ci skip]")
 PROTECTED_STATE_FILES = {STATE_FILE, PROPOSALS_FILE}
 
 
@@ -62,6 +65,10 @@ def _git_output(args: list[str]) -> str:
 
 def get_head_sha() -> str:
     return _git_output(["rev-parse", "HEAD"])
+
+
+def get_head_subject() -> str:
+    return _git_output(["log", "-1", "--format=%s"])
 
 
 def is_code_file(path_str: str) -> bool:
@@ -132,6 +139,35 @@ def build_commits_diff_context(commits: list[dict], max_chars: int = 22000) -> s
     if len(diff_txt) > budget:
         diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
     return f"{header}\n\nDIFF CODICE:\n```diff\n{diff_txt}\n```"
+
+
+def build_pr_diff_context(base_ref: str = "main", pr_number: str = "", max_chars: int = 24000) -> tuple[str, list[str]]:
+    """Costruisce il contesto diff della Pull Request confrontando origin/<base_ref>...HEAD."""
+    target_base = f"origin/{base_ref}"
+    if not _git_output(["rev-parse", "--verify", target_base]):
+        target_base = base_ref
+
+    files_raw = _git_output(["diff", "--name-only", f"{target_base}...HEAD"])
+    all_files = [f.strip() for f in files_raw.splitlines() if f.strip()]
+    code_files = [f for f in all_files if is_code_file(f)]
+    if not code_files:
+        return "", []
+
+    commits_raw = _git_output(["log", f"{target_base}..HEAD", "--oneline", "-n20"])
+    diff_txt = _git_output(["diff", f"{target_base}...HEAD", "--"] + code_files[:30])
+
+    header_lines = [
+        f"PULL REQUEST #{pr_number or 'N/D'} (base: {base_ref})",
+        f"FILE CODICE MODIFICATI ({len(code_files)}): {', '.join(code_files[:20])}",
+    ]
+    if commits_raw:
+        header_lines.append("COMMIT NELLA PR:\n" + commits_raw)
+
+    header = "\n".join(header_lines)
+    budget = max(2000, max_chars - len(header) - 80)
+    if len(diff_txt) > budget:
+        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
+    return f"{header}\n\nDIFF PULL REQUEST:\n```diff\n{diff_txt}\n```", code_files
 
 
 def resolve_opencode_bin() -> str:
@@ -219,7 +255,7 @@ def _hours_since_iso(iso_str: str, now_utc: datetime | None = None) -> float | N
 def _estimate_model_capability_score(
     model_id: str,
     *,
-    effective_mode: str = "incremental",
+    effective_mode: str = "pr",
     context_chars: int = 0,
     metadata: dict | None = None,
 ) -> float:
@@ -227,7 +263,6 @@ def _estimate_model_capability_score(
     low = model_id.lower()
     score = 50.0
 
-    # Affinita per code review / coding / reasoning
     if any(k in low for k in ("coder", "codestral", "devstral", "code")):
         score += 18.0
     if any(k in low for k in ("deepseek", "qwen3", "qwen-2.5", "qwen2.5", "glm-5", "glm-4", "minimax")):
@@ -241,11 +276,9 @@ def _estimate_model_capability_score(
     if "beam" in low:
         score += 2.0
 
-    # Penalizza modelli piccoli/vision-only non pensati per code review
     if any(k in low for k in ("vl", "vision", "audio", "tts", "whisper", "embed", "3b", "4b", "7b", "8b")):
         score -= 18.0
 
-    # Finestra di contesto reale (da metadati OpenRouter o nota da famiglia)
     ctx_len = int((metadata or {}).get("context_length") or 0)
     if ctx_len == 0:
         if "deepseek-v4" in low or "glm-5" in low:
@@ -267,7 +300,6 @@ def _estimate_model_capability_score(
         if "flash" in low:
             score += 5.0
 
-    # Leggera preferenza per provider nativo OpenCode (meno salti di rate-limit)
     if low.startswith("opencode/"):
         score += 4.0
 
@@ -283,7 +315,6 @@ def _compute_history_adjustment(
     """Calcola bonus/malus dinamico da storico esecuzioni reali + esplorazione UCB per nuovi modelli."""
     stats = (model_stats or {}).get(model_id)
     if not isinstance(stats, dict) or int(stats.get("runs") or 0) <= 0:
-        # Bonus esplorazione per provare modelli gratuiti nuovi scoperti a runtime
         explore_bonus = 7.5 if total_runs_all >= 2 else 3.0
         return explore_bonus, "nuovo candidato (esplorazione)"
 
@@ -292,23 +323,19 @@ def _compute_history_adjustment(
     tests_passed = int(stats.get("tests_passed") or 0)
     avg_dur = float(stats.get("avg_duration_s") or 0.0)
 
-    # Media bayesiana (smoothing con prior neutro 0.65) per evitare oscillazioni su 1 solo run
     success_rate = (successes + 1.3) / (runs + 2.0)
     test_rate = (tests_passed + 1.3) / (runs + 2.0)
     perf_delta = ((success_rate - 0.65) * 35.0) + ((test_rate - 0.65) * 20.0)
 
-    # Bonus/malus velocita
     if avg_dur > 0:
         if avg_dur < 60:
             perf_delta += 4.0
         elif avg_dur > 240:
             perf_delta -= 6.0
 
-    # Piccolo termine UCB per non far sparire del tutto modelli usati poco
     ucb_bonus = min(6.0, 2.5 * math.sqrt(math.log(max(2, total_runs_all + 1)) / runs))
     perf_delta += ucb_bonus
 
-    # Cooldown automatico se il modello ha fallito nelle ultime 24h
     err_hrs = _hours_since_iso(str(stats.get("last_error_at") or ""), now_utc=now_utc)
     if err_hrs is not None and err_hrs < 24.0:
         cooldown_pen = 35.0 * (1.0 - (err_hrs / 24.0))
@@ -323,10 +350,7 @@ def _llm_rerank_top_candidates(
     effective_mode: str,
     context_summary: str,
 ) -> tuple[list[str], str]:
-    """
-    Meta-selector AI opzionale a runtime (usa ai_config.LITE_MODEL + thinking_budget=0).
-    Sceglie il miglior modello tra i top 6 candidati live per il task corrente e spiega il perche in 1 riga.
-    """
+    """Meta-selector AI opzionale a runtime (usa ai_config.LITE_MODEL + thinking_budget=0)."""
     api_key = os.environ.get("GOOGLE_API_KEY", "").strip()
     if not api_key or len(ranked_candidates) < 2:
         return [c["model"] for c in ranked_candidates], ""
@@ -405,7 +429,7 @@ def interleave_by_provider(models: list[str]) -> list[str]:
 
 
 def build_repo_python_inventory(max_files: int = 30) -> str:
-    """Genera una mappa compatta dei principali file Python del repo (nome + righe) per evitare esplorazioni lente."""
+    """Genera una mappa compatta dei principali file Python del repo (nome + righe)."""
     entries = []
     for path in list(Path(".").glob("*.py")) + list(Path("vercel_bot/api").glob("*.py")):
         if not path.is_file():
@@ -423,7 +447,7 @@ def build_repo_python_inventory(max_files: int = 30) -> str:
 def select_best_models_runtime(
     available_models: list[str] | None = None,
     *,
-    effective_mode: str = "incremental",
+    effective_mode: str = "pr",
     context_chars: int = 0,
     context_summary: str = "",
     state: dict | None = None,
@@ -431,12 +455,7 @@ def select_best_models_runtime(
     use_llm_router: bool = True,
     now_utc: datetime | None = None,
 ) -> tuple[list[str], str]:
-    """
-    Scelta dinamica a runtime della catena di modelli gratuiti:
-    - Discovery live (opencode models + catalogo OpenRouter :free)
-    - Scoring su task/contesto + storico performance reale + cooldown errori + esplorazione nuovi modelli
-    - Meta-selezione AI opzionale sui top candidati
-    """
+    """Scelta dinamica a runtime della catena di modelli gratuiti."""
     explicit = os.environ.get("OPENCODE_MODEL", "").strip()
     has_openrouter = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
     or_meta = openrouter_meta if openrouter_meta is not None else (fetch_openrouter_free_metadata() if has_openrouter else {})
@@ -446,7 +465,6 @@ def select_best_models_runtime(
         if is_free_model_id(m, has_openrouter=has_openrouter) and m not in raw_pool:
             raw_pool.append(m)
 
-    # Aggiunge eventuali modelli :free scoperti su OpenRouter live (se non gia presenti)
     if has_openrouter and or_meta:
         avail_set = set(available_models or [])
         for m in or_meta.keys():
@@ -495,10 +513,10 @@ def select_best_models_runtime(
 
 
 def select_free_review_models(available_models: list[str] | None = None) -> list[str]:
-    """Wrapper retrocompatibile per i test e i chiamanti esistenti."""
+    """Wrapper retrocompatibile per i test."""
     models, _ = select_best_models_runtime(
         available_models,
-        effective_mode="incremental",
+        effective_mode="pr",
         openrouter_meta={},
         use_llm_router=False,
     )
@@ -514,7 +532,7 @@ def record_model_outcome(
     duration_s: float,
     error_msg: str = "",
 ) -> None:
-    """Aggiorna le statistiche storiche del modello in opencode_review_state.json per l'apprendimento continuo."""
+    """Aggiorna le statistiche storiche del modello in opencode_review_state.json."""
     if not model_id:
         return
     stats_map = state.setdefault("model_stats", {})
@@ -551,6 +569,7 @@ def build_review_prompt(
     effective_mode: str,
     *,
     commits_context: str = "",
+    pr_context: str = "",
     proposal: dict | None = None,
     selected_option: str = "",
     custom_instruction: str = "",
@@ -576,12 +595,25 @@ AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{REPORT_FILE}` CON QUES
 }}
 
 VINCOLI CRITICI:
-- NON eseguire mai `git commit`, `git push` o comandi distruttivi.
+- NON eseguire mai `git commit`, `git push`, `gh pr` o comandi distruttivi (ci pensa l'orchestratore).
 - NON toccare i file di stato runtime JSON (history.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json).
-- Esegui `python -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
+- Esegui `python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
 - Applica direttamente SOLO bug fix sicuri, ottimizzazioni evidenti, refactoring non-breaking e miglioramenti ai test.
 - Inserisci in `decision_proposals` (max 4 proposte, ciascuna con 2-3 opzioni chiare) SOLO le migliorie dove esistono diverse opzioni valide tra cui l'utente deve scegliere. Se non ci sono decisioni aperte, usa `"decision_proposals": []`.
 """
+
+    if effective_mode == "pr":
+        return (
+            "Sei un Senior Staff Python & AI Code Reviewer. Esegui la CODE REVIEW rigorosa della seguente Pull Request "
+            "del repository `MusicCreation`.\n\n"
+            f"{pr_context}\n\n"
+            "Obiettivi:\n"
+            "1. Esamina esclusivamente i file e le modifiche introdotte dalla Pull Request (leggendo il contesto necessario nei file toccati).\n"
+            "2. Se rilevi bug, edge-case, regressioni, codice incompleto o test mancanti, APPLICA DIRETTAMENTE le correzioni/migliorie ai file della PR.\n"
+            "3. Se la PR è già pulita e solida, non forzare modifiche inutili: conferma l'esito positivo nel report.\n"
+            "4. Esegui `python3 -m unittest discover -s tests` e assicurati che tutta la suite sia verde al 100% prima del merge.\n"
+            + report_schema_instructions
+        )
 
     if effective_mode == "apply" and proposal:
         if custom_instruction:
@@ -597,7 +629,8 @@ VINCOLI CRITICI:
                 f"Dettaglio opzione: {json.dumps(matched_opt, ensure_ascii=False) if matched_opt else opt_key}\n"
             )
         return (
-            "Sei un Senior Staff Python & AI Engineer incaricato di applicare la decisione scelta dall'utente sul repository MusicCreation.\n\n"
+            "Sei un Senior Staff Python & AI Engineer incaricato di applicare la decisione scelta dall'utente sul repository MusicCreation "
+            "(le modifiche verranno aperte in una Pull Request dedicata e poi revisionate prima del merge su main).\n\n"
             f"PROPOSTA ORIGINALE:\n"
             f"- Titolo: {proposal.get('title', '')}\n"
             f"- Contesto: {proposal.get('context', '')}\n\n"
@@ -605,46 +638,36 @@ VINCOLI CRITICI:
             "Compiti:\n"
             "1. Implementa in modo pulito, sicuro e completo la scelta/istruzione richiesta.\n"
             "2. Aggiungi o aggiorna i relativi unit test in `tests/`.\n"
-            "3. Esegui `python -m unittest discover -s tests` verificando che tutta la suite passi.\n"
+            "3. Esegui `python3 -m unittest discover -s tests` verificando che tutta la suite passi.\n"
             + report_schema_instructions
         )
 
     if effective_mode == "custom" and custom_instruction:
         return (
-            "Sei un Senior Staff Python & AI Engineer incaricato di eseguire la seguente istruzione personalizzata sul repository MusicCreation.\n\n"
+            "Sei un Senior Staff Python & AI Engineer incaricato di eseguire la seguente istruzione personalizzata sul repository MusicCreation "
+            "(le modifiche verranno aperte in una Pull Request dedicata, revisionate e poi mergiate su main).\n\n"
             f"ISTRUZIONE UTENTE:\n{custom_instruction}\n\n"
             "Compiti:\n"
             "1. Analizza i file rilevanti del repository.\n"
             "2. Applica le modifiche richieste con codice pulito e test unitari aggiornati.\n"
             "3. Se trovi alternative architetturali rilevanti su cui chiedere conferma, inseriscile in `decision_proposals`.\n"
-            "4. Esegui `python -m unittest discover -s tests`.\n"
+            "4. Esegui `python3 -m unittest discover -s tests`.\n"
             + report_schema_instructions
         )
 
-    if effective_mode == "all":
-        inventory = build_repo_python_inventory(max_files=28)
-        return (
-            "Sei un Senior Staff Python & AI Code Reviewer. Esegui un AUDIT MIRATO E RAPIDO del repository `MusicCreation`.\n\n"
-            "MAPPA FILE PYTHON PRINCIPALI:\n"
-            f"{inventory}\n\n"
-            "Obiettivi (rispetta il budget di tempo ~2-3 minuti):\n"
-            "1. NON leggere file JSON di dati/log o cartelle output/previews: ispeziona SOLO i 5-7 moduli Python più critici dalla mappa sopra.\n"
-            "2. Applica direttamente 2-4 bug fix reali o ottimizzazioni sicure ad alto impatto senza rompere le firme esistenti.\n"
-            "3. Aggiungi o aggiorna i test unitari relativi ai fix applicati ed esegui `python3 -m unittest discover -s tests`.\n"
-            "4. Per miglioramenti più ampi o scelte architetturali con più strade valide, inserisci 2-3 proposte con opzioni A/B/C in `decision_proposals`.\n"
-            f"5. Scrivi subito `{REPORT_FILE}` non appena i test sono verdi.\n"
-            + report_schema_instructions
-        )
-
+    inventory = build_repo_python_inventory(max_files=28)
+    extra_ctx = f"\n\n{commits_context}\n" if commits_context else ""
     return (
-        "Sei un Senior Staff Python & AI Code Reviewer. Esegui una CODE REVIEW approfondita delle seguenti commit recenti "
-        "non ancora revisionate del repository `MusicCreation`.\n\n"
-        f"{commits_context}\n\n"
-        "Obiettivi:\n"
-        "1. Verifica attentamente i file modificati nelle commit sopra (leggendoli per intero se serve contesto).\n"
-        "2. Applica direttamente bug fixing sicuri, migliorie di leggibilità/robustezza/performance e correggi eventuali mancanze nei test unitari.\n"
-        "3. Se emergono scelte di design/ottimizzazione con più strade possibili, mettile in `decision_proposals` con opzioni A/B/C.\n"
-        "4. Esegui `python -m unittest discover -s tests` e verifica che tutta la suite passi.\n"
+        "Sei un Senior Staff Python & AI Code Reviewer. Esegui una CODE REVIEW ANALITICA del repository `MusicCreation`.\n"
+        "Le modifiche verranno aperte su un branch dedicato con Pull Request, revisionate e poi mergiate su `main`.\n\n"
+        "MAPPA FILE PYTHON PRINCIPALI:\n"
+        f"{inventory}{extra_ctx}\n\n"
+        "Obiettivi (rispetta il budget di tempo ~2-3 minuti):\n"
+        "1. NON leggere file JSON di dati/log o cartelle output/previews: ispeziona SOLO i 5-7 moduli Python più critici dalla mappa sopra.\n"
+        "2. Applica direttamente 2-4 bug fix reali o ottimizzazioni sicure ad alto impatto senza rompere le firme esistenti.\n"
+        "3. Aggiungi o aggiorna i test unitari relativi ai fix applicati ed esegui `python3 -m unittest discover -s tests`.\n"
+        "4. Per miglioramenti più ampi o scelte architetturali con più strade valide, inserisci 2-3 proposte con opzioni A/B/C in `decision_proposals`.\n"
+        f"5. Scrivi subito `{REPORT_FILE}` non appena i test sono verdi.\n"
         + report_schema_instructions
     )
 
@@ -656,7 +679,7 @@ def run_opencode_with_fallback(
     *,
     state: dict | None = None,
 ) -> tuple[bool, str, str, float]:
-    """Esegue `opencode run -m <model>` provando la catena dinamica di modelli gratuiti e tracciando eventuali fallimenti."""
+    """Esegue `opencode run -m <model>` provando la catena dinamica di modelli gratuiti."""
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
     last_err = ""
@@ -764,7 +787,7 @@ def parse_review_report(stdout_text: str = "") -> dict:
 
 
 def run_unit_tests_gate() -> tuple[bool, str]:
-    """Esegue l'intera suite unit test del repo come safety gate prima del push."""
+    """Esegue l'intera suite unit test del repo come safety gate prima di push/merge."""
     proc = _run_cmd(["python3", "-m", "unittest", "discover", "-s", "tests"], timeout=180)
     out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     return proc.returncode == 0, out[-1800:]
@@ -802,6 +825,129 @@ def rollback_working_tree_code() -> None:
                         shutil.rmtree(p)
                 except OSError:
                     pass
+
+
+def _ensure_git_identity() -> None:
+    if not _git_output(["config", "user.name"]):
+        _run_cmd(["git", "config", "user.name", "github-actions[bot]"], timeout=15)
+    if not _git_output(["config", "user.email"]):
+        _run_cmd(["git", "config", "user.email", "github-actions[bot]@users.noreply.github.com"], timeout=15)
+
+
+def _cleanup_report_file() -> None:
+    if os.path.exists(REPORT_FILE):
+        try:
+            os.remove(REPORT_FILE)
+        except OSError:
+            pass
+
+
+def create_branch_and_pull_request(
+    mode: str,
+    title: str,
+    body: str,
+    base_branch: str = "main",
+) -> tuple[bool, str, str, str]:
+    """
+    Crea un branch dedicato `opencode/<mode>-<ts>`, committa le modifiche, pusha e apre una PR verso `main`.
+    Ritorna: (ok, branch_name, pr_number, pr_url_or_err).
+    """
+    _ensure_git_identity()
+    _cleanup_report_file()
+    slug = re.sub(r"[^a-z0-9]+", "-", str(mode or "audit").lower()).strip("-") or "audit"
+    branch_name = f"opencode/{slug}-{int(time.time())}"
+
+    c_proc = _run_cmd(["git", "checkout", "-b", branch_name], timeout=30)
+    if c_proc.returncode != 0:
+        return False, "", "", f"git checkout -b fallito: {(c_proc.stderr or c_proc.stdout).strip()[:200]}"
+
+    _run_cmd(["git", "add", "-A"], timeout=30)
+    commit_proc = _run_cmd(["git", "commit", "-m", f"OpenCode {mode}: {title[:72]} [opencode-review]"], timeout=30)
+    if commit_proc.returncode != 0:
+        return False, branch_name, "", f"git commit fallito: {(commit_proc.stderr or commit_proc.stdout).strip()[:200]}"
+
+    push_proc = _run_cmd(["git", "push", "-u", "origin", branch_name], timeout=60)
+    if push_proc.returncode != 0:
+        return False, branch_name, "", f"git push branch fallito: {(push_proc.stderr or push_proc.stdout).strip()[:200]}"
+
+    pr_proc = _run_cmd(
+        ["gh", "pr", "create", "--base", base_branch, "--head", branch_name, "--title", title[:120], "--body", body[:4000]],
+        timeout=60,
+    )
+    if pr_proc.returncode != 0:
+        return False, branch_name, "", f"gh pr create fallito: {(pr_proc.stderr or pr_proc.stdout).strip()[:260]}"
+
+    pr_url = (pr_proc.stdout or "").strip().splitlines()[-1].strip()
+    m = re.search(r"/pull/(\d+)", pr_url)
+    pr_num = m.group(1) if m else ""
+    return True, branch_name, pr_num, pr_url
+
+
+def commit_and_push_pr_updates(pr_branch: str, pr_number: str) -> tuple[bool, str]:
+    """Committa e pusha le correzioni applicate da OpenCode direttamente sul branch della PR."""
+    _ensure_git_identity()
+    _cleanup_report_file()
+    _run_cmd(["git", "add", "-A"], timeout=30)
+    diff_chk = _run_cmd(["git", "diff", "--staged", "--quiet"], timeout=15)
+    if diff_chk.returncode == 0:
+        return True, "nessuna modifica aggiuntiva"
+
+    msg = f"OpenCode PR #{pr_number or '?'} review fixes [opencode-pr-review]"
+    c_proc = _run_cmd(["git", "commit", "-m", msg], timeout=30)
+    if c_proc.returncode != 0:
+        return False, (c_proc.stderr or c_proc.stdout).strip()[:240]
+
+    target = pr_branch or "HEAD"
+    p_proc = _run_cmd(["git", "push", "origin", target], timeout=60)
+    if p_proc.returncode != 0:
+        return False, (p_proc.stderr or p_proc.stdout).strip()[:240]
+    return True, "push sulla PR completato"
+
+
+def post_pr_comment(pr_number: str, body: str) -> None:
+    if not pr_number:
+        return
+    _run_cmd(["gh", "pr", "comment", str(pr_number), "--body", body[:3500]], timeout=30)
+
+
+def merge_pull_request(pr_number: str) -> tuple[bool, str]:
+    """Completa la PR eseguendo squash merge su main e cancellando il branch dedicato."""
+    if not pr_number:
+        return False, "numero PR mancante"
+    for extra in (["--squash", "--delete-branch"], ["--merge", "--delete-branch"]):
+        proc = _run_cmd(["gh", "pr", "merge", str(pr_number)] + extra, timeout=60)
+        if proc.returncode == 0:
+            return True, (proc.stdout or "PR mergiata su main").strip()[:200]
+        last_err = (proc.stderr or proc.stdout).strip()[:240]
+    return False, last_err
+
+
+def verify_and_self_heal_tests(used_model: str, free_models: list[str], opencode_bin: str) -> tuple[bool, str, list[str], bool]:
+    """Esegue safety gate unit test con 1 pass di auto-riparazione e rollback automatico se persiste."""
+    changed_files = get_modified_code_files()
+    if not changed_files:
+        return True, "Nessuna modifica ai file di codice.", [], False
+
+    tests_ok, test_out = run_unit_tests_gate()
+    if not tests_ok:
+        print("⚠️ [OpenCode] Test falliti dopo le modifiche: avvio 1 pass di auto-riparazione...")
+        heal_prompt = (
+            "Le modifiche appena applicate hanno rotto alcuni test unitari. "
+            "Correggi subito il codice o i test finché `python3 -m unittest discover -s tests` passa al 100%, "
+            "senza fare git commit/push.\n\nOUTPUT ERRORE TEST:\n"
+            f"```\n{test_out}\n```"
+        )
+        run_opencode_with_fallback(
+            heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin
+        )
+        _cleanup_report_file()
+        tests_ok, test_out = run_unit_tests_gate()
+
+    if tests_ok:
+        return True, f"✅ Suite unit test verde ({len(changed_files)} file aggiornati)", changed_files, False
+
+    rollback_working_tree_code()
+    return False, f"⚠️ Modifiche annullate (rollback automatico: test falliti)\n<code>{html.escape(test_out[-240:])}</code>", [], True
 
 
 def tg_send(text: str, reply_markup: dict | None = None) -> None:
@@ -865,6 +1011,94 @@ def build_proposal_telegram_card(prop: dict) -> tuple[str, dict]:
     return "\n".join(lines)[:3900], {"inline_keyboard": kb_rows}
 
 
+def run_pr_review_cycle(
+    pr_number: str,
+    pr_branch: str,
+    base_ref: str,
+    state: dict,
+    opencode_bin: str,
+    avail_models: list[str],
+    *,
+    skip_if_already_reviewed: bool = True,
+) -> dict:
+    """
+    Esegue la code review dedicata a una Pull Request:
+    1) Analizza il diff PR (base_ref...HEAD)
+    2) Applica direttamente eventuali modifiche/fix sul branch della PR
+    3) Verifica i test unitari (con self-heal + rollback)
+    4) Pusha gli aggiornamenti sulla PR, commenta la PR e (se AUTO_MERGE_PR=1 e test verdi) fa merge su main.
+    """
+    if skip_if_already_reviewed and "[opencode-pr-review]" in get_head_subject().lower():
+        print(f"⏭️ [OpenCode PR #{pr_number}] Ultima commit già generata dalla PR review, salto per evitare loop.")
+        return {"skipped": True, "merged": False, "tests_ok": True, "summary": "PR già revisionata."}
+
+    pr_context, pr_code_files = build_pr_diff_context(base_ref=base_ref, pr_number=pr_number)
+    if not pr_code_files:
+        print(f"ℹ️ [OpenCode PR #{pr_number}] Nessun file di codice modificato nella PR.")
+        merged, merge_msg = (merge_pull_request(pr_number) if AUTO_MERGE_PR and pr_number else (False, "auto-merge disattivo"))
+        return {"skipped": False, "merged": merged, "merge_msg": merge_msg, "tests_ok": True, "summary": "PR senza file di codice.", "used_model": "", "changed_files": []}
+
+    free_models, selection_reason = select_best_models_runtime(
+        avail_models,
+        effective_mode="pr",
+        context_chars=len(pr_context),
+        context_summary=f"PR #{pr_number}: {len(pr_code_files)} file ({', '.join(pr_code_files[:6])})",
+        state=state,
+    )
+    print(f"🧠 [OpenCode PR #{pr_number}] Modelli runtime ({selection_reason}): {', '.join(free_models[:6])}")
+
+    prompt = build_review_prompt("pr", pr_context=pr_context)
+    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state)
+    if not ok_run:
+        return {"skipped": False, "merged": False, "tests_ok": False, "error": stdout_txt[:350], "used_model": "", "changed_files": []}
+
+    report = parse_review_report(stdout_txt)
+    _cleanup_report_file()
+
+    tests_ok, tests_note, changed_files, rolled_back = verify_and_self_heal_tests(used_model, free_models, opencode_bin)
+    record_model_outcome(
+        state, used_model, ok=True, tests_ok=tests_ok, duration_s=run_dur, error_msg="" if tests_ok else "PR tests failed"
+    )
+
+    push_ok, push_msg = True, "nessuna modifica extra"
+    if changed_files and tests_ok:
+        push_ok, push_msg = commit_and_push_pr_updates(pr_branch, pr_number)
+
+    # Verifica comunque i test sulla PR anche se OpenCode non ha fatto modifiche extra
+    if not changed_files:
+        tests_ok, raw_out = run_unit_tests_gate()
+        tests_note = "✅ Suite unit test verde (nessuna modifica aggiuntiva necessaria)" if tests_ok else f"❌ Test PR falliti:\n<code>{html.escape(raw_out[-240:])}</code>"
+
+    comment_lines = [
+        f"### 🤖 OpenCode PR Review (`{used_model}`)",
+        f"- **Esito test:** {'✅ Verdi' if tests_ok else '❌ Falliti'}",
+        f"- **Riepilogo:** {report['summary_it']}",
+    ]
+    if report["applied_fixes"] and not rolled_back:
+        comment_lines.append("- **Modifiche applicate alla PR:**\n" + "\n".join(f"  - {fx}" for fx in report["applied_fixes"][:8]))
+    if changed_files:
+        comment_lines.append(f"- **File aggiornati nella PR:** `{', '.join(changed_files[:12])}` ({push_msg})")
+    post_pr_comment(pr_number, "\n".join(comment_lines))
+
+    merged, merge_msg = False, "merge saltato"
+    if AUTO_MERGE_PR and pr_number and tests_ok and push_ok:
+        merged, merge_msg = merge_pull_request(pr_number)
+
+    return {
+        "skipped": False,
+        "merged": merged,
+        "merge_msg": merge_msg,
+        "tests_ok": tests_ok,
+        "tests_note": tests_note,
+        "used_model": used_model,
+        "selection_reason": selection_reason,
+        "changed_files": changed_files,
+        "rolled_back": rolled_back,
+        "report": report,
+        "duration_s": run_dur,
+    }
+
+
 def main():
     state = load_json_safe(STATE_FILE, {})
     if not isinstance(state, dict):
@@ -873,71 +1107,88 @@ def main():
     if not isinstance(proposals, list):
         proposals = []
 
-    head_sha = get_head_sha()
-    initialized = bool(state.get("initialized")) and bool(state.get("last_reviewed_sha"))
+    opencode_bin = resolve_opencode_bin()
+    avail = discover_available_models(opencode_bin)
+    has_oc_key = bool(os.environ.get("OPENCODE_API_KEY", "").strip())
+    has_or_key = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
+    print(
+        f"🔑 [OpenCode] Auth attiva: OPENCODE_API_KEY={'sì' if has_oc_key else 'no'} | "
+        f"OPENROUTER_API_KEY={'sì' if has_or_key else 'no'} | scoperti={len(avail)}"
+    )
 
     effective_mode = REVIEW_MODE
-    if effective_mode in ("auto", "incremental") and not initialized:
+    if effective_mode in ("auto", "incremental"):
         effective_mode = "all"
-        print("🚀 [OpenCode] Primo run rilevato: eseguo analisi completa dell'intero repository (mode=all).")
 
+    # =========================================================================
+    # RAMO 1: CODE REVIEW ESCLUSIVA SU PULL REQUEST (evento PR o /review pr N)
+    # =========================================================================
+    if effective_mode == "pr":
+        pr_res = run_pr_review_cycle(
+            pr_number=PR_NUMBER,
+            pr_branch=PR_HEAD_REF,
+            base_ref=PR_BASE_REF,
+            state=state,
+            opencode_bin=opencode_bin,
+            avail_models=avail,
+            skip_if_already_reviewed=True,
+        )
+        if pr_res.get("skipped"):
+            return
+        if pr_res.get("error"):
+            tg_send(f"❌ <b>OpenCode PR #{html.escape(PR_NUMBER)} fallita</b>\n<code>{html.escape(pr_res['error'])}</code>")
+            return
+
+        rep = pr_res.get("report") or {"summary_it": pr_res.get("summary", ""), "applied_fixes": []}
+        merge_line = (
+            f"🔀 <b>PR #{html.escape(PR_NUMBER)} mergiata automaticamente su <code>{html.escape(PR_BASE_REF)}</code>!</b>"
+            if pr_res.get("merged")
+            else f"📌 <b>PR #{html.escape(PR_NUMBER)} aperta:</b> {html.escape(str(pr_res.get('merge_msg') or ''))}"
+        )
+        lines = [
+            f"🛠️ <b>OpenCode — Review Pull Request #{html.escape(PR_NUMBER)}</b>",
+            f"🧠 Modello: <code>{html.escape(pr_res.get('used_model') or 'n/d')}</code>",
+            f"🧪 {pr_res.get('tests_note', '')}",
+            merge_line,
+            "",
+            f"📝 {html.escape(rep.get('summary_it') or '')}",
+        ]
+        if pr_res.get("changed_files"):
+            lines.append(f"\n📁 <b>Modifiche applicate alla PR:</b> <code>{html.escape(', '.join(pr_res['changed_files'][:10]))}</code>")
+        tg_send("\n".join(lines))
+        return
+
+    # =========================================================================
+    # RAMO 2: AUDIT ANALITICO PERIODICO / SU RICHIESTA (all | apply | custom)
+    #         -> modifiche su branch dedicato -> PR -> review PR -> merge su main
+    # =========================================================================
     target_proposal = None
-    commits = []
-    commits_context = ""
-
     if effective_mode == "apply":
         target_proposal = next((p for p in proposals if str(p.get("id")) == PROPOSAL_ID), None)
         if not target_proposal:
             tg_send(f"❌ <b>OpenCode Apply:</b> proposta <code>{html.escape(PROPOSAL_ID)}</code> non trovata.")
             return
-    elif effective_mode in ("auto", "incremental"):
-        commits = get_unreviewed_commits(str(state.get("last_reviewed_sha") or ""))
-        if not commits:
-            print("✅ [OpenCode] Nessuna nuova commit di codice da revisionare.")
-            if head_sha:
-                state["last_reviewed_sha"] = head_sha
-                state["last_review_at"] = datetime.now(timezone.utc).isoformat()
-                atomic_write_json(STATE_FILE, state)
-            if NOTIFY_IF_EMPTY:
-                tg_send(
-                    f"✅ <b>OpenCode Review:</b> nessuna nuova commit di codice da revisionare "
-                    f"(allineato a <code>{html.escape(head_sha[:7])}</code>).\n"
-                    f"<i>Usa <code>/review all</code> per forzare la revisione completa del repository.</i>"
-                )
-            return
-        commits_context = build_commits_diff_context(commits)
-        print(f"🔎 [OpenCode] Trovate {len(commits)} commit di codice non revisionate.")
 
-    opencode_bin = resolve_opencode_bin()
-    avail = discover_available_models(opencode_bin)
     ctx_summary = (
-        f"Audit completo repository Python"
+        "Audit analitico completo repository Python"
         if effective_mode == "all"
         else (
             f"Apply proposta: {(target_proposal or {}).get('title', '')}"
             if effective_mode == "apply"
-            else (
-                f"Istruzione custom: {CUSTOM_INSTRUCTION[:140]}"
-                if effective_mode == "custom"
-                else f"{len(commits)} commit, diff {len(commits_context)} char"
-            )
+            else f"Istruzione custom: {CUSTOM_INSTRUCTION[:140]}"
         )
     )
     free_models, selection_reason = select_best_models_runtime(
         avail,
         effective_mode=effective_mode,
-        context_chars=len(commits_context),
+        context_chars=20000 if effective_mode == "all" else 4000,
         context_summary=ctx_summary,
         state=state,
     )
-    has_oc_key = bool(os.environ.get("OPENCODE_API_KEY", "").strip())
-    has_or_key = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
-    print(f"🔑 [OpenCode] Auth attiva: OPENCODE_API_KEY={'sì' if has_oc_key else 'no'} | OPENROUTER_API_KEY={'sì' if has_or_key else 'no'} | scoperti={len(avail)}")
     print(f"🧠 [OpenCode] Scelta dinamica a runtime ({selection_reason}): {', '.join(free_models[:6])}")
 
     prompt = build_review_prompt(
         effective_mode,
-        commits_context=commits_context,
         proposal=target_proposal,
         selected_option=SELECTED_OPTION,
         custom_instruction=CUSTOM_INSTRUCTION,
@@ -947,7 +1198,7 @@ def main():
     if not ok_run:
         atomic_write_json(STATE_FILE, state)
         tg_send(
-            f"❌ <b>OpenCode Review fallita</b> (mode=<code>{html.escape(effective_mode)}</code>)\n"
+            f"❌ <b>OpenCode Audit fallito</b> (mode=<code>{html.escape(effective_mode)}</code>)\n"
             f"<code>{html.escape(stdout_txt[:350])}</code>"
         )
         if target_proposal:
@@ -956,53 +1207,11 @@ def main():
         return
 
     report = parse_review_report(stdout_txt)
-    if os.path.exists(REPORT_FILE):
-        try:
-            os.remove(REPORT_FILE)
-        except OSError:
-            pass
+    _cleanup_report_file()
 
-    changed_files = get_modified_code_files()
-    tests_ok = True
-    tests_note = "Nessuna modifica ai file di codice."
-    rolled_back = False
-
-    if changed_files:
-        tests_ok, test_out = run_unit_tests_gate()
-        if not tests_ok:
-            print("⚠️ [OpenCode] Test falliti dopo le modifiche: avvio 1 pass di auto-riparazione...")
-            heal_prompt = (
-                "Le modifiche appena applicate hanno rotto alcuni test unitari. "
-                "Correggi subito il codice o i test finché `python -m unittest discover -s tests` passa al 100%, "
-                "senza fare git commit/push.\n\nOUTPUT ERRORE TEST:\n"
-                f"```\n{test_out}\n```"
-            )
-            run_opencode_with_fallback(
-                heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin
-            )
-            if os.path.exists(REPORT_FILE):
-                try:
-                    os.remove(REPORT_FILE)
-                except OSError:
-                    pass
-            tests_ok, test_out = run_unit_tests_gate()
-
-        if tests_ok:
-            tests_note = f"✅ Suite unit test verde ({len(changed_files)} file aggiornati)"
-        else:
-            rollback_working_tree_code()
-            changed_files = []
-            rolled_back = True
-            tests_note = f"⚠️ Modifiche annullate (rollback automatico: test falliti)\n<code>{html.escape(test_out[-240:])}</code>"
-
-    # Registra esito reale del modello nello storico per migliorare le scelte future
+    tests_ok, tests_note, changed_files, rolled_back = verify_and_self_heal_tests(used_model, free_models, opencode_bin)
     record_model_outcome(
-        state,
-        used_model,
-        ok=True,
-        tests_ok=tests_ok,
-        duration_s=run_dur,
-        error_msg="" if tests_ok else "unit tests failed (rollback)",
+        state, used_model, ok=True, tests_ok=tests_ok, duration_s=run_dur, error_msg="" if tests_ok else "unit tests failed"
     )
 
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -1031,10 +1240,10 @@ def main():
     if len(proposals) > 60:
         proposals = proposals[-60:]
 
-    if effective_mode in ("all", "auto", "incremental"):
-        state["initialized"] = True
-        if head_sha:
-            state["last_reviewed_sha"] = head_sha
+    head_sha = get_head_sha()
+    state["initialized"] = True
+    if head_sha:
+        state["last_reviewed_sha"] = head_sha
     state["last_review_at"] = now_iso
     state["last_mode"] = effective_mode
     state["model_used"] = used_model
@@ -1044,10 +1253,46 @@ def main():
     atomic_write_json(STATE_FILE, state)
     atomic_write_json(PROPOSALS_FILE, proposals)
 
+    # Se ci sono modifiche al codice (e test verdi): branch dedicato -> PR -> PR review -> merge su main
+    pr_status_line = "ℹ️ Nessuna modifica al codice necessaria (stato/proposte aggiornati)."
+    if changed_files and tests_ok:
+        pr_title = f"OpenCode ({effective_mode}): {report['summary_it'][:70]}"
+        pr_body_lines = [
+            f"## 🤖 Audit OpenCode (`{effective_mode}` — `{used_model}`)",
+            "",
+            report["summary_it"],
+            "",
+            "### Modifiche proposte",
+        ] + [f"- {fx}" for fx in (report["applied_fixes"] or changed_files)[:10]]
+
+        pr_ok, branch_name, pr_num, pr_url = create_branch_and_pull_request(
+            effective_mode, pr_title, "\n".join(pr_body_lines), base_branch=PR_BASE_REF
+        )
+        if pr_ok:
+            print(f"🔀 [OpenCode] Aperta PR #{pr_num} ({branch_name}) -> avvio review dedicata sulla PR...")
+            pr_review = run_pr_review_cycle(
+                pr_number=pr_num,
+                pr_branch=branch_name,
+                base_ref=PR_BASE_REF,
+                state=state,
+                opencode_bin=opencode_bin,
+                avail_models=avail,
+                skip_if_already_reviewed=False,
+            )
+            if pr_review.get("merged"):
+                pr_status_line = (
+                    f"🔀 <b>Branch <code>{html.escape(branch_name)}</code> → PR #{html.escape(pr_num)} → Review → Merge su <code>{html.escape(PR_BASE_REF)}</code> completato!</b>"
+                )
+            else:
+                pr_status_line = (
+                    f"🔀 <b>PR #{html.escape(pr_num)} aperta su <code>{html.escape(branch_name)}</code></b> "
+                    f"(<a href=\"{html.escape(pr_url, quote=True)}\">apri PR</a>) — {html.escape(str(pr_review.get('merge_msg') or pr_review.get('error') or 'in attesa merge'))}"
+                )
+        else:
+            pr_status_line = f"⚠️ Errore creazione PR su branch dedicato: <code>{html.escape(pr_url[:220])}</code>"
+
     mode_lbl = {
-        "all": "Audit Completo Repo",
-        "incremental": f"Review {len(commits)} Commit",
-        "auto": f"Review {len(commits)} Commit",
+        "all": "Audit Analitico Completo",
         "apply": f"Applicazione {PROPOSAL_ID}",
         "custom": "Istruzione Personalizzata",
     }.get(effective_mode, effective_mode)
@@ -1057,6 +1302,7 @@ def main():
         f"🛠️ <b>OpenCode — {html.escape(mode_lbl)}</b>",
         f"🧠 Modello runtime: <code>{html.escape(used_model)}</code>{reason_suffix}",
         f"🧪 {tests_note}",
+        pr_status_line,
         "",
         f"📝 {html.escape(report['summary_it'])}",
     ]
@@ -1066,8 +1312,6 @@ def main():
             summary_lines.append(f"• {html.escape(fx)}")
     if changed_files:
         summary_lines.append(f"\n📁 <b>File modificati:</b> <code>{html.escape(', '.join(changed_files[:10]))}</code>")
-    if report["tests_reviewed"]:
-        summary_lines.append(f"\n🔬 <b>Test:</b> {html.escape(report['tests_reviewed'])}")
     if new_prop_records:
         summary_lines.append(f"\n🧭 <b>Proposte con opzioni da scegliere:</b> {len(new_prop_records)} (vedi schede sotto)")
 

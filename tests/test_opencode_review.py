@@ -94,7 +94,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
     def test_review_commands_incremental_all_and_custom(self, mock_disp, mock_tg):
         r1 = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/review"}})
         self.assertEqual(r1.status_code, 200)
-        self.assertEqual(mock_disp.call_args.args[3]["mode"], "auto")
+        self.assertEqual(mock_disp.call_args.args[3]["mode"], "all")
 
         r2 = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/review all"}})
         self.assertEqual(r2.status_code, 200)
@@ -226,6 +226,48 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertEqual(res[1].split("/")[0], "openrouter")
         self.assertEqual(res[2].split("/")[0], "opencode")
         self.assertEqual(res[3].split("/")[0], "openrouter")
+
+
+    @patch("api.webhook.tg_post")
+    @patch("api.opencode_commands._dispatch_opencode_workflow", return_value=(True, 204))
+    def test_review_pr_command_dispatches_pr_mode(self, mock_disp, mock_tg):
+        resp = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/review pr #17"}})
+        self.assertEqual(resp.status_code, 200)
+        inputs = mock_disp.call_args.args[3]
+        self.assertEqual(inputs["mode"], "pr")
+        self.assertEqual(inputs["pr_number"], "17")
+
+    @patch("opencode_reviewer._git_output")
+    def test_build_pr_diff_context_filters_only_code_files(self, mock_git):
+        mock_git.side_effect = [
+            "abc1234",
+            "main.py\nhistory.json\ntests/test_main.py",
+            "a1b2c3d Fix retry logic",
+            "diff --git a/main.py b/main.py\n+retry = 3",
+        ]
+        ctx, files = ocr.build_pr_diff_context(base_ref="main", pr_number="12")
+        self.assertEqual(files, ["main.py", "tests/test_main.py"])
+        self.assertIn("PULL REQUEST #12", ctx)
+        self.assertIn("+retry = 3", ctx)
+
+    @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
+    @patch("opencode_reviewer.post_pr_comment")
+    @patch("opencode_reviewer.commit_and_push_pr_updates", return_value=(True, "push ok"))
+    @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["main.py"], False))
+    @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "Fix applicato alla PR", "applied_fixes": ["Fix edge case"], "tests_reviewed": "OK", "decision_proposals": []})
+    @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 12.0))
+    @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
+    @patch("opencode_reviewer.get_head_subject", return_value="feat: add helper")
+    def test_run_pr_review_cycle_applies_fix_pushes_and_merges(
+        self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, mock_merge
+    ):
+        state = {}
+        res = ocr.run_pr_review_cycle("12", "opencode/audit-1", "main", state, "opencode", ["opencode/deepseek-v4.1-flash-free"])
+        self.assertTrue(res["merged"])
+        self.assertTrue(res["tests_ok"])
+        mock_push.assert_called_once_with("opencode/audit-1", "12")
+        mock_comment.assert_called_once()
+        mock_merge.assert_called_once_with("12")
 
 if __name__ == "__main__":
     unittest.main()
