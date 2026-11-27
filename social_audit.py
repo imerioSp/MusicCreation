@@ -13,7 +13,7 @@ import requests
 
 import ai_config
 import notify_buffer as nb
-from core_utils import atomic_write_json, clip_text, load_json_safe
+from core_utils import clip_text, load_json, save_json
 from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -56,16 +56,6 @@ class SocialCaptionProposal(BaseModel):
     new_caption: str = Field(description="Caption completa riscritta per il post programmato, inclusi 3-5 hashtag mirati finali.")
     hook_preview: str = Field(description="Prima riga hook (<90 char) estratta dalla nuova caption.")
     target_keywords: List[str] = Field(description="3-6 keyword semantiche principali integrate naturalmente.")
-
-
-def load_json(path: str, default):
-    """Legge un JSON di stato in modo sicuro, senza bloccare l'audit su file corrotto."""
-    return load_json_safe(path, default)
-
-
-def save_json(path: str, data):
-    """Scrive il JSON di stato in modo atomico per evitare corruzioni parziali in caso di crash."""
-    atomic_write_json(path, data)
 
 
 def days_since(iso_str: str) -> float:

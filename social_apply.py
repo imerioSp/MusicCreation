@@ -1,27 +1,15 @@
 import html
-import json
 import os
 from datetime import datetime, timezone
 import requests
 
-from core_utils import atomic_write_json
+from core_utils import load_json, save_json
 import notify_buffer as nb
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
 PROPOSALS_FILE = "social_audit_proposals.json"
-
-
-def load_json(path: str, default):
-    if not os.path.exists(path):
-        return default
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_json(path: str, data):
-    atomic_write_json(path, data)
 
 
 def notify_tg(text: str):

@@ -551,7 +551,7 @@
   },
   {
     "id": "oc_1795817980_1",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T22:19:40.647000+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -570,7 +570,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:38:24.202734+00:00"
   },
   {
     "id": "oc_1795817944_1",
@@ -634,6 +635,72 @@
         "key": "B",
         "label": "Setup locale per file",
         "description": "Lasciare il setup duplicato in ogni file. Pro: test indipendenti e semplici. Contro: piccola ripetizione."
+      }
+    ],
+    "recommended": "B"
+  },
+  {
+    "id": "oc_1795822704_1",
+    "status": "pending",
+    "created_at": "2026-11-27T23:38:24.202734+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare sanitize_rules e days_since in core_utils",
+    "context": "sanitize_rules è duplicato in optimize_prompts.py, optimize_gmail_prompts.py e yt_catalog_audit.py; days_since in yt_audit_common.py e social_audit.py. Consolidarli riduce divergenze di validazione e gestione date.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Centralizza entrambi",
+        "description": "Sposta sanitize_rules e days_since in core_utils e aggiorna gli import; meno duplicazione, tocca 5 file."
+      },
+      {
+        "key": "B",
+        "label": "Solo days_since",
+        "description": "Centralizza solo days_since, lascia sanitize_rules locale; intervento minimo ma duplicazione parziale."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795822704_2",
+    "status": "pending",
+    "created_at": "2026-11-27T23:38:24.202734+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Unificare gli helper di notifica Telegram",
+    "context": "notify_tg è duplicato in social_apply.py e send_comment_reply.py, mentre tg_post/tg_post_safe variano tra yt_catalog_audit.py e yt_audit_common.py. Un modulo condiviso eviterebbe gestione errori incoerente.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Modulo notify_telegram",
+        "description": "Crea helper comune con invio HTML e fallback senza parse_mode; più coerenza, richiede aggiornare 4 file."
+      },
+      {
+        "key": "B",
+        "label": "Solo notify_tg condiviso",
+        "description": "Sposta notify_tg in core_utils senza toccare tg_post; intervento rapido e a basso rischio."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795822704_3",
+    "status": "pending",
+    "created_at": "2026-11-27T23:38:24.202734+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Riorganizzare i moduli root in package tematici",
+    "context": "La root contiene circa 60 moduli Python piatti (audit YouTube, Gmail, social, scheduler). Raggrupparli in package migliorerebbe navigabilità ma richiede aggiornare molti import, test e workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package per dominio",
+        "description": "Crea package youtube/, gmail/, social/, infra/ e aggiorna import; migliore struttura, alto impatto e rischio."
+      },
+      {
+        "key": "B",
+        "label": "Documentare la mappa moduli",
+        "description": "Aggiungi docs/ARCHITECTURE.md con mappa file e dipendenze; zero rischi ma nessun refactor."
       }
     ],
     "recommended": "B"
