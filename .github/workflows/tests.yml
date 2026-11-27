@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
       - name: Install dependencies
-        run: run: pip install -r requirements.txt flask
+        run: pip install -r requirements.txt flask
       - name: Run unittest suite (zero AI tokens)
         env:
           TESTING: "1"
