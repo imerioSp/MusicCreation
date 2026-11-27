@@ -200,5 +200,51 @@ class TestSubscriptionsTracker(unittest.TestCase):
         finally:
             st.parse_decimal = original
 
+    def test_babel_availability_flag_is_consistent(self):
+        self.assertIsInstance(st.BABEL_AVAILABLE, bool)
+        self.assertEqual(st.BABEL_AVAILABLE, st.parse_decimal is not None)
+
+    def test_parse_amount_eur_auto_detects_locale_with_babel(self):
+        if not st.BABEL_AVAILABLE:
+            self.skipTest("Babel non installato: ramo opzionale non applicabile")
+        self.assertEqual(st.parse_amount_eur("1.234,56 €"), 1234.56)
+        self.assertEqual(st.parse_amount_eur("1,234.56 USD"), 1234.56)
+        self.assertEqual(st.parse_amount_eur("12,50"), 12.5)
+        self.assertEqual(st.parse_amount_eur("39.90"), 39.9)
+
+    def test_detect_amount_locale_heuristic(self):
+        self.assertEqual(st._detect_amount_locale("1.234,56"), "it_IT")
+        self.assertEqual(st._detect_amount_locale("1,234.56"), "en_US")
+        self.assertEqual(st._detect_amount_locale("12,50"), "it_IT")
+        self.assertEqual(st._detect_amount_locale("1,234"), "en_US")
+        self.assertEqual(st._detect_amount_locale("1.234.567"), "it_IT")
+        self.assertEqual(st._detect_amount_locale("39.90"), "en_US")
+
+    def test_parse_amount_eur_falls_back_when_babel_is_disabled(self):
+        originals = (st.BABEL_AVAILABLE, st.parse_decimal)
+        try:
+            st.BABEL_AVAILABLE = False
+            st.parse_decimal = None
+            self.assertEqual(st.parse_amount_eur("1.234,56 €"), 1234.56)
+            self.assertEqual(st.parse_amount_eur("1,234.56"), 1234.56)
+            self.assertEqual(st.parse_amount_eur("1,234"), 1234.0)
+            self.assertEqual(st.parse_amount_eur("€ 12,50"), 12.5)
+            self.assertEqual(st.parse_amount_eur("-1.234,56 €"), -1234.56)
+            self.assertEqual(st.parse_amount_eur("nessun importo"), 0.0)
+        finally:
+            st.BABEL_AVAILABLE, st.parse_decimal = originals
+
+    def test_parse_amount_eur_falls_back_when_babel_raises(self):
+        original = st.parse_decimal
+        try:
+            def _broken_parse(value, locale=None):
+                raise ValueError("babel failure")
+
+            st.parse_decimal = _broken_parse
+            self.assertEqual(st.parse_amount_eur("1.234,56 €"), 1234.56)
+            self.assertEqual(st.parse_amount_eur("1,234.56"), 1234.56)
+        finally:
+            st.parse_decimal = original
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,10 +7,12 @@ import time
 try:
     from babel.core import UnknownLocaleError
     from babel.numbers import NumberFormatError, parse_decimal
+    BABEL_AVAILABLE = True
 except ImportError:  # pragma: no cover - dipendenza opzionale
     UnknownLocaleError = LookupError
     NumberFormatError = ValueError
     parse_decimal = None
+    BABEL_AVAILABLE = False
 
 NON_SUBSCRIPTION_KEYWORDS = (
     "estratto conto",
@@ -60,7 +62,7 @@ def _parse_amount_eur_heuristic(s):
         s = s.replace(".", "")
     try:
         return round(float(s), 2)
-    except ValueError:
+    except (ValueError, OverflowError):
         m = re.search(r"(\d+(?:\.\d{1,2})?)", s)
         return round(float(m.group(1)), 2) if m else 0.0
 
@@ -73,10 +75,10 @@ def parse_amount_eur(val, locale=None):
     s = re.sub(r"[^\d,.\-]", "", str(val or "").strip())
     if not re.search(r"\d", s):
         return 0.0
-    if parse_decimal is not None:
+    if BABEL_AVAILABLE and parse_decimal is not None:
         try:
             return round(float(parse_decimal(s, locale=locale or _detect_amount_locale(s))), 2)
-        except (NumberFormatError, UnknownLocaleError, ValueError, ArithmeticError):
+        except (NumberFormatError, UnknownLocaleError, ValueError, ArithmeticError, TypeError):
             pass
     return _parse_amount_eur_heuristic(s)
 
