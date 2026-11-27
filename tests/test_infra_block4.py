@@ -40,6 +40,8 @@ class TestInfraBlock4(unittest.TestCase):
         self.assertEqual(cu.normalize_language_code("Italian"), "it")
         self.assertEqual(cu.normalize_language_code("Ceco"), "cs")
         self.assertEqual(cu.normalize_language_code("pt_br"), "pt-BR")
+        self.assertEqual(cu.normalize_language_code("zh-hant"), "zh-Hant")
+        self.assertEqual(cu.normalize_language_code("zh-Hant-TW"), "zh-Hant-TW")
         self.assertEqual(cu.normalize_language_code("cs"), "cs")
         self.assertEqual(cu.normalize_language_code("cz"), "cs")
         self.assertEqual(cu.normalize_language_code("deu"), "de")

@@ -84,6 +84,20 @@ def atomic_write_json(path: str | os.PathLike, data) -> None:
                 pass
 
 
+def _canonicalize_bcp47(low: str) -> str:
+    """Applica il casing canonico BCP-47: lingua minuscola, script Titlecase, regione MAIUSCOLA."""
+    parts = low.split("-")
+    out = [parts[0]]
+    for sub in parts[1:]:
+        if len(sub) == 4 and sub.isalpha():
+            out.append(sub.capitalize())
+        elif (len(sub) == 2 and sub.isalpha()) or (len(sub) == 3 and sub.isdigit()):
+            out.append(sub.upper())
+        else:
+            out.append(sub)
+    return "-".join(out)
+
+
 def normalize_language_code(raw, default=None):
     """Normalizza nomi lingua e codici BCP-47 in un codice canonico (es. Italian->it, pt_br->pt-BR)."""
     s = str(raw or "").strip().replace("_", "-")
@@ -95,13 +109,12 @@ def normalize_language_code(raw, default=None):
     if low in SHORT_LANG_CODES:
         return SHORT_LANG_CODES[low]
     if _BCP47_RE.match(low):
-        parts = low.split("-")
-        return parts[0] if len(parts) == 1 else f"{parts[0]}-{parts[1].upper()}"
+        return _canonicalize_bcp47(low)
     return default
 
 
 def normalize_base_language(raw, default=None):
-    """Restituisce solo il codice lingua base a due lettere (es. pt-BR->pt, Italian->it)."""
+    """Restituisce il codice lingua base senza sottotag region/script (es. pt-BR->pt, Italian->it)."""
     code = normalize_language_code(raw)
     if code:
         return code.split("-")[0]

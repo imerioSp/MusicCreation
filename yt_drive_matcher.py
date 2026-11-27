@@ -150,6 +150,8 @@ def detect_srt_language(filename: str, fallback_lang: str = "it") -> str:
     """Deduce la lingua del file .srt evitando falsi positivi su parole di 2 lettere nel titolo."""
     raw = str(filename or "").strip()
     stem = re.sub(r"\.srt$", "", raw, flags=re.IGNORECASE)
+    # Rende il matching insensibile agli accenti (es. "ceština"/"français").
+    stem = unicodedata.normalize("NFKD", stem).encode("ascii", "ignore").decode("ascii")
 
     # 1) Tag esplicito tra parentesi/quadre es. (it) o [cs]
     for m in re.findall(r"[(\[]([a-zA-Z]{2,12})[)\]]", stem):

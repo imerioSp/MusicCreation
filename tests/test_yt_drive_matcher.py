@@ -62,6 +62,11 @@ class TestYtDriveMatcher(unittest.TestCase):
         self.assertEqual(ydm.detect_srt_language("track_ita_final.srt", fallback_lang="en"), "it")
         self.assertEqual(ydm.detect_srt_language("song_(cze).srt", fallback_lang="en"), "cs")
 
+    def test_detect_srt_language_matches_accented_language_names(self):
+        self.assertEqual(ydm.detect_srt_language("song_čeština.srt", fallback_lang="en"), "cs")
+        self.assertEqual(ydm.detect_srt_language("song_(français).srt", fallback_lang="en"), "fr")
+        self.assertEqual(ydm.detect_srt_language("song_español.srt", fallback_lang="en"), "es")
+
     @patch("yt_drive_matcher._rclone_cat", return_value="1\n00:00:01,000 --> 00:00:03,000\nCiao!\n")
     def test_upload_missing_srts_to_youtube_inserts_caption(self, mock_cat):
         mock_yt = MagicMock()
