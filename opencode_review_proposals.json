@@ -359,7 +359,7 @@
   },
   {
     "id": "oc_1795814848_3",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T21:27:28.632790+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -382,6 +382,7 @@
         "description": "Nessun cambio di codice, solo docstring; minimo sforzo ma divergenze future probabili."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "A"
   }
 ]
