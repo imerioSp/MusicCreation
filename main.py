@@ -22,6 +22,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from pydantic import BaseModel
 
 import audio_video_variants as avv
+import shorts_retention_engine as sre
 import smart_scheduler
 from usage_tracker import RunUsageTracker
 
@@ -645,30 +646,30 @@ def _find_hook_start_time(bass_env, fps=60, clip_duration=18.0):
     return round(best_idx / float(fps), 2)
 
 
-def _create_short_hook_clip(vertical_video_path, bass_env, fps, output_path, clip_duration=18.0):
+def _create_short_hook_clip(
+    vertical_video_path,
+    bass_env,
+    fps,
+    output_path,
+    clip_duration=18.0,
+    song_data=None,
+    genre="",
+    srt_path=None,
+):
     start_sec = _find_hook_start_time(bass_env, fps=fps, clip_duration=clip_duration)
-    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
-    fade_out_start = max(0.0, clip_duration - 0.6)
-    _run_ffmpeg(
-        [
-            ffmpeg_exe, "-y",
-            "-ss", str(start_sec),
-            "-t", str(clip_duration),
-            "-i", vertical_video_path,
-            "-vf", f"fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_start}:d=0.6",
-            "-af", f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_start}:d=0.6",
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-crf", "18",
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "320k",
-            "-movflags", "+faststart",
-            output_path,
-        ],
-        label="Phase 5 Short Hook 18s",
+    res = sre.render_retention_short_clip(
+        vertical_video_path,
+        bass_env,
+        raw_start_sec=start_sec,
+        fps=fps,
+        output_path=output_path,
+        song_data=song_data,
+        genre=genre,
+        clip_duration=clip_duration,
+        srt_path=srt_path,
+        clip_label="A",
     )
-    print(f"-> Short Hook 18s (da {start_sec}s) salvato in: {output_path}")
+    print(f"-> Short Hook Clip A (da {res['start_sec']}s, loop {res['duration_sec']}s) salvato in: {output_path}")
     return output_path
 
 
@@ -696,15 +697,44 @@ def phase_5_create_promo_videos(image_path, audio_path, song_data, destination_f
     with ProcessPoolExecutor(max_workers=2) as executor:
         list(executor.map(_render_visualizer_worker, tasks))
 
+    srt_path = None
+    try:
+        total_dur_est = len(bass_env) / float(max(1, fps))
+        timeline = sre.build_lyric_timeline(song_data, total_duration_sec=total_dur_est)
+        if timeline:
+            lang_s = _resolve_lang_code(MARKET) if "_resolve_lang_code" in globals() else "it"
+            srt_candidate = os.path.join(destination_folder, f"{song_data['slug']}_{lang_s}_lyrics.srt")
+            srt_path = sre.write_estimated_srt(timeline, srt_candidate)
+            print(f"-> Sottotitoli SRT salvati in: {srt_path}")
+    except Exception as srt_err:
+        print(f"[!] Esportazione SRT saltata (non bloccante): {srt_err}")
+
     primary_start_sec = _find_hook_start_time(bass_env, fps=fps, clip_duration=18.0)
     short_hook_path = os.path.join(destination_folder, f"{song_data['slug']}_short_18s_9x16.mp4")
-    _create_short_hook_clip(tiktok_path, bass_env, fps, short_hook_path, clip_duration=18.0)
+    _create_short_hook_clip(
+        tiktok_path,
+        bass_env,
+        fps,
+        short_hook_path,
+        clip_duration=18.0,
+        song_data=song_data,
+        genre=song_data.get("style", ""),
+        srt_path=srt_path,
+    )
 
     if avv.ENABLE_BONUS_VARIANTS:
         try:
             clip_b_path = os.path.join(destination_folder, f"{song_data['slug']}_short_clipB_18s_9x16.mp4")
             avv.create_secondary_short_clip(
-                tiktok_path, bass_env, primary_start_sec, fps, clip_b_path, clip_duration=18.0
+                tiktok_path,
+                bass_env,
+                primary_start_sec,
+                fps,
+                clip_b_path,
+                clip_duration=18.0,
+                song_data=song_data,
+                genre=song_data.get("style", ""),
+                srt_path=srt_path,
             )
         except Exception as cb_err:
             print(f"[!] Errore generazione Clip B 9:16 (non bloccante): {cb_err}")

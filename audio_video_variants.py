@@ -8,6 +8,7 @@ import imageio_ffmpeg
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
+import shorts_retention_engine as sre
 import smart_scheduler
 
 ENABLE_BONUS_VARIANTS = os.environ.get("ENABLE_BONUS_VARIANTS", "1").strip().lower() not in ("0", "false", "no", "off")
@@ -294,6 +295,9 @@ def create_secondary_short_clip(
     output_path: str,
     clip_duration: float = 18.0,
     min_separation_sec: float = 20.0,
+    song_data: dict | None = None,
+    genre: str = "",
+    srt_path: str | None = None,
 ) -> tuple[str | None, float | None]:
     """Taglia la 2a clip 9:16 da un'altra sezione ad alta energia del brano (Clip B)."""
     if not vertical_video_path or not os.path.exists(vertical_video_path):
@@ -310,29 +314,20 @@ def create_secondary_short_clip(
         print("ℹ️ Brano troppo corto per una 2a clip distinta: salto Clip B 9:16.")
         return None, None
 
-    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
-    fade_out_start = max(0.0, clip_duration - 0.6)
-    _run_ffmpeg(
-        [
-            ffmpeg_exe, "-y",
-            "-ss", str(sec_start),
-            "-t", str(clip_duration),
-            "-i", vertical_video_path,
-            "-vf", f"fade=t=in:st=0:d=0.3,fade=t=out:st={fade_out_start}:d=0.6",
-            "-af", f"afade=t=in:st=0:d=0.3,afade=t={fade_out_start}:d=0.6" if False else f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_start}:d=0.6",
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-crf", "18",
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac",
-            "-b:a", "320k",
-            "-movflags", "+faststart",
-            output_path,
-        ],
-        label="Phase 5 Short Clip B 18s",
+    res = sre.render_retention_short_clip(
+        vertical_video_path,
+        bass_env,
+        raw_start_sec=sec_start,
+        fps=fps,
+        output_path=output_path,
+        song_data=song_data,
+        genre=genre,
+        clip_duration=clip_duration,
+        srt_path=srt_path,
+        clip_label="B",
     )
-    print(f"-> Short Clip B 18s (da {sec_start}s, separata da Clip A @{primary_start_sec}s) salvata in: {output_path}")
-    return output_path, sec_start
+    print(f"-> Short Clip B (da {res['start_sec']}s, loop {res['duration_sec']}s) salvata in: {output_path}")
+    return output_path, res["start_sec"]
 
 
 def generate_bonus_video_pack(
