@@ -490,11 +490,19 @@ _STRUCT_IGNORED_DIRS = {
 _STRAY_SUFFIXES = (".bak", ".tmp", ".old", ".orig", ".swp", ".pyc")
 
 
+def _iter_repo_files(root: Path):
+    """Itera i file del repo potando le directory ignorate (evita di scansionare .git/node_modules)."""
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in _STRUCT_IGNORED_DIRS)
+        for fname in sorted(filenames):
+            yield Path(dirpath) / fname
+
+
 def _extract_python_imports(py_path: Path) -> set[str]:
     """Estrae i nomi dei moduli importati da un file Python tramite AST (tollerante a SyntaxError)."""
     try:
         tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"))
-    except (OSError, SyntaxError):
+    except (OSError, SyntaxError, ValueError):
         return set()
 
     imported: set[str] = set()
@@ -533,7 +541,7 @@ def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
     workflow_texts: list[str] = []
     root_json_count = 0
 
-    for path in sorted(root.rglob("*")):
+    for path in _iter_repo_files(root):
         rel_parts = path.relative_to(root).parts
         if any(part in _STRUCT_IGNORED_DIRS for part in rel_parts):
             continue
@@ -575,14 +583,14 @@ def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
         rel = p.relative_to(root).as_posix()
         file_imports[rel] = _extract_python_imports(p)
         try:
-            line_counts[rel] = sum(1 for _ in p.open("r", encoding="utf-8", errors="ignore"))
+            with p.open("r", encoding="utf-8", errors="ignore") as fh:
+                line_counts[rel] = sum(1 for _ in fh)
         except OSError:
             line_counts[rel] = 0
 
     non_test_py = [p for p in py_files if not p.relative_to(root).as_posix().startswith("tests/")]
     test_py = [p for p in py_files if p.relative_to(root).as_posix().startswith("tests/")]
 
-    inbound_map: dict[str, list[str]] = {}
     protected_entrypoints: list[str] = []
     orphan_candidates: list[dict] = []
     merge_candidates: list[dict] = []
@@ -602,7 +610,6 @@ def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
             if src != rel and (stem in imps or rel[:-3].replace("/", ".") in imps)
         ]
         non_test_importers = [src for src in importers if not src.startswith("tests/")]
-        inbound_map[rel] = importers
 
         # Riferimenti in workflow GitHub Actions, vercel.json o scripts/
         is_wf_ref = (
@@ -1523,6 +1530,10 @@ def run_pr_review_cycle(
     ]
     if report["applied_fixes"] and not rolled_back:
         comment_lines.append("- **Modifiche applicate alla PR:**\n" + "\n".join(f"  - {fx}" for fx in report["applied_fixes"][:8]))
+    if report.get("structure_findings"):
+        comment_lines.append(
+            "- **Verifica struttura file:**\n" + "\n".join(f"  - {sf}" for sf in report["structure_findings"][:8])
+        )
     if changed_files:
         comment_lines.append(f"- **File aggiornati nella PR:** `{', '.join(changed_files[:12])}` ({push_msg})")
     post_pr_comment(pr_number, "\n".join(comment_lines))

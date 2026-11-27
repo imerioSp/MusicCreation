@@ -273,7 +273,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
     @patch("opencode_reviewer.post_pr_comment")
     @patch("opencode_reviewer.commit_and_push_pr_updates", return_value=(True, "push ok"))
     @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["main.py"], False))
-    @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "Fix applicato alla PR", "applied_fixes": ["Fix edge case"], "tests_reviewed": "OK", "decision_proposals": []})
+    @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "Fix applicato alla PR", "applied_fixes": ["Fix edge case"], "structure_findings": ["Accorpare tiny_helper.py in core_utils.py"], "tests_reviewed": "OK", "decision_proposals": []})
     @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 12.0))
     @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
     @patch("opencode_reviewer.get_head_subject", return_value="feat: add helper")
@@ -287,6 +287,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertTrue(res["tests_ok"])
         mock_push.assert_called_once_with("opencode/audit-1", "12")
         mock_comment.assert_called_once()
+        self.assertIn("Accorpare tiny_helper.py in core_utils.py", mock_comment.call_args.args[1])
         mock_merge.assert_called_once_with("12")
 
 
@@ -413,11 +414,15 @@ class TestOpenCodeIntegration(unittest.TestCase):
             root = Path(tmp)
             (root / ".github" / "workflows").mkdir(parents=True)
             (root / "tests").mkdir()
+            (root / ".git").mkdir()
+            (root / "node_modules").mkdir()
             (root / ".github" / "workflows" / "run.yml").write_text("run: python main.py\n", encoding="utf-8")
             (root / "main.py").write_text("import tiny_helper\nprint(tiny_helper.ping())\n", encoding="utf-8")
             (root / "tiny_helper.py").write_text("def ping():\n    return 'ok'\n", encoding="utf-8")
             (root / "dead_unused_module.py").write_text("def unused():\n    return 1\n", encoding="utf-8")
             (root / "old_backup.tmp").write_text("temp", encoding="utf-8")
+            (root / ".git" / "ignored.tmp").write_text("temp", encoding="utf-8")
+            (root / "node_modules" / "dep.py").write_text("import main\n", encoding="utf-8")
             (root / "history.json").write_text("[]", encoding="utf-8")
             (root / "tests" / "test_main.py").write_text("import main\n", encoding="utf-8")
 
@@ -429,6 +434,8 @@ class TestOpenCodeIntegration(unittest.TestCase):
             self.assertNotIn("main.py", orphan_names)
             self.assertIn("tiny_helper.py", merge_names)
             self.assertIn("old_backup.tmp", st["stray_files"])
+            self.assertNotIn(".git/ignored.tmp", st["stray_files"])
+            self.assertEqual(st["total_py_count"], 3)
             self.assertEqual(st["root_json_count"], 1)
 
             rep = ocr.build_repo_structure_report(root)
