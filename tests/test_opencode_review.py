@@ -262,7 +262,8 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, mock_merge
     ):
         state = {}
-        res = ocr.run_pr_review_cycle("12", "opencode/audit-1", "main", state, "opencode", ["opencode/deepseek-v4.1-flash-free"])
+        with patch.dict(os.environ, {"TESTING": "1", "OPENCODE_LLM_ROUTER": "0", "OPENROUTER_API_KEY": ""}):
+            res = ocr.run_pr_review_cycle("12", "opencode/audit-1", "main", state, "opencode", ["opencode/deepseek-v4.1-flash-free"])
         self.assertTrue(res["merged"])
         self.assertTrue(res["tests_ok"])
         mock_push.assert_called_once_with("opencode/audit-1", "12")

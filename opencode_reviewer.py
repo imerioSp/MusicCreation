@@ -198,7 +198,7 @@ def discover_available_models(opencode_bin: str) -> list[str]:
 
 def fetch_openrouter_free_metadata(timeout: int = 8) -> dict[str, dict]:
     """Interroga il catalogo live OpenRouter per scoprire contesto reale dei modelli :free (costo 0)."""
-    if not os.environ.get("OPENROUTER_API_KEY", "").strip():
+    if os.environ.get("TESTING") == "1" or not os.environ.get("OPENROUTER_API_KEY", "").strip():
         return {}
     try:
         r = requests.get("https://openrouter.ai/api/v1/models", timeout=timeout)
@@ -354,7 +354,7 @@ def _llm_rerank_top_candidates(
     api_key = os.environ.get("GOOGLE_API_KEY", "").strip()
     if not api_key or len(ranked_candidates) < 2:
         return [c["model"] for c in ranked_candidates], ""
-    if os.environ.get("OPENCODE_LLM_ROUTER", "1").strip().lower() in ("0", "false", "no", "off"):
+    if os.environ.get("TESTING") == "1" or os.environ.get("OPENCODE_LLM_ROUTER", "1").strip().lower() in ("0", "false", "no", "off"):
         return [c["model"] for c in ranked_candidates], ""
 
     try:
@@ -597,7 +597,7 @@ AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{REPORT_FILE}` CON QUES
 VINCOLI CRITICI:
 - NON eseguire mai `git commit`, `git push`, `gh pr` o comandi distruttivi (ci pensa l'orchestratore).
 - NON toccare i file di stato runtime JSON (history.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json).
-- Esegui `python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
+- Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
 - Applica direttamente SOLO bug fix sicuri, ottimizzazioni evidenti, refactoring non-breaking e miglioramenti ai test.
 - Inserisci in `decision_proposals` (max 4 proposte, ciascuna con 2-3 opzioni chiare) SOLO le migliorie dove esistono diverse opzioni valide tra cui l'utente deve scegliere. Se non ci sono decisioni aperte, usa `"decision_proposals": []`.
 """
@@ -611,7 +611,7 @@ VINCOLI CRITICI:
             "1. Esamina esclusivamente i file e le modifiche introdotte dalla Pull Request (leggendo il contesto necessario nei file toccati).\n"
             "2. Se rilevi bug, edge-case, regressioni, codice incompleto o test mancanti, APPLICA DIRETTAMENTE le correzioni/migliorie ai file della PR.\n"
             "3. Se la PR è già pulita e solida, non forzare modifiche inutili: conferma l'esito positivo nel report.\n"
-            "4. Esegui `python3 -m unittest discover -s tests` e assicurati che tutta la suite sia verde al 100% prima del merge.\n"
+            "4. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` e assicurati che tutta la suite sia verde al 100% prima del merge.\n"
             + report_schema_instructions
         )
 
@@ -638,7 +638,7 @@ VINCOLI CRITICI:
             "Compiti:\n"
             "1. Implementa in modo pulito, sicuro e completo la scelta/istruzione richiesta.\n"
             "2. Aggiungi o aggiorna i relativi unit test in `tests/`.\n"
-            "3. Esegui `python3 -m unittest discover -s tests` verificando che tutta la suite passi.\n"
+            "3. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` verificando che tutta la suite passi.\n"
             + report_schema_instructions
         )
 
@@ -651,7 +651,7 @@ VINCOLI CRITICI:
             "1. Analizza i file rilevanti del repository.\n"
             "2. Applica le modifiche richieste con codice pulito e test unitari aggiornati.\n"
             "3. Se trovi alternative architetturali rilevanti su cui chiedere conferma, inseriscile in `decision_proposals`.\n"
-            "4. Esegui `python3 -m unittest discover -s tests`.\n"
+            "4. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
             + report_schema_instructions
         )
 
@@ -665,7 +665,7 @@ VINCOLI CRITICI:
         "Obiettivi (rispetta il budget di tempo ~2-3 minuti):\n"
         "1. NON leggere file JSON di dati/log o cartelle output/previews: ispeziona SOLO i 5-7 moduli Python più critici dalla mappa sopra.\n"
         "2. Applica direttamente 2-4 bug fix reali o ottimizzazioni sicure ad alto impatto senza rompere le firme esistenti.\n"
-        "3. Aggiungi o aggiorna i test unitari relativi ai fix applicati ed esegui `python3 -m unittest discover -s tests`.\n"
+        "3. Aggiungi o aggiorna i test unitari relativi ai fix applicati ed esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
         "4. Per miglioramenti più ampi o scelte architetturali con più strade valide, inserisci 2-3 proposte con opzioni A/B/C in `decision_proposals`.\n"
         f"5. Scrivi subito `{REPORT_FILE}` non appena i test sono verdi.\n"
         + report_schema_instructions
@@ -787,8 +787,15 @@ def parse_review_report(stdout_text: str = "") -> dict:
 
 
 def run_unit_tests_gate() -> tuple[bool, str]:
-    """Esegue l'intera suite unit test del repo come safety gate prima di push/merge."""
-    proc = _run_cmd(["python3", "-m", "unittest", "discover", "-s", "tests"], timeout=180)
+    """Esegue l'intera suite unit test del repo in ambiente privo di chiavi AI reali (zero token)."""
+    safe_env = os.environ.copy()
+    safe_env["TESTING"] = "1"
+    safe_env["OPENCODE_LLM_ROUTER"] = "0"
+    safe_env["GOOGLE_API_KEY"] = "test-key-no-ai-calls"
+    safe_env["GEMINI_API_KEY"] = ""
+    safe_env["OPENROUTER_API_KEY"] = ""
+    safe_env["OPENCODE_API_KEY"] = ""
+    proc = _run_cmd(["python3", "-m", "unittest", "discover", "-s", "tests"], timeout=180, env=safe_env)
     out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     return proc.returncode == 0, out[-1800:]
 
@@ -933,7 +940,7 @@ def verify_and_self_heal_tests(used_model: str, free_models: list[str], opencode
         print("⚠️ [OpenCode] Test falliti dopo le modifiche: avvio 1 pass di auto-riparazione...")
         heal_prompt = (
             "Le modifiche appena applicate hanno rotto alcuni test unitari. "
-            "Correggi subito il codice o i test finché `python3 -m unittest discover -s tests` passa al 100%, "
+            "Correggi subito il codice o i test finché `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` passa al 100%, "
             "senza fare git commit/push.\n\nOUTPUT ERRORE TEST:\n"
             f"```\n{test_out}\n```"
         )
