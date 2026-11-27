@@ -28,6 +28,20 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertIn("https://youtu.be/abc123", th)
         self.assertLessEqual(len(th), 490)
 
+    def test_sanitize_social_copy_never_exceeds_platform_limit(self):
+        long_url = "https://youtu.be/" + ("a" * 600)
+        th = nb.sanitize_social_copy("Testo molto lungo " * 100, "threads", yt_url=long_url)
+        self.assertLessEqual(len(th), 490)
+
+    def test_sanitize_social_copy_drops_body_when_footer_fills_budget(self):
+        prefix = "▶️ "
+        url = "https://youtu.be/" + ("a" * (489 - len(prefix) - len("https://youtu.be/")))
+        footer = f"{prefix}{url}"
+        self.assertEqual(len(footer), 489)
+        th = nb.sanitize_social_copy("Testo molto lungo " * 100, "threads", yt_url=url)
+        self.assertEqual(th, footer)
+        self.assertLessEqual(len(th), 490)
+
     @patch("notify_buffer.buffer_graphql")
     def test_create_buffer_post_formats_instagram_reel(self, mock_gql):
         mock_gql.return_value = {"createPost": {"post": {"id": "post_1", "status": "scheduled"}}}

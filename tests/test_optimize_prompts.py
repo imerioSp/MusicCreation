@@ -35,6 +35,55 @@ class TestOptimizePrompts(unittest.TestCase):
 
 
 
+    def test_check_rollback_ignores_legacy_records_without_score(self):
+        history = [
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 500}},  # record legacy senza score
+            {"prompt_version": 2, "yt_stats": None},
+        ]
+        prompts = {"version": 2, "previous_snapshot": {"version": 1}}
+        should_rb, reason = op.check_rollback(history, prompts)
+        self.assertTrue(should_rb)
+        self.assertIn("v2", reason)
+
+    def test_check_rollback_tolerates_malformed_legacy_values(self):
+        history = [
+            {"prompt_version": "1", "yt_stats": {"views": "1000", "score": "100.0"}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 1, "yt_stats": {"views": 1000, "score": 100.0}},
+            {"prompt_version": 2, "yt_stats": {"views": "200", "score": "30.0"}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": 200, "score": 30.0}},
+            {"prompt_version": 2, "yt_stats": {"views": "n/a", "score": "n/a"}},
+            {"prompt_version": 2, "yt_stats": "corrotto"},
+            "record-non-dict",
+        ]
+        prompts = {"version": "2", "previous_snapshot": {"version": "1"}}
+        should_rb, reason = op.check_rollback(history, prompts)
+        self.assertTrue(should_rb)
+        self.assertIn("v2", reason)
+        self.assertIn("v1", reason)
+
+    def test_check_rollback_handles_invalid_previous_snapshot(self):
+        self.assertEqual(op.check_rollback([], {"version": 2, "previous_snapshot": "bad"}), (False, ""))
+        self.assertEqual(op.check_rollback([], {"version": 2, "previous_snapshot": {}}), (False, ""))
+        self.assertEqual(op.check_rollback([], {"version": 2}), (False, ""))
+
+    def test_scored_history_skips_malformed_legacy_records(self):
+        history = [
+            {"title": "ok", "yt_stats": {"views": 100, "score": 5}},
+            {"title": "no-score", "yt_stats": {"views": 100}},
+            {"title": "none", "yt_stats": None},
+            {"title": "zero", "yt_stats": {"views": 0, "score": 9}},
+            "bad",
+        ]
+        self.assertEqual([h["title"] for h in op._scored_history(history)], ["ok"])
+
     def test_prompts_json_integrity(self):
         data = op.load_json("prompts.json", {})
         for key in ("itphonk", "spim", "traduzioni"):

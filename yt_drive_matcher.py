@@ -183,8 +183,13 @@ def detect_srt_language(filename: str, fallback_lang: str = "it") -> str:
     if trimmed and trimmed[-1] in _SHORT_LANG_CODES:
         return _SHORT_LANG_CODES[trimmed[-1]]
 
-    fb = str(fallback_lang or "it").strip().lower()[:5]
-    return fb or "it"
+    # Normalizza il fallback (es. "Italian", "en-US", "it_IT") in un codice ISO valido.
+    for tok in re.findall(r"[a-z]+", str(fallback_lang or "it").strip().lower()):
+        if tok in _LONG_LANG_HINTS:
+            return _LONG_LANG_HINTS[tok]
+        if tok in _SHORT_LANG_CODES:
+            return _SHORT_LANG_CODES[tok]
+    return "it"
 
 
 def list_existing_caption_languages(youtube_service, video_id: str) -> set[str]:
