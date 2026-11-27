@@ -3,12 +3,23 @@ import tempfile
 from pathlib import Path
 from datetime import datetime, timezone
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import patch, MagicMock
 
 import smart_scheduler as ss
 
 
 class TestSmartScheduler(unittest.TestCase):
+    def setUp(self):
+        self._isolate_scheduler_profile()
+
+    def _isolate_scheduler_profile(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        missing_profile = f"{tmp.name}/scheduler_profile.json"
+        p = patch.object(ss, 'SCHEDULER_PROFILE_FILE', missing_profile)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_prefers_better_weekday_when_close(self):
         # Lunedi 23/11 10:00 UTC -> per TikTok spim Lunedi non e top day, Martedi (24/11) e #1 -> sceglie Martedi 18:30 CET
         now = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
