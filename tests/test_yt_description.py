@@ -85,6 +85,23 @@ class TestSanitizeYoutubeDescription(unittest.TestCase):
         out = sanitize_youtube_description("", ensure_ai_disclosure=True)
         self.assertEqual(out, AI_DISCLOSURE_NOTE)
 
+    def test_disclosure_never_lost_when_links_block_overflows(self):
+        orig = " ".join(f"https://example.com/track/{i}" for i in range(50))
+        out = sanitize_youtube_description(
+            "Brano creato con IA. " + ("testo " * 200),
+            original_description=orig,
+            ensure_ai_disclosure=True,
+            max_chars=120,
+        )
+        self.assertLessEqual(len(out), 120)
+        self.assertTrue(has_ai_disclosure(out))
+
+    def test_has_ai_disclosure_handles_markers_and_empty_values(self):
+        self.assertFalse(has_ai_disclosure(""))
+        self.assertFalse(has_ai_disclosure(None))
+        self.assertTrue(has_ai_disclosure("Contenuto creato con AI"))
+        self.assertTrue(has_ai_disclosure("Contenuto AI-GENERATED"))
+
 
 if __name__ == "__main__":
     unittest.main()

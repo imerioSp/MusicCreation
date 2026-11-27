@@ -57,7 +57,10 @@ def sanitize_youtube_description(
     - se ``preserve_links`` e attivo, reintegra i link presenti in
       ``original_description`` ma assenti nella nuova descrizione;
     - tronca il risultato a ``max_chars`` (default 5000) riservando spazio
-      a disclosure e link, che non vengono mai persi se c'e spazio.
+      a disclosure e link, che non vengono mai persi se c'e spazio;
+    - con ``ensure_ai_disclosure`` attivo la disclosure resta presente anche
+      quando un blocco di link molto grande satura il limite e farebbe
+      scartare il corpo originale che la conteneva.
     """
     limit = max(1, int(max_chars or MAX_DESCRIPTION_CHARS))
     text = re.sub(r"[<>]", "", str(description or "")).strip()
@@ -78,4 +81,16 @@ def sanitize_youtube_description(
     max_body = max(0, limit - len(suffix) - len(separator))
     body = text[:max_body].rstrip() if max_body else ""
     result = f"{body}{separator}{suffix}" if body else suffix
+    result = result[:limit]
+
+    # Compliance guard: un blocco "Links:" piu lungo del limite puo azzerare il
+    # corpo e con esso una disclosure gia presente. La disclosure AI non deve
+    # mai sparire quando richiesta.
+    if ensure_ai_disclosure and not has_ai_disclosure(result):
+        note = AI_DISCLOSURE_NOTE
+        if len(note) >= limit:
+            return note[:limit]
+        room = limit - len(note) - len(separator)
+        prefix = result[:max(0, room)].rstrip()
+        result = f"{prefix}{separator}{note}" if prefix else note
     return result[:limit]
