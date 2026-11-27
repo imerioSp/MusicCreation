@@ -248,7 +248,7 @@
   },
   {
     "id": "oc_1795799958_3",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T17:19:18.760527+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -271,6 +271,7 @@
         "description": "Massima integrita; richiede gestione errore a monte e puo bloccare il post."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "A"
   }
 ]
