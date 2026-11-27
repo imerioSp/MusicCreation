@@ -191,15 +191,33 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertTrue(len(reason) > 0)
 
     def test_runtime_selector_discovers_new_openrouter_coder_model_for_full_audit(self):
+        from datetime import datetime, timezone
         avail = ["opencode/beam-free", "openrouter/qwen/qwen3-coder-next:free"]
         or_meta = {
             "openrouter/qwen/qwen3-coder-next:free": {"context_length": 1_000_000, "name": "Qwen3 Coder Next (free)"}
         }
         with patch.dict(os.environ, {"OPENCODE_MODEL": "", "OPENROUTER_API_KEY": "or-live"}):
+            # Quando OpenCode è sano ha priorità sulla code review, con OpenRouter subito in fallback
             models, _ = ocr.select_best_models_runtime(
                 avail, effective_mode="all", context_chars=30000, state={}, openrouter_meta=or_meta, use_llm_router=False
             )
-        self.assertEqual(models[0], "openrouter/qwen/qwen3-coder-next:free")
+            self.assertEqual(models[0], "opencode/beam-free")
+            self.assertEqual(models[1], "openrouter/qwen/qwen3-coder-next:free")
+
+            # Se OpenCode è in cooldown errore, il miglior modello OpenRouter free prende subito la testa
+            now = datetime(2026, 11, 27, 21, 0, tzinfo=timezone.utc)
+            st_fail = {
+                "model_stats": {
+                    "opencode/beam-free": {
+                        "runs": 2, "successes": 0, "failures": 2, "tests_passed": 0,
+                        "avg_duration_s": 10.0, "last_error_at": "2026-11-27T20:30:00+00:00",
+                    }
+                }
+            }
+            models_fb, _ = ocr.select_best_models_runtime(
+                avail, effective_mode="all", context_chars=30000, state=st_fail, openrouter_meta=or_meta, use_llm_router=False, now_utc=now
+            )
+            self.assertEqual(models_fb[0], "openrouter/qwen/qwen3-coder-next:free")
 
     def test_record_model_outcome_tracks_success_and_error_timestamps(self):
         st = {}
@@ -251,6 +269,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertIn("+retry = 3", ctx)
 
     @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
+    @patch("opencode_reviewer.approve_pull_request", return_value=(True, "PR approvata"))
     @patch("opencode_reviewer.post_pr_comment")
     @patch("opencode_reviewer.commit_and_push_pr_updates", return_value=(True, "push ok"))
     @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["main.py"], False))
@@ -259,7 +278,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
     @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
     @patch("opencode_reviewer.get_head_subject", return_value="feat: add helper")
     def test_run_pr_review_cycle_applies_fix_pushes_and_merges(
-        self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, mock_merge
+        self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, _approve, mock_merge
     ):
         state = {}
         with patch.dict(os.environ, {"TESTING": "1", "OPENCODE_LLM_ROUTER": "0", "OPENROUTER_API_KEY": ""}):

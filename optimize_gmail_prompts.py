@@ -8,6 +8,7 @@ from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+import ai_config
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -152,7 +153,7 @@ SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
 {json.dumps(_c_unsub(kept), ensure_ascii=False, separators=(",", ":"))}
 """
     _ut = RunUsageTracker("optimize_gmail_prompts.py")
-    resp = _call_with_retry(lambda: client.models.generate_content(
+    resp = _call_with_retry(lambda: ai_config.smart_generate_content(client, 
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(

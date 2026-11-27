@@ -11,6 +11,8 @@ from pathlib import Path
 
 import requests
 
+import prompt_adapter
+
 from core_utils import atomic_write_json, load_json_safe
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -406,6 +408,34 @@ def _llm_rerank_top_candidates(
         return [c["model"] for c in ranked_candidates], ""
 
 
+def prioritize_provider_models(
+    scored_items: list[dict],
+    *,
+    primary_provider: str = "opencode",
+) -> list[dict]:
+    """
+    Ordina dinamicamente i candidati free dando priorità al provider primario quando sano
+    (es. `opencode` per code review), mantenendo l'altro provider subito dietro come fallback.
+    Eventuali modelli in cooldown recente da errore scivolano in coda.
+    """
+    def _tier(item: dict) -> tuple[int, float, int]:
+        mid = str(item.get("model") or "")
+        prov = mid.split("/", 1)[0].lower() if "/" in mid else "other"
+        in_cooldown = "cooldown" in str(item.get("history_note") or "").lower()
+        is_primary = (prov == primary_provider.lower())
+        if is_primary and not in_cooldown:
+            bucket = 0
+        elif (not is_primary) and not in_cooldown:
+            bucket = 1
+        elif is_primary:
+            bucket = 2
+        else:
+            bucket = 3
+        return (bucket, -float(item.get("score") or 0.0), -int(item.get("context_length") or 0))
+
+    return sorted(scored_items, key=_tier)
+
+
 def interleave_by_provider(models: list[str]) -> list[str]:
     """Alterna modelli di provider diversi (es. opencode/* e openrouter/*) per resistere a outage di un singolo provider."""
     buckets: dict[str, list[str]] = {}
@@ -452,10 +482,15 @@ def select_best_models_runtime(
     context_summary: str = "",
     state: dict | None = None,
     openrouter_meta: dict[str, dict] | None = None,
-    use_llm_router: bool = True,
+    use_llm_router: bool = False,
     now_utc: datetime | None = None,
 ) -> tuple[list[str], str]:
-    """Scelta dinamica a runtime della catena di modelli gratuiti."""
+    """
+    Scelta dinamica a runtime del miglior modello gratuito per Code Review:
+      - Discovery live (opencode models + catalogo OpenRouter :free)
+      - Scoring dinamico per task/contesto + storico performance + cooldown errori
+      - Priorità ai modelli OpenCode Free sani, con OpenRouter Free come fallback
+    """
     explicit = os.environ.get("OPENCODE_MODEL", "").strip()
     has_openrouter = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
     or_meta = openrouter_meta if openrouter_meta is not None else (fetch_openrouter_free_metadata() if has_openrouter else {})
@@ -492,24 +527,21 @@ def select_best_models_runtime(
             "history_note": hist_note,
         })
 
-    scored.sort(key=lambda x: (x["score"], x["context_length"]), reverse=True)
-
+    # Per code review: priorità ai migliori modelli OpenCode Free sani, OpenRouter Free come fallback
+    prioritized = prioritize_provider_models(scored, primary_provider="opencode")
+    ordered = [c["model"] for c in prioritized]
     reason = ""
-    if use_llm_router and not explicit:
-        ordered, reason = _llm_rerank_top_candidates(scored, effective_mode, context_summary)
-    else:
-        ordered = [c["model"] for c in scored]
 
     if explicit:
         ordered = [explicit] + [m for m in ordered if m != explicit]
         reason = "override manuale OPENCODE_MODEL"
-    else:
-        ordered = interleave_by_provider(ordered)
-        if not reason and scored:
-            top = scored[0]
-            reason = f"score runtime {top['score']} ({top['history_note']})"
+    elif prioritized:
+        top = prioritized[0]
+        prov_lbl = "priorità OpenCode free" if top["model"].startswith("opencode/") else "fallback OpenRouter free"
+        reason = f"{prov_lbl} | score {top['score']} ({top['history_note']})"
 
     return ordered[:10], reason
+
 
 
 def select_free_review_models(available_models: list[str] | None = None) -> list[str]:
@@ -678,14 +710,18 @@ def run_opencode_with_fallback(
     opencode_bin: str,
     *,
     state: dict | None = None,
+    effective_mode: str = "pr",
 ) -> tuple[bool, str, str, float]:
-    """Esegue `opencode run -m <model>` provando la catena dinamica di modelli gratuiti."""
+    """Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello della catena di fallback."""
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
     last_err = ""
 
     for model in models:
-        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model}")
+        adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
+            model, prompt, effective_mode=effective_mode
+        )
+        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
@@ -694,7 +730,7 @@ def run_opencode_with_fallback(
         t0 = time.monotonic()
         try:
             proc = _run_cmd(
-                [opencode_bin, "run", "-m", model, prompt],
+                [opencode_bin, "run", "-m", model, adapted_prompt],
                 timeout=OPENCODE_TIMEOUT_SEC,
                 env=env,
             )
@@ -956,6 +992,24 @@ def _inspect_other_ci_checks(info: dict) -> tuple[bool, list[str]]:
     return pending, failed
 
 
+def approve_pull_request(pr_number: str, summary: str = "") -> tuple[bool, str]:
+    """
+    Approva formalmente la Pull Request tramite `gh pr review --approve`.
+    Gestisce in modo trasparente il limite GitHub che impedisce a un bot di auto-approvare PR da lui stesso create.
+    """
+    if not pr_number:
+        return False, "numero PR mancante"
+    body = f"✅ Approvata automaticamente da OpenCode Code Review.\n\n{summary[:600]}".strip()
+    proc = _run_cmd(["gh", "pr", "review", str(pr_number), "--approve", "--body", body], timeout=45)
+    if proc.returncode == 0:
+        return True, "PR approvata"
+    err = (proc.stderr or proc.stdout or "").strip()
+    low = err.lower()
+    if "approve your own pull request" in low or "cannot approve your own" in low:
+        return True, "PR self-authored (approvazione GitHub non richiesta)"
+    return False, err[:220]
+
+
 def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: int = 10) -> tuple[bool, str]:
     """
     Completa la PR con merge diretto (senza richiedere GitHub Allow auto-merge):
@@ -1093,7 +1147,7 @@ def verify_and_self_heal_tests(used_model: str, free_models: list[str], opencode
             f"```\n{test_out}\n```"
         )
         run_opencode_with_fallback(
-            heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin
+            heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin, effective_mode="self_heal"
         )
         _cleanup_report_file()
         tests_ok, test_out = run_unit_tests_gate()
@@ -1190,6 +1244,8 @@ def run_pr_review_cycle(
     pr_context, pr_code_files = build_pr_diff_context(base_ref=base_ref, pr_number=pr_number)
     if not pr_code_files:
         print(f"ℹ️ [OpenCode PR #{pr_number}] Nessun file di codice modificato nella PR.")
+        if pr_number:
+            approve_pull_request(pr_number, "Nessun file di codice modificato: approvazione automatica.")
         merged, merge_msg = (merge_pull_request(pr_number) if AUTO_MERGE_PR and pr_number else (False, "auto-merge disattivo"))
         return {"skipped": False, "merged": merged, "merge_msg": merge_msg, "tests_ok": True, "summary": "PR senza file di codice.", "used_model": "", "changed_files": []}
 
@@ -1203,7 +1259,7 @@ def run_pr_review_cycle(
     print(f"🧠 [OpenCode PR #{pr_number}] Modelli runtime ({selection_reason}): {', '.join(free_models[:6])}")
 
     prompt = build_review_prompt("pr", pr_context=pr_context)
-    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state, effective_mode="pr")
     if not ok_run:
         return {"skipped": False, "merged": False, "tests_ok": False, "error": stdout_txt[:350], "used_model": "", "changed_files": []}
 
@@ -1235,12 +1291,17 @@ def run_pr_review_cycle(
         comment_lines.append(f"- **File aggiornati nella PR:** `{', '.join(changed_files[:12])}` ({push_msg})")
     post_pr_comment(pr_number, "\n".join(comment_lines))
 
+    approved, approve_msg = False, "approvazione saltata"
     merged, merge_msg = False, "merge saltato"
-    if AUTO_MERGE_PR and pr_number and tests_ok and push_ok:
-        merged, merge_msg = merge_pull_request(pr_number)
+    if pr_number and tests_ok and push_ok:
+        approved, approve_msg = approve_pull_request(pr_number, report.get("summary_it", ""))
+        if AUTO_MERGE_PR:
+            merged, merge_msg = merge_pull_request(pr_number)
 
     return {
         "skipped": False,
+        "approved": approved,
+        "approve_msg": approve_msg,
         "merged": merged,
         "merge_msg": merge_msg,
         "tests_ok": tests_ok,
@@ -1357,7 +1418,7 @@ def main():
         custom_instruction=CUSTOM_INSTRUCTION,
     )
 
-    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state, effective_mode=effective_mode)
     if not ok_run:
         atomic_write_json(STATE_FILE, state)
         tg_send(

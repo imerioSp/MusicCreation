@@ -37,7 +37,7 @@ class RunUsageTracker:
         self.by_model = {}
 
     def record_response(self, model: str, resp, extra_kind: str = "text", search_grounded: bool = False):
-        m = str(model or "gemini").strip()
+        m = str(getattr(resp, "model_used", "") or model or "gemini").strip()
         um = getattr(resp, "usage_metadata", None) if resp is not None else None
 
         in_tok = int(getattr(um, "prompt_token_count", 0) or 0)
@@ -65,6 +65,11 @@ class RunUsageTracker:
             cost_usd += _env_float("GEMINI_AUDIO_COST_USD", 0.05)
         if search_grounded:
             cost_usd += _env_float("GEMINI_SEARCH_COST_USD", 0.0)
+
+        _prov = str(getattr(resp, "provider", "") or "").lower()
+        _mlow = m.lower()
+        if _prov in ("openrouter_free", "opencode_free") or _mlow.endswith(":free") or _mlow.endswith("-free") or _mlow == "openrouter/free" or _mlow.startswith("opencode/"):
+            cost_usd = 0.0
 
         bucket = self.by_model.setdefault(m, {
             "calls": 0,

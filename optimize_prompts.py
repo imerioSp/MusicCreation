@@ -406,7 +406,7 @@ Scartate: {json.dumps(_compact(rejected), ensure_ascii=False, separators=(",", "
 """
 
     def _run_opt():
-        r = client.models.generate_content(
+        r = ai_config.smart_generate_content(client, 
             model=TEXT_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(

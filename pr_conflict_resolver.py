@@ -131,8 +131,10 @@ def select_conflict_models_runtime(
                 return 1
             return 2
 
-        ranked = sorted(models, key=lambda m: (_conflict_affinity(m), models.index(m)))
-        models = ocr.interleave_by_provider(ranked)
+        def _prov_rank(mid: str) -> int:
+            return 0 if mid.lower().startswith("opencode/") else 1
+
+        models = sorted(models, key=lambda m: (_prov_rank(m), _conflict_affinity(m), models.index(m)))
 
     return models, reason or "selezione dinamica conflitti"
 
@@ -273,7 +275,7 @@ def resolve_single_pr_conflict(
     print(f"🧠 [Conflict Resolver PR #{pr_num}] Modelli free ({reason}): {', '.join(models[:6])}")
 
     prompt = build_conflict_resolution_prompt(pr, conflicted_files)
-    ok_run, used_model, stdout_txt, run_dur = ocr.run_opencode_with_fallback(prompt, models, opencode_bin, state=state)
+    ok_run, used_model, stdout_txt, run_dur = ocr.run_opencode_with_fallback(prompt, models, opencode_bin, state=state, effective_mode="conflict_resolution")
     if not ok_run:
         _abort_merge_safely()
         return {"pr_number": pr_num, "resolved": False, "error": f"OpenCode fallito: {stdout_txt[:260]}"}

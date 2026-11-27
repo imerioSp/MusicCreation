@@ -20,6 +20,7 @@ def install_ai_guard() -> None:
     global _INSTALLED
     os.environ["TESTING"] = "1"
     os.environ["OPENCODE_LLM_ROUTER"] = "0"
+    os.environ["FREE_AI_ROUTER_ENABLED"] = "0"
     os.environ["AI_USAGE_TELEGRAM_NOTIFY"] = "0"
     os.environ["GOOGLE_API_KEY"] = "test-key-no-ai-calls"
     os.environ["GEMINI_API_KEY"] = ""

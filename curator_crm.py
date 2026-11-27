@@ -156,7 +156,7 @@ Compito:
 3. Imposta "should_reply": true se conviene rispondere (positive_added, needs_assets), false se è pay-to-play/auto-reply/rifiuto definitivo.
 4. Scrivi comunque una bozza "reply_body" breve e professionale in inglese firmata "Imerio ({artist})" (se paid_pitch_scam, un rifiuto educato di 2 righe; se positive_added, un ringraziamento breve).
 """
-        resp = _call_with_retry(lambda: genai_client.models.generate_content(
+        resp = _call_with_retry(lambda: ai_config.smart_generate_content(genai_client, 
             model=model_name,
             contents=prompt,
             config=ai_config.build_genai_config(
@@ -294,7 +294,7 @@ Scrivi un follow-up educato e brevissimo (max 4 righe in inglese) per un curator
 
 Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo il link Spotify), firma "Imerio ({item.get('artist', '')})".
 """
-        resp = _call_with_retry(lambda: genai_client.models.generate_content(
+        resp = _call_with_retry(lambda: ai_config.smart_generate_content(genai_client, 
             model=model_name,
             contents=prompt,
             config=ai_config.build_genai_config(

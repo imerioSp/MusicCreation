@@ -652,7 +652,7 @@ Per ogni voce segui esattamente questo schema:
             temperature=0.2,
             tools=[{"google_search": {}}],
         )
-        resp = client.models.generate_content(
+        resp = ai_config.smart_generate_content(client, 
             model=MODEL,
             contents=prompt,
             config=cfg,
@@ -695,7 +695,7 @@ Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi
 "curator_name", "playlist_name", "to_email", "subject", "body".
 """
     def _call():
-        resp = client.models.generate_content(
+        resp = ai_config.smart_generate_content(client, 
             model=MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(tools=[{"google_search": {}}]),

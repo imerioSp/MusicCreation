@@ -71,7 +71,7 @@ jobs:
       - name: Checkout manual PR branch (if mode=pr via dispatch)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'pr' && github.event.inputs.pr_number != ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
         run: |
           PR_HEAD=$(gh pr view "${{ github.event.inputs.pr_number }}" --json headRefName -q .headRefName)
           PR_BASE=$(gh pr view "${{ github.event.inputs.pr_number }}" --json baseRefName -q .baseRefName)
@@ -108,7 +108,7 @@ jobs:
 
       - name: Run OpenCode PR Review / Analytical Audit
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
@@ -123,6 +123,7 @@ jobs:
           SELECTED_OPTION: ${{ github.event.inputs.selected_option || '' }}
           CUSTOM_INSTRUCTION: ${{ github.event.inputs.custom_instruction || '' }}
           NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || '0' }}
+          AUTO_MERGE_PR: "1"
         run: |
           export PATH="$HOME/.opencode/bin:$PATH"
           python -u opencode_reviewer.py

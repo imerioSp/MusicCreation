@@ -907,10 +907,10 @@ def generate_preview_thumbnail(prompt_text, proposal_id, title_text="", hook_tex
     )
     try:
         res = _call_with_retry(
-            lambda: client.models.generate_content(
+            lambda: ai_config.smart_generate_content(client, 
                 model=IMAGE_MODEL,
                 contents=designer_brief,
-            ),
+            prefer_free=False, task_kind="media_gemini"),
             label=f"Thumbnail {proposal_id}",
             retries=2,
             delays=(5, 15),
