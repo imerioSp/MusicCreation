@@ -108,5 +108,111 @@ class TestCommentsMonitor(unittest.TestCase):
             out = cm.fetch_youtube_new_comments("itphonk", seen)
         self.assertEqual(out, [])
 
+
+    def test_fetch_youtube_skips_comment_already_replied_by_owner_inline(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {
+                    "snippet": {
+                        "totalReplyCount": 1,
+                        "topLevelComment": {
+                            "id": "c_replied",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_FAN"},
+                                "authorDisplayName": "Luca",
+                                "videoId": "v1",
+                                "textOriginal": "Bellissima traccia!",
+                            },
+                        },
+                    },
+                    "replies": {
+                        "comments": [
+                            {"snippet": {"authorChannelId": {"value": "CH_SELF"}, "textOriginal": "Grazie!"}}
+                        ]
+                    },
+                }
+            ]
+        }
+        seen = set()
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("itphonk", seen)
+
+        self.assertEqual(out, [])
+        self.assertIn("yt_c_replied", seen)
+
+    def test_fetch_youtube_skips_comment_replied_by_owner_beyond_inline_replies(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {
+                    "snippet": {
+                        "totalReplyCount": 6,
+                        "topLevelComment": {
+                            "id": "c_many_replies",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_FAN1"},
+                                "authorDisplayName": "Anna",
+                                "videoId": "v1",
+                                "textOriginal": "Uscirà su Spotify?",
+                            },
+                        },
+                    },
+                    "replies": {
+                        "comments": [
+                            {"snippet": {"authorChannelId": {"value": "CH_FAN2"}, "textOriginal": "Spero di sì!"}}
+                        ]
+                    },
+                }
+            ]
+        }
+        mock_yt.comments().list().execute.return_value = {
+            "items": [
+                {"snippet": {"authorChannelId": {"value": "CH_FAN2"}, "textOriginal": "Spero di sì!"}},
+                {"snippet": {"authorChannelId": {"value": "CH_SELF"}, "textOriginal": "Già live su Spotify!"}},
+            ]
+        }
+        seen = set()
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("spim", seen)
+
+        self.assertEqual(out, [])
+        self.assertIn("yt_c_many_replies", seen)
+
+    def test_fetch_youtube_keeps_comment_with_replies_only_from_other_users(self):
+        mock_yt = MagicMock()
+        mock_yt.channels().list().execute.return_value = {"items": [{"id": "CH_SELF"}]}
+        mock_yt.commentThreads().list().execute.return_value = {
+            "items": [
+                {
+                    "snippet": {
+                        "totalReplyCount": 1,
+                        "topLevelComment": {
+                            "id": "c_unanswered",
+                            "snippet": {
+                                "authorChannelId": {"value": "CH_FAN1"},
+                                "authorDisplayName": "Giulia",
+                                "videoId": "v1",
+                                "textOriginal": "Come si chiama il synth?",
+                            },
+                        },
+                    },
+                    "replies": {
+                        "comments": [
+                            {"snippet": {"authorChannelId": {"value": "CH_FAN2"}, "textOriginal": "Interessa anche a me"}}
+                        ]
+                    },
+                }
+            ]
+        }
+        seen = set()
+        with patch("comments_monitor.yac.get_youtube_service", return_value=mock_yt):
+            out = cm.fetch_youtube_new_comments("spim", seen)
+
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], "yt_c_unanswered")
+
 if __name__ == "__main__":
     unittest.main()
