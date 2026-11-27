@@ -57,7 +57,7 @@
   },
   {
     "id": "oc_1795797873_3",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T16:44:33.344413+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -80,6 +80,7 @@
         "description": "Usare Babel per il parsing localizzato. Robusto ma aggiunge una dipendenza e complessita'."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "C"
   }
 ]
