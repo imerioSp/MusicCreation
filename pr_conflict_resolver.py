@@ -131,8 +131,10 @@ def select_conflict_models_runtime(
                 return 1
             return 2
 
-        ranked = sorted(models, key=lambda m: (_conflict_affinity(m), models.index(m)))
-        models = ocr.interleave_by_provider(ranked)
+        def _prov_rank(mid: str) -> int:
+            return 0 if mid.lower().startswith("opencode/") else 1
+
+        models = sorted(models, key=lambda m: (_prov_rank(m), _conflict_affinity(m), models.index(m)))
 
     return models, reason or "selezione dinamica conflitti"
 

@@ -142,5 +142,51 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         self.assertIn("self-authored", msg2.lower())
 
 
+
+    def test_provider_priority_opencode_for_code_review_and_openrouter_for_general(self):
+        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("pr_review"), ["opencode_free", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])
+        self.assertEqual(far.get_provider_priority("song_lyrics"), ["openrouter_free", "opencode_free"])
+
+    def test_code_review_task_uses_opencode_free_before_openrouter(self):
+        oc_reply = {
+            "choices": [{"message": {"content": "Review completata da OpenCode"}}],
+            "usage": {"prompt_tokens": 40, "completion_tokens": 15, "total_tokens": 55},
+        }
+        called_urls = []
+
+        def fake_post(url, **kwargs):
+            called_urls.append(url)
+            return oc_reply
+
+        with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test", "OPENCODE_API_KEY": "oc-test"}):
+            with patch("free_ai_router.discover_opencode_free_models", return_value=["deepseek-v4.1-flash-free"]):
+                with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3-ultra:free"]):
+                    with patch("free_ai_router._http_post_json", side_effect=fake_post):
+                        resp, used = far.generate_with_free_cascade(
+                            lambda: (_ for _ in ()).throw(AssertionError("Gemini non doveva essere chiamato")),
+                            model="gemini-3.8-flash",
+                            contents="Controlla diff PR",
+                            task_kind="code_review",
+                        )
+        self.assertEqual(resp.provider, "opencode_free")
+        self.assertEqual(used, "opencode/deepseek-v4.1-flash-free")
+        self.assertTrue(called_urls[0].startswith("https://opencode.ai/zen/v1/"))
+
+    def test_runtime_health_demotes_recently_failed_free_model(self):
+        far._RUNTIME_HEALTH.clear()
+        far._MODEL_CATALOG_CACHE.clear()
+        fake_catalog = [
+            {"id": "nvidia/nemotron-3-ultra:free", "context_length": 256000},
+            {"id": "baidu/ernie-5.5-flash-preview:free", "context_length": 256000},
+        ]
+        far.record_runtime_health("openrouter_free", "nvidia/nemotron-3-ultra:free", ok=False, latency_s=2.0)
+        far.record_runtime_health("openrouter_free", "baidu/ernie-5.5-flash-preview:free", ok=True, latency_s=3.5)
+        with patch("free_ai_router._fetch_openrouter_free_catalog", return_value=fake_catalog):
+            picked = far.discover_openrouter_free_models(max_models=2, task_kind="text")
+        self.assertEqual(picked[0], "baidu/ernie-5.5-flash-preview:free")
+        far._RUNTIME_HEALTH.clear()
+
 if __name__ == "__main__":
     unittest.main()

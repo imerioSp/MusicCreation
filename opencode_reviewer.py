@@ -406,6 +406,34 @@ def _llm_rerank_top_candidates(
         return [c["model"] for c in ranked_candidates], ""
 
 
+def prioritize_provider_models(
+    scored_items: list[dict],
+    *,
+    primary_provider: str = "opencode",
+) -> list[dict]:
+    """
+    Ordina dinamicamente i candidati free dando priorità al provider primario quando sano
+    (es. `opencode` per code review), mantenendo l'altro provider subito dietro come fallback.
+    Eventuali modelli in cooldown recente da errore scivolano in coda.
+    """
+    def _tier(item: dict) -> tuple[int, float, int]:
+        mid = str(item.get("model") or "")
+        prov = mid.split("/", 1)[0].lower() if "/" in mid else "other"
+        in_cooldown = "cooldown" in str(item.get("history_note") or "").lower()
+        is_primary = (prov == primary_provider.lower())
+        if is_primary and not in_cooldown:
+            bucket = 0
+        elif (not is_primary) and not in_cooldown:
+            bucket = 1
+        elif is_primary:
+            bucket = 2
+        else:
+            bucket = 3
+        return (bucket, -float(item.get("score") or 0.0), -int(item.get("context_length") or 0))
+
+    return sorted(scored_items, key=_tier)
+
+
 def interleave_by_provider(models: list[str]) -> list[str]:
     """Alterna modelli di provider diversi (es. opencode/* e openrouter/*) per resistere a outage di un singolo provider."""
     buckets: dict[str, list[str]] = {}
@@ -452,10 +480,15 @@ def select_best_models_runtime(
     context_summary: str = "",
     state: dict | None = None,
     openrouter_meta: dict[str, dict] | None = None,
-    use_llm_router: bool = True,
+    use_llm_router: bool = False,
     now_utc: datetime | None = None,
 ) -> tuple[list[str], str]:
-    """Scelta dinamica a runtime della catena di modelli gratuiti."""
+    """
+    Scelta dinamica a runtime del miglior modello gratuito per Code Review:
+      - Discovery live (opencode models + catalogo OpenRouter :free)
+      - Scoring dinamico per task/contesto + storico performance + cooldown errori
+      - Priorità ai modelli OpenCode Free sani, con OpenRouter Free come fallback
+    """
     explicit = os.environ.get("OPENCODE_MODEL", "").strip()
     has_openrouter = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
     or_meta = openrouter_meta if openrouter_meta is not None else (fetch_openrouter_free_metadata() if has_openrouter else {})
@@ -492,24 +525,21 @@ def select_best_models_runtime(
             "history_note": hist_note,
         })
 
-    scored.sort(key=lambda x: (x["score"], x["context_length"]), reverse=True)
-
+    # Per code review: priorità ai migliori modelli OpenCode Free sani, OpenRouter Free come fallback
+    prioritized = prioritize_provider_models(scored, primary_provider="opencode")
+    ordered = [c["model"] for c in prioritized]
     reason = ""
-    if use_llm_router and not explicit:
-        ordered, reason = _llm_rerank_top_candidates(scored, effective_mode, context_summary)
-    else:
-        ordered = [c["model"] for c in scored]
 
     if explicit:
         ordered = [explicit] + [m for m in ordered if m != explicit]
         reason = "override manuale OPENCODE_MODEL"
-    else:
-        ordered = interleave_by_provider(ordered)
-        if not reason and scored:
-            top = scored[0]
-            reason = f"score runtime {top['score']} ({top['history_note']})"
+    elif prioritized:
+        top = prioritized[0]
+        prov_lbl = "priorità OpenCode free" if top["model"].startswith("opencode/") else "fallback OpenRouter free"
+        reason = f"{prov_lbl} | score {top['score']} ({top['history_note']})"
 
     return ordered[:10], reason
+
 
 
 def select_free_review_models(available_models: list[str] | None = None) -> list[str]:
