@@ -186,8 +186,28 @@ def get_youtube_url() -> str:
     return urls[0]
 
 
+def _truncate_body(body: str, budget: int) -> str:
+    """Taglia il corpo rispettando il budget, preferendo un confine di parola e senza superare i caratteri."""
+    if budget <= 0:
+        return ""
+    if len(body) <= budget:
+        return body
+    if budget == 1:
+        return "…"
+    candidate = body[: budget - 1]
+    space = candidate.rfind(" ")
+    if space > 0 and space >= budget // 2:
+        candidate = candidate[:space]
+    candidate = candidate.rstrip()
+    return f"{candidate}…" if candidate else "…"
+
+
 def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
-    """Applica guardrail SEO per piattaforma: rimuove hashtag spam, limita il numero di hashtag e rispetta i limiti caratteri."""
+    """Applica guardrail SEO per piattaforma: rimuove hashtag spam, limita il numero di hashtag e rispetta i limiti caratteri.
+
+    Il footer (link YouTube + hashtag) ha priorità sul corpo: su Threads il link viene
+    sempre preservato e il testo può ridursi anche a un solo carattere/emoji.
+    """
     svc = service.lower()
     max_tags = 1 if svc == "threads" else 5
     max_chars = 490 if svc == "threads" else 2100
@@ -207,25 +227,34 @@ def sanitize_social_copy(text: str, service: str, yt_url: str = "") -> str:
 
     # Pulisce il corpo dagli hashtag sparsi/eccessivi per accodare solo quelli mirati
     body = re.sub(r"(?<!\S)#\w+", "", text)
+
+    # Protegge il link: se già presente nel corpo lo sposta nel footer per non troncarlo.
+    link_part = ""
+    if svc == "threads" and yt_url:
+        # Rimuove solo il link esatto: evita di corrompere URL più lunghi che lo contengono.
+        body = re.sub(rf"(?:▶️\s*)?(?<![\w/]){re.escape(yt_url)}(?![\w/])", "", body)
+        link_part = f"▶️ {yt_url}"
+
     body = re.sub(r"[ \t]+", " ", body)
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
 
-    footer_parts = []
-    if svc == "threads" and yt_url and yt_url not in body:
-        footer_parts.append(f"▶️ {yt_url}")
-    if clean_tags:
-        footer_parts.append(" ".join(clean_tags))
+    tag_part = " ".join(clean_tags)
+    footer = "\n\n".join(part for part in (link_part, tag_part) if part)
 
-    footer = "\n\n".join(footer_parts)
     if footer:
-        if len(footer) >= max_chars:
-            return footer[:max_chars].strip()
-        budget = max_chars - len(footer) - 2
-        if budget <= 0:
-            body = ""
-        elif len(body) > budget:
-            body = body[: max(0, budget - 1)].rstrip() + "…"
-        return f"{body}\n\n{footer}".strip() if body else footer[:max_chars].strip()
+        if len(footer) <= max_chars:
+            budget = max_chars - len(footer) - 2
+            body = _truncate_body(body, budget)
+            return f"{body}\n\n{footer}" if body else footer
+        # Footer oltre il limite: il link ha priorità sugli hashtag.
+        if link_part and len(link_part) <= max_chars:
+            tag_budget = max_chars - len(link_part) - 2
+            if tag_part and tag_budget > 0:
+                tag_part = tag_part[:tag_budget].rstrip()
+                if tag_part:
+                    return f"{link_part}\n\n{tag_part}"
+            return link_part
+        return footer[:max_chars].strip()
 
     return body[:max_chars].strip()
 

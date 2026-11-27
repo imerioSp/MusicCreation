@@ -1,7 +1,7 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "30a221f6b2c571dae13654184cf95af43115fde4",
-  "last_review_at": "2026-11-27T17:26:33.350556+00:00",
+  "last_reviewed_sha": "0f55ed4e962ebfc34f12d34762e6af21de217f24",
+  "last_review_at": "2026-11-27T17:26:51.423463+00:00",
   "last_mode": "apply",
   "model_used": "opencode/deepseek-v4.1-flash-free",
   "total_reviews": 6,
@@ -11,10 +11,10 @@
       "successes": 6,
       "failures": 0,
       "tests_passed": 6,
-      "avg_duration_s": 139.9,
-      "last_used_at": "2026-11-27T17:26:33.350542+00:00",
+      "avg_duration_s": 139.0,
+      "last_used_at": "2026-11-27T17:26:51.423445+00:00",
       "last_error_at": ""
     }
   },
-  "last_selection_reason": "Miglior punteggio (112.25) e storico perfetto (5/5 ok) per affidabilità e coding Python."
+  "last_selection_reason": "Miglior punteggio combinato a uno storico affidabile 5/5, ideale per code review e patching Python."
 }

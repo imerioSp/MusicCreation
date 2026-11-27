@@ -1,0 +1,91 @@
+name: OpenCode PR Conflict Resolver
+
+on:
+  schedule:
+    # Controlla ogni 6 ore eventuali PR aperte con conflitti
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Numero PR specifica (vuoto = tutte le PR aperte con conflitti)"
+        required: false
+        default: ""
+        type: string
+      notify_if_empty:
+        description: "Notifica Telegram anche se 0 conflitti (1/0)"
+        required: false
+        default: "0"
+        type: string
+      auto_merge:
+        description: "Esegui anche il merge automatico dopo risoluzione & test verdi (1/0)"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: wf-pr-conflict-resolver-${{ github.event.inputs.pr_number || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  resolve_conflicts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout full repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install flask google-genai google-api-python-client google-auth pydantic requests pillow numpy imageio-ffmpeg
+
+      - name: Install OpenCode CLI
+        run: |
+          if ! command -v opencode >/dev/null 2>&1; then
+            curl -fsSL https://opencode.ai/install | bash || npm install -g opencode-ai@latest
+          fi
+          if [ -d "$HOME/.opencode/bin" ]; then
+            echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+          fi
+          export PATH="$HOME/.opencode/bin:$PATH"
+          opencode --version || true
+
+      - name: Run OpenCode PR Conflict Resolver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
+          PR_NUMBER: ${{ github.event.inputs.pr_number || '' }}
+          NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || '0' }}
+          AUTO_MERGE_AFTER_RESOLVE: ${{ github.event.inputs.auto_merge || '0' }}
+        run: |
+          export PATH="$HOME/.opencode/bin:$PATH"
+          python -u pr_conflict_resolver.py
+
+      - name: Persist updated model stats on main
+        run: |
+          rm -f .opencode_review_report.json
+          CUR_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+          if [ "$CUR_BRANCH" = "main" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add opencode_review_state.json
+            bash scripts/git_safe_push.sh "Update OpenCode model stats after PR conflict check [skip ci]"
+          fi

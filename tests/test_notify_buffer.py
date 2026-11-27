@@ -42,6 +42,52 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(th, footer)
         self.assertLessEqual(len(th), 490)
 
+    def test_sanitize_social_copy_protects_link_already_in_body(self):
+        url = "https://youtu.be/abc123"
+        raw = ("parola " * 120) + f"Guarda qui {url} #musica"
+        th = nb.sanitize_social_copy(raw, "threads", yt_url=url)
+        self.assertIn(url, th)
+        self.assertEqual(th.count(url), 1)
+        self.assertLessEqual(len(th), 490)
+
+    def test_sanitize_social_copy_does_not_corrupt_longer_url(self):
+        url = "https://youtu.be/abc"
+        longer = "https://youtu.be/abc123"
+        th = nb.sanitize_social_copy(f"Guarda {longer} e anche {url}", "threads", yt_url=url)
+        self.assertIn(longer, th)
+        self.assertEqual(th.count(longer), 1)
+        self.assertIn(f"▶️ {url}", th)
+        self.assertLessEqual(len(th), 490)
+
+    def test_sanitize_social_copy_avoids_duplicate_link_arrow(self):
+        url = "https://youtu.be/abc123"
+        th = nb.sanitize_social_copy(f"Guarda ▶️ {url} ora", "threads", yt_url=url)
+        self.assertEqual(th.count("▶️"), 1)
+        self.assertEqual(th.count(url), 1)
+        self.assertLessEqual(len(th), 490)
+
+    def test_truncate_body_respects_budget_boundaries(self):
+        self.assertEqual(nb._truncate_body("contenuto", 0), "")
+        self.assertEqual(nb._truncate_body("contenuto", -3), "")
+        self.assertEqual(nb._truncate_body("contenuto", 1), "…")
+        self.assertEqual(nb._truncate_body("ciao", 10), "ciao")
+        self.assertLessEqual(len(nb._truncate_body("parola lunga qui", 6)), 6)
+
+    def test_sanitize_social_copy_truncates_body_at_word_boundary(self):
+        raw = ("x" * 480) + " " + ("y" * 100) + " #tag"
+        th = nb.sanitize_social_copy(raw, "threads")
+        self.assertTrue(th.startswith(("x" * 480) + "…"))
+        self.assertNotIn("y", th)
+        self.assertLessEqual(len(th), 490)
+
+    def test_sanitize_social_copy_prioritizes_link_over_hashtags_when_footer_too_long(self):
+        url = "https://youtu.be/" + ("a" * 283)
+        raw = "Testo molto lungo " * 100 + " #" + ("b" * 200)
+        th = nb.sanitize_social_copy(raw, "threads", yt_url=url)
+        self.assertIn(url, th)
+        self.assertEqual(th.count("#"), 1)
+        self.assertLessEqual(len(th), 490)
+
     @patch("notify_buffer.buffer_graphql")
     def test_create_buffer_post_formats_instagram_reel(self, mock_gql):
         mock_gql.return_value = {"createPost": {"post": {"id": "post_1", "status": "scheduled"}}}

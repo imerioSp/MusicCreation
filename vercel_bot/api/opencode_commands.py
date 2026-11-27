@@ -8,6 +8,7 @@ import requests
 PROPOSALS_FILE = "opencode_review_proposals.json"
 STATE_FILE = "opencode_review_state.json"
 WORKFLOW_FILE = "opencode_review.yml"
+CONFLICT_WORKFLOW_FILE = "pr_conflict_resolver.yml"
 
 _OC_PROPOSAL_ID_RE = re.compile(r"\b(oc_\d+_\d+)\b")
 
@@ -126,6 +127,30 @@ def handle_review_command(arg: str, chat_id, ctx: dict) -> bool:
             lines.append(f"  ↳ <code>{html.escape(str(p.get('id')))}</code> — {html.escape(str(p.get('title', ''))[:65])}")
         lines.append("\n<i>Comandi:</i> <code>/review</code> • <code>/review pr &lt;n&gt;</code> • <code>/review &lt;istruzione&gt;</code>")
         tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
+        return True
+
+    if low_arg in ("conflicts", "conflitti") or low_arg.startswith(("conflicts ", "conflitti ")):
+        parts = raw_arg.split(maxsplit=1)
+        pr_num = parts[1].strip().lstrip("#") if len(parts) > 1 else ""
+        if pr_num and not pr_num.isdigit():
+            tg_post("sendMessage", {"chat_id": chat_id, "text": "ℹ️ Uso: <code>/review conflicts</code> oppure <code>/review conflicts 12</code>", "parse_mode": "HTML"})
+            return True
+        url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{CONFLICT_WORKFLOW_FILE}/dispatches"
+        r = requests.post(
+            url,
+            headers=gh_headers,
+            json={"ref": "main", "inputs": {"pr_number": pr_num, "notify_if_empty": "1", "auto_merge": "0"}},
+            timeout=10,
+        )
+        ok, code = (r.status_code == 204), r.status_code
+        target_lbl = f"PR #{html.escape(pr_num)}" if pr_num else "tutte le PR aperte"
+        msg = (
+            f"🔧 <b>OpenCode Conflict Resolver avviato su {target_lbl}!</b>\n"
+            f"Rileverà eventuali conflitti di merge, li risolverà con il miglior modello gratuito a runtime e verificherà i test."
+            if ok
+            else f"❌ Errore avvio /review conflicts (HTTP {code})."
+        )
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
     if low_arg.startswith("pr "):
