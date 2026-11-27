@@ -1,5 +1,6 @@
 import html
 import json
+import math
 import os
 import re
 import shutil
@@ -26,20 +27,13 @@ CUSTOM_INSTRUCTION = os.environ.get("CUSTOM_INSTRUCTION", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
 OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "480"))
 
-# Modelli gratuiti ordinati per qualità su code review / bug fixing / refactoring
-PREFERRED_FREE_MODELS = [
+# Solo fallback di emergenza se `opencode models` e OpenRouter non sono raggiungibili
+FALLBACK_FREE_MODELS = [
     "opencode/deepseek-v4.1-flash-free",
     "opencode/glm-5.3-flash-free",
     "opencode/big-pickle",
     "opencode/flint-40b-free",
     "opencode/beam-free",
-]
-
-OPENROUTER_FREE_MODELS = [
-    "openrouter/qwen/qwen3-coder:free",
-    "openrouter/deepseek/deepseek-r1:free",
-    "openrouter/deepseek/deepseek-chat-v3-0324:free",
-    "openrouter/meta-llama/llama-3.3-70b-instruct:free",
 ]
 
 CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
@@ -80,7 +74,6 @@ def get_unreviewed_commits(last_reviewed_sha: str, max_commits: int = 25) -> lis
     rev_range = f"{last_reviewed_sha}..HEAD" if last_reviewed_sha else f"HEAD~{max_commits}..HEAD"
     raw = _git_output(["log", rev_range, "--no-merges", f"-n{max_commits}", "--format=%H%x1f%an%x1f%s"])
     if not raw and last_reviewed_sha:
-        # Se last_reviewed_sha non esiste nella history (es. force push), legge le ultime 10 commit
         raw = _git_output(["log", "-n10", "--no-merges", "--format=%H%x1f%an%x1f%s"])
 
     commits = []
@@ -145,7 +138,7 @@ def resolve_opencode_bin() -> str:
 
 
 def discover_available_models(opencode_bin: str) -> list[str]:
-    """Legge la lista dei modelli esposti da `opencode models` (vuota se non interrogabile)."""
+    """Legge i modelli esposti da `opencode models` a runtime."""
     try:
         proc = _run_cmd([opencode_bin, "models"], timeout=25)
         if proc.returncode != 0:
@@ -155,54 +148,356 @@ def discover_available_models(opencode_bin: str) -> list[str]:
             tok = line.strip().split()[0] if line.strip() else ""
             if "/" in tok and not tok.startswith(("-", "#", "=")):
                 models.append(tok)
-        return models
+        return list(dict.fromkeys(models))
     except Exception:
         return []
 
 
-def select_free_review_models(available_models: list[str] | None = None) -> list[str]:
+def fetch_openrouter_free_metadata(timeout: int = 8) -> dict[str, dict]:
+    """Interroga il catalogo live OpenRouter per scoprire contesto reale dei modelli :free (costo 0)."""
+    if not os.environ.get("OPENROUTER_API_KEY", "").strip():
+        return {}
+    try:
+        r = requests.get("https://openrouter.ai/api/v1/models", timeout=timeout)
+        if not r.ok:
+            return {}
+        items = (r.json() or {}).get("data") or []
+        out: dict[str, dict] = {}
+        for m in items:
+            if not isinstance(m, dict):
+                continue
+            mid = str(m.get("id") or "").strip()
+            pricing = m.get("pricing") or {}
+            try:
+                p_in = float(pricing.get("prompt", "1") or 0.0)
+                p_out = float(pricing.get("completion", "1") or 0.0)
+            except (TypeError, ValueError):
+                p_in, p_out = 1.0, 1.0
+            if not mid or not (mid.endswith(":free") or (p_in == 0.0 and p_out == 0.0)):
+                continue
+            out[f"openrouter/{mid}"] = {
+                "context_length": int(m.get("context_length") or 0),
+                "name": str(m.get("name") or mid),
+            }
+        return out
+    except Exception:
+        return {}
+
+
+def is_free_model_id(model_id: str, has_openrouter: bool = False) -> bool:
+    """Identifica se un modello e gratuito e utilizzabile con le credenziali correnti."""
+    low = str(model_id or "").strip().lower()
+    if not low or "/" not in low:
+        return False
+    if low.startswith("opencode/"):
+        return ("free" in low) or ("big-pickle" in low) or ("grok-code" in low)
+    if low.startswith("openrouter/"):
+        return has_openrouter and low.endswith(":free")
+    return False
+
+
+def _hours_since_iso(iso_str: str, now_utc: datetime | None = None) -> float | None:
+    if not iso_str:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        now = now_utc or datetime.now(timezone.utc)
+        return max(0.0, (now - dt).total_seconds() / 3600.0)
+    except Exception:
+        return None
+
+
+def _estimate_model_capability_score(
+    model_id: str,
+    *,
+    effective_mode: str = "incremental",
+    context_chars: int = 0,
+    metadata: dict | None = None,
+) -> float:
+    """Valuta dinamicamente idoneita del modello per coding/review in base a metadati e famiglia."""
+    low = model_id.lower()
+    score = 50.0
+
+    # Affinita per code review / coding / reasoning
+    if any(k in low for k in ("coder", "codestral", "devstral", "code")):
+        score += 18.0
+    if any(k in low for k in ("deepseek", "qwen3", "qwen-2.5", "qwen2.5", "glm-5", "glm-4", "minimax")):
+        score += 14.0
+    if any(k in low for k in ("r1", "v4", "v3", "flash", "thinking", "reason")):
+        score += 6.0
+    if "big-pickle" in low:
+        score += 9.0
+    if "flint" in low:
+        score += 5.0
+    if "beam" in low:
+        score += 2.0
+
+    # Penalizza modelli piccoli/vision-only non pensati per code review
+    if any(k in low for k in ("vl", "vision", "audio", "tts", "whisper", "embed", "3b", "4b", "7b", "8b")):
+        score -= 18.0
+
+    # Finestra di contesto reale (da metadati OpenRouter o nota da famiglia)
+    ctx_len = int((metadata or {}).get("context_length") or 0)
+    if ctx_len == 0:
+        if "deepseek-v4" in low or "glm-5" in low:
+            ctx_len = 1_000_000
+        elif "big-pickle" in low or "qwen3" in low:
+            ctx_len = 200_000
+        else:
+            ctx_len = 128_000
+
+    heavy_ctx = (effective_mode == "all") or (context_chars >= 15000)
+    if heavy_ctx:
+        if ctx_len >= 500_000:
+            score += 14.0
+        elif ctx_len >= 200_000:
+            score += 7.0
+        elif ctx_len < 64_000:
+            score -= 12.0
+    else:
+        if "flash" in low:
+            score += 5.0
+
+    # Leggera preferenza per provider nativo OpenCode (meno salti di rate-limit)
+    if low.startswith("opencode/"):
+        score += 4.0
+
+    return round(score, 2)
+
+
+def _compute_history_adjustment(
+    model_id: str,
+    model_stats: dict | None,
+    total_runs_all: int,
+    now_utc: datetime | None = None,
+) -> tuple[float, str]:
+    """Calcola bonus/malus dinamico da storico esecuzioni reali + esplorazione UCB per nuovi modelli."""
+    stats = (model_stats or {}).get(model_id)
+    if not isinstance(stats, dict) or int(stats.get("runs") or 0) <= 0:
+        # Bonus esplorazione per provare modelli gratuiti nuovi scoperti a runtime
+        explore_bonus = 7.5 if total_runs_all >= 2 else 3.0
+        return explore_bonus, "nuovo candidato (esplorazione)"
+
+    runs = int(stats.get("runs") or 0)
+    successes = int(stats.get("successes") or 0)
+    tests_passed = int(stats.get("tests_passed") or 0)
+    avg_dur = float(stats.get("avg_duration_s") or 0.0)
+
+    # Media bayesiana (smoothing con prior neutro 0.65) per evitare oscillazioni su 1 solo run
+    success_rate = (successes + 1.3) / (runs + 2.0)
+    test_rate = (tests_passed + 1.3) / (runs + 2.0)
+    perf_delta = ((success_rate - 0.65) * 35.0) + ((test_rate - 0.65) * 20.0)
+
+    # Bonus/malus velocita
+    if avg_dur > 0:
+        if avg_dur < 60:
+            perf_delta += 4.0
+        elif avg_dur > 240:
+            perf_delta -= 6.0
+
+    # Piccolo termine UCB per non far sparire del tutto modelli usati poco
+    ucb_bonus = min(6.0, 2.5 * math.sqrt(math.log(max(2, total_runs_all + 1)) / runs))
+    perf_delta += ucb_bonus
+
+    # Cooldown automatico se il modello ha fallito nelle ultime 24h
+    err_hrs = _hours_since_iso(str(stats.get("last_error_at") or ""), now_utc=now_utc)
+    if err_hrs is not None and err_hrs < 24.0:
+        cooldown_pen = 35.0 * (1.0 - (err_hrs / 24.0))
+        perf_delta -= cooldown_pen
+        return round(perf_delta, 2), f"cooldown errore ({err_hrs:.0f}h fa)"
+
+    return round(perf_delta, 2), f"storico {successes}/{runs} ok"
+
+
+def _llm_rerank_top_candidates(
+    ranked_candidates: list[dict],
+    effective_mode: str,
+    context_summary: str,
+) -> tuple[list[str], str]:
     """
-    Restituisce la catena ordinata di modelli GRATUITI specializzati nella code review.
-    Rispetta OPENCODE_MODEL se esplicitamente configurato.
+    Meta-selector AI opzionale a runtime (usa ai_config.LITE_MODEL + thinking_budget=0).
+    Sceglie il miglior modello tra i top 6 candidati live per il task corrente e spiega il perche in 1 riga.
+    """
+    api_key = os.environ.get("GOOGLE_API_KEY", "").strip()
+    if not api_key or len(ranked_candidates) < 2:
+        return [c["model"] for c in ranked_candidates], ""
+    if os.environ.get("OPENCODE_LLM_ROUTER", "1").strip().lower() in ("0", "false", "no", "off"):
+        return [c["model"] for c in ranked_candidates], ""
+
+    try:
+        from google import genai
+        from pydantic import BaseModel, Field
+        import ai_config
+
+        class RuntimeModelChoice(BaseModel):
+            ordered_models: list[str] = Field(description="Lista ordinata dal migliore al peggiore usando ESATTAMENTE gli ID forniti.")
+            reason_it: str = Field(description="Motivazione sintetica in italiano (max 120 char) della scelta del primo modello.")
+
+        top_pool = ranked_candidates[:6]
+        pool_payload = [
+            {
+                "model": c["model"],
+                "score": c["score"],
+                "context_length": c.get("context_length", 0),
+                "history": c.get("history_note", ""),
+            }
+            for c in top_pool
+        ]
+        prompt = (
+            f"Task code review OpenCode: mode={effective_mode} | {context_summary[:300]}\n"
+            f"Candidati GRATUITI disponibili ora:\n{json.dumps(pool_payload, ensure_ascii=False)}\n"
+            "Ordina dal migliore al peggiore per qualita di code review Python, bug fixing, affidabilita e gestione contesto."
+        )
+        cfg = ai_config.build_genai_config(
+            system_instruction="Router tecnico di modelli LLM gratuiti per code review Python. Restituisci solo JSON valido usando esattamente gli ID modello in input.",
+            response_schema=RuntimeModelChoice,
+            temperature=0.2,
+            thinking_budget=0,
+        )
+        client = genai.Client(api_key=api_key)
+        resp, _ = ai_config.generate_with_fallback(
+            client, ai_config.LITE_MODEL, prompt, config=cfg, fallback_model=ai_config.TEXT_MODEL
+        )
+        choice = resp.parsed if resp.parsed is not None else RuntimeModelChoice.model_validate_json(resp.text)
+        valid_ids = {c["model"] for c in ranked_candidates}
+        ordered = []
+        for m in choice.ordered_models:
+            if m in valid_ids and m not in ordered:
+                ordered.append(m)
+        for c in ranked_candidates:
+            if c["model"] not in ordered:
+                ordered.append(c["model"])
+        return ordered, str(choice.reason_it or "").strip()[:140]
+    except Exception as exc:
+        print(f"[OpenCode Router] Meta-selector AI saltato ({str(exc)[:100]}), uso ranking live deterministico-adattivo.")
+        return [c["model"] for c in ranked_candidates], ""
+
+
+def select_best_models_runtime(
+    available_models: list[str] | None = None,
+    *,
+    effective_mode: str = "incremental",
+    context_chars: int = 0,
+    context_summary: str = "",
+    state: dict | None = None,
+    openrouter_meta: dict[str, dict] | None = None,
+    use_llm_router: bool = True,
+    now_utc: datetime | None = None,
+) -> tuple[list[str], str]:
+    """
+    Scelta dinamica a runtime della catena di modelli gratuiti:
+    - Discovery live (opencode models + catalogo OpenRouter :free)
+    - Scoring su task/contesto + storico performance reale + cooldown errori + esplorazione nuovi modelli
+    - Meta-selezione AI opzionale sui top candidati
     """
     explicit = os.environ.get("OPENCODE_MODEL", "").strip()
     has_openrouter = bool(os.environ.get("OPENROUTER_API_KEY", "").strip())
-    avail_set = set(available_models or [])
+    or_meta = openrouter_meta if openrouter_meta is not None else (fetch_openrouter_free_metadata() if has_openrouter else {})
 
-    chain: list[str] = []
-    if explicit:
-        chain.append(explicit)
+    raw_pool: list[str] = []
+    for m in (available_models or []):
+        if is_free_model_id(m, has_openrouter=has_openrouter) and m not in raw_pool:
+            raw_pool.append(m)
 
-    # 1) Modelli gratuiti OpenCode Zen preferiti (filtrati sugli disponibili se discovery riuscita)
-    for m in PREFERRED_FREE_MODELS:
-        if m not in chain and (not avail_set or m in avail_set):
-            chain.append(m)
+    # Aggiunge eventuali modelli :free scoperti su OpenRouter live (se non gia presenti)
+    if has_openrouter and or_meta:
+        avail_set = set(available_models or [])
+        for m in or_meta.keys():
+            if m not in raw_pool and (not avail_set or m in avail_set or any(a.startswith("openrouter/") for a in avail_set)):
+                raw_pool.append(m)
 
-    # 2) Altri modelli opencode/*free* scoperti dinamicamente (preferendo coder/code/deepseek/qwen/glm/minimax)
-    if avail_set:
-        extra_oc = [
-            m for m in sorted(avail_set)
-            if m.startswith("opencode/") and ("free" in m.lower() or "pickle" in m.lower() or "code" in m.lower()) and m not in chain
-        ]
-        extra_oc.sort(
-            key=lambda x: (
-                0 if any(k in x.lower() for k in ("coder", "code", "minimax", "pickle", "glm", "deepseek", "qwen")) else 1,
-                x,
-            )
+    if not raw_pool:
+        raw_pool = list(FALLBACK_FREE_MODELS)
+
+    model_stats = (state or {}).get("model_stats") if isinstance((state or {}).get("model_stats"), dict) else {}
+    total_runs_all = sum(int(v.get("runs") or 0) for v in model_stats.values() if isinstance(v, dict))
+
+    scored: list[dict] = []
+    for m in raw_pool:
+        meta = or_meta.get(m) or {}
+        cap_score = _estimate_model_capability_score(
+            m, effective_mode=effective_mode, context_chars=context_chars, metadata=meta
         )
-        chain.extend(extra_oc[:4])
+        hist_delta, hist_note = _compute_history_adjustment(m, model_stats, total_runs_all, now_utc=now_utc)
+        total_score = round(cap_score + hist_delta, 2)
+        scored.append({
+            "model": m,
+            "score": total_score,
+            "context_length": int(meta.get("context_length") or 0),
+            "history_note": hist_note,
+        })
 
-    # 3) Modelli OpenRouter :free se OPENROUTER_API_KEY è configurata
-    if has_openrouter:
-        for m in OPENROUTER_FREE_MODELS:
-            if m not in chain and (not avail_set or m in avail_set):
-                chain.append(m)
+    scored.sort(key=lambda x: (x["score"], x["context_length"]), reverse=True)
 
-    # Fallback finale garantito se discovery vuota
-    if not chain:
-        chain = list(PREFERRED_FREE_MODELS)
+    reason = ""
+    if use_llm_router and not explicit:
+        ordered, reason = _llm_rerank_top_candidates(scored, effective_mode, context_summary)
+    else:
+        ordered = [c["model"] for c in scored]
 
-    return chain
+    if explicit:
+        ordered = [explicit] + [m for m in ordered if m != explicit]
+        reason = "override manuale OPENCODE_MODEL"
+    elif not reason and scored:
+        top = scored[0]
+        reason = f"score runtime {top['score']} ({top['history_note']})"
+
+    return ordered[:10], reason
+
+
+def select_free_review_models(available_models: list[str] | None = None) -> list[str]:
+    """Wrapper retrocompatibile per i test e i chiamanti esistenti."""
+    models, _ = select_best_models_runtime(
+        available_models,
+        effective_mode="incremental",
+        openrouter_meta={},
+        use_llm_router=False,
+    )
+    return models
+
+
+def record_model_outcome(
+    state: dict,
+    model_id: str,
+    *,
+    ok: bool,
+    tests_ok: bool,
+    duration_s: float,
+    error_msg: str = "",
+) -> None:
+    """Aggiorna le statistiche storiche del modello in opencode_review_state.json per l'apprendimento continuo."""
+    if not model_id:
+        return
+    stats_map = state.setdefault("model_stats", {})
+    if not isinstance(stats_map, dict):
+        stats_map = {}
+        state["model_stats"] = stats_map
+
+    rec = stats_map.setdefault(
+        model_id,
+        {"runs": 0, "successes": 0, "failures": 0, "tests_passed": 0, "avg_duration_s": 0.0, "last_used_at": "", "last_error_at": ""},
+    )
+    prev_runs = int(rec.get("runs") or 0)
+    new_runs = prev_runs + 1
+    rec["runs"] = new_runs
+    if ok:
+        rec["successes"] = int(rec.get("successes") or 0) + 1
+    else:
+        rec["failures"] = int(rec.get("failures") or 0) + 1
+    if ok and tests_ok:
+        rec["tests_passed"] = int(rec.get("tests_passed") or 0) + 1
+
+    prev_avg = float(rec.get("avg_duration_s") or 0.0)
+    rec["avg_duration_s"] = round(((prev_avg * prev_runs) + max(0.0, float(duration_s))) / new_runs, 1)
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    rec["last_used_at"] = now_iso
+    if not ok or not tests_ok:
+        rec["last_error_at"] = now_iso
+        if error_msg:
+            rec["last_error"] = str(error_msg)[:140]
 
 
 def build_review_prompt(
@@ -242,7 +537,6 @@ VINCOLI CRITICI:
 """
 
     if effective_mode == "apply" and proposal:
-        chosen_block = ""
         if custom_instruction:
             chosen_block = f"ISTRUZIONE PERSONALIZZATA DELL'UTENTE (priorità assoluta):\n{custom_instruction}\n"
         else:
@@ -293,7 +587,6 @@ VINCOLI CRITICI:
             + report_schema_instructions
         )
 
-    # Default: incremental code review sulle ultime commit non revisionate
     return (
         "Sei un Senior Staff Python & AI Code Reviewer. Esegui una CODE REVIEW approfondita delle seguenti commit recenti "
         "non ancora revisionate del repository `MusicCreation`.\n\n"
@@ -307,40 +600,56 @@ VINCOLI CRITICI:
     )
 
 
-def run_opencode_with_fallback(prompt: str, models: list[str], opencode_bin: str) -> tuple[bool, str, str]:
-    """Esegue `opencode run -m <model>` provando la catena di modelli gratuiti fino al primo successo."""
+def run_opencode_with_fallback(
+    prompt: str,
+    models: list[str],
+    opencode_bin: str,
+    *,
+    state: dict | None = None,
+) -> tuple[bool, str, str, float]:
+    """Esegue `opencode run -m <model>` provando la catena dinamica di modelli gratuiti e tracciando eventuali fallimenti."""
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
     last_err = ""
 
     for model in models:
-        print(f"🤖 [OpenCode] Avvio con modello gratuito: {model}")
+        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model}")
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
             except OSError:
                 pass
+        t0 = time.monotonic()
         try:
             proc = _run_cmd(
                 [opencode_bin, "run", "-m", model, prompt],
                 timeout=OPENCODE_TIMEOUT_SEC,
                 env=env,
             )
+            dur = round(time.monotonic() - t0, 1)
             combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
             if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or combined):
-                return True, model, combined
+                return True, model, combined, dur
             last_err = f"{model} (rc={proc.returncode}): {combined[-350:]}"
-            print(f"[!] [OpenCode] Modello {model} fallito: {last_err[:220]}")
+            print(f"[!] [OpenCode] Modello {model} fallito ({dur}s): {last_err[:220]}")
+            if state is not None:
+                record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
         except subprocess.TimeoutExpired:
+            dur = float(OPENCODE_TIMEOUT_SEC)
             last_err = f"{model}: timeout ({OPENCODE_TIMEOUT_SEC}s)"
-            print(f"[!] [OpenCode] Timeout su {model}, provo prossimo modello...")
+            print(f"[!] [OpenCode] Timeout su {model}, passo al modello successivo...")
+            if state is not None:
+                record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
         except FileNotFoundError as exc:
-            return False, "", f"CLI opencode non trovata ({exc})"
+            return False, "", f"CLI opencode non trovata ({exc})", 0.0
         except Exception as exc:
+            dur = round(time.monotonic() - t0, 1)
             last_err = f"{model}: {exc}"
             print(f"[!] [OpenCode] Errore su {model}: {exc}")
+            if state is not None:
+                record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
 
-    return False, "", last_err or "Nessun modello gratuito disponibile"
+    return False, "", last_err or "Nessun modello gratuito disponibile", 0.0
 
 
 def parse_review_report(stdout_text: str = "") -> dict:
@@ -552,8 +861,27 @@ def main():
 
     opencode_bin = resolve_opencode_bin()
     avail = discover_available_models(opencode_bin)
-    free_models = select_free_review_models(avail)
-    print(f"🧠 [OpenCode] Catena modelli gratuiti: {', '.join(free_models[:5])}")
+    ctx_summary = (
+        f"Audit completo repository Python"
+        if effective_mode == "all"
+        else (
+            f"Apply proposta: {(target_proposal or {}).get('title', '')}"
+            if effective_mode == "apply"
+            else (
+                f"Istruzione custom: {CUSTOM_INSTRUCTION[:140]}"
+                if effective_mode == "custom"
+                else f"{len(commits)} commit, diff {len(commits_context)} char"
+            )
+        )
+    )
+    free_models, selection_reason = select_best_models_runtime(
+        avail,
+        effective_mode=effective_mode,
+        context_chars=len(commits_context),
+        context_summary=ctx_summary,
+        state=state,
+    )
+    print(f"🧠 [OpenCode] Scelta dinamica a runtime ({selection_reason}): {', '.join(free_models[:5])}")
 
     prompt = build_review_prompt(
         effective_mode,
@@ -563,8 +891,9 @@ def main():
         custom_instruction=CUSTOM_INSTRUCTION,
     )
 
-    ok_run, used_model, stdout_txt = run_opencode_with_fallback(prompt, free_models, opencode_bin)
+    ok_run, used_model, stdout_txt, run_dur = run_opencode_with_fallback(prompt, free_models, opencode_bin, state=state)
     if not ok_run:
+        atomic_write_json(STATE_FILE, state)
         tg_send(
             f"❌ <b>OpenCode Review fallita</b> (mode=<code>{html.escape(effective_mode)}</code>)\n"
             f"<code>{html.escape(stdout_txt[:350])}</code>"
@@ -581,7 +910,6 @@ def main():
         except OSError:
             pass
 
-    # Safety Gate: verifica che tutta la suite unit test passi dopo le modifiche
     changed_files = get_modified_code_files()
     tests_ok = True
     tests_note = "Nessuna modifica ai file di codice."
@@ -597,7 +925,9 @@ def main():
                 "senza fare git commit/push.\n\nOUTPUT ERRORE TEST:\n"
                 f"```\n{test_out}\n```"
             )
-            run_opencode_with_fallback(heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin)
+            run_opencode_with_fallback(
+                heal_prompt, [used_model] + [m for m in free_models if m != used_model][:2], opencode_bin
+            )
             if os.path.exists(REPORT_FILE):
                 try:
                     os.remove(REPORT_FILE)
@@ -613,7 +943,16 @@ def main():
             rolled_back = True
             tests_note = f"⚠️ Modifiche annullate (rollback automatico: test falliti)\n<code>{html.escape(test_out[-240:])}</code>"
 
-    # Aggiorna stato e proposte
+    # Registra esito reale del modello nello storico per migliorare le scelte future
+    record_model_outcome(
+        state,
+        used_model,
+        ok=True,
+        tests_ok=tests_ok,
+        duration_s=run_dur,
+        error_msg="" if tests_ok else "unit tests failed (rollback)",
+    )
+
     now_iso = datetime.now(timezone.utc).isoformat()
     if target_proposal:
         target_proposal["status"] = "applied" if tests_ok else "error"
@@ -647,12 +986,12 @@ def main():
     state["last_review_at"] = now_iso
     state["last_mode"] = effective_mode
     state["model_used"] = used_model
+    state["last_selection_reason"] = selection_reason
     state["total_reviews"] = int(state.get("total_reviews") or 0) + 1
 
     atomic_write_json(STATE_FILE, state)
     atomic_write_json(PROPOSALS_FILE, proposals)
 
-    # Notifica riepilogo su Telegram
     mode_lbl = {
         "all": "Audit Completo Repo",
         "incremental": f"Review {len(commits)} Commit",
@@ -661,9 +1000,10 @@ def main():
         "custom": "Istruzione Personalizzata",
     }.get(effective_mode, effective_mode)
 
+    reason_suffix = f" <i>({html.escape(selection_reason)})</i>" if selection_reason else ""
     summary_lines = [
         f"🛠️ <b>OpenCode — {html.escape(mode_lbl)}</b>",
-        f"🧠 Modello free: <code>{html.escape(used_model)}</code>",
+        f"🧠 Modello runtime: <code>{html.escape(used_model)}</code>{reason_suffix}",
         f"🧪 {tests_note}",
         "",
         f"📝 {html.escape(report['summary_it'])}",
@@ -686,7 +1026,7 @@ def main():
         tg_send(card_html, reply_markup=markup)
 
     print(
-        f"✅ [OpenCode] Completato mode={effective_mode} | model={used_model} | "
+        f"✅ [OpenCode] Completato mode={effective_mode} | model={used_model} ({run_dur}s) | "
         f"files={len(changed_files)} | proposals={len(new_prop_records)}"
     )
 
