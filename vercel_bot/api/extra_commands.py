@@ -135,6 +135,29 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Stato impostato su <code>approved_all</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
         return f"🗑️ <b>KO applicato</b>: proposta YT Audit <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
+    def _try_sch():
+        it, already, code = _gh_mutate_list_item(
+            owner, repo, "yt_schedule_proposals.json", gh_headers,
+            lambda x: str(x.get("id") or "") == tid,
+            "approved" if is_ok else "ignored",
+            f"{'Approve' if is_ok else 'Ignore'} YT schedule proposal {tid}",
+        )
+        if it is None:
+            return None
+        if already:
+            return f"ℹ️ Proposta programmazione <code>{html.escape(tid)}</code> già gestita."
+        if code not in (200, 201):
+            return f"❌ Errore salvataggio proposta programmazione <code>{html.escape(tid)}</code> (HTTP {code})."
+        if is_ok:
+            disp_ok, disp_code = _gh_dispatch(
+                owner, repo, "apply_yt_schedule.yml", gh_headers,
+                inputs={"proposal_id": tid},
+            )
+            if disp_ok:
+                return f"✅ <b>OK applicato</b> su Programmazione <code>{html.escape(tid)}</code> — workflow <code>apply_yt_schedule.yml</code> avviato."
+            return f"✅ Stato impostato su <code>approved</code> per <code>{html.escape(tid)}</code>, ma dispatch fallito (HTTP {disp_code})."
+        return f"🗑️ <b>KO applicato</b>: proposta programmazione <code>{html.escape(tid)}</code> scartata (<code>ignored</code>)."
+
     def _try_pl():
         it, already, code = _gh_mutate_list_item(
             owner, repo, "yt_playlist_proposals.json", gh_headers,
@@ -254,6 +277,7 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
     handlers = {
         "yt": _try_yt,
         "pl": _try_pl,
+        "sch": _try_sch,
         "social": _try_social,
         "idea": _try_idea,
         "unsub": _try_unsub,
@@ -264,8 +288,10 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
         order = ("mail", "yt", "pl", "social", "idea", "unsub")
     elif low_id.startswith("u_"):
         order = ("unsub", "mail", "yt", "pl", "social", "idea")
+    elif low_id.startswith("sch_"):
+        order = ("sch", "yt", "pl", "social", "idea", "unsub", "mail")
     elif low_id.startswith("pl_"):
-        order = ("pl", "yt", "social", "idea", "unsub", "mail")
+        order = ("pl", "sch", "yt", "social", "idea", "unsub", "mail")
     elif low_id.startswith("sa"):
         order = ("social", "yt", "pl", "idea", "unsub", "mail")
     elif low_id.startswith(("ch_", "b")):
@@ -273,7 +299,7 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
     elif low_id.startswith(("idea_", "cmd_", "manual_")) or (low_id[:1].isdigit() and "_" in low_id):
         order = ("idea", "yt", "pl", "social", "unsub", "mail")
     else:
-        order = ("yt", "pl", "social", "idea", "unsub", "mail")
+        order = ("yt", "sch", "pl", "social", "idea", "unsub", "mail")
 
     for k in order:
         out = handlers[k]()
@@ -322,6 +348,12 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
         if rat:
             parts.append(f"    <i>Motivo:</i> {html.escape(rat)}")
         return "\n".join(parts)
+
+    if kind == "sch":
+        items = item.get("items") if isinstance(item.get("items"), list) else []
+        art = _short_txt(item.get("artist") or item.get("channel") or "-", 24)
+        first_lbl = items[0].get("proposed_label", "-") if items else "-"
+        return f"⏰ Programmazione <b>{html.escape(art)}</b>: <b>{len(items)}</b> video privati (≥24h, 1° slot: <code>{html.escape(str(first_lbl))}</code>)"
 
     if kind == "pl":
         plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
@@ -401,6 +433,7 @@ def handle_extra_command(text, chat_id, ctx):
         unsubs = _gh_read_json(owner, repo, "pending_unsubscribes.json", gh_headers, [])
         yt_pl = _gh_read_json(owner, repo, "yt_playlist_proposals.json", gh_headers, [])
         social_aud = _gh_read_json(owner, repo, "social_audit_proposals.json", gh_headers, [])
+        yt_sch = _gh_read_json(owner, repo, "yt_schedule_proposals.json", gh_headers, [])
 
         history = history if isinstance(history, list) else []
         yt_audit = yt_audit if isinstance(yt_audit, list) else []
@@ -408,6 +441,7 @@ def handle_extra_command(text, chat_id, ctx):
         unsubs = unsubs if isinstance(unsubs, list) else []
         yt_pl = yt_pl if isinstance(yt_pl, list) else []
         social_aud = social_aud if isinstance(social_aud, list) else []
+        yt_sch = yt_sch if isinstance(yt_sch, list) else []
 
         n_ideas = sum(1 for h in history if isinstance(h, dict) and h.get("status") == "proposed")
         n_audit = _count_pending(yt_audit)
@@ -415,7 +449,8 @@ def handle_extra_command(text, chat_id, ctx):
         n_emails = _count_pending(emails)
         n_unsubs = _count_pending(unsubs)
         n_social = _count_pending(social_aud)
-        tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs + n_social
+        n_sch = _count_pending(yt_sch)
+        tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs + n_social + n_sch
 
         audit_statuses = Counter(
             str(x.get("status") or "pending") for x in yt_audit if isinstance(x, dict)
@@ -432,6 +467,7 @@ def handle_extra_command(text, chat_id, ctx):
             f"💡 Idee brani da approvare: <b>{n_ideas}</b>",
             f"📺 Proposte YouTube Audit: <b>{n_audit}</b>",
             f"📂 Proposte Playlist YouTube: <b>{n_pl}</b>",
+            f"⏰ Proposte Programmazione Privati: <b>{n_sch}</b>",
             f"📱 Proposte Social Audit (IG/TikTok): <b>{n_social}</b>",
             f"✉️ Email curatori in sospeso: <b>{n_emails}</b>",
             f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>",
@@ -465,6 +501,20 @@ def handle_extra_command(text, chat_id, ctx):
                     shown += 1
                 if st == "pending":
                     no_decision.append(f"  - <code>{pid}</code> [YT_AUDIT ch=<code>{ch}</code>] → <code>ok {pid}</code> / <code>ko {pid}</code>")
+
+        for it in yt_sch:
+            if not isinstance(it, dict):
+                continue
+            st = str(it.get("status") or "pending")
+            if st == "pending" or st.startswith("approved"):
+                sid = html.escape(str(it.get("id") or "?"))
+                ch = html.escape(str(it.get("channel") or "-"))
+                n_v = len(it.get("items") or [])
+                if shown < max_detail:
+                    lines.append(f"• [YT_SCH <code>{html.escape(st)}</code>] <code>{sid}</code> (ch=<code>{ch}</code>, {n_v} video)")
+                    shown += 1
+                if st == "pending":
+                    no_decision.append(f"  - <code>{sid}</code> [YT_SCH ch=<code>{ch}</code>] → <code>ok {sid}</code> / <code>ko {sid}</code>")
 
         for it in yt_pl:
             if not isinstance(it, dict):
@@ -533,6 +583,12 @@ def handle_extra_command(text, chat_id, ctx):
                 rid = str(it.get("id") or it.get("proposal_id") or "").strip()
                 if rid:
                     candidates_queue.append(("yt", rid, it.get("id") or rid, it))
+
+        for it in yt_sch:
+            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
+                rid = str(it.get("id") or "").strip()
+                if rid:
+                    candidates_queue.append(("sch", rid, f"sch-{str(it.get('channel') or '')[:4]}", it))
 
         for it in yt_pl:
             if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
@@ -756,6 +812,16 @@ def handle_extra_command(text, chat_id, ctx):
             msg = "📂 <b>Audit Playlist YouTube avviato!</b>\nRiceverai le proposte su Telegram con il pulsante di approvazione."
         else:
             msg = f"❌ Errore avvio /ytplaylists (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    # 6b) /ytschedule (alias /schedule)
+    if cmd in ("/ytschedule", "/schedule"):
+        ok, code = _gh_dispatch(owner, repo, "yt_schedule_audit.yml", gh_headers, inputs={"notify_if_empty": "true"})
+        if ok:
+            msg = "⏰ <b>Verifica video privati avviata!</b>\nSto controllando ItPhonk e spim ai project per proporre una programmazione con almeno <b>24 ore</b> di distanza tra un video e l'altro."
+        else:
+            msg = f"❌ Errore avvio /ytschedule (HTTP {code})."
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 

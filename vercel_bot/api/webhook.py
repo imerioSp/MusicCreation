@@ -29,6 +29,8 @@ SOCIAL_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/so
 SOCIAL_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_social_audit.yml/dispatches"
 YT_PLAYLIST_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_playlist_proposals.json"
 YT_PLAYLIST_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_playlist.yml/dispatches"
+YT_SCHEDULE_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_schedule_proposals.json"
+YT_SCHEDULE_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_schedule.yml/dispatches"
 YT_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_yt_audit.yml/dispatches"
 YT_AUDIT_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/yt_catalog_audit.yml/dispatches"
 IDEAS_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/ideas_cron.yml/dispatches"
@@ -461,6 +463,7 @@ def handle_help_command(chat_id):
         "• /ideas — Avvia subito la ricerca di nuove idee virali\n"
         "• /ytaudit — Avvia subito la scansione e ottimizzazione catalogo YouTube\n"
         "• /ytplaylists — Avvia subito l'audit e riordino playlist YouTube\n"
+        "• /ytschedule — Verifica video privati e propone programmazione (≥24h)\n"
         "• /ytstats — Metriche e stato apprendimento YouTube Audit\n"
         "• /pending — Riepilogo elementi in attesa (idee, audit, email, unsub)\n"
         "• /genera — Genera brano al volo (canale | genere | prompt)\n"
@@ -491,6 +494,48 @@ def handle_callback(call):
         return
 
     action, idea_id = raw_data.split(":", 1)
+
+    if action in ("ytsch_apply", "ytsch_ignore"):
+        new_status = "approved" if action == "ytsch_apply" else "ignored"
+        try:
+            def _mut_sch(proposals):
+                for item in proposals:
+                    if item.get("id") == idea_id:
+                        if item.get("status") != "pending":
+                            return (item, True), False
+                        item["status"] = new_status
+                        return (item, False), True
+                return (None, False), False
+
+            sch_item, already = _mutate_github_json_with_retry(
+                YT_SCHEDULE_PROPOSALS_URL, _mut_sch, f"YT schedule {action} {idea_id}"
+            )
+            if not sch_item:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta programmazione non trovata."})
+                return
+            if already:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                return
+
+            if action == "ytsch_apply":
+                disp = requests.post(
+                    YT_SCHEDULE_APPLY_DISPATCH_URL,
+                    headers=_gh_headers(),
+                    json={"ref": "main", "inputs": {"proposal_id": idea_id}},
+                    timeout=10,
+                )
+                if disp.status_code == 204:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Programmazione YouTube avviata!"})
+                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                else:
+                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore avvio workflow (HTTP {disp.status_code})."})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta programmazione ignorata."})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
 
     if action in ("ytpl_apply", "ytpl_ignore"):
         new_status = "approved" if action == "ytpl_apply" else "ignored"
@@ -917,6 +962,34 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 status_txt = "✅ OK: disiscrizione avviata." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
             else:
                 status_txt = "🗑️ KO: disiscrizione scartata (servizio mantenuto)." if not is_ok else "ℹ️ Già gestita."
+
+        elif kind == "sch":
+            new_st = "approved" if is_ok else "ignored"
+            def _mut_sch(items):
+                for it in items:
+                    if isinstance(it, dict) and str(it.get("id") or "") == item_id:
+                        if str(it.get("status") or "pending") != "pending":
+                            return (it, True), False
+                        it["status"] = new_st
+                        return (it, False), True
+                return (None, False), False
+            res_sch, already = _mutate_github_json_with_retry(YT_SCHEDULE_PROPOSALS_URL, _mut_sch, f"Pending {action} sch {item_id}")
+            if not res_sch:
+                tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Proposta programmazione non trovata"})
+                tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Proposta programmazione <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
+                return True
+            if already:
+                status_txt = "ℹ️ Proposta programmazione già elaborata."
+            elif is_ok:
+                r = requests.post(
+                    YT_SCHEDULE_APPLY_DISPATCH_URL,
+                    headers=_gh_headers(),
+                    json={"ref": "main", "inputs": {"proposal_id": item_id}},
+                    timeout=10,
+                )
+                status_txt = "✅ OK: programmazione video privati approvata e in applicazione." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
+            else:
+                status_txt = "🗑️ KO: proposta programmazione scartata (ignored)."
 
         elif kind == "pl":
             new_st = "approved" if is_ok else "ignored"

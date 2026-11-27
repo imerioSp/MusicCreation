@@ -1,0 +1,46 @@
+name: Check & Propose Private Video Schedule (24h Gap)
+
+on:
+  workflow_dispatch:
+    inputs:
+      notify_if_empty:
+        description: "Invia conferma su Telegram anche se non ci sono privati da programmare"
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  schedule_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install google-api-python-client google-auth requests
+
+      - name: Check Private Videos & Propose 24h Schedule
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || 'true' }}
+        run: python -u yt_schedule_audit.py
+
+      - name: Commit schedule proposals
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add yt_schedule_proposals.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Propose private YouTube video schedule (24h gap)"
+            for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break || sleep 3; done
+          fi

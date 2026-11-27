@@ -30,6 +30,7 @@ class TestExtraCommands(unittest.TestCase):
             [{"status": "pending"}],                           # unsubs
             [],                                                # yt_playlist_proposals
             [],                                                # social_audit_proposals
+            [],                                                # yt_schedule_proposals
         ]
         resp = self.client.post("/api/webhook", json=self._msg_update("/pending"))
         self.assertEqual(resp.status_code, 200)
@@ -117,6 +118,7 @@ class TestExtraCommands(unittest.TestCase):
             [],  # unsubs
             [],  # yt_pl
             [],  # social_aud
+            [],  # yt_sch
         ]
         resp = self.client.post("/api/webhook", json=self._msg_update("/pending"))
         self.assertEqual(resp.status_code, 200)
