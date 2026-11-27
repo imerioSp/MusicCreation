@@ -28,11 +28,11 @@ OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "480"))
 
 # Modelli gratuiti ordinati per qualità su code review / bug fixing / refactoring
 PREFERRED_FREE_MODELS = [
-    "opencode/minimax-m2.5-free",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/glm-5.3-flash-free",
     "opencode/big-pickle",
-    "opencode/glm-4.7-free",
-    "opencode/grok-code",
-    "opencode/qwen3-coder-free",
+    "opencode/flint-40b-free",
+    "opencode/beam-free",
 ]
 
 OPENROUTER_FREE_MODELS = [

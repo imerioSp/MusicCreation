@@ -27,7 +27,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         avail = ["opencode/big-pickle", "opencode/minimax-m2.5-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]
         with patch.dict(os.environ, {"OPENCODE_MODEL": "", "OPENROUTER_API_KEY": ""}):
             models = ocr.select_free_review_models(avail)
-            self.assertEqual(models[0], "opencode/minimax-m2.5-free")
+            self.assertEqual(models[0], "opencode/deepseek-v4.1-flash-free")
             self.assertIn("opencode/big-pickle", models)
             self.assertNotIn("openai/gpt-5", models)
             self.assertNotIn("openrouter/qwen/qwen3-coder:free", models)
