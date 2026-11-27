@@ -1,5 +1,90 @@
 {
-  "version": 1,
-  "updated_at": null,
-  "profiles": {}
+  "version": 2,
+  "updated_at": "2026-11-27T12:15:57.178245+00:00",
+  "previous_snapshot": {
+    "version": 1,
+    "profiles": {}
+  },
+  "profiles": {
+    "youtube": {
+      "spim": {
+        "best_hours": [
+          12,
+          15
+        ],
+        "best_weekdays": [
+          5,
+          3,
+          0,
+          6
+        ],
+        "samples": 48,
+        "avg_score": 185.8
+      }
+    },
+    "youtube_short": {
+      "spim": {
+        "best_hours": [
+          23,
+          19
+        ],
+        "best_weekdays": [
+          1,
+          5,
+          4,
+          6
+        ],
+        "samples": 24,
+        "avg_score": 52.68
+      }
+    },
+    "tiktok": {
+      "spim": {
+        "best_hours": [
+          12
+        ],
+        "best_weekdays": [
+          5,
+          3,
+          0,
+          6
+        ],
+        "samples": 48,
+        "avg_score": 185.8,
+        "derived_from": "youtube"
+      }
+    },
+    "instagram": {
+      "spim": {
+        "best_hours": [
+          12
+        ],
+        "best_weekdays": [
+          5,
+          3,
+          0,
+          6
+        ],
+        "samples": 48,
+        "avg_score": 185.8,
+        "derived_from": "youtube"
+      }
+    },
+    "threads": {
+      "spim": {
+        "best_hours": [
+          12
+        ],
+        "best_weekdays": [
+          5,
+          3,
+          0,
+          6
+        ],
+        "samples": 48,
+        "avg_score": 185.8,
+        "derived_from": "youtube"
+      }
+    }
+  }
 }
