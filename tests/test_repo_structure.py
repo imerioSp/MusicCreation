@@ -14,10 +14,11 @@ REMOVED_PLACEHOLDERS = (
 class TestRootPlaceholdersRemoved(unittest.TestCase):
     def test_empty_placeholder_files_are_not_reintroduced(self):
         for name in REMOVED_PLACEHOLDERS:
-            self.assertFalse(
-                (REPO_ROOT / name).exists(),
-                f"Il placeholder vuoto '{name}' non deve tornare nella radice del repo",
-            )
+            with self.subTest(placeholder=name):
+                self.assertFalse(
+                    (REPO_ROOT / name).exists(),
+                    f"Il placeholder vuoto '{name}' non deve tornare nella radice del repo",
+                )
 
 
 if __name__ == "__main__":
