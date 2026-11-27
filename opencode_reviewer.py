@@ -1,3 +1,4 @@
+import ast
 import html
 import json
 import math
@@ -474,6 +475,229 @@ def build_repo_python_inventory(max_files: int = 30) -> str:
     return "\n".join(lines)
 
 
+_STRUCT_IGNORED_DIRS = {
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "node_modules",
+    "output",
+    "yt_audit_previews",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+}
+_STRAY_SUFFIXES = (".bak", ".tmp", ".old", ".orig", ".swp", ".pyc")
+
+
+def _extract_python_imports(py_path: Path) -> set[str]:
+    """Estrae i nomi dei moduli importati da un file Python tramite AST (tollerante a SyntaxError)."""
+    try:
+        tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, SyntaxError):
+        return set()
+
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                name = str(alias.name or "").strip()
+                if name:
+                    imported.add(name)
+                    imported.add(name.split(".")[0])
+                    imported.add(name.split(".")[-1])
+        elif isinstance(node, ast.ImportFrom):
+            mod = str(node.module or "").strip()
+            if mod:
+                imported.add(mod)
+                imported.add(mod.split(".")[0])
+                imported.add(mod.split(".")[-1])
+            for alias in node.names:
+                aname = str(alias.name or "").strip()
+                if aname and aname != "*":
+                    imported.add(aname)
+                    if mod:
+                        imported.add(f"{mod}.{aname}")
+    return imported
+
+
+def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
+    """
+    Analisi strutturale statica del repository (0 token AI):
+    individua entrypoint protetti (workflow/Vercel), file orfani, candidati ad accorpamento,
+    moduli troppo grandi, gruppi per prefisso di dominio e file residui/vuoti.
+    """
+    root = Path(root_dir)
+    py_files: list[Path] = []
+    stray_files: list[str] = []
+    workflow_texts: list[str] = []
+    root_json_count = 0
+
+    for path in sorted(root.rglob("*")):
+        rel_parts = path.relative_to(root).parts
+        if any(part in _STRUCT_IGNORED_DIRS for part in rel_parts):
+            continue
+        if not path.is_file():
+            continue
+
+        rel_posix = path.relative_to(root).as_posix()
+        low_name = path.name.lower()
+
+        if len(rel_parts) == 1 and low_name.endswith(".json"):
+            root_json_count += 1
+
+        if (
+            rel_posix.startswith(".github/workflows/") and low_name.endswith((".yml", ".yaml"))
+        ) or rel_posix in ("vercel.json", "opencode.json") or rel_posix.startswith("scripts/"):
+            try:
+                workflow_texts.append(path.read_text(encoding="utf-8", errors="ignore"))
+            except OSError:
+                pass
+
+        if low_name.endswith(_STRAY_SUFFIXES):
+            stray_files.append(rel_posix)
+        else:
+            try:
+                if path.stat().st_size == 0 and path.name not in ("__init__.py", ".gitkeep"):
+                    stray_files.append(f"{rel_posix} (vuoto)")
+            except OSError:
+                pass
+
+        if low_name.endswith(".py"):
+            py_files.append(path)
+
+    joined_refs = "\n".join(workflow_texts)
+
+    # Mappa import per ogni file Python
+    file_imports: dict[str, set[str]] = {}
+    line_counts: dict[str, int] = {}
+    for p in py_files:
+        rel = p.relative_to(root).as_posix()
+        file_imports[rel] = _extract_python_imports(p)
+        try:
+            line_counts[rel] = sum(1 for _ in p.open("r", encoding="utf-8", errors="ignore"))
+        except OSError:
+            line_counts[rel] = 0
+
+    non_test_py = [p for p in py_files if not p.relative_to(root).as_posix().startswith("tests/")]
+    test_py = [p for p in py_files if p.relative_to(root).as_posix().startswith("tests/")]
+
+    inbound_map: dict[str, list[str]] = {}
+    protected_entrypoints: list[str] = []
+    orphan_candidates: list[dict] = []
+    merge_candidates: list[dict] = []
+    large_modules: list[dict] = []
+    domain_groups: dict[str, list[str]] = {}
+
+    for p in non_test_py:
+        rel = p.relative_to(root).as_posix()
+        stem = p.stem
+        if stem == "__init__":
+            continue
+
+        # Chi importa questo modulo (escludendo se stesso)
+        importers = [
+            src
+            for src, imps in file_imports.items()
+            if src != rel and (stem in imps or rel[:-3].replace("/", ".") in imps)
+        ]
+        non_test_importers = [src for src in importers if not src.startswith("tests/")]
+        inbound_map[rel] = importers
+
+        # Riferimenti in workflow GitHub Actions, vercel.json o scripts/
+        is_wf_ref = (
+            (p.name in joined_refs)
+            or (rel in joined_refs)
+            or (rel.startswith("vercel_bot/api/") and f"api/{stem}" in joined_refs)
+        )
+        if is_wf_ref or rel.startswith("vercel_bot/api/"):
+            protected_entrypoints.append(rel)
+
+        n_lines = line_counts.get(rel, 0)
+        if n_lines >= 450:
+            large_modules.append({"file": rel, "lines": n_lines, "importers": len(non_test_importers)})
+
+        if not non_test_importers and not is_wf_ref and not rel.startswith("vercel_bot/api/"):
+            orphan_candidates.append({
+                "file": rel,
+                "lines": n_lines,
+                "only_in_tests": bool(importers),
+            })
+        elif n_lines <= 80 and len(non_test_importers) <= 1 and not is_wf_ref:
+            merge_candidates.append({
+                "file": rel,
+                "lines": n_lines,
+                "used_by": non_test_importers,
+            })
+
+        # Raggruppa file root per prefisso di dominio (es. yt_*, pr_*, optimize_*)
+        if "/" not in rel and "_" in stem:
+            prefix = stem.split("_", 1)[0]
+            if len(prefix) >= 2:
+                domain_groups.setdefault(prefix, []).append(rel)
+
+    grouped_domains = {k: v for k, v in sorted(domain_groups.items()) if len(v) >= 2}
+    large_modules.sort(key=lambda x: x["lines"], reverse=True)
+    orphan_candidates.sort(key=lambda x: x["file"])
+    merge_candidates.sort(key=lambda x: x["lines"])
+
+    return {
+        "root_py_count": sum(1 for p in non_test_py if "/" not in p.relative_to(root).as_posix()),
+        "total_py_count": len(non_test_py),
+        "test_py_count": len(test_py),
+        "root_json_count": root_json_count,
+        "protected_entrypoints": sorted(set(protected_entrypoints)),
+        "orphan_candidates": orphan_candidates,
+        "merge_candidates": merge_candidates,
+        "large_modules": large_modules,
+        "domain_groups": grouped_domains,
+        "stray_files": sorted(set(stray_files)),
+    }
+
+
+def build_repo_structure_report(root_dir: str | Path = ".", max_items: int = 12) -> str:
+    """Formatta l'analisi strutturale statica in un blocco compatto pronto per il prompt di code review."""
+    st = analyze_repo_structure(root_dir)
+    lines = [
+        "DIAGNOSTICA STRUTTURA REPOSITORY (calcolata via AST & workflow scan):",
+        f"- Moduli Python: {st['total_py_count']} totali ({st['root_py_count']} in root) | Test: {st['test_py_count']} | JSON in root: {st['root_json_count']}",
+    ]
+    if st["protected_entrypoints"]:
+        lines.append(
+            f"- Entrypoint protetti (workflow/Vercel, NON rimuovere senza aggiornare i riferimenti): "
+            f"{', '.join(st['protected_entrypoints'][:20])}"
+        )
+    if st["orphan_candidates"]:
+        orph = [
+            f"{o['file']} ({o['lines']} righe{', solo test' if o['only_in_tests'] else ', 0 riferimenti'})"
+            for o in st["orphan_candidates"][:max_items]
+        ]
+        lines.append("- Candidati orfani/inutilizzati (verifica se eliminabili): " + "; ".join(orph))
+    else:
+        lines.append("- Candidati orfani/inutilizzati: nessuno rilevato.")
+
+    if st["merge_candidates"]:
+        merg = [
+            f"{m['file']} ({m['lines']} righe -> usato da {', '.join(m['used_by']) or 'nessuno'})"
+            for m in st["merge_candidates"][:max_items]
+        ]
+        lines.append("- Micro-moduli candidati ad accorpamento: " + "; ".join(merg))
+
+    if st["large_modules"]:
+        big = [f"{b['file']} ({b['lines']} righe)" for b in st["large_modules"][:8]]
+        lines.append("- Moduli più grandi (>=450 righe, valuta semplificazione): " + ", ".join(big))
+
+    if st["domain_groups"]:
+        grp = [f"{k}_* ({len(v)}: {', '.join(v[:5])})" for k, v in list(st["domain_groups"].items())[:8]]
+        lines.append("- Gruppi file in root per dominio (valuta accorpamento o package dedicato): " + "; ".join(grp))
+
+    if st["stray_files"]:
+        lines.append("- File temporanei/vuoti rilevati: " + ", ".join(st["stray_files"][:max_items]))
+
+    return "\n".join(lines)
+
+
+
 def select_best_models_runtime(
     available_models: list[str] | None = None,
     *,
@@ -606,16 +830,17 @@ def build_review_prompt(
     selected_option: str = "",
     custom_instruction: str = "",
 ) -> str:
-    """Costruisce il prompt operativo per OpenCode con output strutturato in .opencode_review_report.json."""
+    """Costruisce il prompt operativo per OpenCode con verifica codice + struttura file e report JSON strutturato."""
     report_schema_instructions = f"""
 AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{REPORT_FILE}` CON QUESTO SCHEMA JSON ESATTO (valido UTF-8, zero markdown):
 {{
   "summary_it": "Riassunto chiaro e sintetico in italiano (max 450 caratteri) della review eseguita.",
-  "applied_fixes": ["Elenco concreto di bug fix/ottimizzazioni applicati direttamente ai file"],
+  "applied_fixes": ["Elenco concreto di bug fix, ottimizzazioni o semplificazioni strutturali applicati"],
+  "structure_findings": ["Valutazioni concrete sulla struttura dei file: file da eliminare, accorpare o riorganizzare per semplificare il repo"],
   "tests_reviewed": "Sintesi in italiano di come hai verificato/migliorato i test unitari",
   "decision_proposals": [
     {{
-      "title": "Titolo breve della miglioria o scelta architetturale (max 80 caratteri)",
+      "title": "Titolo breve della miglioria o riorganizzazione file (max 80 caratteri)",
       "context": "Spiegazione sintetica in italiano del problema/opportunità e file coinvolti (max 260 caratteri)",
       "options": [
         {{"key": "A", "label": "Nome breve opzione A (max 36 char)", "description": "Cosa fa e pro/contro (max 180 char)"}},
@@ -628,10 +853,11 @@ AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{REPORT_FILE}` CON QUES
 
 VINCOLI CRITICI:
 - NON eseguire mai `git commit`, `git push`, `gh pr` o comandi distruttivi (ci pensa l'orchestratore).
-- NON toccare i file di stato runtime JSON (history.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json).
+- NON toccare né eliminare mai i file di stato runtime JSON (history.json, seen_comments.json, pending_comment_replies.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json, prompts.json).
+- NON eliminare né rinominare entrypoint richiamati da `.github/workflows/*.yml` o `vercel_bot/api/` senza aggiornare tutti i riferimenti (per riorganizzazioni grandi usa `decision_proposals`).
 - Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
-- Applica direttamente SOLO bug fix sicuri, ottimizzazioni evidenti, refactoring non-breaking e miglioramenti ai test.
-- Inserisci in `decision_proposals` (max 4 proposte, ciascuna con 2-3 opzioni chiare) SOLO le migliorie dove esistono diverse opzioni valide tra cui l'utente deve scegliere. Se non ci sono decisioni aperte, usa `"decision_proposals": []`.
+- Applica direttamente SOLO bug fix sicuri, rimozioni di file realmente morti/inutilizzati (0 riferimenti), accorpamenti di micro-helper ridondanti (aggiornando import e test) e miglioramenti ai test.
+- Inserisci in `decision_proposals` (max 4 proposte, ciascuna con 2-3 opzioni chiare) le migliorie o ristrutturazioni di cartelle/file più ampie dove esistono più strade valide tra cui l'utente deve scegliere. Se non ci sono decisioni aperte, usa `"decision_proposals": []`.
 """
 
     if effective_mode == "pr":
@@ -640,10 +866,11 @@ VINCOLI CRITICI:
             "del repository `MusicCreation`.\n\n"
             f"{pr_context}\n\n"
             "Obiettivi:\n"
-            "1. Esamina esclusivamente i file e le modifiche introdotte dalla Pull Request (leggendo il contesto necessario nei file toccati).\n"
-            "2. Se rilevi bug, edge-case, regressioni, codice incompleto o test mancanti, APPLICA DIRETTAMENTE le correzioni/migliorie ai file della PR.\n"
-            "3. Se la PR è già pulita e solida, non forzare modifiche inutili: conferma l'esito positivo nel report.\n"
-            "4. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` e assicurati che tutta la suite sia verde al 100% prima del merge.\n"
+            "1. Esamina i file e le modifiche introdotte dalla Pull Request (leggendo il contesto necessario nei file toccati).\n"
+            "2. Verifica anche la STRUTTURA DEI FILE toccati dalla PR: segnala o semplifica subito eventuali micro-file superflui che andrebbero accorpati in moduli esistenti, duplicazioni o file residui non necessari.\n"
+            "3. Se rilevi bug, edge-case, regressioni, codice incompleto o test mancanti, APPLICA DIRETTAMENTE le correzioni/semplificazioni ai file della PR.\n"
+            "4. Se la PR è già pulita, semplice e solida, non forzare modifiche inutili: conferma l'esito positivo nel report.\n"
+            "5. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` e assicurati che tutta la suite sia verde al 100% prima del merge.\n"
             + report_schema_instructions
         )
 
@@ -668,7 +895,7 @@ VINCOLI CRITICI:
             f"- Contesto: {proposal.get('context', '')}\n\n"
             f"{chosen_block}\n"
             "Compiti:\n"
-            "1. Implementa in modo pulito, sicuro e completo la scelta/istruzione richiesta.\n"
+            "1. Implementa in modo pulito, sicuro e completo la scelta/istruzione richiesta (aggiornando import, test e workflow se coinvolti).\n"
             "2. Aggiungi o aggiorna i relativi unit test in `tests/`.\n"
             "3. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` verificando che tutta la suite passi.\n"
             + report_schema_instructions
@@ -681,27 +908,33 @@ VINCOLI CRITICI:
             f"ISTRUZIONE UTENTE:\n{custom_instruction}\n\n"
             "Compiti:\n"
             "1. Analizza i file rilevanti del repository.\n"
-            "2. Applica le modifiche richieste con codice pulito e test unitari aggiornati.\n"
-            "3. Se trovi alternative architetturali rilevanti su cui chiedere conferma, inseriscile in `decision_proposals`.\n"
+            "2. Applica le modifiche richieste con codice pulito, struttura semplice e test unitari aggiornati.\n"
+            "3. Se trovi alternative architetturali/strutturali rilevanti su cui chiedere conferma, inseriscile in `decision_proposals`.\n"
             "4. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
             + report_schema_instructions
         )
 
     inventory = build_repo_python_inventory(max_files=28)
+    structure_diag = build_repo_structure_report()
     extra_ctx = f"\n\n{commits_context}\n" if commits_context else ""
     return (
-        "Sei un Senior Staff Python & AI Code Reviewer. Esegui una CODE REVIEW ANALITICA del repository `MusicCreation`.\n"
+        "Sei un Senior Staff Python & Software Architect Code Reviewer. Esegui una CODE REVIEW ANALITICA E STRUTTURALE "
+        "del repository `MusicCreation`.\n"
         "Le modifiche verranno aperte su un branch dedicato con Pull Request, revisionate e poi mergiate su `main`.\n\n"
+        f"{structure_diag}\n\n"
         "MAPPA FILE PYTHON PRINCIPALI:\n"
         f"{inventory}{extra_ctx}\n\n"
         "Obiettivi (rispetta il budget di tempo ~2-3 minuti):\n"
-        "1. NON leggere file JSON di dati/log o cartelle output/previews: ispeziona SOLO i 5-7 moduli Python più critici dalla mappa sopra.\n"
-        "2. Applica direttamente 2-4 bug fix reali o ottimizzazioni sicure ad alto impatto senza rompere le firme esistenti.\n"
-        "3. Aggiungi o aggiorna i test unitari relativi ai fix applicati ed esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
-        "4. Per miglioramenti più ampi o scelte architetturali con più strade valide, inserisci 2-3 proposte con opzioni A/B/C in `decision_proposals`.\n"
-        f"5. Scrivi subito `{REPORT_FILE}` non appena i test sono verdi.\n"
+        "1. VERIFICA DETTAGLIATA STRUTTURA FILE: usa la diagnostica sopra per valutare se la struttura del repository può essere semplificata:\n"
+        "   - Elimina direttamente solo file davvero orfani/morti/temporanei verificati con 0 riferimenti in codice, test, workflow e Vercel.\n"
+        "   - Accorpa direttamente piccoli helper duplicati o micro-moduli inutilmente frammentati se sicuro e non-breaking, aggiornando tutti gli import e i test.\n"
+        "   - Per ristrutturazioni più ampie (es. creare sottopackage, spostare molti file root, unificare moduli di dominio o cambiare entrypoint di workflow), NON forzare spostamenti rischiosi: descrivi il piano con opzioni A/B/C in `decision_proposals` e riassumi le osservazioni in `structure_findings`.\n"
+        "2. QUALITÀ CODICE & BUG FIX: NON leggere file JSON di dati/log o cartelle output/previews; ispeziona i 5-7 moduli Python più critici e applica 2-4 bug fix reali o ottimizzazioni sicure.\n"
+        "3. TEST UNITARI: aggiorna o aggiungi i test per i fix e le semplificazioni applicate, poi esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
+        f"4. Scrivi subito `{REPORT_FILE}` (compilando anche `structure_findings`) non appena i test sono verdi.\n"
         + report_schema_instructions
     )
+
 
 
 def run_opencode_with_fallback(
@@ -765,6 +998,7 @@ def parse_review_report(stdout_text: str = "") -> dict:
     default = {
         "summary_it": "Review completata da OpenCode.",
         "applied_fixes": [],
+        "structure_findings": [],
         "tests_reviewed": "",
         "decision_proposals": [],
     }
@@ -817,9 +1051,11 @@ def parse_review_report(stdout_text: str = "") -> dict:
     return {
         "summary_it": str(raw_data.get("summary_it") or default["summary_it"]).strip()[:600],
         "applied_fixes": [str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()][:12],
+        "structure_findings": [str(x).strip()[:220] for x in (raw_data.get("structure_findings") or []) if str(x).strip()][:10],
         "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
         "decision_proposals": proposals_clean,
     }
+
 
 
 def run_unit_tests_gate() -> tuple[bool, str]:
@@ -1488,6 +1724,10 @@ def main():
             "",
             "### Modifiche proposte",
         ] + [f"- {fx}" for fx in (report["applied_fixes"] or changed_files)[:10]]
+        if report.get("structure_findings"):
+            pr_body_lines.append("")
+            pr_body_lines.append("### Verifica struttura file")
+            pr_body_lines.extend(f"- {sf}" for sf in report["structure_findings"][:8])
 
         pr_ok, branch_name, pr_num, pr_url = create_branch_and_pull_request(
             effective_mode, pr_title, "\n".join(pr_body_lines), base_branch=PR_BASE_REF
@@ -1534,6 +1774,10 @@ def main():
         summary_lines.append("\n<b>Fix &amp; migliorie applicati:</b>")
         for fx in report["applied_fixes"][:6]:
             summary_lines.append(f"• {html.escape(fx)}")
+    if report.get("structure_findings"):
+        summary_lines.append("\n<b>🗂️ Analisi struttura file:</b>")
+        for sf in report["structure_findings"][:5]:
+            summary_lines.append(f"• {html.escape(sf)}")
     if changed_files:
         summary_lines.append(f"\n📁 <b>File modificati:</b> <code>{html.escape(', '.join(changed_files[:10]))}</code>")
     if new_prop_records:
