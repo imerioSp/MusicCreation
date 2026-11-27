@@ -36,6 +36,30 @@ class TestInfraBlock4(unittest.TestCase):
             target.write_text("{broken json", encoding="utf-8")
             self.assertEqual(cu.load_json_safe(target, ["fb"]), ["fb"])
 
+    def test_normalize_language_code_shared_helper(self):
+        self.assertEqual(cu.normalize_language_code("Italian"), "it")
+        self.assertEqual(cu.normalize_language_code("Ceco"), "cs")
+        self.assertEqual(cu.normalize_language_code("pt_br"), "pt-BR")
+        self.assertEqual(cu.normalize_language_code("zh-hant"), "zh-Hant")
+        self.assertEqual(cu.normalize_language_code("zh-Hant-TW"), "zh-Hant-TW")
+        self.assertEqual(cu.normalize_language_code("cs"), "cs")
+        self.assertEqual(cu.normalize_language_code("cz"), "cs")
+        self.assertEqual(cu.normalize_language_code("deu"), "de")
+        self.assertEqual(cu.normalize_language_code("ces"), "cs")
+        self.assertEqual(cu.normalize_language_code("ron"), "ro")
+        self.assertEqual(cu.normalize_language_code("sqi"), "sq")
+        self.assertEqual(cu.normalize_language_code("ell"), "el")
+        self.assertEqual(cu.normalize_language_code("por"), "pt")
+        self.assertIsNone(cu.normalize_language_code("none"))
+        self.assertIsNone(cu.normalize_language_code("invalid language string"))
+        self.assertEqual(cu.normalize_language_code("unknown", default="it"), "it")
+        self.assertEqual(cu.normalize_base_language("pt-BR"), "pt")
+        self.assertEqual(cu.normalize_base_language("Italian"), "it")
+        self.assertEqual(cu.normalize_base_language("Czech"), "cs")
+        self.assertEqual(cu.normalize_base_language("deu"), "de")
+        self.assertEqual(cu.normalize_base_language("por"), "pt")
+        self.assertIsNone(cu.normalize_base_language("auto"))
+
     def test_youtube_quota_guard_estimates_and_caps_budget(self):
         g = cu.YouTubeQuotaGuard(max_units=500)
         prop_srt = {

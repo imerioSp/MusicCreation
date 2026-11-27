@@ -1,5 +1,5 @@
 import html
-from core_utils import YouTubeQuotaGuard
+from core_utils import YouTubeQuotaGuard, normalize_language_code
 import json
 import os
 import re
@@ -207,8 +207,9 @@ def apply_channel_meta(p: dict) -> list:
         kw_str = _format_channel_keywords_apply(new["new_keywords"])
         if kw_str:
             ch_brand["keywords"] = kw_str
-    if new.get("default_language"):
-        ch_brand["defaultLanguage"] = str(new["default_language"]).strip().lower()[:5]
+    channel_lang = normalize_language_code(new.get("default_language"))
+    if channel_lang:
+        ch_brand["defaultLanguage"] = channel_lang
     if new.get("country"):
         ch_brand["country"] = str(new["country"]).strip().upper()[:2]
     if new.get("recommended_trailer_video_id"):
@@ -268,34 +269,9 @@ def _resolve_safe_publish_at(
 
 
 
-_LANG_NAME_MAP = {
-    "italian": "it", "italiano": "it", "ita": "it",
-    "english": "en", "inglese": "en", "eng": "en",
-    "czech": "cs", "ceco": "cs", "cz": "cs",
-    "german": "de", "tedesco": "de", "deutsch": "de",
-    "spanish": "es", "spagnolo": "es", "espanol": "es",
-    "french": "fr", "francese": "fr", "francais": "fr",
-    "romanian": "ro", "rumeno": "ro",
-    "polish": "pl", "polacco": "pl",
-    "albanian": "sq", "albanese": "sq",
-    "hungarian": "hu", "ungherese": "hu",
-    "greek": "el", "greco": "el",
-    "portuguese": "pt", "portoghese": "pt",
-}
-_BCP47_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
-
-
 def _normalize_bcp47_lang(raw) -> str | None:
-    s = str(raw or "").strip().replace("_", "-")
-    if not s or s.lower() in ("none", "null", "n/a", "na", "auto", "und", "-"):
-        return None
-    low = s.lower()
-    if low in _LANG_NAME_MAP:
-        return _LANG_NAME_MAP[low]
-    if _BCP47_RE.match(low):
-        parts = low.split("-")
-        return parts[0] if len(parts) == 1 else f"{parts[0]}-{parts[1].upper()}"
-    return None
+    """Wrapper di compatibilita per la normalizzazione lingua condivisa in core_utils."""
+    return normalize_language_code(raw)
 
 
 def _clean_tags_for_youtube(tags, max_total_chars: int = 450) -> list[str]:

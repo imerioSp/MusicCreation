@@ -1,7 +1,33 @@
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
+
+LANG_NAME_TO_CODE = {
+    # Nomi estesi e codici a tre lettere -> codice ISO 639-1
+    "italian": "it", "italiano": "it", "ita": "it",
+    "english": "en", "inglese": "en", "eng": "en",
+    "czech": "cs", "ceco": "cs", "cestina": "cs", "cze": "cs", "ces": "cs",
+    "german": "de", "tedesco": "de", "deutsch": "de", "ger": "de", "deu": "de",
+    "spanish": "es", "spagnolo": "es", "espanol": "es", "esp": "es", "spa": "es",
+    "french": "fr", "francese": "fr", "francais": "fr", "fra": "fr",
+    "romanian": "ro", "rumeno": "ro", "rom": "ro", "ron": "ro",
+    "polish": "pl", "polacco": "pl", "pol": "pl",
+    "albanian": "sq", "albanese": "sq", "alb": "sq", "sqi": "sq",
+    "hungarian": "hu", "ungherese": "hu", "hun": "hu",
+    "greek": "el", "greco": "el", "gre": "el", "ell": "el",
+    "portuguese": "pt", "portoghese": "pt", "por": "pt",
+}
+
+SHORT_LANG_CODES = {
+    "it": "it", "en": "en", "cs": "cs", "cz": "cs", "fr": "fr",
+    "es": "es", "de": "de", "ro": "ro", "pl": "pl", "el": "el",
+    "sq": "sq", "hu": "hu", "pt": "pt",
+}
+
+_LANG_INVALID_VALUES = {"none", "null", "n/a", "na", "auto", "und", "-"}
+_BCP47_RE = re.compile(r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
 
 YT_QUOTA_COSTS = {
     "videos.list": 1,
@@ -56,6 +82,43 @@ def atomic_write_json(path: str | os.PathLike, data) -> None:
                 os.remove(tmp_path)
             except OSError:
                 pass
+
+
+def _canonicalize_bcp47(low: str) -> str:
+    """Applica il casing canonico BCP-47: lingua minuscola, script Titlecase, regione MAIUSCOLA."""
+    parts = low.split("-")
+    out = [parts[0]]
+    for sub in parts[1:]:
+        if len(sub) == 4 and sub.isalpha():
+            out.append(sub.capitalize())
+        elif (len(sub) == 2 and sub.isalpha()) or (len(sub) == 3 and sub.isdigit()):
+            out.append(sub.upper())
+        else:
+            out.append(sub)
+    return "-".join(out)
+
+
+def normalize_language_code(raw, default=None):
+    """Normalizza nomi lingua e codici BCP-47 in un codice canonico (es. Italian->it, pt_br->pt-BR)."""
+    s = str(raw or "").strip().replace("_", "-")
+    if not s or s.lower() in _LANG_INVALID_VALUES:
+        return default
+    low = s.lower()
+    if low in LANG_NAME_TO_CODE:
+        return LANG_NAME_TO_CODE[low]
+    if low in SHORT_LANG_CODES:
+        return SHORT_LANG_CODES[low]
+    if _BCP47_RE.match(low):
+        return _canonicalize_bcp47(low)
+    return default
+
+
+def normalize_base_language(raw, default=None):
+    """Restituisce il codice lingua base senza sottotag region/script (es. pt-BR->pt, Italian->it)."""
+    code = normalize_language_code(raw)
+    if code:
+        return code.split("-")[0]
+    return default
 
 
 class YouTubeQuotaGuard:
