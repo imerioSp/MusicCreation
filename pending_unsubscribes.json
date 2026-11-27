@@ -846,15 +846,15 @@
   },
   {
     "id": "u_1795768153_4",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795768153,
     "account": "imerio91@gmail.com",
     "sender_name": "Sicily by Car S.p.A.",
     "sender_email": "newsletter@sbc.it",
     "sample_subject": "⚫ULTIMI GIORNI: PROMO BLACK FRIDAY 🚗",
     "reason": "Promozioni marketing autonoleggio",
-    "unsubscribe_url": "https://tr.sbc.it/e/o?q=7%3dKREUG%26C%3dB%26H%3dJYH%26I%3dDTBdGUK%26B%3dD7C5L3C9-p2oc-G2oW-n3Hb-r3BdrSDcqVGd%26r%3djXiejZcD_Ibwc_UKkZbTp.PpX%26C6%3dTBZD%26H%3dsUqRo.9z2tF6G.nIz%265%3d%26o78%3d95N3_Ibwc_Tl_Ldta_Vs_Ibwc_SqBD5B8.rDlCyJ1.72D_3ufq_C0sIzH76y8_5rdt_E7zJ7F6N_2G5C2E4.56G9_Ldta_Ws0o_Ldta_WqRDUMUEd_5rdt_EWs569_3ufq_D8D7C5L3C9-p2oc-G2oW-n3Hb-r3BdrSDcqVGd_5rdt_EWt8Y05n2l4N_5rdt_F5B_Ldta_VI0orY_Ibwc_ToaKX%265%3dVKZGWKYEb",
-    "unsubscribe_mailto": "mailto:81414.1310440.1f2a9b2e-cad9-4ad3-ab78-eb10e239d560.1.787@unsubscribe.musvc.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
