@@ -284,7 +284,7 @@ def adapt_opencode_agent_prompt(
         "conflict_resolution": "Priorità assoluta: zero marker <<<<<<< / ======= / >>>>>>> residui e sintassi valida preservando entrambi i branch.",
         "pr_fix": "Isola la causa esatta del blocco CI/merge e applica la correzione minima verificata dai test.",
         "self_heal": "Ripara solo i test o il codice rotto dall'ultima modifica senza introdurre nuovi cambiamenti.",
-        "all": "Audit selettivo ad alto impatto: concentra l'analisi sui moduli più critici rispettando il budget di tempo.",
+        "all": "Audit codice + verifica struttura file: segnala o semplifica file orfani/micro-moduli preservando gli entrypoint workflow/Vercel e rispettando il budget di tempo.",
     }
     mode_hint = mode_notes.get(str(effective_mode or "").lower(), "")
 

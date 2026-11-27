@@ -273,7 +273,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
     @patch("opencode_reviewer.post_pr_comment")
     @patch("opencode_reviewer.commit_and_push_pr_updates", return_value=(True, "push ok"))
     @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["main.py"], False))
-    @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "Fix applicato alla PR", "applied_fixes": ["Fix edge case"], "tests_reviewed": "OK", "decision_proposals": []})
+    @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "Fix applicato alla PR", "applied_fixes": ["Fix edge case"], "structure_findings": ["Accorpare tiny_helper.py in core_utils.py"], "tests_reviewed": "OK", "decision_proposals": []})
     @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 12.0))
     @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
     @patch("opencode_reviewer.get_head_subject", return_value="feat: add helper")
@@ -287,6 +287,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertTrue(res["tests_ok"])
         mock_push.assert_called_once_with("opencode/audit-1", "12")
         mock_comment.assert_called_once()
+        self.assertIn("Accorpare tiny_helper.py in core_utils.py", mock_comment.call_args.args[1])
         mock_merge.assert_called_once_with("12")
 
 
@@ -405,6 +406,56 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertEqual(acts, [])
         mock_merge.assert_called_once_with("20")
         self.assertEqual(mock_cmd.call_count, 1)
+
+
+    def test_analyze_repo_structure_detects_orphans_merge_candidates_and_protected_entrypoints(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".github" / "workflows").mkdir(parents=True)
+            (root / "tests").mkdir()
+            (root / ".git").mkdir()
+            (root / "node_modules").mkdir()
+            (root / ".github" / "workflows" / "run.yml").write_text("run: python main.py\n", encoding="utf-8")
+            (root / "main.py").write_text("import tiny_helper\nprint(tiny_helper.ping())\n", encoding="utf-8")
+            (root / "tiny_helper.py").write_text("def ping():\n    return 'ok'\n", encoding="utf-8")
+            (root / "dead_unused_module.py").write_text("def unused():\n    return 1\n", encoding="utf-8")
+            (root / "old_backup.tmp").write_text("temp", encoding="utf-8")
+            (root / ".git" / "ignored.tmp").write_text("temp", encoding="utf-8")
+            (root / "node_modules" / "dep.py").write_text("import main\n", encoding="utf-8")
+            (root / "history.json").write_text("[]", encoding="utf-8")
+            (root / "tests" / "test_main.py").write_text("import main\n", encoding="utf-8")
+
+            st = ocr.analyze_repo_structure(root)
+            self.assertIn("main.py", st["protected_entrypoints"])
+            orphan_names = [o["file"] for o in st["orphan_candidates"]]
+            merge_names = [m["file"] for m in st["merge_candidates"]]
+            self.assertIn("dead_unused_module.py", orphan_names)
+            self.assertNotIn("main.py", orphan_names)
+            self.assertIn("tiny_helper.py", merge_names)
+            self.assertIn("old_backup.tmp", st["stray_files"])
+            self.assertNotIn(".git/ignored.tmp", st["stray_files"])
+            self.assertEqual(st["total_py_count"], 3)
+            self.assertEqual(st["root_json_count"], 1)
+
+            rep = ocr.build_repo_structure_report(root)
+            self.assertIn("dead_unused_module.py", rep)
+            self.assertIn("tiny_helper.py", rep)
+            self.assertIn("main.py", rep)
+
+    def test_build_review_prompt_and_parse_report_include_structure_audit(self):
+        prompt_all = ocr.build_review_prompt("all")
+        self.assertIn("DIAGNOSTICA STRUTTURA REPOSITORY", prompt_all)
+        self.assertIn("VERIFICA DETTAGLIATA STRUTTURA FILE", prompt_all)
+        self.assertIn("structure_findings", prompt_all)
+
+        prompt_pr = ocr.build_review_prompt("pr", pr_context="DIFF PR")
+        self.assertIn("STRUTTURA DEI FILE", prompt_pr)
+
+        parsed = ocr.parse_review_report(
+            '{"summary_it":"Audit ok","applied_fixes":["Fix A"],"structure_findings":["Accorpare tiny_helper.py in core_utils.py"],"tests_reviewed":"OK","decision_proposals":[]}'
+        )
+        self.assertEqual(parsed["structure_findings"], ["Accorpare tiny_helper.py in core_utils.py"])
 
 if __name__ == "__main__":
     unittest.main()
