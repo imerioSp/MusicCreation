@@ -1,0 +1,72 @@
+import unittest
+
+from yt_description import (
+    AI_DISCLOSURE_NOTE,
+    has_ai_disclosure,
+    sanitize_youtube_description,
+)
+
+
+class TestSanitizeYoutubeDescription(unittest.TestCase):
+    def test_removes_angle_brackets_and_strips(self):
+        out = sanitize_youtube_description("  <b>Testo</b> >  ")
+        self.assertEqual(out, "bTesto/b")
+
+    def test_preserves_original_links_when_missing(self):
+        orig = "Ascolta: https://open.spotify.com/track/abc123\nAltro"
+        out = sanitize_youtube_description(
+            "Nuova descrizione SEO", original_description=orig
+        )
+        self.assertIn("https://open.spotify.com/track/abc123", out)
+        self.assertTrue(out.startswith("Nuova descrizione SEO"))
+
+    def test_does_not_duplicate_links_already_present(self):
+        url = "https://open.spotify.com/track/abc123"
+        out = sanitize_youtube_description(
+            f"Descrizione con {url}", original_description=f"Ascolta {url}"
+        )
+        self.assertEqual(out.count(url), 1)
+
+    def test_ai_disclosure_added_and_idempotent(self):
+        once = sanitize_youtube_description("Brano.", ensure_ai_disclosure=True)
+        self.assertIn(AI_DISCLOSURE_NOTE, once)
+        twice = sanitize_youtube_description(
+            f"{once}\n\nCTA", ensure_ai_disclosure=True
+        )
+        self.assertEqual(twice.lower().count("intelligenza artificiale"), 1)
+        self.assertIn("CTA", twice)
+
+    def test_ai_disclosure_skipped_when_already_present(self):
+        desc = "Contenuto creato con IA."
+        out = sanitize_youtube_description(desc, ensure_ai_disclosure=True)
+        self.assertEqual(out, desc)
+        self.assertTrue(has_ai_disclosure(desc))
+
+    def test_respects_max_chars_while_keeping_disclosure(self):
+        long_desc = "Dettagli brano. " * 1000
+        out = sanitize_youtube_description(long_desc, ensure_ai_disclosure=True)
+        self.assertLessEqual(len(out), 5000)
+        self.assertTrue(out.endswith("(AI)."))
+        self.assertIn("intelligenza artificiale", out.lower())
+
+    def test_respects_max_chars_with_links_and_disclosure(self):
+        orig = " ".join(f"https://example.com/track/{i}" for i in range(200))
+        out = sanitize_youtube_description(
+            "Descrizione " * 1000,
+            original_description=orig,
+            ensure_ai_disclosure=True,
+        )
+        self.assertLessEqual(len(out), 5000)
+        self.assertIn(AI_DISCLOSURE_NOTE, out)
+
+    def test_custom_max_chars(self):
+        out = sanitize_youtube_description("x" * 100, max_chars=10)
+        self.assertEqual(len(out), 10)
+
+    def test_empty_description_with_disclosure_returns_note(self):
+        out = sanitize_youtube_description("", ensure_ai_disclosure=True)
+        self.assertEqual(out, AI_DISCLOSURE_NOTE)
+
+
+if __name__ == "__main__":
+    unittest.main()
