@@ -24,7 +24,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.client = wh.app.test_client()
 
     def test_select_free_review_models_prioritizes_free_and_openrouter_when_set(self):
-        avail = ["opencode/big-pickle", "opencode/minimax-m2.5-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]
+        avail = ["opencode/big-pickle", "opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]
         with patch.dict(os.environ, {"OPENCODE_MODEL": "", "OPENROUTER_API_KEY": ""}):
             models = ocr.select_free_review_models(avail)
             self.assertEqual(models[0], "opencode/deepseek-v4.1-flash-free")
