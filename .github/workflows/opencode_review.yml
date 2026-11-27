@@ -1,0 +1,95 @@
+name: OpenCode Automated Code Review
+
+on:
+  schedule:
+    # Ogni giorno alle 04:00 UTC (05:00/06:00 ora italiana)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Modalità: auto | incremental | all | apply | custom"
+        required: false
+        default: "auto"
+        type: string
+      proposal_id:
+        description: "ID proposta OpenCode (solo per mode=apply)"
+        required: false
+        default: ""
+        type: string
+      selected_option:
+        description: "Chiave opzione scelta (A/B/C/custom)"
+        required: false
+        default: ""
+        type: string
+      custom_instruction:
+        description: "Istruzione libera in campo aperto"
+        required: false
+        default: ""
+        type: string
+      notify_if_empty:
+        description: "Notifica Telegram anche se 0 commit nuove (1/0)"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-opencode-review-${{ github.event.inputs.proposal_id || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  opencode_review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install flask google-genai google-api-python-client google-auth pydantic requests pillow numpy imageio-ffmpeg
+
+      - name: Install OpenCode CLI
+        run: |
+          if ! command -v opencode >/dev/null 2>&1; then
+            curl -fsSL https://opencode.ai/install | bash || npm install -g opencode-ai@latest
+          fi
+          if [ -d "$HOME/.opencode/bin" ]; then
+            echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+          fi
+          export PATH="$HOME/.opencode/bin:$PATH"
+          opencode --version || true
+
+      - name: Run OpenCode Automated Code Review
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
+          REVIEW_MODE: ${{ github.event.inputs.mode || 'auto' }}
+          PROPOSAL_ID: ${{ github.event.inputs.proposal_id || '' }}
+          SELECTED_OPTION: ${{ github.event.inputs.selected_option || '' }}
+          CUSTOM_INSTRUCTION: ${{ github.event.inputs.custom_instruction || '' }}
+          NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || '0' }}
+        run: |
+          export PATH="$HOME/.opencode/bin:$PATH"
+          python -u opencode_reviewer.py
+
+      - name: Commit & push verified changes
+        run: |
+          rm -f .opencode_review_report.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          bash scripts/git_safe_push.sh "OpenCode code review & fixes [opencode-review]"

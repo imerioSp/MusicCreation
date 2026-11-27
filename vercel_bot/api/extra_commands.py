@@ -1,3 +1,4 @@
+from api.opencode_commands import handle_review_command
 from collections import Counter
 import base64
 import html
@@ -873,6 +874,10 @@ def handle_extra_command(text, chat_id, ctx):
 
     # 7) /socialaudit
     # /ytcheck — avvia Check Express 48h / 7g / 30g
+    # /review (alias /opencode) — Code review OpenCode (incrementale, all, status, istruzione libera)
+    if cmd in ("/review", "/opencode"):
+        return handle_review_command(arg, chat_id, ctx)
+
     if cmd == "/ytcheck":
         ok, code = _gh_dispatch(owner, repo, "yt_launch_express_check.yml", gh_headers)
         if ok:

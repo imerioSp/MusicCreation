@@ -17,3 +17,4 @@ rclone.conf
 .env.*
 .venv/
 .pytest_cache/
+.opencode_review_report.json

@@ -37,6 +37,7 @@ def _http_put(url, **kwargs):
     return _HTTP_SESSION.put(url, **kwargs)
 
 from flask import Flask, request
+from api.opencode_commands import handle_opencode_callback, handle_opencode_reply_message
 from api.extra_commands import clear_read_cache, handle_extra_command
 from api.command_usage import (
     build_menu_message,
@@ -588,6 +589,9 @@ def handle_callback(call):
                 tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
         except Exception as e:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
+
+    if handle_opencode_callback(action, idea_id, call_id, chat_id, message_id, OWNER, REPO, _gh_headers(), tg_post):
         return
 
     if action == "menu_sync":
@@ -1219,6 +1223,8 @@ def webhook():
             return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}
+    if "message" in update and handle_opencode_reply_message(update["message"], OWNER, REPO, _gh_headers(), tg_post, ALLOWED_USER_ID):
+        return "OK", 200
     if "message" in update and handle_extra_message(update["message"]):
         return "OK", 200
     if "callback_query" in update:

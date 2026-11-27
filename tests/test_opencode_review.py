@@ -1,0 +1,165 @@
+import base64
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vercel_bot"))
+
+os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
+os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+os.environ.setdefault("GITHUB_TOKEN", "ghp_test")
+os.environ.setdefault("ALLOWED_USER_ID", "42")
+
+import opencode_reviewer as ocr
+from api import opencode_commands as occ
+from api import webhook as wh
+
+
+class TestOpenCodeIntegration(unittest.TestCase):
+    def setUp(self):
+        self.client = wh.app.test_client()
+
+    def test_select_free_review_models_prioritizes_free_and_openrouter_when_set(self):
+        avail = ["opencode/big-pickle", "opencode/minimax-m2.5-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]
+        with patch.dict(os.environ, {"OPENCODE_MODEL": "", "OPENROUTER_API_KEY": ""}):
+            models = ocr.select_free_review_models(avail)
+            self.assertEqual(models[0], "opencode/minimax-m2.5-free")
+            self.assertIn("opencode/big-pickle", models)
+            self.assertNotIn("openai/gpt-5", models)
+            self.assertNotIn("openrouter/qwen/qwen3-coder:free", models)
+
+        with patch.dict(os.environ, {"OPENCODE_MODEL": "", "OPENROUTER_API_KEY": "or-key"}):
+            models_or = ocr.select_free_review_models(avail)
+            self.assertIn("openrouter/qwen/qwen3-coder:free", models_or)
+
+    @patch("opencode_reviewer._git_output")
+    def test_get_unreviewed_commits_skips_bot_state_and_opencode_commits(self, mock_git):
+        mock_git.side_effect = [
+            "\n".join([
+                "aaa1111\x1fbot\x1fOpenCode code review & fixes [opencode-review]",
+                "bbb2222\x1fbot\x1fUpdate bot command usage [skip ci]",
+                "ccc3333\x1fbot\x1fUpdate yt_audit_proposals.json",
+                "ddd4444\x1fimerio\x1fFix youtube upload bug",
+            ]),
+            "yt_audit_proposals.json\nai_usage_log.json",
+            "main.py\ntests/test_main.py",
+        ]
+        commits = ocr.get_unreviewed_commits("0000000")
+        self.assertEqual(len(commits), 1)
+        self.assertEqual(commits[0]["sha"], "ddd4444")
+        self.assertEqual(commits[0]["code_files"], ["main.py", "tests/test_main.py"])
+
+    def test_parse_report_and_build_telegram_card_with_options_and_custom_button(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rep_path = Path(tmp) / ".opencode_review_report.json"
+            rep_path.write_text(
+                json.dumps({
+                    "summary_it": "Risolti 2 bug in main.py.",
+                    "applied_fixes": ["Chiusura sicura stream FFmpeg"],
+                    "tests_reviewed": "Aggiunti 2 test",
+                    "decision_proposals": [{
+                        "title": "Caching metadati YouTube",
+                        "context": "Possiamo ridurre le chiamate videos.list in 2 modi.",
+                        "options": [
+                            {"key": "A", "label": "Cache locale JSON", "description": "Zero dipendenze"},
+                            {"key": "B", "label": "SQLite leggero", "description": "Query piu rapide"},
+                        ],
+                        "recommended": "A",
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            with patch.object(ocr, "REPORT_FILE", str(rep_path)):
+                parsed = ocr.parse_review_report()
+
+        self.assertEqual(len(parsed["decision_proposals"]), 1)
+        prop = {"id": "oc_1700000000_1", **parsed["decision_proposals"][0]}
+        html_txt, markup = ocr.build_proposal_telegram_card(prop)
+        self.assertIn("oc_1700000000_1", html_txt)
+        self.assertIn("consigliata", html_txt)
+        cbs = [row[0]["callback_data"] for row in markup["inline_keyboard"]]
+        self.assertEqual(cbs, [
+            "oc_opt:oc_1700000000_1:A",
+            "oc_opt:oc_1700000000_1:B",
+            "oc_custom:oc_1700000000_1",
+            "oc_skip:oc_1700000000_1",
+        ])
+
+    @patch("api.webhook.tg_post")
+    @patch("api.opencode_commands._dispatch_opencode_workflow", return_value=(True, 204))
+    def test_review_commands_incremental_all_and_custom(self, mock_disp, mock_tg):
+        r1 = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/review"}})
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(mock_disp.call_args.args[3]["mode"], "auto")
+
+        r2 = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/review all"}})
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(mock_disp.call_args.args[3]["mode"], "all")
+
+        r3 = self.client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/opencode ottimizza i timeout HTTP"}})
+        self.assertEqual(r3.status_code, 200)
+        self.assertEqual(mock_disp.call_args.args[3]["mode"], "custom")
+        self.assertIn("ottimizza i timeout HTTP", mock_disp.call_args.args[3]["custom_instruction"])
+
+    @patch("api.webhook.tg_post")
+    @patch("api.opencode_commands._dispatch_opencode_workflow", return_value=(True, 204))
+    @patch("api.opencode_commands.requests.put")
+    @patch("api.opencode_commands.requests.get")
+    def test_callback_option_custom_forcereply_and_free_text_reply(self, mock_get, mock_put, mock_disp, mock_tg):
+        # Mock lettura/scrittura opencode_review_proposals.json
+        encoded = base64.b64encode(json.dumps([
+            {"id": "oc_999_1", "status": "pending", "title": "Refactor retry"}
+        ]).encode("utf-8")).decode("utf-8")
+        mock_get.return_value = MagicMock(status_code=200, json=lambda: {"content": encoded, "sha": "sha1"})
+        mock_put.return_value = MagicMock(status_code=200)
+
+        # 1) Tap su opzione B
+        resp_opt = self.client.post("/api/webhook", json={
+            "callback_query": {
+                "id": "cb1",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 55},
+                "data": "oc_opt:oc_999_1:B",
+            }
+        })
+        self.assertEqual(resp_opt.status_code, 200)
+        self.assertEqual(mock_disp.call_args.args[3]["selected_option"], "B")
+
+        # 2) Tap su "Istruzione personalizzata" -> apre ForceReply
+        mock_tg.reset_mock()
+        resp_cust = self.client.post("/api/webhook", json={
+            "callback_query": {
+                "id": "cb2",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 55},
+                "data": "oc_custom:oc_999_1",
+            }
+        })
+        self.assertEqual(resp_cust.status_code, 200)
+        send_call = next(c for c in mock_tg.call_args_list if c.args[0] == "sendMessage")
+        self.assertTrue(send_call.args[1]["reply_markup"]["force_reply"])
+        self.assertIn("oc_999_1", send_call.args[1]["text"])
+
+        # 3) Utente risponde nel campo aperto con istruzione libera
+        mock_disp.reset_mock()
+        resp_reply = self.client.post("/api/webhook", json={
+            "message": {
+                "from": {"id": 42},
+                "chat": {"id": 10},
+                "text": "Usa approccio A ma mantieni backoff esponenziale da 2s",
+                "reply_to_message": {"text": "✍️ Campo aperto OpenCode — Proposta oc_999_1"},
+            }
+        })
+        self.assertEqual(resp_reply.status_code, 200)
+        self.assertEqual(mock_disp.call_args.args[3]["mode"], "apply")
+        self.assertEqual(mock_disp.call_args.args[3]["proposal_id"], "oc_999_1")
+        self.assertEqual(mock_disp.call_args.args[3]["selected_option"], "custom")
+        self.assertIn("backoff esponenziale", mock_disp.call_args.args[3]["custom_instruction"])
+
+
+if __name__ == "__main__":
+    unittest.main()
