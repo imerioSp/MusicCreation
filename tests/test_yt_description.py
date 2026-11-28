@@ -27,6 +27,23 @@ class TestSanitizeYoutubeDescription(unittest.TestCase):
         )
         self.assertEqual(out.count(url), 1)
 
+    def test_preserves_link_that_is_prefix_of_another_url(self):
+        short = "https://a.com/1"
+        long = "https://a.com/12"
+        out = sanitize_youtube_description(
+            f"Ascolta {long}", original_description=f"{short} {long}"
+        )
+        self.assertIn(long, out)
+        self.assertTrue(out.endswith(short))
+
+    def test_does_not_duplicate_link_followed_by_punctuation(self):
+        url = "https://a.com/1"
+        out = sanitize_youtube_description(
+            f"Ascolta {url}.", original_description=f"Orig {url}"
+        )
+        self.assertNotIn("Links:", out)
+        self.assertEqual(out, f"Ascolta {url}.")
+
     def test_ai_disclosure_added_and_idempotent(self):
         once = sanitize_youtube_description("Brano.", ensure_ai_disclosure=True)
         self.assertIn(AI_DISCLOSURE_NOTE, once)

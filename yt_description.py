@@ -28,6 +28,21 @@ AI_DISCLOSURE_MARKERS = (
 
 URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 
+_URL_TERMINATORS = frozenset(" \t\r\n<>\"')]}.,;:!?")
+
+
+def _url_present(body: str, url: str) -> bool:
+    """True se ``url`` compare in ``body`` come link completo, non come prefisso di un URL piu lungo."""
+    start = 0
+    while True:
+        idx = body.find(url, start)
+        if idx == -1:
+            return False
+        end = idx + len(url)
+        if end >= len(body) or body[end] in _URL_TERMINATORS:
+            return True
+        start = idx + 1
+
 
 def has_ai_disclosure(text) -> bool:
     """True se il testo contiene gia una disclosure AI riconosciuta."""
@@ -80,7 +95,7 @@ def sanitize_youtube_description(
         blocks = []
         if ensure_ai_disclosure and not has_ai_disclosure(body):
             blocks.append(AI_DISCLOSURE_NOTE)
-        missing = [url for url in orig_urls if url not in body]
+        missing = [url for url in orig_urls if not _url_present(body, url)]
         if missing:
             blocks.append("Links:\n" + "\n".join(missing))
         new_suffix = "\n\n".join(blocks)
