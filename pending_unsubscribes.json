@@ -1015,15 +1015,15 @@
   },
   {
     "id": "u_1795848217_6",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795848217,
     "account": "spimaiproject@gmail.com",
     "sender_name": "One Submit",
     "sender_email": "info@one-submit.com",
     "sample_subject": "Black Friday on One Submit!!",
     "reason": "Piattaforma promo musicale (One Submit) – Black Friday.",
-    "unsubscribe_url": "https://u27671173.ct.sendgrid.net/u/1/27671173.E3JOJkmr3MtfCzRVMK6LPTuYiJt_xOSbug6TwFqE7PpoMDAwdTAwMF6oUKzaI2fRwVqBUgn-aLfbnvJJN-wB9-_ywQIdKAS8j1CVD5ppxj5GsFhaCkmZEKJ4rGxy0Y9gJwyjg7H87NRW_O0ZzU9rMKsR9-y7Yl-4L-5zSm6Q3rdZabSpf07-zmKjmYiuaJe8l7nnshBDXeFVYMvmy3owkgcFYedotH59B9EUrn3dxMhHO7AvfRfr2ww9Gei7qU03uTjojlnRxB9tbB2JI5rtN8Kc3t5CCGIUwLXONiHvfd7wVkLTa8TQ_eXgs3kGoo87iXoagzJ7ZKCN0Wm5KqvIaOdohhhvk13a",
-    "unsubscribe_mailto": "mailto:unsubscribe@em6418.one-submit.com?subject=27671173.KTEDUouyAaqFU98NdCN-wHvWq5MLjI1hbfEUmMiVQDhoMDAwdTAwMOrLPiSd7jq_Hs3YUeFb2nFBjKSeAKCNxmAtNA1pmQm8ZEuujBABTQYDAeXVt27YMXaGyT1tmoVVfPOarvLYDko13CbAR41_wL3xQmFyiVmLE3LOKiwxpfWOe5Y4puyVBg==",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
