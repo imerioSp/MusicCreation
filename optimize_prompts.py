@@ -12,6 +12,7 @@ from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
 import ai_config
 from core_utils import load_json, save_json
+from state_paths import state_path
 import yt_analytics_client as ytac
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
@@ -19,8 +20,8 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
 
-HISTORY_FILE = "history.json"
-PROMPTS_FILE = "prompts.json"
+HISTORY_FILE = state_path("history.json")
+PROMPTS_FILE = state_path("prompts.json")
 TEXT_MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)

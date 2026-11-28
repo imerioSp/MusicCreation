@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Any
 
 from core_utils import atomic_write_json, load_json_safe
+from state_paths import state_path
 
-QUALITY_HISTORY_FILE = "ai_quality_history.json"
+QUALITY_HISTORY_FILE = state_path("ai_quality_history.json")
 MAX_RECENT_RUNS = 120
 
 _REFUSAL_RE = re.compile(

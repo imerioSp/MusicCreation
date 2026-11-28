@@ -4,6 +4,8 @@ import re
 import tempfile
 from pathlib import Path
 
+from state_paths import get_state_dir, state_path  # noqa: F401  (re-export per compatibilità)
+
 LANG_NAME_TO_CODE = {
     # Nomi estesi e codici a tre lettere -> codice ISO 639-1
     "italian": "it", "italiano": "it", "ita": "it",

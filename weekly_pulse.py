@@ -4,24 +4,27 @@ import os
 from datetime import datetime, timezone
 import requests
 
+import subscriptions_tracker
+from state_paths import state_path
+
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-HISTORY_FILE = "history.json"
-PROMPTS_FILE = "prompts.json"
-GMAIL_PROMPTS_FILE = "gmail_prompts.json"
-YT_AUDIT_PROMPTS_FILE = "yt_audit_prompts.json"
-YT_AUDIT_HISTORY_FILE = "yt_audit_history.json"
-CURATORS_HISTORY_FILE = "curators_history.json"
-PENDING_EMAILS_FILE = "pending_emails.json"
-PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
-SUBSCRIPTIONS_FILE = "subscriptions.json"
-YT_PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
-PENDING_REPLIES_FILE = "pending_comment_replies.json"
-SOCIAL_AUDIT_PROMPTS_FILE = "social_audit_prompts.json"
-SOCIAL_AUDIT_PROPOSALS_FILE = "social_audit_proposals.json"
-SCHEDULER_PROFILE_FILE = "scheduler_profile.json"
-AI_USAGE_LOG_FILE = "ai_usage_log.json"
+HISTORY_FILE = state_path("history.json")
+PROMPTS_FILE = state_path("prompts.json")
+GMAIL_PROMPTS_FILE = state_path("gmail_prompts.json")
+YT_AUDIT_PROMPTS_FILE = state_path("yt_audit_prompts.json")
+YT_AUDIT_HISTORY_FILE = state_path("yt_audit_history.json")
+CURATORS_HISTORY_FILE = state_path("curators_history.json")
+PENDING_EMAILS_FILE = state_path("pending_emails.json")
+PENDING_UNSUBS_FILE = state_path("pending_unsubscribes.json")
+SUBSCRIPTIONS_FILE = state_path("subscriptions.json")
+YT_PLAYLIST_PROPOSALS_FILE = state_path("yt_playlist_proposals.json")
+PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
+SOCIAL_AUDIT_PROMPTS_FILE = state_path("social_audit_prompts.json")
+SOCIAL_AUDIT_PROPOSALS_FILE = state_path("social_audit_proposals.json")
+SCHEDULER_PROFILE_FILE = state_path("scheduler_profile.json")
+AI_USAGE_LOG_FILE = state_path("ai_usage_log.json")
 
 
 def _load_json(path: str, default):
@@ -35,17 +38,8 @@ def _load_json(path: str, default):
 
 
 def _sub_monthly_eur(sub: dict) -> float:
-    amt = float(sub.get("amount_eur") or 0.0)
-    freq = str(sub.get("frequency", "monthly")).lower()
-    if freq == "yearly":
-        return amt / 12.0
-    if freq == "quarterly":
-        return amt / 3.0
-    if freq == "weekly":
-        return amt * 4.33
-    if freq == "monthly":
-        return amt
-    return 0.0
+    """Wrapper retrocompatibile: usa l'unica implementazione in subscriptions_tracker."""
+    return subscriptions_tracker.monthly_cost_eur(sub)
 
 
 def build_weekly_pulse_html() -> str:

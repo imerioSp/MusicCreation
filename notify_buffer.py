@@ -122,9 +122,13 @@ def get_drive_files(folder_name: str) -> list[dict]:
 
 def drive_direct_url(folder_name: str, file_obj: dict) -> str:
     """Abilita la condivisione link via rclone (se necessario) e restituisce l'URL diretto per Buffer."""
+    name = str((file_obj or {}).get("Name") or "").strip()
+    file_id = str((file_obj or {}).get("ID") or "").strip()
+    if not name or not file_id:
+        return ""
     try:
         subprocess.run(
-            ["rclone", "link", f"gdrive:suno_viral_agent/{folder_name}/{file_obj['Name']}"],
+            ["rclone", "link", f"gdrive:suno_viral_agent/{folder_name}/{name}"],
             check=False,
             capture_output=True,
             text=True,
@@ -132,7 +136,11 @@ def drive_direct_url(folder_name: str, file_obj: dict) -> str:
         )
     except Exception:
         pass
-    return f"https://drive.google.com/uc?export=download&id={file_obj['ID']}"
+    return f"https://drive.google.com/uc?export=download&id={file_id}"
+
+
+def _drive_file_name(file_obj: dict) -> str:
+    return str((file_obj or {}).get("Name") or "").strip().lower()
 
 
 def find_drive_file(
@@ -141,15 +149,16 @@ def find_drive_file(
     exts: tuple[str, ...],
     allow_fallback: bool = True,
 ) -> dict | None:
+    entries = [f for f in files or [] if _drive_file_name(f)]
     for kw in keywords:
-        for f in files:
-            name = f["Name"].lower()
+        for f in entries:
+            name = _drive_file_name(f)
             if name.endswith(exts) and kw in name:
                 return f
     if not allow_fallback:
         return None
-    for f in files:
-        if f["Name"].lower().endswith(exts):
+    for f in entries:
+        if _drive_file_name(f).endswith(exts):
             return f
     return None
 

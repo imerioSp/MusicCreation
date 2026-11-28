@@ -4,8 +4,9 @@ import json
 from core_utils import atomic_write_json
 import os
 import requests
+from state_paths import state_path
 
-USAGE_LOG_FILE = "ai_usage_log.json"
+USAGE_LOG_FILE = state_path("ai_usage_log.json")
 
 # Tariffe indicative per 1 milione di token (USD), sovrascrivibili via env
 DEFAULT_RATES_PER_1M = {

@@ -3,11 +3,12 @@ import os
 from datetime import datetime, timezone
 
 import yt_audit_common as yac
+from state_paths import state_path
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
-PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
+PLAYLIST_PROPOSALS_FILE = state_path("yt_playlist_proposals.json")
 
 
 def apply_playlist_proposal(proposal: dict) -> dict:

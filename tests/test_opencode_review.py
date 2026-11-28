@@ -574,5 +574,120 @@ class TestOpenCodeIntegration(unittest.TestCase):
         mock_approve.assert_called_once()
         mock_merge.assert_called_once_with("55")
 
+class TestDirectGeminiApiFallback(unittest.TestCase):
+    def setUp(self):
+        self._report_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._report_dir.cleanup)
+        report_patcher = patch.object(
+            ocr, "REPORT_FILE", str(Path(self._report_dir.name) / ".opencode_review_report.json")
+        )
+        report_patcher.start()
+        self.addCleanup(report_patcher.stop)
+
+    @staticmethod
+    def _gemini_response(text: str | None):
+        parts = [{"text": text}] if text is not None else []
+        payload = {"candidates": [{"content": {"parts": parts}}]}
+        raw = json.dumps(payload).encode("utf-8")
+
+        class _Resp:
+            def read(self):
+                return raw
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        return _Resp()
+
+    def test_never_passes_gemini_into_opencode_cli_and_uses_direct_gemini_api(self):
+        import subprocess
+        import urllib.request
+
+        cli_calls = []
+
+        def fake_run_cmd(cmd, timeout=60, env=None):
+            cli_calls.append((list(cmd), dict(env or {})))
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="rate limited")
+
+        seen_urls = []
+
+        def fake_urlopen(req, timeout=90):
+            seen_urls.append(req.full_url)
+            report = {
+                "summary_it": "Review completata via API diretta Gemini",
+                "applied_fixes": [],
+                "structure_findings": [],
+                "tests_reviewed": "OK",
+                "decision_proposals": [],
+            }
+            return self._gemini_response(json.dumps(report))
+
+        with patch.dict(
+            os.environ,
+            {
+                "GOOGLE_API_KEY": "fake-google-key",
+                "GEMINI_API_KEY": "fake-google-key",
+                "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1",
+            },
+            clear=False,
+        ):
+            with patch.object(ocr, "_run_cmd", side_effect=fake_run_cmd), \
+                 patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
+                ok, used, _out, _dur = ocr.run_opencode_with_fallback(
+                    "Fai code review",
+                    ["opencode/deepseek-v4.1-flash-free", "google/gemini-3.8-flash"],
+                    "opencode",
+                    allow_gemini_fallback=True,
+                )
+
+        self.assertTrue(ok)
+        self.assertEqual(used, "gemini-api/gemini-3.8-flash")
+        self.assertEqual(len(cli_calls), 1)
+        self.assertNotIn("gemini", " ".join(cli_calls[0][0]).lower())
+        self.assertNotIn("GEMINI_API_KEY", cli_calls[0][1])
+        self.assertTrue(
+            any("generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" in u for u in seen_urls)
+        )
+        self.assertTrue(os.path.exists(ocr.REPORT_FILE))
+
+    def test_empty_gemini_response_records_failure_and_keeps_cli_error(self):
+        import subprocess
+        import urllib.request
+
+        state = {"model_stats": {}}
+        with patch.dict(
+            os.environ,
+            {"GOOGLE_API_KEY": "fake-google-key", "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1"},
+            clear=False,
+        ), \
+             patch.object(
+                 ocr,
+                 "_run_cmd",
+                 return_value=subprocess.CompletedProcess([], 1, stdout="", stderr="429 cli"),
+             ), \
+             patch.object(
+                 urllib.request,
+                 "urlopen",
+                 return_value=self._gemini_response(None),
+             ):
+            ok, used, err, _dur = ocr.run_opencode_with_fallback(
+                "Fai code review",
+                ["opencode/deepseek-v4.1-flash-free"],
+                "opencode",
+                state=state,
+                allow_gemini_fallback=True,
+            )
+
+        self.assertFalse(ok)
+        self.assertEqual(used, "")
+        self.assertIn("429 cli", err)
+        rec = state["model_stats"]["gemini-api/gemini-3.8-flash"]
+        self.assertEqual(rec["failures"], 1)
+        self.assertIn("risposta vuota", rec["last_error"])
+
+
 if __name__ == "__main__":
     unittest.main()

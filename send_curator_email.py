@@ -11,6 +11,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 from core_utils import atomic_write_json
+from state_paths import state_path
 
 MAIL_ID = os.environ["MAIL_ID"].strip()
 CLIENT_ID = os.environ["GMAIL_CLIENT_ID"]
@@ -25,7 +26,7 @@ TOKENS = {
     "itphonk0@gmail.com": os.environ.get("GMAIL_REFRESH_ITPHONK", ""),
 }
 
-PENDING_FILE = "pending_emails.json"
+PENDING_FILE = state_path("pending_emails.json")
 
 
 def get_gmail_service(account):
