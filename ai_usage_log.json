@@ -685,5 +685,55 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-11-28T19:27:20.685916+00:00",
+    "calls": 3,
+    "input_tokens": 2183,
+    "output_tokens": 6244,
+    "cached_tokens": 0,
+    "total_tokens": 8427,
+    "cost_usd": 0.07062,
+    "cost_eur": 0.06497,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 1,
+        "in_tokens": 1381,
+        "out_tokens": 1173,
+        "cached_tokens": 0,
+        "total_tokens": 2554,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 139,
+        "out_tokens": 1526,
+        "cached_tokens": 0,
+        "total_tokens": 1665,
+        "cost_usd": 0.02062,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01897
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 663,
+        "out_tokens": 3545,
+        "cached_tokens": 0,
+        "total_tokens": 4208,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
   }
 ]
