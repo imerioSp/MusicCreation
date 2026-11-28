@@ -13,6 +13,7 @@ from pathlib import Path
 import requests
 
 import ai_quality_tracker
+import free_ai_router
 import prompt_adapter
 
 from core_utils import atomic_write_json, load_json_safe
@@ -836,7 +837,16 @@ def record_model_outcome(
             rec["last_error"] = str(error_msg)[:140]
 
     _m_str = str(model_id or '')
-    _prov = 'gemini' if _m_str.startswith('google/') else ('opencode_go' if _m_str.startswith('opencode-go/') else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free'))
+    if _m_str.startswith('google/'):
+        _prov = 'gemini'
+    elif _m_str.startswith('opencode-go/'):
+        _prov = 'opencode_go'
+    elif _m_str in OPENCODE_CHEAP_CODE_FALLBACK_MODELS:
+        _prov = 'opencode_cheap'
+    elif _m_str.startswith('opencode/'):
+        _prov = 'opencode_free'
+    else:
+        _prov = 'openrouter_free'
     _prof = prompt_adapter.detect_model_profile(_m_str, task_kind='code_review', provider=_prov)['name']
     _q, _iss = ai_quality_tracker.evaluate_code_review_quality(ok=ok, tests_ok=tests_ok, duration_s=duration_s, had_error=bool(error_msg))
     ai_quality_tracker.record_run(
@@ -968,19 +978,13 @@ VINCOLI CRITICI:
 
 
 OPENCODE_GO_CODE_FALLBACK_MODELS = [
-    "opencode-go/glm-5.3-flash",
-    "opencode-go/kimi-k2.7-code",
-    "opencode-go/deepseek-v4.1-flash",
-    "opencode-go/qwen3.8-flash",
-    "opencode-go/kimi-k3",
+    f"opencode-go/{m}" for m in free_ai_router.OPENCODE_GO_FALLBACK_MODELS
+    if m != "deepseek-v4-pro"
 ]
 
 OPENCODE_CHEAP_CODE_FALLBACK_MODELS = [
-    "opencode/gpt-6-luna",
-    "opencode/claude-haiku-5.5",
-    "opencode/glm-5.3-flash",
-    "opencode/qwen3.8-flash",
-    "opencode/deepseek-v4.1-flash",
+    f"opencode/{m}" for m in free_ai_router.OPENCODE_CHEAP_PAID_MODELS
+    if m != "minimax-m3"
 ]
 
 GEMINI_CODE_FALLBACK_MODELS = [
@@ -1026,7 +1030,8 @@ def run_opencode_with_fallback(
     Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello:
       1) OpenCode Free
       2) OpenRouter Free
-      3) Gemini (solo come ultimo fallback se tutti i modelli free falliscono).
+      3) OpenCode Go (incluso nell'abbonamento) e OpenCode economico (se abilitati)
+      4) Gemini (solo come ultimo fallback se tutti i modelli precedenti falliscono).
     """
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')

@@ -60,10 +60,10 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
                 effective_mode="pr",
             )
         self.assertTrue(ok)
-        self.assertEqual(used, "google/gemini-2.5-flash")
+        self.assertEqual(used, "google/gemini-3.8-flash")
         self.assertEqual(mock_cmd.call_args_list[0].args[0][3], "opencode/deepseek-v4.1-flash-free")
         self.assertEqual(mock_cmd.call_args_list[1].args[0][3], "openrouter/qwen/qwen3-coder:free")
-        self.assertEqual(mock_cmd.call_args_list[2].args[0][3], "google/gemini-2.5-flash")
+        self.assertEqual(mock_cmd.call_args_list[2].args[0][3], "google/gemini-3.8-flash")
 
     def test_text_logic_priority_openrouter_then_opencode_then_gemini(self):
         self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])

@@ -651,7 +651,7 @@ def discover_opencode_cheap_paid_models(max_models: int = 4) -> list[str]:
     override = os.environ.get("OPENCODE_CHEAP_MODEL", "").strip()
     picked = list(OPENCODE_CHEAP_PAID_MODELS[:max_models])
     if override:
-        clean_ov = override.split("/", 1)[1] if override.startswith("opencode/") else override
+        clean_ov = override.split("/", 1)[1] if override.startswith(("opencode-cheap/", "opencode/")) else override
         return [clean_ov] + [m for m in picked if m != clean_ov]
     return picked
 
@@ -1132,9 +1132,16 @@ def _call_openai_compatible(
         raise
 
     usage = data.get("usage") or {}
-    label_model = model_id if "/" in model_id else f"opencode/{model_id}"
-    if provider_name == "openrouter_free" and not label_model.startswith("openrouter/"):
-        label_model = f"openrouter/{model_id}"
+    if provider_name == "openrouter_free":
+        label_model = model_id if model_id.startswith("openrouter/") else f"openrouter/{model_id}"
+    elif provider_name == "opencode_go":
+        base = model_id.split("/", 1)[1] if model_id.startswith(("opencode-go/", "opencode/")) else model_id
+        label_model = f"opencode/{base}"
+    elif provider_name == "opencode_cheap":
+        base = model_id.split("/", 1)[1] if model_id.startswith(("opencode-cheap/", "opencode/")) else model_id
+        label_model = f"opencode-cheap/{base}"
+    else:
+        label_model = model_id if "/" in model_id else f"opencode/{model_id}"
 
     return UnifiedAIResponse(
         final_text,
