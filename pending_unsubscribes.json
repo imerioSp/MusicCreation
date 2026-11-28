@@ -950,15 +950,15 @@
   },
   {
     "id": "u_1795848217_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795848217,
     "account": "imerio91@gmail.com",
     "sender_name": "Hotel St.Michael Livigno",
     "sender_email": "info@hotelstmichael.it",
     "sample_subject": "Promozioni per la settimana bianca",
     "reason": "Promozioni hotel/settimana bianca (Livigno) – newsletter viaggi non essenziale.",
-    "unsubscribe_url": "https://suitemailpro.musvc3.net/e/o?q=A%3dBWKcH%26B%3dLf%26w%3dQNhDT%263%3dZ0ZGZDS%26v%3dCC3GZDWq-CoXI-bISs-9DYN-0l5ofHUqZl4E%26C%3drCsPrEMY_1qgx_CZuKj9z.AxC%26wQ%3dBTGYAY%265%3daFWIg.nCoGuI4.AxC%26r%3dK4I0AB.DsR%26m39%3dF3J4_PZsd_aj_He1Y_Rt_PZsd_ZoSKeDY.sKj9zQy.33K_1qgx_A6tPxD8Cw4_6ybp_FDxF8M4J_3N393L2.17N7_He1Y_StGm_He1Y_SrZ0ZGZDS_6ybp_Fdq17F_1qgx_B4sblSFcF3-sDGU-HhB5-ocHZ-pAn1LgD3F9j1oAmQ_6ybp_Fdr4ZG2J_6ybp_GBGX_6ybp_Fdr4bt_1qgx_B4EhIUH%26R%3d-BVMdHYNaC",
-    "unsubscribe_mailto": "mailto:37759.2103253.e4c3257c-ef85-403e-a590-bcea895c2cd1.88.10054@unsubscribe.musvc.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
