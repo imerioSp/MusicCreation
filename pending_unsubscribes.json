@@ -1028,15 +1028,15 @@
   },
   {
     "id": "u_1795848217_7",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795848217,
     "account": "spimaiproject@gmail.com",
     "sender_name": "SongTools",
     "sender_email": "social@songtools.io",
     "sample_subject": "Black Friday: 60% OFF PLAYLISTING",
     "reason": "Piattaforma promo musicale/playlisting (SongTools) – sconto Black Friday.",
-    "unsubscribe_url": "https://x6889.mjt.lu/unsub2?m=EAAACet7d0cAAc7OYtAAA8zLs78AAYCsgLcAoGOTABQoswBrCZHvZEf6Ggv-TcqEbOvfwtPVPwAUCQM&b=0d745edb&e=0e44165e&x=vuJIQRbmXWWB5E7B-JjHz72tDK2RKKUiDu_uQrAxu5A",
-    "unsubscribe_mailto": "mailto:unsub-0d745edb.x6889.0l0zzz6i996ks@bnc3.mailjet.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
