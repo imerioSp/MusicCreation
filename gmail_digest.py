@@ -234,7 +234,6 @@ def detect_distrokid_spotify(all_emails):
 
 
 def send_telegram_html(text, reply_markup=None):
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     chunks = split_telegram_chunks(sanitize_telegram_html(text))
     for idx, chunk in enumerate(chunks):
         payload = {
@@ -245,10 +244,11 @@ def send_telegram_html(text, reply_markup=None):
         }
         if reply_markup and idx == len(chunks) - 1:
             payload["reply_markup"] = reply_markup
-        r = requests.post(url, json=payload, timeout=15)
-        if not r.ok:
+        try:
+            _post_telegram_resilient("sendMessage", payload)
+        except requests.exceptions.HTTPError:
             payload.pop("parse_mode", None)
-            requests.post(url, json=payload, timeout=15)
+            _post_telegram_resilient("sendMessage", payload)
 
 
 
@@ -905,6 +905,11 @@ def _post_telegram_resilient(method: str, payload: dict, retries: int = 4) -> di
                 return {"ok": True}
         except (requests.exceptions.RequestException, ConnectionResetError, OSError) as exc:
             last_exc = exc
+            resp = getattr(exc, "response", None)
+            status = getattr(resp, "status_code", None)
+            # Non ritentare su errori HTTP non transitori (4xx diversi da 429).
+            if status is not None and status not in (429, 500, 502, 503, 504):
+                raise
             if attempt < retries:
                 delay = min(12, 2 * attempt)
                 print(f"[Telegram Digest] Reset/errore rete ({exc.__class__.__name__}), retry {attempt}/{retries} tra {delay}s...")
