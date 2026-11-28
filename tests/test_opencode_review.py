@@ -283,9 +283,10 @@ class TestOpenCodeIntegration(unittest.TestCase):
     @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "Fix applicato alla PR", "applied_fixes": ["Fix edge case"], "structure_findings": ["Accorpare tiny_helper.py in core_utils.py"], "tests_reviewed": "OK", "decision_proposals": []})
     @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 12.0))
     @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
+    @patch("opencode_reviewer.resolve_pr_conflicts_if_needed", return_value=(False, True, ""))
     @patch("opencode_reviewer.get_head_subject", return_value="feat: add helper")
     def test_run_pr_review_cycle_applies_fix_pushes_and_merges(
-        self, _subj, _diff, _run, _parse, _verify, mock_push, mock_comment, _approve, mock_merge
+        self, _subj, _conf, _diff, _run, _parse, _verify, mock_push, mock_comment, _approve, mock_merge
     ):
         state = {}
         with patch.dict(os.environ, {"TESTING": "1", "OPENCODE_LLM_ROUTER": "0", "OPENROUTER_API_KEY": ""}):
@@ -463,6 +464,59 @@ class TestOpenCodeIntegration(unittest.TestCase):
             '{"summary_it":"Audit ok","applied_fixes":["Fix A"],"structure_findings":["Accorpare tiny_helper.py in core_utils.py"],"tests_reviewed":"OK","decision_proposals":[]}'
         )
         self.assertEqual(parsed["structure_findings"], ["Accorpare tiny_helper.py in core_utils.py"])
+
+
+    @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["core_utils.py"], False))
+    @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 9.0))
+    def test_auto_apply_recommended_proposals_applies_recommended_option_without_waiting(self, mock_run, _verify):
+        props = [
+            {
+                "title": "Unifica helper JSON",
+                "context": "Riduci duplicazione tra moduli",
+                "options": [
+                    {"key": "A", "label": "Sposta in core_utils", "description": "Più semplice"},
+                    {"key": "B", "label": "Crea nuovo package", "description": "Più verboso"},
+                ],
+                "recommended": "A",
+            }
+        ]
+        state = {}
+        applied, failed, changed = ocr.auto_apply_recommended_proposals(
+            props,
+            used_model="opencode/deepseek-v4.1-flash-free",
+            free_models=["opencode/deepseek-v4.1-flash-free"],
+            opencode_bin="opencode",
+            state=state,
+            commit_each_on_branch=False,
+        )
+        self.assertEqual(len(applied), 1)
+        self.assertEqual(failed, [])
+        self.assertEqual(applied[0]["status"], "auto_applied")
+        self.assertEqual(applied[0]["selected_option"], "A")
+        self.assertEqual(changed, ["core_utils.py"])
+        self.assertIn("OPZIONE SCELTA DALL'UTENTE: A", mock_run.call_args.args[0])
+
+    @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
+    @patch("opencode_reviewer.approve_pull_request", return_value=(True, "approved"))
+    @patch("opencode_reviewer.post_pr_comment")
+    @patch("opencode_reviewer.run_unit_tests_gate", return_value=(True, "OK"))
+    @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", [], False))
+    @patch("opencode_reviewer.parse_review_report", return_value={"summary_it": "PR pronta", "applied_fixes": [], "structure_findings": [], "tests_reviewed": "OK", "decision_proposals": []})
+    @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 8.0))
+    @patch("opencode_reviewer.build_pr_diff_context", return_value=("PR DIFF", ["main.py"]))
+    @patch("opencode_reviewer.resolve_pr_conflicts_if_needed", return_value=(True, True, "Conflitti risolti"))
+    @patch("opencode_reviewer.get_head_subject", return_value="feat: update")
+    def test_run_pr_review_cycle_resolves_conflicts_approves_and_merges(
+        self, _subj, mock_conf, _diff, _run, _parse, _verify, _gate, _comment, mock_approve, mock_merge
+    ):
+        with patch.dict(os.environ, {"TESTING": "1", "OPENCODE_LLM_ROUTER": "0", "OPENROUTER_API_KEY": ""}):
+            res = ocr.run_pr_review_cycle("55", "feat/x", "main", {}, "opencode", ["opencode/deepseek-v4.1-flash-free"])
+        self.assertTrue(res["conflicts_resolved"])
+        self.assertTrue(res["approved"])
+        self.assertTrue(res["merged"])
+        mock_conf.assert_called_once()
+        mock_approve.assert_called_once()
+        mock_merge.assert_called_once_with("55")
 
 if __name__ == "__main__":
     unittest.main()

@@ -188,6 +188,7 @@ class TestPrConflictResolver(unittest.TestCase):
         mock_comment.assert_called_once()
         self.assertEqual(state["model_stats"]["opencode/deepseek-v4.1-flash-free"]["tests_passed"], 1)
 
+    @patch("pr_conflict_resolver.ocr.approve_pull_request", return_value=(True, "approved"))
     @patch("pr_conflict_resolver.ocr.merge_pull_request", return_value=(True, "PR mergiata"))
     @patch("pr_conflict_resolver.ocr.post_pr_comment")
     @patch("pr_conflict_resolver.ocr.run_unit_tests_gate", return_value=(True, "Ran 220 tests OK"))
@@ -198,7 +199,7 @@ class TestPrConflictResolver(unittest.TestCase):
     @patch("pr_conflict_resolver.ocr._git_output", return_value="main.py")
     @patch("pr_conflict_resolver.ocr._run_cmd")
     def test_resolve_single_pr_conflict_auto_merge_when_enabled(
-        self, mock_cmd, _git_out, _oc, _parse, _markers, _syn, _tests, _comment, mock_merge
+        self, mock_cmd, _git_out, _oc, _parse, _markers, _syn, _tests, _comment, mock_merge, _mock_approve
     ):
         mock_cmd.side_effect = [
             MagicMock(returncode=0, stdout="", stderr=""),  # git fetch
