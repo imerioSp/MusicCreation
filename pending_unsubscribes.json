@@ -963,15 +963,15 @@
   },
   {
     "id": "u_1795848217_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795848217,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "SNAV Newsletter",
     "sender_email": "newsletter@snav.it",
     "sample_subject": "Black Friday SNAV: parti in 2, paga 1! 🚢",
     "reason": "Newsletter viaggi/traghetti Black Friday – promo non essenziale.",
-    "unsubscribe_url": "https://snav.musvc3.net/e/o?q=3%3dBWERHa%26z%3dQ%26y%3dWNZ%26z%3dSHUKSK%268%3dm4sQq5tV-G8MV-EaK1-JZGR-GVL4GSp2BUtT%26p%3dA153A3.I13uD6GzE_3sgp_EbuClAz.3zE%26wI%3dBSNXI%26I%3doUlTuY.pEo9wK4.3zE%26r%3dC6K03D.FsJ%26o59%3d85L4_Hbud_Sl_Jesa_Tt_Hbud_Rq3I1C9M.5x3wB4H.qEx_Jesa_Tt63G2JpFr_Hbud_RqG4JzM8_E1LwEyK.oI1P_6qdr_G6t6_6qdr_G4BVIZBY_6qdr_FVs378_3sgp_D6p2pSt3qX-J6JX-HYH3-MXDT-JTI61l3oJQm4ESqV_6qdr_FVt6Z94L_6qdr_G4B_Jesa_TJ9opZ_Hbud_SoWNZ%265%3d-WISCTNRBT",
-    "unsubscribe_mailto": "mailto:151279.145017.bbe1fcf6-6f96-497a-9832-648d61bb13f4.1.500@unsubscribe.musvc.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
