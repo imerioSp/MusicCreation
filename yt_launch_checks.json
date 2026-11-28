@@ -253,5 +253,20 @@
         "ratio_pct": 1095
       }
     }
+  },
+  "Ii4MXxnnsRQ": {
+    "channel": "spim",
+    "title": "Capitale Calabria (Hard Techno 154 BPM) – spim AI",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-11-28T14:50:38.010738+00:00",
+        "verdict": "underperforming",
+        "views": 30,
+        "vpd": 4.74,
+        "median_vpd": 32.63,
+        "ratio_pct": 15,
+        "proposal_id": "exp7d_1795877438_Ii4MXxnnsRQ"
+      }
+    }
   }
 }

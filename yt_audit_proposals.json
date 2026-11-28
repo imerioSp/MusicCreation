@@ -10354,5 +10354,108 @@
       "thumbnail_badge": "",
       "pinned_comment": "Team Trulimero o team Trulichina? 🧠"
     }
+  },
+  {
+    "id": "exp7d_1795877438_Ii4MXxnnsRQ",
+    "batch_id": "exp1795877438",
+    "source": "express_check",
+    "channel": "spim",
+    "video_id": "Ii4MXxnnsRQ",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-11-28T14:50:38.010738+00:00",
+    "preview_thumb_path": null,
+    "express_check": {
+      "stage": "7d",
+      "label": "7G",
+      "icon": "📅",
+      "focus": "SEO & Discovery Settimana 1",
+      "age_hours": 151.8,
+      "views": 30,
+      "video_vpd": 4.74,
+      "median_vpd": 32.63,
+      "ratio_pct": 15,
+      "reasons": [
+        "Views/gg sotto mediana (4.74 vs 32.63/gg, 15%)"
+      ]
+    },
+    "current": {
+      "channel": "spim",
+      "video_id": "Ii4MXxnnsRQ",
+      "title": "Capitale Calabria (Hard Techno 154 BPM) – spim AI",
+      "description": "Capitale Calabria di spim AI è l'inno Hard Techno e Hard Dance a 154 BPM che trasforma il meme più virale d'Italia in una cassa dritta devastante da rave.\n\nDimentica Roma e Milano: spazio a 909 distorte, reverse bass potente e synth Acid TB-303 ad altissima energia. Perfetta per allenamento gym, bass test e rave.\n\n🔥 Ascoltala su Spotify / Apple Music: \n🎵 Usa l'audio su TikTok / Reels: \n\nSpecifiche traccia:\n• Artista: spim AI\n• Genere: Hard Techno / Hard Dance / Rave\n• BPM: 154 BPM\n• Tonalità: F Minor\n\n#HardTechno #HardDance #Calabria #spimAI",
+      "tags": [
+        "acid rave techno",
+        "calabria meme techno",
+        "capitale calabria",
+        "car bass test",
+        "gym techno hardstyle",
+        "hard techno 154 bpm",
+        "hard techno italia",
+        "italian hard dance",
+        "la capitale d italia e calabria",
+        "musica da palestra",
+        "reverse bass",
+        "spim ai"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-11-22T07:00:06Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/Ii4MXxnnsRQ/maxresdefault.jpg",
+      "duration_s": 157,
+      "is_short": false,
+      "views": 30,
+      "likes": 1,
+      "comments": 2,
+      "views_per_day": 4.74,
+      "engagement_rate": 0.3667,
+      "diagnostic_flags": [
+        "express_7d_underperforming"
+      ],
+      "express_stage": "7d"
+    },
+    "proposed": {
+      "rationale": "Titolo senza query reale del meme e descrizione generica -> basso CTR/SEO. Allineo titolo alla query virale 'La capitale d'Italia è la Calabria' con subgenre Hard Techno esplicito.",
+      "new_title": "La Capitale d'Italia è la Calabria (Hard Techno 154 BPM) – spim AI",
+      "new_description": "La Capitale d'Italia è la Calabria: il meme più virale d'Italia diventa Hard Techno a 154 BPM con spim AI. Cassa dritta devastante, 909 distorte, reverse bass e synth Acid TB-303 da rave.\n\nDimentica Roma e Milano: energia Hard Dance pura per allenamento gym, bass test e rave.\n\n🔥 Ascoltala su Spotify / Apple Music: \n🎵 Usa l'audio su TikTok / Reels: \n\nSpecifiche traccia:\n• Artista: spim AI\n• Genere: Hard Techno / Hard Dance / Rave\n• BPM: 154 BPM\n• Tonalità: F Minor\n\n#HardTechno #Calabria #spimAI",
+      "new_tags": [
+        "capitale calabria",
+        "la capitale d italia e calabria",
+        "capitale calabria techno",
+        "calabria meme",
+        "hard techno 154 bpm",
+        "hard techno italia",
+        "italian hard dance",
+        "acid rave techno",
+        "reverse bass",
+        "gym techno hardstyle",
+        "musica da palestra",
+        "car bass test",
+        "meme techno",
+        "spim ai",
+        "hard dance rave"
+      ],
+      "new_hashtags": [
+        "HardTechno",
+        "Calabria",
+        "spimAI"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "CAPITALE CALABRIA",
+      "thumbnail_hook": "HARD TECHNO 154",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Secondo te qual è la vera capitale d'Italia? 🔥 Scrivilo nei commenti!"
+    }
   }
 ]
