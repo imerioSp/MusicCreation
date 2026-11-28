@@ -778,10 +778,10 @@
   },
   {
     "id": "oc_1795823493_1",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T23:51:33.777840+00:00",
     "mode": "apply",
-    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "model_used": "opencode/big-pickle",
     "title": "Dividere i moduli radice più grandi in package tematici",
     "context": "main.py, gmail_digest.py e yt_catalog_audit.py superano 45-70KB e mescolano I/O, parsing e logica AI. Estrarre package per dominio ridurrebbe il rischio nei futuri interventi ma richiede molti aggiornamenti di import e test.",
     "options": [
@@ -797,7 +797,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-28T06:40:36.593520+00:00"
   },
   {
     "id": "oc_1795823493_2",
@@ -821,5 +822,30 @@
     ],
     "recommended": "A",
     "selected_option": "A"
+  },
+  {
+    "id": "oc_1795848036_1",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T06:40:36.615540+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Estrarre helper puri da opencode_reviewer.py",
+    "context": "opencode_reviewer.py resta 2125 righe e mescola I/O GitHub, parsing risposte AI e scoring proposte. Un package review/ con helper puri renderebbe i test mirati senza rinominare l'entrypoint richiamato dal workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package review/ fino a nuovo ordine",
+        "description": "Estrarre in review/ parsing JSON, scoring e costruzione prompt; l'entrypoint resta invariato. Pro: test mirati. Contro: aggiornare import interni."
+      },
+      {
+        "key": "B",
+        "label": "Tenere file unico",
+        "description": "Mantenere opencode_reviewer.py intero limitandosi a riordinare le funzioni. Pro: zero import da aggiornare. Contro: resta un monolita da 2125 righe."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package review/ fino a nuovo ordine",
+    "applied_at": "2026-11-28T06:46:34.938338+00:00"
   }
 ]
