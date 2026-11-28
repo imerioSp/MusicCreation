@@ -976,14 +976,14 @@
   },
   {
     "id": "u_1795848217_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795848217,
     "account": "imerio91@gmail.com",
     "sender_name": "Giulia from Bolt",
     "sender_email": "italy@rides-marketing.bolt.eu",
     "sample_subject": "Bolt a Roma: -60% sulle prime 3 corse",
     "reason": "Marketing corse/trasporto Bolt – promo mobilità/viaggi.",
-    "unsubscribe_url": "https://customersubscriptionsproxy.live.boltsvc.net/external/subscription/oneClickUnsubscribe?token=b9151420-8708-480d-be1d-fc406ea9dbc2&brand=bolt&channel=email",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
