@@ -234,7 +234,6 @@ def detect_distrokid_spotify(all_emails):
 
 
 def send_telegram_html(text, reply_markup=None):
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     chunks = split_telegram_chunks(sanitize_telegram_html(text))
     for idx, chunk in enumerate(chunks):
         payload = {
@@ -245,10 +244,11 @@ def send_telegram_html(text, reply_markup=None):
         }
         if reply_markup and idx == len(chunks) - 1:
             payload["reply_markup"] = reply_markup
-        r = requests.post(url, json=payload, timeout=15)
-        if not r.ok:
+        try:
+            _post_telegram_resilient("sendMessage", payload)
+        except requests.exceptions.HTTPError:
             payload.pop("parse_mode", None)
-            requests.post(url, json=payload, timeout=15)
+            _post_telegram_resilient("sendMessage", payload)
 
 
 
@@ -885,6 +885,39 @@ def _run_main():
     if dk_state_changed:
         save_json(DISTROKID_PROCESSED_FILE, dk_state)
     print("Aggiornati curators_history.json, pending_emails.json e distrokid_processed.json.")
+
+def _post_telegram_resilient(method: str, payload: dict, retries: int = 4) -> dict:
+    """Invia messaggi/notifiche Telegram con retry su ConnectionResetError / SSL / timeout transitori."""
+    tg_tok = os.environ.get("TELEGRAM_TOKEN", "").strip() or globals().get("TELEGRAM_TOKEN", "")
+    url = f"https://api.telegram.org/bot{tg_tok}/{method}"
+    last_exc = None
+    for attempt in range(1, retries + 1):
+        try:
+            resp = requests.post(url, json=payload, timeout=20)
+            if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(min(12, 2 ** attempt))
+                continue
+            resp.raise_for_status()
+            try:
+                data = resp.json()
+                return data if isinstance(data, dict) else {"ok": True}
+            except Exception:
+                return {"ok": True}
+        except (requests.exceptions.RequestException, ConnectionResetError, OSError) as exc:
+            last_exc = exc
+            resp = getattr(exc, "response", None)
+            status = getattr(resp, "status_code", None)
+            # Non ritentare su errori HTTP non transitori (4xx diversi da 429).
+            if status is not None and status not in (429, 500, 502, 503, 504):
+                raise
+            if attempt < retries:
+                delay = min(12, 2 * attempt)
+                print(f"[Telegram Digest] Reset/errore rete ({exc.__class__.__name__}), retry {attempt}/{retries} tra {delay}s...")
+                time.sleep(delay)
+            else:
+                raise
+    raise RuntimeError(f"Telegram {method} fallito dopo {retries} tentativi: {last_exc}")
+
 
 if __name__ == "__main__":
     main()
