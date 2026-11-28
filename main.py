@@ -26,6 +26,7 @@ from core_utils import atomic_write_json, load_json_safe
 import shorts_retention_engine as sre
 import smart_scheduler
 from usage_tracker import RunUsageTracker
+from yt_description import sanitize_youtube_description
 import ai_config
 
 # ============================================================
@@ -956,7 +957,11 @@ def _upload_single_video(
 ):
     title = _strip_angle_brackets(title)
     description = _strip_angle_brackets(description)
-    clean_desc = _ensure_ai_disclosure_in_description(description) if contains_ai else description[:5000]
+    clean_desc = sanitize_youtube_description(
+        description,
+        ensure_ai_disclosure=contains_ai,
+        preserve_links=False,
+    )
     resolved_lang = lang_code or _resolve_lang_code(MARKET)
     clean_tags = _format_yt_tags_500(tags, max_total_chars=490, max_count=25)
 
@@ -1044,22 +1049,12 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
 
 
 def _ensure_ai_disclosure_in_description(description: str) -> str:
-    desc = str(description or "").strip()
-    low = desc.lower()
-    if (
-        "creato con ia" in low
-        or "creato con ai" in low
-        or "ai-generated" in low
-        or "strumenti di ia" in low
-        or "strumenti di intelligenza artificiale" in low
-    ):
-        return desc[:5000]
-    note = "⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI)."
-    if not desc:
-        return note[:5000]
-    # Riserva sempre lo spazio per la nota: una descrizione lunga non deve mai troncarla via.
-    max_desc = max(0, 5000 - len(note) - 2)
-    return f"{desc[:max_desc].rstrip()}\n\n{note}"
+    """Wrapper retrocompatibile: aggiunge la disclosure AI e rispetta il limite YouTube."""
+    return sanitize_youtube_description(
+        description,
+        ensure_ai_disclosure=True,
+        preserve_links=False,
+    )
 
 
 def _select_best_playlist_id(youtube, song_data: dict, channel_label: str) -> tuple[str, str]:

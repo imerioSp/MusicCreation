@@ -362,7 +362,7 @@
   },
   {
     "id": "oc_1795814848_3",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T21:27:28.632790+00:00",
     "mode": "all",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -386,7 +386,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:09:13.754306+00:00"
   },
   {
     "id": "oc_1795817315_1",
@@ -484,6 +485,28 @@
     "applied_at": "2026-11-27T22:19:52.868521+00:00"
   },
   {
+    "id": "oc_1795817353_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:13.754306+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Accorpare sanitize_title e sanitize_tags in yt_description.py",
+    "context": "Le utility di normalizzazione YouTube sono divise tra yt_audit_common.py e yt_description.py, rendendo meno ovvio dove intervenire. Coinvolti yt_audit_common.py, yt_description.py e relativi import/test.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Unico modulo yt_description",
+        "description": "Sposta title/tags nel modulo condiviso e mantiene alias in yt_audit_common. Pro: coerenza; contro: refactor medio e import da aggiornare."
+      },
+      {
+        "key": "B",
+        "label": "Solo re-export",
+        "description": "Lascia le implementazioni dove sono e aggiunge re-export. Pro: rischio minimo; contro: duplicazione logica residua."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
     "id": "oc_1795817392_1",
     "status": "pending",
     "created_at": "2026-11-27T22:09:52.836721+00:00",
@@ -501,6 +524,28 @@
         "key": "B",
         "label": "Mantenere e documentare",
         "description": "Li lascia come placeholder; nessun beneficio pratico ma nessuna modifica alla struttura."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817353_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:13.754306+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Rimuovere i file vuoti obsoleti dalla root",
+    "context": "Commento, Copertina, Miniatura e Monetizzazione sono file a 0 byte non referenziati da codice o workflow, probabilmente residui. Rischio di confondere la struttura del repo.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Eliminare i 4 file vuoti",
+        "description": "Rimozione pulita di file senza riferimenti. Pro: repo piu chiaro; contro: verificare prima eventuali usi manuali esterni."
+      },
+      {
+        "key": "B",
+        "label": "Documentarli e mantenerli",
+        "description": "Aggiunge nota nel README sul loro scopo. Pro: nessun rischio; contro: resta rumore nella root."
       }
     ],
     "recommended": "A"
