@@ -1041,15 +1041,15 @@
   },
   {
     "id": "u_1795848217_8",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795848217,
     "account": "imerio91@gmail.com",
     "sender_name": "Mediaset Infinity",
     "sender_email": "no-reply@email.mediasetinfinity.it",
     "sample_subject": "🚀 Vai oltre l’intrattenimento 🪐",
     "reason": "Newsletter promo streaming Mediaset Infinity – non essenziale.",
-    "unsubscribe_url": "https://unsubscribe.eu.spmta.com/u/r1_Z1yKdqMxJYkXvvNoFeA~~/AAAh8BA~/yTdWGBI4viSqvcLO7QL_66mVFwcdVcs3EAMpLJnB-_Z62755Ybpg1g7Q3v1Ew2ontrsqvq0ECQ3beWeiQqRRyQ~~",
-    "unsubscribe_mailto": "mailto:unsubscribe@eu.sparkpostmail.com?subject=unsubscribe%3ATUkCo0RJsTozAnV1ZxGx4vlcbDb9W_6sHSTWWeLMQB8~%7CeyAicmNwdF90byI6ICJpbWVyaW85MUBnbWFpbC5jb20iLCAidGVuYW50X2lkIjogInNwY2V1IiwgImN1c3RvbWVyX2lkIjogIjg2ODgiLCAic3ViYWNjb3VudF9pZCI6ICI4OSIsICJtZXNzYWdlX2lkIjogIjZiMDU0M2E5MDk2YjdjNTcxMzVkIiB9",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
