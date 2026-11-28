@@ -778,7 +778,7 @@
   },
   {
     "id": "oc_1795823493_1",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T23:51:33.777840+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -796,7 +796,8 @@
         "description": "Spostare solo utility condivise in un modulo core; pro: basso rischio; contro: i moduli principali restano grandi e misti."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "A"
   },
   {
     "id": "oc_1795823493_2",
