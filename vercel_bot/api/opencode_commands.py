@@ -139,7 +139,7 @@ def handle_review_command(arg: str, chat_id, ctx: dict) -> bool:
         r = requests.post(
             url,
             headers=gh_headers,
-            json={"ref": "main", "inputs": {"pr_number": pr_num, "notify_if_empty": "1", "auto_merge": "0"}},
+            json={"ref": "main", "inputs": {"pr_number": pr_num, "notify_if_empty": "1", "auto_merge": "1"}},
             timeout=10,
         )
         ok, code = (r.status_code == 204), r.status_code
