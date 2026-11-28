@@ -576,3 +576,75 @@ class TestOpenCodeIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestDirectGeminiApiFallback(unittest.TestCase):
+    def test_never_passes_gemini_into_opencode_cli_and_uses_direct_gemini_api(self):
+        import json
+        import os
+        import subprocess
+        import urllib.request
+        from unittest.mock import patch
+        import opencode_reviewer as ocr
+
+        cli_calls = []
+
+        def fake_run_cmd(cmd, timeout=60, env=None):
+            cli_calls.append((list(cmd), dict(env or {})))
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="rate limited")
+
+        class _FakeResp:
+            def __init__(self, payload_obj):
+                self._raw = json.dumps(payload_obj).encode("utf-8")
+
+            def read(self):
+                return self._raw
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        seen_urls = []
+
+        def fake_urlopen(req, timeout=90):
+            seen_urls.append(req.full_url)
+            report = {
+                "summary_it": "Review completata via API diretta Gemini",
+                "applied_fixes": [],
+                "structure_findings": [],
+                "tests_reviewed": "OK",
+                "decision_proposals": [],
+            }
+            return _FakeResp(
+                {"candidates": [{"content": {"parts": [{"text": json.dumps(report)}]}}]}
+            )
+
+        with patch.dict(
+            os.environ,
+            {
+                "GOOGLE_API_KEY": "fake-google-key",
+                "GEMINI_API_KEY": "fake-google-key",
+                "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1",
+            },
+            clear=False,
+        ):
+            with patch.object(ocr, "_run_cmd", side_effect=fake_run_cmd), \
+                 patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
+                ok, used, _out, _dur = ocr.run_opencode_with_fallback(
+                    "Fai code review",
+                    ["opencode/deepseek-v4.1-flash-free", "google/gemini-3.8-flash"],
+                    "opencode",
+                    allow_gemini_fallback=True,
+                )
+
+        self.assertTrue(ok)
+        self.assertEqual(used, "gemini-api/gemini-3.8-flash")
+        self.assertEqual(len(cli_calls), 1)
+        self.assertNotIn("gemini", " ".join(cli_calls[0][0]).lower())
+        self.assertNotIn("GEMINI_API_KEY", cli_calls[0][1])
+        self.assertTrue(
+            any("generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" in u for u in seen_urls)
+        )
+        if os.path.exists(ocr.REPORT_FILE):
+            os.remove(ocr.REPORT_FILE)

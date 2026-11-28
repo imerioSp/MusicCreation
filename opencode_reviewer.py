@@ -219,7 +219,7 @@ def fetch_openrouter_free_metadata(timeout: int = 8) -> dict[str, dict]:
 def is_free_model_id(model_id: str, has_openrouter: bool = False) -> bool:
     """Identifica se un modello e gratuito e utilizzabile con le credenziali correnti."""
     low = str(model_id or "").strip().lower()
-    if not low or "/" not in low:
+    if not low or "/" not in low or "gemini" in low or low.startswith("google/"):
         return False
     if low.startswith("opencode/"):
         return ("free" in low) or ("big-pickle" in low) or ("grok-code" in low)
@@ -786,7 +786,7 @@ def record_model_outcome(
             rec["last_error"] = str(error_msg)[:140]
 
     _m_str = str(model_id or '')
-    _prov = 'gemini' if _m_str.startswith('google/') else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free')
+    _prov = 'gemini' if _m_str.startswith(('google/', 'gemini-api/', 'gemini/')) else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free')
     _prof = prompt_adapter.detect_model_profile(_m_str, task_kind='code_review', provider=_prov)['name']
     _q, _iss = ai_quality_tracker.evaluate_code_review_quality(ok=ok, tests_ok=tests_ok, duration_s=duration_s, had_error=bool(error_msg))
     ai_quality_tracker.record_run(
@@ -918,20 +918,124 @@ VINCOLI CRITICI:
 
 
 GEMINI_CODE_FALLBACK_MODELS = [
-    "google/gemini-2.5-flash",
-    "google/gemini-3.8-flash",
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.5-flash-lite",
 ]
 
 
 def _get_gemini_code_fallback_models() -> list[str]:
-    """Ritorna i modelli Gemini di fallback finale per code review (solo se GOOGLE_API_KEY reale è presente)."""
+    """Ritorna i modelli per l'API diretta Gemini (mai passati alla CLI OpenCode)."""
     gkey = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
     if not gkey or gkey == "test-key-no-ai-calls":
         return []
     override = os.environ.get("OPENCODE_GEMINI_FALLBACK_MODEL", "").strip()
     if override:
-        return [override] + [m for m in GEMINI_CODE_FALLBACK_MODELS if m != override]
+        clean = override.split("/", 1)[-1]
+        return [clean] + [m for m in GEMINI_CODE_FALLBACK_MODELS if m != clean]
     return list(GEMINI_CODE_FALLBACK_MODELS)
+
+
+def _call_gemini_direct_api(
+    prompt: str,
+    *,
+    effective_mode: str = "pr",
+    state: dict | None = None,
+    timeout: int = 90,
+) -> tuple[bool, str, str, float]:
+    """Fallback finale: chiama direttamente l'API REST Gemini v1beta senza passare da OpenCode."""
+    import urllib.error
+    import urllib.request
+
+    api_key = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not api_key or api_key == "test-key-no-ai-calls":
+        return False, "", "GOOGLE_API_KEY non disponibile per fallback diretto Gemini", 0.0
+
+    last_err = ""
+    for raw_model in _get_gemini_code_fallback_models():
+        model_id = raw_model.split("/", 1)[-1]
+        try:
+            adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
+                f"google/{model_id}", prompt, effective_mode=effective_mode
+            )
+        except Exception:
+            adapted_prompt, prof_name = prompt, "gemini_native"
+
+        direct_prompt = (
+            f"{adapted_prompt}\n\n"
+            "MODALITA API DIRETTA GEMINI (senza shell locale): non puoi scrivere file su disco.\n"
+            f"Restituisci ESCLUSIVAMENTE l'oggetto JSON valido previsto per `{REPORT_FILE}` "
+            "(senza testo extra ne markdown)."
+        )
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_id}:generateContent"
+        )
+        payload = {
+            "contents": [{"parts": [{"text": direct_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.1,
+                "responseMimeType": "application/json",
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
+        print(f"✨ [Gemini Direct API] Fallback diretto su {model_id} [profilo: {prof_name}]")
+        t0 = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            dur = round(time.monotonic() - t0, 1)
+            parts = (
+                (data.get("candidates") or [{}])[0]
+                .get("content", {})
+                .get("parts", [])
+            )
+            text = "\n".join(str(p.get("text") or "") for p in parts if isinstance(p, dict)).strip()
+            if not text:
+                last_err = f"risposta vuota da Gemini API ({model_id})"
+                continue
+            cleaned = text
+            if "```" in cleaned:
+                chunks = cleaned.split("```")
+                if len(chunks) >= 3:
+                    cleaned = chunks[1].removeprefix("json").strip()
+            if not cleaned.startswith("{") and "{" in cleaned and "}" in cleaned:
+                cleaned = cleaned[cleaned.find("{") : cleaned.rfind("}") + 1]
+            parsed = json.loads(cleaned)
+            if not isinstance(parsed, dict):
+                raise ValueError("JSON Gemini non è un oggetto")
+            Path(REPORT_FILE).write_text(
+                json.dumps(parsed, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            return True, f"gemini-api/{model_id}", text, dur
+        except urllib.error.HTTPError as exc:
+            dur = round(time.monotonic() - t0, 1)
+            body = exc.read().decode("utf-8", errors="replace")[:200]
+            last_err = f"Gemini API HTTP {exc.code} su {model_id}: {body}"
+            print(f"⚠️ [Gemini Direct API] {last_err[:180]}")
+            if state is not None:
+                record_model_outcome(
+                    state, f"gemini-api/{model_id}", ok=False, tests_ok=False, duration_s=dur, error_msg=last_err
+                )
+        except Exception as exc:
+            dur = round(time.monotonic() - t0, 1)
+            last_err = f"Gemini API errore su {model_id}: {str(exc)[:220]}"
+            print(f"⚠️ [Gemini Direct API] {last_err[:180]}")
+            if state is not None:
+                record_model_outcome(
+                    state, f"gemini-api/{model_id}", ok=False, tests_ok=False, duration_s=dur, error_msg=last_err
+                )
+
+    return False, "", last_err or "Fallback diretto Gemini fallito", 0.0
 
 
 def run_opencode_with_fallback(
@@ -944,33 +1048,40 @@ def run_opencode_with_fallback(
     allow_gemini_fallback: bool = True,
 ) -> tuple[bool, str, str, float]:
     """
-    Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello:
-      1) OpenCode Free
-      2) OpenRouter Free
-      3) Gemini (solo come ultimo fallback se tutti i modelli free falliscono).
+    Esegue `opencode run -m <model>` solo su OpenCode/OpenRouter (mai Gemini dentro OpenCode).
+    Se tutti falliscono, usa direttamente le API REST di Gemini come ultimo fallback.
     """
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
-    gkey = (env.get("GOOGLE_API_KEY") or env.get("GEMINI_API_KEY") or "").strip()
-    if gkey and gkey != "test-key-no-ai-calls":
-        env.setdefault("GEMINI_API_KEY", gkey)
-        env.setdefault("GOOGLE_GENERATIVE_AI_API_KEY", gkey)
+    env.pop("GEMINI_API_KEY", None)
+    env.pop("GOOGLE_GENERATIVE_AI_API_KEY", None)
 
-    candidate_chain = list(models or [])
-    if allow_gemini_fallback and (
+    candidate_chain = [
+        m
+        for m in (models or [])
+        if "gemini" not in str(m).lower() and not str(m).lower().startswith("google/")
+    ]
+    if "_get_opencode_paid_code_fallback_models" in globals() and (
         os.environ.get("TESTING", "").strip() != "1"
-        or os.environ.get("OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST") == "1"
+        or os.environ.get("OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST") == "1"
     ):
-        for gm in _get_gemini_code_fallback_models():
-            if gm not in candidate_chain:
-                candidate_chain.append(gm)
+        for om in globals()["_get_opencode_paid_code_fallback_models"]():
+            if om not in candidate_chain and "gemini" not in om.lower():
+                candidate_chain.append(om)
 
     last_err = ""
+    paid_cheap = set(globals().get("OPENCODE_CHEAP_CODE_FALLBACK_MODELS", []))
     for model in candidate_chain:
         adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
             model, prompt, effective_mode=effective_mode
         )
-        tier_lbl = "fallback Gemini" if model.startswith("google/") else "free"
+        tier_lbl = (
+            "OpenCode Go"
+            if model.startswith("opencode-go/")
+            else "economico OpenCode"
+            if model in paid_cheap
+            else "free"
+        )
         print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}): {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
@@ -1003,6 +1114,18 @@ def run_opencode_with_fallback(
             print(f"⚠️ [OpenCode] Eccezione su {model}: {last_err}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
+
+    if allow_gemini_fallback and (
+        os.environ.get("TESTING", "").strip() != "1"
+        or os.environ.get("OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST") == "1"
+    ):
+        ok_gem, used_gem, out_gem, dur_gem = _call_gemini_direct_api(
+            prompt, effective_mode=effective_mode, state=state
+        )
+        if ok_gem:
+            return True, used_gem, out_gem, dur_gem
+        if out_gem:
+            last_err = out_gem
 
     return False, "", last_err, 0.0
 
