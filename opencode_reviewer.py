@@ -473,7 +473,8 @@ def build_repo_python_inventory(max_files: int = 30) -> str:
         if not path.is_file():
             continue
         try:
-            n_lines = sum(1 for _ in path.open("r", encoding="utf-8", errors="ignore"))
+            with path.open("r", encoding="utf-8", errors="ignore") as handle:
+                n_lines = sum(1 for _ in handle)
         except OSError:
             n_lines = 0
         entries.append((n_lines, path.as_posix()))
@@ -841,7 +842,7 @@ def record_model_outcome(
         _prov = 'gemini'
     elif _m_str.startswith('opencode-go/'):
         _prov = 'opencode_go'
-    elif _m_str in OPENCODE_CHEAP_CODE_FALLBACK_MODELS:
+    elif _m_str in _get_opencode_cheap_code_fallback_models():
         _prov = 'opencode_cheap'
     elif _m_str.startswith('opencode/'):
         _prov = 'opencode_free'
@@ -977,15 +978,19 @@ VINCOLI CRITICI:
 
 
 
-OPENCODE_GO_CODE_FALLBACK_MODELS = [
-    f"opencode-go/{m}" for m in free_ai_router.OPENCODE_GO_FALLBACK_MODELS
-    if m != "deepseek-v4-pro"
-]
+def _get_opencode_go_code_fallback_models() -> list[str]:
+    return [
+        f"opencode-go/{m}" for m in free_ai_router.OPENCODE_GO_FALLBACK_MODELS
+        if m != "deepseek-v4-pro"
+    ]
 
-OPENCODE_CHEAP_CODE_FALLBACK_MODELS = [
-    f"opencode/{m}" for m in free_ai_router.OPENCODE_CHEAP_PAID_MODELS
-    if m != "minimax-m3"
-]
+
+def _get_opencode_cheap_code_fallback_models() -> list[str]:
+    return [
+        f"opencode/{m}" for m in free_ai_router.OPENCODE_CHEAP_PAID_MODELS
+        if m != "minimax-m3"
+    ]
+
 
 GEMINI_CODE_FALLBACK_MODELS = [
     "google/gemini-3.8-flash",
@@ -1000,9 +1005,9 @@ def _get_opencode_paid_code_fallback_models() -> list[str]:
         return []
     out: list[str] = []
     if os.environ.get("OPENCODE_USE_GO", "1").strip().lower() not in ("0", "false", "no", "off"):
-        out.extend(OPENCODE_GO_CODE_FALLBACK_MODELS)
+        out.extend(_get_opencode_go_code_fallback_models())
     if os.environ.get("OPENCODE_ALLOW_CHEAP_PAID", "1").strip().lower() not in ("0", "false", "no", "off"):
-        out.extend(OPENCODE_CHEAP_CODE_FALLBACK_MODELS)
+        out.extend(_get_opencode_cheap_code_fallback_models())
     return out
 
 
@@ -1064,7 +1069,7 @@ def run_opencode_with_fallback(
         tier_lbl = (
             "fallback Gemini" if model.startswith("google/")
             else "OpenCode Go" if model.startswith("opencode-go/")
-            else "economico OpenCode" if model in OPENCODE_CHEAP_CODE_FALLBACK_MODELS
+            else "economico OpenCode" if model in _get_opencode_cheap_code_fallback_models()
             else "free"
         )
         print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}): {model} [profilo prompt: {prof_name}]")

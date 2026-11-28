@@ -393,13 +393,17 @@ class TestOpenCodeGoAndCheapFallback(unittest.TestCase):
 
     def test_code_fallback_lists_stay_in_sync_with_router_catalog(self):
         self.assertEqual(
-            [m.split("/", 1)[1] for m in ocr.OPENCODE_GO_CODE_FALLBACK_MODELS],
-            [m for m in far.OPENCODE_GO_FALLBACK_MODELS if m != "deepseek-v4-pro"],
+            ocr._get_opencode_go_code_fallback_models(),
+            [f"opencode-go/{m}" for m in far.OPENCODE_GO_FALLBACK_MODELS if m != "deepseek-v4-pro"],
         )
         self.assertEqual(
-            [m.split("/", 1)[1] for m in ocr.OPENCODE_CHEAP_CODE_FALLBACK_MODELS],
-            [m for m in far.OPENCODE_CHEAP_PAID_MODELS if m != "minimax-m3"],
+            ocr._get_opencode_cheap_code_fallback_models(),
+            [f"opencode/{m}" for m in far.OPENCODE_CHEAP_PAID_MODELS if m != "minimax-m3"],
         )
+        with patch.object(far, "OPENCODE_GO_FALLBACK_MODELS", ["go-a", "deepseek-v4-pro"]), \
+             patch.object(far, "OPENCODE_CHEAP_PAID_MODELS", ["cheap-a", "minimax-m3"]):
+            self.assertEqual(ocr._get_opencode_go_code_fallback_models(), ["opencode-go/go-a"])
+            self.assertEqual(ocr._get_opencode_cheap_code_fallback_models(), ["opencode/cheap-a"])
 
     def test_code_review_tracks_cheap_paid_model_as_paid_provider(self):
         with patch.object(ocr.ai_quality_tracker, "record_run") as mock_record:
