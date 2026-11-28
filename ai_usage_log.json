@@ -479,5 +479,31 @@
         "cost_eur": 0.00159
       }
     }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-28T06:43:49.158959+00:00",
+    "calls": 2,
+    "input_tokens": 18720,
+    "output_tokens": 23890,
+    "cached_tokens": 0,
+    "total_tokens": 42610,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 18720,
+        "out_tokens": 23890,
+        "cached_tokens": 0,
+        "total_tokens": 42610,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]
