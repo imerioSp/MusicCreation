@@ -4,6 +4,8 @@ import os
 from datetime import datetime, timezone
 import requests
 
+import subscriptions_tracker
+
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
@@ -35,17 +37,8 @@ def _load_json(path: str, default):
 
 
 def _sub_monthly_eur(sub: dict) -> float:
-    amt = float(sub.get("amount_eur") or 0.0)
-    freq = str(sub.get("frequency", "monthly")).lower()
-    if freq == "yearly":
-        return amt / 12.0
-    if freq == "quarterly":
-        return amt / 3.0
-    if freq == "weekly":
-        return amt * 4.33
-    if freq == "monthly":
-        return amt
-    return 0.0
+    """Wrapper retrocompatibile: usa l'unica implementazione in subscriptions_tracker."""
+    return subscriptions_tracker.monthly_cost_eur(sub)
 
 
 def build_weekly_pulse_html() -> str:
