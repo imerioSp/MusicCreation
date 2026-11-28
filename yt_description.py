@@ -55,7 +55,11 @@ def sanitize_youtube_description(
       quando un blocco di link molto grande satura il limite e farebbe
       scartare il corpo originale che la conteneva.
     """
-    limit = max(1, int(max_chars or MAX_DESCRIPTION_CHARS))
+    try:
+        limit = int(max_chars)
+    except (TypeError, ValueError):
+        limit = MAX_DESCRIPTION_CHARS
+    limit = max(1, limit)
     text = re.sub(r"[<>]", "", str(description or "")).strip()
     separator = "\n\n" if text else ""
 

@@ -99,6 +99,14 @@ class TestSanitizeYoutubeDescription(unittest.TestCase):
         out = sanitize_youtube_description("x" * 100, max_chars=10)
         self.assertEqual(len(out), 10)
 
+    def test_zero_max_chars_is_clamped_to_one(self):
+        out = sanitize_youtube_description("x" * 100, max_chars=0)
+        self.assertEqual(len(out), 1)
+
+    def test_invalid_max_chars_falls_back_to_default(self):
+        out = sanitize_youtube_description("x" * 100, max_chars="")
+        self.assertEqual(out, "x" * 100)
+
     def test_empty_description_with_disclosure_returns_note(self):
         out = sanitize_youtube_description("", ensure_ai_disclosure=True)
         self.assertEqual(out, AI_DISCLOSURE_NOTE)
