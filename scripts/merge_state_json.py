@@ -15,6 +15,7 @@ AUTO_MERGEABLE_STATE_FILES = {
     "opencode_review_proposals.json",
     "seen_comments.json",
     "ai_usage_log.json",
+    "ai_quality_history.json",
 }
 
 
@@ -183,6 +184,57 @@ def merge_usage_log(remote: list | None, local: list | None) -> list:
     return items[-200:]
 
 
+
+def merge_ai_quality_history(remote: dict | None, local: dict | None) -> dict:
+    """Fonde `ai_quality_history.json` preservando le metriche più aggiornate di entrambi i rami."""
+    r = remote if isinstance(remote, dict) else {}
+    l = local if isinstance(local, dict) else {}
+
+    def _merge_bucket(key: str) -> dict:
+        rb = r.get(key) if isinstance(r.get(key), dict) else {}
+        lb = l.get(key) if isinstance(l.get(key), dict) else {}
+        out: dict = {}
+        for k in sorted(set(rb.keys()) | set(lb.keys())):
+            rv = rb.get(k) if isinstance(rb.get(k), dict) else None
+            lv = lb.get(k) if isinstance(lb.get(k), dict) else None
+            if rv is None and lv is not None:
+                out[k] = dict(lv)
+            elif lv is None and rv is not None:
+                out[k] = dict(rv)
+            elif rv is not None and lv is not None:
+                r_runs, l_runs = int(rv.get("runs") or 0), int(lv.get("runs") or 0)
+                newer = lv if str(lv.get("last_used_at") or "") >= str(rv.get("last_used_at") or "") else rv
+                rec = dict(newer)
+                rec["runs"] = max(r_runs, l_runs)
+                if "ok_runs" in rv or "ok_runs" in lv:
+                    rec["ok_runs"] = min(rec["runs"], max(int(rv.get("ok_runs") or 0), int(lv.get("ok_runs") or 0)))
+                if "schema_failures" in rv or "schema_failures" in lv:
+                    rec["schema_failures"] = max(int(rv.get("schema_failures") or 0), int(lv.get("schema_failures") or 0))
+                out[k] = rec
+        return out
+
+    recent_items: list[dict] = []
+    seen = set()
+    for src in (r.get("recent_runs") or [], l.get("recent_runs") or []):
+        if not isinstance(src, list):
+            continue
+        for item in src:
+            if not isinstance(item, dict):
+                continue
+            sig = (str(item.get("timestamp") or ""), str(item.get("model_id") or ""), str(item.get("prompt_hash") or ""))
+            if sig not in seen:
+                seen.add(sig)
+                recent_items.append(item)
+    recent_items.sort(key=lambda x: str(x.get("timestamp") or ""))
+
+    return {
+        "updated_at": _iso_max(r.get("updated_at"), l.get("updated_at")),
+        "model_quality": _merge_bucket("model_quality"),
+        "prompt_quality": _merge_bucket("prompt_quality"),
+        "recent_runs": recent_items[-120:],
+    }
+
+
 def _git_show_stage_json(stage: int, rel_path: str) -> Any:
     proc = subprocess.run(
         ["git", "show", f":{stage}:{rel_path}"],
@@ -219,6 +271,8 @@ def resolve_git_conflict_for_state_file(rel_path: str) -> bool:
         merged = merge_seen_comments(remote_obj, local_obj)
     elif name == "ai_usage_log.json":
         merged = merge_usage_log(remote_obj, local_obj)
+    elif name == "ai_quality_history.json":
+        merged = merge_ai_quality_history(remote_obj, local_obj)
     else:
         return False
 

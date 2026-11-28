@@ -12,6 +12,7 @@ from pathlib import Path
 
 import requests
 
+import ai_quality_tracker
 import prompt_adapter
 
 from core_utils import atomic_write_json, load_json_safe
@@ -755,7 +756,9 @@ def select_best_models_runtime(
             m, effective_mode=effective_mode, context_chars=context_chars, metadata=meta
         )
         hist_delta, hist_note = _compute_history_adjustment(m, model_stats, total_runs_all, now_utc=now_utc)
-        total_score = round(cap_score + hist_delta, 2)
+        prov_tag = 'opencode_free' if m.startswith('opencode/') else 'openrouter_free'
+        q_delta = ai_quality_tracker.get_model_quality_adjustment(prov_tag, m, 'code_review')
+        total_score = round(cap_score + hist_delta + q_delta, 2)
         scored.append({
             "model": m,
             "score": total_score,
@@ -832,6 +835,21 @@ def record_model_outcome(
         if error_msg:
             rec["last_error"] = str(error_msg)[:140]
 
+    _m_str = str(model_id or '')
+    _prov = 'gemini' if _m_str.startswith('google/') else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free')
+    _prof = prompt_adapter.detect_model_profile(_m_str, task_kind='code_review', provider=_prov)['name']
+    _q, _iss = ai_quality_tracker.evaluate_code_review_quality(ok=ok, tests_ok=tests_ok, duration_s=duration_s, had_error=bool(error_msg))
+    ai_quality_tracker.record_run(
+        task_kind='code_review',
+        provider=_prov,
+        model_id=_m_str,
+        prompt_profile=_prof,
+        ok=ok and tests_ok,
+        quality_score=_q,
+        latency_s=duration_s,
+        issues=_iss,
+    )
+
 
 def build_review_prompt(
     effective_mode: str,
@@ -865,7 +883,7 @@ AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{REPORT_FILE}` CON QUES
 
 VINCOLI CRITICI:
 - NON eseguire mai `git commit`, `git push`, `gh pr` o comandi distruttivi (ci pensa l'orchestratore).
-- NON toccare né eliminare mai i file di stato runtime JSON (history.json, seen_comments.json, pending_comment_replies.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json, prompts.json).
+- NON toccare né eliminare mai i file di stato runtime JSON (history.json, seen_comments.json, pending_comment_replies.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, ai_quality_history.json, opencode_review_state.json, opencode_review_proposals.json, prompts.json).
 - NON eliminare né rinominare entrypoint richiamati da `.github/workflows/*.yml` o `vercel_bot/api/` senza aggiornare tutti i riferimenti (per riorganizzazioni grandi usa `decision_proposals`).
 - Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
 - Applica direttamente SOLO bug fix sicuri, rimozioni di file realmente morti/inutilizzati (0 riferimenti), accorpamenti di micro-helper ridondanti (aggiornando import e test) e miglioramenti ai test.
@@ -949,6 +967,23 @@ VINCOLI CRITICI:
 
 
 
+GEMINI_CODE_FALLBACK_MODELS = [
+    "google/gemini-2.5-flash",
+    "google/gemini-3.8-flash",
+]
+
+
+def _get_gemini_code_fallback_models() -> list[str]:
+    """Ritorna i modelli Gemini di fallback finale per code review (solo se GOOGLE_API_KEY reale è presente)."""
+    gkey = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not gkey or gkey == "test-key-no-ai-calls":
+        return []
+    override = os.environ.get("OPENCODE_GEMINI_FALLBACK_MODEL", "").strip()
+    if override:
+        return [override] + [m for m in GEMINI_CODE_FALLBACK_MODELS if m != override]
+    return list(GEMINI_CODE_FALLBACK_MODELS)
+
+
 def run_opencode_with_fallback(
     prompt: str,
     models: list[str],
@@ -956,17 +991,37 @@ def run_opencode_with_fallback(
     *,
     state: dict | None = None,
     effective_mode: str = "pr",
+    allow_gemini_fallback: bool = True,
 ) -> tuple[bool, str, str, float]:
-    """Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello della catena di fallback."""
+    """
+    Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello:
+      1) OpenCode Free
+      2) OpenRouter Free
+      3) Gemini (solo come ultimo fallback se tutti i modelli free falliscono).
+    """
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
-    last_err = ""
+    gkey = (env.get("GOOGLE_API_KEY") or env.get("GEMINI_API_KEY") or "").strip()
+    if gkey and gkey != "test-key-no-ai-calls":
+        env.setdefault("GEMINI_API_KEY", gkey)
+        env.setdefault("GOOGLE_GENERATIVE_AI_API_KEY", gkey)
 
-    for model in models:
+    candidate_chain = list(models or [])
+    if allow_gemini_fallback and (
+        os.environ.get("TESTING", "").strip() != "1"
+        or os.environ.get("OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST") == "1"
+    ):
+        for gm in _get_gemini_code_fallback_models():
+            if gm not in candidate_chain:
+                candidate_chain.append(gm)
+
+    last_err = ""
+    for model in candidate_chain:
         adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
             model, prompt, effective_mode=effective_mode
         )
-        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model} [profilo prompt: {prof_name}]")
+        tier_lbl = "fallback Gemini" if model.startswith("google/") else "free"
+        print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}): {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
@@ -980,29 +1035,27 @@ def run_opencode_with_fallback(
                 env=env,
             )
             dur = round(time.monotonic() - t0, 1)
-            combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
-            if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or combined):
-                return True, model, combined, dur
-            last_err = f"{model} (rc={proc.returncode}): {combined[-350:]}"
-            print(f"[!] [OpenCode] Modello {model} fallito ({dur}s): {last_err[:220]}")
+            if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or (proc.stdout or "").strip()):
+                return True, model, (proc.stdout or ""), dur
+            last_err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[:350]
+            print(f"⚠️ [OpenCode] Modello {model} non riuscito ({dur}s): {last_err[:180]}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
         except subprocess.TimeoutExpired:
-            dur = float(OPENCODE_TIMEOUT_SEC)
-            last_err = f"{model}: timeout ({OPENCODE_TIMEOUT_SEC}s)"
-            print(f"[!] [OpenCode] Timeout su {model}, passo al modello successivo...")
+            dur = round(time.monotonic() - t0, 1)
+            last_err = f"timeout dopo {OPENCODE_TIMEOUT_SEC}s su {model}"
+            print(f"⚠️ [OpenCode] {last_err}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
-        except FileNotFoundError as exc:
-            return False, "", f"CLI opencode non trovata ({exc})", 0.0
         except Exception as exc:
             dur = round(time.monotonic() - t0, 1)
-            last_err = f"{model}: {exc}"
-            print(f"[!] [OpenCode] Errore su {model}: {exc}")
+            last_err = str(exc)[:300]
+            print(f"⚠️ [OpenCode] Eccezione su {model}: {last_err}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
 
-    return False, "", last_err or "Nessun modello gratuito disponibile", 0.0
+    return False, "", last_err, 0.0
+
 
 
 def parse_review_report(stdout_text: str = "") -> dict:
