@@ -412,6 +412,23 @@ class TestOpenCodeGoAndCheapFallback(unittest.TestCase):
             )
         self.assertEqual(mock_record.call_args.kwargs["provider"], "opencode_cheap")
 
+    def test_code_review_tracks_go_model_as_paid_provider(self):
+        with patch.object(ocr.ai_quality_tracker, "record_run") as mock_record:
+            ocr.record_model_outcome(
+                {}, "opencode-go/glm-5.3-flash", ok=True, tests_ok=True, duration_s=12.0
+            )
+        self.assertEqual(mock_record.call_args.kwargs["provider"], "opencode_go")
+
+    def test_go_model_override_strips_provider_prefix(self):
+        catalog = [{"id": "glm-5.3-flash", "context_length": 200_000}]
+        with patch.dict(
+            os.environ,
+            {"OPENCODE_GO_MODEL": "opencode-go/deepseek-v4.1-flash"},
+            clear=False,
+        ), patch.object(far, "_fetch_opencode_go_catalog", return_value=catalog):
+            picked = far.discover_opencode_go_models(max_models=2)
+        self.assertEqual(picked, ["deepseek-v4.1-flash", "glm-5.3-flash"])
+
     def test_review_skips_paid_fallbacks_in_test_mode(self):
         with patch.dict(
             os.environ,

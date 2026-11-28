@@ -1122,9 +1122,7 @@ def run_opencode_with_fallback(
             model, prompt, effective_mode=effective_mode
         )
         tier_lbl = (
-            "fallback Gemini"
-            if model.startswith("google/")
-            else "OpenCode Go"
+            "OpenCode Go"
             if model.startswith("opencode-go/")
             else "economico OpenCode"
             if model in paid_cheap
