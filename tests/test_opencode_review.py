@@ -496,6 +496,65 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.assertEqual(changed, ["core_utils.py"])
         self.assertIn("OPZIONE SCELTA DALL'UTENTE: A", mock_run.call_args.args[0])
 
+    @patch("opencode_reviewer.rollback_working_tree_code")
+    @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(False, "", "boom", 1.0))
+    def test_auto_apply_rolls_back_failed_run_when_committing_on_branch(self, _run, mock_rollback):
+        props = [
+            {
+                "title": "Proposta fallita",
+                "context": "ctx",
+                "options": [
+                    {"key": "A", "label": "A", "description": ""},
+                    {"key": "B", "label": "B", "description": ""},
+                ],
+                "recommended": "A",
+            }
+        ]
+        applied, failed, changed = ocr.auto_apply_recommended_proposals(
+            props,
+            used_model="m",
+            free_models=["m"],
+            opencode_bin="opencode",
+            state={},
+            commit_each_on_branch=True,
+        )
+        self.assertEqual(applied, [])
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(changed, [])
+        mock_rollback.assert_called_once()
+
+    @patch("opencode_reviewer._run_cmd", return_value=MagicMock(returncode=0, stdout="", stderr=""))
+    @patch("opencode_reviewer._ensure_git_identity")
+    @patch("opencode_reviewer.verify_and_self_heal_tests", return_value=(True, "ok", ["core_utils.py"], False))
+    @patch("opencode_reviewer.run_opencode_with_fallback", return_value=(True, "m", "ok", 1.0))
+    def test_auto_apply_commit_uses_custom_tag(self, _run, _verify, _ident, mock_cmd):
+        props = [
+            {
+                "title": "Tag commit",
+                "context": "ctx",
+                "options": [
+                    {"key": "A", "label": "A", "description": ""},
+                    {"key": "B", "label": "B", "description": ""},
+                ],
+                "recommended": "A",
+            }
+        ]
+        ocr.auto_apply_recommended_proposals(
+            props,
+            used_model="m",
+            free_models=["m"],
+            opencode_bin="opencode",
+            state={},
+            commit_each_on_branch=True,
+            commit_tag="[opencode-pr-review]",
+        )
+        commit_calls = [
+            c for c in mock_cmd.call_args_list
+            if c.args and list(c.args[0][:2]) == ["git", "commit"]
+        ]
+        self.assertEqual(len(commit_calls), 1)
+        self.assertIn("[opencode-pr-review]", commit_calls[0].args[0][-1])
+
     @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
     @patch("opencode_reviewer.approve_pull_request", return_value=(True, "approved"))
     @patch("opencode_reviewer.post_pr_comment")

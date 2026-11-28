@@ -33,7 +33,10 @@ CUSTOM_INSTRUCTION = os.environ.get("CUSTOM_INSTRUCTION", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
 AUTO_MERGE_PR = os.environ.get("AUTO_MERGE_PR", "1").strip().lower() not in ("0", "false", "no")
 AUTO_APPLY_RECOMMENDED = os.environ.get("AUTO_APPLY_RECOMMENDED", "1").strip().lower() not in ("0", "false", "no")
-MAX_AUTO_APPLY_PROPOSALS = int(os.environ.get("MAX_AUTO_APPLY_PROPOSALS", "3"))
+try:
+    MAX_AUTO_APPLY_PROPOSALS = max(1, int(os.environ.get("MAX_AUTO_APPLY_PROPOSALS", "3")))
+except (TypeError, ValueError):
+    MAX_AUTO_APPLY_PROPOSALS = 3
 OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "240"))
 
 FALLBACK_FREE_MODELS = [
@@ -1149,26 +1152,13 @@ def create_branch_and_pull_request(
     if c_proc.returncode != 0:
         return False, "", "", f"git checkout -b fallito: {(c_proc.stderr or c_proc.stdout).strip()[:200]}"
 
-    _run_cmd(["git", "add", "-A"], timeout=30)
-    commit_proc = _run_cmd(["git", "commit", "-m", f"OpenCode {mode}: {title[:72]} [opencode-review]"], timeout=30)
-    if commit_proc.returncode != 0:
-        return False, branch_name, "", f"git commit fallito: {(commit_proc.stderr or commit_proc.stdout).strip()[:200]}"
-
-    push_proc = _run_cmd(["git", "push", "-u", "origin", branch_name], timeout=60)
-    if push_proc.returncode != 0:
-        return False, branch_name, "", f"git push branch fallito: {(push_proc.stderr or push_proc.stdout).strip()[:200]}"
-
-    pr_proc = _run_cmd(
-        ["gh", "pr", "create", "--base", base_branch, "--head", branch_name, "--title", title[:120], "--body", body[:4000]],
-        timeout=60,
+    return push_branch_and_create_pull_request(
+        branch_name,
+        title,
+        body,
+        base_branch,
+        commit_message=f"OpenCode {mode}: {title[:72]} [opencode-review]",
     )
-    if pr_proc.returncode != 0:
-        return False, branch_name, "", f"gh pr create fallito: {(pr_proc.stderr or pr_proc.stdout).strip()[:260]}"
-
-    pr_url = (pr_proc.stdout or "").strip().splitlines()[-1].strip()
-    m = re.search(r"/pull/(\d+)", pr_url)
-    pr_num = m.group(1) if m else ""
-    return True, branch_name, pr_num, pr_url
 
 
 def commit_and_push_pr_updates(pr_branch: str, pr_number: str) -> tuple[bool, str]:
@@ -1518,6 +1508,7 @@ def auto_apply_recommended_proposals(
     opencode_bin: str,
     state: dict,
     commit_each_on_branch: bool = False,
+    commit_tag: str = "[opencode-review]",
 ) -> tuple[list[dict], list[dict], list[str]]:
     """
     Applica automaticamente l'opzione `recommended` di ciascuna proposta generata dalla review
@@ -1555,6 +1546,10 @@ def auto_apply_recommended_proposals(
         )
         _cleanup_report_file()
         if not ok_run:
+            # Isola il fallimento: se i precedenti sono già committati, scarta i residui
+            # non committati così non inquinano la proposta successiva.
+            if commit_each_on_branch:
+                rollback_working_tree_code()
             prop_rec["status"] = "error"
             failed.append(prop_rec)
             continue
@@ -1569,19 +1564,24 @@ def auto_apply_recommended_proposals(
             error_msg="" if tests_ok else "auto-apply recommended tests failed",
         )
         if tests_ok and not rolled_back:
+            if commit_each_on_branch and changed:
+                _ensure_git_identity()
+                _run_cmd(["git", "add", "-A"], timeout=30)
+                c_proc = _run_cmd(
+                    ["git", "commit", "-m", f"OpenCode auto-apply ({rec_key}): {prop_rec['title'][:64]} {commit_tag}"],
+                    timeout=30,
+                )
+                if c_proc.returncode != 0:
+                    rollback_working_tree_code()
+                    prop_rec["status"] = "error"
+                    failed.append(prop_rec)
+                    continue
             prop_rec["status"] = "auto_applied"
             prop_rec["applied_at"] = datetime.now(timezone.utc).isoformat()
             prop_rec["model_used"] = apply_model
             for cf in changed:
                 if cf not in all_changed:
                     all_changed.append(cf)
-            if commit_each_on_branch and changed:
-                _ensure_git_identity()
-                _run_cmd(["git", "add", "-A"], timeout=30)
-                _run_cmd(
-                    ["git", "commit", "-m", f"OpenCode auto-apply ({rec_key}): {prop_rec['title'][:64]} [opencode-review]"],
-                    timeout=30,
-                )
             applied.append(prop_rec)
         else:
             prop_rec["status"] = "error"
@@ -1595,13 +1595,18 @@ def push_branch_and_create_pull_request(
     title: str,
     body: str,
     base_branch: str = "main",
+    *,
+    commit_message: str = "",
 ) -> tuple[bool, str, str, str]:
     """Pusha un branch dedicato già creato/committato e apre la Pull Request verso `base_branch`."""
     _ensure_git_identity()
     _cleanup_report_file()
     _run_cmd(["git", "add", "-A"], timeout=30)
     if _run_cmd(["git", "diff", "--staged", "--quiet"], timeout=15).returncode != 0:
-        _run_cmd(["git", "commit", "-m", f"OpenCode update: {title[:72]} [opencode-review]"], timeout=30)
+        msg = commit_message or f"OpenCode update: {title[:72]} [opencode-review]"
+        c_proc = _run_cmd(["git", "commit", "-m", msg], timeout=30)
+        if c_proc.returncode != 0:
+            return False, branch_name, "", f"git commit fallito: {(c_proc.stderr or c_proc.stdout).strip()[:200]}"
 
     push_proc = _run_cmd(["git", "push", "-u", "origin", branch_name], timeout=60)
     if push_proc.returncode != 0:
@@ -1711,6 +1716,7 @@ def run_pr_review_cycle(
             opencode_bin=opencode_bin,
             state=state,
             commit_each_on_branch=True,
+            commit_tag="[opencode-pr-review]",
         )
         if extra_changed:
             for cf in extra_changed:
