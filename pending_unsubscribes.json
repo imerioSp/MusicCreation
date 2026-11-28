@@ -1054,14 +1054,14 @@
   },
   {
     "id": "u_1795877215_1",
-    "status": "approved",
+    "status": "manual_link_sent",
     "timestamp": 1795877215,
     "account": "imerio91@gmail.com",
     "sender_name": "The Flight Club",
     "sender_email": "info@theflightclub.it",
     "sample_subject": "ALOHA!!! è il momento di iniziare a pensare come \"bruciare\" i punti per le prossime vacazne",
     "reason": "Newsletter di viaggi e tessera fedeltà (The Flight Club): contenuti su voli, wifi in aereo e punti, non essenziale per le attività operative.",
-    "unsubscribe_url": "https://www.theflightclub.it/wp-admin/admin-ajax.php?action=tnp&na=ocu&nk=4582-1796461902.1c1dd54baaff0b8118af0e244ed1e4b0&nek=270-",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
