@@ -4,12 +4,13 @@ from datetime import datetime, timezone
 import requests
 
 from core_utils import load_json, save_json
+from state_paths import state_path
 import notify_buffer as nb
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
-PROPOSALS_FILE = "social_audit_proposals.json"
+PROPOSALS_FILE = state_path("social_audit_proposals.json")
 
 
 def notify_tg(text: str):

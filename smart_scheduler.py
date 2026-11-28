@@ -7,8 +7,9 @@ import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from core_utils import atomic_write_json
+from state_paths import state_path
 
-SCHEDULER_PROFILE_FILE = "scheduler_profile.json"
+SCHEDULER_PROFILE_FILE = state_path("scheduler_profile.json")
 
 MARKET_TIMEZONES = {
     "italian": "Europe/Rome",
@@ -184,9 +185,9 @@ def _rank_slots_from_records(records: list[tuple[datetime, float]], tz, now_utc:
 
 
 def adapt_schedule_profile(
-    history_path: str = "history.json",
-    yt_proposals_path: str = "yt_audit_proposals.json",
-    social_proposals_path: str = "social_audit_proposals.json",
+    history_path: str = state_path("history.json"),
+    yt_proposals_path: str = state_path("yt_audit_proposals.json"),
+    social_proposals_path: str = state_path("social_audit_proposals.json"),
     profile_path: str  = None,
     market: str = "Italian",
     min_samples: int = 4,

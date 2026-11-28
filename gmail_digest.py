@@ -11,6 +11,7 @@ import requests
 import ai_config
 import curator_crm
 from core_utils import load_json, save_json
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 import subscriptions_tracker
 import youtube_spotify_sync
@@ -36,13 +37,13 @@ ACCOUNTS = [
     ("itphonk0@gmail.com", os.environ.get("GMAIL_REFRESH_ITPHONK", "")),
 ]
 
-CURATORS_HISTORY_FILE = "curators_history.json"
-PENDING_EMAILS_FILE = "pending_emails.json"
-PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
-GMAIL_PROMPTS_FILE = "gmail_prompts.json"
-SUBSCRIPTIONS_FILE = "subscriptions.json"
-HISTORY_FILE = "history.json"
-DISTROKID_PROCESSED_FILE = "distrokid_processed.json"
+CURATORS_HISTORY_FILE = state_path("curators_history.json")
+PENDING_EMAILS_FILE = state_path("pending_emails.json")
+PENDING_UNSUBS_FILE = state_path("pending_unsubscribes.json")
+GMAIL_PROMPTS_FILE = state_path("gmail_prompts.json")
+SUBSCRIPTIONS_FILE = state_path("subscriptions.json")
+HISTORY_FILE = state_path("history.json")
+DISTROKID_PROCESSED_FILE = state_path("distrokid_processed.json")
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)

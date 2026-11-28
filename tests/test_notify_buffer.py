@@ -16,6 +16,26 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(vid["ID"], "ID_SHORT")
         self.assertEqual(cov["ID"], "ID_COVER")
 
+    def test_find_drive_file_skips_malformed_entries(self):
+        files = [
+            {"Name": None, "ID": "bad_1"},
+            {"ID": "bad_2"},
+            {"Name": "", "ID": "bad_3"},
+            {"Name": "song_cover.jpg", "ID": "ID_COVER"},
+        ]
+        cov = nb.find_drive_file(files, ("cover",), (".jpg",))
+        self.assertEqual(cov["ID"], "ID_COVER")
+        self.assertIsNone(nb.find_drive_file(files, ("missing",), (".mp4",)))
+
+    @patch("notify_buffer.subprocess.run")
+    def test_drive_direct_url_requires_name_and_id(self, mock_run):
+        self.assertEqual(nb.drive_direct_url("folder", {"ID": "x"}), "")
+        self.assertEqual(nb.drive_direct_url("folder", {"Name": "x.mp4"}), "")
+        self.assertEqual(nb.drive_direct_url("folder", None), "")
+        url = nb.drive_direct_url("folder", {"Name": "x.mp4", "ID": "abc"})
+        self.assertEqual(url, "https://drive.google.com/uc?export=download&id=abc")
+        mock_run.assert_called_once()
+
     def test_sanitize_social_copy_enforces_platform_seo_rules(self):
         raw = "Chicken Potato Eurodance drop! #fyp #viral #eurodance #chickenpotato #aimusic #dance #meme #extra"
         tt = nb.sanitize_social_copy(raw, "tiktok")

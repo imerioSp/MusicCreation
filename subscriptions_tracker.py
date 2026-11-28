@@ -115,7 +115,9 @@ def make_sub_key(account, service):
 
 def monthly_cost_eur(sub):
     amt = float(sub.get("amount_eur") or 0.0)
-    freq = sub.get("frequency", "monthly")
+    # Normalizza il valore salvato: frequenze come "Monthly"/"YEARLY" non devono
+    # essere interpretate come una tantum (costo mensile 0).
+    freq = normalize_frequency(sub.get("frequency", "monthly"))
     if freq == "yearly":
         return amt / 12.0
     if freq == "quarterly":

@@ -1,4 +1,3 @@
-import ast
 import html
 import json
 import math
@@ -16,12 +15,22 @@ import ai_quality_tracker
 import prompt_adapter
 
 from core_utils import atomic_write_json, load_json_safe
+from opencode_review_utils import (
+    commit_touched_files,
+    extract_python_imports as _extract_python_imports,
+    extract_report_json,
+    format_commits_diff_context,
+    format_pr_diff_context,
+    is_code_file,
+    normalize_review_report,
+)
+from state_paths import state_path
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-STATE_FILE = "opencode_review_state.json"
-PROPOSALS_FILE = "opencode_review_proposals.json"
+STATE_FILE = state_path("opencode_review_state.json")
+PROPOSALS_FILE = state_path("opencode_review_proposals.json")
 REPORT_FILE = ".opencode_review_report.json"
 
 REVIEW_MODE = os.environ.get("REVIEW_MODE", "all").strip().lower() or "all"
@@ -48,8 +57,6 @@ FALLBACK_FREE_MODELS = [
     "opencode/beam-free",
 ]
 
-CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
-CODE_EXACT_NAMES = ("vercel.json", "opencode.json", "requirements.txt", "pyproject.toml")
 SKIP_COMMIT_MARKERS = ("[opencode-review]", "[opencode-pr-review]", "[skip ci]", "[ci skip]")
 PROTECTED_STATE_FILES = {STATE_FILE, PROPOSALS_FILE}
 
@@ -78,18 +85,6 @@ def get_head_sha() -> str:
 
 def get_head_subject() -> str:
     return _git_output(["log", "-1", "--format=%s"])
-
-
-def is_code_file(path_str: str) -> bool:
-    p = str(path_str or "").strip().lower()
-    if not p:
-        return False
-    base = os.path.basename(p)
-    if base in CODE_EXACT_NAMES:
-        return True
-    if p.startswith("yt_audit_previews/") or p.startswith("output/"):
-        return False
-    return p.endswith(CODE_EXTENSIONS)
 
 
 def get_unreviewed_commits(last_reviewed_sha: str, max_commits: int = 25) -> list[dict]:
@@ -129,25 +124,14 @@ def build_commits_diff_context(commits: list[dict], max_chars: int = 22000) -> s
     """Costruisce un contesto compatto con elenco commit e diff mirato ai soli file di codice."""
     if not commits:
         return ""
-    lines = ["COMMIT NON REVISIONATE:"]
-    touched_files = []
-    for c in commits:
-        lines.append(f"- {c['short_sha']} ({c['author']}): {c['subject']} | files: {', '.join(c['code_files'][:8])}")
-        for f in c["code_files"]:
-            if f not in touched_files:
-                touched_files.append(f)
+    touched_files = commit_touched_files(commits)
 
     oldest_sha = commits[-1]["sha"]
     parent_ref = f"{oldest_sha}^"
     has_parent = bool(_git_output(["rev-parse", "--verify", parent_ref]))
     diff_cmd = ["diff", f"{parent_ref}..HEAD", "--"] + touched_files[:30] if has_parent else ["show", "--stat"] + [c["sha"] for c in commits[:10]]
     diff_txt = _git_output(diff_cmd)
-
-    header = "\n".join(lines)
-    budget = max(2000, max_chars - len(header) - 80)
-    if len(diff_txt) > budget:
-        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
-    return f"{header}\n\nDIFF CODICE:\n```diff\n{diff_txt}\n```"
+    return format_commits_diff_context(commits, diff_txt, max_chars=max_chars)
 
 
 def build_pr_diff_context(base_ref: str = "main", pr_number: str = "", max_chars: int = 24000) -> tuple[str, list[str]]:
@@ -164,19 +148,15 @@ def build_pr_diff_context(base_ref: str = "main", pr_number: str = "", max_chars
 
     commits_raw = _git_output(["log", f"{target_base}..HEAD", "--oneline", "-n20"])
     diff_txt = _git_output(["diff", f"{target_base}...HEAD", "--"] + code_files[:30])
-
-    header_lines = [
-        f"PULL REQUEST #{pr_number or 'N/D'} (base: {base_ref})",
-        f"FILE CODICE MODIFICATI ({len(code_files)}): {', '.join(code_files[:20])}",
-    ]
-    if commits_raw:
-        header_lines.append("COMMIT NELLA PR:\n" + commits_raw)
-
-    header = "\n".join(header_lines)
-    budget = max(2000, max_chars - len(header) - 80)
-    if len(diff_txt) > budget:
-        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
-    return f"{header}\n\nDIFF PULL REQUEST:\n```diff\n{diff_txt}\n```", code_files
+    context = format_pr_diff_context(
+        pr_number=pr_number,
+        base_ref=base_ref,
+        code_files=code_files,
+        commits_raw=commits_raw,
+        diff_txt=diff_txt,
+        max_chars=max_chars,
+    )
+    return context, code_files
 
 
 def resolve_opencode_bin() -> str:
@@ -472,7 +452,8 @@ def build_repo_python_inventory(max_files: int = 30) -> str:
         if not path.is_file():
             continue
         try:
-            n_lines = sum(1 for _ in path.open("r", encoding="utf-8", errors="ignore"))
+            with path.open("r", encoding="utf-8", errors="ignore") as fh:
+                n_lines = sum(1 for _ in fh)
         except OSError:
             n_lines = 0
         entries.append((n_lines, path.as_posix()))
@@ -502,37 +483,6 @@ def _iter_repo_files(root: Path):
         dirnames[:] = sorted(d for d in dirnames if d not in _STRUCT_IGNORED_DIRS)
         for fname in sorted(filenames):
             yield Path(dirpath) / fname
-
-
-def _extract_python_imports(py_path: Path) -> set[str]:
-    """Estrae i nomi dei moduli importati da un file Python tramite AST (tollerante a SyntaxError)."""
-    try:
-        tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"))
-    except (OSError, SyntaxError, ValueError):
-        return set()
-
-    imported: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                name = str(alias.name or "").strip()
-                if name:
-                    imported.add(name)
-                    imported.add(name.split(".")[0])
-                    imported.add(name.split(".")[-1])
-        elif isinstance(node, ast.ImportFrom):
-            mod = str(node.module or "").strip()
-            if mod:
-                imported.add(mod)
-                imported.add(mod.split(".")[0])
-                imported.add(mod.split(".")[-1])
-            for alias in node.names:
-                aname = str(alias.name or "").strip()
-                if aname and aname != "*":
-                    imported.add(aname)
-                    if mod:
-                        imported.add(f"{mod}.{aname}")
-    return imported
 
 
 def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
@@ -1060,13 +1010,6 @@ def run_opencode_with_fallback(
 
 def parse_review_report(stdout_text: str = "") -> dict:
     """Legge .opencode_review_report.json o estrae un blocco JSON da stdout come fallback."""
-    default = {
-        "summary_it": "Review completata da OpenCode.",
-        "applied_fixes": [],
-        "structure_findings": [],
-        "tests_reviewed": "",
-        "decision_proposals": [],
-    }
     raw_data = None
     if os.path.exists(REPORT_FILE):
         try:
@@ -1074,53 +1017,9 @@ def parse_review_report(stdout_text: str = "") -> dict:
         except Exception:
             raw_data = None
 
-    if raw_data is None and stdout_text:
-        m = re.search(r"\{[\s\S]*\"summary_it\"[\s\S]*\}", stdout_text)
-        if m:
-            try:
-                raw_data = json.loads(m.group(0))
-            except Exception:
-                raw_data = None
-
-    if not isinstance(raw_data, dict):
-        return default
-
-    proposals_clean = []
-    for item in (raw_data.get("decision_proposals") or [])[:4]:
-        if not isinstance(item, dict):
-            continue
-        title = str(item.get("title") or "").strip()[:90]
-        context = str(item.get("context") or "").strip()[:300]
-        opts = []
-        for idx, o in enumerate(item.get("options") or []):
-            if not isinstance(o, dict):
-                continue
-            key = str(o.get("key") or chr(65 + idx)).strip().upper()[:2]
-            lbl = str(o.get("label") or f"Opzione {key}").strip()[:40]
-            desc = str(o.get("description") or "").strip()[:220]
-            if lbl:
-                opts.append({"key": key, "label": lbl, "description": desc})
-            if len(opts) >= 4:
-                break
-        if title and len(opts) >= 2:
-            rec = str(item.get("recommended") or opts[0]["key"]).strip().upper()
-            if rec not in {o["key"] for o in opts}:
-                rec = opts[0]["key"]
-            proposals_clean.append({
-                "title": title,
-                "context": context,
-                "options": opts,
-                "recommended": rec,
-            })
-
-    return {
-        "summary_it": str(raw_data.get("summary_it") or default["summary_it"]).strip()[:600],
-        "applied_fixes": [str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()][:12],
-        "structure_findings": [str(x).strip()[:220] for x in (raw_data.get("structure_findings") or []) if str(x).strip()][:10],
-        "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
-        "decision_proposals": proposals_clean,
-    }
-
+    if raw_data is None:
+        raw_data = extract_report_json(stdout_text)
+    return normalize_review_report(raw_data)
 
 
 def run_unit_tests_gate() -> tuple[bool, str]:

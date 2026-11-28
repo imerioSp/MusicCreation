@@ -9,6 +9,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 from core_utils import atomic_write_json
+from state_paths import state_path
 
 UNSUB_ID = os.environ.get("UNSUB_ID", "").strip()
 CLIENT_ID = os.environ.get("GMAIL_CLIENT_ID", "").strip()
@@ -23,7 +24,7 @@ TOKENS = {
     "itphonk0@gmail.com": os.environ.get("GMAIL_REFRESH_ITPHONK", ""),
 }
 
-PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
+PENDING_UNSUBS_FILE = state_path("pending_unsubscribes.json")
 
 
 def get_gmail_service(account):

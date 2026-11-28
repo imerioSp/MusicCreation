@@ -33,6 +33,14 @@ class TestSubscriptionsTracker(unittest.TestCase):
         self.assertEqual(m, 35.0)
         self.assertEqual(y, 420.0)
 
+    def test_monthly_cost_normalizes_frequency_casing_and_whitespace(self):
+        # Frequenze salvate con casing/spazi diversi non devono valere 0 €/mese.
+        self.assertEqual(st.monthly_cost_eur({"amount_eur": 120, "frequency": "Yearly"}), 10.0)
+        self.assertEqual(st.monthly_cost_eur({"amount_eur": 30, "frequency": "  Quarterly "}), 10.0)
+        self.assertEqual(st.monthly_cost_eur({"amount_eur": 10, "frequency": "WEEKLY"}), 43.3)
+        self.assertEqual(st.monthly_cost_eur({"amount_eur": 9.99, "frequency": "Monthly"}), 9.99)
+        self.assertEqual(st.monthly_cost_eur({"amount_eur": 9.99, "frequency": "one_off"}), 0.0)
+
     def test_alert_fires_once_within_5_days(self):
         sent = []
         subs = [{
