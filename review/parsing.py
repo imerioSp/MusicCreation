@@ -16,17 +16,18 @@ DEFAULT_REPORT = {
 
 
 def extract_report_json(stdout_text: str = "") -> dict | None:
-    """Estrae il primo oggetto JSON con summary_it da un output testuale."""
+    """Estrae il primo oggetto JSON valido con ``summary_it`` da un output testuale."""
     if not stdout_text:
         return None
-    match = re.search(r"\{[\s\S]*\"summary_it\"[\s\S]*\}", stdout_text)
-    if not match:
-        return None
-    try:
-        data = json.loads(match.group(0))
-    except Exception:
-        return None
-    return data if isinstance(data, dict) else None
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", stdout_text):
+        try:
+            parsed, _ = decoder.raw_decode(stdout_text, match.start())
+        except ValueError:
+            continue
+        if isinstance(parsed, dict) and "summary_it" in parsed:
+            return parsed
+    return None
 
 
 def normalize_review_report(raw_data, default: dict | None = None) -> dict:
