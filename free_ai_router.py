@@ -365,7 +365,7 @@ def _fetch_opencode_free_catalog(force_refresh: bool = False) -> list[dict]:
                 continue
             mid = str(item.get("id") or "").strip()
             low = mid.lower()
-            if not mid or not ("free" in low or "big-pickle" in low or "grok-code" in low):
+            if not mid or "gemini" in low or low.startswith("google/") or not ("free" in low or "big-pickle" in low or "grok-code" in low):
                 continue
             ctx = int(item.get("context_length") or (1_000_000 if ("deepseek-v4" in low or "glm-5" in low) else 200_000))
             catalog.append({"id": mid, "context_length": ctx, "output_modalities": ["text"]})
