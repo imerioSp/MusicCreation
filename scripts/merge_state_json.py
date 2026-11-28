@@ -184,7 +184,6 @@ def merge_usage_log(remote: list | None, local: list | None) -> list:
     return items[-200:]
 
 
-
 def merge_ai_quality_history(remote: dict | None, local: dict | None) -> dict:
     """Fonde `ai_quality_history.json` preservando le metriche più aggiornate di entrambi i rami."""
     r = remote if isinstance(remote, dict) else {}
@@ -194,6 +193,14 @@ def merge_ai_quality_history(remote: dict | None, local: dict | None) -> dict:
         rb = r.get(key) if isinstance(r.get(key), dict) else {}
         lb = l.get(key) if isinstance(l.get(key), dict) else {}
         out: dict = {}
+        counter_fields = (
+            "ok_runs",
+            "schema_failures",
+            "quality_rejections",
+            "low_quality_runs",
+            "high_latency_runs",
+            "trimmed_runs",
+        )
         for k in sorted(set(rb.keys()) | set(lb.keys())):
             rv = rb.get(k) if isinstance(rb.get(k), dict) else None
             lv = lb.get(k) if isinstance(lb.get(k), dict) else None
@@ -206,10 +213,9 @@ def merge_ai_quality_history(remote: dict | None, local: dict | None) -> dict:
                 newer = lv if str(lv.get("last_used_at") or "") >= str(rv.get("last_used_at") or "") else rv
                 rec = dict(newer)
                 rec["runs"] = max(r_runs, l_runs)
-                if "ok_runs" in rv or "ok_runs" in lv:
-                    rec["ok_runs"] = min(rec["runs"], max(int(rv.get("ok_runs") or 0), int(lv.get("ok_runs") or 0)))
-                if "schema_failures" in rv or "schema_failures" in lv:
-                    rec["schema_failures"] = max(int(rv.get("schema_failures") or 0), int(lv.get("schema_failures") or 0))
+                for field in counter_fields:
+                    if field in rv or field in lv:
+                        rec[field] = min(rec["runs"], max(int(rv.get(field) or 0), int(lv.get(field) or 0)))
                 out[k] = rec
         return out
 

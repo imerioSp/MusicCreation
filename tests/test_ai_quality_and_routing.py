@@ -196,6 +196,121 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
             self.assertEqual(adapted["temperature"], 0.1)
             self.assertIn("ADATTAMENTO QUALITÀ STORICA", adapted["system_instruction"])
 
+    def test_record_run_keeps_zero_quality_in_moving_average(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hfile = Path(tmp) / "ai_quality_history.json"
+            aqt.record_run(
+                task_kind="text",
+                provider="openrouter_free",
+                model_id="zero/model:free",
+                ok=False,
+                quality_score=0.0,
+                history_file=hfile,
+            )
+            aqt.record_run(
+                task_kind="text",
+                provider="openrouter_free",
+                model_id="zero/model:free",
+                ok=True,
+                quality_score=100.0,
+                history_file=hfile,
+            )
+            data = aqt.load_quality_history(hfile)
+            model_rec = data["model_quality"]["text|openrouter_free|zero/model:free"]
+            prompt_rec = data["prompt_quality"]["text|default|zero/model:free"]
+            self.assertEqual(model_rec["runs"], 2)
+            self.assertEqual(model_rec["avg_quality"], 50.0)
+            self.assertEqual(prompt_rec["avg_quality"], 50.0)
+            self.assertLess(
+                aqt.get_model_quality_adjustment("openrouter_free", "zero/model:free", "text", history_file=hfile),
+                0.0,
+            )
+
+    def test_record_run_keeps_zero_latency_baseline_in_moving_average(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hfile = Path(tmp) / "ai_quality_history.json"
+            aqt.record_run(
+                task_kind="text",
+                provider="openrouter_free",
+                model_id="lat/model:free",
+                history_file=hfile,
+            )
+            aqt.record_run(
+                task_kind="text",
+                provider="openrouter_free",
+                model_id="lat/model:free",
+                latency_s=10.0,
+                history_file=hfile,
+            )
+            data = aqt.load_quality_history(hfile)
+            rec = data["model_quality"]["text|openrouter_free|lat/model:free"]
+            self.assertEqual(rec["runs"], 2)
+            self.assertEqual(rec["avg_latency_s"], 5.0)
+
+    def test_zero_cost_catalog_rejects_nonzero_and_unknown_prices(self):
+        self.assertTrue(far._is_zero_cost_openrouter_item({"id": "v/m", "pricing": {"prompt": "0", "completion": "0"}}))
+        self.assertFalse(far._is_zero_cost_openrouter_item({"id": "v/m", "pricing": {"prompt": "-1", "completion": "0"}}))
+        self.assertFalse(far._is_zero_cost_openrouter_item({"id": "v/m", "pricing": {"prompt": "0.0002", "completion": "0"}}))
+        self.assertFalse(far._is_zero_cost_openrouter_item({"id": "v/m", "pricing": {}}))
+
+    def test_media_quality_failure_counts_single_runtime_error(self):
+        fake_jpeg = b"\xff\xd8\xff\xe0" + (b"\x10" * 200)
+        payload = {"data": [{"b64_json": base64.b64encode(fake_jpeg).decode("ascii")}]}
+        with patch("free_ai_router._http_post_json", return_value=payload):
+            with patch("free_ai_router._validate_image_quality", return_value=(False, 256, 256, ["low_resolution"])):
+                with patch("ai_quality_tracker.record_run"):
+                    with self.assertRaises(ValueError):
+                        far._call_openrouter_media(
+                            api_key="or-k",
+                            model_id="demo/img:free",
+                            media_kind="image_gen",
+                            user_content="Cover art",
+                            endpoint="images",
+                        )
+        rec = far._RUNTIME_HEALTH["openrouter_free:demo/img:free"]
+        self.assertEqual(rec["err"], 1)
+        self.assertEqual(rec["ok"], 0)
+
+    def test_merge_ai_quality_history_merges_all_counters(self):
+        rem = {
+            "model_quality": {},
+            "prompt_quality": {
+                "text|open_weights_general|m:free": {
+                    "runs": 5,
+                    "avg_quality": 70.0,
+                    "schema_failures": 1,
+                    "low_quality_runs": 1,
+                    "high_latency_runs": 0,
+                    "trimmed_runs": 2,
+                    "last_used_at": "2026-11-28T06:00:00+00:00",
+                }
+            },
+            "recent_runs": [],
+        }
+        loc = {
+            "model_quality": {},
+            "prompt_quality": {
+                "text|open_weights_general|m:free": {
+                    "runs": 4,
+                    "avg_quality": 90.0,
+                    "schema_failures": 2,
+                    "low_quality_runs": 3,
+                    "high_latency_runs": 2,
+                    "trimmed_runs": 1,
+                    "last_used_at": "2026-11-28T07:00:00+00:00",
+                }
+            },
+            "recent_runs": [],
+        }
+        merged = merge_ai_quality_history(rem, loc)
+        rec = merged["prompt_quality"]["text|open_weights_general|m:free"]
+        self.assertEqual(rec["runs"], 5)
+        self.assertEqual(rec["avg_quality"], 90.0)
+        self.assertEqual(rec["schema_failures"], 2)
+        self.assertEqual(rec["low_quality_runs"], 3)
+        self.assertEqual(rec["high_latency_runs"], 2)
+        self.assertEqual(rec["trimmed_runs"], 2)
+
     def test_merge_ai_quality_history_combines_remote_and_local_without_loss(self):
         rem = {
             "updated_at": "2026-11-28T06:00:00+00:00",

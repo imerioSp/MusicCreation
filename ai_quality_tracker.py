@@ -233,8 +233,10 @@ def record_run(
     m_rec = model_q.get(m_key) if isinstance(model_q.get(m_key), dict) else {}
     prev_runs = int(m_rec.get("runs") or 0)
     new_runs = prev_runs + 1
-    prev_q = float(m_rec.get("avg_quality") or q_val)
-    prev_lat = float(m_rec.get("avg_latency_s") or lat_val)
+    prev_q_raw = m_rec.get("avg_quality")
+    prev_q = float(prev_q_raw) if prev_q_raw is not None else q_val
+    prev_lat_raw = m_rec.get("avg_latency_s")
+    prev_lat = float(prev_lat_raw) if prev_lat_raw is not None else lat_val
     alpha = 0.35 if prev_runs >= 3 else (1.0 / new_runs)
     new_avg_q = round(prev_q * (1.0 - alpha) + q_val * alpha, 1)
     new_avg_lat = round(prev_lat * (1.0 - alpha) + lat_val * alpha, 2) if lat_val > 0 else prev_lat
@@ -259,7 +261,9 @@ def record_run(
     p_prev = int(p_rec.get("runs") or 0)
     p_new = p_prev + 1
     p_alpha = 0.35 if p_prev >= 3 else (1.0 / p_new)
-    p_avg_q = round(float(p_rec.get("avg_quality") or q_val) * (1.0 - p_alpha) + q_val * p_alpha, 1)
+    p_prev_q_raw = p_rec.get("avg_quality")
+    p_prev_q = float(p_prev_q_raw) if p_prev_q_raw is not None else q_val
+    p_avg_q = round(p_prev_q * (1.0 - p_alpha) + q_val * p_alpha, 1)
     p_schema_fails = int(p_rec.get("schema_failures") or 0) + (1 if "schema_invalid" in iss else 0)
     p_low_q = int(p_rec.get("low_quality_runs") or 0) + (1 if q_val < 60.0 else 0)
     p_slow = int(p_rec.get("high_latency_runs") or 0) + (1 if "high_latency" in iss else 0)
@@ -323,7 +327,8 @@ def get_model_quality_adjustment(
     if runs <= 0:
         return 0.0
 
-    avg_q = float(rec.get("avg_quality") or 70.0)
+    avg_q_raw = rec.get("avg_quality")
+    avg_q = float(avg_q_raw) if avg_q_raw is not None else 70.0
     ok_rate = int(rec.get("ok_runs") or 0) / runs
     conf = min(1.0, runs / 4.0)
     delta = ((avg_q - 70.0) * 0.45 + (ok_rate - 0.75) * 20.0) * conf
@@ -371,7 +376,8 @@ def get_prompt_tuning_hints(
     schema_fail_rate = int(rec.get("schema_failures") or 0) / runs
     low_q_rate = int(rec.get("low_quality_runs") or 0) / runs
     slow_rate = int(rec.get("high_latency_runs") or 0) / runs
-    avg_q = float(rec.get("avg_quality") or 80.0)
+    avg_q_raw = rec.get("avg_quality")
+    avg_q = float(avg_q_raw) if avg_q_raw is not None else 80.0
 
     if schema_fail_rate >= 0.15:
         hints["strict_json_boost"] = True

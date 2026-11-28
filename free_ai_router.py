@@ -299,7 +299,7 @@ def _is_zero_cost_openrouter_item(item: dict) -> bool:
         if key in pricing and pricing[key] is not None and str(pricing[key]).strip() != "":
             checked = True
             try:
-                if float(pricing[key]) > 0.0:
+                if float(pricing[key]) != 0.0:
                     return False
             except (TypeError, ValueError):
                 return False
@@ -469,7 +469,6 @@ def discover_openrouter_free_media_models(
     if override:
         return [override] + [m for m in picked if m != override]
     return picked
-
 
 
 def discover_openrouter_free_image_models(
@@ -800,7 +799,6 @@ def _call_openrouter_media(
             issues=q_issues,
         )
         if not valid:
-            record_runtime_health("openrouter_free", model_id, ok=False, latency_s=lat)
             raise ValueError(f"Qualità media insufficiente ({', '.join(q_issues)})")
 
         record_runtime_health("openrouter_free", model_id, ok=True, latency_s=lat)
