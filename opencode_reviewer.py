@@ -24,12 +24,13 @@ from opencode_review_utils import (
     is_code_file,
     normalize_review_report,
 )
+from state_paths import state_path
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-STATE_FILE = "opencode_review_state.json"
-PROPOSALS_FILE = "opencode_review_proposals.json"
+STATE_FILE = state_path("opencode_review_state.json")
+PROPOSALS_FILE = state_path("opencode_review_proposals.json")
 REPORT_FILE = ".opencode_review_report.json"
 
 REVIEW_MODE = os.environ.get("REVIEW_MODE", "all").strip().lower() or "all"

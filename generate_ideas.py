@@ -6,6 +6,7 @@ import re
 import time
 import requests
 from core_utils import atomic_write_json
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
@@ -14,7 +15,8 @@ import ai_config
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
-HISTORY_FILE = "history.json"
+HISTORY_FILE = state_path("history.json")
+PROMPTS_FILE = state_path("prompts.json")
 
 client = genai.Client(api_key=GOOGLE_API_KEY)
 _USAGE = RunUsageTracker("generate_ideas.py")
@@ -57,10 +59,10 @@ def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
 
 
 def load_learned_idea_rules():
-    if not os.path.exists("prompts.json"):
+    if not os.path.exists(PROMPTS_FILE):
         return ""
     try:
-        with open("prompts.json", "r", encoding="utf-8") as f:
+        with open(PROMPTS_FILE, "r", encoding="utf-8") as f:
             rules = json.load(f).get("ideas", {}).get("learned_guidelines", [])
         if not rules:
             return ""

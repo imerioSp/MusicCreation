@@ -7,11 +7,12 @@ import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
+from state_paths import state_path
 from yt_audit.description import sanitize_youtube_description
 
-PROPOSALS_FILE = "yt_audit_proposals.json"
-HISTORY_FILE = "yt_audit_history.json"
-PROMPTS_FILE = "yt_audit_prompts.json"
+PROPOSALS_FILE = state_path("yt_audit_proposals.json")
+HISTORY_FILE = state_path("yt_audit_history.json")
+PROMPTS_FILE = state_path("yt_audit_prompts.json")
 PREVIEWS_DIR = "yt_audit_previews"
 
 

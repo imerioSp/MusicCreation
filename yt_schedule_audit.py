@@ -6,11 +6,12 @@ from datetime import datetime, timedelta, timezone
 import smart_scheduler
 import yt_audit_common as yac
 from core_utils import clip_text
+from state_paths import state_path
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "1").strip().lower() not in ("0", "false", "no")
-SCHEDULE_PROPOSALS_FILE = "yt_schedule_proposals.json"
+SCHEDULE_PROPOSALS_FILE = state_path("yt_schedule_proposals.json")
 MIN_GAP_HOURS = float(os.environ.get("YT_SCHEDULE_MIN_GAP_HOURS", "24"))
 
 
