@@ -241,3 +241,86 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestOpenCodeGoAndCheapFallback(unittest.TestCase):
+    def test_cascade_falls_back_to_opencode_go_with_session_header_and_then_cheap_paid(self):
+        import free_ai_router
+
+        seen_calls = []
+
+        def fake_get_json(url, headers=None, timeout=8):
+            if "openrouter.ai" in url:
+                return {"data": [{"id": "qwen/qwen3-coder:free", "context_length": 128000, "pricing": {"prompt": "0", "completion": "0"}}]}
+            if "/zen/go/v1/models" in url:
+                return {"data": [{"id": "minimax-m3"}, {"id": "glm-5.3-flash"}]}
+            return {"data": [{"id": "deepseek-v4.1-flash-free"}]}
+
+        def fake_post_json(url, headers=None, payload=None, timeout=75):
+            seen_calls.append((url, dict(headers or {}), dict(payload or {})))
+            if "/zen/go/v1/chat/completions" in url:
+                return {"choices": [{"message": {"content": "ok-from-go"}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}
+            raise RuntimeError("HTTP 429 rate limited")
+
+        with patch.dict(
+            os.environ,
+            {
+                "FREE_AI_ROUTER_ENABLED": "1",
+                "OPENROUTER_API_KEY": "or-test",
+                "OPENCODE_API_KEY": "oc-go-test",
+                "OPENCODE_USE_GO": "1",
+                "OPENCODE_ALLOW_CHEAP_PAID": "1",
+            },
+            clear=False,
+        ):
+            free_ai_router._MODEL_CATALOG_CACHE.clear()
+            with patch.object(free_ai_router, "_http_get_json", side_effect=fake_get_json), \
+                 patch.object(free_ai_router, "_http_post_json", side_effect=fake_post_json):
+                resp, used = free_ai_router.generate_with_free_cascade(
+                    lambda: (None, "gemini-should-not-run"),
+                    contents="Scrivi ciao",
+                    task_kind="text",
+                )
+        self.assertEqual(resp.text, "ok-from-go")
+        go_calls = [c for c in seen_calls if "/zen/go/v1/chat/completions" in c[0]]
+        self.assertEqual(len(go_calls), 1)
+        self.assertEqual(go_calls[0][2]["model"], "glm-5.3-flash")
+        self.assertTrue(go_calls[0][1].get("x-opencode-session", "").startswith("musiccreation-"))
+        self.assertEqual(go_calls[0][1].get("User-Agent"), "MusicCreation/1.0")
+
+    def test_cascade_recovers_from_go_400_to_opencode_cheap_paid_before_gemini(self):
+        import free_ai_router
+
+        def fake_get_json(url, headers=None, timeout=8):
+            if "openrouter.ai" in url:
+                return {"data": [{"id": "qwen/qwen3-coder:free", "context_length": 128000, "pricing": {"prompt": "0", "completion": "0"}}]}
+            if "/zen/go/v1/models" in url:
+                return {"data": [{"id": "glm-5.3-flash"}]}
+            return {"data": [{"id": "deepseek-v4.1-flash-free"}]}
+
+        def fake_post_json(url, headers=None, payload=None, timeout=75):
+            if "/zen/go/v1/chat/completions" in url:
+                raise RuntimeError("HTTP 400 MissingSessionID")
+            if "/zen/v1/chat/completions" in url and payload.get("model") == "gpt-6-luna":
+                return {"choices": [{"message": {"content": "ok-from-cheap"}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}
+            raise RuntimeError("HTTP 429 rate limited")
+
+        with patch.dict(
+            os.environ,
+            {
+                "FREE_AI_ROUTER_ENABLED": "1",
+                "OPENROUTER_API_KEY": "or-test",
+                "OPENCODE_API_KEY": "oc-go-test",
+                "OPENCODE_USE_GO": "1",
+                "OPENCODE_ALLOW_CHEAP_PAID": "1",
+            },
+            clear=False,
+        ):
+            free_ai_router._MODEL_CATALOG_CACHE.clear()
+            with patch.object(free_ai_router, "_http_get_json", side_effect=fake_get_json), \
+                 patch.object(free_ai_router, "_http_post_json", side_effect=fake_post_json):
+                resp, used = free_ai_router.generate_with_free_cascade(
+                    lambda: (None, "gemini-should-not-run"),
+                    contents="Scrivi ciao",
+                    task_kind="text",
+                )
+        self.assertEqual(resp.text, "ok-from-cheap")

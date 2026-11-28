@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+import uuid
 from types import SimpleNamespace
 from typing import Any
 
@@ -14,6 +15,53 @@ import prompt_adapter
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENCODE_ZEN_BASE_URL = "https://opencode.ai/zen/v1"
+OPENCODE_GO_BASE_URL = "https://opencode.ai/zen/go/v1"
+
+OPENCODE_GO_FALLBACK_MODELS = [
+    "glm-5.3-flash",
+    "kimi-k2.7-code",
+    "deepseek-v4.1-flash",
+    "qwen3.8-flash",
+    "kimi-k3",
+    "deepseek-v4-pro",
+]
+
+OPENCODE_GO_ANTHROPIC_ONLY_PREFIXES = (
+    "claude-",
+    "minimax-",
+    "qwen3.7-",
+    "qwen3.6-",
+    "qwen3.5-",
+)
+
+OPENCODE_CHEAP_PAID_MODELS = [
+    "gpt-6-luna",
+    "claude-haiku-5.5",
+    "glm-5.3-flash",
+    "qwen3.8-flash",
+    "deepseek-v4.1-flash",
+    "minimax-m3",
+]
+
+_OPENCODE_SESSION_ID = ""
+
+
+def _get_opencode_session_id() -> str:
+    global _OPENCODE_SESSION_ID
+    explicit = os.environ.get("OPENCODE_SESSION_ID", "").strip()
+    if explicit:
+        return explicit
+    if not _OPENCODE_SESSION_ID:
+        _OPENCODE_SESSION_ID = f"musiccreation-{uuid.uuid4().hex[:12]}"
+    return _OPENCODE_SESSION_ID
+
+
+def _is_go_openai_compatible(model_id: str) -> bool:
+    low = str(model_id or "").strip().lower()
+    if not low or low.startswith(OPENCODE_GO_ANTHROPIC_ONLY_PREFIXES):
+        return False
+    return not any(tok in low for tok in ("embed", "whisper", "tts", "audio", "imagen", "flux"))
+
 
 OPENROUTER_FALLBACK_MODELS = [
     "nvidia/nemotron-3-ultra:free",
@@ -514,6 +562,100 @@ def discover_opencode_free_models(
     return picked
 
 
+def _fetch_opencode_go_catalog(force_refresh: bool = False) -> list[dict]:
+    ttl = _get_cache_ttl()
+    now = time.monotonic()
+    cached = _MODEL_CATALOG_CACHE.get("opencode_go")
+    if not force_refresh and ttl > 0 and cached and (now - cached[0]) < ttl:
+        return list(cached[1])
+
+    catalog: list[dict] = []
+    api_key = os.environ.get("OPENCODE_API_KEY", "").strip()
+    if api_key and api_key != "test-key-no-ai-calls":
+        try:
+            ua = os.environ.get("OPENCODE_USER_AGENT", "MusicCreation/1.0").strip() or "MusicCreation/1.0"
+            data = _http_get_json(
+                f"{OPENCODE_GO_BASE_URL}/models",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "User-Agent": ua,
+                },
+                timeout=8,
+            )
+            for item in data.get("data") or []:
+                if not isinstance(item, dict):
+                    continue
+                mid = str(item.get("id") or "").strip()
+                if mid.startswith(("opencode-go/", "opencode/")):
+                    mid = mid.split("/", 1)[1]
+                if not mid or not _is_go_openai_compatible(mid):
+                    continue
+                low = mid.lower()
+                ctx = int(item.get("context_length") or (1_000_000 if ("deepseek-v4" in low or "glm-5" in low) else 200_000))
+                catalog.append({"id": mid, "context_length": ctx, "output_modalities": ["text"]})
+        except Exception:
+            catalog = []
+
+    if not catalog:
+        catalog = [
+            {
+                "id": m,
+                "context_length": 1_000_000 if ("deepseek-v4" in m or "glm-5" in m) else 200_000,
+                "output_modalities": ["text"],
+            }
+            for m in OPENCODE_GO_FALLBACK_MODELS
+        ]
+
+    _MODEL_CATALOG_CACHE["opencode_go"] = (now, catalog)
+    return catalog
+
+
+def discover_opencode_go_models(
+    max_models: int = 4,
+    *,
+    task_kind: str = "text",
+    context_chars: int = 0,
+    wants_json: bool = False,
+    force_refresh: bool = False,
+) -> list[str]:
+    override = os.environ.get("OPENCODE_GO_MODEL", "").strip()
+    catalog = _fetch_opencode_go_catalog(force_refresh=force_refresh)
+    ranked = []
+    for item in catalog:
+        mid = item["id"]
+        if not _is_go_openai_compatible(mid):
+            continue
+        sc = _score_free_model(
+            mid,
+            provider="opencode_go",
+            task_kind=task_kind,
+            context_length=int(item.get("context_length") or 0),
+            context_chars=context_chars,
+            wants_json=wants_json,
+        )
+        # Bonus per i modelli Go ad alta capienza mensile
+        low = mid.lower()
+        if any(k in low for k in ("glm-5.3-flash", "kimi-k2.7", "deepseek-v4.1-flash")):
+            sc += 12.0
+        if sc > 0:
+            ranked.append((sc, mid))
+    ranked.sort(key=lambda x: x[0], reverse=True)
+    picked = [m for _, m in ranked[:max_models]]
+    if override:
+        clean_ov = override.split("/", 1)[1] if override.startswith(("opencode-go/", "opencode/")) else override
+        return [clean_ov] + [m for m in picked if m != clean_ov]
+    return picked
+
+
+def discover_opencode_cheap_paid_models(max_models: int = 4) -> list[str]:
+    override = os.environ.get("OPENCODE_CHEAP_MODEL", "").strip()
+    picked = list(OPENCODE_CHEAP_PAID_MODELS[:max_models])
+    if override:
+        clean_ov = override.split("/", 1)[1] if override.startswith("opencode/") else override
+        return [clean_ov] + [m for m in picked if m != clean_ov]
+    return picked
+
+
 def _cfg_get(config: Any, key: str, default: Any = None) -> Any:
     if config is None:
         return default
@@ -620,7 +762,12 @@ def _validate_structured_output(raw_text: str, response_schema: Any, response_mi
 
 
 def _lookup_cached_context_length(provider_name: str, model_id: str) -> int:
-    key = "openrouter" if provider_name == "openrouter_free" else "opencode"
+    if provider_name == "openrouter_free":
+        key = "openrouter"
+    elif provider_name == "opencode_go":
+        key = "opencode_go"
+    else:
+        key = "opencode"
     cached = _MODEL_CATALOG_CACHE.get(key)
     if not cached:
         return 0
@@ -887,18 +1034,24 @@ def _call_openai_compatible(
     if adapted["temperature"] is not None:
         payload["temperature"] = float(adapted["temperature"])
     max_tok = _cfg_get(config, "max_output_tokens")
-    if max_tok is not None:
+    if provider_name == "opencode_cheap":
+        payload["max_tokens"] = min(int(max_tok), 2048) if max_tok is not None else 2048
+    elif max_tok is not None:
         payload["max_tokens"] = int(max_tok)
     if wants_json:
         payload["response_format"] = {"type": "json_object"}
 
+    ua = os.environ.get("OPENCODE_USER_AGENT", "MusicCreation/1.0").strip() or "MusicCreation/1.0"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
+        "User-Agent": ua,
     }
     if provider_name == "openrouter_free":
         headers["HTTP-Referer"] = "https://github.com/imerioSp/MusicCreation"
         headers["X-Title"] = "MusicCreation"
+    elif provider_name == "opencode_go":
+        headers["x-opencode-session"] = _get_opencode_session_id()
 
     prompt_for_hash = (
         adapted["user_content"]
@@ -1201,6 +1354,58 @@ def generate_with_free_cascade(
                     return resp, resp.model_used
                 except Exception as exc:
                     errors.append(f"opencode/{oc_model}: {str(exc)[:110]}")
+
+    # Fallback OpenCode Go (incluso in abbonamento) -> OpenCode Economici prima di Gemini
+    oc_paid_key = os.environ.get("OPENCODE_API_KEY", "").strip()
+    if oc_paid_key and oc_paid_key != "test-key-no-ai-calls":
+        use_go = os.environ.get("OPENCODE_USE_GO", "1").strip().lower() not in ("0", "false", "no", "off")
+        if use_go:
+            for go_model in discover_opencode_go_models(
+                max_models=4,
+                task_kind=task_kind,
+                context_chars=ctx_chars,
+                wants_json=wants_json,
+            ):
+                try:
+                    resp = _call_openai_compatible(
+                        provider_name="opencode_go",
+                        base_url=OPENCODE_GO_BASE_URL,
+                        api_key=oc_paid_key,
+                        model_id=go_model,
+                        user_content=user_content,
+                        config=config,
+                        task_kind=task_kind,
+                        min_text_chars=min_text_chars,
+                    )
+                    print(f"🟣 [Free AI Router] Completato via OpenCode Go ({resp.model_used}, incluso nel piano)")
+                    return resp, resp.model_used
+                except Exception as exc:
+                    err_s = str(exc)
+                    errors.append(f"opencode-go/{go_model}: {err_s[:110]}")
+                    if any(tok in err_s for tok in ("401", "403", "MissingSessionID")):
+                        break
+
+        allow_cheap = os.environ.get("OPENCODE_ALLOW_CHEAP_PAID", "1").strip().lower() not in ("0", "false", "no", "off")
+        if allow_cheap:
+            for cheap_model in discover_opencode_cheap_paid_models(max_models=4):
+                try:
+                    resp = _call_openai_compatible(
+                        provider_name="opencode_cheap",
+                        base_url=OPENCODE_ZEN_BASE_URL,
+                        api_key=oc_paid_key,
+                        model_id=cheap_model,
+                        user_content=user_content,
+                        config=config,
+                        task_kind=task_kind,
+                        min_text_chars=min_text_chars,
+                    )
+                    print(f"🔵 [Free AI Router] Completato via OpenCode Economico ({resp.model_used})")
+                    return resp, resp.model_used
+                except Exception as exc:
+                    err_s = str(exc)
+                    errors.append(f"opencode-cheap/{cheap_model}: {err_s[:110]}")
+                    if any(tok in err_s for tok in ("401", "403")):
+                        break
 
     if errors:
         print(f"🟡 [Free AI Router] Modelli free non riusciti ({'; '.join(errors[:2])}), passo a Gemini...")

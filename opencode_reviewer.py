@@ -836,7 +836,7 @@ def record_model_outcome(
             rec["last_error"] = str(error_msg)[:140]
 
     _m_str = str(model_id or '')
-    _prov = 'gemini' if _m_str.startswith('google/') else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free')
+    _prov = 'gemini' if _m_str.startswith('google/') else ('opencode_go' if _m_str.startswith('opencode-go/') else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free'))
     _prof = prompt_adapter.detect_model_profile(_m_str, task_kind='code_review', provider=_prov)['name']
     _q, _iss = ai_quality_tracker.evaluate_code_review_quality(ok=ok, tests_ok=tests_ok, duration_s=duration_s, had_error=bool(error_msg))
     ai_quality_tracker.record_run(
@@ -967,10 +967,39 @@ VINCOLI CRITICI:
 
 
 
-GEMINI_CODE_FALLBACK_MODELS = [
-    "google/gemini-2.5-flash",
-    "google/gemini-3.8-flash",
+OPENCODE_GO_CODE_FALLBACK_MODELS = [
+    "opencode-go/glm-5.3-flash",
+    "opencode-go/kimi-k2.7-code",
+    "opencode-go/deepseek-v4.1-flash",
+    "opencode-go/qwen3.8-flash",
+    "opencode-go/kimi-k3",
 ]
+
+OPENCODE_CHEAP_CODE_FALLBACK_MODELS = [
+    "opencode/gpt-6-luna",
+    "opencode/claude-haiku-5.5",
+    "opencode/glm-5.3-flash",
+    "opencode/qwen3.8-flash",
+    "opencode/deepseek-v4.1-flash",
+]
+
+GEMINI_CODE_FALLBACK_MODELS = [
+    "google/gemini-3.8-flash",
+    "google/gemini-4-hydrogen",
+]
+
+
+def _get_opencode_paid_code_fallback_models() -> list[str]:
+    """Modelli OpenCode Go (abbonamento) e poi OpenCode economici dopo i modelli free."""
+    oc_key = os.environ.get("OPENCODE_API_KEY", "").strip()
+    if not oc_key or oc_key == "test-key-no-ai-calls":
+        return []
+    out: list[str] = []
+    if os.environ.get("OPENCODE_USE_GO", "1").strip().lower() not in ("0", "false", "no", "off"):
+        out.extend(OPENCODE_GO_CODE_FALLBACK_MODELS)
+    if os.environ.get("OPENCODE_ALLOW_CHEAP_PAID", "1").strip().lower() not in ("0", "false", "no", "off"):
+        out.extend(OPENCODE_CHEAP_CODE_FALLBACK_MODELS)
+    return out
 
 
 def _get_gemini_code_fallback_models() -> list[str]:
@@ -1007,6 +1036,13 @@ def run_opencode_with_fallback(
         env.setdefault("GOOGLE_GENERATIVE_AI_API_KEY", gkey)
 
     candidate_chain = list(models or [])
+    if (
+        os.environ.get("TESTING", "").strip() != "1"
+        or os.environ.get("OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST") == "1"
+    ):
+        for om in _get_opencode_paid_code_fallback_models():
+            if om not in candidate_chain:
+                candidate_chain.append(om)
     if allow_gemini_fallback and (
         os.environ.get("TESTING", "").strip() != "1"
         or os.environ.get("OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST") == "1"
@@ -1020,7 +1056,12 @@ def run_opencode_with_fallback(
         adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
             model, prompt, effective_mode=effective_mode
         )
-        tier_lbl = "fallback Gemini" if model.startswith("google/") else "free"
+        tier_lbl = (
+            "fallback Gemini" if model.startswith("google/")
+            else "OpenCode Go" if model.startswith("opencode-go/")
+            else "economico OpenCode" if model in OPENCODE_CHEAP_CODE_FALLBACK_MODELS
+            else "free"
+        )
         print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}): {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
