@@ -801,7 +801,7 @@
   },
   {
     "id": "oc_1795823493_2",
-    "status": "pending",
+    "status": "approved_option",
     "created_at": "2026-11-27T23:51:33.777840+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -819,6 +819,7 @@
         "description": "Mantenere gli helper direttamente in tests/; pro: zero refactor; contro: la radice dei test resta affollata."
       }
     ],
-    "recommended": "A"
+    "recommended": "A",
+    "selected_option": "A"
   }
 ]
