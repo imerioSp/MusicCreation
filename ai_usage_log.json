@@ -633,5 +633,31 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-28T14:54:44.081694+00:00",
+    "calls": 2,
+    "input_tokens": 8443,
+    "output_tokens": 5394,
+    "cached_tokens": 0,
+    "total_tokens": 13837,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 2,
+        "in_tokens": 8443,
+        "out_tokens": 5394,
+        "cached_tokens": 0,
+        "total_tokens": 13837,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]

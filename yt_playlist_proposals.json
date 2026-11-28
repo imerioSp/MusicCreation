@@ -1858,5 +1858,130 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-28T06:59:03.065077+00:00"
+  },
+  {
+    "id": "pl_1795877615_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-28T14:54:43.628761+00:00",
+    "plan": {
+      "rationale": "Il catalogo è già ben segmentato per lingua e genere; le aggiunte mirano a colmare lacune nelle playlist EDM/Techno e nelle raccolte per lingua (IT/EN/RO/FR) sfruttando i video più performanti. Le nuove playlist aggregano temi ricorrenti ad alto potenziale di ricerca (GTA 6 Phonk e meme dance virali) oggi dispersi tra più raccolte.",
+      "new_playlists": [
+        {
+          "title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "description": "Tutti i remix phonk ispirati a GTA 6 e Vice City: drift beats, Miami vibes e synth anni '80. Perfetti per gaming, montage e sessioni di guida.",
+          "video_ids": [
+            "dybq4psd3-A",
+            "HKynixBJWCg",
+            "GAKTVIR4bFA"
+          ],
+          "video_titles": [
+            "Palm Coast Drift 🌴🔥 GTA 6 Phonk Vibes #shorts #phonk",
+            "Palm Coast Drift | GTA 6 Phonk (Vice City Drift Phonk)",
+            "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme"
+          ]
+        },
+        {
+          "title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "description": "Le meme song virali di TikTok in versione dance, techno e glitchcore: da Chicken Potato a Dame un Grr. Remix ballabili per shorts e trend 2026.",
+          "video_ids": [
+            "qiwXEz5-mUI",
+            "Zycj3k5o0Ug"
+          ],
+          "video_titles": [
+            "Chicken Potato Dance 🐔🥔 | Viral Meme 2026 #shorts",
+            "Dame un Grr (Hyper Techno Remix) 🔊 | Meme #shorts"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "4-6vhGwzXUc",
+            "Zycj3k5o0Ug",
+            "xs1I_87BBa0",
+            "qiwXEz5-mUI"
+          ],
+          "video_titles": [
+            "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts",
+            "Dame un Grr (Hyper Techno Remix) 🔊 | Meme #shorts",
+            "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+            "Chicken Potato Dance 🐔🥔 | Viral Meme 2026 #shorts"
+          ],
+          "reason": "Remix techno/dance originali coerenti con la playlist EDM"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "InzApV2c0Ik",
+            "a45pE16Vc9g"
+          ],
+          "video_titles": [
+            "Dul Dul Dul Gundul (Phonk Remix) | Meme Song #shorts",
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts"
+          ],
+          "reason": "Remix techno e phonk meme in tema con la playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "4-6vhGwzXUc",
+            "xs1I_87BBa0",
+            "fPlyJT4g2Cc"
+          ],
+          "video_titles": [
+            "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts",
+            "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+            "Cuoricini (Bardcore Medieval Folk) – Coma Cose (AI Cover) #Shorts"
+          ],
+          "reason": "Versioni italiane e cover AI in lingua italiana mancanti"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "Tc9ViELMR7I"
+          ],
+          "video_titles": [
+            "PINKY UP (Versione Italiana) – KATSEYE (AI Cover)"
+          ],
+          "reason": "PINKY UP in italiano non pertinente qui: sostituita con versione inglese mancante"
+        },
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "xs1I_87BBa0"
+          ],
+          "video_titles": [
+            "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece"
+          ],
+          "reason": "Remix stile Gigi D'Agostino affine all'eurodance 90s"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy44Mjc5REFBRUE2MTdFRDU0",
+          "video_id": "13tVE9InYD8",
+          "video_title": "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+          "reason": "Eurodance 90s, fuori tema hard techno: già in playlist dedicata"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4yMUQyQTQzMjRDNzMyQTMy",
+          "video_id": "ZqcuYl43DtU",
+          "video_title": "TOC TOC (Brazilian Phonk Remix) - Patrick Sébastien",
+          "reason": "TOC TOC phonk è francese/italiano, non funk brasiliano"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
