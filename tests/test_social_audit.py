@@ -2,9 +2,9 @@ import os
 import unittest
 from unittest.mock import patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import social_audit as sa
 import social_apply as sap

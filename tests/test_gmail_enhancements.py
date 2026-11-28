@@ -4,12 +4,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "test-tg")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "12345")
-os.environ.setdefault("GMAIL_CLIENT_ID", "test-cid")
-os.environ.setdefault("GMAIL_CLIENT_SECRET", "test-csec")
-os.environ.setdefault("UNSUB_ID", "u_test_1")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import gmail_digest as gd
 import unsubscribe_service as us

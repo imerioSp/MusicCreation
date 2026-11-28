@@ -688,7 +688,7 @@
   },
   {
     "id": "oc_1795822672_1",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T23:37:52.954934+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -707,7 +707,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:51:33.777840+00:00"
   },
   {
     "id": "oc_1795822704_1",
@@ -774,5 +775,49 @@
       }
     ],
     "recommended": "B"
+  },
+  {
+    "id": "oc_1795823493_1",
+    "status": "pending",
+    "created_at": "2026-11-27T23:51:33.777840+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Dividere i moduli radice più grandi in package tematici",
+    "context": "main.py, gmail_digest.py e yt_catalog_audit.py superano 45-70KB e mescolano I/O, parsing e logica AI. Estrarre package per dominio ridurrebbe il rischio nei futuri interventi ma richiede molti aggiornamenti di import e test.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package per dominio",
+        "description": "Creare package (es. gmail/, youtube/, ai/) con moduli piccoli; pro: chiarezza e test mirati; contro: refactor ampio e import da aggiornare."
+      },
+      {
+        "key": "B",
+        "label": "Solo estrazione helper comuni",
+        "description": "Spostare solo utility condivise in un modulo core; pro: basso rischio; contro: i moduli principali restano grandi e misti."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795823493_2",
+    "status": "pending",
+    "created_at": "2026-11-27T23:51:33.777840+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Raggruppare gli helper di test in tests/support/",
+    "context": "tests/ contiene molti file piatti e tre helper (_ai_guard, _main_fixtures, _test_env). Una sottocartella dedicata chiarirebbe le responsabilità ma richiede l'aggiornamento degli import in molte suite.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Cartella tests/support",
+        "description": "Spostare gli helper in tests/support/ con __init__.py; pro: struttura chiara; contro: aggiornare gli import in circa 35 file."
+      },
+      {
+        "key": "B",
+        "label": "Restare con file piatti",
+        "description": "Mantenere gli helper direttamente in tests/; pro: zero refactor; contro: la radice dei test resta affollata."
+      }
+    ],
+    "recommended": "A"
   }
 ]

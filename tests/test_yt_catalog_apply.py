@@ -5,12 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
-os.environ.setdefault("YT_CLIENT_ID", "cid")
-os.environ.setdefault("YT_CLIENT_SECRET", "csec")
-os.environ.setdefault("YT_REFRESH_TOKEN_ITPHONK", "rt_itp")
-os.environ.setdefault("YT_REFRESH_TOKEN_SPIM", "rt_spim")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import yt_catalog_apply as yca
 

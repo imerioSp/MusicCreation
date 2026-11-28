@@ -6,11 +6,9 @@ import unittest
 from email import message_from_bytes
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("MAIL_ID", "m_test_1")
-os.environ.setdefault("GMAIL_CLIENT_ID", "test-cid")
-os.environ.setdefault("GMAIL_CLIENT_SECRET", "test-csec")
-os.environ.setdefault("TELEGRAM_TOKEN", "test-tg")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "12345")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import send_curator_email as sce
 

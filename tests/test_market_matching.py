@@ -1,7 +1,8 @@
-import os
 import unittest
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 import main
 import smart_scheduler as ss

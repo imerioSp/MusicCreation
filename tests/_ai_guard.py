@@ -4,6 +4,11 @@ Idempotente: può essere importata da tests/__init__.py e da tests/test_00_no_re
 """
 import os
 
+try:
+    from _test_env import install_test_env
+except ImportError:
+    from tests._test_env import install_test_env
+
 _INSTALLED = False
 
 
@@ -18,6 +23,7 @@ def _block_real_ai_call(target_name: str):
 
 def install_ai_guard() -> None:
     global _INSTALLED
+    install_test_env()
     os.environ["TESTING"] = "1"
     os.environ["OPENCODE_LLM_ROUTER"] = "0"
     os.environ["FREE_AI_ROUTER_ENABLED"] = "0"

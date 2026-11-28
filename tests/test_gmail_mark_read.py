@@ -1,18 +1,10 @@
-import os
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
-os.environ.setdefault("GMAIL_CLIENT_ID", "test-cid")
-os.environ.setdefault("GMAIL_CLIENT_SECRET", "test-csec")
-os.environ.setdefault("GITHUB_TOKEN", "ghp_test")
-os.environ.setdefault("ALLOWED_USER_ID", "42")
+from tests._test_env import ensure_vercel_bot_on_path, install_test_env
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vercel_bot"))
+install_test_env()
+ensure_vercel_bot_on_path()
 
 import gmail_digest as gd
 import mark_gmail_read as mgr

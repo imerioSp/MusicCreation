@@ -3,11 +3,15 @@
 Centralizza l'ambiente minimo e un file MP4 fittizio valido per gli upload,
 così i moduli ``test_main_*.py`` non duplicano setup fragile.
 """
-import os
 import tempfile
 from pathlib import Path
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
+try:
+    from _test_env import install_test_env
+except ImportError:
+    from tests._test_env import install_test_env
+
+install_test_env()
 
 import main as m  # noqa: E402
 

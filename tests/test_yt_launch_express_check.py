@@ -1,17 +1,11 @@
-import os
-import sys
 import unittest
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vercel_bot"))
+from tests._test_env import ensure_vercel_bot_on_path, install_test_env
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
-os.environ.setdefault("TELEGRAM_TOKEN", "123456:TESTTOKEN")
-os.environ.setdefault("TELEGRAM_CHAT_ID", "999999")
-os.environ.setdefault("GITHUB_TOKEN", "ghp_test")
-os.environ.setdefault("ALLOWED_USER_ID", "42")
+install_test_env()
+ensure_vercel_bot_on_path()
 
 import yt_catalog_audit as yca
 import yt_launch_express_check as yle

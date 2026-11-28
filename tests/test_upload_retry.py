@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock
 
-os.environ.setdefault("GOOGLE_API_KEY", "test-key")
+from tests._test_env import install_test_env
+
+install_test_env()
 
 from googleapiclient.errors import HttpError
 import main as m
