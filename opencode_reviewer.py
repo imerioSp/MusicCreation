@@ -1,6 +1,5 @@
 import html
 import json
-import math
 import os
 import re
 import shutil
@@ -16,6 +15,14 @@ import free_ai_router
 import prompt_adapter
 
 from core_utils import atomic_write_json, load_json_safe
+from review import parsing as review_parsing
+from review import prompts as review_prompts
+from review.scoring import (
+    compute_history_adjustment as _compute_history_adjustment,
+    estimate_model_capability_score as _estimate_model_capability_score,
+    hours_since_iso as _hours_since_iso,
+    llm_rerank_top_candidates as _llm_rerank_top_candidates,
+)
 from opencode_review_utils import (
     commit_touched_files,
     extract_python_imports as _extract_python_imports,
@@ -32,7 +39,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 STATE_FILE = state_path("opencode_review_state.json")
 PROPOSALS_FILE = state_path("opencode_review_proposals.json")
-REPORT_FILE = ".opencode_review_report.json"
+REPORT_FILE = review_parsing.DEFAULT_REPORT_FILE
 
 REVIEW_MODE = os.environ.get("REVIEW_MODE", "all").strip().lower() or "all"
 PR_NUMBER = os.environ.get("PR_NUMBER", "").strip()
@@ -227,173 +234,6 @@ def is_free_model_id(model_id: str, has_openrouter: bool = False) -> bool:
     if low.startswith("openrouter/"):
         return has_openrouter and low.endswith(":free")
     return False
-
-
-def _hours_since_iso(iso_str: str, now_utc: datetime | None = None) -> float | None:
-    if not iso_str:
-        return None
-    try:
-        dt = datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        now = now_utc or datetime.now(timezone.utc)
-        return max(0.0, (now - dt).total_seconds() / 3600.0)
-    except Exception:
-        return None
-
-
-def _estimate_model_capability_score(
-    model_id: str,
-    *,
-    effective_mode: str = "pr",
-    context_chars: int = 0,
-    metadata: dict | None = None,
-) -> float:
-    """Valuta dinamicamente idoneita del modello per coding/review in base a metadati e famiglia."""
-    low = model_id.lower()
-    score = 50.0
-
-    if any(k in low for k in ("coder", "codestral", "devstral", "code")):
-        score += 18.0
-    if any(k in low for k in ("deepseek", "qwen3", "qwen-2.5", "qwen2.5", "glm-5", "glm-4", "minimax")):
-        score += 14.0
-    if any(k in low for k in ("r1", "v4", "v3", "flash", "thinking", "reason")):
-        score += 6.0
-    if "big-pickle" in low:
-        score += 9.0
-    if "flint" in low:
-        score += 5.0
-    if "beam" in low:
-        score += 2.0
-
-    if any(k in low for k in ("vl", "vision", "audio", "tts", "whisper", "embed", "3b", "4b", "7b", "8b")):
-        score -= 18.0
-
-    ctx_len = int((metadata or {}).get("context_length") or 0)
-    if ctx_len == 0:
-        if "deepseek-v4" in low or "glm-5" in low:
-            ctx_len = 1_000_000
-        elif "big-pickle" in low or "qwen3" in low:
-            ctx_len = 200_000
-        else:
-            ctx_len = 128_000
-
-    heavy_ctx = (effective_mode == "all") or (context_chars >= 15000)
-    if heavy_ctx:
-        if ctx_len >= 500_000:
-            score += 14.0
-        elif ctx_len >= 200_000:
-            score += 7.0
-        elif ctx_len < 64_000:
-            score -= 12.0
-    else:
-        if "flash" in low:
-            score += 5.0
-
-    if low.startswith("opencode/"):
-        score += 4.0
-
-    return round(score, 2)
-
-
-def _compute_history_adjustment(
-    model_id: str,
-    model_stats: dict | None,
-    total_runs_all: int,
-    now_utc: datetime | None = None,
-) -> tuple[float, str]:
-    """Calcola bonus/malus dinamico da storico esecuzioni reali + esplorazione UCB per nuovi modelli."""
-    stats = (model_stats or {}).get(model_id)
-    if not isinstance(stats, dict) or int(stats.get("runs") or 0) <= 0:
-        explore_bonus = 7.5 if total_runs_all >= 2 else 3.0
-        return explore_bonus, "nuovo candidato (esplorazione)"
-
-    runs = int(stats.get("runs") or 0)
-    successes = int(stats.get("successes") or 0)
-    tests_passed = int(stats.get("tests_passed") or 0)
-    avg_dur = float(stats.get("avg_duration_s") or 0.0)
-
-    success_rate = (successes + 1.3) / (runs + 2.0)
-    test_rate = (tests_passed + 1.3) / (runs + 2.0)
-    perf_delta = ((success_rate - 0.65) * 35.0) + ((test_rate - 0.65) * 20.0)
-
-    if avg_dur > 0:
-        if avg_dur < 60:
-            perf_delta += 4.0
-        elif avg_dur > 240:
-            perf_delta -= 6.0
-
-    ucb_bonus = min(6.0, 2.5 * math.sqrt(math.log(max(2, total_runs_all + 1)) / runs))
-    perf_delta += ucb_bonus
-
-    err_hrs = _hours_since_iso(str(stats.get("last_error_at") or ""), now_utc=now_utc)
-    if err_hrs is not None and err_hrs < 24.0:
-        cooldown_pen = 35.0 * (1.0 - (err_hrs / 24.0))
-        perf_delta -= cooldown_pen
-        return round(perf_delta, 2), f"cooldown errore ({err_hrs:.0f}h fa)"
-
-    return round(perf_delta, 2), f"storico {successes}/{runs} ok"
-
-
-def _llm_rerank_top_candidates(
-    ranked_candidates: list[dict],
-    effective_mode: str,
-    context_summary: str,
-) -> tuple[list[str], str]:
-    """Meta-selector AI opzionale a runtime (usa ai_config.LITE_MODEL + thinking_budget=0)."""
-    api_key = os.environ.get("GOOGLE_API_KEY", "").strip()
-    if not api_key or len(ranked_candidates) < 2:
-        return [c["model"] for c in ranked_candidates], ""
-    if os.environ.get("TESTING") == "1" or os.environ.get("OPENCODE_LLM_ROUTER", "1").strip().lower() in ("0", "false", "no", "off"):
-        return [c["model"] for c in ranked_candidates], ""
-
-    try:
-        from google import genai
-        from pydantic import BaseModel, Field
-        import ai_config
-
-        class RuntimeModelChoice(BaseModel):
-            ordered_models: list[str] = Field(description="Lista ordinata dal migliore al peggiore usando ESATTAMENTE gli ID forniti.")
-            reason_it: str = Field(description="Motivazione sintetica in italiano (max 120 char) della scelta del primo modello.")
-
-        top_pool = ranked_candidates[:6]
-        pool_payload = [
-            {
-                "model": c["model"],
-                "score": c["score"],
-                "context_length": c.get("context_length", 0),
-                "history": c.get("history_note", ""),
-            }
-            for c in top_pool
-        ]
-        prompt = (
-            f"Task code review OpenCode: mode={effective_mode} | {context_summary[:300]}\n"
-            f"Candidati GRATUITI disponibili ora:\n{json.dumps(pool_payload, ensure_ascii=False)}\n"
-            "Ordina dal migliore al peggiore per qualita di code review Python, bug fixing, affidabilita e gestione contesto."
-        )
-        cfg = ai_config.build_genai_config(
-            system_instruction="Router tecnico di modelli LLM gratuiti per code review Python. Restituisci solo JSON valido usando esattamente gli ID modello in input.",
-            response_schema=RuntimeModelChoice,
-            temperature=0.2,
-            thinking_budget=0,
-        )
-        client = genai.Client(api_key=api_key)
-        resp, _ = ai_config.generate_with_fallback(
-            client, ai_config.LITE_MODEL, prompt, config=cfg, fallback_model=ai_config.TEXT_MODEL
-        )
-        choice = resp.parsed if resp.parsed is not None else RuntimeModelChoice.model_validate_json(resp.text)
-        valid_ids = {c["model"] for c in ranked_candidates}
-        ordered = []
-        for m in choice.ordered_models:
-            if m in valid_ids and m not in ordered:
-                ordered.append(m)
-        for c in ranked_candidates:
-            if c["model"] not in ordered:
-                ordered.append(c["model"])
-        return ordered, str(choice.reason_it or "").strip()[:140]
-    except Exception as exc:
-        print(f"[OpenCode Router] Meta-selector AI saltato ({str(exc)[:100]}), uso ranking live deterministico-adattivo.")
-        return [c["model"] for c in ranked_candidates], ""
 
 
 def prioritize_provider_models(
@@ -821,108 +661,21 @@ def build_review_prompt(
     custom_instruction: str = "",
 ) -> str:
     """Costruisce il prompt operativo per OpenCode con verifica codice + struttura file e report JSON strutturato."""
-    report_schema_instructions = f"""
-AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{REPORT_FILE}` CON QUESTO SCHEMA JSON ESATTO (valido UTF-8, zero markdown):
-{{
-  "summary_it": "Riassunto chiaro e sintetico in italiano (max 450 caratteri) della review eseguita.",
-  "applied_fixes": ["Elenco concreto di bug fix, ottimizzazioni o semplificazioni strutturali applicati"],
-  "structure_findings": ["Valutazioni concrete sulla struttura dei file: file da eliminare, accorpare o riorganizzare per semplificare il repo"],
-  "tests_reviewed": "Sintesi in italiano di come hai verificato/migliorato i test unitari",
-  "decision_proposals": [
-    {{
-      "title": "Titolo breve della miglioria o riorganizzazione file (max 80 caratteri)",
-      "context": "Spiegazione sintetica in italiano del problema/opportunità e file coinvolti (max 260 caratteri)",
-      "options": [
-        {{"key": "A", "label": "Nome breve opzione A (max 36 char)", "description": "Cosa fa e pro/contro (max 180 char)"}},
-        {{"key": "B", "label": "Nome breve opzione B (max 36 char)", "description": "Cosa fa e pro/contro (max 180 char)"}}
-      ],
-      "recommended": "A"
-    }}
-  ]
-}}
-
-VINCOLI CRITICI:
-- NON eseguire mai `git commit`, `git push`, `gh pr` o comandi distruttivi (ci pensa l'orchestratore).
-- NON toccare né eliminare mai i file di stato runtime JSON (history.json, seen_comments.json, pending_comment_replies.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, ai_quality_history.json, opencode_review_state.json, opencode_review_proposals.json, prompts.json).
-- NON eliminare né rinominare entrypoint richiamati da `.github/workflows/*.yml` o `vercel_bot/api/` senza aggiornare tutti i riferimenti (per riorganizzazioni grandi usa `decision_proposals`).
-- Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
-- Applica direttamente SOLO bug fix sicuri, rimozioni di file realmente morti/inutilizzati (0 riferimenti), accorpamenti di micro-helper ridondanti (aggiornando import e test) e miglioramenti ai test.
-- MODALITÀ AUTONOMA ATTIVA (non attendere OK manuale): applica DIRETTAMENTE le migliorie e l'opzione consigliata (con relativi test unitari verdi). Se inserisci comunque voci in `decision_proposals`, imposta sempre `recommended` sull'opzione migliore: l'orchestratore la applicherà automaticamente sul branch della PR senza attendere conferme.
-"""
-
-    if effective_mode == "pr":
-        return (
-            "Sei un Senior Staff Python & AI Code Reviewer. Esegui la CODE REVIEW rigorosa della seguente Pull Request "
-            "del repository `MusicCreation`.\n\n"
-            f"{pr_context}\n\n"
-            "Obiettivi:\n"
-            "1. Esamina i file e le modifiche introdotte dalla Pull Request (leggendo il contesto necessario nei file toccati).\n"
-            "2. Verifica anche la STRUTTURA DEI FILE toccati dalla PR: segnala o semplifica subito eventuali micro-file superflui che andrebbero accorpati in moduli esistenti, duplicazioni o file residui non necessari.\n"
-            "3. Se rilevi bug, edge-case, regressioni, codice incompleto o test mancanti, APPLICA DIRETTAMENTE le correzioni/semplificazioni ai file della PR.\n"
-            "4. Se la PR è già pulita, semplice e solida, non forzare modifiche inutili: conferma l'esito positivo nel report.\n"
-            "5. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` e assicurati che tutta la suite sia verde al 100% prima del merge.\n"
-            + report_schema_instructions
-        )
-
-    if effective_mode == "apply" and proposal:
-        if custom_instruction:
-            chosen_block = f"ISTRUZIONE PERSONALIZZATA DELL'UTENTE (priorità assoluta):\n{custom_instruction}\n"
-        else:
-            opt_key = selected_option.strip().upper()
-            matched_opt = next(
-                (o for o in (proposal.get("options") or []) if str(o.get("key", "")).upper() == opt_key),
-                None,
-            )
-            chosen_block = (
-                f"OPZIONE SCELTA DALL'UTENTE: {opt_key}\n"
-                f"Dettaglio opzione: {json.dumps(matched_opt, ensure_ascii=False) if matched_opt else opt_key}\n"
-            )
-        return (
-            "Sei un Senior Staff Python & AI Engineer incaricato di applicare la decisione scelta dall'utente sul repository MusicCreation "
-            "(le modifiche verranno aperte in una Pull Request dedicata e poi revisionate prima del merge su main).\n\n"
-            f"PROPOSTA ORIGINALE:\n"
-            f"- Titolo: {proposal.get('title', '')}\n"
-            f"- Contesto: {proposal.get('context', '')}\n\n"
-            f"{chosen_block}\n"
-            "Compiti:\n"
-            "1. Implementa in modo pulito, sicuro e completo la scelta/istruzione richiesta (aggiornando import, test e workflow se coinvolti).\n"
-            "2. Aggiungi o aggiorna i relativi unit test in `tests/`.\n"
-            "3. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` verificando che tutta la suite passi.\n"
-            + report_schema_instructions
-        )
-
-    if effective_mode == "custom" and custom_instruction:
-        return (
-            "Sei un Senior Staff Python & AI Engineer incaricato di eseguire la seguente istruzione personalizzata sul repository MusicCreation "
-            "(le modifiche verranno aperte in una Pull Request dedicata, revisionate e poi mergiate su main).\n\n"
-            f"ISTRUZIONE UTENTE:\n{custom_instruction}\n\n"
-            "Compiti:\n"
-            "1. Analizza i file rilevanti del repository.\n"
-            "2. Applica le modifiche richieste con codice pulito, struttura semplice e test unitari aggiornati.\n"
-            "3. Se trovi alternative architetturali/strutturali rilevanti su cui chiedere conferma, inseriscile in `decision_proposals`.\n"
-            "4. Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
-            + report_schema_instructions
-        )
-
-    inventory = build_repo_python_inventory(max_files=28)
-    structure_diag = build_repo_structure_report()
-    extra_ctx = f"\n\n{commits_context}\n" if commits_context else ""
-    return (
-        "Sei un Senior Staff Python & Software Architect Code Reviewer. Esegui una CODE REVIEW ANALITICA E STRUTTURALE "
-        "del repository `MusicCreation`.\n"
-        "Le modifiche verranno aperte su un branch dedicato con Pull Request, revisionate e poi mergiate su `main`.\n\n"
-        f"{structure_diag}\n\n"
-        "MAPPA FILE PYTHON PRINCIPALI:\n"
-        f"{inventory}{extra_ctx}\n\n"
-        "Obiettivi (rispetta il budget di tempo ~2-3 minuti):\n"
-        "1. VERIFICA DETTAGLIATA STRUTTURA FILE: usa la diagnostica sopra per valutare se la struttura del repository può essere semplificata:\n"
-        "   - Elimina direttamente solo file davvero orfani/morti/temporanei verificati con 0 riferimenti in codice, test, workflow e Vercel.\n"
-        "   - Accorpa direttamente piccoli helper duplicati o micro-moduli inutilmente frammentati se sicuro e non-breaking, aggiornando tutti gli import e i test.\n"
-        "   - Per ristrutturazioni più ampie (es. creare sottopackage, spostare molti file root, unificare moduli di dominio o cambiare entrypoint di workflow), NON forzare spostamenti rischiosi: descrivi il piano con opzioni A/B/C in `decision_proposals` e riassumi le osservazioni in `structure_findings`.\n"
-        "2. QUALITÀ CODICE & BUG FIX: NON leggere file JSON di dati/log o cartelle output/previews; ispeziona i 5-7 moduli Python più critici e applica 2-4 bug fix reali o ottimizzazioni sicure.\n"
-        "3. TEST UNITARI: aggiorna o aggiungi i test per i fix e le semplificazioni applicate, poi esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests`.\n"
-        f"4. Scrivi subito `{REPORT_FILE}` (compilando anche `structure_findings`) non appena i test sono verdi.\n"
-        + report_schema_instructions
+    needs_repo_context = review_prompts.uses_repo_context(
+        effective_mode, proposal=proposal, custom_instruction=custom_instruction
+    )
+    repo_inventory = build_repo_python_inventory(max_files=28) if needs_repo_context else ""
+    structure_diag = build_repo_structure_report() if needs_repo_context else ""
+    return review_prompts.build_review_prompt(
+        effective_mode,
+        commits_context=commits_context,
+        pr_context=pr_context,
+        proposal=proposal,
+        selected_option=selected_option,
+        custom_instruction=custom_instruction,
+        report_file=REPORT_FILE,
+        repo_inventory=repo_inventory,
+        structure_diag=structure_diag,
     )
 
 
@@ -1179,16 +932,8 @@ def run_opencode_with_fallback(
 
 def parse_review_report(stdout_text: str = "") -> dict:
     """Legge .opencode_review_report.json o estrae un blocco JSON da stdout come fallback."""
-    raw_data = None
-    if os.path.exists(REPORT_FILE):
-        try:
-            raw_data = json.loads(Path(REPORT_FILE).read_text(encoding="utf-8"))
-        except Exception:
-            raw_data = None
+    return review_parsing.parse_review_report(stdout_text, report_file=REPORT_FILE)
 
-    if raw_data is None:
-        raw_data = extract_report_json(stdout_text)
-    return normalize_review_report(raw_data)
 
 
 def run_unit_tests_gate() -> tuple[bool, str]:

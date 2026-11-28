@@ -4,9 +4,7 @@ import email.utils
 import html
 import json
 import os
-import re
 import time
-import urllib.parse
 import requests
 import ai_config
 import curator_crm
@@ -23,6 +21,17 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from typing import Literal
 from pydantic import BaseModel, Field
+
+from ai.retry import call_with_retry
+from gmail.parsing import (
+    build_gmail_url,
+    collect_unsubscribe_candidates,
+    extract_body_and_attachments,
+    find_pdf_for_billing_item as _find_pdf_for_billing_item,
+    parse_json_text,
+    parse_unsubscribe_headers,
+)
+from gmail.telegram import sanitize_telegram_html, split_telegram_chunks
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -53,29 +62,12 @@ _USAGE = RunUsageTracker("gmail_digest.py")
 
 
 def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            if attempt < retries - 1:
-                time.sleep(delays[min(attempt, len(delays) - 1)])
-    raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
-
-
-def parse_json_text(text, expect_array=False):
-    cleaned = text.strip()
-    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
-    cleaned = re.sub(r"\s*```$", "", cleaned)
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError:
-        pattern = r"\[.*\]" if expect_array else r"\{.*\}"
-        match = re.search(pattern, cleaned, re.S)
-        if not match:
-            raise
-        return json.loads(match.group(0))
+    return call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        error_message="Chiamata Gemini fallita dopo {retries} tentativi: {error}",
+    )
 
 
 def load_prompt_guidelines(section, subkey=None):
@@ -88,18 +80,6 @@ def load_prompt_guidelines(section, subkey=None):
     return "\nLINEE GUIDA APPRESE (applica rigorosamente):\n" + "\n".join(f"- {r}" for r in node) + "\n"
 
 
-def build_gmail_url(account_email, message_id):
-    return f"https://mail.google.com/mail/?authuser={urllib.parse.quote(account_email)}#all/{message_id}"
-
-
-def sanitize_telegram_html(text):
-    """Pulisce eventuali tag HTML non supportati da Telegram preservando <b>, <i>, <code> e <a href>."""
-    s = re.sub(r"<br\s*/?>", "\n", str(text or ""), flags=re.IGNORECASE)
-    s = re.sub(r"</?(?:p|div|ul|ol|li|h[1-6])[^>]*>", "\n", s, flags=re.IGNORECASE)
-    s = re.sub(r"\n{3,}", "\n\n", s)
-    return s.strip()
-
-
 def get_gmail_service(refresh_token):
     creds = Credentials(
         token=None,
@@ -110,63 +90,6 @@ def get_gmail_service(refresh_token):
         scopes=None,
     )
     return build("gmail", "v1", credentials=creds, cache_discovery=False)
-
-
-def parse_unsubscribe_headers(headers):
-    raw_unsub = headers.get("list-unsubscribe", "")
-    raw_post = headers.get("list-unsubscribe-post", "")
-    if not raw_unsub:
-        return None
-    urls = re.findall(r"<(https?://[^>]+)>", raw_unsub, re.IGNORECASE)
-    mailtos = re.findall(r"<(mailto:[^>]+)>", raw_unsub, re.IGNORECASE)
-    if not urls and not mailtos:
-        return None
-    return {
-        "unsubscribe_url": urls[0] if urls else "",
-        "unsubscribe_mailto": mailtos[0] if mailtos else "",
-        "one_click": "one-click" in raw_post.lower() and bool(urls),
-    }
-
-
-def extract_body_and_attachments(payload):
-    plain_text = ""
-    html_text = ""
-    html_spotify_links = []
-    attachments = []
-
-    def walk(part):
-        nonlocal plain_text, html_text
-        mime = part.get("mimeType", "")
-        filename = part.get("filename", "")
-        body = part.get("body", {})
-        if filename and body.get("attachmentId"):
-            attachments.append({
-                "filename": filename,
-                "attachment_id": body["attachmentId"],
-                "mime_type": mime,
-            })
-        elif mime == "text/plain" and body.get("data") and not plain_text:
-            plain_text = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
-        elif mime == "text/html" and body.get("data"):
-            raw_html = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
-            for href in re.findall(r'href=["\'](https?://[^"\']+)["\']', raw_html, flags=re.IGNORECASE):
-                u = html.unescape(href).strip()
-                if "open.spotify.com/" in u.lower() and u not in html_spotify_links:
-                    html_spotify_links.append(u)
-            if not html_text:
-                cleaned_h = re.sub(r"</?(?:br|p|div|li|tr|h[1-6])[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
-                html_text = re.sub(r"<[^>]+>", " ", cleaned_h)
-        for sub in part.get("parts", []):
-            walk(sub)
-
-    walk(payload)
-    body_text = plain_text or html_text
-    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in body_text.splitlines()]
-    clean_body = "\n".join(ln for ln in lines if ln)
-    missing_links = [u for u in html_spotify_links if u not in clean_body]
-    if missing_links:
-        clean_body = f"{clean_body}\n" + "\n".join(missing_links)
-    return clean_body.strip(), attachments
 
 
 def _fetch_gmail_by_query(account_email, refresh_token, query, max_results=40):
@@ -309,56 +232,6 @@ def fetch_recent_distrokid_emails(account_email, refresh_token, days=7):
 def detect_distrokid_spotify(all_emails):
     return distrokid_releases.detect_spotify_releases(all_emails)
 
-def collect_unsubscribe_candidates(all_emails, pending_unsubs):
-    """Raccoglie mittenti con header List-Unsubscribe non ancora gestiti (né kept né unsubscribed né pending)."""
-    decided = {
-        (u.get("account", "").lower(), u.get("sender_email", "").lower())
-        for u in pending_unsubs
-        if u.get("status") in ("pending", "approved", "unsubscribed", "manual_link_sent", "kept")
-    }
-    candidates = {}
-    for e in all_emails:
-        uinfo = e.get("unsubscribe_info")
-        sender_email = e.get("sender_email", "")
-        if not uinfo or not sender_email:
-            continue
-        key = (e["account"].lower(), sender_email)
-        if key in decided:
-            continue
-        if key not in candidates:
-            candidates[key] = {
-                "account": e["account"],
-                "sender_email": sender_email,
-                "sender_name": e.get("sender_name") or sender_email,
-                "sample_subject": e.get("subject", "")[:120],
-                "count_24h": 1,
-                **uinfo,
-            }
-        else:
-            candidates[key]["count_24h"] += 1
-    return list(candidates.values())
-
-
-def split_telegram_chunks(text, max_len=3900):
-    """Divide il testo rispettando i ritorni a capo per non spezzare tag HTML."""
-    if len(text) <= max_len:
-        return [text]
-    chunks, current = [], []
-    cur_len = 0
-    for line in text.splitlines(keepends=True):
-        if cur_len + len(line) > max_len and current:
-            chunks.append("".join(current))
-            current, cur_len = [], 0
-        if len(line) > max_len:
-            for i in range(0, len(line), max_len):
-                chunks.append(line[i:i + max_len])
-        else:
-            current.append(line)
-            cur_len += len(line)
-    if current:
-        chunks.append("".join(current))
-    return chunks
-
 
 def send_telegram_html(text, reply_markup=None):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
@@ -485,38 +358,6 @@ class PdfBillingExtract(BaseModel):
     billing_period: str = ""
     customer_code: str = ""
     notes: str = ""
-
-
-def _find_pdf_for_billing_item(item, all_emails):
-    """Trova l'email con allegato PDF piu pertinente per una voce billing."""
-    acc = str(item.get("account", "")).strip().lower()
-    service_tokens = [
-        t for t in re.findall(r"[a-z0-9]{3,}", str(item.get("service", "")).lower())
-        if t not in ("fattura", "bolletta", "linea", "fissa", "abbonamento", "ricevuta", "mensile", "annuale")
-    ]
-    best = None
-    best_score = -1
-
-    for e in all_emails:
-        if acc and e.get("account", "").lower() != acc:
-            continue
-        pdfs = [
-            a for a in (e.get("attachments") or [])
-            if a.get("filename", "").lower().endswith(".pdf")
-            or a.get("mime_type", "").lower() == "application/pdf"
-        ]
-        if not pdfs:
-            continue
-
-        haystack = f"{e.get('from', '')} {e.get('subject', '')} {pdfs[0].get('filename', '')}".lower()
-        score = sum(2 for tok in service_tokens if tok in haystack)
-        if any(k in haystack for k in ("fattur", "bollett", "invoice", "receipt", "scadenz")):
-            score += 1
-        if score > best_score:
-            best_score = score
-            best = (e, pdfs[0])
-
-    return best if best_score >= 1 else None
 
 
 def extract_billing_from_pdf(pdf_bytes, item):

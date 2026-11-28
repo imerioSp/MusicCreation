@@ -29,6 +29,16 @@ from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from yt_description import sanitize_youtube_description
 import ai_config
+from ai.retry import call_with_retry
+from youtube.text import (
+    build_end_cta_block as _build_end_cta_block,
+    extract_lyrics_text as _extract_lyrics_text,
+    format_mm_ss as _format_mm_ss,
+    format_yt_tags_500 as _format_yt_tags_500,
+    resolve_lang_code as _resolve_lang_code,
+    strip_angle_brackets as _strip_angle_brackets,
+    strip_parenthetical_cues,
+)
 
 # ============================================================
 # CONFIGURAZIONE DA VARIABILI D'AMBIENTE (GITHUB ACTIONS)
@@ -68,17 +78,16 @@ _USAGE = RunUsageTracker("main.py")
 
 
 def _call_with_retry(fn, label, retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            if attempt < retries - 1:
-                wait = delays[min(attempt, len(delays) - 1)]
-                print(f"[!] {label} fallito (tentativo {attempt + 1}/{retries}): {e}. Riprovo tra {wait}s...")
-                time.sleep(wait)
-    raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
+    def _on_retry(attempt, total, wait, err):
+        print(f"[!] {label} fallito (tentativo {attempt + 1}/{total}): {err}. Riprovo tra {wait}s...")
+
+    return call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        on_retry=_on_retry,
+        error_message=f"{label} fallito dopo {{retries}} tentativi: {{error}}",
+    )
 
 
 # ============================================================
@@ -867,70 +876,6 @@ def _get_youtube_service(is_itphonk):
     return build("youtube", "v3", credentials=creds), channel_label
 
 
-MARKET_LANG_CODES = {
-    "italian": "it",
-    "italy": "it",
-    "it": "it",
-    "czech": "cs",
-    "cs": "cs",
-    "german": "de",
-    "de": "de",
-    "french": "fr",
-    "fr": "fr",
-    "spanish": "es",
-    "es": "es",
-    "polish": "pl",
-    "pl": "pl",
-    "greek": "el",
-    "el": "el",
-    "albanian": "sq",
-    "sq": "sq",
-    "romanian": "ro",
-    "ro": "ro",
-    "english": "en",
-    "en": "en",
-}
-
-
-def _resolve_lang_code(market: str) -> str:
-    # Confronto per parola intera: con la ricerca per sottostringa "it"/"es"
-    # facevano match dentro "British", "Japanese", "Portuguese"...
-    tokens = set(re.findall(r"[a-z]+", str(market or "Italian").lower()))
-    for k, code in MARKET_LANG_CODES.items():
-        if k in tokens:
-            return code
-    return "it"
-
-
-def _format_yt_tags_500(tags, max_total_chars: int = 490, max_count: int = 25) -> list[str]:
-    """Filtra e limita i tag rispettando il tetto YouTube di 500 caratteri totali (virgolette + virgole incluse)."""
-    out = []
-    seen = set()
-    used = 0
-    for raw in tags or []:
-        t = re.sub(r"[<>]", "", str(raw or "").lstrip("#")).strip()
-        t = re.sub(r"\s+", " ", t)
-        if not t:
-            continue
-        key = t.lower()
-        if key in seen:
-            continue
-        cost = len(t) + (2 if " " in t else 0) + (1 if out else 0)
-        if used + cost > max_total_chars:
-            continue
-        seen.add(key)
-        out.append(t)
-        used += cost
-        if len(out) >= max_count:
-            break
-    return out
-
-
-def _strip_angle_brackets(text) -> str:
-    """YouTube rifiuta titoli/descrizioni che contengono "<" o ">" (invalidTitle/invalidDescription)."""
-    return re.sub(r"[<>]", "", str(text or ""))
-
-
 def _enable_monetization_best_effort(youtube, video_id: str):
     """Tenta l'attivazione monetizzazione se supportata dall'account/API, senza mai bloccare l'upload."""
     try:
@@ -1131,19 +1076,6 @@ def _add_video_to_best_playlist(youtube, video_id: str, song_data: dict, channel
         return ""
 
 
-def _build_end_cta_block(song_data: dict, channel_label: str, is_short: bool, related_url: str = "") -> str:
-    """Genera un blocco finale stile end-screen/card testuale con link correlato e invito all'iscrizione."""
-    lines = []
-    if related_url:
-        lbl = "Ascolta il brano completo (16:9)" if is_short else "Guarda anche la clip Short"
-        lines.append(f"👉 {lbl}: {related_url}")
-    if "itphonk" in channel_label.lower():
-        lines.append("🔥 Altri brani Phonk & Funk su ItPhonk — iscriviti per non perdere il prossimo drop!")
-    else:
-        lines.append("🎵 Altre tracce e versioni su spim ai project — iscriviti e lascia un commento!")
-    return "\n".join(lines)
-
-
 def _post_pinned_style_comment(youtube, video_id: str, song_data: dict, is_short: bool, related_url: str = ""):
     """Pubblica un commento guida/domanda sul video (con link correlato se disponibile) senza bloccare l'upload."""
     title = str(song_data.get("display_title") or "questo brano").strip()
@@ -1171,44 +1103,6 @@ def _post_pinned_style_comment(youtube, video_id: str, song_data: dict, is_short
         print(f"-> Commento guida/CTA pubblicato su {video_id}")
     except Exception as e:
         print(f"[!] Commento automatico non inserito su {video_id} ({e}); puoi fissarlo da YouTube Studio.")
-
-
-def _extract_lyrics_text(full_lyrics_blob: str) -> str:
-    raw = str(full_lyrics_blob or "")
-    marker = "=== GEMINI LYRICS & ARRANGEMENT ==="
-    if marker in raw:
-        raw = raw.split(marker, 1)[1]
-    return raw.strip()
-
-
-def _format_mm_ss(seconds: float) -> str:
-    sec = max(0, int(round(seconds)))
-    mins, rem = divmod(sec, 60)
-    hrs, mins = divmod(mins, 60)
-    if hrs > 0:
-        return f"{hrs}:{mins:02d}:{rem:02d}"
-    return f"{mins}:{rem:02d}"
-
-
-def strip_parenthetical_cues(text: str) -> str:
-    """Rimuove le indicazioni tra parentesi (...) dai testi/lyrics preservando linee vuote e tag [sezione]."""
-    raw = str(text or "")
-    if "(" not in raw:
-        return raw.strip()
-    out_lines = []
-    for line in raw.splitlines():
-        cleaned = re.sub(r"\([^()]*\)", "", line)
-        for _ in range(3):
-            prev = cleaned
-            cleaned = re.sub(r"\([^()]*\)", "", cleaned)
-            if cleaned == prev:
-                break
-        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
-        if cleaned or not line.strip():
-            out_lines.append(cleaned)
-    text_out = "\n".join(out_lines)
-    text_out = re.sub(r"\n{3,}", "\n\n", text_out)
-    return text_out.strip()
 
 
 def _build_chapters_and_lyrics_block(song_data: dict, audio_path: str = "", include_lyrics: bool = True) -> str:

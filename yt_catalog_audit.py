@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 import ai_config
 import yt_analytics_client as ytac
-from core_utils import clip_text, normalize_base_language, normalize_language_code
+from core_utils import clip_text, normalize_language_code
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -26,12 +26,34 @@ from yt_audit_common import (
     days_since,
     get_youtube_service,
     load_json,
-    sanitize_description,
     sanitize_tags,
     sanitize_title,
     save_json,
     tg_post_safe,
 )
+from ai.retry import call_with_retry as _shared_call_with_retry
+from youtube.audit_scoring import (
+    PROPOSAL_COOLDOWN_DAYS,
+    _exact_days_since,
+    _norm_cannib_title,
+    annotate_catalog_diagnostics,
+    channel_seo_health_score,
+    detect_language_mismatch,
+    get_recently_proposed_video_ids,
+    infer_expected_language,
+    is_sleeping_gem,
+    opportunity_score,
+    parse_iso_duration_seconds,
+    proposed_seo_health_score,
+    seo_health_score,
+)
+from youtube.audit_text import (
+    _AI_STAGE_CUE_RE,
+    _clean_audit_description_parentheses,
+    _has_unwanted_parenthetical_cues,
+    sanitize_rules,
+)
+from youtube.text import format_channel_keywords as _format_channel_keywords, strip_parenthetical_cues
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -43,7 +65,6 @@ IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "20"))
 MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "10"))
 COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
-PROPOSAL_COOLDOWN_DAYS = int(os.environ.get("AUDIT_PROPOSAL_COOLDOWN_DAYS", "7"))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
@@ -86,28 +107,20 @@ class MetaPromptUpdate(BaseModel):
 
 
 def _call_with_retry(fn, label="API", retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            print(f"[!] {label} tentativo {attempt + 1}/{retries} fallito: {e}")
-            if attempt < retries - 1:
-                time.sleep(delays[min(attempt, len(delays) - 1)])
-    raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
+    def _on_error(attempt, total, exc):
+        print(f"[!] {label} tentativo {attempt + 1}/{total} fallito: {exc}")
+
+    return _shared_call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        on_error=_on_error,
+        error_message=f"{label} fallito dopo {{retries}} tentativi: {{error}}",
+    )
 
 
 def tg_post(method, payload=None, files=None, data=None):
     return tg_post_safe(TELEGRAM_TOKEN, method, payload=payload, files=files, data=data)
-
-
-def parse_iso_duration_seconds(iso_dur):
-    m = re.match(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", iso_dur or "")
-    if not m:
-        return 0
-    d, h, mn, s = (int(x) if x else 0 for x in m.groups())
-    return d * 86400 + h * 3600 + mn * 60 + s
 
 
 def fetch_full_catalog(youtube, channel_key):
@@ -182,15 +195,6 @@ def fetch_full_catalog(youtube, channel_key):
                 "engagement_rate": round((likes + comments * 5) / max(views, 1), 4),
             })
     return videos
-
-
-def sanitize_rules(rules, max_items=7, max_len=160):
-    cleaned = []
-    for r in rules or []:
-        s = re.sub(r"\s+", " ", str(r).strip())
-        if s:
-            cleaned.append(s[:max_len])
-    return cleaned[:max_items]
 
 
 def cleanup_proposals_and_previews(proposals, previews_dir=PREVIEWS_DIR):
@@ -344,202 +348,6 @@ Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientat
     return f"🧠 Audit Prompt aggiornato a v{prompts_cfg['version']}: {upd.change_summary}"
 
 
-def strip_parenthetical_cues(text: str) -> str:
-    """Rimuove le indicazioni tra parentesi (...) dai testi/lyrics preservando linee vuote e tag [sezione]."""
-    raw = str(text or "")
-    if "(" not in raw:
-        return raw.strip()
-    out_lines = []
-    for line in raw.splitlines():
-        cleaned = re.sub(r"\([^()]*\)", "", line)
-        # Ripassa eventuali parentesi rimaste annidate
-        for _ in range(3):
-            prev = cleaned
-            cleaned = re.sub(r"\([^()]*\)", "", cleaned)
-            if cleaned == prev:
-                break
-        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
-        if cleaned or not line.strip():
-            out_lines.append(cleaned)
-    text_out = "\n".join(out_lines)
-    text_out = re.sub(r"\n{3,}", "\n\n", text_out)
-    return text_out.strip()
-
-
-_AI_STAGE_CUE_RE = re.compile(
-    r"\(\s*(?:regia|cue|voce|voice|intro|outro|beat|drop|sfx|spoken|whisper|synth|fade)\b[^()]*\)",
-    re.IGNORECASE,
-)
-
-
-def _has_unwanted_parenthetical_cues(desc: str) -> bool:
-    s = str(desc or "")
-    marker = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", s, flags=re.IGNORECASE)
-    if marker and "(" in s[marker.start():] and ")" in s[marker.start():]:
-        return True
-    return bool(_AI_STAGE_CUE_RE.search(s))
-
-
-def _clean_audit_description_parentheses(desc: str, original_desc: str = "") -> str:
-    """Rimuove le parentesi (...) nella sezione lyrics/testo e le sole note di regia AI senza toccare (AI)/(Remix)."""
-    s = str(desc or "")
-    if "(" not in s:
-        return sanitize_description(s, original_description=original_desc)
-    marker = re.search(r"(🎤\s*Testo\s*/\s*Lyrics\s*:|Testo\s*/\s*Lyrics\s*:)", s, flags=re.IGNORECASE)
-    if marker:
-        idx = marker.start()
-        head = _AI_STAGE_CUE_RE.sub("", s[:idx])
-        tail = strip_parenthetical_cues(s[idx:])
-        s = f"{head.rstrip()}\n\n{tail}".strip()
-    else:
-        s = _AI_STAGE_CUE_RE.sub("", s)
-        s = re.sub(r"[ \t]{2,}", " ", s).strip()
-    return sanitize_description(s, original_description=original_desc)
-
-
-def seo_health_score(v: dict) -> int:
-    """Calcola un punteggio 0-100 sulla qualita/completezza SEO e configurazione del video."""
-    score = 100
-    desc = str(v.get("description") or "")
-    tags = v.get("tags") or []
-    title = str(v.get("title") or "")
-    hashtags_count = len(re.findall(r"#\w+", desc))
-
-    if len(tags) < 5:
-        score -= 18
-    elif len(tags) > 20:
-        score -= 8
-
-    if len(desc) < 150:
-        score -= 18
-    if "http" not in desc.lower():
-        score -= 10
-    if hashtags_count < 3 or hashtags_count > 5:
-        score -= 12
-
-    if str(v.get("category_id") or "") != "10":
-        score -= 15
-    if not v.get("default_language"):
-        score -= 9
-    if not v.get("default_audio_language"):
-        score -= 9
-
-    if len(title) < 20 or len(title) > 75:
-        score -= 10
-    if v.get("is_short") and "#shorts" not in title.lower() and "#shorts" not in desc.lower():
-        score -= 6
-
-    if _has_unwanted_parenthetical_cues(desc):
-        score -= 8
-    return max(0, min(100, score))
-
-
-def proposed_seo_health_score(v: dict, prop_dict: dict) -> int:
-    """Stima il SEO health score dopo l'applicazione della proposta."""
-    simulated = {
-        "description": prop_dict.get("new_description", ""),
-        "tags": prop_dict.get("new_tags", []),
-        "title": prop_dict.get("new_title", ""),
-        "category_id": prop_dict.get("category_id", "10"),
-        "default_language": prop_dict.get("default_language"),
-        "default_audio_language": prop_dict.get("default_audio_language"),
-        "is_short": v.get("is_short", False),
-    }
-    return seo_health_score(simulated)
-
-
-
-LANG_TITLE_MARKERS = [
-    ("it", ("versione italiana", "in italiano", "italian version", "italiano")),
-    ("cs", ("v češtině", "v cestine", "česká verze", "ceska verze", "czech version", "in czech")),
-    ("de", ("auf deutsch", "deutsche version", "in german", "german version")),
-    ("es", ("versión en español", "version en espanol", "en español", "en espanol", "spanish version")),
-    ("fr", ("en français", "en francais", "version française", "french version")),
-    ("ro", ("versiunea în română", "versiunea in romana", "în română", "in romana")),
-    ("sq", ("në shqip", "ne shqip", "shqip")),
-    ("hu", ("magyarul", "magyar verzió", "magyar verzio")),
-    ("pl", ("po polsku", "polska wersja", "polish version")),
-    ("en", ("in english", "english version", "english lyrics")),
-]
-
-
-def infer_expected_language(v: dict) -> Optional[str]:
-    """Deduce il codice lingua ISO atteso dai marker espliciti nel titolo o nei primi 200 char della descrizione."""
-    hay = f"{v.get('title') or ''} {str(v.get('description') or '')[:200]}".lower()
-    for code, markers in LANG_TITLE_MARKERS:
-        if any(m in hay for m in markers):
-            return code
-    return None
-
-
-def detect_language_mismatch(v: dict) -> Optional[str]:
-    """Segnala se default_language o default_audio_language sono incoerenti con la lingua dichiarata nel titolo."""
-    expected = infer_expected_language(v)
-    if not expected:
-        return None
-    dl = normalize_base_language(v.get("default_language"))
-    dal = normalize_base_language(v.get("default_audio_language"))
-    if (dl and dl != expected) or (dal and dal != expected) or (not dl and not dal):
-        return f"lang_mismatch:atteso={expected}(attuale={dl or '-'}/{dal or '-'})"
-    return None
-
-
-def is_sleeping_gem(v: dict) -> bool:
-    """Video/Short con buon engagement (>=4% su >=30 views) ma bassa trazione giornaliera (<5 views/gg)."""
-    views = int(v.get("views") or 0)
-    eng = float(v.get("engagement_rate") or 0.0)
-    vpd = float(v.get("views_per_day") or 0.0)
-    return views >= 30 and eng >= 0.04 and 0.0 < vpd < 5.0
-
-
-def _norm_cannib_title(title: str) -> str:
-    s = str(title or "").lower()
-    s = re.sub(r"#\w+", " ", s)
-    s = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", s)
-    s = re.sub(r"[^a-z0-9àèéìòùčřšžýáíéůäöüßñç]+", " ", s)
-    tokens = [t for t in s.split() if t not in ("ai", "cover", "remix", "official", "audio", "video", "music", "version", "versione")]
-    return " ".join(tokens[:6]).strip()
-
-
-def annotate_catalog_diagnostics(catalog: List[dict]) -> dict:
-    """
-    Arricchisce ogni video pubblico del catalogo con `diagnostic_flags`:
-    - sleeping_gem: alto engagement ma basse views/giorno (candidato ideale refresh CTR)
-    - lang_mismatch: incoerenza tra lingua nel titolo e metadati YouTube
-    - cannibalization: titolo/query sovrapposto ad un altro video stesso canale & formato
-    """
-    groups: dict[tuple[str, bool, str], List[dict]] = {}
-    for v in catalog:
-        if v.get("privacy_status") != "public":
-            continue
-        key_title = _norm_cannib_title(v.get("title", ""))
-        if len(key_title) >= 6:
-            groups.setdefault((str(v.get("channel") or ""), bool(v.get("is_short")), key_title), []).append(v)
-
-    stats = {"sleeping_gems": 0, "lang_mismatches": 0, "cannibalized": 0}
-    for v in catalog:
-        flags: List[str] = []
-        if is_sleeping_gem(v):
-            flags.append("sleeping_gem")
-            stats["sleeping_gems"] += 1
-        lm = detect_language_mismatch(v)
-        if lm:
-            flags.append(lm)
-            stats["lang_mismatches"] += 1
-        v["diagnostic_flags"] = flags
-
-    for _, members in groups.items():
-        if len(members) < 2:
-            continue
-        members.sort(key=lambda x: (float(x.get("views_per_day") or 0.0), int(x.get("views") or 0)), reverse=True)
-        leader = members[0]
-        for dup in members[1:]:
-            dup.setdefault("diagnostic_flags", []).append(f"cannibalization:vs_{leader.get('video_id')}")
-            stats["cannibalized"] += 1
-
-    return stats
-
-
 
 def apply_analytics_diagnostics(catalog: List[dict]) -> dict:
     """Aggiunge flag diagnostici da YouTube Analytics (low_ctr_high_retention / low_retention_audio)."""
@@ -559,47 +367,6 @@ def apply_analytics_diagnostics(catalog: List[dict]) -> dict:
             flags.append("subscriber_magnet")
             stats["subscriber_magnets"] += 1
     return stats
-
-
-def opportunity_score(v):
-    privacy = str(v.get("privacy_status") or "public").lower()
-    if privacy not in ("public", "private"):
-        return -1
-    score = 500.0 if privacy == "private" else 0.0
-    if privacy == "private" and (v.get("auto_scheduled_label") or v.get("publish_at")):
-        score += 50.0
-    desc = v.get("description", "")
-    hashtags_count = len(re.findall(r"#\w+", desc))
-    if len(v["tags"]) < 5:
-        score += 25
-    if len(desc) < 150:
-        score += 25
-    if hashtags_count == 0 or hashtags_count > 5:
-        score += 15
-    if "http" not in desc.lower():
-        score += 10
-    if v["category_id"] != "10":
-        score += 20
-    if not v["default_language"] or not v["default_audio_language"]:
-        score += 15
-    if len(v["title"]) < 20 or len(v["title"]) > 75:
-        score += 15
-    if 100 <= v["views"] <= 50000:
-        score += 15
-    if not v["is_short"]:
-        score += 10
-    if _has_unwanted_parenthetical_cues(desc):
-        score += 12
-    flags = v.get("diagnostic_flags") or []
-    if "sleeping_gem" in flags or is_sleeping_gem(v):
-        score += 18
-    if "low_ctr_high_retention" in flags:
-        score += 22
-    if any(str(f).startswith("lang_mismatch") for f in flags) or detect_language_mismatch(v):
-        score += 20
-    if any(str(f).startswith("cannibalization") for f in flags):
-        score += 12
-    return score
 
 
 

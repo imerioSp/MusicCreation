@@ -35,7 +35,37 @@
       "last_error_at": "2026-11-28T12:43:19.503888+00:00",
       "last_error": "timeout dopo 240s su opencode/deepseek-v4.1-flash-free"
     },
-    "opencode/flint-40b-free": {
+    "opencode/glm-5.3-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 1.7,
+      "last_used_at": "2026-11-28T06:29:04.508624+00:00",
+      "last_error_at": "2026-11-28T06:29:04.508624+00:00",
+      "last_error": "opencode/glm-5.3-flash-free (rc=1): \u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Che"
+    },
+    "opencode/hy4-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.0,
+      "last_used_at": "2026-11-28T06:33:04.555801+00:00",
+      "last_error_at": "2026-11-28T06:33:04.555801+00:00",
+      "last_error": "opencode/hy4-flash-free: timeout (240s)"
+    },
+    "opencode/mimo-v2.6-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.0,
+      "last_used_at": "2026-11-28T06:37:04.600842+00:00",
+      "last_error_at": "2026-11-28T06:37:04.600842+00:00",
+      "last_error": "opencode/mimo-v2.6-flash-free: timeout (240s)"
+    },
+    "opencode/big-pickle": {
       "runs": 1,
       "successes": 0,
       "failures": 1,
