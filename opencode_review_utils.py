@@ -1,0 +1,186 @@
+"""Helper puri per OpenCode review: parsing del report, import e formattazione diff.
+
+Questo modulo non esegue comandi git né legge file di stato: riceve input già
+raccolti e restituisce strutture/testi deterministici. In questo modo le parti
+più delicate della review (normalizzazione report e budget del diff) sono
+testabili in isolamento, mentre `opencode_reviewer.py` resta l'entrypoint che
+parla con git, OpenCode e i workflow.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import os
+import re
+from pathlib import Path
+
+CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
+CODE_EXACT_NAMES = ("vercel.json", "opencode.json", "requirements.txt", "pyproject.toml")
+
+
+def is_code_file(path_str: str) -> bool:
+    """Indica se un path va incluso nel contesto diff della code review."""
+    p = str(path_str or "").strip().lower()
+    if not p:
+        return False
+    base = os.path.basename(p)
+    if base in CODE_EXACT_NAMES:
+        return True
+    if p.startswith("yt_audit_previews/") or p.startswith("output/"):
+        return False
+    return p.endswith(CODE_EXTENSIONS)
+
+
+def extract_python_imports(py_path: Path) -> set[str]:
+    """Estrae i nomi dei moduli importati da un file Python via AST (tollerante a SyntaxError)."""
+    try:
+        tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, SyntaxError, ValueError):
+        return set()
+
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                name = str(alias.name or "").strip()
+                if name:
+                    imported.add(name)
+                    imported.add(name.split(".")[0])
+                    imported.add(name.split(".")[-1])
+        elif isinstance(node, ast.ImportFrom):
+            mod = str(node.module or "").strip()
+            if mod:
+                imported.add(mod)
+                imported.add(mod.split(".")[0])
+                imported.add(mod.split(".")[-1])
+            for alias in node.names:
+                aname = str(alias.name or "").strip()
+                if aname and aname != "*":
+                    imported.add(aname)
+                    if mod:
+                        imported.add(f"{mod}.{aname}")
+    return imported
+
+
+def default_review_report() -> dict:
+    """Report di fallback usato quando OpenCode non produce JSON valido."""
+    return {
+        "summary_it": "Review completata da OpenCode.",
+        "applied_fixes": [],
+        "structure_findings": [],
+        "tests_reviewed": "",
+        "decision_proposals": [],
+    }
+
+
+def extract_report_json(stdout_text: str) -> dict | None:
+    """Estrae il primo blocco JSON con `summary_it` dallo stdout di OpenCode."""
+    if not stdout_text:
+        return None
+    match = re.search(r"\{[\s\S]*\"summary_it\"[\s\S]*\}", stdout_text)
+    if not match:
+        return None
+    try:
+        parsed = json.loads(match.group(0))
+    except Exception:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def normalize_review_report(raw_data: object) -> dict:
+    """Normalizza il report grezzo (file o stdout) con limiti di lunghezza e opzioni valide."""
+    default = default_review_report()
+    if not isinstance(raw_data, dict):
+        return default
+
+    proposals_clean = []
+    for item in (raw_data.get("decision_proposals") or [])[:4]:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()[:90]
+        context = str(item.get("context") or "").strip()[:300]
+        opts = []
+        for idx, option in enumerate(item.get("options") or []):
+            if not isinstance(option, dict):
+                continue
+            key = str(option.get("key") or chr(65 + idx)).strip().upper()[:2]
+            label = str(option.get("label") or f"Opzione {key}").strip()[:40]
+            desc = str(option.get("description") or "").strip()[:220]
+            if label:
+                opts.append({"key": key, "label": label, "description": desc})
+            if len(opts) >= 4:
+                break
+        if title and len(opts) >= 2:
+            recommended = str(item.get("recommended") or opts[0]["key"]).strip().upper()
+            if recommended not in {o["key"] for o in opts}:
+                recommended = opts[0]["key"]
+            proposals_clean.append({
+                "title": title,
+                "context": context,
+                "options": opts,
+                "recommended": recommended,
+            })
+
+    return {
+        "summary_it": str(raw_data.get("summary_it") or default["summary_it"]).strip()[:600],
+        "applied_fixes": [
+            str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()
+        ][:12],
+        "structure_findings": [
+            str(x).strip()[:220] for x in (raw_data.get("structure_findings") or []) if str(x).strip()
+        ][:10],
+        "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
+        "decision_proposals": proposals_clean,
+    }
+
+
+def commit_touched_files(commits: list[dict]) -> list[str]:
+    """Restituisce i file di codice toccati dalle commit, senza duplicati e in ordine."""
+    touched: list[str] = []
+    for commit in commits or []:
+        for path in commit.get("code_files") or []:
+            if path not in touched:
+                touched.append(path)
+    return touched
+
+
+def format_commits_diff_context(commits: list[dict], diff_txt: str, max_chars: int = 22000) -> str:
+    """Formatta elenco commit + diff già raccolto rispettando il budget caratteri."""
+    if not commits:
+        return ""
+    lines = ["COMMIT NON REVISIONATE:"]
+    for commit in commits:
+        lines.append(
+            f"- {commit['short_sha']} ({commit['author']}): {commit['subject']} | "
+            f"files: {', '.join(commit['code_files'][:8])}"
+        )
+
+    header = "\n".join(lines)
+    budget = max(2000, max_chars - len(header) - 80)
+    if len(diff_txt) > budget:
+        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
+    return f"{header}\n\nDIFF CODICE:\n```diff\n{diff_txt}\n```"
+
+
+def format_pr_diff_context(
+    *,
+    pr_number: str,
+    base_ref: str,
+    code_files: list[str],
+    commits_raw: str,
+    diff_txt: str,
+    max_chars: int = 24000,
+) -> str:
+    """Formatta il contesto della Pull Request con file/commit e diff entro il budget."""
+    header_lines = [
+        f"PULL REQUEST #{pr_number or 'N/D'} (base: {base_ref})",
+        f"FILE CODICE MODIFICATI ({len(code_files)}): {', '.join(code_files[:20])}",
+    ]
+    if commits_raw:
+        header_lines.append("COMMIT NELLA PR:\n" + commits_raw)
+
+    header = "\n".join(header_lines)
+    budget = max(2000, max_chars - len(header) - 80)
+    if len(diff_txt) > budget:
+        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
+    return f"{header}\n\nDIFF PULL REQUEST:\n```diff\n{diff_txt}\n```"
