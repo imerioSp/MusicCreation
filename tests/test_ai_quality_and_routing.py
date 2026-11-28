@@ -42,28 +42,80 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
         self.assertTrue(called[0].startswith("https://opencode.ai/zen/v1/"))
         self.assertTrue(called[1].startswith("https://openrouter.ai/api/v1/"))
 
-    @patch("opencode_reviewer._run_cmd")
-    def test_opencode_cli_falls_back_to_gemini_only_after_all_free_fail(self, mock_cmd):
-        mock_cmd.side_effect = [
-            MagicMock(returncode=1, stdout="", stderr="opencode 429"),
-            MagicMock(returncode=1, stdout="", stderr="openrouter 429"),
-            MagicMock(returncode=0, stdout='{"summary_it":"ok gemini"}', stderr=""),
-        ]
-        with patch.dict(
-            os.environ,
-            {"GOOGLE_API_KEY": "AIzaRealKeyMock", "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1"},
-        ):
-            ok, used, _, _ = ocr.run_opencode_with_fallback(
-                "Review PR",
-                ["opencode/deepseek-v4.1-flash-free", "openrouter/qwen/qwen3-coder:free"],
-                "opencode",
-                effective_mode="pr",
+    def test_opencode_cli_falls_back_to_gemini_only_after_all_free_fail(self):
+        import json
+        import os
+        import subprocess
+        import urllib.request
+        from unittest.mock import patch
+        import opencode_reviewer as ocr
+
+        cli_models = []
+
+        def fake_run_cmd(cmd, timeout=60, env=None):
+            if "-m" in cmd:
+                cli_models.append(cmd[cmd.index("-m") + 1])
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="429 rate limited")
+
+        class _FakeGeminiResp:
+            def __init__(self, payload_obj):
+                self._raw = json.dumps(payload_obj).encode("utf-8")
+
+            def read(self):
+                return self._raw
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        gemini_urls = []
+
+        def fake_urlopen(req, timeout=90):
+            gemini_urls.append(req.full_url)
+            report = {
+                "summary_it": "Review completata via API diretta Gemini",
+                "applied_fixes": [],
+                "structure_findings": [],
+                "tests_reviewed": "OK",
+                "decision_proposals": [],
+            }
+            return _FakeGeminiResp(
+                {"candidates": [{"content": {"parts": [{"text": json.dumps(report)}]}}]}
             )
-        self.assertTrue(ok)
-        self.assertEqual(used, "google/gemini-2.5-flash")
-        self.assertEqual(mock_cmd.call_args_list[0].args[0][3], "opencode/deepseek-v4.1-flash-free")
-        self.assertEqual(mock_cmd.call_args_list[1].args[0][3], "openrouter/qwen/qwen3-coder:free")
-        self.assertEqual(mock_cmd.call_args_list[2].args[0][3], "google/gemini-2.5-flash")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            report_path = os.path.join(tmpdir, ".opencode_review_report.json")
+            with patch.object(ocr, "REPORT_FILE", report_path), \
+                 patch.dict(
+                     os.environ,
+                     {
+                         "GOOGLE_API_KEY": "fake-google-key",
+                         "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1",
+                         "OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST": "0",
+                     },
+                     clear=False,
+                 ), \
+                 patch.object(ocr, "_run_cmd", side_effect=fake_run_cmd), \
+                 patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
+                ok, used, _out, _dur = ocr.run_opencode_with_fallback(
+                    "Fai code review",
+                    ["opencode/glm-5.3-flash-free", "openrouter/qwen/qwen3-coder:free"],
+                    "opencode",
+                    allow_gemini_fallback=True,
+                )
+
+            self.assertTrue(ok)
+            self.assertEqual(
+                cli_models,
+                ["opencode/glm-5.3-flash-free", "openrouter/qwen/qwen3-coder:free"],
+            )
+            self.assertTrue(used.startswith("gemini-api/"))
+            self.assertTrue(
+                any("generativelanguage.googleapis.com/v1beta/models/" in u for u in gemini_urls)
+            )
+            self.assertTrue(os.path.exists(report_path))
 
     def test_text_logic_priority_openrouter_then_opencode_then_gemini(self):
         self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])
