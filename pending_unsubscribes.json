@@ -1080,15 +1080,15 @@
   },
   {
     "id": "u_1795877215_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795877215,
     "account": "imerio91@gmail.com",
     "sender_name": "Cloudflare",
     "sender_email": "em@em1.cloudflare.com",
     "sample_subject": "In Vegas December 1-3? Join Cloudflare's Region: Earth",
     "reason": "Invito marketing a evento Cloudflare a Las Vegas (1–3 dic): promozionale non richiesto, da rimuovere se non si partecipa.",
-    "unsubscribe_url": "https://links.iterable.com/s/uh/dBRLTA25Rur3t7VFTf75_3G23BZtE3U0Zl-DYgtn03de_SoAGevmhgA38OVCuTCNLwOasRuXv3Kv03zhgdWqH-t3Jgh2sCv-DhMHr1nx_7cqypnHKNpS-UIZ7YEwCvyBtYQsrT5wqr7ZN_7o4CcTtiRlW7LE8lSwDlmfYIbPvHsYTj_YZm460w/m1Y5pPjFZtrRhT9THV6hqxHK1ZViN6D2/27",
-    "unsubscribe_mailto": "mailto:unsubscribe+21226269+28444468@unsubscribe.iterable.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
