@@ -11,6 +11,7 @@ from pathlib import Path
 import requests
 
 import ai_quality_tracker
+import free_ai_router
 import prompt_adapter
 
 from core_utils import atomic_write_json, load_json_safe
@@ -626,7 +627,16 @@ def record_model_outcome(
             rec["last_error"] = str(error_msg)[:140]
 
     _m_str = str(model_id or '')
-    _prov = 'gemini' if _m_str.startswith(('google/', 'gemini-api/', 'gemini/')) else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free')
+    if _m_str.startswith(('google/', 'gemini-api/', 'gemini/')):
+        _prov = 'gemini'
+    elif _m_str.startswith('opencode-go/'):
+        _prov = 'opencode_go'
+    elif _m_str in _get_opencode_cheap_code_fallback_models():
+        _prov = 'opencode_cheap'
+    elif _m_str.startswith('opencode/'):
+        _prov = 'opencode_free'
+    else:
+        _prov = 'openrouter_free'
     _prof = prompt_adapter.detect_model_profile(_m_str, task_kind='code_review', provider=_prov)['name']
     _q, _iss = ai_quality_tracker.evaluate_code_review_quality(ok=ok, tests_ok=tests_ok, duration_s=duration_s, had_error=bool(error_msg))
     ai_quality_tracker.record_run(
@@ -670,11 +680,38 @@ def build_review_prompt(
 
 
 
+def _get_opencode_go_code_fallback_models() -> list[str]:
+    return [
+        f"opencode-go/{m}" for m in free_ai_router.OPENCODE_GO_FALLBACK_MODELS
+        if m != "deepseek-v4-pro"
+    ]
+
+
+def _get_opencode_cheap_code_fallback_models() -> list[str]:
+    return [
+        f"opencode/{m}" for m in free_ai_router.OPENCODE_CHEAP_PAID_MODELS
+        if m != "minimax-m3"
+    ]
+
+
 GEMINI_CODE_FALLBACK_MODELS = [
     "gemini-3.8-flash",
     "gemini-4-hydrogen",
     "gemini-3.5-flash-lite",
 ]
+
+
+def _get_opencode_paid_code_fallback_models() -> list[str]:
+    """Modelli OpenCode Go (abbonamento) e poi OpenCode economici dopo i modelli free."""
+    oc_key = os.environ.get("OPENCODE_API_KEY", "").strip()
+    if not oc_key or oc_key == "test-key-no-ai-calls":
+        return []
+    out: list[str] = []
+    if os.environ.get("OPENCODE_USE_GO", "1").strip().lower() not in ("0", "false", "no", "off"):
+        out.extend(_get_opencode_go_code_fallback_models())
+    if os.environ.get("OPENCODE_ALLOW_CHEAP_PAID", "1").strip().lower() not in ("0", "false", "no", "off"):
+        out.extend(_get_opencode_cheap_code_fallback_models())
+    return out
 
 
 def _get_gemini_code_fallback_models() -> list[str]:
@@ -807,8 +844,11 @@ def run_opencode_with_fallback(
     allow_gemini_fallback: bool = True,
 ) -> tuple[bool, str, str, float]:
     """
-    Esegue `opencode run -m <model>` solo su OpenCode/OpenRouter (mai Gemini dentro OpenCode).
-    Se tutti falliscono, usa direttamente le API REST di Gemini come ultimo fallback.
+    Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello:
+      1) OpenCode Free e OpenRouter Free
+      2) OpenCode Go (incluso nell'abbonamento) e OpenCode economico (se abilitati)
+    Gemini non viene mai passato alla CLI OpenCode: se tutti i modelli precedenti falliscono,
+    viene usata direttamente l'API REST Gemini come ultimo fallback.
     """
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
@@ -820,16 +860,16 @@ def run_opencode_with_fallback(
         for m in (models or [])
         if "gemini" not in str(m).lower() and not str(m).lower().startswith("google/")
     ]
-    if "_get_opencode_paid_code_fallback_models" in globals() and (
+    if (
         os.environ.get("TESTING", "").strip() != "1"
         or os.environ.get("OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST") == "1"
     ):
-        for om in globals()["_get_opencode_paid_code_fallback_models"]():
+        for om in _get_opencode_paid_code_fallback_models():
             if om not in candidate_chain and "gemini" not in om.lower():
                 candidate_chain.append(om)
 
     last_err = ""
-    paid_cheap = set(globals().get("OPENCODE_CHEAP_CODE_FALLBACK_MODELS", []))
+    paid_cheap = set(_get_opencode_cheap_code_fallback_models())
     for model in candidate_chain:
         adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
             model, prompt, effective_mode=effective_mode
