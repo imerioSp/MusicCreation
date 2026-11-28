@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from tests._test_env import ensure_vercel_bot_on_path, install_test_env
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 
 install_test_env()
 ensure_vercel_bot_on_path()

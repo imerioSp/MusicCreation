@@ -5,9 +5,9 @@ Idempotente: può essere importata da tests/__init__.py e da tests/test_00_no_re
 import os
 
 try:
-    from _test_env import install_test_env
+    from ._test_env import install_test_env
 except ImportError:
-    from tests._test_env import install_test_env
+    from tests.support._test_env import install_test_env
 
 _INSTALLED = False
 

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
-from tests._test_env import install_test_env
+from tests.support._test_env import install_test_env
 
 install_test_env()
 

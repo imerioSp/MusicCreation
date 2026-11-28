@@ -801,7 +801,7 @@
   },
   {
     "id": "oc_1795823493_2",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T23:51:33.777840+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -820,6 +820,7 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-28T06:26:27.913357+00:00"
   }
 ]

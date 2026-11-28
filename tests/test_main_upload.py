@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from tests._main_fixtures import DUMMY_MP4_PATH as _DUMMY_MP4_PATH
-from tests._main_fixtures import m, make_dummy_mp4
+from tests.support._main_fixtures import DUMMY_MP4_PATH as _DUMMY_MP4_PATH
+from tests.support._main_fixtures import m, make_dummy_mp4
 
 
 class TestMainUpload(unittest.TestCase):

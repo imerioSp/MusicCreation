@@ -7,9 +7,9 @@ import tempfile
 from pathlib import Path
 
 try:
-    from _test_env import install_test_env
+    from ._test_env import install_test_env
 except ImportError:
-    from tests._test_env import install_test_env
+    from tests.support._test_env import install_test_env
 
 install_test_env()
 

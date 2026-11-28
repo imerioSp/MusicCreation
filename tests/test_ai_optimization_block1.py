@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from tests._test_env import install_test_env
+from tests.support._test_env import install_test_env
 
 install_test_env()
 
