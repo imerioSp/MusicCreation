@@ -7,12 +7,12 @@ import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
+from yt_description import sanitize_youtube_description
+
 PROPOSALS_FILE = "yt_audit_proposals.json"
 HISTORY_FILE = "yt_audit_history.json"
 PROMPTS_FILE = "yt_audit_prompts.json"
 PREVIEWS_DIR = "yt_audit_previews"
-
-URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 
 
 def days_since(iso_str):
@@ -49,18 +49,12 @@ def sanitize_title(title: str) -> str:
 
 
 def sanitize_description(description: str, original_description: str = "") -> str:
-    cleaned = re.sub(r"[<>]", "", str(description or "")).strip()
-    if original_description:
-        orig_urls = list(dict.fromkeys(URL_RE.findall(original_description)))
-        missing = [u for u in orig_urls if u not in cleaned]
-        if missing:
-            block = "\n\nLinks:\n" + "\n".join(missing)
-            if len(cleaned) + len(block) <= 5000:
-                cleaned = cleaned + block
-            else:
-                room = max(0, 5000 - len(block))
-                cleaned = cleaned[:room].rstrip() + block
-    return cleaned[:5000]
+    """Wrapper retrocompatibile della utility condivisa ``sanitize_youtube_description``."""
+    return sanitize_youtube_description(
+        description,
+        original_description=original_description,
+        preserve_links=bool(original_description),
+    )
 
 
 def sanitize_tags(tags, max_total_chars: int = 480, max_count: int = 25) -> list[str]:

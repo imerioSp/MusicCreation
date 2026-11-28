@@ -19,7 +19,7 @@ on:
       auto_merge:
         description: "Esegui anche il merge automatico dopo risoluzione & test verdi (1/0)"
         required: false
-        default: "0"
+        default: "1"
         type: string
 
 permissions:
@@ -65,7 +65,7 @@ jobs:
 
       - name: Run OpenCode PR Conflict Resolver
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
@@ -74,7 +74,7 @@ jobs:
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
           PR_NUMBER: ${{ github.event.inputs.pr_number || '' }}
           NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || '0' }}
-          AUTO_MERGE_AFTER_RESOLVE: ${{ github.event.inputs.auto_merge || '0' }}
+          AUTO_MERGE_AFTER_RESOLVE: ${{ github.event.inputs.auto_merge || '1' }}
         run: |
           export PATH="$HOME/.opencode/bin:$PATH"
           python -u pr_conflict_resolver.py

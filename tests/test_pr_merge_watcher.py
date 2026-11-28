@@ -28,7 +28,8 @@ def _pr(number: int, **overrides) -> dict:
 
 class TestPrMergeWatcher(unittest.TestCase):
     @patch("pr_merge_watcher.ocr.merge_pull_request", return_value=(True, "PR mergiata su main"))
-    def test_process_single_pr_merges_ready_pr(self, mock_merge):
+    @patch("pr_merge_watcher.ocr.approve_pull_request", return_value=(True, "approved"))
+    def test_process_single_pr_merges_ready_pr(self, mock_approve, mock_merge):
         pr = {
             "number": 31,
             "title": "Ready PR",
@@ -45,8 +46,9 @@ class TestPrMergeWatcher(unittest.TestCase):
         mock_merge.assert_called_once_with("31")
 
     @patch("pr_merge_watcher.ocr.merge_pull_request", return_value=(True, "PR mergiata su main"))
+    @patch("pr_merge_watcher.ocr.approve_pull_request", return_value=(True, "approved"))
     @patch("pr_merge_watcher.pcr.resolve_single_pr_conflict")
-    def test_process_single_pr_invokes_conflict_resolver_when_conflicting(self, mock_resolve, mock_merge):
+    def test_process_single_pr_invokes_conflict_resolver_when_conflicting(self, mock_resolve, mock_approve, mock_merge):
         mock_resolve.return_value = {
             "pr_number": "32",
             "resolved": True,
@@ -299,6 +301,7 @@ class TestPrMergeWatcher(unittest.TestCase):
         self.assertLessEqual(len(msg), 3950)
         self.assertIn("omesse per limite", msg)
 
+    @patch("pr_merge_watcher.ocr.approve_pull_request", return_value=(True, "approved"))
     @patch("pr_merge_watcher.ocr.merge_pull_request", return_value=(True, "PR mergiata"))
     @patch("pr_merge_watcher.ocr.post_pr_comment")
     @patch("pr_merge_watcher.ocr.commit_and_push_pr_updates", return_value=(True, "push ok"))
@@ -336,7 +339,7 @@ class TestPrMergeWatcher(unittest.TestCase):
         _record,
         mock_push,
         mock_comment,
-        mock_merge,
+        mock_merge, _mock_approve,
     ):
         mock_cmd.side_effect = [
             MagicMock(returncode=0, stdout="", stderr=""),

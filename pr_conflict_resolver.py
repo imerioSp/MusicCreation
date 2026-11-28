@@ -26,7 +26,7 @@ def _prompt_literal(value: object, max_chars: int = 200) -> str:
 
 PR_NUMBER = os.environ.get("PR_NUMBER", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
-AUTO_MERGE_AFTER_RESOLVE = os.environ.get("AUTO_MERGE_AFTER_RESOLVE", "0").strip().lower() in ("1", "true", "yes")
+AUTO_MERGE_AFTER_RESOLVE = os.environ.get("AUTO_MERGE_AFTER_RESOLVE", "1").strip().lower() not in ("0", "false", "no")
 MAX_PRS_PER_RUN = max(1, _env_int("MAX_CONFLICT_PRS_PER_RUN", 5))
 
 # Riconosce i marker git non ambigui (inizio/fine conflitto e base diff3).
@@ -226,6 +226,8 @@ def resolve_single_pr_conflict(
     state: dict,
     opencode_bin: str,
     avail_models: list[str],
+    *,
+    auto_merge: bool | None = None,
 ) -> dict:
     """Esegue fetch, merge con base, risoluzione conflitti via OpenCode, gate test e push sul branch PR."""
     pr_num = str(pr.get("number") or "")
@@ -250,11 +252,18 @@ def resolve_single_pr_conflict(
     if merge_proc.returncode == 0:
         # Merge pulito senza conflitti reali: aggiorna comunque il branch PR se ci sono commit di merge
         push_p = ocr._run_cmd(["git", "push", "origin", head_ref], timeout=60)
+        do_merge = AUTO_MERGE_AFTER_RESOLVE if auto_merge is None else bool(auto_merge)
+        merged, merge_msg = False, ""
+        if push_p.returncode == 0 and do_merge and pr_num:
+            ocr.approve_pull_request(pr_num, "Branch riallineato senza conflitti: approvazione automatica.")
+            merged, merge_msg = ocr.merge_pull_request(pr_num)
         return {
             "pr_number": pr_num,
             "head_ref": head_ref,
             "url": pr_url,
             "resolved": push_p.returncode == 0,
+            "merged": merged,
+            "merge_msg": merge_msg,
             "used_model": "git-auto-merge",
             "conflicted_files": [],
             "summary": "Branch riallineato pulitamente senza conflitti residui.",
@@ -354,9 +363,11 @@ def resolve_single_pr_conflict(
         comment_lines.append("- **Dettaglio scelte di merge:**\n" + "\n".join(f"  - {fx}" for fx in report["applied_fixes"][:8]))
     ocr.post_pr_comment(pr_num, "\n".join(comment_lines))
 
+    do_merge = AUTO_MERGE_AFTER_RESOLVE if auto_merge is None else bool(auto_merge)
     merged = False
     merge_msg = ""
-    if AUTO_MERGE_AFTER_RESOLVE:
+    if do_merge and pr_num:
+        ocr.approve_pull_request(pr_num, report.get("summary_it", "Conflitti risolti automaticamente."))
         merged, merge_msg = ocr.merge_pull_request(pr_num)
 
     return {

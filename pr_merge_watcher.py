@@ -274,6 +274,7 @@ def attempt_opencode_problem_fix(
             f"- **Soluzione applicata:** {parsed['summary_it']}\n"
             f"- **File aggiornati:** `{', '.join(changed_files[:10])}`",
         )
+        ocr.approve_pull_request(pr_num, parsed.get("summary_it", "Fix applicata automaticamente."))
         merged, merge_msg = ocr.merge_pull_request(pr_num)
         if merged:
             return {"fixed": True, "merged": True, "explanation": parsed["summary_it"], "manual_steps": [], "used_model": used_model}
@@ -310,8 +311,9 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
 
     # 1) Conflitti di merge -> delega a pr_conflict_resolver.py
     if mergeable == "CONFLICTING" or m_state == "DIRTY":
-        c_res = pcr.resolve_single_pr_conflict(pr, state, opencode_bin, avail_models)
+        c_res = pcr.resolve_single_pr_conflict(pr, state, opencode_bin, avail_models, auto_merge=False)
         if c_res.get("resolved"):
+            ocr.approve_pull_request(pr_num, str(c_res.get("summary") or "Conflitti risolti automaticamente."))
             merged, m_msg = ocr.merge_pull_request(pr_num)
             return {
                 "pr_number": pr_num,
@@ -356,6 +358,7 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
         )
 
     if not ci_failed and m_state in ("CLEAN", "HAS_HOOKS", "BEHIND", "UNSPECIFIED", ""):
+        ocr.approve_pull_request(pr_num, "PR pronta: approvazione automatica PR Watcher.")
         merged, m_msg = ocr.merge_pull_request(pr_num)
         if merged:
             return {
