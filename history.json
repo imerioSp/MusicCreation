@@ -350,5 +350,38 @@
     "market": "Italian",
     "id": "1795805014_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Six Seven Funk / Brazilian Phonk",
+    "summary": "Gancio vocale: la catchphrase '6-7!' (six seeeven) urlata in loop nei primi 3 secondi — meme Gen-Z TikTok in piena crescita, non ancora sfruttato nel catalogo. Stile consigliato: Brazilian Funk con beat ~140 BPM, taglio Drift Phonk nel secondo drop per conversione gaming/auto edit. Finestra temporale residua: 7-14 giorni prima della saturazione da parte dei grandi cataloghi phonk USA. Strategia: Short 15-30s con l'hook 'six seven' su clip brainrot + link Spotify per catturare la ricerca diretta della query.",
+    "prompt": "Brazilian Phonk, 142 BPM, aggressive distorted 808 bass, funky mandelaion/beat repetition, viral meme-style shouted vocal hook 'six seven, six seveeen' repetitive and catchy in the first 3 seconds, drift phonk influences in the second drop, cowbell rhythm, dark atmospheric pads, TikTok-ready structure, high energy, mix for short-form video virality",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "English / Italian meme audience",
+    "id": "1795886606_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Chopped Chin",
+    "summary": "Meme brainrot ultra-virale ('chopped chin') con audio semplicissimo e ripetitivo, perfetto per approccio 'Chicken Potato': titolo identico alla query cercata su TikTok e Spotify, hook vocale nonsense ripetuto su synth eurodance. Non presente nel catalogo esistente. Finestra temporale residua: 5-10 giorni, trend già in fase di picco su TikTok US/UK ma con riflusso di ricerca su Spotify ancora aperto. Potenziale oltre 1.000 ascolti organici in 48-72h se pubblicato entro 3 giorni con Short di sincronizzazione sul meme originale.",
+    "prompt": "Eurodance meme track, 128 BPM, hyper-catchy nonsense vocal hook 'chopped chin' repeated in robotic pitched voice, bouncy eurodance synth stabs, four-on-the-floor kick, glitchcore accents on drops, silly brainrot energy, short 1:30 structure, TikTok loop-friendly intro, club-ready but absurd",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795886606_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Dame Un Grrr v češtině & in Italiano (AI Multilingual Version)",
+    "summary": "Hit reggaeton-dance non anglofona in piena viralità TikTok con ritornello immediato ('grrr'), ideale per adattamento AI stile benchmark 'Sigma Boy'. Priorità lingue: italiano e ceco (saturazione ancora bassa sulle versioni AI del brano, query di ricerca locale già attiva); secondari ES (concurrenza alta) e DE/FR medi; mercati bonus a concorrenza quasi nulla: albanese e polacco. Strategia: Short verticale con ritornello tradotto in IT + video completo multilingua su YouTube, link a Spotify versione doppia IT/CS.",
+    "prompt": "Reggaeton dance pop adaptation, 100 BPM, viral 'grrr' hook vocal kept recognizable, translated female vocal performance in Italian and Czech AI voices, clean modern pop production, bouncy Latin-influenced beat, catchy melodic chorus, radio-ready mix, short-form friendly intro, energetic but smooth",
+    "genre": "Pop / Dance",
+    "market": "Italian / Czech",
+    "id": "1795886606_3",
+    "status": "proposed"
   }
 ]
