@@ -6,6 +6,25 @@
   "model_used": "opencode/deepseek-v4.1-flash-free",
   "total_reviews": 14,
   "model_stats": {
+    "opencode/beam-free": {
+      "runs": 1,
+      "successes": 1,
+      "failures": 0,
+      "tests_passed": 1,
+      "avg_duration_s": 139.5,
+      "last_used_at": "2026-11-28T14:32:00.162551+00:00",
+      "last_error_at": ""
+    },
+    "opencode/big-pickle": {
+      "runs": 3,
+      "successes": 2,
+      "failures": 1,
+      "tests_passed": 2,
+      "avg_duration_s": 123.4,
+      "last_used_at": "2026-11-28T14:17:36.432497+00:00",
+      "last_error_at": "2026-11-28T14:17:36.432497+00:00",
+      "last_error": "timeout dopo 240s su opencode/big-pickle"
+    },
     "opencode/deepseek-v4.1-flash-free": {
       "runs": 37,
       "successes": 36,
@@ -16,16 +35,47 @@
       "last_error_at": "2026-11-28T12:43:19.503888+00:00",
       "last_error": "timeout dopo 240s su opencode/deepseek-v4.1-flash-free"
     },
-    "opencode/big-pickle": {
+    "opencode/flint-40b-free": {
       "runs": 1,
-      "successes": 1,
-      "failures": 0,
-      "tests_passed": 1,
-      "avg_duration_s": 84.9,
-      "last_used_at": "2026-11-28T12:44:48.258450+00:00",
-      "last_error_at": ""
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.0,
+      "last_used_at": "2026-11-28T14:29:36.680457+00:00",
+      "last_error_at": "2026-11-28T14:29:36.680457+00:00",
+      "last_error": "timeout dopo 240s su opencode/flint-40b-free"
+    },
+    "opencode/glm-5.3-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 2.4,
+      "last_used_at": "2026-11-28T14:10:11.228714+00:00",
+      "last_error_at": "2026-11-28T14:10:11.228714+00:00",
+      "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
+    },
+    "opencode/hy4-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.1,
+      "last_used_at": "2026-11-28T14:21:36.579411+00:00",
+      "last_error_at": "2026-11-28T14:21:36.579411+00:00",
+      "last_error": "timeout dopo 240s su opencode/hy4-flash-free"
+    },
+    "opencode/mimo-v2.6-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.0,
+      "last_used_at": "2026-11-28T14:25:36.635649+00:00",
+      "last_error_at": "2026-11-28T14:25:36.635649+00:00",
+      "last_error": "timeout dopo 240s su opencode/mimo-v2.6-flash-free"
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 113.35 (storico 33/33 ok)",
-  "last_conflict_check_at": "2026-11-28T06:18:06.313591+00:00"
+  "last_conflict_check_at": "2026-11-28T14:33:38.112005+00:00"
 }
