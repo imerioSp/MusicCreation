@@ -3,8 +3,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from tests import _test_env
-from tests._test_env import (
+from tests.support import _test_env
+from tests.support._test_env import (
     _DEFAULT_TEST_ENV,
     ensure_vercel_bot_on_path,
     install_test_env,

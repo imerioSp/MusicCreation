@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tests._main_fixtures import m
+from tests.support._main_fixtures import m
 
 
 class TestMainHistory(unittest.TestCase):

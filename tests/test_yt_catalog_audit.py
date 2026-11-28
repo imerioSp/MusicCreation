@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from tests._test_env import install_test_env
+from tests.support._test_env import install_test_env
 
 install_test_env()
 

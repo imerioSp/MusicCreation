@@ -1,15 +1,17 @@
-"""Verifica che gli helper condivisi dei test restino separati.
+"""Verifica che gli helper condivisi dei test restino separati e organizzati.
 
-Decisione di progetto (opzione A): ``_test_env``, ``_ai_guard`` e
-``_main_fixtures`` mantengono responsabilità distinte. In particolare solo
-``_main_fixtures`` può importare ``main``, così le suite che non ne hanno
-bisogno non pagano il costo (e i side-effect) di quell'import.
+Decisione di progetto (opzione A): gli helper ``_test_env``, ``_ai_guard`` e
+``_main_fixtures`` vivono in ``tests/support/`` e mantengono responsabilità
+distinte. In particolare solo ``_main_fixtures`` può importare ``main``, così
+le suite che non ne hanno bisogno non pagano il costo (e i side-effect) di
+quell'import.
 """
 import ast
 import unittest
 from pathlib import Path
 
 TESTS_DIR = Path(__file__).resolve().parent
+SUPPORT_DIR = TESTS_DIR / "support"
 
 HELPERS = ("_test_env.py", "_ai_guard.py", "_main_fixtures.py")
 
@@ -29,15 +31,22 @@ def _imported_top_level_modules(path: Path):
 
 
 class TestHelperSeparation(unittest.TestCase):
-    def test_helpers_exist_as_distinct_modules(self):
+    def test_support_package_exists(self):
+        self.assertTrue((SUPPORT_DIR / "__init__.py").is_file())
+
+    def test_helpers_exist_as_distinct_modules_in_support(self):
         for name in HELPERS:
             with self.subTest(helper=name):
-                self.assertTrue((TESTS_DIR / name).is_file())
+                self.assertTrue((SUPPORT_DIR / name).is_file())
+                self.assertFalse(
+                    (TESTS_DIR / name).exists(),
+                    f"{name} deve vivere solo in tests/support/",
+                )
 
     def test_only_main_fixtures_imports_main(self):
         for name in HELPERS:
             with self.subTest(helper=name):
-                modules = _imported_top_level_modules(TESTS_DIR / name)
+                modules = _imported_top_level_modules(SUPPORT_DIR / name)
                 if name == "_main_fixtures.py":
                     self.assertIn("main", modules)
                 else:
@@ -50,7 +59,7 @@ class TestHelperSeparation(unittest.TestCase):
     def test_env_and_guard_do_not_import_main_fixtures(self):
         for name in ("_test_env.py", "_ai_guard.py"):
             with self.subTest(helper=name):
-                modules = _imported_top_level_modules(TESTS_DIR / name)
+                modules = _imported_top_level_modules(SUPPORT_DIR / name)
                 self.assertNotIn("_main_fixtures", modules)
 
 
