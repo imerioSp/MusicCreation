@@ -239,5 +239,215 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         self.assertEqual(used, "gemini-3.1-flash-lite-image")
         self.assertEqual(resp.text, "gemini-fallback-cover")
 
+
+class TestOpenCodeGoAndCheapFallback(unittest.TestCase):
+    def setUp(self):
+        far._MODEL_CATALOG_CACHE.clear()
+        far._RUNTIME_HEALTH.clear()
+
+    def test_cascade_falls_back_to_opencode_go_with_session_header(self):
+        seen_calls = []
+
+        def fake_get_json(url, headers=None, timeout=8):
+            if "openrouter.ai" in url:
+                return {"data": [{"id": "qwen/qwen3-coder:free", "context_length": 128000, "pricing": {"prompt": "0", "completion": "0"}}]}
+            if "/zen/go/v1/models" in url:
+                return {"data": [{"id": "minimax-m3"}, {"id": "glm-5.3-flash"}]}
+            return {"data": [{"id": "deepseek-v4.1-flash-free"}]}
+
+        def fake_post_json(url, headers=None, payload=None, timeout=75):
+            seen_calls.append((url, dict(headers or {}), dict(payload or {})))
+            if "/zen/go/v1/chat/completions" in url:
+                return {"choices": [{"message": {"content": "ok-from-go"}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}
+            raise RuntimeError("HTTP 429 rate limited")
+
+        with patch.dict(
+            os.environ,
+            {
+                "FREE_AI_ROUTER_ENABLED": "1",
+                "OPENROUTER_API_KEY": "or-test",
+                "OPENCODE_API_KEY": "oc-go-test",
+                "OPENCODE_USE_GO": "1",
+                "OPENCODE_ALLOW_CHEAP_PAID": "1",
+                "OPENCODE_SESSION_ID": "",
+                "OPENCODE_USER_AGENT": "",
+            },
+            clear=False,
+        ):
+            with patch.object(far, "_http_get_json", side_effect=fake_get_json), \
+                 patch.object(far, "_http_post_json", side_effect=fake_post_json):
+                resp, used = far.generate_with_free_cascade(
+                    lambda: (None, "gemini-should-not-run"),
+                    contents="Scrivi ciao",
+                    task_kind="text",
+                )
+        self.assertEqual(resp.text, "ok-from-go")
+        self.assertEqual(used, "opencode/glm-5.3-flash")
+        go_calls = [c for c in seen_calls if "/zen/go/v1/chat/completions" in c[0]]
+        self.assertEqual(len(go_calls), 1)
+        self.assertEqual(go_calls[0][2]["model"], "glm-5.3-flash")
+        self.assertTrue(go_calls[0][1].get("x-opencode-session", "").startswith("musiccreation-"))
+        self.assertEqual(go_calls[0][1].get("User-Agent"), "MusicCreation/1.0")
+
+    def test_cascade_recovers_from_go_400_to_opencode_cheap_paid_before_gemini(self):
+        seen_calls = []
+
+        def fake_get_json(url, headers=None, timeout=8):
+            if "openrouter.ai" in url:
+                return {"data": [{"id": "qwen/qwen3-coder:free", "context_length": 128000, "pricing": {"prompt": "0", "completion": "0"}}]}
+            if "/zen/go/v1/models" in url:
+                return {"data": [{"id": "glm-5.3-flash"}]}
+            return {"data": [{"id": "deepseek-v4.1-flash-free"}]}
+
+        def fake_post_json(url, headers=None, payload=None, timeout=75):
+            seen_calls.append((url, dict(headers or {}), dict(payload or {})))
+            if "/zen/go/v1/chat/completions" in url:
+                raise RuntimeError("HTTP 400 MissingSessionID")
+            if "/zen/v1/chat/completions" in url and payload.get("model") == "gpt-6-luna":
+                return {"choices": [{"message": {"content": "ok-from-cheap"}}], "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}}
+            raise RuntimeError("HTTP 429 rate limited")
+
+        with patch.dict(
+            os.environ,
+            {
+                "FREE_AI_ROUTER_ENABLED": "1",
+                "OPENROUTER_API_KEY": "or-test",
+                "OPENCODE_API_KEY": "oc-go-test",
+                "OPENCODE_USE_GO": "1",
+                "OPENCODE_ALLOW_CHEAP_PAID": "1",
+                "OPENCODE_SESSION_ID": "",
+                "OPENCODE_USER_AGENT": "",
+            },
+            clear=False,
+        ):
+            with patch.object(far, "_http_get_json", side_effect=fake_get_json), \
+                 patch.object(far, "_http_post_json", side_effect=fake_post_json):
+                resp, used = far.generate_with_free_cascade(
+                    lambda: (None, "gemini-should-not-run"),
+                    contents="Scrivi ciao",
+                    task_kind="text",
+                )
+        self.assertEqual(resp.text, "ok-from-cheap")
+        self.assertEqual(used, "opencode-cheap/gpt-6-luna")
+        cheap_calls = [c for c in seen_calls if "/zen/v1/chat/completions" in c[0] and c[2].get("model") == "gpt-6-luna"]
+        self.assertEqual(len(cheap_calls), 1)
+        self.assertNotIn("x-opencode-session", cheap_calls[0][1])
+
+    def test_paid_fallbacks_disabled_by_env_goes_straight_to_gemini(self):
+        seen_calls = []
+        gemini_called = []
+
+        def fake_get_json(url, headers=None, timeout=8):
+            if "openrouter.ai" in url:
+                return {"data": [{"id": "qwen/qwen3-coder:free", "context_length": 128000, "pricing": {"prompt": "0", "completion": "0"}}]}
+            if "/zen/go/v1/models" in url:
+                return {"data": [{"id": "glm-5.3-flash"}]}
+            return {"data": [{"id": "deepseek-v4.1-flash-free"}]}
+
+        def fake_post_json(url, headers=None, payload=None, timeout=75):
+            seen_calls.append((url, dict(payload or {})))
+            raise RuntimeError("HTTP 429 rate limited")
+
+        def fake_gemini():
+            gemini_called.append(True)
+            return MagicMock(text="gemini-final"), "gemini-3.8-flash"
+
+        with patch.dict(
+            os.environ,
+            {
+                "FREE_AI_ROUTER_ENABLED": "1",
+                "OPENROUTER_API_KEY": "or-test",
+                "OPENCODE_API_KEY": "oc-go-test",
+                "OPENCODE_USE_GO": "0",
+                "OPENCODE_ALLOW_CHEAP_PAID": "0",
+            },
+            clear=False,
+        ):
+            with patch.object(far, "_http_get_json", side_effect=fake_get_json), \
+                 patch.object(far, "_http_post_json", side_effect=fake_post_json):
+                resp, used = far.generate_with_free_cascade(
+                    fake_gemini,
+                    contents="Scrivi ciao",
+                    task_kind="text",
+                )
+        self.assertTrue(gemini_called)
+        self.assertEqual(used, "gemini-3.8-flash")
+        self.assertEqual(resp.text, "gemini-final")
+        self.assertFalse(any("/zen/go/v1/chat/completions" in url for url, _ in seen_calls))
+        self.assertFalse(any(p.get("model") in far.OPENCODE_CHEAP_PAID_MODELS for _, p in seen_calls))
+
+    def test_is_go_openai_compatible_filters_non_chat_and_anthropic_models(self):
+        self.assertTrue(far._is_go_openai_compatible("glm-5.3-flash"))
+        self.assertTrue(far._is_go_openai_compatible("deepseek-v4.1-flash"))
+        self.assertFalse(far._is_go_openai_compatible(""))
+        self.assertFalse(far._is_go_openai_compatible("claude-haiku-5.5"))
+        self.assertFalse(far._is_go_openai_compatible("minimax-m3"))
+        self.assertFalse(far._is_go_openai_compatible("text-embedding-4"))
+        self.assertFalse(far._is_go_openai_compatible("whisper-large"))
+
+    def test_cheap_model_override_strips_provider_prefix(self):
+        with patch.dict(os.environ, {"OPENCODE_CHEAP_MODEL": "opencode-cheap/deepseek-v4.1-flash"}, clear=False):
+            picked = far.discover_opencode_cheap_paid_models(max_models=2)
+        self.assertEqual(picked[0], "deepseek-v4.1-flash")
+        self.assertEqual(len(picked), 3)
+
+    def test_code_fallback_lists_stay_in_sync_with_router_catalog(self):
+        self.assertEqual(
+            ocr._get_opencode_go_code_fallback_models(),
+            [f"opencode-go/{m}" for m in far.OPENCODE_GO_FALLBACK_MODELS if m != "deepseek-v4-pro"],
+        )
+        self.assertEqual(
+            ocr._get_opencode_cheap_code_fallback_models(),
+            [f"opencode/{m}" for m in far.OPENCODE_CHEAP_PAID_MODELS if m != "minimax-m3"],
+        )
+        with patch.object(far, "OPENCODE_GO_FALLBACK_MODELS", ["go-a", "deepseek-v4-pro"]), \
+             patch.object(far, "OPENCODE_CHEAP_PAID_MODELS", ["cheap-a", "minimax-m3"]):
+            self.assertEqual(ocr._get_opencode_go_code_fallback_models(), ["opencode-go/go-a"])
+            self.assertEqual(ocr._get_opencode_cheap_code_fallback_models(), ["opencode/cheap-a"])
+
+    def test_code_review_tracks_cheap_paid_model_as_paid_provider(self):
+        with patch.object(ocr.ai_quality_tracker, "record_run") as mock_record:
+            ocr.record_model_outcome(
+                {}, "opencode/gpt-6-luna", ok=True, tests_ok=True, duration_s=12.0
+            )
+        self.assertEqual(mock_record.call_args.kwargs["provider"], "opencode_cheap")
+
+    def test_code_review_tracks_go_model_as_paid_provider(self):
+        with patch.object(ocr.ai_quality_tracker, "record_run") as mock_record:
+            ocr.record_model_outcome(
+                {}, "opencode-go/glm-5.3-flash", ok=True, tests_ok=True, duration_s=12.0
+            )
+        self.assertEqual(mock_record.call_args.kwargs["provider"], "opencode_go")
+
+    def test_go_model_override_strips_provider_prefix(self):
+        catalog = [{"id": "glm-5.3-flash", "context_length": 200_000}]
+        with patch.dict(
+            os.environ,
+            {"OPENCODE_GO_MODEL": "opencode-go/deepseek-v4.1-flash"},
+            clear=False,
+        ), patch.object(far, "_fetch_opencode_go_catalog", return_value=catalog):
+            picked = far.discover_opencode_go_models(max_models=2)
+        self.assertEqual(picked, ["deepseek-v4.1-flash", "glm-5.3-flash"])
+
+    def test_review_skips_paid_fallbacks_in_test_mode(self):
+        with patch.dict(
+            os.environ,
+            {
+                "TESTING": "1",
+                "OPENCODE_API_KEY": "oc-go-test",
+                "OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST": "0",
+            },
+            clear=False,
+        ), patch.object(ocr, "REPORT_FILE", "/tmp/opencode_review_report_missing.json"), \
+             patch.object(ocr, "_run_cmd") as mock_cmd:
+            mock_cmd.return_value = MagicMock(returncode=0, stdout="ok", stderr="")
+            ok, used, _, _ = ocr.run_opencode_with_fallback(
+                "prompt", ["opencode/deepseek-v4.1-flash-free"], "opencode"
+            )
+        self.assertTrue(ok)
+        self.assertEqual(used, "opencode/deepseek-v4.1-flash-free")
+        self.assertEqual(mock_cmd.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

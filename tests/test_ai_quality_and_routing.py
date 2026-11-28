@@ -115,6 +115,12 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
             self.assertTrue(
                 any("generativelanguage.googleapis.com/v1beta/models/" in u for u in gemini_urls)
             )
+            self.assertTrue(
+                any(
+                    "generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" in u
+                    for u in gemini_urls
+                )
+            )
             self.assertTrue(os.path.exists(report_path))
 
     def test_text_logic_priority_openrouter_then_opencode_then_gemini(self):
