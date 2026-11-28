@@ -1067,14 +1067,14 @@
   },
   {
     "id": "u_1795877215_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1795877215,
     "account": "imerio91@gmail.com",
     "sender_name": "DEV Community",
     "sender_email": "yo@dev.to",
     "sample_subject": "You just got a badge",
     "reason": "Notifica promozionale di badge DEV Community: basso valore informativo, solo marketing di engagement.",
-    "unsubscribe_url": "https://dev.to/email_subscriptions/unsubscribe?ut=eyJ1c2VyX2lkIjoyNDg4NzMzLCJlbWFpbF90eXBlIjoiZW1haWxfYmFkZ2Vfbm90aWZpY2F0aW9ucyIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTI5VDAwOjMwOjUzWiJ9--4bd982c612812c254c76868bc63b82d14370280e",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
