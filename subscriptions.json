@@ -166,5 +166,40 @@
     ],
     "created_at": 1795776452,
     "updated_at": 1795777524
+  },
+  {
+    "id": "s_1795848217_10",
+    "key": "imerio_spagnuolo_gmail_com_giroconto_aut",
+    "status": "active",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "Giroconto automatico ING (Conto Arancio ***450)",
+    "amount_eur": 800.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-28",
+    "notes": "Giroconto di 800 € non eseguito per saldo insufficiente; serie periodica ancora attiva. Frequenza esatta non indicata nel testo (ipotizzata mensile).",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-28",
+        "amount_eur": 800.0
+      }
+    ],
+    "created_at": 1795848217,
+    "updated_at": 1795848217
+  },
+  {
+    "id": "s_1795848217_11",
+    "key": "imerio_spagnuolo_gmail_com_rata_mutuo_in",
+    "status": "active",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "Rata mutuo ING",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-28",
+    "notes": "Promemoria addebito nei prossimi giorni; importo e data da verificare in App/Area Riservata (non nel testo).",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1795848217,
+    "updated_at": 1795848217
   }
 ]

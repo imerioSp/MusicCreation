@@ -25,6 +25,7 @@ import audio_video_variants as avv
 from core_utils import atomic_write_json, load_json_safe
 import shorts_retention_engine as sre
 import smart_scheduler
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from yt_description import sanitize_youtube_description
 import ai_config
@@ -58,8 +59,8 @@ MARKET = os.environ.get("MARKET", "Italian").strip()
 ARTIST_NAME = os.environ.get("ARTIST_NAME", "").strip()
 IDEA_ID = os.environ.get("IDEA_ID", "").strip()
 OUTPUT_DIR = "output"
-PROMPTS_FILE = "prompts.json"
-HISTORY_FILE = "history.json"
+PROMPTS_FILE = state_path("prompts.json")
+HISTORY_FILE = state_path("history.json")
 
 
 # ============================================================

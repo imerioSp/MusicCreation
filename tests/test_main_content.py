@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 from PIL import Image
 
-from tests._main_fixtures import m
+from tests.support._main_fixtures import m
 
 
 class TestMainContent(unittest.TestCase):

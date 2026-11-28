@@ -144,7 +144,8 @@
     "track_count": 2,
     "stores": [
       "amazon",
-      "spotify"
+      "spotify",
+      "apple_music"
     ],
     "promo_card": {
       "account": "imerio91@gmail.com",
@@ -167,7 +168,8 @@
     "track_count": 1,
     "stores": [
       "amazon",
-      "spotify"
+      "spotify",
+      "apple_music"
     ],
     "promo_card": {
       "account": "imerio91@gmail.com",

@@ -4,12 +4,13 @@ from datetime import datetime, timezone
 import requests
 
 import notify_buffer as nb
+from state_paths import state_path
 import yt_audit_common as yac
 
 REPLY_ID = os.environ.get("REPLY_ID", "").strip()
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
-PENDING_REPLIES_FILE = "pending_comment_replies.json"
+PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
 
 
 def notify_tg(text: str):

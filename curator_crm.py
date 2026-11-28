@@ -6,6 +6,7 @@ from typing import Literal
 import ai_config
 from core_utils import atomic_write_json
 from pydantic import BaseModel
+from state_paths import state_path
 
 
 class CuratorReplyAnalysis(BaseModel):
@@ -20,7 +21,7 @@ class FollowupDraft(BaseModel):
     body: str
 
 
-CURATOR_BLACKLIST_FILE = "curator_blacklist.json"
+CURATOR_BLACKLIST_FILE = state_path("curator_blacklist.json")
 
 
 def _load_blacklist(path: str = CURATOR_BLACKLIST_FILE) -> list[dict]:

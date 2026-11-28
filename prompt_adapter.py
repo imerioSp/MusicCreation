@@ -2,6 +2,8 @@ import os
 import re
 from typing import Any
 
+import ai_quality_tracker
+
 _MEDIA_TASK_KINDS = {"audio", "music", "song_audio", "image", "image_gen", "media_gemini"}
 _MEDIA_MODEL_TOKENS = ("lyria", "imagen", "-image", "veo", "music")
 _COT_NUDGE_RE = re.compile(
@@ -32,8 +34,9 @@ def detect_model_profile(
     p_low = str(provider or "").strip().lower()
 
     if t_low in _MEDIA_TASK_KINDS or any(tok in low for tok in _MEDIA_MODEL_TOKENS):
+        prof_name = "openrouter_media" if p_low == "openrouter_free" else "gemini_media"
         return {
-            "name": "gemini_media",
+            "name": prof_name,
             "max_prompt_chars": 0,
             "supports_native_schema": True,
             "strip_cot_nudges": False,
@@ -217,7 +220,7 @@ def adapt_api_prompt(
     profile = detect_model_profile(
         model_id, task_kind=task_kind, provider=provider, context_length=context_length
     )
-    if profile["name"] == "gemini_media":
+    if profile["name"] in ("gemini_media", "openrouter_media"):
         return {
             "profile": profile["name"],
             "system_instruction": system_instruction,
@@ -242,14 +245,22 @@ def adapt_api_prompt(
             "senza blocchi ```json, senza note prima o dopo."
         )
 
+    tuning = ai_quality_tracker.get_prompt_tuning_hints(model_id, task_kind, profile["name"])
+    for extra_dir in tuning.get("extra_directives") or []:
+        sys_parts.append(extra_dir)
+
+    raw_budget = int(profile["max_prompt_chars"] or 0)
+    scaled_budget = int(raw_budget * float(tuning.get("budget_scale") or 1.0)) if raw_budget > 0 else 0
     adapted_user, trimmed = _adapt_user_content(
         user_content,
-        max_chars=int(profile["max_prompt_chars"] or 0),
+        max_chars=scaled_budget,
         strip_cot=bool(profile["strip_cot_nudges"]),
     )
 
     adapted_temp = temperature
     cap = profile["json_temperature_cap"]
+    if tuning.get("temperature_cap") is not None:
+        cap = float(tuning["temperature_cap"]) if cap is None else min(float(cap), float(tuning["temperature_cap"]))
     if wants_json and cap is not None:
         adapted_temp = cap if adapted_temp is None else min(float(adapted_temp), float(cap))
 
@@ -296,7 +307,13 @@ def adapt_opencode_agent_prompt(
     if mode_hint:
         header_lines.append(f"- Focus operativo: {mode_hint}")
 
+    tuning = ai_quality_tracker.get_prompt_tuning_hints(model_id, "code_review", profile["name"])
+    for extra_dir in tuning.get("extra_directives") or []:
+        header_lines.append(f"- {extra_dir}")
+
     header = "\n".join(header_lines) + "\n\n"
-    max_body = max(4000, int(profile["max_prompt_chars"] or 90_000) - len(header))
+    raw_agent_budget = int(profile["max_prompt_chars"] or 90_000)
+    scaled_agent_budget = int(raw_agent_budget * float(tuning.get("budget_scale") or 1.0))
+    max_body = max(4000, scaled_agent_budget - len(header))
     fitted_body, _ = fit_text_to_budget(base_prompt, max_body)
     return header + fitted_body, profile["name"]

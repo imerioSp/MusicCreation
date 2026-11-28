@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timezone
 import requests
 from core_utils import load_json, save_json
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
@@ -16,10 +17,10 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
 
-PROMPTS_FILE = "gmail_prompts.json"
-PENDING_EMAILS_FILE = "pending_emails.json"
-PENDING_UNSUBS_FILE = "pending_unsubscribes.json"
-CURATORS_HISTORY_FILE = "curators_history.json"
+PROMPTS_FILE = state_path("gmail_prompts.json")
+PENDING_EMAILS_FILE = state_path("pending_emails.json")
+PENDING_UNSUBS_FILE = state_path("pending_unsubscribes.json")
+CURATORS_HISTORY_FILE = state_path("curators_history.json")
 MODEL = "gemini-3.8-flash"
 
 client = genai.Client(api_key=GOOGLE_API_KEY)

@@ -1,4 +1,3 @@
-import ast
 import html
 import json
 import os
@@ -11,6 +10,7 @@ from pathlib import Path
 
 import requests
 
+import ai_quality_tracker
 import prompt_adapter
 
 from core_utils import atomic_write_json, load_json_safe
@@ -22,12 +22,22 @@ from review.scoring import (
     hours_since_iso as _hours_since_iso,
     llm_rerank_top_candidates as _llm_rerank_top_candidates,
 )
+from opencode_review_utils import (
+    commit_touched_files,
+    extract_python_imports as _extract_python_imports,
+    extract_report_json,
+    format_commits_diff_context,
+    format_pr_diff_context,
+    is_code_file,
+    normalize_review_report,
+)
+from state_paths import state_path
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-STATE_FILE = "opencode_review_state.json"
-PROPOSALS_FILE = "opencode_review_proposals.json"
+STATE_FILE = state_path("opencode_review_state.json")
+PROPOSALS_FILE = state_path("opencode_review_proposals.json")
 REPORT_FILE = review_parsing.DEFAULT_REPORT_FILE
 
 REVIEW_MODE = os.environ.get("REVIEW_MODE", "all").strip().lower() or "all"
@@ -54,8 +64,6 @@ FALLBACK_FREE_MODELS = [
     "opencode/beam-free",
 ]
 
-CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
-CODE_EXACT_NAMES = ("vercel.json", "opencode.json", "requirements.txt", "pyproject.toml")
 SKIP_COMMIT_MARKERS = ("[opencode-review]", "[opencode-pr-review]", "[skip ci]", "[ci skip]")
 PROTECTED_STATE_FILES = {STATE_FILE, PROPOSALS_FILE}
 
@@ -84,18 +92,6 @@ def get_head_sha() -> str:
 
 def get_head_subject() -> str:
     return _git_output(["log", "-1", "--format=%s"])
-
-
-def is_code_file(path_str: str) -> bool:
-    p = str(path_str or "").strip().lower()
-    if not p:
-        return False
-    base = os.path.basename(p)
-    if base in CODE_EXACT_NAMES:
-        return True
-    if p.startswith("yt_audit_previews/") or p.startswith("output/"):
-        return False
-    return p.endswith(CODE_EXTENSIONS)
 
 
 def get_unreviewed_commits(last_reviewed_sha: str, max_commits: int = 25) -> list[dict]:
@@ -135,25 +131,14 @@ def build_commits_diff_context(commits: list[dict], max_chars: int = 22000) -> s
     """Costruisce un contesto compatto con elenco commit e diff mirato ai soli file di codice."""
     if not commits:
         return ""
-    lines = ["COMMIT NON REVISIONATE:"]
-    touched_files = []
-    for c in commits:
-        lines.append(f"- {c['short_sha']} ({c['author']}): {c['subject']} | files: {', '.join(c['code_files'][:8])}")
-        for f in c["code_files"]:
-            if f not in touched_files:
-                touched_files.append(f)
+    touched_files = commit_touched_files(commits)
 
     oldest_sha = commits[-1]["sha"]
     parent_ref = f"{oldest_sha}^"
     has_parent = bool(_git_output(["rev-parse", "--verify", parent_ref]))
     diff_cmd = ["diff", f"{parent_ref}..HEAD", "--"] + touched_files[:30] if has_parent else ["show", "--stat"] + [c["sha"] for c in commits[:10]]
     diff_txt = _git_output(diff_cmd)
-
-    header = "\n".join(lines)
-    budget = max(2000, max_chars - len(header) - 80)
-    if len(diff_txt) > budget:
-        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
-    return f"{header}\n\nDIFF CODICE:\n```diff\n{diff_txt}\n```"
+    return format_commits_diff_context(commits, diff_txt, max_chars=max_chars)
 
 
 def build_pr_diff_context(base_ref: str = "main", pr_number: str = "", max_chars: int = 24000) -> tuple[str, list[str]]:
@@ -170,19 +155,15 @@ def build_pr_diff_context(base_ref: str = "main", pr_number: str = "", max_chars
 
     commits_raw = _git_output(["log", f"{target_base}..HEAD", "--oneline", "-n20"])
     diff_txt = _git_output(["diff", f"{target_base}...HEAD", "--"] + code_files[:30])
-
-    header_lines = [
-        f"PULL REQUEST #{pr_number or 'N/D'} (base: {base_ref})",
-        f"FILE CODICE MODIFICATI ({len(code_files)}): {', '.join(code_files[:20])}",
-    ]
-    if commits_raw:
-        header_lines.append("COMMIT NELLA PR:\n" + commits_raw)
-
-    header = "\n".join(header_lines)
-    budget = max(2000, max_chars - len(header) - 80)
-    if len(diff_txt) > budget:
-        diff_txt = diff_txt[:budget] + "\n... [diff troncato: leggi i file completi direttamente dal workspace]"
-    return f"{header}\n\nDIFF PULL REQUEST:\n```diff\n{diff_txt}\n```", code_files
+    context = format_pr_diff_context(
+        pr_number=pr_number,
+        base_ref=base_ref,
+        code_files=code_files,
+        commits_raw=commits_raw,
+        diff_txt=diff_txt,
+        max_chars=max_chars,
+    )
+    return context, code_files
 
 
 def resolve_opencode_bin() -> str:
@@ -245,7 +226,7 @@ def fetch_openrouter_free_metadata(timeout: int = 8) -> dict[str, dict]:
 def is_free_model_id(model_id: str, has_openrouter: bool = False) -> bool:
     """Identifica se un modello e gratuito e utilizzabile con le credenziali correnti."""
     low = str(model_id or "").strip().lower()
-    if not low or "/" not in low:
+    if not low or "/" not in low or "gemini" in low or low.startswith("google/"):
         return False
     if low.startswith("opencode/"):
         return ("free" in low) or ("big-pickle" in low) or ("grok-code" in low)
@@ -311,7 +292,8 @@ def build_repo_python_inventory(max_files: int = 30) -> str:
         if not path.is_file():
             continue
         try:
-            n_lines = sum(1 for _ in path.open("r", encoding="utf-8", errors="ignore"))
+            with path.open("r", encoding="utf-8", errors="ignore") as fh:
+                n_lines = sum(1 for _ in fh)
         except OSError:
             n_lines = 0
         entries.append((n_lines, path.as_posix()))
@@ -341,37 +323,6 @@ def _iter_repo_files(root: Path):
         dirnames[:] = sorted(d for d in dirnames if d not in _STRUCT_IGNORED_DIRS)
         for fname in sorted(filenames):
             yield Path(dirpath) / fname
-
-
-def _extract_python_imports(py_path: Path) -> set[str]:
-    """Estrae i nomi dei moduli importati da un file Python tramite AST (tollerante a SyntaxError)."""
-    try:
-        tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"))
-    except (OSError, SyntaxError, ValueError):
-        return set()
-
-    imported: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                name = str(alias.name or "").strip()
-                if name:
-                    imported.add(name)
-                    imported.add(name.split(".")[0])
-                    imported.add(name.split(".")[-1])
-        elif isinstance(node, ast.ImportFrom):
-            mod = str(node.module or "").strip()
-            if mod:
-                imported.add(mod)
-                imported.add(mod.split(".")[0])
-                imported.add(mod.split(".")[-1])
-            for alias in node.names:
-                aname = str(alias.name or "").strip()
-                if aname and aname != "*":
-                    imported.add(aname)
-                    if mod:
-                        imported.add(f"{mod}.{aname}")
-    return imported
 
 
 def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
@@ -595,7 +546,9 @@ def select_best_models_runtime(
             m, effective_mode=effective_mode, context_chars=context_chars, metadata=meta
         )
         hist_delta, hist_note = _compute_history_adjustment(m, model_stats, total_runs_all, now_utc=now_utc)
-        total_score = round(cap_score + hist_delta, 2)
+        prov_tag = 'opencode_free' if m.startswith('opencode/') else 'openrouter_free'
+        q_delta = ai_quality_tracker.get_model_quality_adjustment(prov_tag, m, 'code_review')
+        total_score = round(cap_score + hist_delta + q_delta, 2)
         scored.append({
             "model": m,
             "score": total_score,
@@ -672,6 +625,21 @@ def record_model_outcome(
         if error_msg:
             rec["last_error"] = str(error_msg)[:140]
 
+    _m_str = str(model_id or '')
+    _prov = 'gemini' if _m_str.startswith(('google/', 'gemini-api/', 'gemini/')) else ('opencode_free' if _m_str.startswith('opencode/') else 'openrouter_free')
+    _prof = prompt_adapter.detect_model_profile(_m_str, task_kind='code_review', provider=_prov)['name']
+    _q, _iss = ai_quality_tracker.evaluate_code_review_quality(ok=ok, tests_ok=tests_ok, duration_s=duration_s, had_error=bool(error_msg))
+    ai_quality_tracker.record_run(
+        task_kind='code_review',
+        provider=_prov,
+        model_id=_m_str,
+        prompt_profile=_prof,
+        ok=ok and tests_ok,
+        quality_score=_q,
+        latency_s=duration_s,
+        issues=_iss,
+    )
+
 
 def build_review_prompt(
     effective_mode: str,
@@ -702,6 +670,133 @@ def build_review_prompt(
 
 
 
+GEMINI_CODE_FALLBACK_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.5-flash-lite",
+]
+
+
+def _get_gemini_code_fallback_models() -> list[str]:
+    """Ritorna i modelli per l'API diretta Gemini (mai passati alla CLI OpenCode)."""
+    gkey = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not gkey or gkey == "test-key-no-ai-calls":
+        return []
+    override = os.environ.get("OPENCODE_GEMINI_FALLBACK_MODEL", "").strip()
+    if override:
+        clean = override.split("/", 1)[-1]
+        return [clean] + [m for m in GEMINI_CODE_FALLBACK_MODELS if m != clean]
+    return list(GEMINI_CODE_FALLBACK_MODELS)
+
+
+def _call_gemini_direct_api(
+    prompt: str,
+    *,
+    effective_mode: str = "pr",
+    state: dict | None = None,
+    timeout: int = 90,
+) -> tuple[bool, str, str, float]:
+    """Fallback finale: chiama direttamente l'API REST Gemini v1beta senza passare da OpenCode."""
+    import urllib.error
+    import urllib.request
+
+    api_key = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not api_key or api_key == "test-key-no-ai-calls":
+        return False, "", "GOOGLE_API_KEY non disponibile per fallback diretto Gemini", 0.0
+
+    last_err = ""
+    for raw_model in _get_gemini_code_fallback_models():
+        model_id = raw_model.split("/", 1)[-1]
+        try:
+            adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
+                f"google/{model_id}", prompt, effective_mode=effective_mode
+            )
+        except Exception:
+            adapted_prompt, prof_name = prompt, "gemini_native"
+
+        direct_prompt = (
+            f"{adapted_prompt}\n\n"
+            "MODALITA API DIRETTA GEMINI (senza shell locale): non puoi scrivere file su disco.\n"
+            f"Restituisci ESCLUSIVAMENTE l'oggetto JSON valido previsto per `{REPORT_FILE}` "
+            "(senza testo extra ne markdown)."
+        )
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_id}:generateContent"
+        )
+        payload = {
+            "contents": [{"parts": [{"text": direct_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.1,
+                "responseMimeType": "application/json",
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
+        print(f"✨ [Gemini Direct API] Fallback diretto su {model_id} [profilo: {prof_name}]")
+        t0 = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            dur = round(time.monotonic() - t0, 1)
+            parts = (
+                (data.get("candidates") or [{}])[0]
+                .get("content", {})
+                .get("parts", [])
+            )
+            text = "\n".join(str(p.get("text") or "") for p in parts if isinstance(p, dict)).strip()
+            if not text:
+                dur = round(time.monotonic() - t0, 1)
+                last_err = f"risposta vuota da Gemini API ({model_id})"
+                print(f"⚠️ [Gemini Direct API] {last_err}")
+                if state is not None:
+                    record_model_outcome(
+                        state, f"gemini-api/{model_id}", ok=False, tests_ok=False, duration_s=dur, error_msg=last_err
+                    )
+                continue
+            cleaned = text
+            if "```" in cleaned:
+                chunks = cleaned.split("```")
+                if len(chunks) >= 3:
+                    cleaned = chunks[1].removeprefix("json").strip()
+            if not cleaned.startswith("{") and "{" in cleaned and "}" in cleaned:
+                cleaned = cleaned[cleaned.find("{") : cleaned.rfind("}") + 1]
+            parsed = json.loads(cleaned)
+            if not isinstance(parsed, dict):
+                raise ValueError("JSON Gemini non è un oggetto")
+            Path(REPORT_FILE).write_text(
+                json.dumps(parsed, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            return True, f"gemini-api/{model_id}", text, dur
+        except urllib.error.HTTPError as exc:
+            dur = round(time.monotonic() - t0, 1)
+            body = exc.read().decode("utf-8", errors="replace")[:200]
+            last_err = f"Gemini API HTTP {exc.code} su {model_id}: {body}"
+            print(f"⚠️ [Gemini Direct API] {last_err[:180]}")
+            if state is not None:
+                record_model_outcome(
+                    state, f"gemini-api/{model_id}", ok=False, tests_ok=False, duration_s=dur, error_msg=last_err
+                )
+        except Exception as exc:
+            dur = round(time.monotonic() - t0, 1)
+            last_err = f"Gemini API errore su {model_id}: {str(exc)[:220]}"
+            print(f"⚠️ [Gemini Direct API] {last_err[:180]}")
+            if state is not None:
+                record_model_outcome(
+                    state, f"gemini-api/{model_id}", ok=False, tests_ok=False, duration_s=dur, error_msg=last_err
+                )
+
+    return False, "", last_err or "Fallback diretto Gemini fallito", 0.0
+
+
 def run_opencode_with_fallback(
     prompt: str,
     models: list[str],
@@ -709,17 +804,44 @@ def run_opencode_with_fallback(
     *,
     state: dict | None = None,
     effective_mode: str = "pr",
+    allow_gemini_fallback: bool = True,
 ) -> tuple[bool, str, str, float]:
-    """Esegue `opencode run -m <model>` adattando a runtime il prompt a ciascun modello della catena di fallback."""
+    """
+    Esegue `opencode run -m <model>` solo su OpenCode/OpenRouter (mai Gemini dentro OpenCode).
+    Se tutti falliscono, usa direttamente le API REST di Gemini come ultimo fallback.
+    """
     env = os.environ.copy()
     env.setdefault("OPENCODE_PERMISSION", '{"*":"allow"}')
-    last_err = ""
+    env.pop("GEMINI_API_KEY", None)
+    env.pop("GOOGLE_GENERATIVE_AI_API_KEY", None)
 
-    for model in models:
+    candidate_chain = [
+        m
+        for m in (models or [])
+        if "gemini" not in str(m).lower() and not str(m).lower().startswith("google/")
+    ]
+    if "_get_opencode_paid_code_fallback_models" in globals() and (
+        os.environ.get("TESTING", "").strip() != "1"
+        or os.environ.get("OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST") == "1"
+    ):
+        for om in globals()["_get_opencode_paid_code_fallback_models"]():
+            if om not in candidate_chain and "gemini" not in om.lower():
+                candidate_chain.append(om)
+
+    last_err = ""
+    paid_cheap = set(globals().get("OPENCODE_CHEAP_CODE_FALLBACK_MODELS", []))
+    for model in candidate_chain:
         adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
             model, prompt, effective_mode=effective_mode
         )
-        print(f"🤖 [OpenCode] Avvio con modello scelto a runtime: {model} [profilo prompt: {prof_name}]")
+        tier_lbl = (
+            "OpenCode Go"
+            if model.startswith("opencode-go/")
+            else "economico OpenCode"
+            if model in paid_cheap
+            else "free"
+        )
+        print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}): {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
@@ -733,29 +855,39 @@ def run_opencode_with_fallback(
                 env=env,
             )
             dur = round(time.monotonic() - t0, 1)
-            combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
-            if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or combined):
-                return True, model, combined, dur
-            last_err = f"{model} (rc={proc.returncode}): {combined[-350:]}"
-            print(f"[!] [OpenCode] Modello {model} fallito ({dur}s): {last_err[:220]}")
+            if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or (proc.stdout or "").strip()):
+                return True, model, (proc.stdout or ""), dur
+            last_err = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()[:350]
+            print(f"⚠️ [OpenCode] Modello {model} non riuscito ({dur}s): {last_err[:180]}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
         except subprocess.TimeoutExpired:
-            dur = float(OPENCODE_TIMEOUT_SEC)
-            last_err = f"{model}: timeout ({OPENCODE_TIMEOUT_SEC}s)"
-            print(f"[!] [OpenCode] Timeout su {model}, passo al modello successivo...")
+            dur = round(time.monotonic() - t0, 1)
+            last_err = f"timeout dopo {OPENCODE_TIMEOUT_SEC}s su {model}"
+            print(f"⚠️ [OpenCode] {last_err}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
-        except FileNotFoundError as exc:
-            return False, "", f"CLI opencode non trovata ({exc})", 0.0
         except Exception as exc:
             dur = round(time.monotonic() - t0, 1)
-            last_err = f"{model}: {exc}"
-            print(f"[!] [OpenCode] Errore su {model}: {exc}")
+            last_err = str(exc)[:300]
+            print(f"⚠️ [OpenCode] Eccezione su {model}: {last_err}")
             if state is not None:
                 record_model_outcome(state, model, ok=False, tests_ok=False, duration_s=dur, error_msg=last_err)
 
-    return False, "", last_err or "Nessun modello gratuito disponibile", 0.0
+    if allow_gemini_fallback and (
+        os.environ.get("TESTING", "").strip() != "1"
+        or os.environ.get("OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST") == "1"
+    ):
+        ok_gem, used_gem, out_gem, dur_gem = _call_gemini_direct_api(
+            prompt, effective_mode=effective_mode, state=state
+        )
+        if ok_gem:
+            return True, used_gem, out_gem, dur_gem
+        if out_gem and not last_err:
+            last_err = out_gem
+
+    return False, "", last_err, 0.0
+
 
 
 def parse_review_report(stdout_text: str = "") -> dict:

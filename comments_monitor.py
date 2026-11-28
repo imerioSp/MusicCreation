@@ -12,6 +12,7 @@ import requests
 
 import ai_config
 import notify_buffer as nb
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 import yt_audit_common as yac
 
@@ -19,8 +20,8 @@ GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-SEEN_COMMENTS_FILE = "seen_comments.json"
-PENDING_REPLIES_FILE = "pending_comment_replies.json"
+SEEN_COMMENTS_FILE = state_path("seen_comments.json")
+PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
 MODEL = "gemini-3.8-flash"
 MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
 

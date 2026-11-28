@@ -1013,5 +1013,35 @@
     "views_before": 0,
     "views_per_day_before": 0.0,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795848521_txyp0TP83OM",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "txyp0TP83OM",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-28T06:55:08.698257+00:00",
+    "views_before": 105875,
+    "views_per_day_before": 153.93,
+    "evaluated": false
+  },
+  {
+    "proposal_id": "b1795848521_PWjueC4MA5o",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "PWjueC4MA5o",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-28T06:55:27.078792+00:00",
+    "views_before": 2464,
+    "views_per_day_before": 4.19,
+    "evaluated": false
   }
 ]

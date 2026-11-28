@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests._test_env import install_test_env
+from tests.support._test_env import install_test_env
 
 install_test_env()
 

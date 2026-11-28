@@ -12,6 +12,7 @@ import ai_config
 from core_utils import load_json, save_json
 from pydantic import BaseModel, Field, field_validator
 import requests
+from state_paths import state_path
 
 TEXT_MODEL = os.environ.get("EVOLUTION_TEXT_MODEL", "gemini-3.8-flash")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -161,7 +162,7 @@ def _build_compact_signals(domain: str) -> dict:
     signals = {"domain": domain, "wins": [], "losses": [], "approved_titles": [], "rejected_reasons": []}
 
     if domain in ("music", "social"):
-        hist = load_json("history.json", [])
+        hist = load_json(state_path("history.json"), [])
         if isinstance(hist, list):
             scored = []
             for h in hist:
@@ -182,7 +183,7 @@ def _build_compact_signals(domain: str) -> dict:
             signals["losses"] = [x[1] for x in scored[-4:]] if len(scored) > 4 else []
 
     if domain == "social":
-        soc_props = load_json("social_audit_proposals.json", [])
+        soc_props = load_json(state_path("social_audit_proposals.json"), [])
         if isinstance(soc_props, list):
             verified_first = sorted(
                 [p for p in soc_props if isinstance(p, dict)],
@@ -203,13 +204,13 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["losses"].append(f"{ch}/{plat}: {why}")
 
     if domain == "yt_audit":
-        yt_hist = load_json("yt_audit_history.json", [])
+        yt_hist = load_json(state_path("yt_audit_history.json"), [])
         if isinstance(yt_hist, list):
             evals = [h for h in yt_hist if isinstance(h, dict) and h.get("evaluated") and "delta_vpd_pct" in h]
             evals.sort(key=lambda x: float(x.get("delta_vpd_pct") or 0), reverse=True)
             signals["wins"] = [f"{e.get('channel')}:{e.get('video_id')} ({float(e.get('delta_vpd_pct')):+.1f}%)" for e in evals[:4]]
             signals["losses"] = [f"{e.get('channel')}:{e.get('video_id')} ({float(e.get('delta_vpd_pct')):+.1f}%)" for e in evals[-4:]] if len(evals) > 4 else []
-        yt_props = load_json("yt_audit_proposals.json", [])
+        yt_props = load_json(state_path("yt_audit_proposals.json"), [])
         if isinstance(yt_props, list):
             for p in reversed(yt_props):
                 if not isinstance(p, dict):
@@ -221,7 +222,7 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["rejected_reasons"].append(f"{nt} — {((p.get('proposed') or {}).get('rationale') or '')[:60]}")
 
     if domain == "gmail":
-        cur_hist = load_json("curators_history.json", [])
+        cur_hist = load_json(state_path("curators_history.json"), [])
         if isinstance(cur_hist, list):
             for c in reversed(cur_hist):
                 if not isinstance(c, dict):
@@ -232,7 +233,7 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["wins"].append(f"crm_{out}:{lbl}")
                 elif out in ("rejected", "paid_pitch_scam") and len(signals["losses"]) < 5:
                     signals["losses"].append(f"crm_{out}:{lbl}")
-        mails = load_json("pending_emails.json", [])
+        mails = load_json(state_path("pending_emails.json"), [])
         if isinstance(mails, list):
             for m in reversed(mails):
                 if not isinstance(m, dict):
@@ -242,7 +243,7 @@ def _build_compact_signals(domain: str) -> dict:
                     signals["approved_titles"].append(subj)
                 elif m.get("status") in ("rejected", "discarded") and len(signals["rejected_reasons"]) < 5:
                     signals["rejected_reasons"].append(subj)
-        unsubs = load_json("pending_unsubscribes.json", [])
+        unsubs = load_json(state_path("pending_unsubscribes.json"), [])
         if isinstance(unsubs, list):
             for u in reversed(unsubs):
                 if not isinstance(u, dict):
@@ -278,7 +279,7 @@ def evolve_prompt_file(
 
     scores_by_ver: Dict[int, List[float]] = {}
     if domain == "yt_audit":
-        for h in load_json("yt_audit_history.json", []):
+        for h in load_json(state_path("yt_audit_history.json"), []):
             if isinstance(h, dict) and h.get("evaluated") and "delta_vpd_pct" in h:
                 v_num = int(h.get("prompt_version") or 1)
                 scores_by_ver.setdefault(v_num, []).append(float(h["delta_vpd_pct"]))
@@ -362,10 +363,10 @@ def evolve_prompt_file(
 
 def evolve_all_domains(force: bool = False) -> List[str]:
     targets = [
-        ("music", "prompts.json", 2, 5.0),
-        ("social", "social_audit_prompts.json", 2, 5.0),
-        ("yt_audit", "yt_audit_prompts.json", 2, 5.0),
-        ("gmail", "gmail_prompts.json", 2, 5.0),
+        ("music", state_path("prompts.json"), 2, 5.0),
+        ("social", state_path("social_audit_prompts.json"), 2, 5.0),
+        ("yt_audit", state_path("yt_audit_prompts.json"), 2, 5.0),
+        ("gmail", state_path("gmail_prompts.json"), 2, 5.0),
     ]
     results = [
         evolve_prompt_file(dom, path, min_sig, force=force, cooldown_days=cd)

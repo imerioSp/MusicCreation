@@ -225,5 +225,33 @@
         "ratio_pct": 1247
       }
     }
+  },
+  "AfCZp35GMFA": {
+    "channel": "itphonk",
+    "title": "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-11-28T06:57:16.623243+00:00",
+        "verdict": "on_track",
+        "views": 14,
+        "vpd": 9.09,
+        "median_vpd": 6.34,
+        "ratio_pct": 143
+      }
+    }
+  },
+  "GyTa9Xvyeok": {
+    "channel": "itphonk",
+    "title": "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-11-28T06:57:16.623243+00:00",
+        "verdict": "on_track",
+        "views": 79,
+        "vpd": 52.02,
+        "median_vpd": 4.75,
+        "ratio_pct": 1095
+      }
+    }
   }
 }

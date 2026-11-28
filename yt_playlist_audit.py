@@ -28,13 +28,14 @@ except ImportError:
 import ai_config
 import yt_audit_common as yac
 from core_utils import clip_text
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-PLAYLIST_PROPOSALS_FILE = "yt_playlist_proposals.json"
+PLAYLIST_PROPOSALS_FILE = state_path("yt_playlist_proposals.json")
 TEXT_MODEL = "gemini-3.8-flash"
 MAX_OPS_PER_CHANNEL = 20
 

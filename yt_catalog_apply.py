@@ -87,9 +87,9 @@ def strip_parenthetical_cues(text: str) -> str:
 def _recover_lyrics_and_sections(video_id: str, existing_desc: str, duration_s: float = 0.0) -> str:
     """Recupera testo e/o sezioni solo se gia presenti in history.json o nella descrizione; mai inventa."""
     recovered_lyrics = ""
-    if os.path.exists("history.json"):
+    if os.path.exists(HISTORY_FILE):
         try:
-            with open("history.json", "r", encoding="utf-8") as f:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
                 hist = json.load(f)
             if isinstance(hist, list):
                 for item in reversed(hist):

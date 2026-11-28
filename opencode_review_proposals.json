@@ -802,7 +802,7 @@
   },
   {
     "id": "oc_1795823493_2",
-    "status": "approved_option",
+    "status": "applied",
     "created_at": "2026-11-27T23:51:33.777840+00:00",
     "mode": "apply",
     "model_used": "opencode/deepseek-v4.1-flash-free",
@@ -821,7 +821,8 @@
       }
     ],
     "recommended": "A",
-    "selected_option": "A"
+    "selected_option": "A",
+    "applied_at": "2026-11-28T06:26:27.913357+00:00"
   },
   {
     "id": "oc_1795848036_1",
@@ -847,5 +848,80 @@
     "selected_option": "A",
     "selected_label": "Package review/ fino a nuovo ordine",
     "applied_at": "2026-11-28T06:46:34.938338+00:00"
+  },
+  {
+    "id": "oc_1795869233_1",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T12:33:53.595724+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Raggruppare i moduli yt_* in package yt_audit",
+    "context": "11 moduli yt_* in root (analytics, audit, apply, description, playlist) affollano la root ma sono entrypoint o importati da workflow e Vercel: serve una migrazione graduale con re-export.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package con re-export",
+        "description": "Crea yt_audit/ e sposta gli helper lasciando wrapper root e import invariati: basso rischio e root piu' ordinata."
+      },
+      {
+        "key": "B",
+        "label": "Spostamento diretto",
+        "description": "Sposta tutti i moduli e aggiorna workflow/Vercel: root piu' pulita ma rischio elevato di rompere gli entrypoint."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package con re-export",
+    "applied_at": "2026-11-28T12:36:46.329053+00:00"
+  },
+  {
+    "id": "oc_1795869233_2",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T12:33:53.595724+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Splittare opencode_reviewer.py in sottomoduli",
+    "context": "opencode_reviewer.py ha 2178 righe e mescola parsing, review, apply e gestione PR: difficile da testare e mantenere. Estrarre helper puri mantenendo l'entrypoint.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrarre helper puri",
+        "description": "Crea opencode_review_utils.py per parsing/diff e importa dall'entrypoint: migliore testabilita' senza toccare i workflow."
+      },
+      {
+        "key": "B",
+        "label": "Split completo in package",
+        "description": "Divide in piu' sottomoduli con orchestratore sottile: massima pulizia ma refactor ampio e piu' rischioso."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Estrarre helper puri",
+    "applied_at": "2026-11-28T12:39:19.456434+00:00"
+  },
+  {
+    "id": "oc_1795869233_3",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T12:33:53.595724+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Ridurre il rumore dei 26 JSON di stato in root",
+    "context": "La root contiene 26 file JSON di stato/log che rendono difficile distinguere codice e dati. Non vanno rimossi: si puo' introdurre una cartella state/ con percorsi configurabili.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Percorsi configurabili",
+        "description": "Introduce costanti/path da env per una futura cartella state/ senza spostare subito i file: zero rischio runtime."
+      },
+      {
+        "key": "B",
+        "label": "Spostamento fisico in state/",
+        "description": "Sposta i JSON e aggiorna tutti i moduli/workflow: root pulita ma migrazione ampia e rischio di perdita stato."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Percorsi configurabili",
+    "applied_at": "2026-11-28T12:44:48.289214+00:00"
   }
 ]

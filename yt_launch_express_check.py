@@ -6,10 +6,11 @@ import time
 from datetime import datetime, timezone
 
 from core_utils import atomic_write_json, load_json_safe
+from state_paths import state_path
 import yt_audit_common as yac
 import yt_catalog_audit as yca
 
-CHECKS_FILE = "yt_launch_checks.json"
+CHECKS_FILE = state_path("yt_launch_checks.json")
 MAX_EXPRESS_PROPOSALS_PER_RUN = int(os.environ.get("MAX_EXPRESS_PROPOSALS_PER_RUN", "4"))
 
 # Finestre di controllo (in ore dalla pubblicazione) e soglie vs mediana canale/formato

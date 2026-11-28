@@ -14,14 +14,15 @@ import requests
 import ai_config
 import notify_buffer as nb
 from core_utils import clip_text, load_json, save_json
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 TEXT_MODEL = "gemini-3.8-flash"
-PROPOSALS_FILE = "social_audit_proposals.json"
-PROMPTS_FILE = "social_audit_prompts.json"
+PROPOSALS_FILE = state_path("social_audit_proposals.json")
+PROMPTS_FILE = state_path("social_audit_prompts.json")
 
 MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_SOCIAL_PROPOSALS_PER_CHANNEL", "3"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("SOCIAL_PENDING_EXPIRE_DAYS", "14"))
