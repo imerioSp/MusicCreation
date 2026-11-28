@@ -74,17 +74,18 @@ def default_review_report() -> dict:
 
 
 def extract_report_json(stdout_text: str) -> dict | None:
-    """Estrae il primo blocco JSON con `summary_it` dallo stdout di OpenCode."""
+    """Estrae il primo oggetto JSON valido con `summary_it` dallo stdout di OpenCode."""
     if not stdout_text:
         return None
-    match = re.search(r"\{[\s\S]*\"summary_it\"[\s\S]*\}", stdout_text)
-    if not match:
-        return None
-    try:
-        parsed = json.loads(match.group(0))
-    except Exception:
-        return None
-    return parsed if isinstance(parsed, dict) else None
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", stdout_text):
+        try:
+            parsed, _ = decoder.raw_decode(stdout_text, match.start())
+        except ValueError:
+            continue
+        if isinstance(parsed, dict) and "summary_it" in parsed:
+            return parsed
+    return None
 
 
 def normalize_review_report(raw_data: object) -> dict:

@@ -452,7 +452,8 @@ def build_repo_python_inventory(max_files: int = 30) -> str:
         if not path.is_file():
             continue
         try:
-            n_lines = sum(1 for _ in path.open("r", encoding="utf-8", errors="ignore"))
+            with path.open("r", encoding="utf-8", errors="ignore") as fh:
+                n_lines = sum(1 for _ in fh)
         except OSError:
             n_lines = 0
         entries.append((n_lines, path.as_posix()))

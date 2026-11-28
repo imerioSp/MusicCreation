@@ -54,6 +54,8 @@ class TestReviewReportParsing(unittest.TestCase):
     def test_extract_report_json_returns_first_valid_object(self):
         text = 'premessa\n{"summary_it": "ok", "applied_fixes": []}\nepilogo'
         self.assertEqual(utils.extract_report_json(text), {"summary_it": "ok", "applied_fixes": []})
+        text_with_trailing_json = '{"summary_it": "ok"}\nlog: {"event": "done"}'
+        self.assertEqual(utils.extract_report_json(text_with_trailing_json), {"summary_it": "ok"})
         self.assertIsNone(utils.extract_report_json("nessun json"))
         self.assertIsNone(utils.extract_report_json(""))
         self.assertIsNone(utils.extract_report_json('{"summary_it": rotto}'))
