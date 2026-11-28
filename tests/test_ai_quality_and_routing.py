@@ -329,6 +329,54 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
         self.assertIn("text|openrouter_free|m1:free", merged["model_quality"])
         self.assertIn("image_gen|gemini|gemini-3.1-flash-lite-image", merged["model_quality"])
         self.assertEqual(len(merged["recent_runs"]), 2)
+    def test_quality_evaluators_flag_degraded_outputs(self):
+        self.assertEqual(aqt.evaluate_text_quality("x", ok=False), (0.0, ["api_error"]))
+        self.assertEqual(aqt.evaluate_text_quality("   "), (5.0, ["empty_output"]))
+
+        score, issues = aqt.evaluate_text_quality("non JSON", wants_json=True, schema_valid=False, min_text_chars=200)
+        self.assertLess(score, 50.0)
+        self.assertIn("schema_invalid", issues)
+        self.assertIn("too_short", issues)
+
+        score, issues = aqt.evaluate_text_quality(
+            "<think>hidden</think> As an AI language model, I cannot fulfill this request.", latency_s=50.0
+        )
+        self.assertLess(score, 50.0)
+        self.assertIn("leaked_think_tags", issues)
+        self.assertIn("refusal_boilerplate", issues)
+        self.assertIn("high_latency", issues)
+
+        score, issues = aqt.evaluate_text_quality('{"ok": true}', wants_json=True, schema_valid=True, latency_s=2.0)
+        self.assertGreaterEqual(score, 90.0)
+        self.assertEqual(issues, [])
+
+    def test_media_and_code_review_evaluators_stay_in_dedicated_module(self):
+        score, issues = aqt.evaluate_media_quality(
+            media_kind="image_gen", ok=True, byte_size=2000, width=256, height=256, issues=["upstream"]
+        )
+        self.assertLess(score, 50.0)
+        self.assertEqual(issues, ["upstream", "low_resolution", "tiny_image_payload"])
+
+        score, issues = aqt.evaluate_media_quality(media_kind="song_audio", ok=True, byte_size=300_000, latency_s=5.0)
+        self.assertGreaterEqual(score, 90.0)
+        self.assertEqual(issues, [])
+
+        self.assertEqual(aqt.evaluate_code_review_quality(ok=False, tests_ok=True), (0.0, ["opencode_failed"]))
+        score, issues = aqt.evaluate_code_review_quality(ok=True, tests_ok=False, duration_s=300.0, had_error=True)
+        self.assertLess(score, 20.0)
+        self.assertEqual(issues, ["tests_failed", "error_note", "high_latency"])
+        score, issues = aqt.evaluate_code_review_quality(ok=True, tests_ok=True, duration_s=10.0)
+        self.assertGreaterEqual(score, 95.0)
+        self.assertEqual(issues, [])
+
+    def test_dedicated_quality_module_contract_remains_isolated(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in ("free_ai_router.py", "prompt_adapter.py", "opencode_reviewer.py"):
+            self.assertIn("import ai_quality_tracker", (root / name).read_text(encoding="utf-8"))
+        for name in ("usage_tracker.py", "prompt_adapter.py", "free_ai_router.py"):
+            source = (root / name).read_text(encoding="utf-8")
+            self.assertNotIn("def evaluate_text_quality", source)
+            self.assertNotIn("def evaluate_media_quality", source)
 
 
 if __name__ == "__main__":
