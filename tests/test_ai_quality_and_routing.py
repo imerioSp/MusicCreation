@@ -85,24 +85,26 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
                 {"candidates": [{"content": {"parts": [{"text": json.dumps(report)}]}}]}
             )
 
-        try:
-            with patch.dict(
-                os.environ,
-                {
-                    "GOOGLE_API_KEY": "fake-google-key",
-                    "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1",
-                    "OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST": "0",
-                },
-                clear=False,
-            ):
-                with patch.object(ocr, "_run_cmd", side_effect=fake_run_cmd), \
-                     patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
-                    ok, used, _out, _dur = ocr.run_opencode_with_fallback(
-                        "Fai code review",
-                        ["opencode/glm-5.3-flash-free", "openrouter/qwen/qwen3-coder:free"],
-                        "opencode",
-                        allow_gemini_fallback=True,
-                    )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            report_path = os.path.join(tmpdir, ".opencode_review_report.json")
+            with patch.object(ocr, "REPORT_FILE", report_path), \
+                 patch.dict(
+                     os.environ,
+                     {
+                         "GOOGLE_API_KEY": "fake-google-key",
+                         "OPENCODE_ALLOW_GEMINI_FALLBACK_IN_TEST": "1",
+                         "OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST": "0",
+                     },
+                     clear=False,
+                 ), \
+                 patch.object(ocr, "_run_cmd", side_effect=fake_run_cmd), \
+                 patch.object(urllib.request, "urlopen", side_effect=fake_urlopen):
+                ok, used, _out, _dur = ocr.run_opencode_with_fallback(
+                    "Fai code review",
+                    ["opencode/glm-5.3-flash-free", "openrouter/qwen/qwen3-coder:free"],
+                    "opencode",
+                    allow_gemini_fallback=True,
+                )
 
             self.assertTrue(ok)
             self.assertEqual(
@@ -113,9 +115,7 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
             self.assertTrue(
                 any("generativelanguage.googleapis.com/v1beta/models/" in u for u in gemini_urls)
             )
-        finally:
-            if os.path.exists(ocr.REPORT_FILE):
-                os.remove(ocr.REPORT_FILE)
+            self.assertTrue(os.path.exists(report_path))
 
     def test_text_logic_priority_openrouter_then_opencode_then_gemini(self):
         self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])

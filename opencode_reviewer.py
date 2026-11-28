@@ -1000,7 +1000,13 @@ def _call_gemini_direct_api(
             )
             text = "\n".join(str(p.get("text") or "") for p in parts if isinstance(p, dict)).strip()
             if not text:
+                dur = round(time.monotonic() - t0, 1)
                 last_err = f"risposta vuota da Gemini API ({model_id})"
+                print(f"⚠️ [Gemini Direct API] {last_err}")
+                if state is not None:
+                    record_model_outcome(
+                        state, f"gemini-api/{model_id}", ok=False, tests_ok=False, duration_s=dur, error_msg=last_err
+                    )
                 continue
             cleaned = text
             if "```" in cleaned:
@@ -1124,7 +1130,7 @@ def run_opencode_with_fallback(
         )
         if ok_gem:
             return True, used_gem, out_gem, dur_gem
-        if out_gem:
+        if out_gem and not last_err:
             last_err = out_gem
 
     return False, "", last_err, 0.0
