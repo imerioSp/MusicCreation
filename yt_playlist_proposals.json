@@ -1746,7 +1746,7 @@
   {
     "id": "pl_1795849012_spim",
     "channel": "spim",
-    "status": "pending",
+    "status": "approved",
     "created_at": "2026-11-28T06:58:10.410557+00:00",
     "plan": {
       "rationale": "La strategia rafforza le playlist esistenti con i video mancanti più pertinenti e virali, evitando duplicati inutili. Rimuove un solo contenuto chiaramente fuori tema e non crea nuove playlist perché i cluster principali sono già coperti.",
