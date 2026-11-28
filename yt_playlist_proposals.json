@@ -1862,7 +1862,7 @@
   {
     "id": "pl_1795877615_spim",
     "channel": "spim",
-    "status": "approved",
+    "status": "applied_with_errors",
     "created_at": "2026-11-28T14:54:43.628761+00:00",
     "plan": {
       "rationale": "Il catalogo è già ben segmentato per lingua e genere; le aggiunte mirano a colmare lacune nelle playlist EDM/Techno e nelle raccolte per lingua (IT/EN/RO/FR) sfruttando i video più performanti. Le nuove playlist aggregano temi ricorrenti ad alto potenziale di ricerca (GTA 6 Phonk e meme dance virali) oggi dispersi tra più raccolte.",
@@ -1982,6 +1982,7 @@
         }
       ],
       "total_ops": 20
-    }
+    },
+    "applied_at": "2026-11-28T14:59:55.996887+00:00"
   }
 ]
