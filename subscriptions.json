@@ -196,10 +196,50 @@
     "amount_eur": 0.0,
     "frequency": "monthly",
     "next_renewal_date": "2026-12-28",
-    "notes": "Promemoria addebito nei prossimi giorni; importo e data da verificare in App/Area Riservata (non nel testo).",
+    "notes": "Importo non indicato nell'email: addebito nei prossimi giorni, verificare disponibilità sul conto di addebito.",
     "last_alerted_for": "",
     "amount_history": [],
     "created_at": 1795848217,
-    "updated_at": 1795848217
+    "updated_at": 1795877215
+  },
+  {
+    "id": "s_1795877215_12",
+    "key": "imerio91_gmail_com_github_pro_imeriosp",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "GitHub Pro (imerioSp)",
+    "amount_eur": 3.8,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-27",
+    "notes": "$4.00 USD addebitati su MasterCard *6993 il 28/11/2026, periodo 28/11–27/12/2026, transazione ch_3Ugle1JFr6CCHwIi0K2EgikT (conversione ≈0,9509).",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-28",
+        "amount_eur": 3.8
+      }
+    ],
+    "created_at": 1795877215,
+    "updated_at": 1795877215
+  },
+  {
+    "id": "s_1795877215_13",
+    "key": "imerio91_gmail_com_opencode_go_abbonamen",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "OpenCode Go – abbonamento mensile (ricevuta #2504-8854)",
+    "amount_eur": 9.51,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-28",
+    "notes": "$10.00 USD addebitati €9,51 il 28/11/2026 con carta *4992.",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-28",
+        "amount_eur": 9.51
+      }
+    ],
+    "created_at": 1795877215,
+    "updated_at": 1795877215
   }
 ]

@@ -557,5 +557,55 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-28T14:47:48.349610+00:00",
+    "calls": 4,
+    "input_tokens": 19106,
+    "output_tokens": 11134,
+    "cached_tokens": 0,
+    "total_tokens": 30240,
+    "cost_usd": 0.00061,
+    "cost_eur": 0.00056,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 1,
+        "in_tokens": 16698,
+        "out_tokens": 10076,
+        "cached_tokens": 0,
+        "total_tokens": 26774,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 1540,
+        "out_tokens": 638,
+        "cached_tokens": 0,
+        "total_tokens": 2178,
+        "cost_usd": 0.00061,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00056
+      },
+      "openrouter/google/lyria-3-pro-preview": {
+        "calls": 1,
+        "in_tokens": 868,
+        "out_tokens": 420,
+        "cached_tokens": 0,
+        "total_tokens": 1288,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]

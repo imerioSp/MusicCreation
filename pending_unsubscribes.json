@@ -1051,5 +1051,44 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795877215_1",
+    "status": "pending",
+    "timestamp": 1795877215,
+    "account": "imerio91@gmail.com",
+    "sender_name": "The Flight Club",
+    "sender_email": "info@theflightclub.it",
+    "sample_subject": "ALOHA!!! è il momento di iniziare a pensare come \"bruciare\" i punti per le prossime vacazne",
+    "reason": "Newsletter di viaggi e tessera fedeltà (The Flight Club): contenuti su voli, wifi in aereo e punti, non essenziale per le attività operative.",
+    "unsubscribe_url": "https://www.theflightclub.it/wp-admin/admin-ajax.php?action=tnp&na=ocu&nk=4582-1796461902.1c1dd54baaff0b8118af0e244ed1e4b0&nek=270-",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795877215_2",
+    "status": "pending",
+    "timestamp": 1795877215,
+    "account": "imerio91@gmail.com",
+    "sender_name": "DEV Community",
+    "sender_email": "yo@dev.to",
+    "sample_subject": "You just got a badge",
+    "reason": "Notifica promozionale di badge DEV Community: basso valore informativo, solo marketing di engagement.",
+    "unsubscribe_url": "https://dev.to/email_subscriptions/unsubscribe?ut=eyJ1c2VyX2lkIjoyNDg4NzMzLCJlbWFpbF90eXBlIjoiZW1haWxfYmFkZ2Vfbm90aWZpY2F0aW9ucyIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTI5VDAwOjMwOjUzWiJ9--4bd982c612812c254c76868bc63b82d14370280e",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1795877215_3",
+    "status": "pending",
+    "timestamp": 1795877215,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Cloudflare",
+    "sender_email": "em@em1.cloudflare.com",
+    "sample_subject": "In Vegas December 1-3? Join Cloudflare's Region: Earth",
+    "reason": "Invito marketing a evento Cloudflare a Las Vegas (1–3 dic): promozionale non richiesto, da rimuovere se non si partecipa.",
+    "unsubscribe_url": "https://links.iterable.com/s/uh/dBRLTA25Rur3t7VFTf75_3G23BZtE3U0Zl-DYgtn03de_SoAGevmhgA38OVCuTCNLwOasRuXv3Kv03zhgdWqH-t3Jgh2sCv-DhMHr1nx_7cqypnHKNpS-UIZ7YEwCvyBtYQsrT5wqr7ZN_7o4CcTtiRlW7LE8lSwDlmfYIbPvHsYTj_YZm460w/m1Y5pPjFZtrRhT9THV6hqxHK1ZViN6D2/27",
+    "unsubscribe_mailto": "mailto:unsubscribe+21226269+28444468@unsubscribe.iterable.com",
+    "one_click": true
   }
 ]
