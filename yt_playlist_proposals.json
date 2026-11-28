@@ -1704,5 +1704,158 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-27T23:51:38.535322+00:00"
+  },
+  {
+    "id": "pl_1795849012_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-11-28T06:57:01.848565+00:00",
+    "plan": {
+      "rationale": "La playlist Brazilian Phonk Gym Workout è già completa e coerente; nella playlist Italian Phonk & Meme Songs rimuovo i tre video Brazilian Phonk non pertinenti. Non creo nuove playlist perché non esistono almeno tre video affini non raggruppati.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "GyTa9Xvyeok",
+          "video_title": "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video Brazilian Phonk fuori tema in playlist Italian Phonk & Meme Songs"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC40NzZCMERDMjVEN0RFRThB",
+          "video_id": "AfCZp35GMFA",
+          "video_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Video Brazilian Phonk fuori tema in playlist Italian Phonk & Meme Songs"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "I0IFuTU4-n8",
+          "video_title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Video Brazilian Phonk fuori tema in playlist Italian Phonk & Meme Songs"
+        }
+      ],
+      "total_ops": 3
+    }
+  },
+  {
+    "id": "pl_1795849012_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-28T06:58:10.410557+00:00",
+    "plan": {
+      "rationale": "La strategia rafforza le playlist esistenti con i video mancanti più pertinenti e virali, evitando duplicati inutili. Rimuove un solo contenuto chiaramente fuori tema e non crea nuove playlist perché i cluster principali sono già coperti.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim"
+          ],
+          "reason": "Crumbl Cookie Sugar Rush: Eurodance anthem spim mancante."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "P02EEvXNXp0",
+            "-Jcepvi1R_Q"
+          ],
+          "video_titles": [
+            "Corriere Distrutto (Canzone Meme Italiana) – spim ai project #Shorts",
+            "-10.000 d'aura 😭 | Italian Phonk Meme #shorts"
+          ],
+          "reason": "Meme song italiane pertinenti al mix hard techno/meme."
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "H8dW9p0U_Tg",
+            "T9loJ0tM4kU"
+          ],
+          "video_titles": [
+            "IA IA A A YEE YEE (English Meme Techno 2026) – spim AI Project #Shorts",
+            "Cappuccino Assassino (English Glitchcore Remix) – Italian Brainrot #Shorts"
+          ],
+          "reason": "Versioni inglesi AI mancanti: IA IA techno e Cappuccino Assassino."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "rwQeI2ZILf4",
+            "rsqxttYWfJ4"
+          ],
+          "video_titles": [
+            "Mangio al McDonald's 🍔 | Italian Phonk Meme #shorts",
+            "Per Sempre Sì (Techno Remix) | Sal Da Vinci – Eurovision 2026 #shorts"
+          ],
+          "reason": "Contenuti virali italiani mancanti: meme, phonk e techno."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "HYshi63wck0",
+            "2r2u0MUSdNg",
+            "-PIzeGEvMOc",
+            "NKDjnplJwJ8",
+            "tyazFkISu5U",
+            "AF0t3OoZ_HM",
+            "eeKqegIcpnY",
+            "uKYXOtG73zo",
+            "pb3OWDGG4ek",
+            "LPYn7oCSttE"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale la Tua Auto? Meme",
+            "Soda Pop (v češtině) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "Soda Pop στα ελληνικά 🇬🇷 | Saja Boys – KPop Demon Hunters | Στίχοι (AI)",
+            "Soda Pop (Deutsche Version) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "TOC TOC (Versione Italiana) – Patrick Sébastien",
+            "TOC TOC in English – Patrick Sébastien (AI TikTok Cover)",
+            "TOC TOC auf Deutsch – Patrick Sébastien (Deutsche Version)",
+            "Soda Pop (Versiunea în Română) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "Disfruto (Versione Italiana) – Carla Morrison (AI Cover)",
+            "SURVIVE (Versione Italiana) – Lewis Capaldi (AI Cover)"
+          ],
+          "reason": "Shorts virali ad alto view mancanti nella raccolta."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "1fg4QHTUw44",
+            "aU3r3Y5KJKE"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Hard Techno) – spim #Shorts",
+            "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts"
+          ],
+          "reason": "Hard techno e hyper techno originali spim mancanti."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5EMzJDRTUwQjBEOUVFQzAw",
+          "video_id": "RjVgccUPV-Y",
+          "video_title": "Per Sempre Sì in inglese 🇬🇧 | Sal Da Vinci – Eurovision 2026 (AI) #shorts",
+          "reason": "Versione inglese fuori tema nella playlist italiana."
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
