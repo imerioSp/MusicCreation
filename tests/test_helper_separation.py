@@ -62,6 +62,37 @@ class TestHelperSeparation(unittest.TestCase):
                 modules = _imported_top_level_modules(SUPPORT_DIR / name)
                 self.assertNotIn("_main_fixtures", modules)
 
+    def test_no_legacy_helper_imports_remain(self):
+        legacy_modules = {
+            "_test_env",
+            "_ai_guard",
+            "_main_fixtures",
+            "tests._test_env",
+            "tests._ai_guard",
+            "tests._main_fixtures",
+        }
+        self_name = Path(__file__).name
+        candidates = [TESTS_DIR / "__init__.py", *sorted(TESTS_DIR.glob("test_*.py"))]
+        for path in candidates:
+            if path.name == self_name:
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [node.module] if node.module else []
+                else:
+                    continue
+                for module in names:
+                    with self.subTest(file=path.name, module=module):
+                        self.assertNotIn(
+                            module,
+                            legacy_modules,
+                            f"{path.name} usa ancora il percorso legacy '{module}': "
+                            "importare da tests.support",
+                        )
+
 
 if __name__ == "__main__":
     unittest.main()
