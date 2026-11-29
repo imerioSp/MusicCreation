@@ -1988,7 +1988,7 @@
   {
     "id": "pl_1795988632_itphonk",
     "channel": "itphonk",
-    "status": "approved",
+    "status": "applied",
     "created_at": "2026-11-29T21:44:06.957006+00:00",
     "plan": {
       "rationale": "La playlist gym viene ripulita dal meme non pertinente e integrata con l'edit gym mancante, mentre la playlist meme/Italian Phonk assorbe i brani Brazilian Phonk affini per aumentare la copertura SEO. Non emergono almeno tre video affini non raggruppati, quindi non si creano nuove playlist.",
@@ -2046,7 +2046,8 @@
         }
       ],
       "total_ops": 6
-    }
+    },
+    "applied_at": "2026-11-29T21:46:53.133417+00:00"
   },
   {
     "id": "pl_1795988632_spim",
