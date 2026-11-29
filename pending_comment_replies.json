@@ -137,7 +137,7 @@
   },
   {
     "id": "c_1795970631_1",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795970631,
     "platform": "youtube",
     "channel": "spim",
@@ -150,7 +150,8 @@
     "original_comment": "Best song ever made ❤❤❤❤❤",
     "category": "hype_feedback",
     "reason_it": "Feedback molto positivo sull'intero brano",
-    "reply_text": "Thanks so much! 😍 Glad you love it — more fresh stuff coming soon!"
+    "reply_text": "Thanks so much! 😍 Glad you love it — more fresh stuff coming soon!",
+    "sent_at": "2026-11-29T18:13:10.331418+00:00"
   },
   {
     "id": "c_1795970631_2",
