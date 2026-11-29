@@ -38,6 +38,40 @@ resolve_rebase_conflicts_if_state_only() {
   while [ -d ".git/rebase-merge" ] || [ -d ".git/rebase-apply" ]; do
     step=$((step + 1))
     if [ "$step" -gt "$max_steps" ]; then
+      for cfile in $(git diff --name-only --diff-filter=U 2>/dev/null || true); do
+        case "$cfile" in
+          drive_social_history.json|drive_social_proposals.json|translation_quality_history.json|ai_quality_history.json|history.json)
+            TMP_OURS=$(mktemp)
+            TMP_THEIRS=$(mktemp)
+            git show ":2:$cfile" > "$TMP_OURS" 2>/dev/null || echo "{}" > "$TMP_OURS"
+            git show ":3:$cfile" > "$TMP_THEIRS" 2>/dev/null || echo "{}" > "$TMP_THEIRS"
+            if [ "$cfile" = "drive_social_history.json" ]; then
+              python3 -c '
+import json, sys
+from pathlib import Path
+from scripts.merge_state_json import merge_drive_social_history
+r = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+l = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+Path(sys.argv[3]).write_text(json.dumps(merge_drive_social_history(r, l), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+' "$TMP_OURS" "$TMP_THEIRS" "$cfile"
+            elif [ "$cfile" = "drive_social_proposals.json" ]; then
+              python3 -c '
+import json, sys
+from pathlib import Path
+from scripts.merge_state_json import merge_drive_social_proposals
+r = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+l = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+Path(sys.argv[3]).write_text(json.dumps(merge_drive_social_proposals(r, l), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+' "$TMP_OURS" "$TMP_THEIRS" "$cfile"
+            fi
+            rm -f "$TMP_OURS" "$TMP_THEIRS"
+            git add "$cfile"
+            ;;
+        esac
+      done
+      if ! git diff --name-only --diff-filter=U 2>/dev/null | grep -q .; then
+        GIT_EDITOR=true git rebase --continue 2>/dev/null || true
+      fi
       git rebase --abort >/dev/null 2>&1 || true
       return 1
     fi

@@ -268,6 +268,64 @@ def merge_translation_history(remote: dict | None, local: dict | None) -> dict:
     }
 
 
+
+def merge_drive_social_history(remote: dict | None, local: dict | None) -> dict:
+    r = remote if isinstance(remote, dict) else {}
+    l = local if isinstance(local, dict) else {}
+    merged: dict[str, dict] = {}
+
+    for src in (r, l):
+        for key, entry in src.items():
+            if not isinstance(entry, dict):
+                continue
+            cur = merged.setdefault(
+                str(key),
+                {
+                    "title": str(entry.get("title") or ""),
+                    "published": {},
+                },
+            )
+            if entry.get("title"):
+                cur["title"] = str(entry["title"])
+            cur_pub = cur.setdefault("published", {})
+            for plat, p_info in (entry.get("published") or {}).items():
+                if plat not in cur_pub:
+                    cur_pub[plat] = p_info
+                elif isinstance(cur_pub[plat], dict) and isinstance(p_info, dict):
+                    t_old = str(cur_pub[plat].get("at") or "")
+                    t_new = str(p_info.get("at") or "")
+                    if t_new >= t_old:
+                        cur_pub[plat] = p_info
+    return merged
+
+
+def merge_drive_social_proposals(remote: list | None, local: list | None) -> list:
+    r_list = remote if isinstance(remote, list) else []
+    l_list = local if isinstance(local, list) else []
+    by_key: dict[str, dict] = {}
+    order: list[str] = []
+
+    for item in [*r_list, *l_list]:
+        if not isinstance(item, dict):
+            continue
+        k = str(item.get("dedup_key") or item.get("id") or "")
+        if not k:
+            continue
+        if k not in by_key:
+            order.append(k)
+            by_key[k] = dict(item)
+        else:
+            prev = by_key[k]
+            # Se uno stato e' avanzato da pending ad applied/skipped, conserva quello avanzato
+            if prev.get("status") == "pending" and item.get("status") != "pending":
+                by_key[k] = dict(item)
+            elif prev.get("status") != "pending" and item.get("status") == "pending":
+                pass
+            else:
+                by_key[k] = {**prev, **item}
+    return [by_key[k] for k in order][-120:]
+
+
 def _git_show_stage_json(stage: int, rel_path: str) -> Any:
     proc = subprocess.run(
         ["git", "show", f":{stage}:{rel_path}"],
