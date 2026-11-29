@@ -393,5 +393,38 @@
     "market": "Italian / Czech",
     "id": "1795886606_3",
     "status": "rejected"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Ciao Sono Gerry Scotti Funk / Phonk",
+    "summary": "Massima priorità 24h su tormentone TV italiano: hook vocale 'Ciao sono Gerry Scotti' nei primi 3 secondi, 148 BPM Brazilian Phonk / Funk, batteria secca, 808 aggressivo e callback comici da TV meme. Taglio TikTok/Shorts da 15-25 secondi con punchline, poi loop su Spotify; conversione rapida grazie al nome cult e al mood meme.",
+    "prompt": "Italian meme Phonk / Brazilian Funk track at 148 BPM, hard 808 sub, dry punchy kick, syncopated funk percussion, cowbell and distorted bass. At 0:00 a recognizable processed vocal chop saying 'Ciao sono Gerry Scotti', repeated every 8 bars as the main hook. Comedic Italian TV-meme energy, bright minor synth stabs, viral short-form intro, clean drop at 0:12, loop-friendly ending, no imitation of the real person's voice, text-to-speech style vocal chop.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795973309_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Honey Butter Chips",
+    "summary": "Trend 24h gastronomico confezionato non presente tra i titoli già usati: hook vocale 'Honey Butter Chips' ripetuto con ritmo ipnotico, 128 BPM Eurodance / Meme Dance, title identico alla query. Finestra residua stimata 48-72 ore; Short con crunch ASMR e challenge dei chip può superare rapidamente 1.000 ascolti organici se pubblicato nelle ore serali.",
+    "prompt": "Short Eurodance meme dance track at 128 BPM, bright supersaw lead, bouncy offbeat bass, four-on-the-floor kick, crunchy chip ASMR foley layered in the intro. Main vocal hook 'Honey Butter Chips' chanted four times with a playful meme cadence, simple synth stabs, cheerful energy, TikTok-ready 15-second loop, Spotify edit with extended chorus, clean mix, no excessive distortion.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795973309_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Taca Taca (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Concept 24h esplorativo su hit emergente non anglofona con ritornello immediato: hook 'Taca, taca!' ripetuto, 126 BPM pop/dance. Saturazione alta su IT e CS ma ancora la più performante per questo formato; ES/EN/DE/FR medi; bonus mercati a bassissima concorrenza AL/SQ, EL, PL. Strategia: Short con snippet originale + hook IT/CS e video completo con karaoke multilingue e switch lingue.",
+    "prompt": "Viral pop dance track at 126 BPM, bright plucky synth, warm bass, energetic claps, immediate chorus hook 'Taca, taca!' sung in Italian, Czech, Spanish, English, German and French. Add short bonus ad-libs in Albanian, Greek and Polish. Clean radio mix, joyful dancefloor energy, TikTok-first arrangement with hook in the first 3 seconds, full version with multilingual verses and singalong chorus, no voice imitation, AI multilingual vocals.",
+    "genre": "Pop / Dance",
+    "market": "Italian / Czech",
+    "id": "1795973309_3",
+    "status": "proposed"
   }
 ]
