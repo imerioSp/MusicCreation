@@ -451,21 +451,28 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
     elif svc == "threads" and image_url:
         post_input["assets"] = [{"image": {"url": image_url}}]
 
+    import copy
+    _svc_low = str(service or "").lower()
+    if audio_id and _svc_low == "instagram":
+        _ig_meta = post_input.setdefault("metadata", {}).setdefault(
+            "instagram", {"type": "reel", "shouldShareToFeed": True}
+        )
+        _ig_meta["audio"] = {"audioId": audio_id}
     try:
-        res = buffer_graphql(mutation, {"input": post_input})
+        res = buffer_graphql(mutation, {"input": copy.deepcopy(post_input)})
         out = res.get("createPost", {})
-        if due_at and out.get("message"):
-            # Fallback sicuro su coda Buffer se customScheduled non e accettato
-            post_input.pop("dueAt", None)
-            post_input["mode"] = "addToQueue"
-            res = buffer_graphql(mutation, {"input": post_input})
-            return res.get("createPost", {})
+        if audio_id and out.get("message") and _svc_low == "instagram":
+            fb_input = copy.deepcopy(post_input)
+            fb_input.get("metadata", {}).get("instagram", {}).pop("audio", None)
+            res = buffer_graphql(mutation, {"input": fb_input})
+            out = res.get("createPost", {})
         return out
-    except Exception:
-        if due_at:
-            post_input.pop("dueAt", None)
-            post_input["mode"] = "addToQueue"
-            res = buffer_graphql(mutation, {"input": post_input})
+    except Exception as exc:
+        if audio_id and _svc_low == "instagram":
+            print(f"ℹ️ Audio Instagram rifiutato ({str(exc)[:100]}), ripubblico Reel con audio del video.")
+            fb_input = copy.deepcopy(post_input)
+            fb_input.get("metadata", {}).get("instagram", {}).pop("audio", None)
+            res = buffer_graphql(mutation, {"input": fb_input})
             return res.get("createPost", {})
         raise
 

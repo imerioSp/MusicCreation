@@ -51,7 +51,7 @@ class TestAutonomousTranslationAndVisualizer(unittest.TestCase):
             "message": {"chat": {"id": 999}, "message_id": 77},
         }
 
-        with patch.object(wh, "ALLOWED_USER_ID", ""):
+        with patch.object(wh, "ALLOWED_USER_ID", "123"):
             with patch.object(wh, "tg_post"):
                 with patch.object(wh, "update_history_and_get_idea", return_value=(tr_idea, False)):
                     with patch.object(wh, "trigger_grok_translation", return_value=(True, "HTTP 200")) as m_grok:

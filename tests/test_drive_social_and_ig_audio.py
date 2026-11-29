@@ -103,7 +103,7 @@ class TestInstagramVideoAudioAndDriveSocial(unittest.TestCase):
                 "MusicCreation",
                 "yt_schedule_audit.yml",
                 {},
-                inputs={"force_schedule": "true"},
+                inputs={"notify_if_empty": "true", "force_schedule": "true"},
             )
 
     def test_new_workflows_have_concurrency(self):

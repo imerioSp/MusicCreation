@@ -880,7 +880,7 @@ def handle_extra_command(text, chat_id, ctx):
 
     # 6b) /ytschedule (alias /schedule)
     if cmd in ("/ytschedule", "/schedule"):
-        ok, code = _gh_dispatch(owner, repo, "yt_schedule_audit.yml", gh_headers, inputs={"notify_if_empty": "true"})
+        ok, code = _gh_dispatch(owner, repo, "yt_schedule_audit.yml", gh_headers, inputs=({"notify_if_empty": "true", "force_schedule": "true"} if any(k in arg.lower() for k in ("force", "forza", "auto", "subito")) else {"notify_if_empty": "true"}))
         if ok:
             msg = "⏰ <b>Verifica video privati avviata!</b>\nSto controllando ItPhonk e spim ai project per proporre una programmazione con almeno <b>24 ore</b> di distanza tra un video e l'altro."
         else:
@@ -999,26 +999,5 @@ def handle_extra_command(text, chat_id, ctx):
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 
-    # YouTube Private Video Scheduler (>=24h) con supporto forza schedulazione
-    if cmd in ("/ytschedule", "/schedule", "/ytprivati"):
-        force_flag = "true" if any(k in arg.lower() for k in ("force", "forza", "auto", "subito")) else "false"
-        ok, code = _gh_dispatch(
-            owner,
-            repo,
-            "yt_schedule_audit.yml",
-            gh_headers,
-            inputs={"force_schedule": force_flag},
-        )
-        if ok:
-            mode_lbl = "⚡ FORZATA (applica subito >=24h)" if force_flag == "true" else "📅 Verifica & Proposta (>=24h)"
-            msg = (
-                f"📅 <b>Schedulazione Video Privati YouTube avviata</b>\n"
-                f"Modalità: <b>{mode_lbl}</b>\n"
-                f"<i>Tip: usa <code>/ytschedule force</code> per forzare subito la programmazione a ≥24h.</i>"
-            )
-        else:
-            msg = f"❌ Errore avvio <code>yt_schedule_audit.yml</code> (HTTP {code})."
-        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
-        return True
 
     return False

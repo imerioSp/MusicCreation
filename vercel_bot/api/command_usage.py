@@ -41,8 +41,6 @@ COMMAND_CATALOG = [
     {"cmd": "ytplaylists", "cat": "yt", "short": "📂 YT Playlist", "desc": "Audit e riordino playlist YouTube", "menu_desc": "📂 Audit e riordino playlist YT", "quick": True},
     {"cmd": "ytstats", "cat": "yt", "short": "📊 YT Stats", "desc": "Metriche apprendimento YouTube Audit", "menu_desc": "📊 Metriche YouTube Audit", "quick": True},
     {"cmd": "socialaudit", "cat": "yt", "short": "📱 Social Audit", "desc": "Audit SEO Instagram & TikTok (Buffer)", "menu_desc": "📱 Audit SEO Instagram & TikTok", "quick": True},
-    {"cmd": "drivesocial", "category": "YouTube & Social", "desc": "Verifica file su Drive e pubblica/programma su TikTok, IG Reels e YT Short"},
-    {"cmd": "ytschedule", "category": "YouTube & Social", "desc": "Verifica video privati YouTube e forza schedulazione >=24h"},
     # Musica & Produzione
     {"cmd": "ideas", "cat": "music", "short": "💡 Nuove Idee", "desc": "Ricerca nuove idee virali", "menu_desc": "💡 Ricerca nuove idee virali", "quick": True},
     {"cmd": "genera", "cat": "music", "short": "⚡ Genera", "desc": "Genera brano al volo (canale | genere | prompt)", "menu_desc": "⚡ Genera brano al volo", "quick": False},
@@ -58,6 +56,8 @@ COMMAND_CATALOG = [
     {"cmd": "menu", "cat": "util", "short": "📋 Menu", "desc": "Dashboard comandi ordinata per utilizzo", "menu_desc": "📋 Dashboard comandi (più usati in cima)", "quick": False},
     {"cmd": "syncmenu", "cat": "util", "short": "🔄 Sync Menu", "desc": "Aggiorna il menu nativo / di Telegram", "menu_desc": "🔄 Aggiorna menu comandi Telegram", "quick": False},
     {"cmd": "help", "cat": "util", "short": "❓ Help", "desc": "Mostra guida completa comandi", "menu_desc": "❓ Mostra guida completa comandi", "quick": False},
+    {'cmd': 'drivesocial', 'cat': 'yt', 'short': '📁 Drive Social', 'desc': 'Scansiona Drive e propone/pubblica video su TikTok, Instagram Reels e YT Short', 'menu_desc': 'Verifica file Drive e pubblica su TT/IG/YT Short', 'quick': True},
+    {'cmd': 'ytschedule', 'cat': 'yt', 'short': '📅 YT Privati ≥24h', 'desc': 'Verifica video privati su YouTube e forza schedulazione >=24h (/ytschedule force)', 'menu_desc': 'Schedula video privati YouTube (>=24h, anche force)', 'quick': True},
 ]
 
 CATALOG_BY_CMD = {item["cmd"]: item for item in COMMAND_CATALOG}
