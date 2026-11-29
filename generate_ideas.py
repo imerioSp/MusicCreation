@@ -124,6 +124,33 @@ Ogni oggetto deve avere queste chiavi esatte:
     return _call_with_retry(_run)
 
 
+def is_translation_idea(idea):
+    channel = str(idea.get("channel") or "").lower()
+    return "traduz" in channel or "translat" in channel
+
+
+def build_idea_reply_markup(idea):
+    idea_id = str(idea.get("id", ""))
+    if is_translation_idea(idea):
+        return {
+            "inline_keyboard": [
+                [
+                    {"text": "🤖 Notifica Grok", "callback_data": f"approve_grok:{idea_id}"},
+                    {"text": "⚡ Crea Autonomamente", "callback_data": f"approve_auto:{idea_id}"},
+                ],
+                [
+                    {"text": "❌ Scarta", "callback_data": f"reject:{idea_id}"},
+                ],
+            ]
+        }
+    return {
+        "inline_keyboard": [[
+            {"text": "✅ Approva e Genera", "callback_data": f"approve:{idea_id}"},
+            {"text": "❌ Scarta", "callback_data": f"reject:{idea_id}"},
+        ]]
+    }
+
+
 def send_to_telegram(idea):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     channel = str(idea.get("channel", "AI Music"))

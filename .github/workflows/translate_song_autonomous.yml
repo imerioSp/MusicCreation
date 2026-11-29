@@ -1,0 +1,134 @@
+name: Autonomous Song Translation & Lyric Visualizer
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Titolo SEO della canzone tradotta"
+        required: true
+        type: string
+      prompt:
+        description: "Prompt musicale/stile della canzone originale"
+        required: true
+        type: string
+      genre:
+        description: "Genere musicale"
+        required: false
+        default: "Pop / Dance"
+        type: string
+      market:
+        description: "Lingua target (es. Italian)"
+        required: false
+        default: "Italian"
+        type: string
+      summary:
+        description: "Contesto/note dell'originale"
+        required: false
+        default: ""
+        type: string
+      artist_name:
+        description: "Canale / Artista"
+        required: false
+        default: "spim ai project"
+        type: string
+      idea_id:
+        description: "ID idea da history.json"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  translate_and_render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system tools (ffmpeg, fonts, rclone)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core rclone jq
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Autonomous Translation & Lyric Visualizer
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SONG_TITLE_INPUT: ${{ github.event.inputs.title }}
+          USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
+          USER_GENRE_INPUT: ${{ github.event.inputs.genre || 'Pop / Dance' }}
+          MARKET: ${{ github.event.inputs.market || 'Italian' }}
+          SONG_SUMMARY_INPUT: ${{ github.event.inputs.summary }}
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
+          IDEA_ID: ${{ github.event.inputs.idea_id }}
+        run: python -u translate_song_autonomous.py
+
+      - name: Upload to Google Drive & Notify Telegram
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
+          IDEA_ID: ${{ github.event.inputs.idea_id }}
+        run: |
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+
+          SLUG=$(jq -r '.slug // "translated_song"' output/translation_summary.json 2>/dev/null || echo "translated_song")
+          SCORE=$(jq -r '.overall_score // "n/d"' output/translation_summary.json 2>/dev/null || echo "n/d")
+          T_MOD=$(jq -r '.text_model // "n/d"' output/translation_summary.json 2>/dev/null || echo "n/d")
+          I_MOD=$(jq -r '.image_model // "n/d"' output/translation_summary.json 2>/dev/null || echo "n/d")
+          A_MOD=$(jq -r '.audio_model // "n/d"' output/translation_summary.json 2>/dev/null || echo "n/d")
+          CUES=$(jq -r '.cues_count // 0' output/translation_summary.json 2>/dev/null || echo "0")
+
+          FOLDER_NAME="$(date +%Y-%m-%d_%H%M)_trad_${SLUG}"
+          rclone copy output/ "gdrive:suno_viral_agent/${FOLDER_NAME}/" -v
+          FOLDER_ID=$(rclone lsjson "gdrive:suno_viral_agent" --dirs-only | jq -r --arg name "$FOLDER_NAME" '.[] | select(.Name == $name) | .ID')
+          if [ -n "$FOLDER_ID" ]; then
+            DRIVE_URL="https://drive.google.com/drive/folders/${FOLDER_ID}"
+          else
+            DRIVE_URL="suno_viral_agent/${FOLDER_NAME}"
+          fi
+
+          RATE_KEY="${IDEA_ID:-$SLUG}"
+          MSG=$(printf "⚡ <b>Traduzione autonoma completata!</b>\n🎤 <b>Canale:</b> %s\n📁 <b>Cartella:</b> %s\n🔗 %s\n\n📊 <b>Score qualità:</b> %s/100 | <b>Righe testo sincronizzate:</b> %s\n🧠 <b>Modelli:</b> testo=<code>%s</code> | cover=<code>%s</code> | audio=<code>%s</code>" \
+            "$ARTIST_NAME" "$FOLDER_NAME" "$DRIVE_URL" "$SCORE" "$CUES" "$T_MOD" "$I_MOD" "$A_MOD")
+
+          MARKUP=$(jq -nc --arg k "$RATE_KEY" '{inline_keyboard:[[{text:"🔥 Audio/Video Top",callback_data:("rate_top:"+$k)},{text:"👎 Qualità bassa",callback_data:("rate_low:"+$k)}]]}')
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            -d "parse_mode=HTML" \
+            --data-urlencode "text=${MSG}" \
+            --data-urlencode "reply_markup=${MARKUP}"
+
+      - name: Persist quality & learning history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in translation_quality_history.json ai_quality_history.json ai_usage_log.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          bash scripts/git_safe_push.sh "chore(translation): persist translation & AI quality metrics [skip ci]"
+
+      - name: Upload generated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-translation-${{ github.run_number }}
+          path: output/
+          retention-days: 14
