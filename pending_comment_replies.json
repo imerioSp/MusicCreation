@@ -134,5 +134,39 @@
     "category": "hype_feedback",
     "reason_it": "L'utente esprime una preferenza per la versione originale in spagnolo e merita un'interazione simpatica.",
     "reply_text": "¡El original siempre tiene un lugar especial! Pero admitamos que jugar con los idiomas y la IA le da un toque divertido 😉 ¿Qué otro tema te gustaría escuchar?"
+  },
+  {
+    "id": "c_1795970631_1",
+    "status": "pending",
+    "timestamp": 1795970631,
+    "platform": "youtube",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "raw_comment_id": "UgwKsZ8rOoOfKXuIWVF4AaABAg",
+    "video_id": "jMGC87fbgjQ",
+    "post_id": "",
+    "url": "https://youtu.be/jMGC87fbgjQ?lc=UgwKsZ8rOoOfKXuIWVF4AaABAg",
+    "author": "@silvialemus2840",
+    "original_comment": "Best song ever made ❤❤❤❤❤",
+    "category": "hype_feedback",
+    "reason_it": "Feedback molto positivo sull'intero brano",
+    "reply_text": "Thanks so much! 😍 Glad you love it — more fresh stuff coming soon!"
+  },
+  {
+    "id": "c_1795970631_2",
+    "status": "pending",
+    "timestamp": 1795970631,
+    "platform": "youtube",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "raw_comment_id": "Ugx8mwdKwfHHyE6bXJh4AaABAg",
+    "video_id": "Dg5Px38X-EE",
+    "post_id": "",
+    "url": "https://youtu.be/Dg5Px38X-EE?lc=Ugx8mwdKwfHHyE6bXJh4AaABAg",
+    "author": "@eltonxheka4993",
+    "original_comment": "Best song",
+    "category": "hype_feedback",
+    "reason_it": "Feedback positivo generico sul brano",
+    "reply_text": "Thanks! 😎 Which part hit hardest? Drop a timestamp!"
   }
 ]
