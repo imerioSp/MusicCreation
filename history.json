@@ -435,5 +435,38 @@
     "market": "Italian / Czech",
     "id": "1795973309_3",
     "status": "approved"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Aò Aò Funk / Phonk",
+    "summary": "Gancio vocale: 'Aò, aò!' (schiamazzo/opening romano cult e virale su TikTok) urlato nei primi 3 secondi, hook pulito e riconoscibile. Stile Brazilian Phonk/Funk ~135 BPM con 808 profondo, cowbell e percussioni samba, taglio vocale di 'Aò' a stab durante il drop. Tormentone romanesco evergreen che cicla di continuo, altissima conversione Shorts→Spotify (loop 15s). rientra nell'80/20 come citazione/frase cult consolidata.",
+    "prompt": "High-energy Brazilian Phonk / Funk track at ~135 BPM. Instantly opens with a bold Roman-accented male vocal hook chanting 'Aò, aò!' repeated within the first 3 seconds, punchy and instantly recognizable. Deep 808 cowbell-style kick, distorted phonk bass, samba-inflected Brazilian funk percussion, aggressive hi-hats, hypnotic vocal-chop stabs of 'Aò' throughout, then a heavy drop. Dark, viral, TikTok/Shorts-ready. No long intro: hook first, then build. Loud, clean master.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1795990107_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Dalgona Candy",
+    "summary": "Gancio: suono ASMR 'crack' della caramella al miele (honeycomb) + coro iper-ripetitivo 'Dalgona, Dalgona!' entro i 3 secondi. Eurodance/Meme Dance ~130 BPM, titolo identico alla query cercata ('Dalgona Candy') su TikTok e Spotify. Snack virale coreano NON coperto a catalogo. Finestra residua ampia: il format candy-ASMR continua a ciclare; loop brevissimo e super-orecchiabile con alto potenziale di superare rapidamente i 1.000 ascolti organici.",
+    "prompt": "Ultra-catchy Eurodance / Meme Dance track at ~130 BPM, built for TikTok loops. Begins with a satisfying ASMR 'crack' of honeycomb candy, then a hyper-repetitive playful vocal chant 'Dalgona, Dalgona!' hooking within the first 3 seconds. Bright euphoric synth leads, punchy four-on-the-floor kick, bouncy bassline, cartoonish glitchy stabs and a brainrot-catchy drop. Short, addictive, meme-ready, loud clean master. Optimized for 15-30s Shorts virality.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1795990107_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Baile Inolvidable (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Hit dance latina virale con ritornello immediato, adattata con AI in 6 lingue (IT/CS/ES/EN/DE/FR) mantenendo melodia e hook identici. Saturazione: IT e CS medio-bassa → massima priorità; EN/DE/FR medio-alte. Concept esplorativo 80/20: mercati bonus europei a bassissima concorrenza (albanese SQ, greco EL, polacco PL). Titolo full-multilingua in stile approvato (no agglomerati bilingue). Strategia: un Short-lingua ciascuno con hook nei primi 3s + rimando al video completo, per massimizzare copertura e ricerca multi-mercato.",
+    "prompt": "Energetic Pop / Dance multilingual hit based on a viral Latin dance melody at ~105 BPM (danceable salsa-reggaeton crossover). Memorable, instantly singable chorus engineered for clean AI vocal translation. Produce 6 localized vocal versions (Italian, Czech, Spanish, English, German, French) with the same infectious melody and hook, natural accent per language, modern club-ready production: bright synths, punchy kick, syncopated percussion, euphoric drop. Keep the hook melodically identical across all languages for instant recognition. Loud master for YouTube Shorts and full-length video.",
+    "genre": "Pop / Dance",
+    "market": "Italian / Czech",
+    "id": "1795990107_3",
+    "status": "proposed"
   }
 ]
