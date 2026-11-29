@@ -44,11 +44,7 @@ from youtube.text import (
 # CONFIGURAZIONE DA VARIABILI D'AMBIENTE (GITHUB ACTIONS)
 # ============================================================
 API_KEY = os.environ.get("GOOGLE_API_KEY")
-if not API_KEY:
-    raise ValueError("Manca la variabile d'ambiente GOOGLE_API_KEY.")
-
-client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"})
-
+client = genai.Client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 TEXT_MODEL = "gemini-3.8-flash"
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 MUSIC_MODEL = "lyria-3.5"

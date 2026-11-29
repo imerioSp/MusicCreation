@@ -37,6 +37,7 @@ jobs:
       - name: Publish / Schedule approved Drive media
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
           BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
