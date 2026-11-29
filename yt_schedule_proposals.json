@@ -214,7 +214,7 @@
   },
   {
     "id": "sch_1795978514_spim",
-    "status": "approved",
+    "status": "applied",
     "created_at": "2026-11-29T18:55:18.562360+00:00",
     "channel": "spim",
     "artist": "spim ai project",
@@ -291,6 +291,7 @@
         "proposed_label": "Mer 09/12 23:30 EST",
         "reason": "Conflitto <24h con altro video"
       }
-    ]
+    ],
+    "applied_at": "2026-11-29T18:56:35.987109+00:00"
   }
 ]
