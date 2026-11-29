@@ -12370,10 +12370,10 @@
     "source": "express_check",
     "channel": "spim",
     "video_id": "13tVE9InYD8",
-    "status": "approved_all",
+    "status": "applied_all",
     "prompt_version": 13,
     "created_at": "2026-11-29T17:22:56.287064+00:00",
-    "preview_thumb_path": "yt_audit_previews/exp48h_1795972976_13tVE9InYD8.jpg",
+    "preview_thumb_path": null,
     "express_check": {
       "stage": "48h",
       "label": "48H",
