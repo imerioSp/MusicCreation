@@ -117,6 +117,42 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(variables["metadata"]["instagram"]["type"], "reel")
         self.assertEqual(variables["assets"], [{"video": {"url": "https://example.com/v.mp4"}}])
 
+    def test_select_confident_instagram_audio_accepts_exact_and_rejects_uncertain(self):
+        tracks = [
+            {"id": "aud_wrong", "title": "Random Beat", "displayArtist": "Other"},
+            {"id": "aud_right", "title": "Six Seven Funk", "displayArtist": "ItPhonk"},
+        ]
+        best = nb.select_confident_instagram_audio(tracks, "Six Seven Funk", "ItPhonk")
+        self.assertIsNotNone(best)
+        self.assertEqual(best["id"], "aud_right")
+
+        # Se artista in conflitto o titolo troppo distante, deve restituire None
+        ambiguous = [
+            {"id": "aud_1", "title": "Six Seven", "displayArtist": "Unknown DJ"},
+            {"id": "aud_2", "title": "Six Seven Remix", "displayArtist": "Another Artist"},
+        ]
+        self.assertIsNone(nb.select_confident_instagram_audio(ambiguous, "Six Seven Funk", "ItPhonk"))
+
+    @patch("notify_buffer.buffer_graphql")
+    def test_instagram_reel_with_audio_falls_back_cleanly_if_audio_field_rejected(self, mock_gql):
+        mock_gql.side_effect = [
+            ValueError("Unknown field audio on InstagramPostMetadataInput"),
+            {"createPost": {"post": {"id": "ig_reel_ok", "status": "scheduled"}}},
+        ]
+        res = nb.create_buffer_post(
+            "ch_ig",
+            "instagram",
+            "Caption #italianphonk",
+            video_url="https://example.com/reel.mp4",
+            audio_id="meta_audio_123",
+        )
+        self.assertEqual(res["post"]["id"], "ig_reel_ok")
+        first_meta = mock_gql.call_args_list[0].args[1]["input"]["metadata"]["instagram"]
+        second_meta = mock_gql.call_args_list[1].args[1]["input"]["metadata"]["instagram"]
+        self.assertEqual(first_meta["type"], "reel")
+        self.assertEqual(first_meta["audio"]["audioId"], "meta_audio_123")
+        self.assertNotIn("audio", second_meta)
+
     @patch("notify_buffer.get_buffer_channels")
     def test_main_skips_itphonk_if_token_missing(self, mock_ch):
         with patch.object(nb, "BUFFER_API_TOKEN_SPIM", "tok_spim"),              patch.object(nb, "BUFFER_API_ITPHONK", ""),              patch.object(nb, "ARTIST", "ItPhonk"):

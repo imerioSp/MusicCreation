@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 
@@ -103,6 +103,31 @@ class TestExtraCommands(unittest.TestCase):
         mock_disp.assert_called_once()
         self.assertIn("Audit Playlist YouTube avviato", mock_tg.call_args.args[1]["text"])
 
+
+    def test_drivesocial_and_ytschedule_force_dispatch_workflows(self):
+        from api import extra_commands as ec
+
+        sent = []
+        ctx = {
+            "owner": "imerioSp",
+            "repo": "MusicCreation",
+            "gh_headers": {},
+            "tg_post": lambda m, p: sent.append((m, p)),
+            "trigger_music_workflow": MagicMock(),
+            "trigger_grok_translation": MagicMock(),
+        }
+        with patch.object(ec, "_gh_dispatch", return_value=(True, 204)) as m_disp:
+            self.assertTrue(ec.handle_extra_command("/drivesocial", 123, ctx))
+            m_disp.assert_called_with("imerioSp", "MusicCreation", "drive_social_audit.yml", {})
+
+            self.assertTrue(ec.handle_extra_command("/ytschedule force", 123, ctx))
+            m_disp.assert_called_with(
+                "imerioSp",
+                "MusicCreation",
+                "yt_schedule_audit.yml",
+                {},
+                inputs={"notify_if_empty": "true", "force_schedule": "true"},
+            )
 
     @patch("api.webhook.tg_post")
     @patch("api.extra_commands._gh_read_json")
