@@ -16,6 +16,7 @@ AUTO_MERGEABLE_STATE_FILES = {
     "seen_comments.json",
     "ai_usage_log.json",
     "ai_quality_history.json",
+    "translation_quality_history.json",
 }
 
 
@@ -241,6 +242,30 @@ def merge_ai_quality_history(remote: dict | None, local: dict | None) -> dict:
     }
 
 
+
+def merge_translation_history(remote: dict | None, local: dict | None) -> dict:
+    r = remote if isinstance(remote, dict) else {}
+    l = local if isinstance(local, dict) else {}
+    runs: list[dict] = []
+    seen = set()
+    for src in (r.get("runs") or [], l.get("runs") or []):
+        if not isinstance(src, list):
+            continue
+        for item in src:
+            if not isinstance(item, dict):
+                continue
+            sig = (str(item.get("timestamp") or ""), str(item.get("slug") or ""))
+            if sig not in seen:
+                seen.add(sig)
+                runs.append(item)
+    runs.sort(key=lambda x: str(x.get("timestamp") or ""))
+    return {
+        "updated_at": _iso_max(r.get("updated_at"), l.get("updated_at")),
+        "runs": runs[-80:],
+        "lessons": list(l.get("lessons") or r.get("lessons") or [])[-30:],
+    }
+
+
 def _git_show_stage_json(stage: int, rel_path: str) -> Any:
     proc = subprocess.run(
         ["git", "show", f":{stage}:{rel_path}"],
@@ -279,6 +304,8 @@ def resolve_git_conflict_for_state_file(rel_path: str) -> bool:
         merged = merge_usage_log(remote_obj, local_obj)
     elif name == "ai_quality_history.json":
         merged = merge_ai_quality_history(remote_obj, local_obj)
+    elif name == "translation_quality_history.json":
+        merged = merge_translation_history(remote_obj, local_obj)
     else:
         return False
 

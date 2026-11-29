@@ -63,6 +63,7 @@ OWNER = "imerioSp"
 REPO = "MusicCreation"
 HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.json"
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
+TRANSLATE_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/translate_song_autonomous.yml/dispatches"
 YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
 SOCIAL_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/social_audit_proposals.json"
 SOCIAL_APPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_social_audit.yml/dispatches"
@@ -183,6 +184,24 @@ def trigger_grok_translation(idea):
 
     r = _http_post(GROK_TRANSLATION_WEBHOOK_URL, json=payload, headers=headers, timeout=15)
     return 200 <= r.status_code < 300, f"HTTP {r.status_code}"
+
+
+def trigger_autonomous_translation_workflow(idea):
+    artist_name = resolve_artist_name(idea)
+    payload = {
+        "ref": "main",
+        "inputs": {
+            "title": str(idea.get("title", "")),
+            "prompt": str(idea.get("prompt", "")),
+            "genre": str(idea.get("genre", "Pop / Dance")),
+            "market": str(idea.get("market", "Italian")),
+            "summary": str(idea.get("summary", ""))[:1000],
+            "artist_name": artist_name,
+            "idea_id": str(idea.get("id", "")),
+        },
+    }
+    r = requests.post(TRANSLATE_DISPATCH_URL, headers=GH_HEADERS, json=payload, timeout=10)
+    return r.status_code == 204, artist_name
 
 
 def trigger_music_workflow(idea):
@@ -912,11 +931,11 @@ def handle_callback(call):
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
 
-    if action not in ("approve", "reject"):
+    if action not in ("approve", "approve_grok", "approve_auto", "reject"):
         tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione non supportata."})
         return
 
-    new_status = "approved" if action == "approve" else "rejected"
+    new_status = "approved" if action in ("approve", "approve_grok", "approve_auto") else "rejected"
 
     try:
         idea, already_done = update_history_and_get_idea(idea_id, new_status)
@@ -930,8 +949,24 @@ def handle_callback(call):
             return
 
         safe_title = html.escape(str(idea["title"]))
-        if action == "approve":
-            if is_translation_idea(idea):
+        if action == "approve_auto":
+            ok, artist_name = trigger_autonomous_translation_workflow(idea)
+            if ok:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Creazione autonoma avviata!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": (
+                        f"⚡ <b>Creazione autonoma traduzione avviata:</b> {safe_title}\n"
+                        f"🎤 <b>Canale:</b> {html.escape(artist_name)} | 🌍 <b>Lingua:</b> {html.escape(str(idea.get('market', 'Italian')))}\n"
+                        f"🎬 <i>Pipeline: AI Router Free/Gemini + Cover ispirata + Audio + Music Visualizer con testo sincronizzato</i>"
+                    ),
+                    "parse_mode": "HTML",
+                })
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio workflow traduzione autonoma."})
+        elif action == "approve_grok" or (action == "approve" and is_translation_idea(idea)):
+            if True:
                 ok, detail = trigger_grok_translation(idea)
                 if ok:
                     tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Traduzione inviata a Grok Bot!"})
