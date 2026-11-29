@@ -1090,5 +1090,18 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1795951438_1",
+    "status": "pending",
+    "timestamp": 1795951438,
+    "account": "imerio91@gmail.com",
+    "sender_name": "ChatGPT",
+    "sender_email": "noreply@email.openai.com",
+    "sample_subject": "Piccoli gesti di cura di sé da iniziare oggi",
+    "reason": "Newsletter promozionale (self-care) a basso valore operativo, non transazionale",
+    "unsubscribe_url": "https://r.openai.com/u/1/108370056._TDXnaJdZd-kGml8VIGdFRe6aCHDJLXWK80Dt4VsUwxoMDAwdTAwMOdPPuhxjlikGRXyuBOb1150ebi3FmYYavYpdcB_eJ2K5f1KX6TdNe4DdP1UbdAgzLdTUefkd1HMnIf5zlYpoYKnvVdP9HmVsuukrhyMte_D6eemKjbiwVYmDZFQZ_AgVw9ZBwnUiz6dOH_0aimVx6G5qyJDzky2iJLDO3MzUegWpyL7ar0xJ4ZVYU2Rni9d55H413kRi33aOL_4iyv_fCz2hc0iGB3Fsw9kRtqYDa58fwpcM6VJcDaRcFNRwpSUUw==",
+    "unsubscribe_mailto": "mailto:unsubscribe@em6623.email.openai.com?subject=108370056.LnPcts7YdFLWQ4x-aHu7MlEIJTbpleG4j0PLVyEDfOtoMDAwdTAwMP3mBuT-U4V7JC6V07rv09ZVj1Nn3miPI0zX_KLMdFdz3Vsj2xLrKjLTH7GgjqakCWfZ0UmWlFbIC4y3LZJzW0vinKuNrXMngot-c_zqE_nyGvD2gHTXWORtdxumAfajsg==",
+    "one_click": true
   }
 ]
