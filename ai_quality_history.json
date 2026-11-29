@@ -82,13 +82,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/deepseek-v4.1-flash-free",
-      "runs": 4,
-      "ok_runs": 4,
+      "runs": 6,
+      "ok_runs": 6,
       "schema_failures": 0,
       "quality_rejections": 0,
-      "avg_quality": 94.2,
-      "avg_latency_s": 46.74,
-      "last_used_at": "2026-11-29T18:24:43.537305+00:00",
+      "avg_quality": 95.2,
+      "avg_latency_s": 39.2,
+      "last_used_at": "2026-11-29T19:00:56.352893+00:00",
       "last_error_at": ""
     }
   },
@@ -185,13 +185,13 @@
       "task_kind": "code_review",
       "prompt_profile": "deepseek_glm_flash",
       "model_id": "opencode/deepseek-v4.1-flash-free",
-      "runs": 4,
-      "avg_quality": 94.2,
+      "runs": 6,
+      "avg_quality": 95.2,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-11-29T18:24:43.537305+00:00",
+      "last_used_at": "2026-11-29T19:00:56.352893+00:00",
       "last_issues": []
     }
   },
@@ -415,7 +415,37 @@
       "latency_s": 28.1,
       "issues": [],
       "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-11-29T19:00:19.488224+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 35.5,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-11-29T19:00:56.352893+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 32.5,
+      "issues": [],
+      "fallback_from": ""
     }
   ],
-  "updated_at": "2026-11-29T18:24:43.537305+00:00"
+  "updated_at": "2026-11-29T19:00:56.352893+00:00"
 }

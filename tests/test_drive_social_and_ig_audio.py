@@ -106,6 +106,87 @@ class TestInstagramVideoAudioAndDriveSocial(unittest.TestCase):
                 inputs={"notify_if_empty": "true", "force_schedule": "true"},
             )
 
+    def test_compute_social_slots_returns_both_slots_and_forwards_booked(self):
+        schedule_calls = []
+
+        def fake_schedule(**kwargs):
+            schedule_calls.append(kwargs)
+            if kwargs["platform"] == "instagram":
+                return ("2026-11-30T17:00:00Z", "Lun 30/11 18:00 CET")
+            return ("2026-12-01T17:00:00Z", "Mar 01/12 18:00 CET")
+
+        booked = ["2026-11-29T10:00:00Z"]
+        with patch.object(
+            dsa.smart_scheduler, "compute_best_schedule", side_effect=fake_schedule
+        ):
+            slots = dsa._compute_social_slots("ItPhonk", booked_datetimes_utc=booked)
+
+        self.assertEqual(
+            slots,
+            {
+                "social_at": "2026-11-30T17:00:00Z",
+                "social_label": "Lun 30/11 18:00 CET",
+                "yt_at": "2026-12-01T17:00:00Z",
+                "yt_label": "Mar 01/12 18:00 CET",
+            },
+        )
+        by_platform = {c["platform"]: c for c in schedule_calls}
+        self.assertEqual(set(by_platform), {"instagram", "youtube"})
+        self.assertEqual(by_platform["instagram"]["market"], "Italian")
+        self.assertEqual(by_platform["instagram"]["artist"], "ItPhonk")
+        self.assertEqual(by_platform["instagram"]["booked_datetimes_utc"], booked)
+        self.assertEqual(by_platform["youtube"]["booked_datetimes_utc"], booked)
+        self.assertEqual(by_platform["youtube"]["min_gap_hours"], 24.0)
+
+    def test_run_audit_uses_tuple_schedule_and_populates_suggestions(self):
+        cand = {
+            "id": "ds123",
+            "dedup_key": "root/folder/clip",
+            "root": "root",
+            "folder": "folder",
+            "title": "Title",
+            "artist": "ItPhonk",
+            "video_name": "clip.mp4",
+        }
+        schedule_calls = []
+
+        def fake_schedule(**kwargs):
+            schedule_calls.append(kwargs)
+            if kwargs["platform"] == "instagram":
+                return ("2026-11-30T17:00:00Z", "Lun 30/11 18:00 CET")
+            return ("2026-12-01T17:00:00Z", "Mar 01/12 18:00 CET")
+
+        with patch.object(dsa, "get_drive_roots", return_value=["root"]), patch.object(
+            dsa, "_rclone_lsjson", side_effect=[[{"Name": "folder", "ModTime": "2026-11-28"}], []]
+        ), patch.object(
+            dsa, "extract_candidates_from_folder", return_value=[cand]
+        ), patch.object(
+            dsa, "check_platform_availability", return_value=["instagram", "youtube_short"]
+        ), patch.object(
+            dsa, "_detect_available_buffer_services", return_value={"itphonk": {"instagram"}}
+        ), patch.object(
+            dsa, "_detect_yt_channels_ready", return_value={"itphonk"}
+        ), patch.object(
+            dsa, "load_json_safe", return_value={}
+        ), patch.object(
+            dsa, "atomic_write_json"
+        ), patch.object(
+            dsa, "_send_telegram"
+        ), patch.object(
+            dsa.smart_scheduler, "compute_best_schedule", side_effect=fake_schedule
+        ):
+            proposals = dsa.run_audit(max_proposals=1)
+
+        self.assertEqual(len(proposals), 1)
+        prop = proposals[0]
+        self.assertEqual(prop["suggested_social_at"], "2026-11-30T17:00:00Z")
+        self.assertEqual(prop["suggested_social_label"], "Lun 30/11 18:00 CET")
+        self.assertEqual(prop["suggested_yt_at"], "2026-12-01T17:00:00Z")
+        self.assertEqual(prop["suggested_yt_label"], "Mar 01/12 18:00 CET")
+        self.assertEqual({c["platform"] for c in schedule_calls}, {"instagram", "youtube"})
+        for call in schedule_calls:
+            self.assertEqual(call["booked_datetimes_utc"], [])
+
     def test_new_workflows_have_concurrency(self):
         for name in ("drive_social_audit.yml", "apply_drive_social.yml"):
             txt = (Path(".github/workflows") / name).read_text(encoding="utf-8")
