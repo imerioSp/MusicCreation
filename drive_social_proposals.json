@@ -138,7 +138,7 @@
       "yt_title": "Chamoy Pickle - Official Eurodance Meme Anthem (150 BPM)",
       "yt_description": "The internet's crispiest craving turned into an explosive 150 BPM Eurodance anthem! Crank up the volume for the ultimate high-energy Chamoy Pickle crunch.\n\nProduced with peak 90s rave supersaws and meme-ready festival drops. Add this track to your workout, gaming session, or food challenge videos.\n\n#chamoypickle #eurodance #mememusic #hardtechno\n\n#chamoypickle #chamoy #pickletok #eurodance #memedance #harddance #snacktok #crunchy #ravememe #hypertechno"
     },
-    "status": "pending",
+    "status": "applied",
     "eligible_platforms": [
       "tiktok",
       "instagram"
@@ -147,7 +147,11 @@
     "suggested_social_label": "Lun 30/11 15:00 CET",
     "suggested_yt_at": "2026-11-30T14:00:00Z",
     "suggested_yt_label": "Lun 30/11 15:00 CET",
-    "created_at": "2026-11-29T19:06:38.012528+00:00"
+    "created_at": "2026-11-29T19:06:38.012528+00:00",
+    "last_outcomes": {
+      "tiktok": "OK (Lun 30/11 15:30 CET)",
+      "instagram": "OK (Lun 30/11 15:00 CET)"
+    }
   },
   {
     "id": "dsf6feac455a",
