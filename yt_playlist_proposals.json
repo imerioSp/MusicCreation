@@ -1984,5 +1984,210 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-28T14:59:55.996887+00:00"
+  },
+  {
+    "id": "pl_1795988632_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-11-29T21:44:06.957006+00:00",
+    "plan": {
+      "rationale": "La playlist gym viene ripulita dal meme non pertinente e integrata con l'edit gym mancante, mentre la playlist meme/Italian Phonk assorbe i brani Brazilian Phonk affini per aumentare la copertura SEO. Non emergono almeno tre video affini non raggruppati, quindi non si creano nuove playlist.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "video_ids": [
+            "fO_Ezo-ZwQE"
+          ],
+          "video_titles": [
+            "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)"
+          ],
+          "reason": "Brazilian Phonk gym edit mancante nella playlist workout"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "xVZdKt-IaUY",
+            "fO_Ezo-ZwQE"
+          ],
+          "video_titles": [
+            "Saluta Antonio 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+            "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)"
+          ],
+          "reason": "Brani Brazilian Phonk affini al mood meme/phonk già presente"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "H07OjNZEsy4",
+          "video_title": "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "yl8oqBWcNzU",
+          "video_title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "playlist_item_id": "UExJUmRLLTRpR1FENC4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "GyTa9Xvyeok",
+          "video_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
+          "reason": "Meme #Shorts non pertinente alla playlist gym workout"
+        }
+      ],
+      "total_ops": 6
+    }
+  },
+  {
+    "id": "pl_1795988632_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-11-29T21:45:53.046483+00:00",
+    "plan": {
+      "rationale": "Strategia: consolidare le playlist esistenti con i video pertinenti mancanti, evitando duplicati e rimuovendo solo i chiaramente fuori tema. Nessuna nuova playlist: i cluster principali sono già coperti e le aggiunte migliorano SEO e navigazione.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "video_ids": [
+            "X_1FZ4maCqM",
+            "P02EEvXNXp0",
+            "jufWg8SyTq8",
+            "y1I_HBti7P4",
+            "H8dW9p0U_Tg",
+            "InzApV2c0Ik",
+            "rwQeI2ZILf4",
+            "-Jcepvi1R_Q",
+            "rNNxEGkC_Jg"
+          ],
+          "video_titles": [
+            "CHICKEN POTATO (Viral TikTok Meme) - spim ai project (AI Song) #Shorts",
+            "Corriere Distrutto (Canzone Meme Italiana) – spim ai project #Shorts",
+            "IA IA A A YEE YEE (Hard Dance) – Spim AI Project #Shorts",
+            "IA IA A A YEE YEE (Hard Techno Remix) – Spim AI Project #Shorts",
+            "IA IA A A YEE YEE (English Meme Techno 2026) – spim AI Project #Shorts",
+            "Dul Dul Dul Gundul (Phonk Remix) | Meme Song #shorts",
+            "Mangio al McDonald's 🍔 | Italian Phonk Meme #shorts",
+            "-10.000 d'aura 😭 | Italian Phonk Meme #shorts",
+            "Duck Banana – Techno DJ Remix | Meme Song #shorts"
+          ],
+          "reason": "Meme dance/techno virali mancanti"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "video_ids": [
+            "dybq4psd3-A"
+          ],
+          "video_titles": [
+            "Palm Coast Drift (Drift Phonk) – spim ai project (GTA 6 AI Cover) #Shorts"
+          ],
+          "reason": "Palm Coast Drift GTA 6 mancante"
+        },
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "NpGsBP3FRso"
+          ],
+          "video_titles": [
+            "Buldak Carbonara (90s Eurodance Rave) – spim"
+          ],
+          "reason": "Buldak Carbonara 90s Eurodance mancante"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (English Eurodance Hands-Up) – spim"
+          ],
+          "reason": "Crumbl Cookie English Eurodance mancante"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "ZqcuYl43DtU"
+          ],
+          "video_titles": [
+            "TOC TOC (Brazilian Phonk Remix) - Patrick Sébastien"
+          ],
+          "reason": "TOC TOC Brazilian Phonk Remix mancante"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "33dYMC9M8FA",
+          "video_title": "Chopped Chin (English Eurodance / Meme Dance) – spim ai project #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "FHRle0nrWZU",
+          "video_title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "-jHoJIMRNBQ",
+          "video_title": "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "dQZVmaB-htw",
+          "video_title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "playlist_item_id": "UExLaGl1UzlLQk5tby41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "xs1I_87BBa0",
+          "video_title": "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+          "reason": "Remix Gigi D'Agostino, non 90s Eurodance"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "xs1I_87BBa0",
+          "video_title": "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+          "reason": "Stile Gigi D'Agostino, non Hard Techno"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "playlist_item_id": "UExCQUNTc1huZmRCTS4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "GAKTVIR4bFA",
+          "video_title": "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme",
+          "reason": "Hard Techno, non Phonk/Drift"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
