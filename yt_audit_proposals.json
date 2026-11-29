@@ -12363,5 +12363,109 @@
       "thumbnail_badge": "SPIM AI",
       "pinned_comment": "Quale parte di Dame Hombro in italiano ti fa ballare di più? Scrivila nei commenti 👇"
     }
+  },
+  {
+    "id": "exp48h_1795972976_13tVE9InYD8",
+    "batch_id": "exp1795972976",
+    "source": "express_check",
+    "channel": "spim",
+    "video_id": "13tVE9InYD8",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-11-29T17:22:56.287064+00:00",
+    "preview_thumb_path": "yt_audit_previews/exp48h_1795972976_13tVE9InYD8.jpg",
+    "express_check": {
+      "stage": "48h",
+      "label": "48H",
+      "icon": "🚨",
+      "focus": "CTR & Hook iniziale (Titolo + Cover)",
+      "age_hours": 45.4,
+      "views": 4,
+      "video_vpd": 2.12,
+      "median_vpd": 28.67,
+      "ratio_pct": 7,
+      "reasons": [
+        "Views/gg sotto mediana (2.12 vs 28.67/gg, 7%)"
+      ]
+    },
+    "current": {
+      "channel": "spim",
+      "video_id": "13tVE9InYD8",
+      "title": "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+      "description": "Experience the ultimate Crumbl Cookie Sugar Rush with this high-energy Eurodance hands-up anthem by spim! Packed with 145 BPM bouncy basslines, euphoric supersaws, and pure pink box tasting hype.\n\nWhether you're slicing cookies into quarters or blasting this in your gym playlist, this eurodance dance banger delivers an instant sugar rush.\n\n#crumblcookies #eurodance #sugarrush #memedance",
+      "tags": [
+        "145 bpm",
+        "crumbl cookie",
+        "crumbl cookies",
+        "dance pop",
+        "eurodance",
+        "hands up edm",
+        "meme song",
+        "pink box crumbl",
+        "spim",
+        "spim ai",
+        "sugar rush",
+        "workout dance music"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2026-11-27T20:00:00Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/13tVE9InYD8/maxresdefault.jpg",
+      "duration_s": 134,
+      "is_short": false,
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 2.12,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": [
+        "express_48h_underperforming"
+      ],
+      "express_stage": "48h"
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza subgenre preciso riduce CTR; aggiunta subgenre e lingua migliora SEO. Copertina attuale poco distintiva; nuova thumbnail con focus cookie e rim light alza CTR.",
+      "new_title": "Crumbl Cookie Sugar Rush (English Eurodance Hands-Up) – spim",
+      "new_description": "Feel the ultimate Crumbl Cookie Sugar Rush with this high‑energy English Eurodance Hands‑Up anthem by spim – 145 BPM bouncy basslines, euphoric supersaws, and pure pink‑box hype. Perfect for gym playlists or cookie‑quarter slicing sessions.\n\n#CrumblCookie #Eurodance #HandsUp #SugarRush #spimAI",
+      "new_tags": [
+        "crumbl cookie",
+        "crumbl cookies",
+        "eurodance",
+        "hands up",
+        "hands up edm",
+        "english eurodance",
+        "spim",
+        "spim ai",
+        "sugar rush",
+        "meme song",
+        "workout dance music",
+        "145 bpm",
+        "dance pop",
+        "pink box crumbl"
+      ],
+      "new_hashtags": [
+        "CrumblCookie",
+        "Eurodance",
+        "HandsUp",
+        "SugarRush",
+        "spimAI"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic pink Crumbl cookie box with glowing neon sprinkles, huge in the right third, 35mm f/1.8 shallow depth of field, dramatic rim lighting, dual‑tone high‑contrast palette (hot pink vs deep navy), left third dark and empty for text overlay, bottom‑right corner clear for timestamp, zero text in image",
+      "thumbnail_title_text": "CRUMBL COOKIE RUSH",
+      "thumbnail_hook": "EURODANCE ANTHEM",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Which Crumbl flavor would you pair with this drop? 🍪🔥"
+    }
   }
 ]

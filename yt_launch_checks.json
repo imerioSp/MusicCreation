@@ -268,5 +268,20 @@
         "proposal_id": "exp7d_1795877438_Ii4MXxnnsRQ"
       }
     }
+  },
+  "13tVE9InYD8": {
+    "channel": "spim",
+    "title": "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-11-29T17:22:56.287064+00:00",
+        "verdict": "underperforming",
+        "views": 4,
+        "vpd": 2.12,
+        "median_vpd": 28.67,
+        "ratio_pct": 7,
+        "proposal_id": "exp48h_1795972976_13tVE9InYD8"
+      }
+    }
   }
 }
