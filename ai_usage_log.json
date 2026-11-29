@@ -1063,5 +1063,55 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-11-29T18:26:38.294816+00:00",
+    "calls": 3,
+    "input_tokens": 2947,
+    "output_tokens": 8511,
+    "cached_tokens": 0,
+    "total_tokens": 11458,
+    "cost_usd": 0.07064,
+    "cost_eur": 0.06499,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1421,
+        "out_tokens": 3979,
+        "cached_tokens": 0,
+        "total_tokens": 5400,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 255,
+        "out_tokens": 1534,
+        "cached_tokens": 0,
+        "total_tokens": 1789,
+        "cost_usd": 0.02064,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01899
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 1271,
+        "out_tokens": 2998,
+        "cached_tokens": 0,
+        "total_tokens": 4269,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
   }
 ]

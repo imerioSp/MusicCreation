@@ -414,7 +414,15 @@
     "genre": "Eurodance / Meme Dance",
     "market": "English",
     "id": "1795973309_2",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "-jHoJIMRNBQ",
+      "dQZVmaB-htw"
+    ],
+    "prompt_version": 3,
+    "bpm": 128,
+    "thumbnail_hook": "CRUNCH DROP",
+    "yt_published_at": "2026-12-04T01:30:00Z"
   },
   {
     "channel": "spim ai project (Traduzioni)",
