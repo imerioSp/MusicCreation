@@ -375,7 +375,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                     market="Italian",
                     booked_datetimes_utc=[],
                 )
-                _yt_iso, yt_label = smart_scheduler.compute_best_schedule(
+                yt_iso, yt_label = smart_scheduler.compute_best_schedule(
                     platform="youtube",
                     artist=cand["artist"],
                     market="Italian",
@@ -387,9 +387,9 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                     "status": "pending",
                     "eligible_platforms": eligible,
                     "suggested_social_at": social_iso,
-                    "suggested_social_label": social_label or yt_label,
-                    "suggested_yt_at": slot_yt.get("iso_utc", ""),
-                    "suggested_yt_label": slot_yt.get("label_local", ""),
+                    "suggested_social_label": social_label,
+                    "suggested_yt_at": yt_iso,
+                    "suggested_yt_label": yt_label,
                     "created_at": datetime.now(timezone.utc).isoformat(),
                 }
                 existing_props.append(prop)
