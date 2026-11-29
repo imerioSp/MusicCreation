@@ -1118,5 +1118,21 @@
     "views_before": 356,
     "views_per_day_before": 36.84,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1795944277_THOn4rl2wDw",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "THOn4rl2wDw",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config",
+      "Copertina"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-29T09:57:50.530771+00:00",
+    "views_before": 4472,
+    "views_per_day_before": 102.2,
+    "evaluated": false
   }
 ]
