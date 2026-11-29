@@ -323,6 +323,35 @@ def build_proposal_keyboard(proposal_id: str, eligible: list[str]) -> dict:
     return {"inline_keyboard": rows}
 
 
+def _compute_social_slots(
+    artist: str,
+    *,
+    booked_datetimes_utc: list | None = None,
+    market: str = "Italian",
+) -> dict[str, str]:
+    """Calcola gli slot social (TikTok/IG) e YouTube Short per un artista."""
+    booked = list(booked_datetimes_utc or [])
+    social_iso, social_label = smart_scheduler.compute_best_schedule(
+        platform="instagram",
+        artist=artist,
+        market=market,
+        booked_datetimes_utc=booked,
+    )
+    yt_iso, yt_label = smart_scheduler.compute_best_schedule(
+        platform="youtube",
+        artist=artist,
+        market=market,
+        booked_datetimes_utc=booked,
+        min_gap_hours=24.0,
+    )
+    return {
+        "social_at": social_iso,
+        "social_label": social_label,
+        "yt_at": yt_iso,
+        "yt_label": yt_label,
+    }
+
+
 def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
     roots = get_drive_roots()
     history = load_json_safe(HISTORY_FILE, {})
@@ -369,27 +398,15 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 if not eligible:
                     continue
 
-                social_iso, social_label = smart_scheduler.compute_best_schedule(
-                    platform="instagram",
-                    artist=cand["artist"],
-                    market="Italian",
-                    booked_datetimes_utc=[],
-                )
-                yt_iso, yt_label = smart_scheduler.compute_best_schedule(
-                    platform="youtube",
-                    artist=cand["artist"],
-                    market="Italian",
-                    booked_datetimes_utc=[],
-                    min_gap_hours=24.0,
-                )
+                slots = _compute_social_slots(cand["artist"])
                 prop = {
                     **cand,
                     "status": "pending",
                     "eligible_platforms": eligible,
-                    "suggested_social_at": social_iso,
-                    "suggested_social_label": social_label,
-                    "suggested_yt_at": yt_iso,
-                    "suggested_yt_label": yt_label,
+                    "suggested_social_at": slots["social_at"],
+                    "suggested_social_label": slots["social_label"],
+                    "suggested_yt_at": slots["yt_at"],
+                    "suggested_yt_label": slots["yt_label"],
                     "created_at": datetime.now(timezone.utc).isoformat(),
                 }
                 existing_props.append(prop)

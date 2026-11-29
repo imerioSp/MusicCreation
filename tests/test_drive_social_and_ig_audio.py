@@ -106,6 +106,38 @@ class TestInstagramVideoAudioAndDriveSocial(unittest.TestCase):
                 inputs={"notify_if_empty": "true", "force_schedule": "true"},
             )
 
+    def test_compute_social_slots_returns_both_slots_and_forwards_booked(self):
+        schedule_calls = []
+
+        def fake_schedule(**kwargs):
+            schedule_calls.append(kwargs)
+            if kwargs["platform"] == "instagram":
+                return ("2026-11-30T17:00:00Z", "Lun 30/11 18:00 CET")
+            return ("2026-12-01T17:00:00Z", "Mar 01/12 18:00 CET")
+
+        booked = ["2026-11-29T10:00:00Z"]
+        with patch.object(
+            dsa.smart_scheduler, "compute_best_schedule", side_effect=fake_schedule
+        ):
+            slots = dsa._compute_social_slots("ItPhonk", booked_datetimes_utc=booked)
+
+        self.assertEqual(
+            slots,
+            {
+                "social_at": "2026-11-30T17:00:00Z",
+                "social_label": "Lun 30/11 18:00 CET",
+                "yt_at": "2026-12-01T17:00:00Z",
+                "yt_label": "Mar 01/12 18:00 CET",
+            },
+        )
+        by_platform = {c["platform"]: c for c in schedule_calls}
+        self.assertEqual(set(by_platform), {"instagram", "youtube"})
+        self.assertEqual(by_platform["instagram"]["market"], "Italian")
+        self.assertEqual(by_platform["instagram"]["artist"], "ItPhonk")
+        self.assertEqual(by_platform["instagram"]["booked_datetimes_utc"], booked)
+        self.assertEqual(by_platform["youtube"]["booked_datetimes_utc"], booked)
+        self.assertEqual(by_platform["youtube"]["min_gap_hours"], 24.0)
+
     def test_run_audit_uses_tuple_schedule_and_populates_suggestions(self):
         cand = {
             "id": "ds123",
