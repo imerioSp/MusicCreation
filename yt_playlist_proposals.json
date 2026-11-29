@@ -2052,7 +2052,7 @@
   {
     "id": "pl_1795988632_spim",
     "channel": "spim",
-    "status": "pending",
+    "status": "approved",
     "created_at": "2026-11-29T21:45:53.046483+00:00",
     "plan": {
       "rationale": "Strategia: consolidare le playlist esistenti con i video pertinenti mancanti, evitando duplicati e rimuovendo solo i chiaramente fuori tema. Nessuna nuova playlist: i cluster principali sono già coperti e le aggiunte migliorano SEO e navigazione.",
