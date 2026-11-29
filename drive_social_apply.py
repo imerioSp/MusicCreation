@@ -83,10 +83,7 @@ def _publish_on_buffer(proposal: dict[str, Any], target_services: set[str]) -> d
                 audio_id = str(matched["id"])
                 audio_note = f" + audio '{matched.get('title')}'"
 
-        try:
-            existing_buf = smart_scheduler.get_buffer_scheduled_datetimes(ch_id, nb.buffer_graphql)
-        except Exception:
-            existing_buf = []
+        existing_buf = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch_id)
         due_utc, due_lbl = smart_scheduler.compute_best_schedule(
             platform=svc,
             artist=proposal.get("artist", "spim ai project"),
@@ -95,7 +92,9 @@ def _publish_on_buffer(proposal: dict[str, Any], target_services: set[str]) -> d
             min_gap_hours=20.0,
         )
 
-        res = nb.create_buffer_post(ch_id, svc, text, video_url=video_url, audio_id=audio_id)
+        res = nb.create_buffer_post(
+            ch_id, svc, text, video_url=video_url, audio_id=audio_id, due_at=due_utc
+        )
         if res.get("message"):
             results[svc] = f"errore: {res['message'][:120]}"
         else:
@@ -108,25 +107,19 @@ def _publish_youtube_short(proposal: dict[str, Any]) -> str:
     import main as mc_main
 
     is_itphonk = "itphonk" in str(proposal.get("artist", "")).lower()
-    ref_token = (
-        os.environ.get("YT_REFRESH_TOKEN_ITPHONK", "").strip()
-        if is_itphonk
-        else os.environ.get("YT_REFRESH_TOKEN_SPIM", "").strip()
-    )
-    if not ref_token:
-        return "refresh token YouTube mancante"
+    youtube, channel_label = mc_main._get_youtube_service(is_itphonk)
+    if youtube is None:
+        return f"credenziali YouTube mancanti ({channel_label})"
 
-    youtube = mc_main._build_youtube_service(ref_token)
     sched_analysis = smart_scheduler.analyze_youtube_channel_schedule(youtube, market="Italian")
     existing_dt = sched_analysis.get("scheduled_datetimes") or []
-    slot = smart_scheduler.compute_best_schedule(
-        market="Italian",
-        artist=proposal.get("artist", "spim ai project"),
+    publish_at, publish_lbl = smart_scheduler.compute_best_schedule(
         platform="youtube",
-        existing_scheduled=existing_dt,
+        artist=proposal.get("artist", "spim ai project"),
+        market="Italian",
+        booked_datetimes_utc=existing_dt,
         min_gap_hours=24.0,
     )
-    publish_at = slot["iso_utc"]
     copies = proposal.get("copies") or {}
     yt_title = str(copies.get("yt_title") or proposal["title"])[:95]
     if "#shorts" not in yt_title.lower() and len(yt_title) <= 86:
@@ -155,7 +148,7 @@ def _publish_youtube_short(proposal: dict[str, Any]) -> str:
             notify_subscribers=False,
             enable_monetization=True,
         )
-    return f"OK (https://youtube.com/shorts/{vid_id} • {slot['label_local']})"
+    return f"OK (https://youtube.com/shorts/{vid_id} • {publish_lbl})"
 
 
 def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
