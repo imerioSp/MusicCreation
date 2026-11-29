@@ -146,7 +146,17 @@ class TestInfraBlock4(unittest.TestCase):
         self.assertGreater(len(wfs), 0)
         for wf in wfs:
             content = wf.read_text(encoding="utf-8")
-            self.assertIn("concurrency:", content, f"Manca concurrency: in {wf.name}")
+            with self.subTest(workflow=wf.name):
+                self.assertIn("concurrency:", content, f"Manca concurrency: in {wf.name}")
+                self.assertEqual(
+                    content.count("concurrency:"), 1,
+                    f"Blocco concurrency duplicato in {wf.name}",
+                )
+                self.assertIn("group:", content, f"Manca concurrency.group in {wf.name}")
+                self.assertIn(
+                    "cancel-in-progress:", content,
+                    f"Manca concurrency.cancel-in-progress in {wf.name}",
+                )
 
 
 if __name__ == "__main__":

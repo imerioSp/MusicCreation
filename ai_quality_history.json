@@ -77,6 +77,19 @@
       "avg_latency_s": 135.8,
       "last_used_at": "2026-11-28T19:25:10.863887+00:00",
       "last_error_at": ""
+    },
+    "code_review|opencode_free|opencode/deepseek-v4.1-flash-free": {
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "runs": 2,
+      "ok_runs": 2,
+      "schema_failures": 0,
+      "quality_rejections": 0,
+      "avg_quality": 92.0,
+      "avg_latency_s": 58.6,
+      "last_used_at": "2026-11-29T18:11:00.899780+00:00",
+      "last_error_at": ""
     }
   },
   "prompt_quality": {
@@ -166,6 +179,19 @@
       "high_latency_runs": 0,
       "trimmed_runs": 0,
       "last_used_at": "2026-11-28T19:25:10.863887+00:00",
+      "last_issues": []
+    },
+    "code_review|deepseek_glm_flash|opencode/deepseek-v4.1-flash-free": {
+      "task_kind": "code_review",
+      "prompt_profile": "deepseek_glm_flash",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "runs": 2,
+      "avg_quality": 92.0,
+      "schema_failures": 0,
+      "low_quality_runs": 0,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-11-29T18:11:00.899780+00:00",
       "last_issues": []
     }
   },
@@ -329,7 +355,37 @@
       "latency_s": 161.8,
       "issues": [],
       "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-11-29T18:10:02.283603+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 63.2,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-11-29T18:11:00.899780+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 54.0,
+      "issues": [],
+      "fallback_from": ""
     }
   ],
-  "updated_at": "2026-11-28T19:25:10.863887+00:00"
+  "updated_at": "2026-11-29T18:11:00.899780+00:00"
 }
