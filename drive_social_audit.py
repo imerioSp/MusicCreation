@@ -369,25 +369,25 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 if not eligible:
                     continue
 
-                slot_social = smart_scheduler.compute_best_schedule(
-                    market="Italian",
-                    artist=cand["artist"],
+                social_iso, social_label = smart_scheduler.compute_best_schedule(
                     platform="instagram",
-                    existing_scheduled=[],
-                )
-                slot_yt = smart_scheduler.compute_best_schedule(
-                    market="Italian",
                     artist=cand["artist"],
+                    market="Italian",
+                    booked_datetimes_utc=[],
+                )
+                _yt_iso, yt_label = smart_scheduler.compute_best_schedule(
                     platform="youtube",
-                    existing_scheduled=[],
+                    artist=cand["artist"],
+                    market="Italian",
+                    booked_datetimes_utc=[],
                     min_gap_hours=24.0,
                 )
                 prop = {
                     **cand,
                     "status": "pending",
                     "eligible_platforms": eligible,
-                    "suggested_social_at": slot_social.get("iso_utc", ""),
-                    "suggested_social_label": slot_social.get("label_local", ""),
+                    "suggested_social_at": social_iso,
+                    "suggested_social_label": social_label or yt_label,
                     "suggested_yt_at": slot_yt.get("iso_utc", ""),
                     "suggested_yt_label": slot_yt.get("label_local", ""),
                     "created_at": datetime.now(timezone.utc).isoformat(),
