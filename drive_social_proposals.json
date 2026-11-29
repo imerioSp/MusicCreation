@@ -489,7 +489,7 @@
       "yt_title": "Aura Battle Anthem",
       "yt_description": "Aura Battle Anthem — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
     },
-    "status": "pending",
+    "status": "applied",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -499,6 +499,11 @@
     "suggested_social_label": "Mer 02/12 12:30 CET",
     "suggested_yt_at": "2026-12-01T18:00:00Z",
     "suggested_yt_label": "Mar 01/12 19:00 CET",
-    "created_at": "2026-11-29T19:42:49.361251+00:00"
+    "created_at": "2026-11-29T19:42:49.361251+00:00",
+    "last_outcomes": {
+      "instagram": "OK (Lun 07/12 19:00 CET)",
+      "tiktok": "OK (Lun 07/12 19:30 CET)",
+      "youtube_short": "errore: Manca la variabile d'ambiente GOOGLE_API_KEY."
+    }
   }
 ]
