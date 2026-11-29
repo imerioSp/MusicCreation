@@ -342,6 +342,20 @@ def main():
             },
         )
 
+    if os.environ.get("FORCE_SCHEDULE", "").strip().lower() in ("1", "true", "yes", "force"):
+        try:
+            import yt_schedule_apply
+            props_now = load_json_safe(PROPOSALS_FILE, []) if "load_json_safe" in globals() else []
+            for item in props_now:
+                if isinstance(item, dict) and item.get("status") == "pending" and item.get("id"):
+                    if hasattr(yt_schedule_apply, "apply_schedule_proposal"):
+                        yt_schedule_apply.apply_schedule_proposal(item["id"])
+                    else:
+                        os.environ["TARGET_ID"] = str(item["id"])
+                        yt_schedule_apply.main()
+        except Exception as exc:
+            print(f"⚠️ Errore applicazione forzata yt_schedule: {exc}")
+
 
 if __name__ == "__main__":
     main()

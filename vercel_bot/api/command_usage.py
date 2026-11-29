@@ -56,6 +56,8 @@ COMMAND_CATALOG = [
     {"cmd": "menu", "cat": "util", "short": "📋 Menu", "desc": "Dashboard comandi ordinata per utilizzo", "menu_desc": "📋 Dashboard comandi (più usati in cima)", "quick": False},
     {"cmd": "syncmenu", "cat": "util", "short": "🔄 Sync Menu", "desc": "Aggiorna il menu nativo / di Telegram", "menu_desc": "🔄 Aggiorna menu comandi Telegram", "quick": False},
     {"cmd": "help", "cat": "util", "short": "❓ Help", "desc": "Mostra guida completa comandi", "menu_desc": "❓ Mostra guida completa comandi", "quick": False},
+    {'cmd': 'drivesocial', 'cat': 'yt', 'short': '📁 Drive Social', 'desc': 'Scansiona Drive e propone/pubblica video su TikTok, Instagram Reels e YT Short', 'menu_desc': 'Verifica file Drive e pubblica su TT/IG/YT Short', 'quick': True},
+    {'cmd': 'ytschedule', 'cat': 'yt', 'short': '📅 YT Privati ≥24h', 'desc': 'Verifica video privati su YouTube e forza schedulazione >=24h (/ytschedule force)', 'menu_desc': 'Schedula video privati YouTube (>=24h, anche force)', 'quick': True},
 ]
 
 CATALOG_BY_CMD = {item["cmd"]: item for item in COMMAND_CATALOG}

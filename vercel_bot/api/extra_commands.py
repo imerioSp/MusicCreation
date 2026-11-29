@@ -880,7 +880,7 @@ def handle_extra_command(text, chat_id, ctx):
 
     # 6b) /ytschedule (alias /schedule)
     if cmd in ("/ytschedule", "/schedule"):
-        ok, code = _gh_dispatch(owner, repo, "yt_schedule_audit.yml", gh_headers, inputs={"notify_if_empty": "true"})
+        ok, code = _gh_dispatch(owner, repo, "yt_schedule_audit.yml", gh_headers, inputs=({"notify_if_empty": "true", "force_schedule": "true"} if any(k in arg.lower() for k in ("force", "forza", "auto", "subito")) else {"notify_if_empty": "true"}))
         if ok:
             msg = "⏰ <b>Verifica video privati avviata!</b>\nSto controllando ItPhonk e spim ai project per proporre una programmazione con almeno <b>24 ore</b> di distanza tra un video e l'altro."
         else:
@@ -983,5 +983,21 @@ def handle_extra_command(text, chat_id, ctx):
         res_msg = _apply_ok_ko_decision(arg, cmd, owner, repo, gh_headers, ctx)
         tg_post("sendMessage", {"chat_id": chat_id, "text": res_msg, "parse_mode": "HTML"})
         return True
+
+
+    # Drive Social Audit: verifica file su Drive per TikTok / IG Reels / YT Short
+    if cmd in ("/drivesocial", "/socialdrive"):
+        ok, code = _gh_dispatch(owner, repo, "drive_social_audit.yml", gh_headers)
+        if ok:
+            msg = (
+                "📁 <b>Verifica Social da Drive avviata!</b>\n"
+                "Sto scansionando <code>suno_viral_agent</code> e <code>Suno_Viral_Agent</code> "
+                "per proporre i video pubblicabili su TikTok, Instagram Reels e YouTube Shorts."
+            )
+        else:
+            msg = f"❌ Errore avvio <code>drive_social_audit.yml</code> (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
 
     return False

@@ -1,0 +1,425 @@
+"""
+Scansiona le cartelle Google Drive configurate (`suno_viral_agent` e `Suno_Viral_Agent`),
+verifica quali contenuti video sono pronti ma non ancora pubblicati/programmati su
+TikTok, Instagram Reels e/o YouTube Shorts, calcola gli slot ottimali (0 token AI)
+e invia su Telegram proposte interattive con pulsanti 1-tap.
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import os
+import re
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import requests
+
+import notify_buffer as nb
+import smart_scheduler
+from core_utils import atomic_write_json, load_json_safe
+
+PROPOSALS_FILE = "drive_social_proposals.json"
+HISTORY_FILE = "drive_social_history.json"
+DEFAULT_DRIVE_ROOTS = ("suno_viral_agent", "Suno_Viral_Agent")
+IGNORED_SUBFOLDERS = {"promo_cards", "archive", "tmp", "backup"}
+
+_DATE_PREFIX_RE = re.compile(r"^(?:\d{1,2}_)?(20\d{2}-\d{2}-\d{2})(?:_\d{4})?_(.+)$")
+
+
+def get_drive_roots() -> list[str]:
+    raw = os.environ.get("DRIVE_SOCIAL_ROOTS", "").strip()
+    if raw:
+        return [r.strip().strip("/") for r in raw.split(",") if r.strip()]
+    return list(DEFAULT_DRIVE_ROOTS)
+
+
+def _norm_key(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")[:64]
+
+
+def _short_id(raw: str) -> str:
+    return "ds" + hashlib.sha1(raw.encode("utf-8", errors="ignore")).hexdigest()[:10]
+
+
+def _detect_artist(folder_name: str, file_name: str = "", extra_text: str = "") -> str:
+    blob = f"{folder_name} {file_name} {extra_text}".lower()
+    if any(k in blob for k in ("itphonk", "phonk", "funk", "mandelao", "drift")):
+        if "spim ai project" not in blob and "traduz" not in blob and "adattamento" not in blob:
+            return "ItPhonk"
+    if "itphonk" in blob:
+        return "ItPhonk"
+    return "spim ai project"
+
+
+def _human_title(raw_name: str) -> str:
+    stem = Path(raw_name).stem
+    m = _DATE_PREFIX_RE.match(stem)
+    if m:
+        stem = m.group(2)
+    stem = re.sub(r"(?:_short_18s|_short_clipB_18s|_tiktok|_9x16|_16x9|_youtube|_lyric_video_1920x1080)$", "", stem, flags=re.IGNORECASE)
+    return stem.replace("_", " ").replace("-", " ").strip().title() or raw_name
+
+
+def _rclone_lsjson(remote_path: str, *, dirs_only: bool = False, files_only: bool = False) -> list[dict]:
+    cmd = ["rclone", "lsjson", remote_path]
+    if dirs_only:
+        cmd.append("--dirs-only")
+    elif files_only:
+        cmd.append("--files-only")
+    raw = subprocess.check_output(cmd, text=True, timeout=30)
+    data = json.loads(raw)
+    return data if isinstance(data, list) else []
+
+
+def _rclone_cat(remote_path: str, max_chars: int = 4000) -> str:
+    try:
+        raw = subprocess.check_output(["rclone", "cat", remote_path], text=True, timeout=20)
+        return raw[:max_chars]
+    except Exception:
+        return ""
+
+
+def _parse_captions_from_pack(pack_text: str, title: str, artist: str) -> dict[str, str]:
+    def _extract(header: str) -> str:
+        m = re.search(rf"=== {re.escape(header)} ===\s*(.*?)(?=\n=== |\Z)", pack_text, re.DOTALL)
+        return m.group(1).strip() if m else ""
+
+    if "itphonk" in artist.lower():
+        default_tags = "#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    else:
+        default_tags = "#aimusic #newmusic #spimaiproject #dance #musicvideo"
+
+    fallback = f"🔥 {title} — {artist}! Salvala e dimmi cosa ne pensi nei commenti! {default_tags}"
+    tt_raw = _extract("TIKTOK CAPTION") or _extract("TIKTOK / REELS CAPTION") or fallback
+    ig_raw = _extract("INSTAGRAM REELS CAPTION") or _extract("TIKTOK / REELS CAPTION") or fallback
+
+    # Supporta anche SEO_pack_*.txt (es. cartelle di Suno_Viral_Agent)
+    yt_title = title
+    m_yt = re.search(r"TITOLO SHORT\s*\(9:16\)\s*:\s*\n([^\n]+)", pack_text)
+    if m_yt:
+        yt_title = m_yt.group(1).strip()
+    elif _extract("YOUTUBE TITLES"):
+        first_t = _extract("YOUTUBE TITLES").splitlines()[0].strip()
+        yt_title = re.sub(r"^\d+\.\s*", "", first_t).strip() or title
+
+    yt_desc = _extract("YOUTUBE DESCRIPTION") or f"{title} — {artist}. Musica generata con AI.\n\n{default_tags}"
+    return {
+        "tiktok": nb.sanitize_social_copy(tt_raw, "tiktok"),
+        "instagram": nb.sanitize_social_copy(ig_raw, "instagram"),
+        "yt_title": yt_title[:95],
+        "yt_description": yt_desc[:4500],
+    }
+
+
+def extract_candidates_from_folder(
+    root_name: str,
+    folder_name: str,
+    files: list[dict],
+    *,
+    read_text_fn=None,
+) -> list[dict[str, Any]]:
+    """
+    Analizza i file di una sottocartella Drive e produce 1 o piu' candidati pubblicabili:
+    - Cartella singolo brano (con short_18s / tiktok / 9x16) -> 1 candidato con copy/metadati
+    - Cartella batch lancio (piu' .mp4 indipendenti senza social_pack unico) -> 1 candidato per clip .mp4
+    """
+    if folder_name.lower() in IGNORED_SUBFOLDERS:
+        return []
+
+    mp4s = [f for f in files if str(f.get("Name", "")).lower().endswith((".mp4", ".mov"))]
+    if not mp4s:
+        return []
+
+    # Cerca file di contesto testuale
+    pack_file = next(
+        (
+            f
+            for f in files
+            if str(f.get("Name", "")).lower().endswith(".txt")
+            and any(k in str(f.get("Name", "")).lower() for k in ("social_pack", "seo_pack"))
+        ),
+        None,
+    )
+    yt_links_file = next(
+        (f for f in files if str(f.get("Name", "")).lower() == "youtube_links.txt"), None
+    )
+    sched_file = next(
+        (f for f in files if str(f.get("Name", "")).lower() == "schedule_info.json"), None
+    )
+    cover_file = nb.find_drive_file(files, ("cover", "thumb_9x16", "thumb_16x9"), (".jpg", ".jpeg", ".png"))
+
+    pack_txt = ""
+    yt_links_txt = ""
+    sched_info: dict = {}
+    if callable(read_text_fn):
+        if pack_file:
+            pack_txt = read_text_fn(f"gdrive:{root_name}/{folder_name}/{pack_file['Name']}")
+        if yt_links_file:
+            yt_links_txt = read_text_fn(f"gdrive:{root_name}/{folder_name}/{yt_links_file['Name']}")
+        if sched_file:
+            raw_sc = read_text_fn(f"gdrive:{root_name}/{folder_name}/{sched_file['Name']}")
+            try:
+                sched_info = json.loads(raw_sc) if raw_sc.strip() else {}
+            except Exception:
+                sched_info = {}
+
+    # Determina se e' una cartella batch di clip indipendenti (es. "ItPhonk TikTok lancio ...")
+    is_batch_folder = (
+        len(mp4s) >= 3
+        and not pack_file
+        and not any("youtube_16x9" in str(f.get("Name", "")).lower() for f in mp4s)
+        and all(_DATE_PREFIX_RE.match(Path(str(f.get("Name", ""))).stem) for f in mp4s[:3])
+    )
+
+    if is_batch_folder:
+        out: list[dict[str, Any]] = []
+        for clip in sorted(mp4s, key=lambda x: str(x.get("Name", ""))):
+            cname = str(clip.get("Name", ""))
+            title = _human_title(cname)
+            artist = _detect_artist(folder_name, cname)
+            key = _norm_key(f"{root_name}/{folder_name}/{cname}")
+            copies = _parse_captions_from_pack("", title, artist)
+            out.append(
+                {
+                    "id": _short_id(key),
+                    "dedup_key": key,
+                    "root": root_name,
+                    "folder": folder_name,
+                    "title": title,
+                    "artist": artist,
+                    "video_name": cname,
+                    "video_remote_path": f"gdrive:{root_name}/{folder_name}/{cname}",
+                    "video_drive_id": str(clip.get("ID") or ""),
+                    "cover_remote_path": "",
+                    "has_existing_yt_short": False,
+                    "copies": copies,
+                }
+            )
+        return out
+
+    # Cartella brano singola: preferisce video verticale 9:16
+    short_vid = nb.find_drive_file(mp4s, ("short_18s", "tiktok", "9x16", "short_clipb"), (".mp4", ".mov"))
+    if not short_vid:
+        return []
+
+    title = _human_title(folder_name)
+    artist = str(sched_info.get("artist") or "").strip() or _detect_artist(
+        folder_name, str(short_vid.get("Name", "")), pack_txt
+    )
+    has_yt_short = "youtube.com/shorts/" in yt_links_txt.lower()
+    copies = _parse_captions_from_pack(pack_txt, title, artist)
+    key = _norm_key(f"{root_name}/{folder_name}/{short_vid.get('Name', '')}")
+
+    return [
+        {
+            "id": _short_id(key),
+            "dedup_key": key,
+            "root": root_name,
+            "folder": folder_name,
+            "title": title,
+            "artist": artist,
+            "video_name": str(short_vid.get("Name", "")),
+            "video_remote_path": f"gdrive:{root_name}/{folder_name}/{short_vid.get('Name', '')}",
+            "video_drive_id": str(short_vid.get("ID") or ""),
+            "cover_remote_path": (
+                f"gdrive:{root_name}/{folder_name}/{cover_file['Name']}" if cover_file else ""
+            ),
+            "has_existing_yt_short": has_yt_short,
+            "copies": copies,
+        }
+    ]
+
+
+def check_platform_availability(
+    candidate: dict[str, Any],
+    history: dict[str, Any],
+    available_buffer_services: dict[str, set[str]],
+    yt_channels_ready: set[str],
+) -> list[str]:
+    """Determina su quali piattaforme (tiktok, instagram, youtube_short) possiamo ancora pubblicare."""
+    hist_entry = history.get(candidate["dedup_key"]) if isinstance(history, dict) else None
+    done = hist_entry.get("published", {}) if isinstance(hist_entry, dict) else {}
+
+    artist_key = "itphonk" if "itphonk" in candidate["artist"].lower() else "spim"
+    buf_svcs = available_buffer_services.get(artist_key, set())
+
+    eligible: list[str] = []
+    if "tiktok" in buf_svcs and not done.get("tiktok"):
+        eligible.append("tiktok")
+    if "instagram" in buf_svcs and not done.get("instagram"):
+        eligible.append("instagram")
+    if artist_key in yt_channels_ready and not candidate.get("has_existing_yt_short") and not done.get("youtube_short"):
+        eligible.append("youtube_short")
+    return eligible
+
+
+def _detect_available_buffer_services() -> dict[str, set[str]]:
+    out: dict[str, set[str]] = {"spim": set(), "itphonk": set()}
+    token_map = {
+        "spim": os.environ.get("BUFFER_API_TOKEN", "").strip(),
+        "itphonk": os.environ.get("BUFFER_API_ITPHONK", "").strip(),
+    }
+    for key, tok in token_map.items():
+        if not tok:
+            continue
+        nb.BUFFER_API_TOKEN = tok
+        try:
+            for ch in nb.get_buffer_channels():
+                svc = str(ch.get("service", "")).lower()
+                if svc in ("tiktok", "instagram"):
+                    out[key].add(svc)
+        except Exception as exc:
+            print(f"⚠️ Buffer canali ({key}) non leggibili: {exc}")
+    return out
+
+
+def _detect_yt_channels_ready() -> set[str]:
+    ready: set[str] = set()
+    if os.environ.get("YT_CLIENT_ID") and os.environ.get("YT_CLIENT_SECRET"):
+        if os.environ.get("YT_REFRESH_TOKEN_SPIM"):
+            ready.add("spim")
+        if os.environ.get("YT_REFRESH_TOKEN_ITPHONK"):
+            ready.add("itphonk")
+    return ready
+
+
+def _send_telegram(text: str, reply_markup: dict | None = None) -> None:
+    tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
+    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not tok or not chat:
+        return
+    payload: dict[str, Any] = {
+        "chat_id": chat,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    try:
+        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json=payload, timeout=15)
+    except Exception as exc:
+        print(f"⚠️ Errore invio Telegram: {exc}")
+
+
+def build_proposal_keyboard(proposal_id: str, eligible: list[str]) -> dict:
+    row1: list[dict] = []
+    if len(eligible) >= 2:
+        row1.append({"text": "🚀 Tutti disponibili", "callback_data": f"drvpub:{proposal_id}:all"})
+    if "tiktok" in eligible or "instagram" in eligible:
+        lbl = "🎵 TikTok + 📸 IG" if ("tiktok" in eligible and "instagram" in eligible) else (
+            "🎵 Solo TikTok" if "tiktok" in eligible else "📸 Solo IG Reel"
+        )
+        row1.append({"text": lbl, "callback_data": f"drvpub:{proposal_id}:social"})
+    row2: list[dict] = []
+    if "youtube_short" in eligible:
+        row2.append({"text": "📱 Solo YT Short", "callback_data": f"drvpub:{proposal_id}:ytshort"})
+    row2.append({"text": "⏭️ Salta", "callback_data": f"drvpub:{proposal_id}:skip"})
+    rows = [r for r in (row1, row2) if r]
+    return {"inline_keyboard": rows}
+
+
+def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
+    roots = get_drive_roots()
+    history = load_json_safe(HISTORY_FILE, {})
+    if not isinstance(history, dict):
+        history = {}
+    existing_props = load_json_safe(PROPOSALS_FILE, [])
+    if not isinstance(existing_props, list):
+        existing_props = []
+
+    pending_keys = {
+        p.get("dedup_key")
+        for p in existing_props
+        if isinstance(p, dict) and p.get("status") == "pending"
+    }
+    buf_services = _detect_available_buffer_services()
+    yt_ready = _detect_yt_channels_ready()
+
+    new_proposals: list[dict[str, Any]] = []
+    for root in roots:
+        try:
+            subdirs = _rclone_lsjson(f"gdrive:{root}", dirs_only=True)
+        except Exception as exc:
+            print(f"⚠️ Cartella Drive '{root}' non accessibile: {exc}")
+            continue
+
+        subdirs.sort(key=lambda d: str(d.get("ModTime") or d.get("Name") or ""), reverse=True)
+        for sd in subdirs[:25]:
+            if len(new_proposals) >= max_proposals:
+                break
+            dname = str(sd.get("Name") or "")
+            if not dname or dname.lower() in IGNORED_SUBFOLDERS:
+                continue
+            try:
+                files = _rclone_lsjson(f"gdrive:{root}/{dname}", files_only=True)
+            except Exception:
+                continue
+            cands = extract_candidates_from_folder(root, dname, files, read_text_fn=_rclone_cat)
+            for cand in cands:
+                if len(new_proposals) >= max_proposals:
+                    break
+                if cand["dedup_key"] in pending_keys:
+                    continue
+                eligible = check_platform_availability(cand, history, buf_services, yt_ready)
+                if not eligible:
+                    continue
+
+                slot_social = smart_scheduler.compute_best_schedule(
+                    market="Italian",
+                    artist=cand["artist"],
+                    platform="instagram",
+                    existing_scheduled=[],
+                )
+                slot_yt = smart_scheduler.compute_best_schedule(
+                    market="Italian",
+                    artist=cand["artist"],
+                    platform="youtube",
+                    existing_scheduled=[],
+                    min_gap_hours=24.0,
+                )
+                prop = {
+                    **cand,
+                    "status": "pending",
+                    "eligible_platforms": eligible,
+                    "suggested_social_at": slot_social.get("iso_utc", ""),
+                    "suggested_social_label": slot_social.get("label_local", ""),
+                    "suggested_yt_at": slot_yt.get("iso_utc", ""),
+                    "suggested_yt_label": slot_yt.get("label_local", ""),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+                existing_props.append(prop)
+                pending_keys.add(cand["dedup_key"])
+                new_proposals.append(prop)
+
+                plat_str = ", ".join(
+                    {"tiktok": "TikTok", "instagram": "Instagram Reel", "youtube_short": "YouTube Short"}[p]
+                    for p in eligible
+                )
+                msg = (
+                    f"📁 <b>Contenuto Drive pronto per pubblicazione</b>\n\n"
+                    f"🎵 <b>Titolo:</b> {html.escape(prop['title'])}\n"
+                    f"🎤 <b>Canale:</b> {html.escape(prop['artist'])}\n"
+                    f"📂 <b>Sorgente:</b> <code>{html.escape(prop['root'])}/{html.escape(prop['folder'])}</code>\n"
+                    f"🎬 <b>Video:</b> <code>{html.escape(prop['video_name'])}</code>\n"
+                    f"📡 <b>Piattaforme disponibili:</b> <b>{html.escape(plat_str)}</b>\n"
+                    f"⏰ <b>Slot consigliato:</b> Social {html.escape(prop['suggested_social_label'])} | YT Short {html.escape(prop['suggested_yt_label'])}"
+                )
+                _send_telegram(msg, reply_markup=build_proposal_keyboard(prop["id"], eligible))
+
+    atomic_write_json(PROPOSALS_FILE, existing_props[-120:])
+    if not new_proposals:
+        _send_telegram(
+            "📁 <b>Verifica Drive Social completata</b>\n"
+            "Nessun nuovo video non pubblicato trovato nelle cartelle Drive configurate."
+        )
+    print(f"✅ Drive Social Audit completato: {len(new_proposals)} nuove proposte inviate.")
+    return new_proposals
+
+
+if __name__ == "__main__":
+    run_audit()

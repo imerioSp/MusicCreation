@@ -1,0 +1,50 @@
+name: Drive Social Audit (TikTok / Instagram / YT Short)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drive-social-audit
+  cancel-in-progress: false
+
+jobs:
+  audit_drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install rclone & Python deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y rclone
+          pip install -r requirements.txt
+      - name: Run Drive Social Audit
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          python -u drive_social_audit.py
+      - name: Persist proposals state
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in drive_social_proposals.json drive_social_history.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          bash scripts/git_safe_push.sh "chore(social): update drive_social_proposals.json [skip ci]"

@@ -40,6 +40,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: translate-autonomous-${{ github.event.inputs.idea_id || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   translate_and_render:
     runs-on: ubuntu-latest

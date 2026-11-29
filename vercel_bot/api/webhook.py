@@ -917,6 +917,27 @@ def handle_callback(call):
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
 
+    if action == "drvpub":
+        sub = idea_id.split(":", 1)
+        prop_id = sub[0]
+        apply_mode = sub[1] if len(sub) > 1 else "all"
+        wf_url = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_drive_social.yml/dispatches"
+        try:
+            r = requests.post(
+                wf_url,
+                headers=_gh_headers(),
+                json={"ref": "main", "inputs": {"target_id": prop_id, "apply_mode": apply_mode}},
+                timeout=10,
+            )
+            if r.status_code == 204:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Avviata azione ({apply_mode})!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore dispatch HTTP {r.status_code}"})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:120]}"})
+        return
+
     if action in ("rate_top", "rate_low"):
         rating = "top" if action == "rate_top" else "low"
         try:
@@ -957,45 +978,44 @@ def handle_callback(call):
                 tg_post("sendMessage", {
                     "chat_id": chat_id,
                     "text": (
-                        f"⚡ <b>Creazione autonoma traduzione avviata:</b> {safe_title}\n"
-                        f"🎤 <b>Canale:</b> {html.escape(artist_name)} | 🌍 <b>Lingua:</b> {html.escape(str(idea.get('market', 'Italian')))}\n"
-                        f"🎬 <i>Pipeline: AI Router Free/Gemini + Cover ispirata + Audio + Music Visualizer con testo sincronizzato</i>"
+                        "⚡ <b>Creazione autonoma traduzione avviata:</b> " + safe_title
+                        + "\n🎤 <b>Canale:</b> " + html.escape(artist_name)
+                        + " | 🌍 <b>Lingua:</b> " + html.escape(str(idea.get("market", "Italian")))
                     ),
                     "parse_mode": "HTML",
                 })
             else:
                 tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio workflow traduzione autonoma."})
         elif action == "approve_grok" or (action == "approve" and is_translation_idea(idea)):
-            if True:
-                ok, detail = trigger_grok_translation(idea)
-                if ok:
-                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Traduzione inviata a Grok Bot!"})
-                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                    tg_post("sendMessage", {
-                        "chat_id": chat_id,
-                        "text": f"🤖 <b>Traduzione delegata a Grok Bot:</b> {safe_title}\n🌍 <b>Mercato:</b> {html.escape(str(idea.get('market', '')))}",
-                        "parse_mode": "HTML",
-                    })
-                else:
-                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore Grok Bot: {detail}"})
+            ok, detail = trigger_grok_translation(idea)
+            if ok:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Traduzione inviata a Grok Bot!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": "🤖 <b>Traduzione delegata a Grok Bot:</b> " + safe_title + "\n🌍 <b>Mercato:</b> " + html.escape(str(idea.get("market", ""))),
+                    "parse_mode": "HTML",
+                })
             else:
-                ok, artist_name = trigger_music_workflow(idea)
-                if ok:
-                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Workflow avviato!"})
-                    tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                    tg_post("sendMessage", {
-                        "chat_id": chat_id,
-                        "text": f"🚀 <b>Avviata generazione per:</b> {safe_title}\n🎤 <b>Canale:</b> {html.escape(artist_name)}",
-                        "parse_mode": "HTML",
-                    })
-                else:
-                    tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio GitHub Actions."})
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore Grok Bot: {detail}"})
+        elif action == "approve":
+            ok, artist_name = trigger_music_workflow(idea)
+            if ok:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Workflow avviato!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": "🚀 <b>Avviata generazione per:</b> " + safe_title + "\n🎤 <b>Canale:</b> " + html.escape(artist_name),
+                    "parse_mode": "HTML",
+                })
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio GitHub Actions."})
         else:
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Idea scartata e salvata in memoria."})
             tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
             tg_post("sendMessage", {
                 "chat_id": chat_id,
-                "text": f"🗑️ <b>Scartata:</b> {safe_title}",
+                "text": "🗑️ <b>Scartata:</b> " + safe_title,
                 "parse_mode": "HTML",
             })
     except Exception as e:

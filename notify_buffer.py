@@ -293,7 +293,129 @@ def load_social_copies(fallback_title: str, yt_url: str = "") -> dict[str, str]:
     }
 
 
-def create_buffer_post(channel_id: str, service: str, text: str, video_url: str = "", image_url: str = "", due_at: str = "") -> dict:
+_AUDIO_NOISE_WORDS = {
+    "official", "audio", "video", "lyric", "lyrics", "visualizer",
+    "version", "edit", "adattamento", "italiano", "italian", "full",
+    "short", "18s", "9x16", "16x9", "remix", "testo",
+}
+
+
+def _norm_audio_text(text: str) -> str:
+    clean = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", str(text or "").lower())
+    clean = re.sub(r"[^a-z0-9àèéìòóù\s]", " ", clean)
+    tokens = [t for t in clean.split() if t and t not in _AUDIO_NOISE_WORDS]
+    return " ".join(tokens)
+
+
+def select_confident_instagram_audio(
+    tracks: list[dict],
+    target_title: str,
+    target_artist: str = "",
+) -> dict | None:
+    """
+    Seleziona una traccia audio Instagram SOLO se il match e' ad alta confidenza:
+    - titolo molto simile (>=0.88) + artista/creator coerente, OPPURE
+    - match titolo quasi esatto (>=0.96) univoco senza conflitto di artista.
+    Restituisce None se esiste qualsiasi ambiguita'.
+    """
+    from difflib import SequenceMatcher
+
+    norm_t = _norm_audio_text(target_title)
+    norm_a = _norm_audio_text(target_artist)
+    if len(norm_t) < 3 or not tracks:
+        return None
+
+    t_tokens = set(norm_t.split())
+    a_tokens = set(norm_a.split()) if norm_a else set()
+
+    scored: list[tuple[float, bool, bool, dict]] = []
+    for item in tracks:
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        cand_t = _norm_audio_text(item.get("title", ""))
+        if not cand_t:
+            continue
+        c_tokens = set(cand_t.split())
+        seq_ratio = SequenceMatcher(None, norm_t, cand_t).ratio()
+        overlap = len(t_tokens & c_tokens) / max(1, len(t_tokens | c_tokens))
+        title_score = max(seq_ratio, overlap)
+
+        cand_artist_raw = f"{item.get('displayArtist') or ''} {item.get('creatorUsername') or ''}"
+        cand_a = _norm_audio_text(cand_artist_raw)
+        artist_match = False
+        artist_conflict = False
+        if a_tokens and cand_a:
+            ca_tokens = set(cand_a.split())
+            if (a_tokens & ca_tokens) or (norm_a.replace(" ", "") in cand_a.replace(" ", "")):
+                artist_match = True
+            else:
+                artist_conflict = True
+
+        if (title_score >= 0.88 and artist_match) or (
+            title_score >= 0.96 and not artist_conflict
+        ):
+            bonus = 0.08 if artist_match else 0.0
+            scored.append((title_score + bonus, artist_match, artist_conflict, item))
+
+    if not scored:
+        return None
+    scored.sort(key=lambda x: x[0], reverse=True)
+    # Se ci sono due candidati diversi quasi a pari merito senza match artista, evita scelte incerte
+    if len(scored) >= 2 and not scored[0][1] and (scored[0][0] - scored[1][0]) < 0.05:
+        return None
+    return scored[0][3]
+
+
+def search_instagram_audio_catalog(channel_id: str, query: str) -> list[dict]:
+    """Interroga Buffer GraphQL searchInstagramAudioCatalog (experimental, solo se supportato dal canale)."""
+    if not BUFFER_API_TOKEN or not channel_id or not query.strip():
+        return []
+    if os.environ.get("TESTING") == "1" and os.environ.get("BUFFER_ALLOW_TEST_HTTP") != "1":
+        return []
+    gql = """
+    query SearchIgAudio($input: SearchInstagramAudioCatalogInput!) {
+      searchInstagramAudioCatalog(input: $input) {
+        ... on InstagramAudioCatalogSuccess {
+          audio {
+            id
+            title
+            displayArtist
+            creatorUsername
+            type
+            duration
+          }
+        }
+      }
+    }
+    """
+    try:
+        data = buffer_graphql(gql, {"input": {"channelId": channel_id, "query": query.strip()[:80]}}, retries=1)
+        payload = data.get("searchInstagramAudioCatalog") or {}
+        audio_list = payload.get("audio") or []
+        return audio_list if isinstance(audio_list, list) else []
+    except Exception as exc:
+        print(f"ℹ️ Ricerca audio Instagram non disponibile ({str(exc)[:110]}), uso audio del video.")
+        return []
+
+
+def find_confident_instagram_audio(channel_id: str, title: str, artist: str = "") -> dict | None:
+    """Cerca l'audio di riferimento su Instagram e lo restituisce solo se il match e' certo."""
+    if os.environ.get("BUFFER_IG_ATTACH_AUDIO", "1").strip().lower() in ("0", "false", "no"):
+        return None
+    queries = []
+    if title and artist:
+        queries.append(f"{title} {artist}")
+    if title:
+        queries.append(title)
+    for q in queries:
+        tracks = search_instagram_audio_catalog(channel_id, q)
+        best = select_confident_instagram_audio(tracks, target_title=title, target_artist=artist)
+        if best:
+            return best
+    return None
+
+
+def create_buffer_post(channel_id: str, service: str, text: str, video_url: str = "", image_url: str = "", audio_id: str = "", due_at: str = "") -> dict:
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -322,25 +444,35 @@ def create_buffer_post(channel_id: str, service: str, text: str, video_url: str 
     if svc in ("instagram", "tiktok") and video_url:
         post_input["assets"] = [{"video": {"url": video_url}}]
         if svc == "instagram":
-            post_input["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+            ig_meta: dict = {"type": "reel", "shouldShareToFeed": True}
+            if audio_id:
+                ig_meta["audio"] = {"audioId": audio_id}
+            post_input["metadata"] = {"instagram": ig_meta}
     elif svc == "threads" and image_url:
         post_input["assets"] = [{"image": {"url": image_url}}]
 
+    import copy
+    _svc_low = str(service or "").lower()
+    if audio_id and _svc_low == "instagram":
+        _ig_meta = post_input.setdefault("metadata", {}).setdefault(
+            "instagram", {"type": "reel", "shouldShareToFeed": True}
+        )
+        _ig_meta["audio"] = {"audioId": audio_id}
     try:
-        res = buffer_graphql(mutation, {"input": post_input})
+        res = buffer_graphql(mutation, {"input": copy.deepcopy(post_input)})
         out = res.get("createPost", {})
-        if due_at and out.get("message"):
-            # Fallback sicuro su coda Buffer se customScheduled non e accettato
-            post_input.pop("dueAt", None)
-            post_input["mode"] = "addToQueue"
-            res = buffer_graphql(mutation, {"input": post_input})
-            return res.get("createPost", {})
+        if audio_id and out.get("message") and _svc_low == "instagram":
+            fb_input = copy.deepcopy(post_input)
+            fb_input.get("metadata", {}).get("instagram", {}).pop("audio", None)
+            res = buffer_graphql(mutation, {"input": fb_input})
+            out = res.get("createPost", {})
         return out
-    except Exception:
-        if due_at:
-            post_input.pop("dueAt", None)
-            post_input["mode"] = "addToQueue"
-            res = buffer_graphql(mutation, {"input": post_input})
+    except Exception as exc:
+        if audio_id and _svc_low == "instagram":
+            print(f"ℹ️ Audio Instagram rifiutato ({str(exc)[:100]}), ripubblico Reel con audio del video.")
+            fb_input = copy.deepcopy(post_input)
+            fb_input.get("metadata", {}).get("instagram", {}).pop("audio", None)
+            res = buffer_graphql(mutation, {"input": fb_input})
             return res.get("createPost", {})
         raise
 
@@ -417,7 +549,13 @@ def main():
             booked_datetimes_utc=booked_ch,
         )
         text = copies.get(svc, copies["tiktok"])
-        result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url, due_at=due_utc)
+        ig_audio_id = ""
+        if svc == "instagram" and video_url:
+            matched_audio = find_confident_instagram_audio(ch_id, title, ARTIST)
+            if matched_audio:
+                ig_audio_id = str(matched_audio.get("id") or "")
+                print(f"🎵 Audio Instagram agganciato con certezza: {matched_audio.get('title')} ({matched_audio.get('displayArtist') or matched_audio.get('creatorUsername')})")
+        result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url, audio_id=ig_audio_id, due_at=due_utc)
         if result.get("message"):
             print(f"❌ Buffer ({svc} - {ch_name}): {result['message']}")
             outcomes.append(f"❌ {svc}")

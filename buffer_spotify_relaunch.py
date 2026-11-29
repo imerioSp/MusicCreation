@@ -97,6 +97,77 @@ def build_relaunch_copies(release: dict) -> dict[str, str]:
     }
 
 
+def find_release_video_url_on_drive(title: str) -> str:
+    """Cerca un video verticale .mp4 del brano nelle cartelle Drive (suno_viral_agent / Suno_Viral_Agent)."""
+    if os.environ.get("TESTING") == "1":
+        return ""
+    slug = re.sub(r"[^a-z0-9]+", "", str(title or "").lower())
+    if len(slug) < 3:
+        return ""
+    roots = [r.strip() for r in os.environ.get("DRIVE_SOCIAL_ROOTS", "suno_viral_agent,Suno_Viral_Agent").split(",") if r.strip()]
+    for root in roots:
+        try:
+            raw_dirs = subprocess.check_output(["rclone", "lsjson", f"gdrive:{root}", "--dirs-only"], text=True, timeout=20)
+            dirs = json.loads(raw_dirs)
+        except Exception:
+            continue
+        for d in dirs:
+            dname = str(d.get("Name") or "")
+            if slug not in re.sub(r"[^a-z0-9]+", "", dname.lower()):
+                continue
+            try:
+                raw_files = subprocess.check_output(["rclone", "lsjson", f"gdrive:{root}/{dname}", "--files-only"], text=True, timeout=20)
+                files = json.loads(raw_files)
+            except Exception:
+                continue
+            vid = nb.find_drive_file(files, ("short_18s", "tiktok", "9x16"), (".mp4", ".mov"))
+            if vid and vid.get("ID"):
+                try:
+                    subprocess.run(["rclone", "link", f"gdrive:{root}/{dname}/{vid['Name']}"], check=False, capture_output=True, text=True, timeout=15)
+                except Exception:
+                    pass
+                return f"https://drive.google.com/uc?export=download&id={vid['ID']}"
+    return ""
+
+
+def _create_reel_video_post(channel_id: str, service: str, text: str, video_url: str, due_at: str = "", audio_id: str = "") -> dict:
+    mutation = """
+    mutation CreatePost($input: CreatePostInput!) {
+      createPost(input: $input) {
+        ... on PostActionSuccess { post { id status } }
+        ... on MutationError { message }
+      }
+    }
+    """
+    svc = service.lower()
+    payload: dict = {
+        "channelId": channel_id,
+        "text": text,
+        "schedulingType": "automatic",
+        "mode": "customScheduled" if due_at else BUFFER_MODE,
+        "assets": [{"video": {"url": video_url}}],
+        **({"dueAt": due_at} if due_at else {}),
+    }
+    if svc == "instagram":
+        ig_meta: dict = {"type": "reel", "shouldShareToFeed": True}
+        if audio_id:
+            ig_meta["audio"] = {"audioId": audio_id}
+        payload["metadata"] = {"instagram": ig_meta}
+
+    try:
+        res = nb.buffer_graphql(mutation, {"input": payload})
+        out = res.get("createPost", {})
+        if audio_id and out.get("message") and svc == "instagram":
+            payload["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+            out = nb.buffer_graphql(mutation, {"input": payload}).get("createPost", {})
+        return out
+    except Exception:
+        if audio_id and svc == "instagram":
+            payload["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+            return nb.buffer_graphql(mutation, {"input": payload}).get("createPost", {})
+        raise
+
+
 def _create_image_or_text_post(channel_id: str, service: str, text: str, image_url: str = "", due_at: str = "") -> dict:
     mutation = """
     mutation CreatePost($input: CreatePostInput!) {
@@ -226,6 +297,29 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
             svc = str(ch.get("service", "")).lower()
             if svc not in target_svcs or svc not in copies:
                 continue
+            vid_url = find_release_video_url_on_drive(rel.get("title", "")) if svc in ("instagram", "tiktok") else ""
+            if svc == "tiktok":
+                if not vid_url:
+                    continue
+                try:
+                    res = _create_reel_video_post(ch["id"], "tiktok", copies.get("instagram", ""), vid_url, due_at=locals().get("due_utc", ""))
+                    if not res.get("message"):
+                        outcomes.append("✅ tiktok (video)")
+                        posted_count += 1
+                except Exception as tt_err:
+                    print(f"[!] Buffer Relaunch (tiktok video): {tt_err}")
+                continue
+            if svc == "instagram" and vid_url:
+                ig_match = nb.find_confident_instagram_audio(ch["id"], rel.get("title", ""), artist)
+                ig_aid = str(ig_match.get("id") or "") if ig_match else ""
+                try:
+                    res = _create_reel_video_post(ch["id"], "instagram", copies["instagram"], vid_url, due_at=locals().get("due_utc", ""), audio_id=ig_aid)
+                    if not res.get("message"):
+                        outcomes.append("✅ instagram (Reel" + ("+audio)" if ig_aid else ")")) 
+                        posted_count += 1
+                        continue
+                except Exception as ig_v_err:
+                    print(f"[!] Instagram Reel fallback a Promo Card: {ig_v_err}")
             if svc == "instagram" and not image_url:
                 outcomes.append("⚠️ instagram (no Promo Card)")
                 continue
