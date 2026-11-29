@@ -11854,7 +11854,7 @@
     "batch_id": "b1795944277",
     "channel": "spim",
     "video_id": "kFE9KjDslxc",
-    "status": "pending",
+    "status": "rejected",
     "prompt_version": 13,
     "created_at": "2026-11-29T09:27:09.840394+00:00",
     "preview_thumb_path": null,
