@@ -995,7 +995,7 @@ def handle_callback(call):
             tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
             tg_post("sendMessage", {
                 "chat_id": chat_id,
-                "text": f"🗑️ <b>Scartata:</b> {safe_title}",
+                "text": "🗑️ <b>Scartata:</b> " + safe_title,
                 "parse_mode": "HTML",
             })
     except Exception as e:
