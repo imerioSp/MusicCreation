@@ -1,23 +1,23 @@
 {
-  "version": 4,
-  "updated_at": "2026-11-29T12:17:15.648620+00:00",
+  "version": 5,
+  "updated_at": "2026-11-29T19:42:29.626400+00:00",
   "previous_snapshot": {
-    "version": 3,
+    "version": 4,
     "profiles": {
       "youtube": {
         "spim": {
           "best_hours": [
-            12,
-            15
+            15,
+            18
           ],
           "best_weekdays": [
             5,
-            3,
             0,
+            4,
             6
           ],
-          "samples": 48,
-          "avg_score": 185.8
+          "samples": 54,
+          "avg_score": 186.28
         }
       },
       "youtube_short": {
@@ -29,58 +29,58 @@
           "best_weekdays": [
             1,
             5,
-            4,
+            3,
             6
           ],
-          "samples": 24,
-          "avg_score": 52.68
+          "samples": 58,
+          "avg_score": 30.59
         }
       },
       "tiktok": {
         "spim": {
           "best_hours": [
-            12
+            15
           ],
           "best_weekdays": [
             5,
-            3,
             0,
+            4,
             6
           ],
-          "samples": 48,
-          "avg_score": 185.8,
+          "samples": 54,
+          "avg_score": 186.28,
           "derived_from": "youtube"
         }
       },
       "instagram": {
         "spim": {
           "best_hours": [
-            12
+            15
           ],
           "best_weekdays": [
             5,
-            3,
             0,
+            4,
             6
           ],
-          "samples": 48,
-          "avg_score": 185.8,
+          "samples": 54,
+          "avg_score": 186.28,
           "derived_from": "youtube"
         }
       },
       "threads": {
         "spim": {
           "best_hours": [
-            12
+            15
           ],
           "best_weekdays": [
             5,
-            3,
             0,
+            4,
             6
           ],
-          "samples": 48,
-          "avg_score": 185.8,
+          "samples": 54,
+          "avg_score": 186.28,
           "derived_from": "youtube"
         }
       }
