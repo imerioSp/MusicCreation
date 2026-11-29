@@ -13,6 +13,14 @@ REMOVED_PLACEHOLDERS = (
 
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
 
+MAX_GROUP_EXPRESSION_LENGTH = 200
+FORBIDDEN_FREE_TEXT_INPUTS = (
+    "inputs.prompt",
+    "inputs.summary",
+    "inputs.title",
+    "inputs.description",
+)
+
 
 def _indent(line):
     return len(line) - len(line.lstrip(" "))
@@ -79,6 +87,29 @@ class TestWorkflowDispatchStructure(unittest.TestCase):
                     [],
                     f"Chiavi duplicate nel blocco workflow_dispatch di {wf.name}: {duplicates}",
                 )
+
+
+class TestWorkflowConcurrencyLimits(unittest.TestCase):
+    def test_all_workflows_have_short_safe_concurrency_group(self):
+        workflows = sorted(WORKFLOWS_DIR.glob("*.yml"))
+        self.assertTrue(workflows, "Nessun workflow trovato in .github/workflows")
+
+        for wf in workflows:
+            content = wf.read_text(encoding="utf-8")
+            m = re.search(r"(?m)^concurrency:\s*\n\s*group:\s*([^\n]+)$", content)
+            self.assertIsNotNone(m, f"Manca concurrency.group in {wf.name}")
+            group_expr = m.group(1).strip()
+            for forbidden in FORBIDDEN_FREE_TEXT_INPUTS:
+                self.assertNotIn(
+                    forbidden,
+                    group_expr,
+                    f"{forbidden} vietato in concurrency.group di {wf.name}",
+                )
+            self.assertLess(
+                len(group_expr),
+                MAX_GROUP_EXPRESSION_LENGTH,
+                f"concurrency.group troppo lungo in {wf.name}",
+            )
 
 
 if __name__ == "__main__":

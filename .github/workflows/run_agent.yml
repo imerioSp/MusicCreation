@@ -30,7 +30,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: wf-${{ github.workflow }}-${{ github.event.inputs.prompt || github.run_id }}
+  group: viral-music-agent-${{ github.event.inputs.idea_id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
