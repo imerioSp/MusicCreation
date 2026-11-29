@@ -268,6 +268,75 @@ def merge_translation_history(remote: dict | None, local: dict | None) -> dict:
     }
 
 
+
+def merge_drive_social_history(remote: dict | None, local: dict | None) -> dict:
+    """Fonde `drive_social_history.json` per canzone preservando i publish per piattaforma più recenti."""
+    r = remote if isinstance(remote, dict) else {}
+    l = local if isinstance(local, dict) else {}
+    merged: dict[str, dict] = {}
+
+    for src in (r, l):
+        for key, entry in src.items():
+            if not isinstance(entry, dict):
+                continue
+            k = str(key)
+            cur = merged.get(k)
+            if cur is None:
+                cur = dict(entry)
+                cur["title"] = str(entry.get("title") or "")
+                cur["published"] = {}
+                merged[k] = cur
+            elif entry.get("title"):
+                cur["title"] = str(entry["title"])
+
+            for extra_key, extra_val in entry.items():
+                if extra_key not in ("title", "published"):
+                    cur.setdefault(extra_key, extra_val)
+
+            cur_pub = cur.get("published")
+            if not isinstance(cur_pub, dict):
+                cur_pub = {}
+                cur["published"] = cur_pub
+            published = entry.get("published")
+            if not isinstance(published, dict):
+                continue
+            for plat, p_info in published.items():
+                if plat not in cur_pub:
+                    cur_pub[plat] = p_info
+                elif isinstance(cur_pub[plat], dict) and isinstance(p_info, dict):
+                    t_old = str(cur_pub[plat].get("at") or "")
+                    t_new = str(p_info.get("at") or "")
+                    if t_new >= t_old:
+                        cur_pub[plat] = p_info
+    return merged
+
+
+def merge_drive_social_proposals(remote: list | None, local: list | None) -> list:
+    """Unisce `drive_social_proposals.json` per `dedup_key`/`id`, privilegiando gli stati più avanzati."""
+    status_rank = {"pending": 0, "error": 1, "skipped": 2, "applied": 3}
+    r_list = remote if isinstance(remote, list) else []
+    l_list = local if isinstance(local, list) else []
+    by_key: dict[str, dict] = {}
+    order: list[str] = []
+
+    for item in [*r_list, *l_list]:
+        if not isinstance(item, dict):
+            continue
+        k = str(item.get("dedup_key") or item.get("id") or "")
+        if not k:
+            continue
+        prev = by_key.get(k)
+        if prev is None:
+            order.append(k)
+            by_key[k] = dict(item)
+            continue
+        prev_rank = status_rank.get(str(prev.get("status") or "pending").lower(), 0)
+        new_rank = status_rank.get(str(item.get("status") or "pending").lower(), 0)
+        if new_rank >= prev_rank:
+            by_key[k] = {**prev, **item}
+    return [by_key[k] for k in order][-120:]
+
+
 def _git_show_stage_json(stage: int, rel_path: str) -> Any:
     proc = subprocess.run(
         ["git", "show", f":{stage}:{rel_path}"],
@@ -308,6 +377,10 @@ def resolve_git_conflict_for_state_file(rel_path: str) -> bool:
         merged = merge_ai_quality_history(remote_obj, local_obj)
     elif name == "translation_quality_history.json":
         merged = merge_translation_history(remote_obj, local_obj)
+    elif name == "drive_social_history.json":
+        merged = merge_drive_social_history(remote_obj, local_obj)
+    elif name == "drive_social_proposals.json":
+        merged = merge_drive_social_proposals(remote_obj, local_obj)
     else:
         return False
 
