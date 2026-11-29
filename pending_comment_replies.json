@@ -155,7 +155,7 @@
   },
   {
     "id": "c_1795970631_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1795970631,
     "platform": "youtube",
     "channel": "spim",
@@ -168,6 +168,7 @@
     "original_comment": "Best song",
     "category": "hype_feedback",
     "reason_it": "Feedback positivo generico sul brano",
-    "reply_text": "Thanks! 😎 Which part hit hardest? Drop a timestamp!"
+    "reply_text": "Thanks! 😎 Which part hit hardest? Drop a timestamp!",
+    "sent_at": "2026-11-29T18:13:28.824658+00:00"
   }
 ]
