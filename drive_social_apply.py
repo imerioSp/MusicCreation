@@ -87,15 +87,13 @@ def _publish_on_buffer(proposal: dict[str, Any], target_services: set[str]) -> d
             existing_buf = smart_scheduler.get_buffer_scheduled_datetimes(ch_id, nb.buffer_graphql)
         except Exception:
             existing_buf = []
-        slot = smart_scheduler.compute_best_schedule(
-            market="Italian",
-            artist=proposal.get("artist", "spim ai project"),
+        due_utc, due_lbl = smart_scheduler.compute_best_schedule(
             platform=svc,
-            existing_scheduled=existing_buf,
+            artist=proposal.get("artist", "spim ai project"),
+            market="Italian",
+            booked_datetimes_utc=existing_buf,
             min_gap_hours=20.0,
         )
-        due_utc = slot.get("iso_utc", "")
-        due_lbl = slot.get("label_local", "coda")
 
         res = nb.create_buffer_post(ch_id, svc, text, video_url=video_url, audio_id=audio_id)
         if res.get("message"):
