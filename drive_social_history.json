@@ -50,5 +50,18 @@
         "detail": "OK (Mer 02/12 19:30 CET)"
       }
     }
+  },
+  "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_02_2026_11_22": {
+    "title": "10 Lei",
+    "published": {
+      "instagram": {
+        "at": "2026-11-29T19:45:34.526134+00:00",
+        "detail": "OK (Sab 05/12 12:00 CET)"
+      },
+      "tiktok": {
+        "at": "2026-11-29T19:45:34.526145+00:00",
+        "detail": "OK (Dom 06/12 17:00 CET)"
+      }
+    }
   }
 }
