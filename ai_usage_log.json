@@ -1139,5 +1139,55 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-29T20:22:54.501579+00:00",
+    "calls": 20,
+    "input_tokens": 32178,
+    "output_tokens": 72359,
+    "cached_tokens": 0,
+    "total_tokens": 104537,
+    "cost_usd": 0.1033,
+    "cost_eur": 0.09504,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 4,
+        "in_tokens": 10797,
+        "out_tokens": 23154,
+        "cached_tokens": 0,
+        "total_tokens": 33951,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 5,
+        "in_tokens": 1146,
+        "out_tokens": 7968,
+        "cached_tokens": 0,
+        "total_tokens": 9114,
+        "cost_usd": 0.1033,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.09504
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 11,
+        "in_tokens": 20235,
+        "out_tokens": 41237,
+        "cached_tokens": 0,
+        "total_tokens": 61472,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]
