@@ -240,5 +240,245 @@
     "suggested_yt_at": "2026-12-01T18:00:00Z",
     "suggested_yt_label": "Mar 01/12 19:00 CET",
     "created_at": "2026-11-29T19:06:51.576058+00:00"
+  },
+  {
+    "id": "dsb4901d96b0",
+    "dedup_key": "suno_viral_agent_gata_only_adattamento_italiano_dance_gata_only_",
+    "root": "Suno_Viral_Agent",
+    "folder": "Gata Only (Adattamento Italiano Dance)",
+    "title": "Gata Only (Adattamento Italiano Dance)",
+    "artist": "spim ai project",
+    "video_name": "gata_only_it_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/Gata Only (Adattamento Italiano Dance)/gata_only_it_short_18s_9x16.mp4",
+    "video_drive_id": "1xXgH-kRrbSB6Ot2qvRhbANIES2cX9kzk",
+    "cover_remote_path": "gdrive:Suno_Viral_Agent/Gata Only (Adattamento Italiano Dance)/gata_only_it_cover.jpg",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 Gata Only (Adattamento Italiano Dance) — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
+      "instagram": "🔥 Gata Only (Adattamento Italiano Dance) — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
+      "yt_title": "Gata Only (Testo Italiano Dance)",
+      "yt_description": "Gata Only (Adattamento Italiano Dance) — spim ai project. Musica generata con AI.\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-11-30T14:00:00Z",
+    "suggested_social_label": "Lun 30/11 15:00 CET",
+    "suggested_yt_at": "2026-11-30T14:00:00Z",
+    "suggested_yt_label": "Lun 30/11 15:00 CET",
+    "created_at": "2026-11-29T19:42:42.659401+00:00"
+  },
+  {
+    "id": "ds1d38249992",
+    "dedup_key": "suno_viral_agent_dubai_chocolat_dubai_chocolate_crispy_crunchy_r",
+    "root": "Suno_Viral_Agent",
+    "folder": "Dubai chocolat",
+    "title": "Dubai Chocolat",
+    "artist": "spim ai project",
+    "video_name": "dubai_chocolate_crispy_crunchy_rave_tiktok_9x16.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/Dubai chocolat/dubai_chocolate_crispy_crunchy_rave_tiktok_9x16.mp4",
+    "video_drive_id": "1XpQcIfYRAKidxgKbVUcULlZ6i67OzKoF",
+    "cover_remote_path": "gdrive:Suno_Viral_Agent/Dubai chocolat/dubai_chocolate_crispy_crunchy_rave_cover.jpg",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 Dubai Chocolat — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
+      "instagram": "🔥 Dubai Chocolat — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
+      "yt_title": "Dubai Chocolat",
+      "yt_description": "Dubai Chocolat — spim ai project. Musica generata con AI.\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-11-30T14:00:00Z",
+    "suggested_social_label": "Lun 30/11 15:00 CET",
+    "suggested_yt_at": "2026-11-30T14:00:00Z",
+    "suggested_yt_label": "Lun 30/11 15:00 CET",
+    "created_at": "2026-11-29T19:42:44.086855+00:00"
+  },
+  {
+    "id": "dsa8566fc2b9",
+    "dedup_key": "suno_viral_agent_capra_montagem_capra_furia_phonk_tiktok_9x16_mp",
+    "root": "Suno_Viral_Agent",
+    "folder": "Capra",
+    "title": "Capra",
+    "artist": "ItPhonk",
+    "video_name": "montagem_capra_furia_phonk_tiktok_9x16.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/Capra/montagem_capra_furia_phonk_tiktok_9x16.mp4",
+    "video_drive_id": "1nXHv7BWR23oBcDGanIRUytdSga9i-f28",
+    "cover_remote_path": "gdrive:Suno_Viral_Agent/Capra/montagem_capra_furia_phonk_cover.jpg",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 Capra — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "instagram": "🔥 Capra — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "yt_title": "Capra",
+      "yt_description": "Capra — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-02T11:30:00Z",
+    "suggested_social_label": "Mer 02/12 12:30 CET",
+    "suggested_yt_at": "2026-12-01T18:00:00Z",
+    "suggested_yt_label": "Mar 01/12 19:00 CET",
+    "created_at": "2026-11-29T19:42:45.545579+00:00"
+  },
+  {
+    "id": "ds1c9c27c832",
+    "dedup_key": "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_01_2026_11_21",
+    "root": "Suno_Viral_Agent",
+    "folder": "ItPhonk TikTok lancio 21-11_04-12",
+    "title": "10000 Daura",
+    "artist": "ItPhonk",
+    "video_name": "01_2026-11-21_10000_daura.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/ItPhonk TikTok lancio 21-11_04-12/01_2026-11-21_10000_daura.mp4",
+    "video_drive_id": "1w2gC7u5R4ttYzMpCpwZLe1JsX7VnmcbV",
+    "cover_remote_path": "",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 10000 Daura — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "instagram": "🔥 10000 Daura — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "yt_title": "10000 Daura",
+      "yt_description": "10000 Daura — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-02T11:30:00Z",
+    "suggested_social_label": "Mer 02/12 12:30 CET",
+    "suggested_yt_at": "2026-12-01T18:00:00Z",
+    "suggested_yt_label": "Mar 01/12 19:00 CET",
+    "created_at": "2026-11-29T19:42:46.912870+00:00"
+  },
+  {
+    "id": "dsd965413896",
+    "dedup_key": "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_02_2026_11_22",
+    "root": "Suno_Viral_Agent",
+    "folder": "ItPhonk TikTok lancio 21-11_04-12",
+    "title": "10 Lei",
+    "artist": "ItPhonk",
+    "video_name": "02_2026-11-22_10_lei.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/ItPhonk TikTok lancio 21-11_04-12/02_2026-11-22_10_lei.mp4",
+    "video_drive_id": "12IItyCwcAgNYvpzpDNqQ7lDHGIbMDh6w",
+    "cover_remote_path": "",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 10 Lei — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "instagram": "🔥 10 Lei — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "yt_title": "10 Lei",
+      "yt_description": "10 Lei — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-02T11:30:00Z",
+    "suggested_social_label": "Mer 02/12 12:30 CET",
+    "suggested_yt_at": "2026-12-01T18:00:00Z",
+    "suggested_yt_label": "Mar 01/12 19:00 CET",
+    "created_at": "2026-11-29T19:42:47.498359+00:00"
+  },
+  {
+    "id": "dsbbe7fa18ea",
+    "dedup_key": "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_03_2026_11_23",
+    "root": "Suno_Viral_Agent",
+    "folder": "ItPhonk TikTok lancio 21-11_04-12",
+    "title": "Enrico Papi Phonk",
+    "artist": "ItPhonk",
+    "video_name": "03_2026-11-23_enrico_papi_phonk.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/ItPhonk TikTok lancio 21-11_04-12/03_2026-11-23_enrico_papi_phonk.mp4",
+    "video_drive_id": "1o_NG8NZDRsQAFs5NjCudQcVYrsbB-4V5",
+    "cover_remote_path": "",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 Enrico Papi Phonk — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "instagram": "🔥 Enrico Papi Phonk — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "yt_title": "Enrico Papi Phonk",
+      "yt_description": "Enrico Papi Phonk — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-02T11:30:00Z",
+    "suggested_social_label": "Mer 02/12 12:30 CET",
+    "suggested_yt_at": "2026-12-01T18:00:00Z",
+    "suggested_yt_label": "Mar 01/12 19:00 CET",
+    "created_at": "2026-11-29T19:42:48.283054+00:00"
+  },
+  {
+    "id": "ds7ef6f1fbf8",
+    "dedup_key": "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_04_2026_11_24",
+    "root": "Suno_Viral_Agent",
+    "folder": "ItPhonk TikTok lancio 21-11_04-12",
+    "title": "Corro A Mangiare Al Mc",
+    "artist": "ItPhonk",
+    "video_name": "04_2026-11-24_corro_a_mangiare_al_mc.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/ItPhonk TikTok lancio 21-11_04-12/04_2026-11-24_corro_a_mangiare_al_mc.mp4",
+    "video_drive_id": "1QM7OCPMf3tTk62SW3RVkPwcxzJPMdXNP",
+    "cover_remote_path": "",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 Corro A Mangiare Al Mc — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "instagram": "🔥 Corro A Mangiare Al Mc — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "yt_title": "Corro A Mangiare Al Mc",
+      "yt_description": "Corro A Mangiare Al Mc — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-02T11:30:00Z",
+    "suggested_social_label": "Mer 02/12 12:30 CET",
+    "suggested_yt_at": "2026-12-01T18:00:00Z",
+    "suggested_yt_label": "Mar 01/12 19:00 CET",
+    "created_at": "2026-11-29T19:42:48.826502+00:00"
+  },
+  {
+    "id": "dsb4a3c12032",
+    "dedup_key": "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_05_2026_11_25",
+    "root": "Suno_Viral_Agent",
+    "folder": "ItPhonk TikTok lancio 21-11_04-12",
+    "title": "Aura Battle Anthem",
+    "artist": "ItPhonk",
+    "video_name": "05_2026-11-25_aura_battle_anthem.mp4",
+    "video_remote_path": "gdrive:Suno_Viral_Agent/ItPhonk TikTok lancio 21-11_04-12/05_2026-11-25_aura_battle_anthem.mp4",
+    "video_drive_id": "1JVz6u2thxZFyvk-lphD-lLkqWEBB-YpC",
+    "cover_remote_path": "",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "🔥 Aura Battle Anthem — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "instagram": "🔥 Aura Battle Anthem — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
+      "yt_title": "Aura Battle Anthem",
+      "yt_description": "Aura Battle Anthem — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-02T11:30:00Z",
+    "suggested_social_label": "Mer 02/12 12:30 CET",
+    "suggested_yt_at": "2026-12-01T18:00:00Z",
+    "suggested_yt_label": "Mar 01/12 19:00 CET",
+    "created_at": "2026-11-29T19:42:49.361251+00:00"
   }
 ]
