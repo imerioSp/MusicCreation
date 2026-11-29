@@ -917,6 +917,27 @@ def handle_callback(call):
             tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
 
+    if action == "drvpub":
+        sub = idea_id.split(":", 1)
+        prop_id = sub[0]
+        apply_mode = sub[1] if len(sub) > 1 else "all"
+        wf_url = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/apply_drive_social.yml/dispatches"
+        try:
+            r = requests.post(
+                wf_url,
+                headers=GH_HEADERS,
+                json={"ref": "main", "inputs": {"target_id": prop_id, "apply_mode": apply_mode}},
+                timeout=10,
+            )
+            if r.status_code == 204:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Avviata azione ({apply_mode})!"})
+                tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore dispatch HTTP {r.status_code}"})
+        except Exception as e:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:120]}"})
+        return
+
     if action in ("rate_top", "rate_low"):
         rating = "top" if action == "rate_top" else "low"
         try:

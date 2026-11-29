@@ -16,6 +16,8 @@ AUTO_MERGEABLE_STATE_FILES = {
     "seen_comments.json",
     "ai_usage_log.json",
     "ai_quality_history.json",
+    "drive_social_proposals.json",
+    "drive_social_history.json",
     "translation_quality_history.json",
 }
 

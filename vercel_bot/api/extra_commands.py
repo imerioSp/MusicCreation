@@ -984,4 +984,41 @@ def handle_extra_command(text, chat_id, ctx):
         tg_post("sendMessage", {"chat_id": chat_id, "text": res_msg, "parse_mode": "HTML"})
         return True
 
+
+    # Drive Social Audit: verifica file su Drive per TikTok / IG Reels / YT Short
+    if cmd in ("/drivesocial", "/socialdrive"):
+        ok, code = _gh_dispatch(owner, repo, "drive_social_audit.yml", gh_headers)
+        if ok:
+            msg = (
+                "📁 <b>Verifica Social da Drive avviata!</b>\n"
+                "Sto scansionando <code>suno_viral_agent</code> e <code>Suno_Viral_Agent</code> "
+                "per proporre i video pubblicabili su TikTok, Instagram Reels e YouTube Shorts."
+            )
+        else:
+            msg = f"❌ Errore avvio <code>drive_social_audit.yml</code> (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
+    # YouTube Private Video Scheduler (>=24h) con supporto forza schedulazione
+    if cmd in ("/ytschedule", "/schedule", "/ytprivati"):
+        force_flag = "true" if any(k in arg.lower() for k in ("force", "forza", "auto", "subito")) else "false"
+        ok, code = _gh_dispatch(
+            owner,
+            repo,
+            "yt_schedule_audit.yml",
+            gh_headers,
+            inputs={"force_schedule": force_flag},
+        )
+        if ok:
+            mode_lbl = "⚡ FORZATA (applica subito >=24h)" if force_flag == "true" else "📅 Verifica & Proposta (>=24h)"
+            msg = (
+                f"📅 <b>Schedulazione Video Privati YouTube avviata</b>\n"
+                f"Modalità: <b>{mode_lbl}</b>\n"
+                f"<i>Tip: usa <code>/ytschedule force</code> per forzare subito la programmazione a ≥24h.</i>"
+            )
+        else:
+            msg = f"❌ Errore avvio <code>yt_schedule_audit.yml</code> (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
     return False

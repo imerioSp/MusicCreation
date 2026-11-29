@@ -3,6 +3,12 @@ name: Check & Propose Private Video Schedule (24h Gap)
 on:
   workflow_dispatch:
     inputs:
+      force_schedule:
+        description: "Forza subito la programmazione >=24h dei video privati (true/false)"
+        required: false
+        default: "false"
+        type: string
+    inputs:
       notify_if_empty:
         description: "Invia conferma su Telegram anche se non ci sono privati da programmare"
         required: false
@@ -37,7 +43,9 @@ jobs:
           YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
           YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
           NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || 'true' }}
-        run: python -u yt_schedule_audit.py
+        run: |
+          export FORCE_SCHEDULE="${{ github.event.inputs.force_schedule || 'false' }}"
+          python -u yt_schedule_audit.py
 
       - name: Commit schedule proposals
         run: |

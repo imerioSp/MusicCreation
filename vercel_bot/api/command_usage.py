@@ -41,6 +41,8 @@ COMMAND_CATALOG = [
     {"cmd": "ytplaylists", "cat": "yt", "short": "📂 YT Playlist", "desc": "Audit e riordino playlist YouTube", "menu_desc": "📂 Audit e riordino playlist YT", "quick": True},
     {"cmd": "ytstats", "cat": "yt", "short": "📊 YT Stats", "desc": "Metriche apprendimento YouTube Audit", "menu_desc": "📊 Metriche YouTube Audit", "quick": True},
     {"cmd": "socialaudit", "cat": "yt", "short": "📱 Social Audit", "desc": "Audit SEO Instagram & TikTok (Buffer)", "menu_desc": "📱 Audit SEO Instagram & TikTok", "quick": True},
+    {"cmd": "drivesocial", "category": "YouTube & Social", "desc": "Verifica file su Drive e pubblica/programma su TikTok, IG Reels e YT Short"},
+    {"cmd": "ytschedule", "category": "YouTube & Social", "desc": "Verifica video privati YouTube e forza schedulazione >=24h"},
     # Musica & Produzione
     {"cmd": "ideas", "cat": "music", "short": "💡 Nuove Idee", "desc": "Ricerca nuove idee virali", "menu_desc": "💡 Ricerca nuove idee virali", "quick": True},
     {"cmd": "genera", "cat": "music", "short": "⚡ Genera", "desc": "Genera brano al volo (canale | genere | prompt)", "menu_desc": "⚡ Genera brano al volo", "quick": False},
