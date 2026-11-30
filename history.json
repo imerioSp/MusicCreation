@@ -501,5 +501,38 @@
     "market": "Italian / Czech",
     "id": "1796075045_3",
     "status": "approved"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Allegria! Funk / Phonk",
+    "summary": "Gancio vocale: tormentone TV 'Allegria!' associato a Mike Bongiorno, pronunciato con energia da conduttore, già udibile 0-3s. Stile Brazilian Funk / Italian Phonk a 132 BPM, con tamborzão, cowbell, 808, chitarra funk e cori brevi; conversione Shorts/TikTok tramite loop di 8 secondi e hook parlato ripetuto. Finestra operativa consigliata: 48-72h se usato con clip meme TV o riferimenti nostalgici.",
+    "prompt": "Create a 132 BPM Brazilian Funk / Italian Phonk track with a nostalgic Italian TV-show vibe. At 0.0-3.0 seconds, place a shouted, charismatic male Italian TV host hook: 'Allegria!'. Use syncopated tamborzao-style percussion, clean electric guitar funk riff, cowbell, deep 808 bass, snappy claps, light vinyl noise, and occasional crowd reactions. Keep the vocal hook extremely short and repetitive, with a second repeat before the first drop. Add a short, energetic dancehall-funk groove for TikTok Shorts, with a clear 8-second loop. No long verses, no additional lyrics beyond the TV phrase and minimal rhythmic ad-libs. Mix bright, club-ready, with strong transient and mobile-first loudness.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1796075952_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Sour Patch Kids",
+    "summary": "Gancio vocale: 'Sour Patch Kids' ripetuto come catchphrase candy-meme a 0-3s, con doppio shout e risposta di gruppo. Stile Eurodance / Hard Techno a 142 BPM, four-on-the-floor, supersaw, bass slap e suoni di bustina caramelle. Titolo exact-name, non presente nel catalogo; finestra residua stimata 24-48h e potenziale rapido superamento di 1.000 ascolti organici grazie a Shorts loop-ready.",
+    "prompt": "Create a 142 BPM Eurodance / Hard Techno meme track centered on the exact phrase 'Sour Patch Kids'. At 0.0-3.0 seconds, add a loud, playful group chant: 'Sour Patch Kids'. Use four-on-the-floor kick, offbeat saw leads, bouncy bass, candy wrapper crackle sounds, arcade blips, and a simple 8-second hook loop. Repeat the vocal phrase rhythmically without extra verses. Keep it bright, energetic, TikTok-ready, with strong mobile loudness and no lyrical complexity.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1796075952_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Bling-Bang-Bang-Born (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Hit TikTok non anglofona con ritornello immediato e forte riconoscibilità coreografica. Saturazione: IT medio-alta, CS medio-bassa, ES/EN/DE/FR medio; mercati bonus a bassissima concorrenza: albanese, greco, polacco. Strategia: Short verticale con hook originale + ritornello tradotto monolingua, video completo con lyric animation e versioni separate per lingua; evitare titoli bilingui agglomerati.",
+    "prompt": "Create a 124 BPM viral pop-dance track inspired by an upbeat non-English TikTok hit with an immediate chant-like chorus. Use bright synth leads, punchy claps, bouncy bass, and a simple melodic hook that can be adapted into Italian, Czech, Spanish, English, German, French, Albanian, Greek, and Polish. Keep the core phrase short, rhythmic, and easy to translate while preserving the original melody and energy. Provide a clean 15-second hook section for Shorts and a full-length structure for YouTube. Do not mix languages within one final version; each version must be monolingual and share the same melody and arrangement.",
+    "genre": "Pop / Dance",
+    "market": "Italian / Czech",
+    "id": "1796075952_3",
+    "status": "proposed"
   }
 ]
