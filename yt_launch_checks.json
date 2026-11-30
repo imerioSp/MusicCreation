@@ -283,5 +283,19 @@
         "proposal_id": "exp48h_1795972976_13tVE9InYD8"
       }
     }
+  },
+  "0VhR4aRT5kw": {
+    "channel": "spim",
+    "title": "Bonito Bonito (Version Française) – Thiago Navarro (AI Cover)",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-11-30T02:22:39.668379+00:00",
+        "verdict": "breakout",
+        "views": 282,
+        "vpd": 44.27,
+        "median_vpd": 28.66,
+        "ratio_pct": 154
+      }
+    }
   }
 }
