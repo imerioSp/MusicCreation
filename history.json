@@ -468,5 +468,38 @@
     "market": "Italian / Czech",
     "id": "1795990107_3",
     "status": "approved"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Chi Mi Ha Visto Funk / Phonk",
+    "summary": "Trend emergente su TikTok/Shorts con frase cult TV 'Chi mi ha visto?' usata come call-and-response; hook vocale urlato nei primi 0-3s, risposta corale, bass groove Brazilian Funk 132 BPM e cowbell phonk. Finestra 48-72h per convertirla in Spotify; tema non presente nel catalogo, evita ripetizioni di Aò/Saluta Antonio. Titolo SEO exact-name.",
+    "prompt": "Create a short viral Italian Brazilian Funk / Phonk track titled 'Chi Mi Ha Visto Funk / Phonk'. Start immediately at 0-3 seconds with a loud, recognizable Italian TV catchphrase vocal chop: 'Chi mi ha visto?' followed by a crowd response 'Eccolo!'. Use 132 BPM, four-on-floor Brazilian funk rhythm, deep 808 bass, phonk cowbell, crisp hi-hats, claps, and a repetitive hypnotic hook. Keep vocals in Italian only. Structure: 0-3s hook, 3-15s call-and-response, 15-30s drop with aggressive bass. Make it TikTok Shorts-ready, clean mix, no intro, high energy, funny meme vibe.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1796075045_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Nerds",
+    "summary": "Exact-name snack brainrot 'Nerds' in trend TikTok con clip di caramelle colorate e frase ripetuta; 142 BPM Eurodance/Meme Dance, hook 'Nerds, Nerds' a 0-2s, 18s ultra-orecchiabile. Finestra residua 4-6 giorni, non presente nel catalogo, facile superamento 1.000 ascolti organici. Titolo identico alla query, no format misti.",
+    "prompt": "Create a short viral meme Eurodance / Meme Dance track titled 'Nerds'. Use 142 BPM, four-on-floor kick, bright supersaw chords, punchy 808 bass, snappy claps, glitchy candy-like sound effects. The vocal hook must repeat 'Nerds, Nerds' immediately from 0-2 seconds, simple and repetitive, in English. Add a short 15-20 second TikTok-ready structure: hook, drop, hook. Clean, loud, funny, high-energy, no intro, no generic food lyrics, exact-name candy meme.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1796075045_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Ma Meilleure Ennemie (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Hit non anglofona con ritornello immediato e alta riconoscibilità; adattamento AI monolingua separato per IT e CS come priorità, poi ES/EN/DE/FR. Saturazione: IT/CS bassa su questo titolo, FR/EN media, DE/ES medio-bassa; mercati bonus PL/EL/SQ bassissima concorrenza. Short 15s con hook + video completo 1:30; evita titoli bilingui agglomerati, usa il formato exact-title con suffisso multilingua.",
+    "prompt": "Create a multilingual AI adaptation of the viral French pop/dance song 'Ma Meilleure Ennemie'. Keep the original melody and immediate chorus hook, but generate six separate monolingual versions: Italian, Czech, Spanish, English, German, French. Prioritize natural singable Italian and Czech vocals; preserve rhythm, 124 BPM, bright pop/dance production, four-on-floor drums, catchy synth hook, clear lead vocal. Produce a 15-second Short cut with the chorus hook at 0-3 seconds and a full 1:30 video version. Do not mix languages in one track; keep each version monolingual. Title format: original title plus (AI Multilingual Version: IT/CS/ES/EN/DE/FR).",
+    "genre": "Pop / Dance",
+    "market": "Italian / Czech",
+    "id": "1796075045_3",
+    "status": "proposed"
   }
 ]
