@@ -291,7 +291,7 @@ def main():
 
             privs, latest_pub = fetch_channel_schedule_snapshot(youtube)
             tz = smart_scheduler.resolve_timezone("Italian")
-            yt_sched_info = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+            yt_sched_info = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
             plan = plan_channel_private_schedule(
                 channel_key,
                 privs,

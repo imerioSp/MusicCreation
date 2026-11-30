@@ -236,7 +236,7 @@ def _resolve_safe_publish_at(
     """Verifica che publishAt sia futuro e distante >=24h dagli altri video programmati; altrimenti ricalcola lo slot."""
     now_utc = datetime.now(timezone.utc)
     tz = smart_scheduler.resolve_timezone(market or "Italian")
-    sched_info = smart_scheduler.analyze_youtube_channel_schedule(yt, tz)
+    sched_info = smart_scheduler.analyze_youtube_channel_schedule(yt, tz=tz)
     booked_yt = list(sched_info.get("booked_datetimes") or [])
 
     cand_dt = smart_scheduler.parse_utc_iso(proposed_publish_at)
