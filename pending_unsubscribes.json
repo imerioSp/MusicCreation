@@ -1119,15 +1119,15 @@
   },
   {
     "id": "u_1796068879_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio91@gmail.com",
     "sender_name": "Namirial",
     "sender_email": "promozione@shop.namirial.it",
     "sample_subject": "Cyber Monday: il -30% continua ancora per oggi! ⏰",
     "reason": "Promo Cyber Monday -30% non richiesta.",
-    "unsubscribe_url": "https://zc1.maillist-manage.eu/ua/optout?od=3z4ee7b39f4bfee50674f2f3ecff7921c9&rd=1319b0c1205876e3&sd=1319b0c1205515fe&n=124296e01ce36f",
-    "unsubscribe_mailto": "mailto:leave_20103945614+1319b0c1205876e3_1319b0c1205515fe@eu.zcsend.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
