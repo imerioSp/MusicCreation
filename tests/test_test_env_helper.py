@@ -6,9 +6,35 @@ from unittest.mock import patch
 from tests.support import _test_env
 from tests.support._test_env import (
     _DEFAULT_TEST_ENV,
+    _setdefault_non_empty,
     ensure_vercel_bot_on_path,
     install_test_env,
 )
+
+
+class TestSetdefaultNonEmpty(unittest.TestCase):
+    def test_sets_value_when_variable_is_absent(self):
+        with patch.dict(os.environ, {}, clear=True):
+            _setdefault_non_empty("CUSTOM_TEST_VAR", "fallback")
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "fallback")
+
+    def test_sets_value_when_variable_is_empty(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = ""
+            _setdefault_non_empty("CUSTOM_TEST_VAR", "fallback")
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "fallback")
+
+    def test_sets_value_when_variable_is_whitespace_only(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = " \t\n "
+            _setdefault_non_empty("CUSTOM_TEST_VAR", "fallback")
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "fallback")
+
+    def test_preserves_existing_non_empty_value(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = "already-set"
+            _setdefault_non_empty("CUSTOM_TEST_VAR", "fallback")
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "already-set")
 
 
 class TestTestEnvHelper(unittest.TestCase):
