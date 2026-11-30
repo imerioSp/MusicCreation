@@ -540,7 +540,7 @@
   },
   {
     "id": "m_1796068922_3",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796068922,
     "spotify_url": "https://open.spotify.com/album/6nwsA3ubVo4QJQ0c3fRnJi",
     "sender_account": "itphonk0@gmail.com",
@@ -557,6 +557,10 @@
       "message_id": "1a22b1c12ef8f1b7",
       "filename": "distrokid_promocard_WE_ARE_BROTHERS_IN_A_PERFECT_WORLD_%28FUNK%29.jpg",
       "attachment_id": "ANGjdJ-V2oOU0WgnbdGnvLYpxVkpcmvogGwWktvDAb16T8yRrhFzRxbJP-_Tt4ukoUKgPOhgroWzoXYh2WurDhAboJ3Wq34lKKSLJLe8IpcYImVzp3WIt2VFL1BL0haFysvzm1OV_qDg5SMwIys6Z9zx-E4gPtuUYd4pkuCRG236KBCEIBngT3WB4HKDJcSvisVKyNja10vBxinklIVUsUjr0UpZr1VwWMoR14vuma7R9SoP0ZD_LYWi0FOE-HfrYHb5MhWhyCFG2t42IidXMUrsmMwH7DroIxf8acqX7JqDrezDEiobybFPABVGCiwBL04qyBc-ZZ2v5UFjd8eAQZ9FyjpFGCOO022GK1FM-3eI8jNXpIVCFB_DblZ-GBP0g5DVD4-UofaE41ZbMPj2"
-    }
+    },
+    "sent_at": 1796069378,
+    "gmail_message_id": "1a22e13c9362d493",
+    "gmail_thread_id": "1a22e13c9362d493",
+    "rfc_message_id": "<179606937738.2423.1454065505794966976@gmail.com>"
   }
 ]
