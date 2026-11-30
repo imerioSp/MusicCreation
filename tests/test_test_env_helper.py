@@ -31,6 +31,12 @@ class TestTestEnvHelper(unittest.TestCase):
             self.assertEqual(os.environ["TELEGRAM_TOKEN"], _DEFAULT_TEST_ENV["TELEGRAM_TOKEN"])
             self.assertEqual(os.environ["TELEGRAM_CHAT_ID"], _DEFAULT_TEST_ENV["TELEGRAM_CHAT_ID"])
 
+    def test_install_overrides_whitespace_only_env_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["TELEGRAM_TOKEN"] = "   "
+            install_test_env()
+            self.assertEqual(os.environ["TELEGRAM_TOKEN"], _DEFAULT_TEST_ENV["TELEGRAM_TOKEN"])
+
     def test_install_accepts_extra_defaults(self):
         with patch.dict(os.environ, {}, clear=True):
             install_test_env({"CUSTOM_TEST_VAR": "custom"})
