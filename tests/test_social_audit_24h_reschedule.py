@@ -1,6 +1,10 @@
 import unittest
 from unittest.mock import patch
 
+from tests.support._test_env import install_test_env
+
+install_test_env()
+
 import social_audit as sa
 
 
@@ -35,6 +39,81 @@ class TestSocialAudit24hReschedule(unittest.TestCase):
         self.assertEqual(applied_calls, [("p_too_soon", "2026-12-03T18:00:00Z")])
         self.assertEqual(posts[1]["due_at"], "2026-12-03T18:00:00Z")
         self.assertEqual(posts[1]["previous_due_at"], "2026-12-02T06:00:00Z")
+
+        booked = mock_sched.call_args.kwargs["booked_datetimes_utc"]
+        self.assertNotIn(
+            sa.smart_scheduler.parse_utc_iso("2026-12-02T06:00:00Z"),
+            booked,
+        )
+
+    @patch("smart_scheduler.compute_best_schedule")
+    def test_falls_back_when_scheduler_returns_slot_too_close(self, mock_sched):
+        mock_sched.return_value = ("2026-12-02T07:00:00Z", "Mer 02/12 08:00 CET")
+        posts = [
+            {"post_id": "p_base", "due_at": "2026-12-01T18:00:00Z"},
+            {"post_id": "p_too_soon", "due_at": "2026-12-02T06:00:00Z"},
+        ]
+        applied_calls = []
+
+        def _fake_update(pid: str, new_iso: str):
+            applied_calls.append((pid, new_iso))
+            return True, new_iso
+
+        actions = sa.enforce_24h_gap_on_scheduled_posts(posts, update_fn=_fake_update)
+
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0]["new_due_at"], "2026-12-02T18:00:00Z")
+        self.assertEqual(applied_calls, [("p_too_soon", "2026-12-02T18:00:00Z")])
+
+    @patch("smart_scheduler.compute_best_schedule", side_effect=RuntimeError("boom"))
+    def test_falls_back_when_scheduler_raises(self, mock_sched):
+        posts = [
+            {"post_id": "p_base", "due_at": "2026-12-01T18:00:00Z"},
+            {"post_id": "p_too_soon", "due_at": "2026-12-02T06:00:00Z"},
+        ]
+        applied_calls = []
+
+        def _fake_update(pid: str, new_iso: str):
+            applied_calls.append((pid, new_iso))
+            return True, new_iso
+
+        actions = sa.enforce_24h_gap_on_scheduled_posts(posts, update_fn=_fake_update)
+
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0]["new_due_at"], "2026-12-02T18:00:00Z")
+        self.assertEqual(applied_calls, [("p_too_soon", "2026-12-02T18:00:00Z")])
+
+    @patch("smart_scheduler.compute_best_schedule")
+    def test_reports_failed_update_without_mutating_post(self, mock_sched):
+        mock_sched.return_value = ("2026-12-03T18:00:00Z", "Gio 03/12 19:00 CET")
+        posts = [
+            {"post_id": "p_base", "due_at": "2026-12-01T18:00:00Z"},
+            {"post_id": "p_too_soon", "due_at": "2026-12-02T06:00:00Z"},
+        ]
+
+        actions = sa.enforce_24h_gap_on_scheduled_posts(
+            posts,
+            update_fn=lambda _pid, _iso: (False, "errore buffer"),
+        )
+
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0]["status"], "failed:errore buffer")
+        self.assertEqual(posts[1]["due_at"], "2026-12-02T06:00:00Z")
+        self.assertNotIn("previous_due_at", posts[1])
+
+    def test_returns_empty_with_less_than_two_dated_posts(self):
+        posts = [
+            {"post_id": "p_base", "due_at": "2026-12-01T18:00:00Z"},
+            {"post_id": "p_no_date", "due_at": ""},
+        ]
+        self.assertEqual(sa.enforce_24h_gap_on_scheduled_posts(posts), [])
+
+    @patch("social_audit.nb.buffer_graphql")
+    def test_update_buffer_post_due_at_rejects_empty_response(self, mock_gql):
+        mock_gql.return_value = {"updatePost": {}}
+        ok, detail = sa._update_buffer_post_due_at("p_1", "2026-12-03T18:00:00Z")
+        self.assertFalse(ok)
+        self.assertIn("vuota", detail)
 
 
 if __name__ == "__main__":

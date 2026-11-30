@@ -3,7 +3,7 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from google import genai
@@ -13,6 +13,7 @@ import requests
 
 import ai_config
 import notify_buffer as nb
+import smart_scheduler
 from core_utils import clip_text, load_json, save_json
 from state_paths import state_path
 from usage_tracker import RunUsageTracker
@@ -184,21 +185,6 @@ def fetch_buffer_scheduled_posts(org_id: str, channel_id: str, limit: int = 20) 
         return []
 
 
-def _parse_scheduled_dt_utc(raw_due: str):
-    from datetime import datetime, timezone
-
-    s = str(raw_due or "").strip()
-    if not s:
-        return None
-    try:
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc)
-    except ValueError:
-        return None
-
-
 def _update_buffer_post_due_at(post_id: str, new_due_iso: str) -> tuple[bool, str]:
     """Aggiorna il campo dueAt di un post schedulato su Buffer via GraphQL."""
     if not post_id or not new_due_iso:
@@ -227,6 +213,8 @@ def _update_buffer_post_due_at(post_id: str, new_due_iso: str) -> tuple[bool, st
         upd = res.get("updatePost") or {}
         if upd.get("message"):
             return False, str(upd["message"])[:140]
+        if not upd.get("post"):
+            return False, "risposta updatePost vuota"
         return True, new_due_iso
     except Exception as exc:
         return False, str(exc)[:140]
@@ -252,11 +240,11 @@ def enforce_24h_gap_on_scheduled_posts(
     updater = update_fn or _update_buffer_post_due_at
     gap_sec = max(1.0, float(min_gap_hours)) * 3600.0
 
-    dated: list[tuple[Any, dict]] = []
+    dated: list[tuple[datetime, dict]] = []
     for sp in scheduled_posts:
         if not isinstance(sp, dict):
             continue
-        dt_u = _parse_scheduled_dt_utc(sp.get("due_at") or sp.get("dueAt") or "")
+        dt_u = smart_scheduler.parse_utc_iso(sp.get("due_at") or sp.get("dueAt") or "")
         if dt_u is not None:
             dated.append((dt_u, sp))
 
@@ -271,23 +259,24 @@ def enforce_24h_gap_on_scheduled_posts(
         cur_dt, sp = dated[idx]
         prev_dt = booked_utc[idx - 1]
         if (cur_dt - prev_dt).total_seconds() < gap_sec:
-            import smart_scheduler
-
-            new_iso, new_lbl = smart_scheduler.compute_best_schedule(
-                platform=platform,
-                artist=artist,
-                market=market,
-                now_utc=prev_dt,
-                min_lead_hours=min_gap_hours,
-                not_before_utc=prev_dt,
-                booked_datetimes_utc=booked_utc,
-                min_gap_hours=min_gap_hours,
-            )
-            new_dt = _parse_scheduled_dt_utc(new_iso)
+            other_booked = [b for j, b in enumerate(booked_utc) if j != idx]
+            try:
+                new_iso, new_lbl = smart_scheduler.compute_best_schedule(
+                    platform=platform,
+                    artist=artist,
+                    market=market,
+                    now_utc=prev_dt,
+                    min_lead_hours=min_gap_hours,
+                    not_before_utc=prev_dt,
+                    booked_datetimes_utc=other_booked,
+                    min_gap_hours=min_gap_hours,
+                )
+            except Exception as exc:
+                print(f"[SocialAudit 24h] Scheduler fallito per {sp.get('post_id') or sp.get('id')}: {exc}")
+                new_iso, new_lbl = "", ""
+            new_dt = smart_scheduler.parse_utc_iso(new_iso)
             if new_dt is None or (new_dt - prev_dt).total_seconds() < gap_sec:
-                from datetime import timedelta
-
-                new_dt = prev_dt + timedelta(hours=min_gap_hours)
+                new_dt = prev_dt + timedelta(seconds=gap_sec)
                 new_iso = new_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
                 new_lbl = new_iso
 
@@ -559,8 +548,8 @@ def main():
 
             resched_24h = enforce_24h_gap_on_scheduled_posts(
                 scheduled_posts,
-                artist=str(locals().get("artist_name") or locals().get("artist") or locals().get("ch_key") or "spim ai project"),
-                platform=str(locals().get("plat") or locals().get("service") or "instagram"),
+                artist=artist,
+                platform=plat,
                 market="Italian",
                 min_gap_hours=24.0,
             )
