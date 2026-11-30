@@ -1132,15 +1132,15 @@
   },
   {
     "id": "u_1796068879_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio91@gmail.com",
     "sender_name": "Plenitude On The Road",
     "sender_email": "noreply@mail.emob.eniplenitude.com",
     "sample_subject": " Power Week: ricarica e ottieni 1500 Power Coin e 20 Energy Star ",
     "reason": "Promo fedeltà/mobilità Power Week non operativa.",
-    "unsubscribe_url": "https://web.emob.eniplenitude.com/hs/subscription-preferences/v2/unsubscribe-all?data=aM2L-Qv3ZWRrW7KNmJw2VtXqJW8-WBnq36XgN8N5JlXwGW08wDW4crHQ18x5MNbVbSKD560wRnXW22xs_y49hy7yW7x4CG32ySk5JVFbqlw7j1t18W8LN0Pk51LBf5W3bZswd3X0xdjVKxN7Z7lM4hc0",
-    "unsubscribe_mailto": "mailto:1axcp6siigwnmpkeh107ey0heoim8w84gvpsqz-imerio91=gmail.com@bf02x.hubspotemail.net?subject=unsubscribe",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
