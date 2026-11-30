@@ -618,6 +618,82 @@ def main():
     save_json(PROPOSALS_FILE, proposals)
     _UT.log_and_persist()
     print(f"[SocialAudit] Completato: generate {len(created)} modifiche automatiche in coda.")
+    total_verified = sum(
+        1 for item in proposals
+        if isinstance(item, dict) and item.get("status") == "applied" and item.get("published_verified")
+    )
+    channels_scanned = len({
+        (item.get("channel"), item.get("platform"))
+        for item in proposals
+        if isinstance(item, dict) and item.get("channel") and item.get("platform")
+    })
+    send_social_audit_summary(
+        proposals=proposals,
+        new_proposals=created,
+        verified_count=total_verified,
+        channels_scanned=channels_scanned,
+    )
+
+
+
+def _post_tg_summary(text: str) -> None:
+    token = os.getenv("TELEGRAM_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id or not text:
+        return
+    try:
+        import requests
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={
+                "chat_id": chat_id,
+                "text": text[:3900],
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
+            timeout=15,
+        )
+    except Exception as e:
+        print(f"[SocialAudit] Invio report Telegram fallito: {e}")
+
+
+def send_social_audit_summary(
+    *,
+    proposals: list[dict],
+    new_proposals: list[dict],
+    verified_count: int = 0,
+    channels_scanned: int = 0,
+) -> str:
+    pending = [x for x in proposals if isinstance(x, dict) and x.get("status") == "pending"]
+    deltas = [
+        int(x.get("seo_delta") or 0)
+        for x in proposals
+        if isinstance(x, dict) and x.get("status") == "applied" and x.get("seo_delta") is not None
+    ]
+    avg_delta = f"{sum(deltas) / len(deltas):+.1f}" if deltas else "n/d"
+
+    lines = [
+        "📊 <b>Riepilogo Social Audit (Instagram &amp; TikTok)</b>",
+        f"• Canali/piattaforme scansionati: <b>{channels_scanned}</b>",
+        f"• Nuove proposte SEO create: <b>{len(new_proposals)}</b>",
+        f"• Post verificati pubblicati su Buffer: <b>{verified_count}</b>",
+        f"• Proposte in attesa (/pending): <b>{len(pending)}</b>",
+        f"• Delta SEO medio post applicati: <b>{avg_delta}</b>",
+    ]
+
+    if new_proposals:
+        lines.append("")
+        lines.append("<b>Dettaglio nuove proposte:</b>")
+        for item in new_proposals[:6]:
+            ch = html.escape(str(item.get("channel") or ""))
+            plat = html.escape(str(item.get("platform") or "").upper())
+            cur_s = (item.get("current") or {}).get("seo_score", "?")
+            hook = html.escape(str(((item.get("proposed") or {}).get("hook_preview") or ""))[:60])
+            lines.append(f"• <code>{ch}/{plat}</code> (SEO {cur_s}): {hook}")
+
+    report_text = "\n".join(lines)
+    _post_tg_summary(report_text)
+    return report_text
 
 
 if __name__ == "__main__":
