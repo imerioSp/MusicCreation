@@ -169,12 +169,7 @@ def send_to_telegram(idea):
         "text": text[:3900],
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
-        "reply_markup": {
-            "inline_keyboard": [[
-                {"text": "✅ Approva e Genera", "callback_data": f"approve:{idea['id']}"},
-                {"text": "❌ Scarta", "callback_data": f"reject:{idea['id']}"}
-            ]]
-        }
+        "reply_markup": build_idea_reply_markup(idea)
     }
     r = requests.post(url, json=payload, timeout=15)
     r.raise_for_status()
