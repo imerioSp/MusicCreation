@@ -39,10 +39,12 @@ def install_test_env(extra=None) -> None:
     variabili specifiche di una singola suite.
     """
     for key, value in _DEFAULT_TEST_ENV.items():
-        os.environ.setdefault(key, value)
+        if not os.environ.get(key, "").strip():
+            os.environ[key] = value
     if extra:
         for key, value in extra.items():
-            os.environ.setdefault(key, value)
+            if not os.environ.get(key, "").strip():
+                os.environ[key] = value
 
 
 def ensure_vercel_bot_on_path() -> None:
