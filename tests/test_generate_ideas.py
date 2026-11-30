@@ -1,3 +1,10 @@
+"""Test del markup standard e dell'invio Telegram delle idee generiche.
+
+Il markup delle idee di traduzione e il relativo wiring webhook restano
+volutamente in ``test_translation_autonomous.py`` per mantenere i due ambiti
+separati e isolati.
+"""
+
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -9,6 +16,21 @@ import generate_ideas as gi
 
 
 class TestGenerateIdeas(unittest.TestCase):
+    def test_build_idea_reply_markup_standard_buttons(self):
+        idea = {"id": "42_1", "channel": "ItPhonk"}
+        markup = gi.build_idea_reply_markup(idea)
+        self.assertEqual(
+            markup,
+            {
+                "inline_keyboard": [
+                    [
+                        {"text": "✅ Approva e Genera", "callback_data": "approve:42_1"},
+                        {"text": "❌ Scarta", "callback_data": "reject:42_1"},
+                    ]
+                ]
+            },
+        )
+
     def test_parse_json_clean_and_markdown(self):
         raw = '```json\n[{"title": "Test Song", "genre": "Phonk"}]\n```'
         parsed = gi.parse_json_response(raw)

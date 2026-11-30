@@ -1,5 +1,10 @@
+"""Test del markup traduzioni, del routing webhook e del wiring Telegram.
+
+Il markup standard delle idee generiche resta volutamente in
+``test_generate_ideas.py`` per mantenere i due ambiti separati e isolati.
+"""
+
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,8 +13,10 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 from PIL import Image
 
-os.environ["TESTING"] = "1"
-os.environ["FREE_AI_ROUTER_ENABLED"] = "0"
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
+
+install_test_env({"FREE_AI_ROUTER_ENABLED": "0"})
+ensure_vercel_bot_on_path()
 
 import lyric_visualizer as lv
 import translate_song_autonomous as tsa
@@ -143,6 +150,35 @@ class TestAutonomousTranslationAndVisualizer(unittest.TestCase):
             self.assertIn("lines_too_long_for_overlay", issues)
             self.assertIn("audio_too_short", issues)
             self.assertLess(score, 50.0)
+
+
+
+    def test_send_to_telegram_uses_dual_buttons_for_translation_ideas(self):
+        import generate_ideas as gi
+
+        idea = {
+            "id": "999_3",
+            "channel": "spim ai project (Traduzioni)",
+            "priority": "ALTA",
+            "title": "Baile Inolvidable (IT)",
+            "genre": "Pop / Dance",
+            "market": "Italian",
+            "summary": "Hit virale da tradurre",
+            "prompt": "Upbeat pop dance 128 BPM",
+        }
+        fake_resp = MagicMock()
+        fake_resp.raise_for_status.return_value = None
+        with patch.object(gi.requests, "post", return_value=fake_resp) as m_post:
+            gi.send_to_telegram(idea)
+        sent_payload = m_post.call_args.kwargs["json"]
+        cbs = [
+            b["callback_data"]
+            for row in sent_payload["reply_markup"]["inline_keyboard"]
+            for b in row
+        ]
+        self.assertIn("approve_grok:999_3", cbs)
+        self.assertIn("approve_auto:999_3", cbs)
+        self.assertIn("reject:999_3", cbs)
 
 
 if __name__ == "__main__":
