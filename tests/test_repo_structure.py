@@ -89,6 +89,74 @@ class TestWorkflowDispatchStructure(unittest.TestCase):
                 )
 
 
+class TestWorkflowPythonSetupConsistency(unittest.TestCase):
+    """Guardia per l'opzione B: setup Python esplicito e allineato nei workflow.
+
+    I blocchi restano duplicati di proposito (diff leggibili, zero indirezioni),
+    ma versione dell'action e della runtime Python non devono divergere.
+    """
+
+    def _workflows_with_setup_python(self):
+        for wf in sorted(WORKFLOWS_DIR.glob("*.yml")):
+            content = wf.read_text(encoding="utf-8")
+            if "actions/setup-python@" in content:
+                yield wf, content
+
+    def test_setup_python_is_explicit_in_every_workflow(self):
+        found = False
+        for wf, content in self._workflows_with_setup_python():
+            found = True
+            with self.subTest(workflow=wf.name):
+                self.assertNotRegex(
+                    content,
+                    r"uses:\s*\./\.github/actions/",
+                    f"{wf.name} deve mantenere il setup Python esplicito (opzione B)",
+                )
+        self.assertTrue(found, "Nessun workflow usa actions/setup-python")
+
+    def test_setup_python_action_version_is_consistent(self):
+        refs = {}
+        for wf, content in self._workflows_with_setup_python():
+            versions = re.findall(r"actions/setup-python@([^\s#]+)", content)
+            with self.subTest(workflow=wf.name):
+                self.assertEqual(
+                    len(versions),
+                    1,
+                    f"{wf.name} deve avere un solo step actions/setup-python",
+                )
+            refs[wf.name] = versions[0]
+
+        distinct = set(refs.values())
+        self.assertEqual(
+            len(distinct),
+            1,
+            f"Versioni actions/setup-python divergenti tra i workflow: {sorted(distinct)}",
+        )
+        version = distinct.pop()
+        self.assertRegex(version, r"^v\d+$", f"Riferimento setup-python non valido: {version}")
+        self.assertGreaterEqual(
+            int(version[1:]),
+            7,
+            f"actions/setup-python troppo vecchio: {version}",
+        )
+
+    def test_python_version_is_consistent(self):
+        versions = {}
+        for wf, content in self._workflows_with_setup_python():
+            match = re.search(r"python-version:\s*[\"']?([^\"'\s]+)", content)
+            with self.subTest(workflow=wf.name):
+                self.assertIsNotNone(match, f"Manca python-version in {wf.name}")
+            versions[wf.name] = match.group(1)
+
+        distinct = set(versions.values())
+        self.assertEqual(
+            len(distinct),
+            1,
+            f"Versioni Python divergenti tra i workflow: {sorted(distinct)}",
+        )
+        self.assertEqual(distinct.pop(), "3.12")
+
+
 class TestWorkflowConcurrencyLimits(unittest.TestCase):
     def test_all_workflows_have_short_safe_concurrency_group(self):
         workflows = sorted(WORKFLOWS_DIR.glob("*.yml"))
