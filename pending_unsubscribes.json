@@ -1106,15 +1106,15 @@
   },
   {
     "id": "u_1796068879_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio91@gmail.com",
     "sender_name": "Chargemap",
     "sender_email": "hello@chargemap.com",
     "sample_subject": "Il Cyber Monday sta per finire ⏰",
     "reason": "Promo Cyber Monday/-33% Pass non operativa; mantenere solo comunicazioni essenziali.",
-    "unsubscribe_url": "https://mail.useinsider.com/user/v1/scu/chargemap/journey/17035/510e22dd-fa41-4d0a-ab96-9799c5f18c45",
-    "unsubscribe_mailto": "mailto:unsubscribe@useinsider.com?subject=unsubscribe_from||aHR0cHM6Ly9tYWlsLnVzZWluc2lkZXIuY29tL3VzZXIvdjEvc2N1L2NoYXJnZW1hcC9qb3VybmV5LzE3MDM1LzUxMGUyMmRkLWZhNDEtNGQwYS1hYjk2LTk3OTljNWYxOGM0NQ==",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
