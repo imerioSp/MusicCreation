@@ -38,6 +38,14 @@
         "vpd": 42.79,
         "median_vpd": 4.15,
         "ratio_pct": 1031
+      },
+      "7d": {
+        "checked_at": "2026-11-30T21:52:31.432154+00:00",
+        "verdict": "on_track",
+        "views": 149,
+        "vpd": 24.1,
+        "median_vpd": 4.04,
+        "ratio_pct": 597
       }
     }
   },
@@ -295,6 +303,50 @@
         "vpd": 44.27,
         "median_vpd": 28.66,
         "ratio_pct": 154
+      }
+    }
+  },
+  "NpGsBP3FRso": {
+    "channel": "spim",
+    "title": "Buldak Carbonara (90s Eurodance Rave) – spim",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-11-30T21:52:31.432154+00:00",
+        "verdict": "underperforming",
+        "views": 17,
+        "vpd": 8.18,
+        "median_vpd": 27.45,
+        "ratio_pct": 30,
+        "proposal_id": "exp48h_1796075551_NpGsBP3FRso"
+      }
+    }
+  },
+  "fO_Ezo-ZwQE": {
+    "channel": "itphonk",
+    "title": "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-11-30T21:52:31.432154+00:00",
+        "verdict": "on_track",
+        "views": 50,
+        "vpd": 21.87,
+        "median_vpd": 5.53,
+        "ratio_pct": 395
+      }
+    }
+  },
+  "7gOAwkybRcQ": {
+    "channel": "spim",
+    "title": "Swedish Candy (90s Eurodance Anthem) – spim AI",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-11-30T21:52:31.432154+00:00",
+        "verdict": "underperforming",
+        "views": 6,
+        "vpd": 0.91,
+        "median_vpd": 27.45,
+        "ratio_pct": 3,
+        "proposal_id": "exp7d_1796075551_7gOAwkybRcQ"
       }
     }
   }
