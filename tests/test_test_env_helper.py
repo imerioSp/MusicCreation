@@ -37,6 +37,18 @@ class TestTestEnvHelper(unittest.TestCase):
             self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "custom")
             self.assertEqual(os.environ["GITHUB_TOKEN"], "ghp_test")
 
+    def test_install_overrides_empty_extra_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = ""
+            install_test_env({"CUSTOM_TEST_VAR": "custom"})
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "custom")
+
+    def test_install_keeps_non_empty_extra_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = "already-set"
+            install_test_env({"CUSTOM_TEST_VAR": "custom"})
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "already-set")
+
     def test_ensure_vercel_bot_on_path_is_idempotent(self):
         vercel_path = str(_test_env.VERCEL_BOT_DIR)
         with patch.object(sys, "path", [p for p in sys.path if p != vercel_path]):
