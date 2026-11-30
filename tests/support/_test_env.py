@@ -34,15 +34,21 @@ _DEFAULT_TEST_ENV = {
 def install_test_env(extra=None) -> None:
     """Imposta le variabili d'ambiente minime per i test.
 
-    Usa ``setdefault`` per non sovrascrivere valori già configurati
-    dall'ambiente o da altri helper. ``extra`` permette di aggiungere
-    variabili specifiche di una singola suite.
+    Non sovrascrive valori già configurati dall'ambiente o da altri helper,
+    ma considera "mancanti" anche le variabili presenti ma vuote: alcune CI
+    esportano ``TELEGRAM_TOKEN=""`` e con un semplice ``setdefault`` i moduli
+    leggerebbero stringhe vuote facendo fallire i test in modo spurio.
+    ``extra`` permette di aggiungere variabili specifiche di una singola suite.
     """
+    def _set_if_missing(key: str, value: str) -> None:
+        if not os.environ.get(key, "").strip():
+            os.environ[key] = value
+
     for key, value in _DEFAULT_TEST_ENV.items():
-        os.environ.setdefault(key, value)
+        _set_if_missing(key, value)
     if extra:
         for key, value in extra.items():
-            os.environ.setdefault(key, value)
+            _set_if_missing(key, value)
 
 
 def ensure_vercel_bot_on_path() -> None:
