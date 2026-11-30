@@ -189,35 +189,42 @@ def _update_buffer_post_due_at(post_id: str, new_due_iso: str) -> tuple[bool, st
     """Aggiorna il campo dueAt di un post schedulato su Buffer via GraphQL."""
     if not post_id or not new_due_iso:
         return False, "post_id o new_due_iso mancante"
-    mutation = """
-    mutation UpdateScheduledPost($input: UpdatePostInput!) {
-      updatePost(input: $input) {
-        ... on PostActionSuccess {
-          post {
-            id
-            dueAt
-          }
-        }
-        ... on MutationError {
-          message
-        }
-      }
-    }
-    """
-    try:
-        res = nb.buffer_graphql(
-            mutation,
-            {"input": {"id": post_id, "dueAt": new_due_iso}},
-            retries=2,
-        )
-        upd = res.get("updatePost") or {}
+
+    last_err = "risposta updatePost vuota"
+    for input_type, field in (("EditPostInput", "editPost"), ("UpdatePostInput", "updatePost")):
+        mutation = f"""
+        mutation UpdateScheduledPost($input: {input_type}!) {{
+          {field}(input: $input) {{
+            ... on PostActionSuccess {{
+              post {{
+                id
+                dueAt
+              }}
+            }}
+            ... on MutationError {{
+              message
+            }}
+          }}
+        }}
+        """
+        try:
+            res = nb.buffer_graphql(
+                mutation,
+                {"input": {"id": post_id, "dueAt": new_due_iso}},
+                retries=2,
+            )
+        except Exception as exc:
+            last_err = str(exc)[:140]
+            continue
+        upd = res.get(field) or {}
         if upd.get("message"):
-            return False, str(upd["message"])[:140]
+            last_err = str(upd["message"])[:140]
+            continue
         if not upd.get("post"):
-            return False, "risposta updatePost vuota"
+            last_err = "risposta updatePost vuota"
+            continue
         return True, new_due_iso
-    except Exception as exc:
-        return False, str(exc)[:140]
+    return False, last_err
 
 
 def enforce_24h_gap_on_scheduled_posts(
@@ -275,8 +282,10 @@ def enforce_24h_gap_on_scheduled_posts(
                 print(f"[SocialAudit 24h] Scheduler fallito per {sp.get('post_id') or sp.get('id')}: {exc}")
                 new_iso, new_lbl = "", ""
             new_dt = smart_scheduler.parse_utc_iso(new_iso)
-            if new_dt is None or (new_dt - prev_dt).total_seconds() < gap_sec:
+            if new_dt is None or any(abs((new_dt - b).total_seconds()) < gap_sec for b in other_booked):
                 new_dt = prev_dt + timedelta(seconds=gap_sec)
+                while any(abs((new_dt - b).total_seconds()) < gap_sec for b in other_booked):
+                    new_dt += timedelta(seconds=gap_sec)
                 new_iso = new_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
                 new_lbl = new_iso
 
