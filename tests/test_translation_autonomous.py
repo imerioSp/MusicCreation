@@ -1,5 +1,10 @@
+"""Test del markup traduzioni, del routing webhook e del wiring Telegram.
+
+Il markup standard delle idee generiche resta volutamente in
+``test_generate_ideas.py`` per mantenere i due ambiti separati e isolati.
+"""
+
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,8 +13,10 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 from PIL import Image
 
-os.environ["TESTING"] = "1"
-os.environ["FREE_AI_ROUTER_ENABLED"] = "0"
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
+
+install_test_env({"FREE_AI_ROUTER_ENABLED": "0"})
+ensure_vercel_bot_on_path()
 
 import lyric_visualizer as lv
 import translate_song_autonomous as tsa
