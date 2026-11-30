@@ -646,7 +646,7 @@
       "yt_title": "Recházame En",
       "yt_description": "Recházame En — spim ai project. Musica generata con AI.\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo"
     },
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -656,7 +656,12 @@
     "suggested_social_label": "Lun 30/11 20:00 CET",
     "suggested_yt_at": "2026-11-30T19:30:00Z",
     "suggested_yt_label": "Lun 30/11 20:30 CET",
-    "created_at": "2026-11-30T16:29:39.011089+00:00"
+    "created_at": "2026-11-30T16:29:39.011089+00:00",
+    "last_outcomes": {
+      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "youtube_short": "errore: analyze_youtube_channel_schedule() got an unexpected keyword argument 'market'"
+    }
   },
   {
     "id": "ds727fe0733f",
