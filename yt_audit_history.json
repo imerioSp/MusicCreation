@@ -1211,5 +1211,20 @@
     "views_before": 67825,
     "views_per_day_before": 1171.91,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1796054713_qiwXEz5-mUI",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "qiwXEz5-mUI",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-11-30T16:27:01.441715+00:00",
+    "views_before": 2255,
+    "views_per_day_before": 7.13,
+    "evaluated": false
   }
 ]
