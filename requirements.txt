@@ -2,6 +2,7 @@ google-genai>=1.0.0
 google-api-python-client>=2.100.0
 google-auth>=2.28.0
 pillow>=10.0.0
+# NumPy: solo lower bound per consentire aggiornamenti automatici Dependabot; la suite di test mitiga il rischio di breaking change futuri.
 numpy>=2.5.5
 moviepy>=2.0.0
 imageio-ffmpeg>=0.5.0
