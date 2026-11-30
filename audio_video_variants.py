@@ -429,7 +429,7 @@ def upload_bonus_assets_to_youtube(
         orig_long_url = extract_original_youtube_url(yt_links_path.read_text(encoding="utf-8"))
 
     tz = smart_scheduler.resolve_timezone(market or "Italian")
-    ch_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+    ch_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
     booked: list[datetime] = list(ch_sched.get("booked_datetimes") or [])
 
     base_anchor = (

@@ -1159,7 +1159,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     base_desc = song_data["youtube_description"].strip()
     has_hashtags = "#" in base_desc
     tz = smart_scheduler.resolve_timezone(MARKET)
-    yt_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+    yt_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
     best_hour = yt_sched["best_hour"]
     best_days = yt_sched["best_weekdays"]
     booked_yt = yt_sched["booked_datetimes"]

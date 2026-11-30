@@ -1125,7 +1125,7 @@ def collect_channel_booked_datetimes(
     """Raccoglie ore/giorni migliori del canale e tutti gli slot gia programmati (YouTube + proposte aperte)."""
     now_utc = now_utc or datetime.now(timezone.utc)
     tz = smart_scheduler.resolve_timezone("Italian")
-    sched_info = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+    sched_info = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
     booked: list[datetime] = list(sched_info.get("booked_datetimes") or [])
     seen_iso = {b.astimezone(timezone.utc).isoformat() for b in booked}
 
