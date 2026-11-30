@@ -31,6 +31,18 @@ _DEFAULT_TEST_ENV = {
 }
 
 
+def _setdefault_non_empty(key: str, value: str) -> None:
+    """Imposta la variabile solo se assente o vuota.
+
+    Molti runner CI esportano i segreti come stringhe vuote
+    (es. ``TELEGRAM_TOKEN=``): ``setdefault`` le considererebbe già
+    configurate e lascerebbe i test senza credenziali fittizie. Qui un
+    valore vuoto viene trattato come non impostato.
+    """
+    if not os.environ.get(key):
+        os.environ[key] = value
+
+
 def install_test_env(extra=None) -> None:
     """Imposta le variabili d'ambiente minime per i test.
 
