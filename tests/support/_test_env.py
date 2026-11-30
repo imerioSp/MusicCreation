@@ -32,14 +32,14 @@ _DEFAULT_TEST_ENV = {
 
 
 def _setdefault_non_empty(key: str, value: str) -> None:
-    """Imposta la variabile solo se assente o vuota.
+    """Imposta la variabile solo se assente, vuota o composta da spazi.
 
-    Molti runner CI esportano i segreti come stringhe vuote
+    Molti runner CI esportano i segreti come stringhe vuote o con soli spazi
     (es. ``TELEGRAM_TOKEN=``): ``setdefault`` le considererebbe già
     configurate e lascerebbe i test senza credenziali fittizie. Qui un
-    valore vuoto viene trattato come non impostato.
+    valore vuoto o di soli spazi viene trattato come non impostato.
     """
-    if not os.environ.get(key):
+    if not os.environ.get(key, "").strip():
         os.environ[key] = value
 
 
@@ -52,12 +52,10 @@ def install_test_env(extra=None) -> None:
     suite.
     """
     for key, value in _DEFAULT_TEST_ENV.items():
-        if not os.environ.get(key, "").strip():
-            os.environ[key] = value
+        _setdefault_non_empty(key, value)
     if extra:
         for key, value in extra.items():
-            if not os.environ.get(key, "").strip():
-                os.environ[key] = value
+            _setdefault_non_empty(key, value)
 
 
 def ensure_vercel_bot_on_path() -> None:
