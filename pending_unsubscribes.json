@@ -1207,5 +1207,18 @@
     "unsubscribe_url": "https://t.loyalty.caffitaly.com/unsubscription_form/caffitaly/default/6592/01a22b26-a976-7c41-9974-d49ceba28957/2420944785",
     "unsubscribe_mailto": "mailto:m4-caffitaly-6592-1099662632@news.caffitaly.com?subject=https://t.loyalty.caffitaly.com/unsubscription_form/caffitaly /default/6592/01a22b26-a976-7c41-9974-d49ceba28957/2420944785&body=https://t.loyalty.caffitaly.com/unsubscription_form/caffitaly/default/6592/01a22b26-a976-7c41-9974-d49ceba28957/2420944785",
     "one_click": true
+  },
+  {
+    "id": "u_1796070647_1",
+    "status": "pending",
+    "timestamp": 1796070647,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Centro Diagnostico Italiano",
+    "sender_email": "news@centrodiagnosticoitaliano.com",
+    "sample_subject": "Le forme della cura: un incontro aperto alla città",
+    "reason": "Newsletter eventi non richiesta e non operativa.",
+    "unsubscribe_url": "https://click.centrodiagnosticoitaliano.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MTAwMDMyMjMiLCJzIjoiMzE3MjU5NTAiLCJsaWQiOiIxNCIsImoiOiIzOTgzMTIiLCJqYiI6IjEwMDciLCJkIjoiNTAwMDMwIn0._Uy86MZ43uKW-789YLFwGoMZCdtFONmLiXXwmCpdQN4",
+    "unsubscribe_mailto": "mailto:leave-AXAXCCCKRAWENPTS4ACQVXYADY.500030@leave.centrodiagnosticoitaliano.com",
+    "one_click": true
   }
 ]

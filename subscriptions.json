@@ -251,10 +251,10 @@
     "amount_eur": 0.0,
     "frequency": "monthly",
     "next_renewal_date": "2026-12-30",
-    "notes": "Abbonamento rilevato da email account; importo e data rinnovo non presenti.",
+    "notes": "Abbonamento Netflix rilevato da alert sicurezza; importo e data rinnovo non presenti.",
     "last_alerted_for": "",
     "amount_history": [],
     "created_at": 1796068879,
-    "updated_at": 1796068879
+    "updated_at": 1796070647
   }
 ]
