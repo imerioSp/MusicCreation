@@ -62,10 +62,18 @@ class TestSmartScheduler(unittest.TestCase):
                 {"status": {"privacyStatus": "private", "publishAt": "2027-01-15T17:00:00Z"}, "snippet": {"publishedAt": "2026-11-24T10:00:00Z"}, "statistics": {"viewCount": "0"}},
             ]
         }
-        info = ss.analyze_youtube_channel_schedule(mock_yt, ss.resolve_timezone("Italian"))
+        info = ss.analyze_youtube_channel_schedule(mock_yt, tz=ss.resolve_timezone("Italian"))
         self.assertEqual(info["best_hour"], 20)
         self.assertEqual(info["best_weekdays"][0], 4)  # Venerdi
         self.assertEqual(len(info["booked_datetimes"]), 1)
+
+    def test_analyze_youtube_channel_schedule_requires_tz_keyword(self):
+        # tz e keyword-only: passarlo posizionalmente deve fallire (evita il bug market=/tz)
+        with self.assertRaises(TypeError):
+            ss.analyze_youtube_channel_schedule(None, timezone.utc)
+        # Con tz= funziona anche con servizio nullo
+        info = ss.analyze_youtube_channel_schedule(None, tz=timezone.utc)
+        self.assertEqual(info, {"best_hour": None, "best_weekdays": None, "booked_datetimes": []})
 
 
 

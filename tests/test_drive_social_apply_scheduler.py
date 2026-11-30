@@ -127,10 +127,10 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
         self.assertTrue(res.startswith("OK"))
         self.assertIn("short_vid_123", res)
         args, kwargs = mock_analyze.call_args
-        self.assertEqual(len(args), 2)
+        self.assertEqual(len(args), 1)
         self.assertIs(args[0], fake_yt)
-        self.assertEqual(str(args[1]), "Europe/Rome")
         self.assertNotIn("market", kwargs)
+        self.assertEqual(str(kwargs["tz"]), "Europe/Rome")
 
 
 if __name__ == "__main__":

@@ -313,12 +313,14 @@ def adapt_schedule_profile(
     return f"✅ {profile_path} → v{updated['version']}: adattate {learned_count} combinazioni piattaforma/canale."
 
 
-def analyze_youtube_channel_schedule(youtube_service, tz, min_videos: int = 6) -> dict:
+def analyze_youtube_channel_schedule(youtube_service, *, tz, min_videos: int = 6) -> dict:
     """
     Analizza gli ultimi 50 video del canale YouTube in una singola passata:
     - best_hour: ora locale con views/giorno medie piu alte
     - best_weekdays: lista giorni della settimana (0=Lun..6=Dom) ordinati per resa
     - booked_datetimes: lista di datetime UTC dei video gia programmati (publishAt futuro)
+
+    tz e keyword-only: va sempre passato come ``tz=`` per evitare errori posizionali.
     """
     result = {"best_hour": None, "best_weekdays": None, "booked_datetimes": []}
     if youtube_service is None:
@@ -390,7 +392,7 @@ def analyze_youtube_channel_schedule(youtube_service, tz, min_videos: int = 6) -
 
 def detect_best_youtube_hour(youtube_service, tz, min_videos: int = 6) -> int | None:
     """Wrapper retrocompatibile: restituisce solo l'ora migliore del canale YouTube."""
-    return analyze_youtube_channel_schedule(youtube_service, tz, min_videos=min_videos)["best_hour"]
+    return analyze_youtube_channel_schedule(youtube_service, tz=tz, min_videos=min_videos)["best_hour"]
 
 
 def has_schedule_conflict(

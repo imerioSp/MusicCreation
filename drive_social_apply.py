@@ -112,7 +112,7 @@ def _publish_youtube_short(proposal: dict[str, Any]) -> str:
         return f"credenziali YouTube mancanti ({channel_label})"
 
     tz = smart_scheduler.resolve_timezone("Italian")
-    sched_analysis = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz)
+    sched_analysis = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
     existing_dt = sched_analysis.get("scheduled_datetimes") or []
     publish_at, publish_lbl = smart_scheduler.compute_best_schedule(
         platform="youtube",
