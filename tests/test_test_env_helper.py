@@ -23,6 +23,14 @@ class TestTestEnvHelper(unittest.TestCase):
                 with self.subTest(key=key):
                     self.assertEqual(os.environ[key], value)
 
+    def test_install_replaces_empty_existing_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["TELEGRAM_TOKEN"] = ""
+            os.environ["CUSTOM_TEST_VAR"] = ""
+            install_test_env({"CUSTOM_TEST_VAR": "custom"})
+            self.assertEqual(os.environ["TELEGRAM_TOKEN"], _DEFAULT_TEST_ENV["TELEGRAM_TOKEN"])
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "custom")
+
     def test_install_overrides_empty_env_values(self):
         with patch.dict(os.environ, {}, clear=True):
             os.environ["TELEGRAM_TOKEN"] = ""
