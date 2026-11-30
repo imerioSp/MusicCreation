@@ -1210,15 +1210,15 @@
   },
   {
     "id": "u_1796070647_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796070647,
     "account": "imerio91@gmail.com",
     "sender_name": "Centro Diagnostico Italiano",
     "sender_email": "news@centrodiagnosticoitaliano.com",
     "sample_subject": "Le forme della cura: un incontro aperto alla città",
     "reason": "Newsletter eventi non richiesta e non operativa.",
-    "unsubscribe_url": "https://click.centrodiagnosticoitaliano.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MTAwMDMyMjMiLCJzIjoiMzE3MjU5NTAiLCJsaWQiOiIxNCIsImoiOiIzOTgzMTIiLCJqYiI6IjEwMDciLCJkIjoiNTAwMDMwIn0._Uy86MZ43uKW-789YLFwGoMZCdtFONmLiXXwmCpdQN4",
-    "unsubscribe_mailto": "mailto:leave-AXAXCCCKRAWENPTS4ACQVXYADY.500030@leave.centrodiagnosticoitaliano.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
