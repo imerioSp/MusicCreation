@@ -166,5 +166,29 @@
     "artist": "spim ai project",
     "title": "BORSELLO FAKE",
     "timestamp": 1795777589
+  },
+  {
+    "to_email": "phonkmusic.submissions@gmail.com",
+    "curator_name": "Phonk Music",
+    "playlist_name": "PHONK",
+    "artist": "ItPhonk",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "timestamp": 1796068922
+  },
+  {
+    "to_email": "driftphonk.submit@gmail.com",
+    "curator_name": "Drift Phonk",
+    "playlist_name": "Drift Phonk",
+    "artist": "ItPhonk",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "timestamp": 1796068922
+  },
+  {
+    "to_email": "brazilianfunk.playlist@gmail.com",
+    "curator_name": "Brazilian Funk",
+    "playlist_name": "Brazilian Funk",
+    "artist": "ItPhonk",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "timestamp": 1796068922
   }
 ]
