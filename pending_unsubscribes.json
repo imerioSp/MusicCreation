@@ -1184,14 +1184,14 @@
   },
   {
     "id": "u_1796068879_7",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "Satispay",
     "sender_email": "no-reply@info.satispay.com",
     "sample_subject": "Come gestire il tuo budget per lo shopping",
     "reason": "Newsletter fintech promozionale non operativa.",
-    "unsubscribe_url": "https://authservices.satispay.com/gateway/v3/communication_preferences_unsubscribe/?consumer_uid=55bb9d69-400b-410e-9e15-29cdaa85b92a&channel=EMAIL",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
