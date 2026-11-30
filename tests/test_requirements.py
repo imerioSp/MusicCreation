@@ -4,6 +4,11 @@ from pathlib import Path
 
 REQUIREMENTS_PATH = Path(__file__).resolve().parents[1] / "requirements.txt"
 
+LOWER_BOUND_REQUIREMENTS = {
+    "babel": ">=2.14.0",
+    "numpy": ">=2.5.5",
+}
+
 
 def _requirement_lines():
     lines = []
@@ -19,42 +24,27 @@ def _lines_for_package(package):
     return [line for line in _requirement_lines() if re.match(pattern, line, re.IGNORECASE)]
 
 
-class TestBabelRequirement(unittest.TestCase):
-    def test_babel_is_declared(self):
-        babel_lines = _lines_for_package("babel")
-        self.assertEqual(len(babel_lines), 1, "Babel deve essere dichiarato una sola volta")
+class TestLowerBoundRequirements(unittest.TestCase):
+    def test_packages_are_declared_once(self):
+        for package in LOWER_BOUND_REQUIREMENTS:
+            with self.subTest(package=package):
+                lines = _lines_for_package(package)
+                self.assertEqual(len(lines), 1, f"{package} deve essere dichiarato una sola volta")
 
-    def test_babel_keeps_only_lower_bound(self):
-        babel_lines = _lines_for_package("babel")
-        self.assertEqual(len(babel_lines), 1, "Babel deve essere dichiarato una sola volta")
+    def test_packages_keep_only_lower_bound(self):
+        for package, expected in LOWER_BOUND_REQUIREMENTS.items():
+            with self.subTest(package=package):
+                lines = _lines_for_package(package)
+                self.assertEqual(len(lines), 1, f"{package} deve essere dichiarato una sola volta")
 
-        requirement = babel_lines[0].replace(" ", "")
-        self.assertIn(">=2.14.0", requirement)
-        self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
-        self.assertNotRegex(
-            requirement,
-            r"(?:<|==|~=|!=)",
-            "La scelta B prevede solo il lower bound Babel>=2.14.0, senza upper bound",
-        )
-
-
-class TestNumpyRequirement(unittest.TestCase):
-    def test_numpy_is_declared(self):
-        numpy_lines = _lines_for_package("numpy")
-        self.assertEqual(len(numpy_lines), 1, "NumPy deve essere dichiarato una sola volta")
-
-    def test_numpy_keeps_only_lower_bound(self):
-        numpy_lines = _lines_for_package("numpy")
-        self.assertEqual(len(numpy_lines), 1, "NumPy deve essere dichiarato una sola volta")
-
-        requirement = numpy_lines[0].replace(" ", "")
-        self.assertIn(">=2.5.5", requirement)
-        self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
-        self.assertNotRegex(
-            requirement,
-            r"(?:<|==|~=|!=)",
-            "La scelta B prevede solo il lower bound numpy>=2.5.5, senza upper bound",
-        )
+                requirement = lines[0].replace(" ", "")
+                self.assertIn(expected, requirement)
+                self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
+                self.assertNotRegex(
+                    requirement,
+                    r"(?:<|==|~=|!=)",
+                    f"La scelta B prevede solo il lower bound {package}{expected}, senza upper bound",
+                )
 
 
 if __name__ == "__main__":
