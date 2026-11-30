@@ -177,7 +177,7 @@ jobs:
             --data-urlencode "text=${MSG}"
 
       - name: Upload generated files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: suno-viral-output-${{ github.run_number }}
           path: output/
