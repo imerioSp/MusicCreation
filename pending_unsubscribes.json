@@ -1145,14 +1145,14 @@
   },
   {
     "id": "u_1796068879_4",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio91@gmail.com",
     "sender_name": "Brevo",
     "sender_email": "welcome@t.brevo.com",
     "sample_subject": "Crea la tua prima campagna in pochi minuti",
     "reason": "Onboarding/marketing non operativo.",
-    "unsubscribe_url": "https://beeag.r.tsp1-brevo.net/tr/un/li/bIWipmrdXsCetoMj4dgAdPzSAcIc-MYjQq4-cJE_XuA-lCa0MYcQlt5XpHXnL5lmDd-E4o4uCCGybhI0t_Xu93zMn2vusvGJZxkzl3UBIGzbmIVJsYIS75G8DW8GSaLp_S2zdxc0f_BaECp7QNojDQjclKXNkuYg4SETgHMEfo_7n7LqJ4FNFEPtd8zaV2Zc-BirRBcXmjRT_uz-AtxnvllbzkBk3OY5qQ",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
