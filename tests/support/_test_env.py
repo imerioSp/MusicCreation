@@ -31,21 +31,36 @@ _DEFAULT_TEST_ENV = {
 }
 
 
+def _setdefault_non_empty(key: str, value: str) -> None:
+    """Imposta la variabile solo se assente o vuota.
+
+    Molti runner CI esportano i segreti come stringhe vuote
+    (es. ``TELEGRAM_TOKEN=``): ``setdefault`` le considererebbe già
+    configurate e lascerebbe i test senza credenziali fittizie. Qui un
+    valore vuoto viene trattato come non impostato.
+    """
+    if not os.environ.get(key):
+        os.environ[key] = value
+
+
 def install_test_env(extra=None) -> None:
     """Imposta le variabili d'ambiente minime per i test.
 
-    Imposta i valori solo se la variabile è assente o vuota: in CI alcune
-    secret possono essere presenti ma vuote, e ``setdefault`` lascerebbe il
-    valore vuoto rompendo i test. ``extra`` permette di aggiungere variabili
-    specifiche di una singola suite.
+    Non sovrascrive valori già configurati dall'ambiente o da altri helper,
+    ma considera "mancanti" anche le variabili presenti ma vuote: alcune CI
+    esportano ``TELEGRAM_TOKEN=""`` e con un semplice ``setdefault`` i moduli
+    leggerebbero stringhe vuote facendo fallire i test in modo spurio.
+    ``extra`` permette di aggiungere variabili specifiche di una singola suite.
     """
-    for key, value in _DEFAULT_TEST_ENV.items():
-        if not os.environ.get(key):
+    def _set_if_missing(key: str, value: str) -> None:
+        if not os.environ.get(key, "").strip():
             os.environ[key] = value
+
+    for key, value in _DEFAULT_TEST_ENV.items():
+        _set_if_missing(key, value)
     if extra:
         for key, value in extra.items():
-            if not os.environ.get(key):
-                os.environ[key] = value
+            _set_if_missing(key, value)
 
 
 def ensure_vercel_bot_on_path() -> None:
