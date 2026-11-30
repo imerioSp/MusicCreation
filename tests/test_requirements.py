@@ -38,6 +38,44 @@ class TestBabelRequirement(unittest.TestCase):
         )
 
 
+class TestGoogleApiClientRequirement(unittest.TestCase):
+    def test_google_api_python_client_is_declared(self):
+        lines = _lines_for_package("google-api-python-client")
+        self.assertEqual(len(lines), 1, "google-api-python-client deve essere dichiarato una sola volta")
+
+    def test_google_api_python_client_keeps_only_lower_bound(self):
+        lines = _lines_for_package("google-api-python-client")
+        self.assertEqual(len(lines), 1, "google-api-python-client deve essere dichiarato una sola volta")
+
+        requirement = lines[0].replace(" ", "")
+        self.assertIn(">=2.202.0", requirement)
+        self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
+        self.assertNotRegex(
+            requirement,
+            r"(?:<|==|~=|!=)",
+            "Deve restare solo il lower bound google-api-python-client>=2.202.0",
+        )
+
+
+class TestGoogleAuthRequirement(unittest.TestCase):
+    def test_google_auth_is_declared(self):
+        lines = _lines_for_package("google-auth")
+        self.assertEqual(len(lines), 1, "google-auth deve essere dichiarato una sola volta")
+
+    def test_google_auth_keeps_only_lower_bound(self):
+        lines = _lines_for_package("google-auth")
+        self.assertEqual(len(lines), 1, "google-auth deve essere dichiarato una sola volta")
+
+        requirement = lines[0].replace(" ", "")
+        self.assertIn(">=2.63.1", requirement)
+        self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
+        self.assertNotRegex(
+            requirement,
+            r"(?:<|==|~=|!=)",
+            "Deve restare solo il lower bound google-auth>=2.63.1",
+        )
+
+
 class TestNumpyRequirement(unittest.TestCase):
     def test_numpy_is_declared(self):
         numpy_lines = _lines_for_package("numpy")
