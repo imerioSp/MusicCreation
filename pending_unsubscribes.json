@@ -1171,15 +1171,15 @@
   },
   {
     "id": "u_1796068879_6",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio91@gmail.com",
     "sender_name": "Vaielettrico S.r.l.",
     "sender_email": "info@vaielettrico.it",
     "sample_subject": "Newsletter Vaielettrico - 30 novembre 2026",
     "reason": "Newsletter promo/news non operativa.",
-    "unsubscribe_url": "https://ek8s3.r.sp1-brevo.net/mk/un/li/sh/1t6AVsdYhqSR1ug8HQtpLRhWt6x0P2/PIOTXdW_5Qfr",
-    "unsubscribe_mailto": "mailto:unsubscribe@shared-p100-i4.d.sp1-brevo.net?subject=unsub-9fpekxankz4fj&body=9fpekxankz4fj",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
