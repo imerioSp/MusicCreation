@@ -38,12 +38,19 @@ class TestLowerBoundRequirements(unittest.TestCase):
                 self.assertEqual(len(lines), 1, f"{package} deve essere dichiarato una sola volta")
 
                 requirement = lines[0].replace(" ", "")
-                self.assertIn(expected, requirement)
-                self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
+                expected_pattern = re.compile(
+                    rf"^{re.escape(package)}(?:\[[^\]]+\])?{re.escape(expected)}$",
+                    re.IGNORECASE,
+                )
+                self.assertRegex(
+                    requirement,
+                    expected_pattern,
+                    f"{package} deve mantenere solo il lower bound {expected}",
+                )
                 self.assertNotRegex(
                     requirement,
-                    r"(?:<|==|~=|!=)",
-                    f"La scelta B prevede solo il lower bound {package}{expected}, senza upper bound",
+                    r"(?:<|==|~=|!=|,)",
+                    f"{package} non deve avere upper bound o vincoli aggiuntivi",
                 )
 
 
