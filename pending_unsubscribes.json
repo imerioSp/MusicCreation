@@ -1158,15 +1158,15 @@
   },
   {
     "id": "u_1796068879_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796068879,
     "account": "imerio91@gmail.com",
     "sender_name": "Bahia Principe",
     "sender_email": "bahia-principe@emails.bahia-principe.com",
     "sample_subject": "⏳ Ultimi giorni! Approfitta del Cyber Monday",
     "reason": "Promo hotel/viaggi Cyber Monday.",
-    "unsubscribe_url": "https://click.emails.bahia-principe.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDI2NjgiLCJzIjoiNTU0MjYyMTIiLCJsaWQiOiIyMDUiLCJqIjoiNTMzMTA1IiwiamIiOiIxNDIiLCJkIjoiNTEwMDA5In0.5zJjQFZoBeR8XH_WxxnQm3xyEMdy1SAh-gXapfbOG88",
-    "unsubscribe_mailto": "mailto:leave-BIDQ5QSZA3VEBM5PMXEXLWJ5UI.510009@leave.emails.bahia-principe.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
