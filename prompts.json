@@ -1,12 +1,15 @@
 {
-  "version": 3,
-  "last_updated": "2026-11-27 12:15 UTC",
+  "version": 4,
+  "last_updated": "2026-11-30 01:52 UTC",
   "songwriting": {
     "itphonk": {
       "learned_guidelines": [
-        "Campiona citazioni meme cult italiane nei primi 2 secondi, drop a 136-138 BPM con 808 distorti e percussioni funk.",
-        "Costruisci hook vocali ossessivi su battute iconiche virali ('Limoni', 'Antonio') prima del drop.",
-        "Titolo SEO essenziale: 'Citazione Cult' + 'Funk' senza fronzoli o caratteri speciali."
+        "Campiona citazioni meme cult italiane nei primi 2s; drop 136-138 BPM con 808 distorti e percussioni funk.",
+        "Hook vocale ossessivo su battute iconiche (Limoni, Antonio, Gerry Scotti, Aò Aò) entro 0-3s.",
+        "Rendi il drop più rapido e l'energia vocale alta; evita intro lente e sezioni filler.",
+        "Titolo SEO essenziale: 'Citazione Cult' + 'Funk', senza fronzoli o caratteri speciali.",
+        "ItPhonk solo mercato italiano/monolingua; boccia audience mista e titoli bilingui (Six Seven).",
+        "Mantieni 136-138 BPM; se hook debole, anticipa drop e aumenta intensità 808/voce."
       ],
       "top_examples": [
         "Ciao sono Enrico Papi Funk"
@@ -14,9 +17,12 @@
     },
     "spim": {
       "learned_guidelines": [
-        "Focus su viral snack e food trend globali (Crumbl, Buldak, Chamoy) a 145-150 BPM Eurodance.",
-        "Hook immediato entro i primi 3 secondi con vocal drop energico ed effetto hype o crunch sonoro.",
-        "Titolo coincidente al 100% con il nome esatto del prodotto virale per ranking organico."
+        "Focus su snack/food trend globali (Crumbl, Buldak, Chamoy, Honey Butter Chips) a 128-150 BPM Eurodance.",
+        "Hook immediato entro 0-3s con vocal drop energico, effetto hype o crunch sonoro.",
+        "Titolo coincidente 100% col nome esatto del prodotto virale per ranking organico.",
+        "Per Crumbl replica format 'SUGAR RUSH DROP'; per Chamoy 'MAXIMUM CRUNCH'; per Honey Butter 'CRUNCH DROP'.",
+        "Evita cibi generici/ambigui (Cucumber Salad, Blue Takis, Crookie) e concept privi di hook.",
+        "Mantieni energia Eurodance; drop entro 3s e titolo exact-name per massimizzare CTR."
       ],
       "top_examples": [
         "Chicken Potato"
@@ -24,9 +30,12 @@
     },
     "traduzioni": {
       "learned_guidelines": [
-        "Release rigorosamente monolingua; vieta tassativamente diciture bilingue agglomerate nel titolo.",
-        "Adatta metrica e rime alla lingua d'arrivo preservando l'energia e i ritornelli virali.",
-        "Punta su adattamenti singoli di hit globali in italiano dance o mercati europei mirati."
+        "Release rigorosamente monolingua; vieta titoli bilingui agglomerati tipo 'v češtině & in Italiano'.",
+        "Sfrutta market/lingua: scegli un solo target (IT, CS, ES, EN, DE, FR) per release.",
+        "Adatta metrica e rime alla lingua d'arrivo preservando energia e ritornelli virali.",
+        "Punta su adattamenti singoli di hit globali in italiano dance o mercati europei mirati.",
+        "Boccia versioni multiple nello stesso titolo; approva adattamenti dedicati (Gata Only, Si Antes).",
+        "Mantieni hook e BPM originali; localizza solo testo/fonetica, non la formula dance."
       ],
       "top_examples": [
         "Sigma Boy in Italiano",
@@ -38,25 +47,29 @@
     "learned_guidelines": [
       "Divieto assoluto di lettere, numeri, parole e loghi: solo rendering visivo puro e pulito.",
       "Soggetto centrale singolo iper-riconoscibile a contrasto netto per risaltare su smartphone.",
-      "Colori supersaturi e palette a tinta dominante per massimizzare il CTR nei feed Shorts."
+      "Colori supersaturi e palette a tinta dominante per massimizzare il CTR nei feed Shorts.",
+      "ItPhonk: volto/meme cult centrale; spim: prodotto snack in iper-close-up; traduzioni: mood dance coerente.",
+      "Nessun testo o badge; se serve, lascia spazio al soggetto e al contrasto, non a scritte."
     ]
   },
   "ideas": {
     "learned_guidelines": [
-      "Regola 80/20: 2 idee su snack virali o citazioni cult consolidate e 1 concept esplorativo.",
-      "Spim: seleziona cibi confezionati o trend gastronomici dirompenti (Buldak, Swedish Candy).",
-      "Bocciare all'istante format bilingue agglomerati e riadattamenti privi di hook distintivo."
+      "Regola 80/20: 2 idee su pattern vincenti consolidati + 1 concept esplorativo.",
+      "ItPhonk: citazioni cult italiane (Limoni, Antonio, Gerry Scotti, Aò Aò) con hook 0-3s.",
+      "Spim: snack virali exact-name (Crumbl, Buldak, Chamoy, Honey Butter Chips) a 128-150 BPM.",
+      "Traduzioni: adattamenti monolingua di hit globali; boccia titoli bilingui agglomerati.",
+      "Scarta cibi generici/ambigui, format misti e Six Seven Funk; replica solo format top."
     ]
   },
   "previous_snapshot": {
-    "version": 2,
-    "last_updated": "2026-11-24 22:49 UTC",
+    "version": 3,
+    "last_updated": "2026-11-27 12:15 UTC",
     "songwriting": {
       "itphonk": {
         "learned_guidelines": [
-          "Campiona tormentoni TV o meme cult italiani riconoscibili nei primi 3 secondi prima del drop funk.",
-          "Mantieni il BPM tra 135 e 145 con ritmo Brazilian Phonk sincopato e bassi 808 distorti.",
-          "Usa titoli brevi composti da 'Citazione Meme' + 'Funk' per massimizzare la SEO organica."
+          "Campiona citazioni meme cult italiane nei primi 2 secondi, drop a 136-138 BPM con 808 distorti e percussioni funk.",
+          "Costruisci hook vocali ossessivi su battute iconiche virali ('Limoni', 'Antonio') prima del drop.",
+          "Titolo SEO essenziale: 'Citazione Cult' + 'Funk' senza fronzoli o caratteri speciali."
         ],
         "top_examples": [
           "Ciao sono Enrico Papi Funk"
@@ -64,9 +77,9 @@
       },
       "spim": {
         "learned_guidelines": [
-          "Cavalca viral food e trend TikTok globali su base Eurodance ad alta energia a 140-148 BPM.",
-          "Crea hook vocali brevissimi e ossessivi con drop esplosivo entro i primi 5-8 secondi.",
-          "Usa come titolo il nome esatto del prodotto o meme senza suffissi per dominare la ricerca."
+          "Focus su viral snack e food trend globali (Crumbl, Buldak, Chamoy) a 145-150 BPM Eurodance.",
+          "Hook immediato entro i primi 3 secondi con vocal drop energico ed effetto hype o crunch sonoro.",
+          "Titolo coincidente al 100% con il nome esatto del prodotto virale per ranking organico."
         ],
         "top_examples": [
           "Chicken Potato"
@@ -74,9 +87,9 @@
       },
       "traduzioni": {
         "learned_guidelines": [
-          "Evita titoli bilingue agglomerati; rilascia tracce singole dedicate a un unico mercato target.",
-          "Adatta metrica e rime alla lingua d'arrivo preservando le sole keyword virali universali nell'hook.",
-          "Dai priorita SEO a lingue europee a bassa concorrenza (ceco, polacco, greco) con release dedicate."
+          "Release rigorosamente monolingua; vieta tassativamente diciture bilingue agglomerate nel titolo.",
+          "Adatta metrica e rime alla lingua d'arrivo preservando l'energia e i ritornelli virali.",
+          "Punta su adattamenti singoli di hit globali in italiano dance o mercati europei mirati."
         ],
         "top_examples": [
           "Sigma Boy in Italiano",
@@ -86,16 +99,16 @@
     },
     "cover_art": {
       "learned_guidelines": [
-        "Divieto assoluto di inserire testo, loghi o caratteri: componi solo arte visiva pura.",
-        "Soggetto centrale enorme e a contrasto netto, immediatamente distinguibile in miniatura mobile.",
-        "Palette cromatica satura con una sola tinta dominante per spiccare nei feed di Shorts e TikTok."
+        "Divieto assoluto di lettere, numeri, parole e loghi: solo rendering visivo puro e pulito.",
+        "Soggetto centrale singolo iper-riconoscibile a contrasto netto per risaltare su smartphone.",
+        "Colori supersaturi e palette a tinta dominante per massimizzare il CTR nei feed Shorts."
       ]
     },
     "ideas": {
       "learned_guidelines": [
-        "Regola 80/20: 2 idee su food trends o citazioni cult consolidate e 1 idea esplorativa innovativa.",
-        "Intercetta trend e snack virali esplosi nelle ultime 24-48 ore prima della saturazione musicale.",
-        "Scarta format clone bilingue nel titolo; approva solo concept unici con focus di mercato preciso."
+        "Regola 80/20: 2 idee su snack virali o citazioni cult consolidate e 1 concept esplorativo.",
+        "Spim: seleziona cibi confezionati o trend gastronomici dirompenti (Buldak, Swedish Candy).",
+        "Bocciare all'istante format bilingue agglomerati e riadattamenti privi di hook distintivo."
       ]
     }
   }
