@@ -184,6 +184,143 @@ def fetch_buffer_scheduled_posts(org_id: str, channel_id: str, limit: int = 20) 
         return []
 
 
+def _parse_scheduled_dt_utc(raw_due: str):
+    from datetime import datetime, timezone
+
+    s = str(raw_due or "").strip()
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _update_buffer_post_due_at(post_id: str, new_due_iso: str) -> tuple[bool, str]:
+    """Aggiorna il campo dueAt di un post schedulato su Buffer via GraphQL."""
+    if not post_id or not new_due_iso:
+        return False, "post_id o new_due_iso mancante"
+    mutation = """
+    mutation UpdateScheduledPost($input: UpdatePostInput!) {
+      updatePost(input: $input) {
+        ... on PostActionSuccess {
+          post {
+            id
+            dueAt
+          }
+        }
+        ... on MutationError {
+          message
+        }
+      }
+    }
+    """
+    try:
+        res = nb.buffer_graphql(
+            mutation,
+            {"input": {"id": post_id, "dueAt": new_due_iso}},
+            retries=2,
+        )
+        upd = res.get("updatePost") or {}
+        if upd.get("message"):
+            return False, str(upd["message"])[:140]
+        return True, new_due_iso
+    except Exception as exc:
+        return False, str(exc)[:140]
+
+
+def enforce_24h_gap_on_scheduled_posts(
+    scheduled_posts: list[dict],
+    *,
+    artist: str = "spim ai project",
+    platform: str = "instagram",
+    market: str = "Italian",
+    min_gap_hours: float = 24.0,
+    update_fn=None,
+) -> list[dict]:
+    """
+    Verifica che tra un post schedulato e l'altro passino almeno `min_gap_hours` (default 24h).
+    Se due post distano meno di 24h, rischedula in automatico quello successivo al primo slot
+    libero a distanza >= 24h da tutti gli altri post gia' pianificati.
+    """
+    if not isinstance(scheduled_posts, list) or len(scheduled_posts) < 2:
+        return []
+
+    updater = update_fn or _update_buffer_post_due_at
+    gap_sec = max(1.0, float(min_gap_hours)) * 3600.0
+
+    dated: list[tuple[Any, dict]] = []
+    for sp in scheduled_posts:
+        if not isinstance(sp, dict):
+            continue
+        dt_u = _parse_scheduled_dt_utc(sp.get("due_at") or sp.get("dueAt") or "")
+        if dt_u is not None:
+            dated.append((dt_u, sp))
+
+    if len(dated) < 2:
+        return []
+
+    dated.sort(key=lambda pair: pair[0])
+    booked_utc = [pair[0] for pair in dated]
+    actions: list[dict] = []
+
+    for idx in range(1, len(dated)):
+        cur_dt, sp = dated[idx]
+        prev_dt = booked_utc[idx - 1]
+        if (cur_dt - prev_dt).total_seconds() < gap_sec:
+            import smart_scheduler
+
+            new_iso, new_lbl = smart_scheduler.compute_best_schedule(
+                platform=platform,
+                artist=artist,
+                market=market,
+                now_utc=prev_dt,
+                min_lead_hours=min_gap_hours,
+                not_before_utc=prev_dt,
+                booked_datetimes_utc=booked_utc,
+                min_gap_hours=min_gap_hours,
+            )
+            new_dt = _parse_scheduled_dt_utc(new_iso)
+            if new_dt is None or (new_dt - prev_dt).total_seconds() < gap_sec:
+                from datetime import timedelta
+
+                new_dt = prev_dt + timedelta(hours=min_gap_hours)
+                new_iso = new_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                new_lbl = new_iso
+
+            post_id = str(sp.get("post_id") or sp.get("id") or "")
+            ok, detail = updater(post_id, new_iso)
+            if ok:
+                old_iso = str(sp.get("due_at") or sp.get("dueAt") or "")
+                sp["previous_due_at"] = old_iso
+                sp["due_at"] = new_iso
+                sp["rescheduled_at"] = new_iso
+                booked_utc[idx] = new_dt
+                actions.append(
+                    {
+                        "post_id": post_id,
+                        "old_due_at": old_iso,
+                        "new_due_at": new_iso,
+                        "new_label": new_lbl,
+                        "status": "rescheduled",
+                    }
+                )
+            else:
+                actions.append(
+                    {
+                        "post_id": post_id,
+                        "old_due_at": str(sp.get("due_at") or sp.get("dueAt") or ""),
+                        "new_due_at": new_iso,
+                        "status": f"failed:{detail}",
+                    }
+                )
+
+    return actions
+
+
 def fetch_buffer_sent_post_ids(org_id: str, channel_id: str, limit: int = 30) -> set[str]:
     """Legge gli ID dei post recentemente pubblicati ('sent') su Buffer per chiudere il loop di feedback."""
     if not org_id or not channel_id:
@@ -419,6 +556,17 @@ def main():
             buf_ch_id = ch["id"]
 
             scheduled_posts = fetch_buffer_scheduled_posts(org_id, buf_ch_id, limit=20)
+
+            resched_24h = enforce_24h_gap_on_scheduled_posts(
+                scheduled_posts,
+                artist=str(locals().get("artist_name") or locals().get("artist") or locals().get("ch_key") or "spim ai project"),
+                platform=str(locals().get("plat") or locals().get("service") or "instagram"),
+                market="Italian",
+                min_gap_hours=24.0,
+            )
+            for _act in resched_24h:
+                if _act.get("status") == "rescheduled":
+                    print(f"[SocialAudit 24h] Rischedulato post {_act['post_id']}: {_act['old_due_at']} -> {_act['new_due_at']}")
             has_pending_checks = any(
                 isinstance(p, dict) and p.get("status") == "applied" and p.get("post_check_due")
                 and p.get("channel") == ch_key and p.get("platform") == plat
