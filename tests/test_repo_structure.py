@@ -21,6 +21,11 @@ FORBIDDEN_FREE_TEXT_INPUTS = (
     "inputs.description",
 )
 
+MIN_ACTION_MAJOR = {
+    "actions/checkout": 7,
+    "actions/setup-python": 5,
+}
+
 
 def _indent(line):
     return len(line) - len(line.lstrip(" "))
@@ -110,6 +115,34 @@ class TestWorkflowConcurrencyLimits(unittest.TestCase):
                 MAX_GROUP_EXPRESSION_LENGTH,
                 f"concurrency.group troppo lungo in {wf.name}",
             )
+
+
+class TestWorkflowActionVersions(unittest.TestCase):
+    def test_actions_are_not_downgraded_below_minimum_major(self):
+        workflows = sorted(WORKFLOWS_DIR.glob("*.yml"))
+        self.assertTrue(workflows, "Nessun workflow trovato in .github/workflows")
+
+        seen = {action: 0 for action in MIN_ACTION_MAJOR}
+        for wf in workflows:
+            content = wf.read_text(encoding="utf-8")
+            for action, minimum in MIN_ACTION_MAJOR.items():
+                pattern = rf"{re.escape(action)}@v(\d+)"
+                for major in re.findall(pattern, content):
+                    seen[action] += 1
+                    with self.subTest(workflow=wf.name, action=action):
+                        self.assertGreaterEqual(
+                            int(major),
+                            minimum,
+                            f"{action}@v{major} in {wf.name} sotto la versione "
+                            f"minima supportata v{minimum}",
+                        )
+        for action, count in seen.items():
+            with self.subTest(action=action):
+                self.assertGreater(
+                    count,
+                    0,
+                    f"Nessun uso di {action} trovato nei workflow",
+                )
 
 
 if __name__ == "__main__":
