@@ -1,8 +1,8 @@
 {
-  "version": 5,
-  "updated_at": "2026-11-29T19:42:29.626400+00:00",
+  "version": 6,
+  "updated_at": "2026-11-30T02:29:55.846073+00:00",
   "previous_snapshot": {
-    "version": 4,
+    "version": 5,
     "profiles": {
       "youtube": {
         "spim": {
@@ -99,24 +99,24 @@
           4,
           6
         ],
-        "samples": 54,
-        "avg_score": 186.28
+        "samples": 60,
+        "avg_score": 171.95
       }
     },
     "youtube_short": {
       "spim": {
         "best_hours": [
           23,
-          19
+          18
         ],
         "best_weekdays": [
           1,
           5,
           3,
-          6
+          4
         ],
-        "samples": 58,
-        "avg_score": 30.59
+        "samples": 61,
+        "avg_score": 31.53
       }
     },
     "tiktok": {
@@ -130,8 +130,8 @@
           4,
           6
         ],
-        "samples": 54,
-        "avg_score": 186.28,
+        "samples": 60,
+        "avg_score": 171.95,
         "derived_from": "youtube"
       }
     },
@@ -146,8 +146,8 @@
           4,
           6
         ],
-        "samples": 54,
-        "avg_score": 186.28,
+        "samples": 60,
+        "avg_score": 171.95,
         "derived_from": "youtube"
       }
     },
@@ -162,8 +162,8 @@
           4,
           6
         ],
-        "samples": 54,
-        "avg_score": 186.28,
+        "samples": 60,
+        "avg_score": 171.95,
         "derived_from": "youtube"
       }
     }
