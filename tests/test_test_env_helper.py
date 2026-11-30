@@ -23,11 +23,31 @@ class TestTestEnvHelper(unittest.TestCase):
                 with self.subTest(key=key):
                     self.assertEqual(os.environ[key], value)
 
+    def test_install_overrides_empty_env_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["TELEGRAM_TOKEN"] = ""
+            os.environ["TELEGRAM_CHAT_ID"] = ""
+            install_test_env()
+            self.assertEqual(os.environ["TELEGRAM_TOKEN"], _DEFAULT_TEST_ENV["TELEGRAM_TOKEN"])
+            self.assertEqual(os.environ["TELEGRAM_CHAT_ID"], _DEFAULT_TEST_ENV["TELEGRAM_CHAT_ID"])
+
     def test_install_accepts_extra_defaults(self):
         with patch.dict(os.environ, {}, clear=True):
             install_test_env({"CUSTOM_TEST_VAR": "custom"})
             self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "custom")
             self.assertEqual(os.environ["GITHUB_TOKEN"], "ghp_test")
+
+    def test_install_overrides_empty_extra_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = ""
+            install_test_env({"CUSTOM_TEST_VAR": "custom"})
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "custom")
+
+    def test_install_keeps_non_empty_extra_values(self):
+        with patch.dict(os.environ, {}, clear=True):
+            os.environ["CUSTOM_TEST_VAR"] = "already-set"
+            install_test_env({"CUSTOM_TEST_VAR": "custom"})
+            self.assertEqual(os.environ["CUSTOM_TEST_VAR"], "already-set")
 
     def test_ensure_vercel_bot_on_path_is_idempotent(self):
         vercel_path = str(_test_env.VERCEL_BOT_DIR)
