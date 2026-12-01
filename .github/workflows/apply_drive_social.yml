@@ -32,8 +32,8 @@ jobs:
           cache: "pip"
       - name: Install rclone & Python deps
         run: |
-          sudo apt-get update && sudo apt-get install -y rclone
-          pip install -r requirements.txt
+          command -v rclone >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rclone)
+          pip install --disable-pip-version-check -r requirements.txt
       - name: Publish / Schedule approved Drive media
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
