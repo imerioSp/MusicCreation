@@ -39,6 +39,7 @@ def _http_put(url, **kwargs):
 from flask import Flask, request
 from api.opencode_commands import handle_opencode_callback, handle_opencode_reply_message
 from api.extra_commands import clear_read_cache, handle_extra_command
+from api.scheduled_callbacks import handle_scheduled_callback
 from api.command_usage import (
     build_menu_message,
     get_top_commands,
@@ -611,6 +612,9 @@ def handle_callback(call):
         return
 
     if handle_opencode_callback(action, idea_id, call_id, chat_id, message_id, OWNER, REPO, _gh_headers(), tg_post):
+        return
+
+    if handle_scheduled_callback(action, idea_id, call_id, chat_id, message_id, OWNER, REPO, _gh_headers(), tg_post):
         return
 
     if action == "menu_sync":

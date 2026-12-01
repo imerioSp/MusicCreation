@@ -1,0 +1,43 @@
+name: Scheduled Posts Overview (IG / TikTok / YouTube)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-scheduled-posts-audit
+  cancel-in-progress: false
+
+jobs:
+  list_scheduled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install google-api-python-client google-auth requests
+
+      - name: Scan Scheduled Posts & Send Telegram Cards
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+        run: python -u scheduled_posts_audit.py
+
+      - name: Persist scheduled posts queue
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f scheduled_posts_queue.json ] && git add scheduled_posts_queue.json || true
+          bash scripts/git_safe_push.sh "chore(schedule): update scheduled_posts_queue.json [skip ci]"

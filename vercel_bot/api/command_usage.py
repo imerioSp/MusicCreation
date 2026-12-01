@@ -40,6 +40,7 @@ COMMAND_CATALOG = [
     {"cmd": "ytaudit", "cat": "yt", "short": "🎬 YT Audit", "desc": "Audit SEO catalogo YT (+ privati 24h)", "menu_desc": "🎬 Audit SEO catalogo YouTube", "quick": True},
     {"cmd": "ytplaylists", "cat": "yt", "short": "📂 YT Playlist", "desc": "Audit e riordino playlist YouTube", "menu_desc": "📂 Audit e riordino playlist YT", "quick": True},
     {"cmd": "ytstats", "cat": "yt", "short": "📊 YT Stats", "desc": "Metriche apprendimento YouTube Audit", "menu_desc": "📊 Metriche YouTube Audit", "quick": True},
+    {"cmd": "scheduled", "cat": "yt", "short": "📅 Programmati", "desc": "Post programmati IG/TikTok/YT con riprogrammazione 1-tap", "menu_desc": "📅 Post programmati IG/TikTok/YT", "quick": True},
     {"cmd": "socialaudit", "cat": "yt", "short": "📱 Social Audit", "desc": "Audit SEO Instagram & TikTok (Buffer)", "menu_desc": "📱 Audit SEO Instagram & TikTok", "quick": True},
     # Musica & Produzione
     {"cmd": "ideas", "cat": "music", "short": "💡 Nuove Idee", "desc": "Ricerca nuove idee virali", "menu_desc": "💡 Ricerca nuove idee virali", "quick": True},
@@ -61,7 +62,7 @@ COMMAND_CATALOG = [
 ]
 
 CATALOG_BY_CMD = {item["cmd"]: item for item in COMMAND_CATALOG}
-COMMAND_ALIASES = {"ai": "costi", "start": "menu", "opencode": "review"}
+COMMAND_ALIASES = {"programmati": "scheduled", "ai": "costi", "start": "menu", "opencode": "review"}
 META_COMMANDS = {"menu", "help", "start", "syncmenu"}
 
 CATEGORY_HEADERS = [
