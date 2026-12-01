@@ -68,7 +68,7 @@ class TestPromptEvolution(unittest.TestCase):
                         return FakeResp()
 
                 class FakeClient:
-                    def __init__(self, api_key=None):
+                    def __init__(self, api_key=None, **kwargs):
                         self.models = FakeModels()
 
                 with patch.dict(os.environ, {"GOOGLE_API_KEY": "fake-key"}), patch.object(pe.genai, "Client", FakeClient):
@@ -118,7 +118,7 @@ class TestPromptEvolution(unittest.TestCase):
                     text = ""
 
                 class FakeClient:
-                    def __init__(self, api_key=None):
+                    def __init__(self, api_key=None, **kwargs):
                         self.models = type("M", (), {"generate_content": lambda self, **kw: FakeResp()})()
 
                 with patch.dict(os.environ, {"GOOGLE_API_KEY": "fake"}), patch.object(pe.genai, "Client", FakeClient):

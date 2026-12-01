@@ -44,7 +44,7 @@ def _ensure_public_drive_url(remote_path: str, drive_id: str) -> str:
     try:
         subprocess.run(["rclone", "link", remote_path], check=False, capture_output=True, text=True, timeout=20)
     except Exception as exc:
-        print(f"⚠️ Errore invio Telegram (drive_social_apply): {exc}")
+        print(f"⚠️ Errore rclone link (drive_social_apply): {exc}")
     if drive_id:
         return f"https://drive.google.com/uc?export=download&id={drive_id}"
     return ""
