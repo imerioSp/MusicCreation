@@ -2195,7 +2195,7 @@
   {
     "id": "pl_1796140715_itphonk",
     "channel": "itphonk",
-    "status": "approved",
+    "status": "applied",
     "created_at": "2026-12-01T16:00:48.212716+00:00",
     "plan": {
       "rationale": "Razionalizzo le playlist separando i contenuti Brazilian Phonk non meme dalla raccolta Italian Phonk, migliorando la coerenza SEO per query geografiche e di genere. Inserisco il video gym/drift mancante nella workout playlist e il meme shorts nella raccolta meme, intercettando intenti di ricerca distinti.",
@@ -2259,7 +2259,8 @@
         }
       ],
       "total_ops": 6
-    }
+    },
+    "applied_at": "2026-12-01T19:30:49.158762+00:00"
   },
   {
     "id": "pl_1796140715_spim",
