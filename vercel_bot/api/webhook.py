@@ -47,6 +47,12 @@ from api.command_usage import (
     record_command_usage,
     sync_telegram_commands,
 )
+from api.webhook_utils import (
+    gh_get_json_content as _gh_get_json_content_impl,
+    is_translation_idea as _is_translation_idea_impl,
+    mutate_github_json_with_retry as _mutate_github_json_with_retry_impl,
+    resolve_artist_name as _resolve_artist_name_impl,
+)
 
 app = Flask(__name__)
 
@@ -116,13 +122,7 @@ def tg_post(method, payload):
 
 
 def resolve_artist_name(idea):
-    raw = str(
-        idea.get("artist_name")
-        or idea.get("artist")
-        or idea.get("channel")
-        or ""
-    ).strip().lower()
-    return "ItPhonk" if "itphonk" in raw else "spim ai project"
+    return _resolve_artist_name_impl(idea)
 
 
 def _mutate_history_with_retry(mutator_fn, commit_msg, retries=3):
@@ -159,8 +159,7 @@ def update_quality_rating(idea_id, rating):
 
 
 def is_translation_idea(idea):
-    channel = str(idea.get("channel") or "").lower()
-    return "traduz" in channel or "translat" in channel
+    return _is_translation_idea_impl(idea)
 
 
 def trigger_grok_translation(idea):
@@ -223,29 +222,16 @@ def trigger_music_workflow(idea):
 
 
 def _mutate_github_json_with_retry(url, mutator_fn, commit_msg, retries=3):
-    for attempt in range(retries):
-        r = _http_get(url, headers=_gh_headers(), timeout=10)
-        r.raise_for_status()
-        data = r.json()
-        sha = data["sha"]
-        items = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
-        result, changed = mutator_fn(items)
-        if not changed:
-            return result
-        encoded = base64.b64encode(json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
-        put_r = _http_put(
-            url,
-            headers=_gh_headers(),
-            json={"message": commit_msg, "content": encoded, "sha": sha, "branch": "main"},
-            timeout=10,
-        )
-        if put_r.status_code == 409 and attempt < retries - 1:
-            time.sleep(0.6 * (attempt + 1))
-            continue
-        put_r.raise_for_status()
-        clear_read_cache()
-        return result
-    raise RuntimeError("Conflitto persistente su GitHub dopo 3 tentativi.")
+    return _mutate_github_json_with_retry_impl(
+        url,
+        mutator_fn,
+        commit_msg,
+        http_get=_http_get,
+        http_put=_http_put,
+        gh_headers=_gh_headers,
+        clear_read_cache=clear_read_cache,
+        retries=retries,
+    )
 
 
 def update_pending_mail(mail_id, new_status):
@@ -329,9 +315,7 @@ def handle_spese_command(chat_id):
 
 
 def _gh_get_json_content(url):
-    r = _http_get(url, headers=_gh_headers(), timeout=10)
-    r.raise_for_status()
-    return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+    return _gh_get_json_content_impl(url, http_get=_http_get, gh_headers=_gh_headers)
 
 
 def handle_digest_command(chat_id):
