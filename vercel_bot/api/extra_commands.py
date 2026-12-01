@@ -495,6 +495,22 @@ def handle_extra_command(text, chat_id, ctx):
     tg_post = ctx["tg_post"]
 
     # 1) /pending
+    if cmd in ("/scheduled", "/programmati"):
+        url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/scheduled_posts_audit.yml/dispatches"
+        r = requests.post(url, headers=gh_headers, json={"ref": "main"}, timeout=10)
+        if r.status_code == 204:
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": "📅 <b>Verifica post programmati avviata!</b>\nControllo Instagram, TikTok e YouTube e ti invio le schede con i pulsanti Riprogramma / OK.",
+                "parse_mode": "HTML",
+            })
+        else:
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"❌ Errore avvio verifica programmati (HTTP {r.status_code}).",
+            })
+        return True
+
     if cmd == "/pending":
         history, yt_audit, emails, unsubs, yt_pl, social_aud, yt_sch = _gh_read_json_many(owner, repo, [("history.json", []), ("yt_audit_proposals.json", []), ("pending_emails.json", []), ("pending_unsubscribes.json", []), ("yt_playlist_proposals.json", []), ("social_audit_proposals.json", []), ("yt_schedule_proposals.json", [])], gh_headers)
 

@@ -1,0 +1,49 @@
+name: Apply Scheduled Post Reschedule
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: "ID elemento in scheduled_posts_queue.json"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-apply-reschedule-${{ github.event.inputs.item_id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  reschedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install google-api-python-client google-auth requests
+
+      - name: Apply Approved Reschedule
+        env:
+          ITEM_ID: ${{ github.event.inputs.item_id }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+        run: python -u scheduled_posts_apply.py
+
+      - name: Persist updated queue state
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f scheduled_posts_queue.json ] && git add scheduled_posts_queue.json || true
+          bash scripts/git_safe_push.sh "chore(schedule): apply reschedule ${{ github.event.inputs.item_id }} [skip ci]"
