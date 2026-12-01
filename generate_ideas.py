@@ -71,7 +71,8 @@ def load_learned_idea_rules():
 
 def build_7day_research_addendum(days: int | None = None) -> tuple[str, dict]:
     """Raccoglie i segnali live degli ultimi 7 giorni (IT, EU, US) e costruisce il vincolo per il prompt."""
-    win_days = int(days or os.environ.get("TREND_WINDOW_DAYS", "7") or 7)
+    raw_days = days if days is not None else os.environ.get("TREND_WINDOW_DAYS")
+    win_days = trend_sources.resolve_window_days(raw_days)
     bundle = trend_sources.collect_7day_trends(days=win_days)
     dossier = trend_sources.format_trends_dossier(bundle)
     addendum = (
@@ -193,14 +194,28 @@ def send_to_telegram(idea):
     priority = str(idea.get("priority", "MEDIA"))
     emoji = "🔥" if "itphonk" in channel.lower() else ("🌍" if "traduzioni" in channel.lower() else "🎵")
 
+    extra_lines = []
+    platforms = idea.get("platforms") or []
+    regions = idea.get("regions") or []
+    platforms_txt = ", ".join(str(p) for p in platforms) if isinstance(platforms, (list, tuple)) else str(platforms)
+    regions_txt = ", ".join(str(r) for r in regions) if isinstance(regions, (list, tuple)) else str(regions)
+    if platforms_txt or regions_txt:
+        meta = []
+        if platforms_txt:
+            meta.append(f"<b>Piattaforme (7gg):</b> {html.escape(platforms_txt)}")
+        if regions_txt:
+            meta.append(f"<b>Aree:</b> {html.escape(regions_txt)}")
+        extra_lines.append(" | ".join(meta) + "\n")
+    evidence = str(idea.get("evidence", "") or "").strip()
+    if evidence:
+        extra_lines.append(f"<b>Segnale 7gg:</b> {html.escape(evidence[:180])}\n")
+
     text = (
         f"{emoji} <b>{html.escape(channel)}</b> | Priorità: <b>{html.escape(priority)}</b>\n\n"
         f"<b>Titolo SEO:</b> {html.escape(str(idea['title']))}\n"
         f"<b>Genere:</b> {html.escape(str(idea['genre']))} | <b>Mercato:</b> {html.escape(str(idea['market']))}\n"
-        + (f"<b>Piattaforme (7gg):</b> {html.escape(', '.join(idea.get('platforms') or []))} | "f"<b>Aree:</b> {html.escape(', '.join(idea.get('regions') or []))}\n" if (idea.get("platforms") or idea.get("regions")) else "")
-        + (f"<b>Segnale 7gg:</b> {html.escape(str(idea.get('evidence', ''))[:180])}\n" if idea.get("evidence") else "")
-        + "\n"
-        f"{html.escape(str(idea['summary']))}\n\n"
+        + "".join(extra_lines)
+        + f"\n{html.escape(str(idea['summary']))}\n\n"
         f"<i>Prompt:</i> <code>{html.escape(str(idea['prompt'])[:250])}...</code>"
     )
     payload = {

@@ -52,12 +52,20 @@ PLATFORM_NEWS_QUERIES: tuple[tuple[str, str, str, str, str], ...] = (
 )
 
 
+def resolve_window_days(days: int | str | None = None) -> int:
+    """Normalizza la finestra temporale a un intero >= 1, con fallback sicuro."""
+    try:
+        return max(1, int(days if days is not None else DEFAULT_WINDOW_DAYS))
+    except (TypeError, ValueError):
+        return DEFAULT_WINDOW_DAYS
+
+
 def get_7day_window(
     now_utc: datetime | None = None, days: int = DEFAULT_WINDOW_DAYS
 ) -> tuple[datetime, datetime, str, str]:
     """Restituisce (start_dt, end_dt, start_iso_date, end_iso_date) per la finestra di N giorni."""
     end_dt = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    start_dt = end_dt - timedelta(days=max(1, int(days)))
+    start_dt = end_dt - timedelta(days=resolve_window_days(days))
     return start_dt, end_dt, start_dt.strftime("%Y-%m-%d"), end_dt.strftime("%Y-%m-%d")
 
 
@@ -92,7 +100,7 @@ def is_within_last_n_days(
     if dt is None:
         return False
     end_dt = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    start_dt = end_dt - timedelta(days=max(1, int(days)))
+    start_dt = end_dt - timedelta(days=resolve_window_days(days))
     return start_dt <= dt <= (end_dt + timedelta(hours=6))
 
 
@@ -175,28 +183,43 @@ def parse_rss_items_last_n_days(
     return out
 
 
+def _safe_get(url: str, http_get, *, label: str):
+    """GET con timeout e diagnostica compatta; restituisce None se non utilizzabile."""
+    try:
+        resp = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
+    except Exception as exc:
+        print(f"[!] Trend source non raggiungibile ({label}): {exc}")
+        return None
+    if resp.status_code != 200:
+        print(f"[!] Trend source HTTP {resp.status_code} ({label})")
+        return None
+    return resp
+
+
 def fetch_apple_music_charts(
     *,
     limit_per_market: int = 6,
     http_get=requests.get,
 ) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    headers = {"User-Agent": USER_AGENT}
     for cc, region, label in APPLE_MUSIC_MARKETS:
         url = f"https://rss.marketingtools.apple.com/api/v2/{cc}/music/most-played/15/songs.json"
-        try:
-            r = http_get(url, headers=headers, timeout=HTTP_TIMEOUT_S)
-            if r.status_code == 200:
-                items.extend(
-                    parse_apple_music_chart_json(
-                        r.json(),
-                        region=region,
-                        country_label=label,
-                        limit=limit_per_market,
-                    )
-                )
-        except Exception:
+        resp = _safe_get(url, http_get, label=f"Apple Music {label}")
+        if resp is None:
             continue
+        try:
+            payload = resp.json()
+        except Exception as exc:
+            print(f"[!] Apple Music JSON non valido ({label}): {exc}")
+            continue
+        items.extend(
+            parse_apple_music_chart_json(
+                payload,
+                region=region,
+                country_label=label,
+                limit=limit_per_market,
+            )
+        )
     return items
 
 
@@ -208,25 +231,22 @@ def fetch_google_trends_7d(
     http_get=requests.get,
 ) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    headers = {"User-Agent": USER_AGENT}
     for geo, region in GOOGLE_TRENDS_GEOS:
         url = f"https://trends.google.com/trending/rss?geo={geo}"
-        try:
-            r = http_get(url, headers=headers, timeout=HTTP_TIMEOUT_S)
-            if r.status_code == 200:
-                items.extend(
-                    parse_rss_items_last_n_days(
-                        r.text,
-                        platform="Google Trends",
-                        region=region,
-                        country_label=geo,
-                        now_utc=now_utc,
-                        days=days,
-                        limit=limit_per_geo,
-                    )
-                )
-        except Exception:
+        resp = _safe_get(url, http_get, label=f"Google Trends {geo}")
+        if resp is None:
             continue
+        items.extend(
+            parse_rss_items_last_n_days(
+                resp.text,
+                platform="Google Trends",
+                region=region,
+                country_label=geo,
+                now_utc=now_utc,
+                days=days,
+                limit=limit_per_geo,
+            )
+        )
     return items
 
 
@@ -238,27 +258,25 @@ def fetch_platform_news_7d(
     http_get=requests.get,
 ) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    headers = {"User-Agent": USER_AGENT}
+    win_days = resolve_window_days(days)
     for platform, region, hl, gl, query in PLATFORM_NEWS_QUERIES:
-        q_enc = urllib.parse.quote(f"{query} when:{max(1, int(days))}d")
+        q_enc = urllib.parse.quote(f"{query} when:{win_days}d")
         ceid = f"{gl}:{hl.split('-')[0]}"
         url = f"https://news.google.com/rss/search?q={q_enc}&hl={hl}&gl={gl}&ceid={ceid}"
-        try:
-            r = http_get(url, headers=headers, timeout=HTTP_TIMEOUT_S)
-            if r.status_code == 200:
-                items.extend(
-                    parse_rss_items_last_n_days(
-                        r.text,
-                        platform=platform,
-                        region=region,
-                        country_label=gl,
-                        now_utc=now_utc,
-                        days=days,
-                        limit=limit_per_query,
-                    )
-                )
-        except Exception:
+        resp = _safe_get(url, http_get, label=f"{platform} news {gl}")
+        if resp is None:
             continue
+        items.extend(
+            parse_rss_items_last_n_days(
+                resp.text,
+                platform=platform,
+                region=region,
+                country_label=gl,
+                now_utc=now_utc,
+                days=win_days,
+                limit=limit_per_query,
+            )
+        )
     return items
 
 
@@ -268,10 +286,11 @@ def collect_7day_trends(
     days: int = DEFAULT_WINDOW_DAYS,
 ) -> dict[str, Any]:
     """Raccoglie tutti i segnali degli ultimi N giorni (disattivato in TESTING=1)."""
-    _, _, start_str, end_str = get_7day_window(now_utc=now_utc, days=days)
+    win_days = resolve_window_days(days)
+    _, _, start_str, end_str = get_7day_window(now_utc=now_utc, days=win_days)
     if os.environ.get("TESTING") == "1" and os.environ.get("TREND_SOURCES_ALLOW_HTTP") != "1":
         return {
-            "window_days": days,
+            "window_days": win_days,
             "start_date": start_str,
             "end_date": end_str,
             "items": [],
@@ -279,10 +298,10 @@ def collect_7day_trends(
 
     items: list[dict[str, str]] = []
     items.extend(fetch_apple_music_charts())
-    items.extend(fetch_google_trends_7d(now_utc=now_utc, days=days))
-    items.extend(fetch_platform_news_7d(now_utc=now_utc, days=days))
+    items.extend(fetch_google_trends_7d(now_utc=now_utc, days=win_days))
+    items.extend(fetch_platform_news_7d(now_utc=now_utc, days=win_days))
     return {
-        "window_days": days,
+        "window_days": win_days,
         "start_date": start_str,
         "end_date": end_str,
         "items": items,
