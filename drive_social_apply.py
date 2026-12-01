@@ -19,9 +19,10 @@ import requests
 import notify_buffer as nb
 import smart_scheduler
 from core_utils import atomic_write_json, load_json_safe
+from state_paths import state_path
 
-PROPOSALS_FILE = "drive_social_proposals.json"
-HISTORY_FILE = "drive_social_history.json"
+PROPOSALS_FILE = state_path("drive_social_proposals.json")
+HISTORY_FILE = state_path("drive_social_history.json")
 
 
 def _send_telegram(text: str) -> None:
@@ -35,8 +36,8 @@ def _send_telegram(text: str) -> None:
             json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
             timeout=15,
         )
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"⚠️ Errore invio Telegram (drive_social_apply): {exc}")
 
 
 def _ensure_public_drive_url(remote_path: str, drive_id: str) -> str:
@@ -113,7 +114,7 @@ def _publish_youtube_short(proposal: dict[str, Any]) -> str:
 
     tz = smart_scheduler.resolve_timezone("Italian")
     sched_analysis = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
-    existing_dt = sched_analysis.get("scheduled_datetimes") or []
+    existing_dt = sched_analysis.get("booked_datetimes") or sched_analysis.get("scheduled_datetimes") or []
     publish_at, publish_lbl = smart_scheduler.compute_best_schedule(
         platform="youtube",
         artist=proposal.get("artist", "spim ai project"),

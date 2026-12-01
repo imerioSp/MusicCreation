@@ -21,9 +21,10 @@ import requests
 import notify_buffer as nb
 import smart_scheduler
 from core_utils import atomic_write_json, load_json_safe
+from state_paths import state_path
 
-PROPOSALS_FILE = "drive_social_proposals.json"
-HISTORY_FILE = "drive_social_history.json"
+PROPOSALS_FILE = state_path("drive_social_proposals.json")
+HISTORY_FILE = state_path("drive_social_history.json")
 DEFAULT_DRIVE_ROOTS = ("suno_viral_agent", "Suno_Viral_Agent")
 IGNORED_SUBFOLDERS = {"promo_cards", "archive", "tmp", "backup"}
 

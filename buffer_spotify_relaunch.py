@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 import notify_buffer as nb
 import smart_scheduler
 
@@ -14,7 +15,7 @@ BUFFER_MODE = os.environ.get("BUFFER_RELAUNCH_MODE", "addToQueue").strip()
 def _cleanup_old_promo_cards(promo_dir: Path, max_age_sec: int = 7 * 86400) -> None:
     if not promo_dir.is_dir():
         return
-    now = __import__("time").time()
+    now = time.time()
     for f in promo_dir.iterdir():
         if f.name == ".gitkeep" or not f.is_file():
             continue
@@ -93,6 +94,7 @@ def build_relaunch_copies(release: dict) -> dict[str, str]:
 
     return {
         "instagram": nb.sanitize_social_copy(ig_raw, "instagram"),
+        "tiktok": nb.sanitize_social_copy(ig_raw, "tiktok"),
         "threads": nb.sanitize_social_copy(th_raw, "threads"),
     }
 
@@ -297,15 +299,21 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
             svc = str(ch.get("service", "")).lower()
             if svc not in target_svcs or svc not in copies:
                 continue
+            booked_ch = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch["id"])
+            due_utc, due_lbl = smart_scheduler.compute_best_schedule(
+                svc, artist=artist, market="Italian", min_lead_hours=1.0, booked_datetimes_utc=booked_ch
+            )
             vid_url = find_release_video_url_on_drive(rel.get("title", "")) if svc in ("instagram", "tiktok") else ""
             if svc == "tiktok":
                 if not vid_url:
                     continue
                 try:
-                    res = _create_reel_video_post(ch["id"], "tiktok", copies.get("instagram", ""), vid_url, due_at=locals().get("due_utc", ""))
+                    res = _create_reel_video_post(ch["id"], "tiktok", copies["tiktok"], vid_url, due_at=due_utc)
                     if not res.get("message"):
-                        outcomes.append("✅ tiktok (video)")
+                        outcomes.append(f"✅ tiktok (video, {due_lbl})")
                         posted_count += 1
+                        if isinstance(service_results, dict):
+                            service_results.setdefault(spotify_url, {})[svc] = True
                 except Exception as tt_err:
                     print(f"[!] Buffer Relaunch (tiktok video): {tt_err}")
                 continue
@@ -313,21 +321,18 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
                 ig_match = nb.find_confident_instagram_audio(ch["id"], rel.get("title", ""), artist)
                 ig_aid = str(ig_match.get("id") or "") if ig_match else ""
                 try:
-                    res = _create_reel_video_post(ch["id"], "instagram", copies["instagram"], vid_url, due_at=locals().get("due_utc", ""), audio_id=ig_aid)
+                    res = _create_reel_video_post(ch["id"], "instagram", copies["instagram"], vid_url, due_at=due_utc, audio_id=ig_aid)
                     if not res.get("message"):
-                        outcomes.append("✅ instagram (Reel" + ("+audio)" if ig_aid else ")")) 
+                        outcomes.append(f"✅ instagram (Reel{'+audio' if ig_aid else ''}, {due_lbl})")
                         posted_count += 1
+                        if isinstance(service_results, dict):
+                            service_results.setdefault(spotify_url, {})[svc] = True
                         continue
                 except Exception as ig_v_err:
                     print(f"[!] Instagram Reel fallback a Promo Card: {ig_v_err}")
             if svc == "instagram" and not image_url:
                 outcomes.append("⚠️ instagram (no Promo Card)")
                 continue
-
-            booked_ch = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch["id"])
-            due_utc, due_lbl = smart_scheduler.compute_best_schedule(
-                svc, artist=artist, market="Italian", min_lead_hours=1.0, booked_datetimes_utc=booked_ch
-            )
             try:
                 res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
             except Exception as ch_err:
