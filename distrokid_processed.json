@@ -209,5 +209,31 @@
       "buffer_threads": false,
       "curators_proposed": true
     }
+  },
+  "spim::appelsinugul_40_m_47_s_drop": {
+    "title": "APPELSÍNUGUL (40 m&#47;s DROP)",
+    "artist": "spim ai project",
+    "spotify_url": "https://open.spotify.com/album/3JXAVNUfo40UJJScugX9lB",
+    "track_count": 1,
+    "stores": [
+      "spotify",
+      "itunes",
+      "apple_music",
+      "amazon"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a230506a3418131",
+      "filename": "distrokid_promocard_APPELS%C3%8DNUGUL_%2840_m%26%2347%3Bs_DROP%29.jpg",
+      "attachment_id": "ANGjdJ-sRTzrceiShb43augbJ7h_QxbcD5WNa7mX3yYW48Uui5dNJUhIAYaDOYKdc1EbBL0bKdA3quuzjMZP0lUTCtaACDXIa11S35DLtUPujsb-bTQAVPO-HvTOKlj1sXP7uvSmytxmclGUB9dqd0dw7aA5WWE07JVi7RldQbgvZLJWL_WuVP9HMwEILQh2HPLa7lx6pHTWshPv8H-DeVACxllJIOoOBG6ibiRblYJ4HCDck8A-eeEId4NPCu7DsICGob3klR9JZ6s6ANY8Hk17hYADbJUk_4GFqjIhb-wOngePKl7zlePZDOy7hI2TyLFgbYqOxHoYgoSQ4-cP7Xd9V0_OOjNSaN5K-s1ZkVpHQi44wbIXmfXQDZ4UQ9A7PkD9iggd6jq2miVVBvp2"
+    },
+    "detected_at": 1796156761,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": false
+    },
+    "last_error": "curators: Chiamata Gemini fallita dopo 3 tentativi: 402 RESOURCE_EXHAUSTED. {'error': {'code': 402, 'message': 'Your prepayment cr"
   }
 }
