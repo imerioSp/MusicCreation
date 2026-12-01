@@ -1,0 +1,27 @@
+{
+  "runs": [
+    {
+      "timestamp": "2026-12-01T22:12:17.789690+00:00",
+      "idea_id": "1796162643_3",
+      "title": "Sexo Nama (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+      "slug": "sexo_nama_ai_cs_version",
+      "market": "Czech",
+      "genre": "Pop / Dance",
+      "text_model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "image_model": "gemini-3.1-flash-lite-image",
+      "audio_model": "lyria-3.5",
+      "overall_score": 100.0,
+      "issues": [],
+      "duration_s": 147.96,
+      "cues_count": 24,
+      "lyric_coverage": 0.967,
+      "videos": [
+        "output/sexo_nama_ai_cs_version_tiktok_9x16.mp4",
+        "output/sexo_nama_ai_cs_version_youtube_16x9.mp4"
+      ],
+      "srt_path": "output/sexo_nama_ai_cs_version_lyrics.srt"
+    }
+  ],
+  "lessons": [],
+  "updated_at": "2026-12-01T22:12:17.789814+00:00"
+}

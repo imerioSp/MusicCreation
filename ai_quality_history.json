@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T21:49:33.212491+00:00",
+  "updated_at": "2026-12-01T22:07:34.211394+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -109,13 +109,13 @@
       "task_kind": "image_gen",
       "provider": "gemini",
       "model_id": "gemini-3.1-flash-lite-image",
-      "runs": 2,
-      "ok_runs": 2,
+      "runs": 3,
+      "ok_runs": 3,
       "schema_failures": 0,
       "quality_rejections": 0,
       "avg_quality": 80.0,
-      "avg_latency_s": 2.65,
-      "last_used_at": "2026-12-01T06:49:38.689447+00:00",
+      "avg_latency_s": 2.59,
+      "last_used_at": "2026-12-01T22:07:06.931086+00:00",
       "last_error_at": ""
     },
     "song_audio|gemini|gemini": {
@@ -161,13 +161,13 @@
       "task_kind": "song_translation",
       "provider": "openrouter_free",
       "model_id": "baidu/ernie-5.5-flash-preview:free",
-      "runs": 2,
-      "ok_runs": 2,
+      "runs": 3,
+      "ok_runs": 3,
       "schema_failures": 0,
       "quality_rejections": 0,
       "avg_quality": 96.0,
-      "avg_latency_s": 28.39,
-      "last_used_at": "2026-12-01T06:49:35.785848+00:00",
+      "avg_latency_s": 27.76,
+      "last_used_at": "2026-12-01T22:07:04.451677+00:00",
       "last_error_at": ""
     },
     "code_review|opencode_free|opencode/inkling-2-small-free": {
@@ -207,6 +207,19 @@
       "avg_quality": 90.8,
       "avg_latency_s": 110.73,
       "last_used_at": "2026-12-01T21:49:33.212491+00:00",
+      "last_error_at": ""
+    },
+    "song_audio|gemini|lyria-3.5": {
+      "task_kind": "song_audio",
+      "provider": "gemini",
+      "model_id": "lyria-3.5",
+      "runs": 1,
+      "ok_runs": 1,
+      "schema_failures": 0,
+      "quality_rejections": 0,
+      "avg_quality": 90.0,
+      "avg_latency_s": 27.02,
+      "last_used_at": "2026-12-01T22:07:34.211394+00:00",
       "last_error_at": ""
     }
   },
@@ -335,13 +348,13 @@
       "task_kind": "image_gen",
       "prompt_profile": "gemini_media",
       "model_id": "gemini-3.1-flash-lite-image",
-      "runs": 2,
+      "runs": 3,
       "avg_quality": 80.0,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:49:38.689447+00:00",
+      "last_used_at": "2026-12-01T22:07:06.931086+00:00",
       "last_issues": []
     },
     "song_audio|gemini_media|gemini": {
@@ -393,13 +406,13 @@
       "task_kind": "song_translation",
       "prompt_profile": "deepseek_glm_flash",
       "model_id": "baidu/ernie-5.5-flash-preview:free",
-      "runs": 2,
+      "runs": 3,
       "avg_quality": 96.0,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:49:35.785848+00:00",
+      "last_used_at": "2026-12-01T22:07:04.451677+00:00",
       "last_issues": []
     },
     "code_review|open_weights_general|opencode/inkling-2-small-free": {
@@ -443,6 +456,19 @@
       "high_latency_runs": 0,
       "trimmed_runs": 0,
       "last_used_at": "2026-12-01T21:49:33.212491+00:00",
+      "last_issues": []
+    },
+    "song_audio|gemini_media|lyria-3.5": {
+      "task_kind": "song_audio",
+      "prompt_profile": "gemini_media",
+      "model_id": "lyria-3.5",
+      "runs": 1,
+      "avg_quality": 90.0,
+      "schema_failures": 0,
+      "low_quality_runs": 0,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-01T22:07:34.211394+00:00",
       "last_issues": []
     }
   },
@@ -1300,34 +1326,47 @@
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-01T21:48:29.296194+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "timestamp": "2026-12-01T22:07:04.451677+00:00",
+      "task_kind": "song_translation",
+      "provider": "openrouter_free",
+      "model_id": "baidu/ernie-5.5-flash-preview:free",
       "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 240.1,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-01T21:49:33.212491+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-lightning-free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
+      "prompt_hash": "c27f8cea8a6a",
+      "prompt_chars": 2581,
       "prompt_trimmed": false,
       "ok": true,
       "quality_score": 96.0,
-      "latency_s": 57.9,
+      "latency_s": 26.5,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T22:07:06.931086+00:00",
+      "task_kind": "image_gen",
+      "provider": "gemini",
+      "model_id": "gemini-3.1-flash-lite-image",
+      "prompt_profile": "gemini_media",
+      "prompt_hash": "015a6c7bfc7e",
+      "prompt_chars": 484,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 80.0,
+      "latency_s": 2.47,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T22:07:34.211394+00:00",
+      "task_kind": "song_audio",
+      "provider": "gemini",
+      "model_id": "lyria-3.5",
+      "prompt_profile": "gemini_media",
+      "prompt_hash": "18cb3eafca34",
+      "prompt_chars": 1474,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 90.0,
+      "latency_s": 27.02,
       "issues": [],
       "fallback_from": ""
     }
