@@ -86,9 +86,9 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
             parsed = urlparse(url)
             path_parts = [p.lower() for p in parsed.path.split("/") if p]
             if "us" in path_parts:
-                release_stall.wait(timeout=0.5)
+                release_stall.wait(timeout=5.0)
                 return _DummyResp(504, text="stalled")
-            if parsed.hostname == "marketingtools.apple.com":
+            if parsed.hostname == "rss.marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={"feed": {"results": [{"name": "Fast Hit", "artistName": "DJ"}]}},

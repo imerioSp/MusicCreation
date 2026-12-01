@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T22:07:34.211394+00:00",
+  "updated_at": "2026-12-01T22:25:19.774219+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -31,13 +31,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/deepseek-v4.1-flash-free",
-      "runs": 21,
-      "ok_runs": 18,
+      "runs": 22,
+      "ok_runs": 19,
       "schema_failures": 0,
       "quality_rejections": 3,
-      "avg_quality": 24.8,
-      "avg_latency_s": 197.38,
-      "last_used_at": "2026-12-01T21:48:29.296194+00:00",
+      "avg_quality": 46.9,
+      "avg_latency_s": 192.1,
+      "last_used_at": "2026-12-01T22:25:19.774219+00:00",
       "last_error_at": "2026-12-01T21:48:29.296194+00:00"
     },
     "code_review|opencode_free|opencode/flint-40b-free": {
@@ -273,16 +273,14 @@
       "task_kind": "code_review",
       "prompt_profile": "deepseek_glm_flash",
       "model_id": "opencode/deepseek-v4.1-flash-free",
-      "runs": 21,
-      "avg_quality": 24.8,
+      "runs": 22,
+      "avg_quality": 46.9,
       "schema_failures": 0,
       "low_quality_runs": 3,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T21:48:29.296194+00:00",
-      "last_issues": [
-        "opencode_failed"
-      ]
+      "last_used_at": "2026-12-01T22:25:19.774219+00:00",
+      "last_issues": []
     },
     "code_review|deepseek_glm_flash|opencode/glm-5.3-flash-free": {
       "task_kind": "code_review",
@@ -1367,6 +1365,21 @@
       "ok": true,
       "quality_score": 90.0,
       "latency_s": 27.02,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T22:25:19.774219+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 182.3,
       "issues": [],
       "fallback_from": ""
     }
