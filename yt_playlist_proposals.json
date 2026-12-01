@@ -2191,5 +2191,210 @@
       "total_ops": 20
     },
     "applied_at": "2026-11-29T21:47:27.651763+00:00"
+  },
+  {
+    "id": "pl_1796140715_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-12-01T16:00:48.212716+00:00",
+    "plan": {
+      "rationale": "Razionalizzo le playlist separando i contenuti Brazilian Phonk non meme dalla raccolta Italian Phonk, migliorando la coerenza SEO per query geografiche e di genere. Inserisco il video gym/drift mancante nella workout playlist e il meme shorts nella raccolta meme, intercettando intenti di ricerca distinti.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "video_ids": [
+            "yl8oqBWcNzU"
+          ],
+          "video_titles": [
+            "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit"
+          ],
+          "reason": "Edit gym/drift 142 BPM coerente con workout bass boosted"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "H07OjNZEsy4"
+          ],
+          "video_titles": [
+            "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts"
+          ],
+          "reason": "Meme #Shorts coerente con sezione meme della playlist"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "xVZdKt-IaUY",
+          "video_title": "Saluta Antonio 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "fO_Ezo-ZwQE",
+          "video_title": "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC40NzZCMERDMjVEN0RFRThB",
+          "video_id": "AfCZp35GMFA",
+          "video_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "I0IFuTU4-n8",
+          "video_title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        }
+      ],
+      "total_ops": 6
+    }
+  },
+  {
+    "id": "pl_1796140715_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-12-01T16:03:25.736521+00:00",
+    "plan": {
+      "rationale": "Aggiungo i video Eurodance e Phonk italiani ancora orfani alle playlist tematiche per aumentare la scopribilità SEO e rimuovo l’unico video fuori tema dalla raccolta inglese. Non creo nuove playlist perché non esistono almeno tre video affini non già raggruppati.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "BZ7dingGLes",
+            "dhxBHuOft_U"
+          ],
+          "video_titles": [
+            "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+            "Chamoy Pickle (150 BPM Eurodance) – spim AI"
+          ],
+          "reason": "Eurodance inediti non ancora inseriti in playlist tematiche"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "e5J_oyYo8a0",
+            "kFE9KjDslxc",
+            "HYshi63wck0",
+            "rwQeI2ZILf4"
+          ],
+          "video_titles": [
+            "Aura Battle Anthem (Italian Phonk) – spim ai project #Shorts",
+            "Ciao sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale? #shorts",
+            "Ciao Sono Enrico Papi (Versione Italiana / Italian Phonk) – Enrico Papi (AI Cover) #Shorts",
+            "Mangio al McDonald's (Italiano/Italian Phonk) – spim ai project #Shorts"
+          ],
+          "reason": "Italiano phonk/hard techno mancanti nella raccolta"
+        },
+        {
+          "playlist_id": "PLSCmnBygln-w",
+          "playlist_title": "Enrico Papi, Aura & Italian Brainrot Phonk",
+          "video_ids": [
+            "Zycj3k5o0Ug",
+            "4-6vhGwzXUc"
+          ],
+          "video_titles": [
+            "Dame un Grr (Italiano Hyper Techno Remix) – Artie & Neima #shorts",
+            "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts"
+          ],
+          "reason": "Hard techno italiano affini a Enrico Papi e brainrot"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "qiwXEz5-mUI",
+            "rNNxEGkC_Jg"
+          ],
+          "video_titles": [
+            "Chicken Potato Dance 🐔🥔 (English Meme Dance 2026) – spim ai project #Shorts",
+            "Duck Banana (English Minimal Techno) – spim ai project #Shorts"
+          ],
+          "reason": "Versioni inglesi virali mancanti nella playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "BZ7dingGLes",
+            "dhxBHuOft_U",
+            "NpGsBP3FRso"
+          ],
+          "video_titles": [
+            "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+            "Chamoy Pickle (150 BPM Eurodance) – spim AI",
+            "Buldak Carbonara (90s Eurodance Rave) – spim"
+          ],
+          "reason": "Eurodance e dance originale per playlist EDM"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "video_ids": [
+            "GAKTVIR4bFA",
+            "InzApV2c0Ik"
+          ],
+          "video_titles": [
+            "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme",
+            "Dul Dul Dul Gundul (Drift Phonk) – Meme Song #Shorts"
+          ],
+          "reason": "GTA 6 e drift phonk affini alla raccolta Vice City"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "-Jcepvi1R_Q",
+            "Ii4MXxnnsRQ"
+          ],
+          "video_titles": [
+            "Meno 10.000 d'Aura 😭 (Italian Phonk) – spim AI Project #Shorts",
+            "La Capitale d'Italia è la Calabria (Hard Techno 154 BPM) – spim AI"
+          ],
+          "reason": "Versioni italiane techno/phonk/brainrot mancanti"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "s755HIBOR-o",
+          "video_title": "Sour Patch Kids (Eurodance / Meme Dance) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "oqkNu6lQkiE",
+          "video_title": "Sour Patch Kids CRUNCH DROP (Eurodance Meme Track)",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "playlist_item_id": "UExJYVB6VWRsYjYydy45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "Tc9ViELMR7I",
+          "video_title": "PINKY UP (Versione Italiana) – KATSEYE (AI Cover)",
+          "reason": "Brano in italiano, non appartiene a playlist English versions"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
