@@ -567,7 +567,7 @@
   },
   {
     "id": "sp_1796153493_32",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-01T19:31:33.748035+00:00",
     "platform": "tiktok",
     "channel": "spim",
@@ -576,12 +576,14 @@
     "buffer_channel_id": "6b05e2048541f09ecb8f5575",
     "title": "🔥 Bonito Bonito En — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!",
     "url": "",
-    "current_at": "2026-12-12T14:30:00Z",
+    "current_at": "2026-12-14T14:30:00Z",
     "current_label": "Sab 12/12 15:30 CET",
     "proposed_at": "2026-12-14T14:30:00Z",
     "proposed_label": "Lun 14/12 15:30 CET",
     "proposed_btn_label": "Lun 14/12 15:30",
-    "has_gap_conflict": true
+    "has_gap_conflict": true,
+    "previous_at": "2026-12-12T14:30:00Z",
+    "applied_at": "2026-12-01T19:34:59.416684+00:00"
   },
   {
     "id": "sp_1796153493_33",
