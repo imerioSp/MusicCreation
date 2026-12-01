@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import threading
@@ -77,6 +78,64 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
             )
             self.assertTrue(b2["cached"])
             self.assertEqual(calls["n"], first_calls)
+
+    def test_collect_7day_trends_refetches_when_disk_cache_ttl_expires(self):
+        calls = {"n": 0}
+        now = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
+
+        def _fake_get(url, headers=None, timeout=6):
+            calls["n"] += 1
+            if urlparse(url).hostname == "marketingtools.apple.com":
+                return _DummyResp(
+                    200,
+                    json_data={
+                        "feed": {
+                            "results": [
+                                {"name": "Track Cache", "artistName": "Artista", "releaseDate": "2026-11-30"}
+                            ]
+                        }
+                    },
+                )
+            return _DummyResp(
+                200,
+                text="""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel>
+                  <item>
+                    <title>Meme Cache TTL - News</title>
+                    <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "trends_cache.json"
+            ts.collect_7day_trends(
+                now_utc=now,
+                days=7,
+                cache_path=cache_file,
+                ttl_hours=3.0,
+                max_workers=6,
+                total_timeout_s=5.0,
+                http_get=_fake_get,
+            )
+            first_calls = calls["n"]
+            self.assertGreater(first_calls, 0)
+
+            payload = json.loads(cache_file.read_text(encoding="utf-8"))
+            payload["fetched_at_ts"] = float(payload["fetched_at_ts"]) - (4 * 3600)
+            cache_file.write_text(json.dumps(payload), encoding="utf-8")
+
+            refreshed = ts.collect_7day_trends(
+                now_utc=now,
+                days=7,
+                cache_path=cache_file,
+                ttl_hours=3.0,
+                max_workers=6,
+                total_timeout_s=5.0,
+                http_get=_fake_get,
+            )
+            self.assertFalse(refreshed["cached"])
+            self.assertGreater(calls["n"], first_calls)
 
     def test_parallel_deadline_returns_healthy_items_even_if_one_endpoint_stalls(self):
         now = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
