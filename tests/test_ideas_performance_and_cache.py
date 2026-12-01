@@ -81,9 +81,9 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
         now = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
 
         def _mixed_get(url, headers=None, timeout=6):
-            if "/us/" in url:
+            if "us" in urlparse(url).path.lower().split("/"):
                 time.sleep(2.5)
-            if "marketingtools.apple.com" in url:
+            if urlparse(url).hostname == "marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={"feed": {"results": [{"name": "Fast Hit", "artistName": "DJ"}]}},
