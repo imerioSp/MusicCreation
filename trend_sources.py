@@ -114,7 +114,7 @@ def is_within_last_n_days(
     if dt is None:
         return False
     end_dt = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    start_dt = end_dt - timedelta(days=max(1, int(days)))
+    start_dt = end_dt - timedelta(days=resolve_window_days(days))
     return start_dt <= dt <= (end_dt + timedelta(hours=6))
 
 

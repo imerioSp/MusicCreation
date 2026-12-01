@@ -176,10 +176,6 @@ Ogni oggetto deve avere queste chiavi esatte:
     if _addendum_7d not in prompt:
         prompt = prompt + _addendum_7d
 
-    _addendum_7d, _bundle_7d = build_7day_research_addendum()
-    if _addendum_7d not in prompt:
-        prompt = prompt + _addendum_7d
-
     def _run():
         sys_ideas = prompt_registry.compose_system_prompt(
             "generate_ideas.daily_trends",
@@ -259,8 +255,7 @@ def send_to_telegram(idea):
         f"{emoji} <b>{html.escape(channel)}</b> | Priorità: <b>{html.escape(priority)}</b>\n\n"
         f"<b>Titolo SEO:</b> {html.escape(str(idea['title']))}\n"
         f"<b>Genere:</b> {html.escape(str(idea['genre']))} | <b>Mercato:</b> {html.escape(str(idea['market']))}\n"
-        + (f"<b>Piattaforme (7gg):</b> {html.escape(', '.join(idea.get('platforms') or []))} | "f"<b>Aree:</b> {html.escape(', '.join(idea.get('regions') or []))}\n" if (idea.get("platforms") or idea.get("regions")) else "")
-        + (f"<b>Segnale 7gg:</b> {html.escape(str(idea.get('evidence', ''))[:180])}\n" if idea.get("evidence") else "")
+        + "".join(extra_lines)
         + "\n"
         f"{html.escape(str(idea['summary']))}\n\n"
         f"<i>Prompt:</i> <code>{html.escape(str(idea['prompt'])[:250])}...</code>"
