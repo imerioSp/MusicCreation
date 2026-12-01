@@ -45,7 +45,7 @@ def parse_json_response(text):
     return json.loads(cleaned)
 
 
-def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+def _call_with_retry(fn, retries=3, delays=(2, 5, 10)):
     return call_with_retry(
         fn,
         retries=retries,
@@ -131,7 +131,7 @@ Ogni oggetto deve avere queste chiavi esatte:
         )
         return parse_json_response(resp.text)
 
-    return _call_with_retry(_run)
+    return validate_and_normalize_ideas(_call_with_retry(_run), _bundle_7d)
 
 
 def is_translation_idea(idea):
