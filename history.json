@@ -575,5 +575,68 @@
     "market": "Italian",
     "id": "1796104646_3",
     "status": "approved"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Non Si Dicono Le Parolacce Funk / Phonk",
+    "summary": "Gancio vocale immediato a 0-3s incentrato sul cult virale di Pierluigi Diaco («Qui non si dicono le parolacce, e te lo vieto!»), balzato in cima a Google Trends Italia e rilanciato su TikTok per le recenti controversie televisive. Traccia Italian / Brazilian Phonk a 138 BPM guidata da percussioni carioca serrate, sub-bass 808 distorto e cowbell taglienti. Strategia: clip Short/TikTok con freeze-frame drammatico al secondo 0:02 prima dell'esplosione del drop funk, con call-to-action per l'ascolto completo su Spotify.",
+    "prompt": "Aggressive Brazilian phonk meets Italian TV meme sample, 138 BPM, distorted 808 sub bass, gritty funk carioca rhythm, piercing Memphis cowbell melody, punchy clap, sidechained kick, dramatic Italian vocal sample shouting in the first 3 seconds, high energy club festival mix.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "trend_window": "2026-11-24..2026-12-01",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Picco massimo di ricerche su Google Trends Italia il 01/12/2026 per Pierluigi Diaco a seguito delle recenti vicende televisive e dei remix meme virali su TikTok.",
+    "id": "1796162643_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Chicken Nuggets",
+    "summary": "Concept brainrot/food snack virale a 150 BPM in stile Eurodance / Meme Dance / Hard Techno, capitalizzando sul tormentone esploso tra il 24 e il 27 novembre su TikTok UK/USA con oltre 100.000 video generati. Hook vocale immediato a 0-2s con voce pitchata e ritmica accelerata su synth Eurodance martellanti. Finestra residua di 10-14 giorni prima della saturazione; altissimo potenziale di conversione organica sopra i 1.000 stream su Spotify intercettando l'esatta query testuale digitata dagli utenti.",
+    "prompt": "Fast-paced viral meme dance track, 150 BPM, hard techno punchy kick, bouncy Eurodance synth lead, comedic pitched vocal chant repeating the exact phrase, crunch sound effects at intro, energetic gym rave atmosphere, clean modern mix.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "trend_window": "2026-11-24..2026-12-01",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Esplosione del trend e del suono TikTok 'Chicken nuggets' tra il 24 e il 27 novembre 2026 con oltre 100.000 video e copertura sui principali media internazionali.",
+    "id": "1796162643_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Sexo Nama (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua AI del nuovo singolo virale urban/latin di Anuel AA & De La Rose, rilasciato il 26/11/2026 ed entrato immediatamente nelle chart Apple Music europee e oltre 4,3M view su YouTube. Priorità assoluta ad adattamenti monolingua fedeli in italiano (IT) e ceco (CS) per assenza totale di concorrenza, affiancati da versioni bonus in polacco (PL) e tedesco (DE). Arrangiamento Pop/Dance radiofonico a 128 BPM. Strategia: Short comparativo hook-to-hook tra versione originale e ritornello in ceco/italiano, abbinato al video completo con capitoli dedicati su YouTube.",
+    "prompt": "Modern uptempo Latin dance pop remix, 128 BPM, vibrant syncopated dembow beat layered with four-on-the-floor EDM kick, glossy synth pluck melodies, dynamic dual male-female vocals seamlessly adapted into crisp European pop production, radio-ready master.",
+    "genre": "Pop / Dance",
+    "market": "Czech",
+    "trend_window": "2026-11-24..2026-12-01",
+    "platforms": [
+      "Apple Music",
+      "YouTube",
+      "TikTok"
+    ],
+    "regions": [
+      "Europa"
+    ],
+    "evidence": "Debutto in classifica Apple Music Spagna il 26/11/2026 e superamento di 4,3 milioni di visualizzazioni su YouTube tra il 26/11 e il 01/12/2026.",
+    "id": "1796162643_3",
+    "status": "proposed"
   }
 ]
