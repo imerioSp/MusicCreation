@@ -5,6 +5,7 @@ import os
 import re
 import time
 import requests
+import trend_sources
 from core_utils import atomic_write_json
 from state_paths import state_path
 from usage_tracker import RunUsageTracker
@@ -68,6 +69,27 @@ def load_learned_idea_rules():
     except Exception:
         return ""
 
+def build_7day_research_addendum(days: int | None = None) -> tuple[str, dict]:
+    """Raccoglie i segnali live degli ultimi 7 giorni (IT, EU, US) e costruisce il vincolo per il prompt."""
+    win_days = int(days or os.environ.get("TREND_WINDOW_DAYS", "7") or 7)
+    bundle = trend_sources.collect_7day_trends(days=win_days)
+    dossier = trend_sources.format_trends_dossier(bundle)
+    addendum = (
+        "\n\n=== VINCOLO RICERCA ACCURATA — SOLE ULTIME 7 GIORNATE ===\n"
+        f"{dossier}\n\n"
+        "REQUISITI AGGIUNTIVI PER OGNI OGGETTO JSON RESTITUITO:\n"
+        f'- "trend_window": "{bundle["start_date"]}..{bundle["end_date"]}"\n'
+        '- "platforms": lista delle piattaforme dove il trend/meme è esploso negli ultimi 7 giorni '
+        '(scegli tra "YouTube", "TikTok", "Spotify", "Apple Music")\n'
+        '- "regions": lista delle aree geografiche interessate (scegli tra "Italia", "Europa", "USA")\n'
+        '- "evidence": 1 frase concisa con il segnale concreto degli ultimi 7 giorni '
+        "(es. posizione chart, suono TikTok in salita, meme/clip virale della settimana)\n"
+        "Verifica tramite Google Search che ogni idea sia realmente in trend negli ultimi 7 giorni "
+        "su YouTube, TikTok, Spotify o Apple Music in Italia, Europa o USA.\n"
+    )
+    return addendum, bundle
+
+
 def generate_new_ideas(history):
     approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-12:]
     rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-12:]
@@ -75,7 +97,7 @@ def generate_new_ideas(history):
 
     prompt = f"""
 Data odierna: {datetime.date.today().isoformat()}.
-Fai un'analisi di mercato dei trend più cercati su YouTube e Spotify nelle ultime 24 ore, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:
+Fai un'analisi di mercato dei trend più cercati su YouTube, TikTok, Spotify e Apple Music (Italia, Europa, USA) nelle sole ultime 7 giornate, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:
 
 1) SPOTIFY & YOUTUBE — ITPHONK (Canale Phonk/Funk) — Benchmark vincente: "Ciao sono Enrico Papi Funk":
    - PRIORITÀ MASSIMA: tormentoni TV italiani, frasi cult, clip virali e meme italiani trasformabili in tracce Brazilian Funk / Italian Phonk con hook vocale riconoscibile nei primi 3 secondi e forte conversione da TikTok/Shorts a Spotify.
@@ -107,6 +129,10 @@ Ogni oggetto deve avere queste chiavi esatte:
 - "genre": genere musicale (per ItPhonk includi sempre la parola "Phonk", es. "Brazilian Phonk / Funk"; per spim ai project es. "Eurodance / Meme Dance" o "Pop / Dance")
 - "market": lingua o dialetto/mercato principale (es. "Italian", "Czech", "English")
 """
+
+    _addendum_7d, _bundle_7d = build_7day_research_addendum()
+    if _addendum_7d not in prompt:
+        prompt = prompt + _addendum_7d
 
     def _run():
         sys_ideas = prompt_registry.compose_system_prompt(
@@ -170,7 +196,10 @@ def send_to_telegram(idea):
     text = (
         f"{emoji} <b>{html.escape(channel)}</b> | Priorità: <b>{html.escape(priority)}</b>\n\n"
         f"<b>Titolo SEO:</b> {html.escape(str(idea['title']))}\n"
-        f"<b>Genere:</b> {html.escape(str(idea['genre']))} | <b>Mercato:</b> {html.escape(str(idea['market']))}\n\n"
+        f"<b>Genere:</b> {html.escape(str(idea['genre']))} | <b>Mercato:</b> {html.escape(str(idea['market']))}\n"
+        + (f"<b>Piattaforme (7gg):</b> {html.escape(', '.join(idea.get('platforms') or []))} | "f"<b>Aree:</b> {html.escape(', '.join(idea.get('regions') or []))}\n" if (idea.get("platforms") or idea.get("regions")) else "")
+        + (f"<b>Segnale 7gg:</b> {html.escape(str(idea.get('evidence', ''))[:180])}\n" if idea.get("evidence") else "")
+        + "\n"
         f"{html.escape(str(idea['summary']))}\n\n"
         f"<i>Prompt:</i> <code>{html.escape(str(idea['prompt'])[:250])}...</code>"
     )
