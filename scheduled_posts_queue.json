@@ -109,7 +109,7 @@
   },
   {
     "id": "sp_1796153493_07",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-01T19:31:33.748035+00:00",
     "platform": "instagram",
     "channel": "spim",
@@ -118,12 +118,14 @@
     "buffer_channel_id": "6b05e1eb8541f09ecb8f53dd",
     "title": "🔥 Dubai Chocolat — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!",
     "url": "",
-    "current_at": "2026-12-03T14:00:00Z",
+    "current_at": "2026-12-12T14:00:00Z",
     "current_label": "Gio 03/12 15:00 CET",
     "proposed_at": "2026-12-12T14:00:00Z",
     "proposed_label": "Sab 12/12 15:00 CET",
     "proposed_btn_label": "Sab 12/12 15:00",
-    "has_gap_conflict": true
+    "has_gap_conflict": true,
+    "previous_at": "2026-12-03T14:00:00Z",
+    "applied_at": "2026-12-01T19:33:05.528117+00:00"
   },
   {
     "id": "sp_1796153493_08",
