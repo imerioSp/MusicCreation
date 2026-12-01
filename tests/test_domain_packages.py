@@ -138,6 +138,17 @@ class TestGmailParsing(unittest.TestCase):
             [{"filename": "f.pdf", "attachment_id": "att1", "mime_type": "application/pdf"}],
         )
 
+    def test_extract_body_rejects_spotify_hostname_substring(self):
+        html = b'<a href="https://evil.example/open.spotify.com/track/xyz">x</a>'
+        payload = {
+            "mimeType": "text/html",
+            "parts": [
+                {"mimeType": "text/html", "body": {"data": base64.urlsafe_b64encode(html).decode()}},
+            ],
+        }
+        body, attachments = gmail_parsing.extract_body_and_attachments(payload)
+        self.assertNotIn("open.spotify.com", body)
+
     def test_collect_unsubscribe_candidates_groups_and_skips_decided(self):
         def email(sender, count=1):
             return {

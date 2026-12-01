@@ -1,5 +1,8 @@
 name: Weekly Creator Pulse
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
   schedule:
