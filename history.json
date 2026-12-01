@@ -534,5 +534,38 @@
     "market": "Italian / Czech",
     "id": "1796075952_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Ciao Sono Enrico Papi Funk / Phonk",
+    "summary": "Priorità massima: tormentone TV italiano trasformato in Brazilian phonk con hook vocale 'Ciao sono Enrico Papi!' nei primi 3 secondi; 135 BPM, stile Funk/Brazilian Phonk, bassi 808 e percussioni sincopate; clip Shorts/TikTok 15-20s con drop immediato, finestra 72-96h e alta conversione verso Spotify grazie al gancio meme riconoscibile.",
+    "prompt": "Create a Brazilian phonk / funk track at 135 BPM in A minor, aggressive 808 sub-bass, syncopated Brazilian funk percussion, cowbell, distorted bass, crisp meme vocal chop saying 'Ciao sono Enrico Papi!' repeated in the first 3 seconds, TV cult energy, short-form hook, clean Spotify-ready master, 2:10 instrumental structure with a 3-second viral intro and a 15-second Shorts edit.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "id": "1796104646_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Tralalero Tralala",
+    "summary": "Meme brainrot italiano/globale exact-name: catchphrase 'Tralalero Tralala' ripetuta ogni 2 secondi, 132 BPM, Eurodance/Meme Dance con kick four-on-the-floor e lead supersaw; hook vocale ultra-orecchiabile nei primi 2 secondi, Short da 12s, finestra residua 48-72h, potenziale oltre 1.000 ascolti organici se pubblicato subito con query identica.",
+    "prompt": "Create a Eurodance / meme dance track at 132 BPM in C minor, four-on-the-floor kick, bright supersaw lead, glitchy vocal chops, cartoonish SFX, repetitive Italian brainrot chant 'Tralalero Tralala' in the first 2 seconds and every 8 bars, ultra-catchy structure, crisp master for TikTok Shorts and Spotify, 1:45 length, no additional lyrics.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "Italian",
+    "id": "1796104646_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Opa Opa (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Hit pop/dance viral non-anglofona con ritornello immediato e adattamento AI in IT, CS, ES, EN, DE, FR; massima priorità a italiano e ceco, saturazione medio-alta ma domanda forte in stile Sigma Boy; mercati bonus AL/EL/PL a bassissima concorrenza; strategia Short 20s con ritornello tradotto + video completo 2:15, titolo SEO multilingua senza agglomerati bilingui.",
+    "prompt": "Create a Pop / Dance AI multilingual adaptation of the viral Greek chant 'Opa Opa' at 124 BPM in D minor, bright plucked synth, four-on-the-floor club beat, immediate chorus, translate and adapt the hook into Italian, Czech, Spanish, English, German, and French while keeping the same melody and rhythm, produce a 2:15 master and a 20-second Shorts cut, polished YouTube/Spotify loudness, no extra spoken intro.",
+    "genre": "Pop / Dance",
+    "market": "Italian",
+    "id": "1796104646_3",
+    "status": "proposed"
   }
 ]
