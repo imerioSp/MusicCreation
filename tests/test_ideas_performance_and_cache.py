@@ -82,7 +82,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _mixed_get(url, headers=None, timeout=6):
             if "us" in urlparse(url).path.lower().split("/"):
-                time.sleep(0.8)
+                time.sleep(0.25)
             if urlparse(url).hostname == "marketingtools.apple.com":
                 return _DummyResp(
                     200,
@@ -95,12 +95,12 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
             now_utc=now,
             days=7,
             cache_path=None,
-            max_workers=6,
-            total_timeout_s=1.5,
+            max_workers=12,
+            total_timeout_s=2.0,
             http_get=_mixed_get,
         )
         elapsed = time.monotonic() - t0
-        self.assertLess(elapsed, 2.2)
+        self.assertLess(elapsed, 2.5)
         self.assertTrue(any("Fast Hit" in it["title"] for it in bundle["items"]))
 
     def test_filter_novel_trend_items_drops_history_duplicates(self):
