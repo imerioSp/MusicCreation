@@ -36,7 +36,7 @@ class TestMainImportWithoutGoogleKey(unittest.TestCase):
             client, has_upload_helper = _reload_main(env)
             self.assertTrue(has_upload_helper)
             self.assertIs(client, sentinel)
-            mock_client.assert_called_once_with(api_key="test-key")
+            mock_client.assert_called_once_with(api_key="test-key", http_options={"api_version": "v1beta"})
 
 
 class TestApplyDriveSocialKeepsGoogleApiKey(unittest.TestCase):
