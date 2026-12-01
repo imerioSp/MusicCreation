@@ -482,7 +482,7 @@ def run_autonomous_translation(
     usage = RunUsageTracker("translate_song_autonomous.py")
 
     api_key = os.environ.get("GOOGLE_API_KEY", "").strip()
-    client = genai.Client(api_key=api_key) if (genai is not None and api_key) else None
+    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"}) if (genai is not None and api_key) else None
 
     print(f"🚀 [Autonomous Translation] Avvio per: {title} ({market} | {genre})")
     song_data = phase_1_adapt_song_translation(
