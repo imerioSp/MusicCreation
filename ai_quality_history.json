@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T06:28:16.983962+00:00",
+  "updated_at": "2026-12-01T06:49:39.031020+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -114,8 +114,8 @@
       "schema_failures": 0,
       "quality_rejections": 0,
       "avg_quality": 80.0,
-      "avg_latency_s": 2.39,
-      "last_used_at": "2026-12-01T06:28:16.618718+00:00",
+      "avg_latency_s": 2.65,
+      "last_used_at": "2026-12-01T06:49:38.689447+00:00",
       "last_error_at": ""
     },
     "song_audio|gemini|gemini": {
@@ -128,8 +128,8 @@
       "quality_rejections": 2,
       "avg_quality": 0.0,
       "avg_latency_s": 0.08,
-      "last_used_at": "2026-12-01T06:28:16.983962+00:00",
-      "last_error_at": "2026-12-01T06:28:16.983962+00:00"
+      "last_used_at": "2026-12-01T06:49:39.031020+00:00",
+      "last_error_at": "2026-12-01T06:49:39.031020+00:00"
     },
     "song_audio|openrouter_free|google/lyria-3-clip-preview": {
       "task_kind": "song_audio",
@@ -140,9 +140,9 @@
       "schema_failures": 0,
       "quality_rejections": 2,
       "avg_quality": 0.0,
-      "avg_latency_s": 0.05,
-      "last_used_at": "2026-12-01T06:28:16.903986+00:00",
-      "last_error_at": "2026-12-01T06:28:16.903986+00:00"
+      "avg_latency_s": 0.06,
+      "last_used_at": "2026-12-01T06:49:38.956281+00:00",
+      "last_error_at": "2026-12-01T06:49:38.956281+00:00"
     },
     "song_audio|openrouter_free|google/lyria-3-pro-preview": {
       "task_kind": "song_audio",
@@ -153,9 +153,9 @@
       "schema_failures": 0,
       "quality_rejections": 2,
       "avg_quality": 0.0,
-      "avg_latency_s": 0.04,
-      "last_used_at": "2026-12-01T06:28:16.856734+00:00",
-      "last_error_at": "2026-12-01T06:28:16.856734+00:00"
+      "avg_latency_s": 0.06,
+      "last_used_at": "2026-12-01T06:49:38.888996+00:00",
+      "last_error_at": "2026-12-01T06:49:38.888996+00:00"
     },
     "song_translation|openrouter_free|baidu/ernie-5.5-flash-preview:free": {
       "task_kind": "song_translation",
@@ -166,8 +166,8 @@
       "schema_failures": 0,
       "quality_rejections": 0,
       "avg_quality": 96.0,
-      "avg_latency_s": 28.2,
-      "last_used_at": "2026-12-01T06:28:14.235190+00:00",
+      "avg_latency_s": 28.39,
+      "last_used_at": "2026-12-01T06:49:35.785848+00:00",
       "last_error_at": ""
     }
   },
@@ -298,7 +298,7 @@
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:28:16.618718+00:00",
+      "last_used_at": "2026-12-01T06:49:38.689447+00:00",
       "last_issues": []
     },
     "song_audio|gemini_media|gemini": {
@@ -311,7 +311,7 @@
       "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:28:16.983962+00:00",
+      "last_used_at": "2026-12-01T06:49:39.031020+00:00",
       "last_issues": [
         "api_error"
       ]
@@ -326,7 +326,7 @@
       "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:28:16.903986+00:00",
+      "last_used_at": "2026-12-01T06:49:38.956281+00:00",
       "last_issues": [
         "api_error"
       ]
@@ -341,7 +341,7 @@
       "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:28:16.856734+00:00",
+      "last_used_at": "2026-12-01T06:49:38.888996+00:00",
       "last_issues": [
         "api_error"
       ]
@@ -356,7 +356,7 @@
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:28:14.235190+00:00",
+      "last_used_at": "2026-12-01T06:49:35.785848+00:00",
       "last_issues": []
     }
   },
@@ -963,6 +963,87 @@
       "ok": false,
       "quality_score": 0.0,
       "latency_s": 0.08,
+      "issues": [
+        "api_error"
+      ],
+      "fallback_from": "openrouter/google/lyria-3-pro-preview: HTTP 400: {\"error\":{\"message\":\"Audio output requires stream: true\",\"code\":400,\"metadata\":{\"provider_name\":null; openrouter/google/lyria-3-clip-preview: HTTP 400: {\"error\":{\"message\":\"Audio output requires stream: true\",\"code\":400,\"metadata\":{\"provider_name\":null"
+    },
+    {
+      "timestamp": "2026-12-01T06:49:35.785848+00:00",
+      "task_kind": "song_translation",
+      "provider": "openrouter_free",
+      "model_id": "baidu/ernie-5.5-flash-preview:free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "c5ec6968af3c",
+      "prompt_chars": 2527,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 27.58,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T06:49:38.689447+00:00",
+      "task_kind": "image_gen",
+      "provider": "gemini",
+      "model_id": "gemini-3.1-flash-lite-image",
+      "prompt_profile": "gemini_media",
+      "prompt_hash": "da35b3353d6e",
+      "prompt_chars": 415,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 80.0,
+      "latency_s": 2.9,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T06:49:38.888996+00:00",
+      "task_kind": "song_audio",
+      "provider": "openrouter_free",
+      "model_id": "google/lyria-3-pro-preview",
+      "prompt_profile": "openrouter_media",
+      "prompt_hash": "dba1c08e1240",
+      "prompt_chars": 1233,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 0.07,
+      "issues": [
+        "api_error"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T06:49:38.956281+00:00",
+      "task_kind": "song_audio",
+      "provider": "openrouter_free",
+      "model_id": "google/lyria-3-clip-preview",
+      "prompt_profile": "openrouter_media",
+      "prompt_hash": "dba1c08e1240",
+      "prompt_chars": 1233,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 0.06,
+      "issues": [
+        "api_error"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T06:49:39.031020+00:00",
+      "task_kind": "song_audio",
+      "provider": "gemini",
+      "model_id": "gemini",
+      "prompt_profile": "gemini_media",
+      "prompt_hash": "dba1c08e1240",
+      "prompt_chars": 1233,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 0.07,
       "issues": [
         "api_error"
       ],
