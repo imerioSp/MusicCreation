@@ -149,7 +149,7 @@
   },
   {
     "id": "sp_1796153493_09",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-01T19:31:33.748035+00:00",
     "platform": "tiktok",
     "channel": "itphonk",
@@ -158,12 +158,14 @@
     "buffer_channel_id": "6b05e8698541f09ecb8f9d52",
     "title": "DEL MESTIERE FUNK brazilian phonk gym workout meme audio. Salva il suono per i tuoi drop …",
     "url": "",
-    "current_at": "2026-12-03T18:30:00Z",
+    "current_at": "2026-12-11T18:30:00Z",
     "current_label": "Gio 03/12 19:30 CET",
     "proposed_at": "2026-12-11T18:30:00Z",
     "proposed_label": "Ven 11/12 19:30 CET",
     "proposed_btn_label": "Ven 11/12 19:30",
-    "has_gap_conflict": false
+    "has_gap_conflict": false,
+    "previous_at": "2026-12-03T18:30:00Z",
+    "applied_at": "2026-12-01T19:33:26.920699+00:00"
   },
   {
     "id": "sp_1796153493_10",
