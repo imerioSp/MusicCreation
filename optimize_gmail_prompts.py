@@ -11,6 +11,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 import ai_config
+from ai.retry import call_with_retry
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -35,17 +36,6 @@ class OptimizedGmailPrompts(BaseModel):
     changelog_summary: str
 
 
-
-def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            if attempt < retries - 1:
-                time.sleep(delays[min(attempt, len(delays) - 1)])
-    raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
 
 
 def sanitize_rules(rules, max_items, max_len=160):
@@ -143,7 +133,7 @@ SERVIZI CHE L'UTENTE HA SCELTO DI MANTENERE (non proporre categorie simili):
 {json.dumps(_c_unsub(kept), ensure_ascii=False, separators=(",", ":"))}
 """
     _ut = RunUsageTracker("optimize_gmail_prompts.py")
-    resp = _call_with_retry(lambda: ai_config.smart_generate_content(client, 
+    resp = call_with_retry(lambda: ai_config.smart_generate_content(client, 
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(

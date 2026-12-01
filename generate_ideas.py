@@ -11,6 +11,8 @@ from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
 import ai_config
+import prompt_registry
+from ai.retry import call_with_retry
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -44,17 +46,13 @@ def parse_json_response(text):
 
 
 def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            if attempt < retries - 1:
-                wait = delays[min(attempt, len(delays) - 1)]
-                print(f"[!] Tentativo {attempt + 1}/{retries} fallito: {e}. Riprovo tra {wait}s...")
-                time.sleep(wait)
-    raise RuntimeError(f"Operazione fallita dopo {retries} tentativi: {last_err}") from last_err
+    return call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        on_retry=lambda a, r, w, e: print(f"[!] Tentativo {a + 1}/{r} fallito: {e}. Riprovo tra {w}s..."),
+        error_message="Operazione fallita dopo {retries} tentativi: {error}",
+    )
 
 
 
@@ -111,14 +109,26 @@ Ogni oggetto deve avere queste chiavi esatte:
 """
 
     def _run():
-        resp = ai_config.smart_generate_content(client, 
-            model="gemini-3.8-flash",
+        sys_ideas = prompt_registry.compose_system_prompt(
+            "generate_ideas.daily_trends",
+            model_id=ai_config.TEXT_MODEL,
+            include_learned=False,
+        )
+        resp = ai_config.smart_generate_content(
+            client,
+            model=ai_config.TEXT_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
+                system_instruction=sys_ideas,
                 tools=[{"google_search": {}}],
             ),
         )
-        _USAGE.record_response("gemini-3.8-flash", resp, extra_kind="text", search_grounded=True)
+        _USAGE.record_response(
+            ai_config.resolve_used_model(resp, ai_config.TEXT_MODEL),
+            resp,
+            extra_kind="text",
+            search_grounded=True,
+        )
         return parse_json_response(resp.text)
 
     return _call_with_retry(_run)

@@ -2,6 +2,7 @@ import copy
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 import re
 import time
 from typing import Dict, List, Optional
@@ -9,12 +10,17 @@ from typing import Dict, List, Optional
 from google import genai
 from google.genai import types
 import ai_config
+import ai_quality_tracker
+import prompt_registry
+from ai.retry import call_with_retry as _shared_call_with_retry
+from usage_tracker import RunUsageTracker
 from core_utils import load_json, save_json
 from pydantic import BaseModel, Field, field_validator
 import requests
 from state_paths import state_path
 
-TEXT_MODEL = os.environ.get("EVOLUTION_TEXT_MODEL", "gemini-3.8-flash")
+TEXT_MODEL = os.environ.get("EVOLUTION_TEXT_MODEL", ai_config.TEXT_MODEL)
+_UT = RunUsageTracker("prompt_evolution.py")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
@@ -316,30 +322,32 @@ def evolve_prompt_file(
         '3) Rafforza wins/approved e riduci pattern presenti in losses/rejected.'
     )
 
-    client = genai.Client(api_key=api_key)
-    last_err = None
-    upd: Optional[EvolvedGuidelines] = None
-    for attempt in range(3):
-        try:
-            resp = ai_config.smart_generate_content(client, 
-                model=TEXT_MODEL,
-                contents=prompt,
-                config=ai_config.build_genai_config(
-                    system_instruction="Prompt Optimization Engineer musicale AI. Restituisci esclusivamente JSON valido conforme allo schema.",
-                    response_schema=EvolvedGuidelines,
-                    temperature=0.25,
-                    thinking_budget=0,
-                ),
-            )
-            upd = resp.parsed if resp.parsed is not None else EvolvedGuidelines.model_validate_json(resp.text)
-            break
-        except Exception as exc:
-            last_err = exc
-            if attempt < 2:
-                time.sleep(3 * (attempt + 1))
+    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+    sys_ev = prompt_registry.compose_system_prompt(
+        "prompt_evolution.evolve",
+        model_id=TEXT_MODEL,
+        include_learned=False,
+    )
 
-    if upd is None:
-        return f"❌ {prompt_path}: errore evoluzione ({str(last_err)[:120]})."
+    def _run_evolve():
+        resp = ai_config.smart_generate_content(
+            client,
+            model=TEXT_MODEL,
+            contents=prompt,
+            config=ai_config.build_genai_config(
+                system_instruction=sys_ev,
+                response_schema=EvolvedGuidelines,
+                temperature=0.25,
+                thinking_budget=0,
+            ),
+        )
+        _UT.record_response(ai_config.resolve_used_model(resp, TEXT_MODEL), resp, extra_kind="text")
+        return resp.parsed if resp.parsed is not None else EvolvedGuidelines.model_validate_json(resp.text)
+
+    try:
+        upd = _shared_call_with_retry(_run_evolve, retries=3, delays=(3, 6, 9))
+    except Exception as exc:
+        return f"❌ {prompt_path}: errore evoluzione ({str(exc)[:120]})."
 
     cur_ver = int(cfg.get("version") or 1)
     if uses_guidelines_wrapper:
@@ -361,6 +369,65 @@ def evolve_prompt_file(
     return f"✅ {prompt_path} → <b>v{cfg['version']}</b>: {upd.change_summary}"
 
 
+
+
+def sync_system_prompts_from_quality_history(
+    *,
+    quality_file: str | None = None,
+    registry_path: str | None = None,
+) -> str:
+    """Aggiorna a 0 token `system_prompts.json` con regole runtime apprese da `ai_quality_history.json`."""
+    reg_file = Path(registry_path) if registry_path else prompt_registry.DEFAULT_REGISTRY_FILE
+    if not reg_file.is_file():
+        return "⏭️ system_prompts.json: file non presente."
+
+    q_data = ai_quality_tracker.load_quality_history(quality_file)
+    prompt_q = q_data.get("prompt_quality") if isinstance(q_data, dict) else None
+    if not isinstance(prompt_q, dict) or not prompt_q:
+        return "⏭️ system_prompts.json: nessun segnale qualità storico."
+
+    by_task: Dict[str, List[dict]] = {}
+    for rec in prompt_q.values():
+        if not isinstance(rec, dict) or int(rec.get("runs") or 0) < 2:
+            continue
+        tk = str(rec.get("task_kind") or "text").strip().lower()
+        by_task.setdefault(tk, []).append(rec)
+
+    learned_map: Dict[str, List[str]] = {}
+    for tk, recs in by_task.items():
+        tot_runs = sum(int(r.get("runs") or 0) for r in recs)
+        if tot_runs < 2:
+            continue
+        schema_fails = sum(int(r.get("schema_failures") or 0) for r in recs)
+        slow_runs = sum(int(r.get("high_latency_runs") or 0) for r in recs)
+        low_q = sum(int(r.get("low_quality_runs") or 0) for r in recs)
+        rules: List[str] = []
+        if (schema_fails / tot_runs) >= 0.15:
+            rules.append("Verifica rigorosamente sintassi JSON e tutte le chiavi obbligatorie senza testo esterno.")
+        if (slow_runs / tot_runs) >= 0.25:
+            rules.append("Mantieni l'output compatto e diretto per ridurre la latenza di generazione.")
+        if (low_q / tot_runs) >= 0.25:
+            rules.append("Evita risposte generiche o incomplete: fornisci dati specifici e azionabili.")
+        if rules:
+            learned_map[tk] = rules
+
+    if not learned_map:
+        return "⏭️ system_prompts.json: metriche stabili, nessun aggiornamento necessario."
+
+    reg_data = load_json(str(reg_file), {})
+    if not isinstance(reg_data, dict):
+        return "⚠️ system_prompts.json: formato non valido."
+    if reg_data.get("learned_runtime_rules") == learned_map:
+        return "⏭️ system_prompts.json: regole runtime già aggiornate."
+
+    reg_data["learned_runtime_rules"] = learned_map
+    reg_data["version"] = int(reg_data.get("version") or 1) + 1
+    reg_data["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    save_json(str(reg_file), reg_data)
+    prompt_registry.clear_registry_cache()
+    return f"✅ system_prompts.json → <b>v{reg_data['version']}</b>: aggiornate regole runtime ({len(learned_map)} task)"
+
+
 def evolve_all_domains(force: bool = False) -> List[str]:
     targets = [
         ("music", state_path("prompts.json"), 2, 5.0),
@@ -372,6 +439,10 @@ def evolve_all_domains(force: bool = False) -> List[str]:
         evolve_prompt_file(dom, path, min_sig, force=force, cooldown_days=cd)
         for dom, path, min_sig, cd in targets
     ]
+    try:
+        results.append(sync_system_prompts_from_quality_history())
+    except Exception as exc:
+        results.append(f"⚠️ system_prompts.json: sync saltato ({str(exc)[:100]}).")
     try:
         import smart_scheduler as ss
         results.append(ss.adapt_schedule_profile())
@@ -401,4 +472,5 @@ if __name__ == "__main__":
     res_lines = evolve_all_domains(force=force_flag)
     for line in res_lines:
         print(line)
+    _UT.log_and_persist()
     _notify_telegram(res_lines)

@@ -143,6 +143,45 @@ def _adapt_gemini_inputs(model: str, contents, config, task_kind: str = "text"):
     return new_contents, new_config
 
 
+def is_media_model(model: str, task_kind: str = "text") -> bool:
+    """True per modelli audio/immagine/video che non devono mai ripiegare su TEXT_MODEL."""
+    t_low = str(task_kind or "").strip().lower()
+    m_low = str(model or "").strip().lower()
+    if t_low in ("media_gemini", "image", "image_gen", "audio", "music", "song_audio"):
+        return True
+    return any(tok in m_low for tok in ("lyria", "imagen", "-image", "veo", "music"))
+
+
+def resolve_used_model(resp, default_model: str) -> str:
+    """Restituisce l'ID del modello effettivamente usato (es. openrouter/... vs Gemini)."""
+    used = getattr(resp, "model_used", None)
+    if isinstance(used, str) and used.strip():
+        return used.strip()
+    return str(default_model or TEXT_MODEL)
+
+
+def create_gemini_client(api_key: str | None = None, *, api_version: str = "v1beta"):
+    """Factory unificata per client Gemini SDK con api_version='v1beta' di default."""
+    key = (api_key if api_key is not None else os.environ.get("GOOGLE_API_KEY", "")).strip()
+    if not key:
+        return None
+    from google import genai
+    return genai.Client(api_key=key, http_options={"api_version": api_version})
+
+
+def _call_with_thinking_guard(client, model: str, contents, config):
+    try:
+        return client.models.generate_content(model=model, contents=contents, config=config)
+    except Exception as exc:
+        err_s = str(exc).lower()
+        if "thinking" in err_s and ("400" in err_s or "invalid" in err_s or "not supported" in err_s):
+            stripped = _without_thinking(config)
+            if stripped is not config:
+                print(f"[AI Config] thinking_config non supportato su {model}, riprovo senza thinking.")
+                return client.models.generate_content(model=model, contents=contents, config=stripped)
+        raise
+
+
 def _gemini_generate_with_fallback(
     client,
     model: str,
@@ -152,11 +191,21 @@ def _gemini_generate_with_fallback(
     *,
     task_kind: str = "text",
 ):
-    """Chiamata diretta a Gemini SDK con adattamento prompt per modello + fallback 404/NOT_FOUND ri-adattato."""
-    fb = fallback_model or globals().get("FALLBACK_TEXT_MODEL") or globals().get("TEXT_MODEL") or "gemini-2.5-flash"
+    """Chiamata diretta a Gemini SDK con adattamento prompt, guardia media e fallback 404 ri-adattato."""
+    if client is None:
+        raise RuntimeError("Client Gemini non configurato (GOOGLE_API_KEY mancante).")
+
+    media_call = is_media_model(model, task_kind=task_kind)
+    default_text_fb = globals().get("FALLBACK_TEXT_MODEL") or globals().get("TEXT_MODEL") or "gemini-2.5-flash"
+    if media_call:
+        # Mai ripiegare un modello audio/immagine su un modello testuale
+        fb = fallback_model if (fallback_model and fallback_model not in (TEXT_MODEL, default_text_fb)) else None
+    else:
+        fb = fallback_model or default_text_fb
+
     ad_contents, ad_config = _adapt_gemini_inputs(model, contents, config, task_kind=task_kind)
     try:
-        resp = client.models.generate_content(model=model, contents=ad_contents, config=ad_config)
+        resp = _call_with_thinking_guard(client, model, ad_contents, ad_config)
         return resp, model
     except Exception as exc:
         err_s = str(exc).lower()
@@ -164,7 +213,7 @@ def _gemini_generate_with_fallback(
         if is_not_found and fb and fb != model:
             print(f"[AI Config] Modello {model} non disponibile ({str(exc)[:120]}), fallback su {fb}.")
             fb_contents, fb_config = _adapt_gemini_inputs(fb, contents, config, task_kind=task_kind)
-            resp = client.models.generate_content(model=fb, contents=fb_contents, config=fb_config)
+            resp = _call_with_thinking_guard(client, fb, fb_contents, fb_config)
             return resp, fb
         raise
 

@@ -29,6 +29,7 @@ from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from yt_description import sanitize_youtube_description
 import ai_config
+import prompt_registry
 from ai.retry import call_with_retry
 from youtube.text import (
     build_end_cta_block as _build_end_cta_block,
@@ -45,7 +46,7 @@ from youtube.text import (
 # ============================================================
 API_KEY = os.environ.get("GOOGLE_API_KEY")
 client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"}) if API_KEY else None
-TEXT_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = ai_config.TEXT_MODEL
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 MUSIC_MODEL = "lyria-3.5"
 
@@ -146,50 +147,20 @@ _LEARNED_COVER = _load_learned_block("cover_art")
 # ============================================================
 # SYSTEM PROMPTS
 # ============================================================
-SYSTEM_PROMPT_SONGWRITER = f"""
-You are an Elite AI Songwriter and Gemini Music Director specializing in creating viral music concepts.
+SYSTEM_PROMPT_SONGWRITER = prompt_registry.compose_system_prompt(
+    "main.songwriting",
+    variables={"market": MARKET, "channel_key": _CHANNEL_KEY},
+    extra_rules=[r for r in (_LEARNED_SONGWRITING.strip(), _LEARNED_COVER.strip()) if r],
+    model_id=TEXT_MODEL,
+    include_learned=False,
+)
 
-IMPORTANT: All production notes, music specifications, and arrangement cues MUST be written in English.
-The song lyrics MUST be written in the language/dialect of {MARKET}.
-
-Advanced virality guidelines:
-- Rapid Hook (3-5 seconds): the Intro must contain an unusual audio element, a verbal hook or a bizarre drop.
-- Aesthetic/Semantic Contrast: pair silly/frustrating lyrics with epic, professional production.
-- Memeable Sections (UGC-Friendly): insert Break + Drop for creator transitions.
-- POV Identification: first person, relatable micro-experiences with a humorous twist.
-
-Populate all fields of the JSON schema:
-- title: Catchy, short viral song title.
-- bpm: Integer BPM matching the genre.
-- key: Musical key (e.g. "F Minor").
-- mood: Short mood description.
-- music_specifications: Detailed musical description for Lyria Audio generation (tempo, instruments, drums, bass, synth, vocal style, progression, production).
-- lyrics_and_arrangement: Full song structure ([Intro], [Chorus], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro]) with English production cues and lyrics in {MARKET}.
-- youtube_titles: 3 high-CTR mobile-friendly YouTube titles (45-65 chars, exact meme/keyword in first 35 chars, no clickbait spam).
-- youtube_description: Complete SEO-friendly YouTube description in {MARKET} with primary hook in the first 2 lines and max 3-5 targeted hashtags at the end.
-- tiktok_caption: TikTok SEO caption in {MARKET}. Put the exact searchable query (song title + meme/genre + use-case) in the first 100 chars, add a short comment/save CTA, and end with 3-5 niche hashtags (NO generic #fyp/#foryou/#viral).
-- instagram_caption: Instagram Reels SEO caption in {MARKET}. Strong 1st-line hook (<90 chars), 2-3 natural keyword-rich lines for IG Search, a DM-share CTA ("Send this to..."), and 3-5 targeted hashtags at the end.
-- threads_post: Conversational Threads post in {MARKET} (max 320 chars so a YouTube link fits under 500 chars). Include natural keywords and a direct question to spark replies. Use MAX 1 hashtag (or zero) — never hashtag-stuff on Threads.
-- hashtags: 10 targeted hashtags (without the # symbol).
-- thumbnail_hook: 2 to 3 ultra-punchy uppercase words in {MARKET} for a high-CTR YouTube thumbnail (e.g. "BASSI ASSURDI", "NON CLICCARE", "TROPPO FORTE").
-- cover_art_prompt: Single detailed English image prompt for a 3000x3000px 1:1 album cover (iconic central focal subject readable at 64x64px, dramatic rim lighting, saturated dual-tone palette with 1 dominant accent color, explicitly "no text inside the image, no watermarks, 3000x3000px").
-{_LEARNED_SONGWRITING}
-{_LEARNED_COVER}
-"""
-
-SYSTEM_PROMPT_COVER_ART = """
-You are an Elite AI Art Director specializing in viral album cover art.
-Given the song details, produce ONE single, detailed image-generation prompt in English
-for an ultra-high-resolution 3000x3000px album cover.
-
-Structure the prompt across 5 studio layers:
-1. Iconic Central Subject: bold, expressive focal subject readable even as a tiny 64x64px mobile thumbnail on Spotify.
-2. Camera & Framing: centered 1:1 editorial key art, shallow depth of field, clean uncluttered background.
-3. Lighting: dramatic rim lighting and crisp highlight/shadow separation.
-4. Color Script: saturated dual-tone complementary palette with one dominant accent color (so the audio visualizer pops).
-5. Technical Constraints: explicitly state "no text inside the image", "no watermarks", and "3000x3000px resolution".
-- Return ONLY the final image prompt in English. No commentary, no markdown.
-""" + _LEARNED_COVER
+SYSTEM_PROMPT_COVER_ART = prompt_registry.compose_system_prompt(
+    "main.cover_art",
+    extra_rules=[_LEARNED_COVER.strip()] if _LEARNED_COVER.strip() else None,
+    model_id=TEXT_MODEL,
+    include_learned=False,
+)
 
 
 # ============================================================
@@ -209,7 +180,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
                 response_schema=SongPackage,
             ),
         )
-        _USAGE.record_response(TEXT_MODEL, r, extra_kind="text")
+        _USAGE.record_response(ai_config.resolve_used_model(r, TEXT_MODEL), r, extra_kind="text")
         if r.parsed is None:
             raise ValueError("Phase 1: risposta Gemini vuota (parsed=None).")
         return r.parsed
@@ -283,7 +254,7 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
                 contents=prompt,
                 config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_COVER_ART),
             task_kind="song_lyrics", min_text_chars=80)
-            _USAGE.record_response(TEXT_MODEL, r, extra_kind="text")
+            _USAGE.record_response(ai_config.resolve_used_model(r, TEXT_MODEL), r, extra_kind="text")
             if not r.text or not r.text.strip():
                 raise ValueError("Phase 2: risposta Gemini vuota.")
             return r.text.strip()

@@ -1242,6 +1242,18 @@ def generate_with_free_cascade(
         str(_cfg_get(config, "response_mime_type") or "").lower() == "application/json"
     )
 
+    tools_cfg = _cfg_get(config, "tools")
+    if tools_cfg:
+        print("🔎 [Free AI Router] Tool nativi Gemini richiesti (es. Google Search), eseguo direttamente su Gemini.")
+        return _run_and_track_gemini_fallback(
+            gemini_call_fn,
+            task_kind=task_kind,
+            media_kind=media_kind,
+            contents=contents,
+            wants_json=wants_json,
+            min_text_chars=min_text_chars,
+        )
+
     if not prefer_free or not is_free_router_enabled():
         return _run_and_track_gemini_fallback(
             gemini_call_fn,
@@ -1331,7 +1343,10 @@ def generate_with_free_cascade(
                     print(f"🟢 [Free AI Router] Completato via OpenRouter Free ({resp.model_used}, €0.00)")
                     return resp, resp.model_used
                 except Exception as exc:
-                    errors.append(f"openrouter/{or_model}: {str(exc)[:110]}")
+                    err_s = str(exc)
+                    errors.append(f"openrouter/{or_model}: {err_s[:110]}")
+                    if any(tok in err_s.lower() for tok in ("401", "403", "free-models-per-min", "free-models-per-day")):
+                        break
 
         elif provider == "opencode_free":
             oc_key = os.environ.get("OPENCODE_API_KEY", "").strip()
