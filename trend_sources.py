@@ -1,23 +1,38 @@
 """
 Raccoglitore deterministico (0 token AI) di trend e meme delle ultime 7 giornate
 su YouTube, TikTok, Spotify e Apple Music per Italia, Europa e USA.
-Usa solo stdlib + requests (nessuna dipendenza extra).
+Ottimizzato con fetch parallelo, deadline globale, cache su disco con TTL e pre-filtro anti-duplicati.
 """
 from __future__ import annotations
 
 import email.utils
+import json
 import os
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 import requests
 
 DEFAULT_WINDOW_DAYS = 7
-HTTP_TIMEOUT_S = 8
-USER_AGENT = "MusicCreation-TrendBot/1.0 (+https://github.com/imerioSp/MusicCreation)"
+DEFAULT_CACHE_TTL_HOURS = 3.0
+HTTP_TIMEOUT_S = 6
+DEFAULT_TOTAL_TIMEOUT_S = 18.0
+DEFAULT_MAX_WORKERS = 8
+DEFAULT_CACHE_FILE = ".cache/trends_7d_cache.json"
+USER_AGENT = "MusicCreation-TrendBot/1.1 (+https://github.com/imerioSp/MusicCreation)"
+
+_STOPWORDS = {
+    "the", "and", "for", "with", "from", "this", "that", "del", "della", "delle",
+    "degli", "con", "per", "una", "uno", "che", "non", "su", "in", "di", "da",
+    "ai", "version", "multilingual", "phonk", "funk", "remix", "official", "audio",
+    "video", "song", "trend", "viral", "tiktok", "youtube", "spotify", "music",
+}
 
 APPLE_MUSIC_MARKETS: tuple[tuple[str, str, str], ...] = (
     ("it", "Italia", "IT"),
@@ -39,7 +54,6 @@ GOOGLE_TRENDS_GEOS: tuple[tuple[str, str], ...] = (
 )
 
 PLATFORM_NEWS_QUERIES: tuple[tuple[str, str, str, str, str], ...] = (
-    # (piattaforma, area, hl, gl, query)
     ("TikTok", "Italia", "it", "IT", "TikTok trend meme canzone virale Italia"),
     ("TikTok", "Europa", "en-GB", "GB", "TikTok viral sound meme song trend Europe"),
     ("TikTok", "USA", "en-US", "US", "TikTok viral song meme trend US"),
@@ -104,6 +118,56 @@ def is_within_last_n_days(
     return start_dt <= dt <= (end_dt + timedelta(hours=6))
 
 
+def _tokenize_title(text: str) -> set[str]:
+    clean = re.sub(r"[^a-z0-9\s]", " ", str(text or "").lower())
+    return {tok for tok in clean.split() if len(tok) >= 3 and tok not in _STOPWORDS}
+
+
+def filter_novel_trend_items(
+    items: list[dict[str, str]],
+    exclude_titles: list[str] | None = None,
+) -> list[dict[str, str]]:
+    """Scarta deterministicamente gli item che corrispondono a titoli/temi gia' presenti in history.json."""
+    if not items:
+        return []
+    if not exclude_titles:
+        return list(items)
+
+    hist_token_sets = [_tokenize_title(t) for t in exclude_titles if str(t or "").strip()]
+    hist_token_sets = [s for s in hist_token_sets if s]
+    hist_norms = [
+        re.sub(r"[^a-z0-9]+", " ", str(t).lower()).strip()
+        for t in exclude_titles
+        if len(str(t or "").strip()) >= 5
+    ]
+
+    kept: list[dict[str, str]] = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        title = str(it.get("title") or "").strip()
+        if not title:
+            continue
+        norm_title = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+        cand_tokens = _tokenize_title(title)
+
+        is_dup = False
+        for hn in hist_norms:
+            if len(hn) >= 6 and (hn in norm_title or norm_title in hn):
+                is_dup = True
+                break
+        if not is_dup and len(cand_tokens) >= 2:
+            for hset in hist_token_sets:
+                overlap = len(cand_tokens & hset)
+                min_len = min(len(cand_tokens), len(hset))
+                if min_len >= 2 and overlap >= 2 and (overlap / min_len) >= 0.75:
+                    is_dup = True
+                    break
+        if not is_dup:
+            kept.append(it)
+    return kept
+
+
 def parse_apple_music_chart_json(
     payload: dict[str, Any],
     *,
@@ -162,7 +226,6 @@ def parse_rss_items_last_n_days(
             continue
         if pub_raw and not is_within_last_n_days(pub_raw, now_utc=now_utc, days=days):
             continue
-        # Pulisce suffisso testata di Google News ("Titolo - Testata")
         clean_title = re.sub(r"\s+-\s+[^-]{2,45}$", "", title).strip() or title
         norm_k = clean_title.lower()
         if norm_k in seen:
@@ -183,17 +246,71 @@ def parse_rss_items_last_n_days(
     return out
 
 
-def _safe_get(url: str, http_get, *, label: str):
-    """GET con timeout e diagnostica compatta; restituisce None se non utilizzabile."""
+def _fetch_one_apple_market(
+    cc: str, region: str, label: str, limit: int, http_get
+) -> list[dict[str, str]]:
+    url = f"https://rss.marketingtools.apple.com/api/v2/{cc}/music/most-played/15/songs.json"
     try:
-        resp = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
-    except Exception as exc:
-        print(f"[!] Trend source non raggiungibile ({label}): {exc}")
-        return None
-    if resp.status_code != 200:
-        print(f"[!] Trend source HTTP {resp.status_code} ({label})")
-        return None
-    return resp
+        r = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
+        if r.status_code == 200:
+            return parse_apple_music_chart_json(
+                r.json(), region=region, country_label=label, limit=limit
+            )
+    except Exception:
+        pass
+    return []
+
+
+def _fetch_one_google_trend(
+    geo: str, region: str, now_utc: datetime | None, days: int, limit: int, http_get
+) -> list[dict[str, str]]:
+    url = f"https://trends.google.com/trending/rss?geo={geo}"
+    try:
+        r = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
+        if r.status_code == 200:
+            return parse_rss_items_last_n_days(
+                r.text,
+                platform="Google Trends",
+                region=region,
+                country_label=geo,
+                now_utc=now_utc,
+                days=days,
+                limit=limit,
+            )
+    except Exception:
+        pass
+    return []
+
+
+def _fetch_one_platform_news(
+    platform: str,
+    region: str,
+    hl: str,
+    gl: str,
+    query: str,
+    now_utc: datetime | None,
+    days: int,
+    limit: int,
+    http_get,
+) -> list[dict[str, str]]:
+    q_enc = urllib.parse.quote(f"{query} when:{max(1, int(days))}d")
+    ceid = f"{gl}:{hl.split('-')[0]}"
+    url = f"https://news.google.com/rss/search?q={q_enc}&hl={hl}&gl={gl}&ceid={ceid}"
+    try:
+        r = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
+        if r.status_code == 200:
+            return parse_rss_items_last_n_days(
+                r.text,
+                platform=platform,
+                region=region,
+                country_label=gl,
+                now_utc=now_utc,
+                days=days,
+                limit=limit,
+            )
+    except Exception:
+        pass
+    return []
 
 
 def fetch_apple_music_charts(
@@ -203,23 +320,7 @@ def fetch_apple_music_charts(
 ) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     for cc, region, label in APPLE_MUSIC_MARKETS:
-        url = f"https://rss.marketingtools.apple.com/api/v2/{cc}/music/most-played/15/songs.json"
-        resp = _safe_get(url, http_get, label=f"Apple Music {label}")
-        if resp is None:
-            continue
-        try:
-            payload = resp.json()
-        except Exception as exc:
-            print(f"[!] Apple Music JSON non valido ({label}): {exc}")
-            continue
-        items.extend(
-            parse_apple_music_chart_json(
-                payload,
-                region=region,
-                country_label=label,
-                limit=limit_per_market,
-            )
-        )
+        items.extend(_fetch_one_apple_market(cc, region, label, limit_per_market, http_get))
     return items
 
 
@@ -232,21 +333,7 @@ def fetch_google_trends_7d(
 ) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     for geo, region in GOOGLE_TRENDS_GEOS:
-        url = f"https://trends.google.com/trending/rss?geo={geo}"
-        resp = _safe_get(url, http_get, label=f"Google Trends {geo}")
-        if resp is None:
-            continue
-        items.extend(
-            parse_rss_items_last_n_days(
-                resp.text,
-                platform="Google Trends",
-                region=region,
-                country_label=geo,
-                now_utc=now_utc,
-                days=days,
-                limit=limit_per_geo,
-            )
-        )
+        items.extend(_fetch_one_google_trend(geo, region, now_utc, days, limit_per_geo, http_get))
     return items
 
 
@@ -258,61 +345,184 @@ def fetch_platform_news_7d(
     http_get=requests.get,
 ) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    win_days = resolve_window_days(days)
     for platform, region, hl, gl, query in PLATFORM_NEWS_QUERIES:
-        q_enc = urllib.parse.quote(f"{query} when:{win_days}d")
-        ceid = f"{gl}:{hl.split('-')[0]}"
-        url = f"https://news.google.com/rss/search?q={q_enc}&hl={hl}&gl={gl}&ceid={ceid}"
-        resp = _safe_get(url, http_get, label=f"{platform} news {gl}")
-        if resp is None:
-            continue
         items.extend(
-            parse_rss_items_last_n_days(
-                resp.text,
-                platform=platform,
-                region=region,
-                country_label=gl,
-                now_utc=now_utc,
-                days=win_days,
-                limit=limit_per_query,
+            _fetch_one_platform_news(
+                platform, region, hl, gl, query, now_utc, days, limit_per_query, http_get
             )
         )
     return items
+
+
+def _load_valid_cache(
+    cache_file: Path,
+    *,
+    days: int,
+    start_str: str,
+    end_str: str,
+    ttl_hours: float,
+    now_ts: float,
+) -> dict[str, Any] | None:
+    if ttl_hours <= 0 or not cache_file.is_file():
+        return None
+    try:
+        cached = json.loads(cache_file.read_text(encoding="utf-8"))
+        if not isinstance(cached, dict):
+            return None
+        fetched_at = float(cached.get("fetched_at_ts") or 0.0)
+        if (now_ts - fetched_at) > (ttl_hours * 3600.0):
+            return None
+        if int(cached.get("window_days") or 0) != int(days):
+            return None
+        if cached.get("start_date") != start_str or cached.get("end_date") != end_str:
+            return None
+        items = cached.get("items")
+        if isinstance(items, list):
+            return {
+                "window_days": days,
+                "start_date": start_str,
+                "end_date": end_str,
+                "items": items,
+                "cached": True,
+            }
+    except Exception:
+        return None
+    return None
+
+
+def _save_cache(cache_file: Path, bundle: dict[str, Any], now_ts: float) -> None:
+    try:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "fetched_at_ts": round(now_ts, 2),
+            "window_days": bundle["window_days"],
+            "start_date": bundle["start_date"],
+            "end_date": bundle["end_date"],
+            "items": bundle["items"],
+        }
+        tmp = cache_file.with_suffix(cache_file.suffix + ".tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(cache_file)
+    except OSError:
+        pass
 
 
 def collect_7day_trends(
     *,
     now_utc: datetime | None = None,
     days: int = DEFAULT_WINDOW_DAYS,
+    cache_path: str | Path | None = None,
+    ttl_hours: float | None = None,
+    max_workers: int = DEFAULT_MAX_WORKERS,
+    total_timeout_s: float = DEFAULT_TOTAL_TIMEOUT_S,
+    http_get=requests.get,
 ) -> dict[str, Any]:
-    """Raccoglie tutti i segnali degli ultimi N giorni (disattivato in TESTING=1)."""
-    win_days = resolve_window_days(days)
-    _, _, start_str, end_str = get_7day_window(now_utc=now_utc, days=win_days)
-    if os.environ.get("TESTING") == "1" and os.environ.get("TREND_SOURCES_ALLOW_HTTP") != "1":
+    """
+    Raccoglie in parallelo tutti i segnali degli ultimi N giorni con cache su disco TTL.
+    In TESTING=1 non esegue chiamate HTTP a meno che TREND_SOURCES_ALLOW_HTTP=1 o http_get custom.
+    """
+    _, _, start_str, end_str = get_7day_window(now_utc=now_utc, days=days)
+    is_testing = os.environ.get("TESTING") == "1"
+    allow_http = os.environ.get("TREND_SOURCES_ALLOW_HTTP") == "1" or (http_get is not requests.get)
+
+    if is_testing and not allow_http and cache_path is None:
         return {
-            "window_days": win_days,
+            "window_days": days,
             "start_date": start_str,
             "end_date": end_str,
             "items": [],
+            "cached": False,
         }
 
+    eff_ttl = (
+        float(ttl_hours)
+        if ttl_hours is not None
+        else float(os.environ.get("TREND_CACHE_TTL_HOURS", str(DEFAULT_CACHE_TTL_HOURS)) or DEFAULT_CACHE_TTL_HOURS)
+    )
+    eff_cache = (
+        Path(cache_path)
+        if cache_path is not None
+        else (None if is_testing else Path(os.environ.get("TREND_CACHE_FILE", DEFAULT_CACHE_FILE)))
+    )
+    now_ts = time.time()
+
+    if eff_cache is not None:
+        hit = _load_valid_cache(
+            eff_cache,
+            days=days,
+            start_str=start_str,
+            end_str=end_str,
+            ttl_hours=eff_ttl,
+            now_ts=now_ts,
+        )
+        if hit is not None:
+            return hit
+
+    if is_testing and not allow_http:
+        return {
+            "window_days": days,
+            "start_date": start_str,
+            "end_date": end_str,
+            "items": [],
+            "cached": False,
+        }
+
+    tasks: list[tuple[Any, tuple[Any, ...]]] = []
+    for cc, region, label in APPLE_MUSIC_MARKETS:
+        tasks.append((_fetch_one_apple_market, (cc, region, label, 6, http_get)))
+    for geo, region in GOOGLE_TRENDS_GEOS:
+        tasks.append((_fetch_one_google_trend, (geo, region, now_utc, days, 6, http_get)))
+    for platform, region, hl, gl, query in PLATFORM_NEWS_QUERIES:
+        tasks.append((_fetch_one_platform_news, (platform, region, hl, gl, query, now_utc, days, 4, http_get)))
+
     items: list[dict[str, str]] = []
-    items.extend(fetch_apple_music_charts())
-    items.extend(fetch_google_trends_7d(now_utc=now_utc, days=win_days))
-    items.extend(fetch_platform_news_7d(now_utc=now_utc, days=win_days))
-    return {
-        "window_days": win_days,
+    seen_keys: set[tuple[str, str, str]] = set()
+
+    executor = ThreadPoolExecutor(max_workers=max(1, int(max_workers)))
+    try:
+        futures = [executor.submit(fn, *args) for fn, args in tasks]
+        try:
+            for fut in as_completed(futures, timeout=max(0.5, float(total_timeout_s))):
+                try:
+                    chunk = fut.result(timeout=0.1)
+                except Exception:
+                    continue
+                for it in chunk:
+                    dedup_k = (
+                        str(it.get("region", "")),
+                        str(it.get("platform", "")),
+                        str(it.get("title", "")).lower(),
+                    )
+                    if dedup_k not in seen_keys:
+                        seen_keys.add(dedup_k)
+                        items.append(it)
+        except TimeoutError:
+            pass
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+    bundle = {
+        "window_days": days,
         "start_date": start_str,
         "end_date": end_str,
         "items": items,
+        "cached": False,
     }
+    if eff_cache is not None and items:
+        _save_cache(eff_cache, bundle, now_ts)
+    return bundle
 
 
-def format_trends_dossier(bundle: dict[str, Any], max_per_group: int = 8) -> str:
+def format_trends_dossier(
+    bundle: dict[str, Any],
+    max_per_group: int = 8,
+    exclude_titles: list[str] | None = None,
+) -> str:
     """Formatta il dossier dei trend raccolti in modo compatto per il prompt AI."""
     start_str = str(bundle.get("start_date") or "")
     end_str = str(bundle.get("end_date") or "")
-    items = bundle.get("items") or []
+    raw_items = bundle.get("items") or []
+    items = filter_novel_trend_items(raw_items, exclude_titles=exclude_titles) if exclude_titles else raw_items
 
     lines = [
         f"FINESTRA TEMPORALE RIGIDA (ULTIMI {bundle.get('window_days', DEFAULT_WINDOW_DAYS)} GIORNI): "

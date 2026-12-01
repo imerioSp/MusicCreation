@@ -28,7 +28,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install google-genai requests
+        run: pip install --disable-pip-version-check google-genai requests
 
       - name: Generate and send ideas
         env:
@@ -38,6 +38,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TREND_WINDOW_DAYS: "7"
+          TREND_CACHE_TTL_HOURS: "3"
         run: python generate_ideas.py
 
       - name: Commit updated history.json

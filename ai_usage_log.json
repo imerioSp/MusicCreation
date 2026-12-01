@@ -1713,5 +1713,157 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "optimize_prompts.py",
+    "timestamp": "2026-12-01T22:01:36.613506+00:00",
+    "calls": 1,
+    "input_tokens": 2763,
+    "output_tokens": 3762,
+    "cached_tokens": 0,
+    "total_tokens": 6525,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2763,
+        "out_tokens": 3762,
+        "cached_tokens": 0,
+        "total_tokens": 6525,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-12-01T22:04:05.524650+00:00",
+    "calls": 1,
+    "input_tokens": 6000,
+    "output_tokens": 7258,
+    "cached_tokens": 2265,
+    "total_tokens": 13258,
+    "cost_usd": 0.005,
+    "cost_eur": 0.0046,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 6000,
+        "out_tokens": 7258,
+        "cached_tokens": 2265,
+        "total_tokens": 13258,
+        "cost_usd": 0.005,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0046
+      }
+    }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-12-01T22:10:30.984732+00:00",
+    "calls": 3,
+    "input_tokens": 2911,
+    "output_tokens": 8653,
+    "cached_tokens": 0,
+    "total_tokens": 11564,
+    "cost_usd": 0.07067,
+    "cost_eur": 0.06502,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1623,
+        "out_tokens": 3669,
+        "cached_tokens": 0,
+        "total_tokens": 5292,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 248,
+        "out_tokens": 1611,
+        "cached_tokens": 0,
+        "total_tokens": 1859,
+        "cost_usd": 0.02067,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01902
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 1040,
+        "out_tokens": 3373,
+        "cached_tokens": 0,
+        "total_tokens": 4413,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "translate_song_autonomous.py",
+    "timestamp": "2026-12-01T22:12:17.792562+00:00",
+    "calls": 3,
+    "input_tokens": 1640,
+    "output_tokens": 10951,
+    "cached_tokens": 0,
+    "total_tokens": 12591,
+    "cost_usd": 0.0706,
+    "cost_eur": 0.06495,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1013,
+        "out_tokens": 6726,
+        "cached_tokens": 0,
+        "total_tokens": 7739,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 109,
+        "out_tokens": 1482,
+        "cached_tokens": 0,
+        "total_tokens": 1591,
+        "cost_usd": 0.0206,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01896
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 518,
+        "out_tokens": 2743,
+        "cached_tokens": 0,
+        "total_tokens": 3261,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
   }
 ]

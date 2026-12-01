@@ -46,7 +46,7 @@ def parse_json_response(text):
     return json.loads(cleaned)
 
 
-def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+def _call_with_retry(fn, retries=3, delays=(2, 5, 10)):
     return call_with_retry(
         fn,
         retries=retries,
@@ -69,12 +69,14 @@ def load_learned_idea_rules():
     except Exception:
         return ""
 
-def build_7day_research_addendum(days: int | None = None) -> tuple[str, dict]:
-    """Raccoglie i segnali live degli ultimi 7 giorni (IT, EU, US) e costruisce il vincolo per il prompt."""
-    raw_days = days if days is not None else os.environ.get("TREND_WINDOW_DAYS")
-    win_days = trend_sources.resolve_window_days(raw_days)
+def build_7day_research_addendum(
+    days: int | None = None,
+    exclude_titles: list[str] | None = None,
+) -> tuple[str, dict]:
+    """Raccoglie i segnali live degli ultimi 7 giorni (IT, EU, US) filtrando i temi gia' usati."""
+    win_days = int(days or os.environ.get("TREND_WINDOW_DAYS", "7") or 7)
     bundle = trend_sources.collect_7day_trends(days=win_days)
-    dossier = trend_sources.format_trends_dossier(bundle)
+    dossier = trend_sources.format_trends_dossier(bundle, exclude_titles=exclude_titles)
     addendum = (
         "\n\n=== VINCOLO RICERCA ACCURATA — SOLE ULTIME 7 GIORNATE ===\n"
         f"{dossier}\n\n"
@@ -89,6 +91,45 @@ def build_7day_research_addendum(days: int | None = None) -> tuple[str, dict]:
         "su YouTube, TikTok, Spotify o Apple Music in Italia, Europa o USA.\n"
     )
     return addendum, bundle
+
+
+def validate_and_normalize_ideas(raw_ideas, bundle: dict | None = None) -> list[dict]:
+    """Normalizza e valida le idee restituite dal modello garantendo campi essenziali coerenti."""
+    if not isinstance(raw_ideas, list):
+        return []
+    default_window = ""
+    if isinstance(bundle, dict) and bundle.get("start_date") and bundle.get("end_date"):
+        default_window = f"{bundle['start_date']}..{bundle['end_date']}"
+
+    valid_platforms = {"YouTube", "TikTok", "Spotify", "Apple Music"}
+    valid_regions = {"Italia", "Europa", "USA"}
+    normalized: list[dict] = []
+
+    for idx, item in enumerate(raw_ideas[:5]):
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        prompt_val = str(item.get("prompt") or "").strip()
+        if not title or not prompt_val:
+            continue
+        clean = dict(item)
+        clean["title"] = title
+        clean["prompt"] = prompt_val
+        clean["channel"] = str(item.get("channel") or ("ItPhonk" if idx == 0 else "spim ai project")).strip()
+        prio = str(item.get("priority") or "MEDIA").strip().upper()
+        clean["priority"] = prio if prio in ("ALTA", "MEDIA", "BASSA") else "MEDIA"
+        clean["genre"] = str(item.get("genre") or "Pop / Dance").strip()
+        clean["market"] = str(item.get("market") or "Italian").strip()
+        clean["summary"] = str(item.get("summary") or "").strip()
+        if default_window and not clean.get("trend_window"):
+            clean["trend_window"] = default_window
+        raw_plats = item.get("platforms") if isinstance(item.get("platforms"), list) else []
+        clean["platforms"] = [p for p in raw_plats if p in valid_platforms] or raw_plats[:4]
+        raw_regs = item.get("regions") if isinstance(item.get("regions"), list) else []
+        clean["regions"] = [r for r in raw_regs if r in valid_regions] or raw_regs[:3]
+        clean["evidence"] = str(item.get("evidence") or "").strip()[:240]
+        normalized.append(clean)
+    return normalized
 
 
 def generate_new_ideas(history):
@@ -139,8 +180,8 @@ Ogni oggetto deve avere queste chiavi esatte:
 - "genre": genere musicale (per ItPhonk includi sempre la parola "Phonk", es. "Brazilian Phonk / Funk"; per spim ai project es. "Eurodance / Meme Dance" o "Pop / Dance")
 - "market": lingua o dialetto/mercato principale (es. "Italian", "Czech", "English")
 """
-
-    _addendum_7d, _bundle_7d = build_7day_research_addendum()
+    _hist_titles = [str(h.get('title', '')) for h in (history or []) if isinstance(h, dict)]
+    _addendum_7d, _bundle_7d = build_7day_research_addendum(exclude_titles=_hist_titles)
     if _addendum_7d not in prompt:
         prompt = prompt + _addendum_7d
 
@@ -167,7 +208,7 @@ Ogni oggetto deve avere queste chiavi esatte:
         )
         return parse_json_response(resp.text)
 
-    return _call_with_retry(_run)
+    return validate_and_normalize_ideas(_call_with_retry(_run), _bundle_7d)
 
 
 def is_translation_idea(idea):
@@ -224,7 +265,8 @@ def send_to_telegram(idea):
         f"<b>Titolo SEO:</b> {html.escape(str(idea['title']))}\n"
         f"<b>Genere:</b> {html.escape(str(idea['genre']))} | <b>Mercato:</b> {html.escape(str(idea['market']))}\n"
         + "".join(extra_lines)
-        + f"\n{html.escape(str(idea['summary']))}\n\n"
+        + "\n"
+        f"{html.escape(str(idea['summary']))}\n\n"
         f"<i>Prompt:</i> <code>{html.escape(str(idea['prompt'])[:250])}...</code>"
     )
     payload = {
