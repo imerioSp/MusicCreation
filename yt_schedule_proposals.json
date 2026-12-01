@@ -415,5 +415,135 @@
         "reason": "Conflitto <24h con altro video"
       }
     ]
+  },
+  {
+    "id": "sch_1796136884_itphonk",
+    "status": "pending",
+    "created_at": "2026-12-01T14:54:45.276781+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 5,
+    "latest_public_at": "2026-11-30T18:30:33Z",
+    "latest_public_label": "Lun 30/11 19:30 CET",
+    "kept_items": [
+      {
+        "video_id": "qC12N5Rna_c",
+        "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-02T18:30:00Z",
+        "label": "Mer 02/12 19:30 CET"
+      },
+      {
+        "video_id": "c-RunfVKrr4",
+        "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-03T18:30:00Z",
+        "label": "Gio 03/12 19:30 CET"
+      },
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-04T18:30:00Z",
+        "label": "Ven 04/12 19:30 CET"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-05T19:00:00Z",
+        "label": "Sab 05/12 20:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "FxbkRw-x2kE",
+        "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "is_short": false,
+        "current_publish_at": "2026-12-01T18:00:00Z",
+        "current_label": "Mar 01/12 19:00 CET",
+        "proposed_publish_at": "2026-12-07T18:00:00Z",
+        "proposed_label": "Lun 07/12 19:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  },
+  {
+    "id": "sch_1796136884_spim",
+    "status": "pending",
+    "created_at": "2026-12-01T14:54:47.519510+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 24.0,
+    "total_private": 9,
+    "latest_public_at": "2026-12-01T04:30:37Z",
+    "latest_public_label": "Mar 01/12 05:30 CET",
+    "kept_items": [
+      {
+        "video_id": "zxldfeF-ecU",
+        "title": "Chamoy Pickle (Eurodance Rave) – spim ai project #Shorts",
+        "publish_at": "2026-12-03T04:30:00Z",
+        "label": "Gio 03/12 05:30 CET"
+      },
+      {
+        "video_id": "--O9dydIrus",
+        "title": "Gata Only (Versione Italiana Slap House) – FloyyMenor & Cris MJ (AI Cover)",
+        "publish_at": "2026-12-04T22:00:00Z",
+        "label": "Ven 04/12 23:00 CET"
+      },
+      {
+        "video_id": "FHRle0nrWZU",
+        "title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+        "publish_at": "2026-12-05T22:00:00Z",
+        "label": "Sab 05/12 23:00 CET"
+      },
+      {
+        "video_id": "-jHoJIMRNBQ",
+        "title": "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+        "publish_at": "2026-12-07T00:00:00Z",
+        "label": "Lun 07/12 01:00 CET"
+      },
+      {
+        "video_id": "dQZVmaB-htw",
+        "title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+        "publish_at": "2026-12-08T04:00:00Z",
+        "label": "Mar 08/12 05:00 CET"
+      },
+      {
+        "video_id": "33dYMC9M8FA",
+        "title": "Chopped Chin (English Eurodance / Meme Dance) – spim ai project #Shorts",
+        "publish_at": "2026-12-10T04:30:00Z",
+        "label": "Gio 10/12 05:30 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "oqkNu6lQkiE",
+        "title": "Sour Patch Kids CRUNCH DROP (Eurodance Meme Track)",
+        "is_short": false,
+        "current_publish_at": "2026-12-04T01:30:00Z",
+        "current_label": "Gio 03/12 20:30 EST",
+        "proposed_publish_at": "2026-12-11T20:00:00Z",
+        "proposed_label": "Ven 11/12 15:00 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "qYUOawBihfk",
+        "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-02T04:30:00Z",
+        "current_label": "Mar 01/12 23:30 EST",
+        "proposed_publish_at": "2026-12-12T20:30:00Z",
+        "proposed_label": "Sab 12/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "s755HIBOR-o",
+        "title": "Sour Patch Kids (Eurodance / Meme Dance) #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-04T02:00:00Z",
+        "current_label": "Gio 03/12 21:00 EST",
+        "proposed_publish_at": "2026-12-14T20:30:00Z",
+        "proposed_label": "Lun 14/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
   }
 ]
