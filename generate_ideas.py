@@ -92,9 +92,18 @@ def build_7day_research_addendum(days: int | None = None) -> tuple[str, dict]:
 
 
 def generate_new_ideas(history):
-    approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-12:]
-    rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-12:]
-    all_titles = list(dict.fromkeys(str(h.get("title", "")).strip() for h in history if h.get("title")))[-60:]
+    # get() difensivo: le voci di history.json possono essere parziali o corrotte
+    # e non devono far fallire l'intera generazione con un KeyError.
+    entries = [h for h in history if isinstance(h, dict)]
+    approved = [
+        f"{h.get('channel', '')} - {h.get('title', '')} ({h.get('genre', '')})"
+        for h in entries if h.get("status") == "approved"
+    ][-12:]
+    rejected = [
+        f"{h.get('channel', '')} - {h.get('title', '')} ({h.get('genre', '')})"
+        for h in entries if h.get("status") == "rejected"
+    ][-12:]
+    all_titles = list(dict.fromkeys(str(h.get("title", "")).strip() for h in entries if h.get("title")))[-60:]
 
     prompt = f"""
 Data odierna: {datetime.date.today().isoformat()}.

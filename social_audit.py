@@ -369,6 +369,8 @@ def verify_applied_social_posts(proposals: List[dict], channel_key: str, platfor
         elif pid not in scheduled_ids and days_since(p.get("applied_at") or p.get("created_at") or "") >= 7.0:
             p["post_check_due"] = False
             p["verified_at"] = now_iso
+            p["published_verified"] = True
+            verified += 1
     return verified
 
 

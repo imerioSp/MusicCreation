@@ -93,22 +93,28 @@ def extract_body_and_attachments(payload):
 def collect_unsubscribe_candidates(all_emails, pending_unsubs):
     """Raccoglie mittenti con List-Unsubscribe non ancora gestiti."""
     decided = {
-        (u.get("account", "").lower(), u.get("sender_email", "").lower())
+        (
+            str(u.get("account") or "").strip().lower(),
+            str(u.get("sender_email") or "").strip().lower(),
+        )
         for u in pending_unsubs
         if u.get("status") in ("pending", "approved", "unsubscribed", "manual_link_sent", "kept")
     }
     candidates = {}
     for e in all_emails:
         uinfo = e.get("unsubscribe_info")
+        account = e.get("account", "")
         sender_email = e.get("sender_email", "")
-        if not uinfo or not sender_email:
+        if not uinfo or not sender_email or not account:
             continue
-        key = (e["account"].lower(), sender_email)
+        # Normalizza chiave e confronto: mittenti con case/spazi diversi non devono
+        # generare candidati duplicati rispetto a quelli già decisi.
+        key = (str(account).strip().lower(), str(sender_email).strip().lower())
         if key in decided:
             continue
         if key not in candidates:
             candidates[key] = {
-                "account": e["account"],
+                "account": account,
                 "sender_email": sender_email,
                 "sender_name": e.get("sender_name") or sender_email,
                 "sample_subject": e.get("subject", "")[:120],
@@ -131,12 +137,12 @@ def find_pdf_for_billing_item(item, all_emails):
     best_score = -1
 
     for e in all_emails:
-        if acc and e.get("account", "").lower() != acc:
+        if acc and str(e.get("account") or "").strip().lower() != acc:
             continue
         pdfs = [
             a for a in (e.get("attachments") or [])
-            if a.get("filename", "").lower().endswith(".pdf")
-            or a.get("mime_type", "").lower() == "application/pdf"
+            if str(a.get("filename") or "").lower().endswith(".pdf")
+            or str(a.get("mime_type") or "").lower() == "application/pdf"
         ]
         if not pdfs:
             continue

@@ -1,12 +1,10 @@
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-import json
 import math
-import os
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from core_utils import atomic_write_json
+from core_utils import atomic_write_json, load_json_safe
 from state_paths import state_path
 
 SCHEDULER_PROFILE_FILE = state_path("scheduler_profile.json")
@@ -111,20 +109,18 @@ def parse_utc_iso(iso_str: str) -> datetime | None:
         return None
 
 
-def _load_json_safe(path: str, default):
-    if not path or not os.path.exists(path):
-        return default
+def _safe_float(value, default: float = 0.0) -> float:
+    """Converte un valore (anche stringa da JSON AI) in float, senza sollevare eccezioni."""
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return default
+        return float(value)
+    except (TypeError, ValueError):
+        return float(default)
 
 
 def load_scheduler_profile(path: str  = None) -> dict:
     if not path:
         path = SCHEDULER_PROFILE_FILE
-    data = _load_json_safe(path, None)
+    data = load_json_safe(path, None)
     if isinstance(data, dict) and isinstance(data.get("profiles"), dict):
         return data
     return {"version": 1, "updated_at": None, "profiles": {}}
@@ -205,7 +201,7 @@ def adapt_schedule_profile(
     seen_yt_ids = set()
 
     # 1) Dati reali da yt_audit_proposals.json (views_per_day + engagement_rate + published_at)
-    yt_props = _load_json_safe(yt_proposals_path, [])
+    yt_props = load_json_safe(yt_proposals_path, [])
     if isinstance(yt_props, list):
         for p in yt_props:
             if not isinstance(p, dict) or p.get("kind") == "channel_meta":
@@ -215,8 +211,8 @@ def adapt_schedule_profile(
             if not vid or vid in seen_yt_ids:
                 continue
             pub_dt = parse_utc_iso(cur.get("published_at") or "")
-            vpd = float(cur.get("views_per_day") or 0.0)
-            eng = float(cur.get("engagement_rate") or 0.0)
+            vpd = _safe_float(cur.get("views_per_day") or 0.0, 0.0)
+            eng = _safe_float(cur.get("engagement_rate") or 0.0, 0.0)
             if not pub_dt or vpd <= 0:
                 continue
             seen_yt_ids.add(vid)
@@ -226,7 +222,7 @@ def adapt_schedule_profile(
             buckets[(plat, ch_key)].append((pub_dt, perf_score))
 
     # 2) Dati reali da history.json (yt_stats.score + timestamp rilascio)
-    history = _load_json_safe(history_path, [])
+    history = load_json_safe(history_path, [])
     if isinstance(history, list):
         for h in history:
             if not isinstance(h, dict):
@@ -237,7 +233,7 @@ def adapt_schedule_profile(
             yt_stats = h.get("yt_stats") or {}
             if not isinstance(yt_stats, dict):
                 continue
-            score = float(yt_stats.get("score") or yt_stats.get("views_per_day") or yt_stats.get("views") or 0.0)
+            score = _safe_float(yt_stats.get("score") or yt_stats.get("views_per_day") or yt_stats.get("views") or 0.0, 0.0)
             pub_dt = parse_utc_iso(
                 h.get("yt_published_at")
                 or yt_stats.get("published_at")
@@ -251,7 +247,7 @@ def adapt_schedule_profile(
             buckets[("youtube", ch_key)].append((pub_dt, score))
 
     # 3) Dati social da social_audit_proposals.json (slot + SEO score + approvazione)
-    soc_props = _load_json_safe(social_proposals_path, [])
+    soc_props = load_json_safe(social_proposals_path, [])
     if isinstance(soc_props, list):
         for p in soc_props:
             if not isinstance(p, dict) or p.get("kind") == "bio_seo":
@@ -262,7 +258,7 @@ def adapt_schedule_profile(
             if not due_dt or plat not in ("instagram", "tiktok", "threads"):
                 continue
             ch_key = "itphonk" if "itphonk" in str(p.get("channel") or "").lower() else "spim"
-            base_sc = float(cur.get("seo_score") or 50.0)
+            base_sc = _safe_float(cur.get("seo_score") or 50.0, 50.0)
             if p.get("status") in ("applied", "approved_copy_sent"):
                 base_sc *= 1.15
             elif p.get("status") == "rejected":
