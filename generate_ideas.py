@@ -139,7 +139,7 @@ def generate_new_ideas(history):
 
     prompt = f"""
 Data odierna: {datetime.date.today().isoformat()}.
-Fai un'analisi di mercato dei trend più cercati su YouTube e Spotify nelle sole ultime 7 giornate, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:
+Fai un'analisi di mercato dei trend più cercati su YouTube, TikTok, Spotify e Apple Music (Italia, Europa, USA) nelle sole ultime 7 giornate, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:
 
 1) SPOTIFY & YOUTUBE — ITPHONK (Canale Phonk/Funk) — Benchmark vincente: "Ciao sono Enrico Papi Funk":
    - PRIORITÀ MASSIMA: tormentoni TV italiani, frasi cult, clip virali e meme italiani trasformabili in tracce Brazilian Funk / Italian Phonk con hook vocale riconoscibile nei primi 3 secondi e forte conversione da TikTok/Shorts a Spotify.
@@ -173,6 +173,10 @@ Ogni oggetto deve avere queste chiavi esatte:
 """
     _hist_titles = [str(h.get('title', '')) for h in (history or []) if isinstance(h, dict)]
     _addendum_7d, _bundle_7d = build_7day_research_addendum(exclude_titles=_hist_titles)
+    if _addendum_7d not in prompt:
+        prompt = prompt + _addendum_7d
+
+    _addendum_7d, _bundle_7d = build_7day_research_addendum()
     if _addendum_7d not in prompt:
         prompt = prompt + _addendum_7d
 
@@ -234,6 +238,22 @@ def send_to_telegram(idea):
     channel = str(idea.get("channel", "AI Music"))
     priority = str(idea.get("priority", "MEDIA"))
     emoji = "🔥" if "itphonk" in channel.lower() else ("🌍" if "traduzioni" in channel.lower() else "🎵")
+
+    extra_lines = []
+    platforms = idea.get("platforms") or []
+    regions = idea.get("regions") or []
+    platforms_txt = ", ".join(str(p) for p in platforms) if isinstance(platforms, (list, tuple)) else str(platforms)
+    regions_txt = ", ".join(str(r) for r in regions) if isinstance(regions, (list, tuple)) else str(regions)
+    if platforms_txt or regions_txt:
+        meta = []
+        if platforms_txt:
+            meta.append(f"<b>Piattaforme (7gg):</b> {html.escape(platforms_txt)}")
+        if regions_txt:
+            meta.append(f"<b>Aree:</b> {html.escape(regions_txt)}")
+        extra_lines.append(" | ".join(meta) + "\n")
+    evidence = str(idea.get("evidence", "") or "").strip()
+    if evidence:
+        extra_lines.append(f"<b>Segnale 7gg:</b> {html.escape(evidence[:180])}\n")
 
     text = (
         f"{emoji} <b>{html.escape(channel)}</b> | Priorità: <b>{html.escape(priority)}</b>\n\n"

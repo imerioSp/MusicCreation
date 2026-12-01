@@ -66,12 +66,20 @@ PLATFORM_NEWS_QUERIES: tuple[tuple[str, str, str, str, str], ...] = (
 )
 
 
+def resolve_window_days(days: int | str | None = None) -> int:
+    """Normalizza la finestra temporale a un intero >= 1, con fallback sicuro."""
+    try:
+        return max(1, int(days if days is not None else DEFAULT_WINDOW_DAYS))
+    except (TypeError, ValueError):
+        return DEFAULT_WINDOW_DAYS
+
+
 def get_7day_window(
     now_utc: datetime | None = None, days: int = DEFAULT_WINDOW_DAYS
 ) -> tuple[datetime, datetime, str, str]:
     """Restituisce (start_dt, end_dt, start_iso_date, end_iso_date) per la finestra di N giorni."""
     end_dt = (now_utc or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    start_dt = end_dt - timedelta(days=max(1, int(days)))
+    start_dt = end_dt - timedelta(days=resolve_window_days(days))
     return start_dt, end_dt, start_dt.strftime("%Y-%m-%d"), end_dt.strftime("%Y-%m-%d")
 
 
