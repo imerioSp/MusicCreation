@@ -616,7 +616,15 @@
     ],
     "evidence": "Esplosione del trend e del suono TikTok 'Chicken nuggets' tra il 24 e il 27 novembre 2026 con oltre 100.000 video e copertura sui principali media internazionali.",
     "id": "1796162643_2",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "2xty-xsWPHQ",
+      "mmv7MDKQ44o"
+    ],
+    "prompt_version": 5,
+    "bpm": 150,
+    "thumbnail_hook": "MAXIMUM CRUNCH",
+    "yt_published_at": "2026-12-09T01:30:00Z"
   },
   {
     "channel": "spim ai project (Traduzioni)",
