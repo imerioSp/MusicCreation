@@ -10,6 +10,15 @@
         "vpd": 3.57,
         "median_vpd": 4.15,
         "ratio_pct": 86
+      },
+      "7d": {
+        "checked_at": "2026-12-01T14:54:02.336848+00:00",
+        "verdict": "underperforming",
+        "views": 14,
+        "vpd": 2.21,
+        "median_vpd": 4.03,
+        "ratio_pct": 55,
+        "proposal_id": "exp7d_1796136842_-qhR7RZHglw"
       }
     }
   },
@@ -24,6 +33,15 @@
         "vpd": 4.66,
         "median_vpd": 5.33,
         "ratio_pct": 87
+      },
+      "7d": {
+        "checked_at": "2026-12-01T14:54:02.336848+00:00",
+        "verdict": "underperforming",
+        "views": 13,
+        "vpd": 1.95,
+        "median_vpd": 5.92,
+        "ratio_pct": 33,
+        "proposal_id": "exp7d_1796136842_I0IFuTU4-n8"
       }
     }
   },
@@ -347,6 +365,35 @@
         "median_vpd": 27.45,
         "ratio_pct": 3,
         "proposal_id": "exp7d_1796075551_7gOAwkybRcQ"
+      }
+    }
+  },
+  "dhxBHuOft_U": {
+    "channel": "spim",
+    "title": "Chamoy Pickle (150 BPM Eurodance) – spim AI",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-01T14:54:02.336848+00:00",
+        "verdict": "underperforming",
+        "views": 3,
+        "vpd": 1.76,
+        "median_vpd": 26.98,
+        "ratio_pct": 7,
+        "proposal_id": "exp48h_1796136842_dhxBHuOft_U"
+      }
+    }
+  },
+  "xVZdKt-IaUY": {
+    "channel": "itphonk",
+    "title": "Saluta Antonio 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-01T14:54:02.336848+00:00",
+        "verdict": "on_track",
+        "views": 13,
+        "vpd": 6.51,
+        "median_vpd": 5.92,
+        "ratio_pct": 110
       }
     }
   }
