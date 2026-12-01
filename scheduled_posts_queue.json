@@ -547,7 +547,7 @@
   },
   {
     "id": "sp_1796153493_31",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-01T19:31:33.748035+00:00",
     "platform": "instagram",
     "channel": "itphonk",
@@ -556,12 +556,14 @@
     "buffer_channel_id": "6b0962ac8541f09ecbbff0be",
     "title": "🔥 \"WE ARE BROTHERS IN A PERFECT WORLD (FUNK)\" è finalmente OUT su Spotify!",
     "url": "",
-    "current_at": "2026-12-11T11:30:00Z",
+    "current_at": "2026-12-10T11:30:00Z",
     "current_label": "Ven 11/12 12:30 CET",
     "proposed_at": "2026-12-10T11:30:00Z",
     "proposed_label": "Gio 10/12 12:30 CET",
     "proposed_btn_label": "Gio 10/12 12:30",
-    "has_gap_conflict": false
+    "has_gap_conflict": false,
+    "previous_at": "2026-12-11T11:30:00Z",
+    "applied_at": "2026-12-01T19:34:48.906764+00:00"
   },
   {
     "id": "sp_1796153493_32",
