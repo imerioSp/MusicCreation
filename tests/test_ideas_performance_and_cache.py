@@ -29,7 +29,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _fake_get(url, headers=None, timeout=6):
             calls["n"] += 1
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            if str(urlparse(url).hostname or "").endswith("marketingtools.apple.com"):
                 return _DummyResp(
                     200,
                     json_data={
@@ -83,7 +83,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
         def _mixed_get(url, headers=None, timeout=6):
             if "us" in urlparse(url).path.lower().split("/"):
                 time.sleep(0.25)
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            if str(urlparse(url).hostname or "").endswith("marketingtools.apple.com"):
                 return _DummyResp(
                     200,
                     json_data={"feed": {"results": [{"name": "Fast Hit", "artistName": "DJ"}]}},

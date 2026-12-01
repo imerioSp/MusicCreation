@@ -45,7 +45,7 @@ class TestGenerateIdeas(unittest.TestCase):
     def test_generate_new_ideas_tolerates_partial_history(self):
         with patch("generate_ideas.ai_config.smart_generate_content", return_value=MagicMock()), \
                 patch("generate_ideas.prompt_registry.compose_system_prompt", return_value="sys"), \
-                patch("generate_ideas.parse_json_response", return_value=[{"title": "X"}]), \
+                patch("generate_ideas.parse_json_response", return_value=[{"title": "X", "prompt": "P"}]), \
                 patch("generate_ideas._USAGE"):
             result = gi.generate_new_ideas([
                 {"status": "approved"},
@@ -53,7 +53,8 @@ class TestGenerateIdeas(unittest.TestCase):
                 "bad-entry",
                 None,
             ])
-        self.assertEqual(result, [{"title": "X"}])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["title"], "X")
 
     def test_retry_succeeds_after_failure(self):
         calls = {"n": 0}
