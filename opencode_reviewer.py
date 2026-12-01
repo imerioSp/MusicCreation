@@ -10,7 +10,9 @@ from pathlib import Path
 
 import requests
 
+import ai_config
 import ai_quality_tracker
+import prompt_registry
 import free_ai_router
 import prompt_adapter
 
@@ -666,7 +668,7 @@ def build_review_prompt(
     )
     repo_inventory = build_repo_python_inventory(max_files=28) if needs_repo_context else ""
     structure_diag = build_repo_structure_report() if needs_repo_context else ""
-    return review_prompts.build_review_prompt(
+    base_prompt = review_prompts.build_review_prompt(
         effective_mode,
         commits_context=commits_context,
         pr_context=pr_context,
@@ -677,6 +679,14 @@ def build_review_prompt(
         repo_inventory=repo_inventory,
         structure_diag=structure_diag,
     )
+    rules_note = prompt_registry.compose_system_prompt(
+        "opencode_reviewer.rules_reminder",
+        include_learned=False,
+        include_runtime_hints=False,
+    )
+    if rules_note and "RULES.md" not in base_prompt:
+        return f"{base_prompt}\n\nREGOLE DI REPOSITORY (vincolanti):\n{rules_note}"
+    return base_prompt
 
 
 
@@ -694,11 +704,11 @@ def _get_opencode_cheap_code_fallback_models() -> list[str]:
     ]
 
 
-GEMINI_CODE_FALLBACK_MODELS = [
-    "gemini-3.8-flash",
+GEMINI_CODE_FALLBACK_MODELS = list(dict.fromkeys([
+    ai_config.TEXT_MODEL,
     "gemini-4-hydrogen",
     "gemini-3.5-flash-lite",
-]
+]))
 
 
 def _get_opencode_paid_code_fallback_models() -> list[str]:

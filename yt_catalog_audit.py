@@ -15,6 +15,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 import ai_config
+import prompt_registry
 import yt_analytics_client as ytac
 from core_utils import clip_text, normalize_language_code
 from usage_tracker import RunUsageTracker
@@ -59,7 +60,7 @@ GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
 TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 
-TEXT_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = ai_config.TEXT_MODEL
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 
 MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "20"))
@@ -69,7 +70,7 @@ EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = genai.Client(api_key=GOOGLE_API_KEY, http_options={"api_version": "v1beta"})
 _UT = RunUsageTracker("yt_catalog_audit.py")
 
 
@@ -322,7 +323,7 @@ Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientat
 
     def _run_meta():
         cfg = ai_config.build_genai_config(
-            system_instruction='Sei un Meta-Ottimizzatore SEO YouTube per "spim ai project" e "ItPhonk". Rispetta rigorosamente lo schema JSON.',
+            system_instruction=prompt_registry.compose_system_prompt("yt_catalog_audit.meta_optimize", model_id=TEXT_MODEL, include_learned=False),
             response_schema=MetaPromptUpdate,
             temperature=0.25,
             thinking_budget=0,
@@ -425,7 +426,7 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
 
         def _run_check():
             cfg = ai_config.build_genai_config(
-                system_instruction="Valutatore CTR miniature YouTube 16:9 musicali. Rispondi already_optimized=True solo se gia nitida, leggibile e ad alto contrasto.",
+                system_instruction=prompt_registry.compose_system_prompt("yt_catalog_audit.thumb_check", model_id=ai_config.LITE_MODEL, include_learned=False),
                 response_schema=ExistingThumbnailCheck,
                 temperature=0.1,
                 thinking_budget=0,
@@ -490,12 +491,14 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
    - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
 
-    sys_vid = (
-        f'Sei un YouTube Growth Strategist per "{v["channel"]}" ("spim ai project" = traduzioni multilingua/dance/meme; '
-        '"ItPhonk" = Brazilian Funk/Italian Phonk/Drift Phonk).\n'
-        f'LINEE GUIDA CANALE:{json.dumps(ch_rules, ensure_ascii=False, separators=(",", ":"))}\n'
-        + ("" if v["is_short"] else f'LINEE GUIDA COVER:{json.dumps(thumb_rules, ensure_ascii=False, separators=(",", ":"))}\n')
-        + "Mantieni sempre tutti gli URL esistenti, rimuovi note tra parentesi (...) dai lyrics e restituisci JSON conforme allo schema."
+    extra_vid_rules = [str(x) for x in (ch_rules or []) if str(x).strip()]
+    if not v["is_short"]:
+        extra_vid_rules.extend(str(x) for x in (thumb_rules or []) if str(x).strip())
+    sys_vid = prompt_registry.compose_system_prompt(
+        "yt_catalog_audit.optimize",
+        extra_rules=extra_vid_rules,
+        model_id=TEXT_MODEL,
+        include_learned=False,
     )
 
     def _run_prop():
@@ -685,7 +688,7 @@ def generate_preview_thumbnail(prompt_text, proposal_id, title_text="", hook_tex
         parts = (res.candidates[0].content.parts if (res.candidates and res.candidates[0].content and res.candidates[0].content.parts) else [])
         for part in parts:
             if part.inline_data:
-                _UT.record_response(IMAGE_MODEL, res, extra_kind="image")
+                _UT.record_response(ai_config.resolve_used_model(res, IMAGE_MODEL), res, extra_kind="image")
                 raw_img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
                 final_img = render_pro_thumbnail(raw_img, title_text=title_text, hook_text=hook_text, badge_text=badge_text)
                 out_path = os.path.join(PREVIEWS_DIR, f"{proposal_id}.jpg")
@@ -966,7 +969,7 @@ REGOLE SEO OBBLIGATORIE:
 
     def _run_ch():
         cfg = ai_config.build_genai_config(
-            system_instruction=f'YouTube Channel SEO Strategist per canale "{ch_key}". Restituisci JSON rigoroso.',
+            system_instruction=prompt_registry.compose_system_prompt("yt_catalog_audit.channel_optimize", variables={"channel_key": ch_key}, model_id=TEXT_MODEL, include_learned=False),
             response_schema=ChannelOptimizationProposal,
             temperature=0.25,
             thinking_budget=0,
@@ -1293,6 +1296,20 @@ def main():
                     badge_text=prop.thumbnail_badge,
                 )
 
+            prop_dict = prop.model_dump()
+            if str(v.get("privacy_status") or "").lower() == "private" and not v.get("publish_at"):
+                sched_st = channel_sched_state.get(ch) or {}
+                pub_utc, pub_lbl = propose_schedule_for_private_video(
+                    v,
+                    ch,
+                    sched_st.setdefault("booked_datetimes", []),
+                    best_hour=sched_st.get("best_hour"),
+                    best_weekdays=sched_st.get("best_weekdays"),
+                )
+                if pub_utc:
+                    prop_dict["publish_at"] = pub_utc
+                    prop_dict["publish_label"] = pub_lbl
+
             record = {
                 "id": pid,
                 "batch_id": batch_id,
@@ -1303,7 +1320,7 @@ def main():
                 "created_at": datetime.now(timezone.utc).isoformat(),
                 "preview_thumb_path": thumb_path,
                 "current": v,
-                "proposed": prop.model_dump(),
+                "proposed": prop_dict,
             }
             send_proposal_card(record)
             proposals.append(record)

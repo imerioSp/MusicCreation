@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 import requests
 
 import ai_config
+import prompt_registry
+from ai.retry import call_with_retry as _shared_call_with_retry
 import notify_buffer as nb
 import smart_scheduler
 from core_utils import clip_text, load_json, save_json
@@ -21,7 +23,7 @@ from usage_tracker import RunUsageTracker
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-TEXT_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = ai_config.TEXT_MODEL
 PROPOSALS_FILE = state_path("social_audit_proposals.json")
 PROMPTS_FILE = state_path("social_audit_prompts.json")
 
@@ -49,7 +51,7 @@ def _get_genai_client():
         api_key = os.environ.get("GOOGLE_API_KEY", "").strip()
         if not api_key:
             raise ValueError("Manca GOOGLE_API_KEY.")
-        _GENAI_CLIENT = genai.Client(api_key=api_key)
+        _GENAI_CLIENT = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
     return _GENAI_CLIENT
 
 
@@ -73,16 +75,13 @@ def days_since(iso_str: str) -> float:
 
 
 def _call_with_retry(fn, label="Gemini SocialAudit", retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            print(f"[!] {label} tentativo {attempt + 1}/{retries} fallito: {e}")
-            if attempt < retries - 1:
-                time.sleep(delays[min(attempt, len(delays) - 1)])
-    raise RuntimeError(f"{label} fallito dopo {retries} tentativi: {last_err}") from last_err
+    return _shared_call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        on_error=lambda a, r, e: print(f"[!] {label} tentativo {a + 1}/{r} fallito: {e}"),
+        error_message=f"{label} fallito dopo {{retries}} tentativi: {{error}}",
+    )
 
 
 def strip_ai_parentheses(text: str) -> str:
@@ -395,10 +394,12 @@ def generate_caption_proposal(
         '5) Zero parentesi di regia AI o Markdown (**). 6) Preserva eventuali URL.'
     )
 
-    sys_soc = (
-        f'SMM & SEO Specialist per "{artist}" su {platform.upper()}.\n'
-        f'REGOLE:{json.dumps(rules, ensure_ascii=False, separators=(",", ":"))}\n'
-        "Mantieni la lingua originale, zero hashtag spam (#fyp/#viral/#reels), preserva eventuali URL e rispetta lo schema JSON."
+    sys_soc = prompt_registry.compose_system_prompt(
+        "social_audit.analyze",
+        variables={"artist": artist, "platform": platform.upper()},
+        extra_rules=[str(x) for x in (rules or []) if str(x).strip()],
+        model_id=TEXT_MODEL,
+        include_learned=False,
     )
 
     def _run():
@@ -408,10 +409,10 @@ def generate_caption_proposal(
             temperature=0.4,
             thinking_budget=0,
         )
-        r, _used_m = ai_config.generate_with_fallback(
+        r, used_m = ai_config.generate_with_fallback(
             _get_genai_client(), TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL
         )
-        _UT.record_response(TEXT_MODEL, r, extra_kind="text")
+        _UT.record_response(ai_config.resolve_used_model(r, used_m), r, extra_kind="text")
         if r.parsed is not None:
             return r.parsed
         return SocialCaptionProposal.model_validate_json(r.text)
@@ -528,6 +529,7 @@ def main():
 
     batch_id = f"sa{int(time.time())}"
     created = []
+    scanned_channel_pairs: set[tuple[str, str]] = set()
 
     for ch_key, artist, token in accounts:
         if not token:
@@ -550,6 +552,7 @@ def main():
             if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
                 break
             plat = str(ch.get("service", "")).lower()
+            scanned_channel_pairs.add((ch_key, plat))
             org_id = ch.get("organizationId", "")
             buf_ch_id = ch["id"]
 
@@ -622,11 +625,7 @@ def main():
         1 for item in proposals
         if isinstance(item, dict) and item.get("status") == "applied" and item.get("published_verified")
     )
-    channels_scanned = len({
-        (item.get("channel"), item.get("platform"))
-        for item in proposals
-        if isinstance(item, dict) and item.get("channel") and item.get("platform")
-    })
+    channels_scanned = len(scanned_channel_pairs)
     send_social_audit_summary(
         proposals=proposals,
         new_proposals=created,
@@ -642,7 +641,6 @@ def _post_tg_summary(text: str) -> None:
     if not token or not chat_id or not text:
         return
     try:
-        import requests
         requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             json={

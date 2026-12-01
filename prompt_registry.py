@@ -141,6 +141,14 @@ def compose_system_prompt(
             block += f"\nBenchmark top performanti: {', '.join(examples_lines[:6])}"
         parts.append(block)
 
+    # Regole apprese a 0 token salvate in system_prompts.json (prompt_evolution)
+    runtime_map = reg.get("learned_runtime_rules") if isinstance(reg.get("learned_runtime_rules"), dict) else {}
+    rt_rules = runtime_map.get(prompt_id) or runtime_map.get(str(spec.get("task_kind") or "text")) or []
+    if isinstance(rt_rules, list):
+        clean_rt = [str(x).strip() for x in rt_rules if str(x).strip()]
+        if clean_rt:
+            parts.append("OTTIMIZZAZIONI APPRESE DA STORICO QUALITÀ:\n" + "\n".join(f"- {r}" for r in clean_rt[:5]))
+
     # Adattamento evolutivo runtime da ai_quality_tracker
     task_kind = str(spec.get("task_kind") or "text")
     chosen_variant = variant_id

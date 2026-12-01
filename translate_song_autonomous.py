@@ -23,7 +23,9 @@ from PIL import Image, ImageStat
 import ai_quality_tracker
 import free_ai_router
 import lyric_visualizer
+import prompt_registry
 from core_utils import atomic_write_json, load_json_safe
+from state_paths import state_path
 from usage_tracker import RunUsageTracker
 
 try:
@@ -39,7 +41,7 @@ except ImportError:
     genai_types = None
 
 OUTPUT_DIR = "output"
-TRANSLATION_HISTORY_FILE = "translation_quality_history.json"
+TRANSLATION_HISTORY_FILE = state_path("translation_quality_history.json")
 OPENCODE_GO_BASE_URL = "https://opencode.ai/zen/go/v1"
 OPENCODE_GO_CHEAP_MODELS = ("glm-5.3-flash", "qwen3.8-flash", "mimo-v2.5-pro")
 
@@ -207,7 +209,7 @@ def _try_opencode_go_cheap_text(
     for model_id in OPENCODE_GO_CHEAP_MODELS:
         try:
             resp = free_ai_router._call_openai_compatible(
-                provider_name="opencode_free",
+                provider_name="opencode_go",
                 base_url=OPENCODE_GO_BASE_URL,
                 api_key=oc_key,
                 model_id=model_id,
@@ -284,11 +286,11 @@ def phase_1_adapt_song_translation(
     hints = build_translation_improvement_hints(history_path)
     hints_block = f"\nMIGLIORAMENTI APPRESI DAI RUN PRECEDENTI:\n{hints}\n" if hints else ""
 
-    system_instr = (
-        "Sei un Elite Music Producer, Adattatore Metrico e Art Director per il canale YouTube 'spim ai project'. "
-        "Devi creare un adattamento cantabile della canzone nella lingua target mantenendo fedelmente lo stile "
-        "musicale, il BPM, l'energia vocale, la struttura e le rime dell'originale. "
-        "Rispondi ESCLUSIVAMENTE con un oggetto JSON valido."
+    system_instr = prompt_registry.compose_system_prompt(
+        "translate_song.adapt",
+        variables={"market": market, "genre": genre},
+        model_id=TEXT_MODEL,
+        include_learned=False,
     )
     prompt = f"""
 Crea il pacchetto completo per la traduzione/adattamento autonomo di questa canzone virale:
@@ -558,9 +560,7 @@ def run_autonomous_translation(
         "srt_path": video_info.get("srt_path", ""),
     }
     persist_translation_run(record, history_path=history_path)
-    (dest / "translation_summary.json").write_text(
-        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    atomic_write_json(dest / "translation_summary.json", record)
     usage.log_and_persist()
     print(
         f"✅ [Autonomous Translation] Completata: score={score}/100 | "

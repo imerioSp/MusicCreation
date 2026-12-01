@@ -26,6 +26,8 @@ except ImportError:
         return default
 
 import ai_config
+import prompt_registry
+from ai.retry import call_with_retry as _shared_call_with_retry
 import yt_audit_common as yac
 from core_utils import clip_text
 from state_paths import state_path
@@ -36,10 +38,10 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PLAYLIST_PROPOSALS_FILE = state_path("yt_playlist_proposals.json")
-TEXT_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = ai_config.TEXT_MODEL
 MAX_OPS_PER_CHANNEL = 20
 
-client = genai.Client(api_key=GOOGLE_API_KEY) if (genai is not None and GOOGLE_API_KEY) else None
+client = genai.Client(api_key=GOOGLE_API_KEY, http_options={"api_version": "v1beta"}) if (genai is not None and GOOGLE_API_KEY) else None
 _UT = RunUsageTracker("yt_playlist_audit.py")
 
 
@@ -69,15 +71,12 @@ class PlaylistAuditPlan(BaseModel):
 
 
 def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            if attempt < retries - 1:
-                time.sleep(delays[min(attempt, len(delays) - 1)])
-    raise RuntimeError(f"Chiamata Gemini fallita dopo {retries} tentativi: {last_err}") from last_err
+    return _shared_call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        error_message="Chiamata Gemini fallita dopo {retries} tentativi: {error}",
+    )
 
 
 def fetch_channel_videos_and_playlists(youtube) -> tuple[list[dict], list[dict]]:
@@ -329,16 +328,23 @@ def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list
 
     def _call():
         cfg = ai_config.build_genai_config(
-            system_instruction=f"YouTube Channel Manager SEO per {channel_focus} Usa SOLO id video presenti in input. Max 15-18 operazioni.",
+            system_instruction=prompt_registry.compose_system_prompt(
+                "yt_playlist_audit.plan",
+                variables={"channel_focus": channel_focus},
+                model_id=TEXT_MODEL,
+            ),
             response_schema=PlaylistAuditPlan,
             temperature=0.2,
             thinking_budget=0,
         )
         resp, used_m = ai_config.generate_with_fallback(client, TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL)
-        _UT.record_response(used_m, resp, extra_kind="text")
-        if resp.parsed is None:
-            raise ValueError("Risposta Gemini vuota (parsed=None).")
-        return resp.parsed
+        _UT.record_response(ai_config.resolve_used_model(resp, used_m), resp, extra_kind="text")
+        if resp.parsed is not None:
+            return resp.parsed
+        raw_txt = str(getattr(resp, "text", "") or "").strip()
+        if raw_txt and hasattr(PlaylistAuditPlan, "model_validate_json"):
+            return PlaylistAuditPlan.model_validate_json(raw_txt)
+        raise ValueError("Risposta Gemini vuota (parsed=None).")
 
     return _call_with_retry(_call)
 

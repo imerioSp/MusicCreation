@@ -239,15 +239,19 @@ def adapt_api_prompt(
     if profile["api_directive"]:
         sys_parts.append(profile["api_directive"])
 
+    existing_sys_blob = "\n".join(sys_parts)
     if wants_json and not profile["supports_native_schema"]:
-        sys_parts.append(
-            "VINCOLO FORMATO: restituisci un singolo payload JSON sintatticamente valido, "
-            "senza blocchi ```json, senza note prima o dopo."
-        )
+        if "CONTRATTO OUTPUT (strict_json)" not in existing_sys_blob and "OGGETTO JSON VALIDO" not in existing_sys_blob.upper():
+            sys_parts.append(
+                "VINCOLO FORMATO: restituisci un singolo payload JSON sintatticamente valido, "
+                "senza blocchi ```json, senza note prima o dopo."
+            )
 
     tuning = ai_quality_tracker.get_prompt_tuning_hints(model_id, task_kind, profile["name"])
     for extra_dir in tuning.get("extra_directives") or []:
-        sys_parts.append(extra_dir)
+        if extra_dir not in existing_sys_blob:
+            sys_parts.append(extra_dir)
+            existing_sys_blob += "\n" + extra_dir
 
     raw_budget = int(profile["max_prompt_chars"] or 0)
     scaled_budget = int(raw_budget * float(tuning.get("budget_scale") or 1.0)) if raw_budget > 0 else 0
