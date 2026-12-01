@@ -1,19 +1,22 @@
 """Helper puri per OpenCode review: parsing del report, import e formattazione diff.
 
-Questo modulo non esegue comandi git né legge file di stato: riceve input già
-raccolti e restituisce strutture/testi deterministici. In questo modo le parti
-più delicate della review (normalizzazione report e budget del diff) sono
-testabili in isolamento, mentre `opencode_reviewer.py` resta l'entrypoint che
-parla con git, OpenCode e i workflow.
+Questo modulo non esegue comandi git né legge i file di stato runtime: riceve
+input già raccolti e restituisce strutture/testi deterministici. L'unico I/O è
+la lettura opzionale del report prodotto dalla review (`.opencode_review_report.json`).
+In questo modo le parti più delicate della review (normalizzazione report e
+budget del diff) sono testabili in isolamento, mentre `opencode_reviewer.py`
+resta l'entrypoint che parla con git, OpenCode e i workflow.
 """
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import os
 import re
 from pathlib import Path
 
+DEFAULT_REPORT_FILE = ".opencode_review_report.json"
 CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
 CODE_EXACT_NAMES = ("vercel.json", "opencode.json", "requirements.txt", "pyproject.toml")
 
@@ -73,7 +76,7 @@ def default_review_report() -> dict:
     }
 
 
-def extract_report_json(stdout_text: str) -> dict | None:
+def extract_report_json(stdout_text: str = "") -> dict | None:
     """Estrae il primo oggetto JSON valido con `summary_it` dallo stdout di OpenCode."""
     if not stdout_text:
         return None
@@ -88,11 +91,11 @@ def extract_report_json(stdout_text: str) -> dict | None:
     return None
 
 
-def normalize_review_report(raw_data: object) -> dict:
+def normalize_review_report(raw_data: object, default: dict | None = None) -> dict:
     """Normalizza il report grezzo (file o stdout) con limiti di lunghezza e opzioni valide."""
-    default = default_review_report()
+    base = copy.deepcopy(default) if isinstance(default, dict) else default_review_report()
     if not isinstance(raw_data, dict):
-        return default
+        return base
 
     proposals_clean = []
     for item in (raw_data.get("decision_proposals") or [])[:4]:
@@ -123,7 +126,7 @@ def normalize_review_report(raw_data: object) -> dict:
             })
 
     return {
-        "summary_it": str(raw_data.get("summary_it") or default["summary_it"]).strip()[:600],
+        "summary_it": str(raw_data.get("summary_it") or base["summary_it"]).strip()[:600],
         "applied_fixes": [
             str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()
         ][:12],
@@ -133,6 +136,21 @@ def normalize_review_report(raw_data: object) -> dict:
         "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
         "decision_proposals": proposals_clean,
     }
+
+
+def parse_review_report(stdout_text: str = "", report_file: str = DEFAULT_REPORT_FILE) -> dict:
+    """Legge il file report (se presente) oppure estrae un blocco JSON da stdout e lo normalizza."""
+    raw_data = None
+    if report_file and Path(report_file).exists():
+        try:
+            raw_data = json.loads(Path(report_file).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raw_data = None
+
+    if raw_data is None:
+        raw_data = extract_report_json(stdout_text)
+
+    return normalize_review_report(raw_data)
 
 
 def commit_touched_files(commits: list[dict]) -> list[str]:
