@@ -26,12 +26,12 @@
       "last_error": "timeout dopo 240s su opencode/flint-40b-free"
     },
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 39,
-      "successes": 38,
+      "runs": 40,
+      "successes": 39,
       "failures": 1,
-      "tests_passed": 38,
+      "tests_passed": 39,
       "avg_duration_s": 114.1,
-      "last_used_at": "2026-11-30T21:44:31.877549+00:00",
+      "last_used_at": "2026-12-01T01:13:29.748330+00:00",
       "last_error_at": "2026-11-28T12:43:19.503888+00:00",
       "last_error": "timeout dopo 240s su opencode/deepseek-v4.1-flash-free"
     },
@@ -67,5 +67,5 @@
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 113.35 (storico 33/33 ok)",
-  "last_conflict_check_at": "2026-11-30T21:44:34.239155+00:00"
+  "last_conflict_check_at": "2026-12-01T01:13:31.694887+00:00"
 }
