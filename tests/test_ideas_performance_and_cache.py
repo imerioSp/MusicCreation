@@ -1,5 +1,6 @@
 import os
 import tempfile
+import threading
 import time
 import unittest
 from datetime import datetime, timezone
@@ -79,28 +80,36 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
     def test_parallel_deadline_returns_healthy_items_even_if_one_endpoint_stalls(self):
         now = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
+        release_stall = threading.Event()
 
         def _mixed_get(url, headers=None, timeout=6):
-            if "us" in urlparse(url).path.lower().split("/"):
-                time.sleep(0.25)
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            parsed = urlparse(url)
+            path_parts = [p.lower() for p in parsed.path.split("/") if p]
+            if "us" in path_parts:
+                release_stall.wait(timeout=0.5)
+                return _DummyResp(504, text="stalled")
+            if parsed.hostname == "marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={"feed": {"results": [{"name": "Fast Hit", "artistName": "DJ"}]}},
                 )
             return _DummyResp(500, text="err")
 
-        t0 = time.monotonic()
-        bundle = ts.collect_7day_trends(
-            now_utc=now,
-            days=7,
-            cache_path=None,
-            max_workers=12,
-            total_timeout_s=2.0,
-            http_get=_mixed_get,
-        )
-        elapsed = time.monotonic() - t0
-        self.assertLess(elapsed, 2.5)
+        try:
+            t0 = time.monotonic()
+            bundle = ts.collect_7day_trends(
+                now_utc=now,
+                days=7,
+                cache_path=None,
+                max_workers=16,
+                total_timeout_s=0.4,
+                http_get=_mixed_get,
+            )
+            elapsed = time.monotonic() - t0
+        finally:
+            release_stall.set()
+
+        self.assertLess(elapsed, 1.5)
         self.assertTrue(any("Fast Hit" in it["title"] for it in bundle["items"]))
 
     def test_filter_novel_trend_items_drops_history_duplicates(self):
