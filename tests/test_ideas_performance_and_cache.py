@@ -3,6 +3,7 @@ import tempfile
 import time
 import unittest
 from datetime import datetime, timezone
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -29,7 +30,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _fake_get(url, headers=None, timeout=6):
             calls["n"] += 1
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            if (urlparse(url).hostname or "").endswith("marketingtools.apple.com"):
                 return _DummyResp(
                     200,
                     json_data={
@@ -83,7 +84,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
         def _mixed_get(url, headers=None, timeout=6):
             if "us" in urlparse(url).path.lower().split("/"):
                 time.sleep(0.25)
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            if (urlparse(url).hostname or "").endswith("marketingtools.apple.com"):
                 return _DummyResp(
                     200,
                     json_data={"feed": {"results": [{"name": "Fast Hit", "artistName": "DJ"}]}},
@@ -134,6 +135,11 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
         self.assertEqual(out[0]["priority"], "MEDIA")
         self.assertEqual(out[0]["trend_window"], "2026-11-24..2026-12-01")
         self.assertEqual(out[0]["platforms"], ["TikTok", "Spotify"])
+
+    def test_build_addendum_tolerates_invalid_window_env(self):
+        with patch.dict(os.environ, {"TREND_WINDOW_DAYS": "not-a-number"}):
+            _, bundle = gi.build_7day_research_addendum()
+        self.assertEqual(bundle["window_days"], ts.DEFAULT_WINDOW_DAYS)
 
     def test_ideas_workflow_has_pip_cache_and_timeout(self):
         wf = Path(".github/workflows/ideas_cron.yml").read_text(encoding="utf-8")

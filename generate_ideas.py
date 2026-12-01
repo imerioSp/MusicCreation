@@ -74,7 +74,8 @@ def build_7day_research_addendum(
     exclude_titles: list[str] | None = None,
 ) -> tuple[str, dict]:
     """Raccoglie i segnali live degli ultimi 7 giorni (IT, EU, US) filtrando i temi gia' usati."""
-    win_days = int(days or os.environ.get("TREND_WINDOW_DAYS", "7") or 7)
+    raw_days = days if days is not None else os.environ.get("TREND_WINDOW_DAYS")
+    win_days = trend_sources.resolve_window_days(raw_days)
     bundle = trend_sources.collect_7day_trends(days=win_days)
     dossier = trend_sources.format_trends_dossier(bundle, exclude_titles=exclude_titles)
     addendum = (
