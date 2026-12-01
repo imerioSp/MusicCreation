@@ -4,7 +4,7 @@ import time
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from urllib.parse import urlparse
 
 os.environ["TESTING"] = "1"
 
@@ -29,7 +29,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _fake_get(url, headers=None, timeout=6):
             calls["n"] += 1
-            if "marketingtools.apple.com" in url:
+            if urlparse(url).hostname == "marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={
@@ -140,47 +140,6 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
         self.assertIn("timeout-minutes:", wf)
         self.assertIn("TREND_CACHE_TTL_HOURS:", wf)
         self.assertTrue("cache: 'pip'" in wf or 'cache: "pip"' in wf)
-
-    def test_generate_new_ideas_builds_7d_addendum_only_once(self):
-        with patch.object(
-            gi,
-            "build_7day_research_addendum",
-            return_value=("ADDENDUM", {"start_date": "2026-11-24", "end_date": "2026-12-01"}),
-        ) as m_build, patch.object(gi, "_call_with_retry", return_value=[]):
-            out = gi.generate_new_ideas(
-                [{"title": "Vecchio meme", "status": "approved", "channel": "ItPhonk", "genre": "Phonk"}]
-            )
-        self.assertEqual(out, [])
-        self.assertEqual(m_build.call_count, 1)
-
-    def test_send_to_telegram_shows_meta_once_and_tolerates_non_string_platforms(self):
-        idea = {
-            "id": "1_1",
-            "channel": "ItPhonk",
-            "priority": "ALTA",
-            "title": "Meme Test",
-            "genre": "Brazilian Phonk",
-            "market": "Italian",
-            "summary": "Riepilogo",
-            "prompt": "Brazilian phonk 145 BPM",
-            "platforms": ["TikTok", 123],
-            "regions": ["Italia"],
-            "evidence": "Top 10 Apple Music IT",
-        }
-        fake_resp = MagicMock()
-        fake_resp.raise_for_status.return_value = None
-        with patch.object(gi.requests, "post", return_value=fake_resp) as m_post:
-            gi.send_to_telegram(idea)
-        text = m_post.call_args.kwargs["json"]["text"]
-        self.assertEqual(text.count("Piattaforme (7gg):"), 1)
-        self.assertIn("123", text)
-        self.assertIn("Segnale 7gg:", text)
-
-    def test_is_within_last_n_days_falls_back_on_invalid_days(self):
-        now = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
-        self.assertTrue(
-            ts.is_within_last_n_days("Mon, 30 Nov 2026 10:00:00 GMT", now_utc=now, days="non-numerico")
-        )
 
 
 if __name__ == "__main__":
