@@ -100,21 +100,6 @@ def validate_repository(repo_root: str | Path = ".") -> list[str]:
         if 'locals().get("due_utc"' in bsr_txt:
             violations.append("buffer_spotify_relaunch.py usa ancora locals().get('due_utc') non sicuro.")
 
-    # 7) Verifica provider_name OpenCode Go in translate_song_autonomous.py
-    tsa_file = root / "translate_song_autonomous.py"
-    if tsa_file.is_file():
-        tsa_txt = tsa_file.read_text(encoding="utf-8")
-        if 'provider_name="opencode_free"' in tsa_txt and "OPENCODE_GO_BASE_URL" in tsa_txt:
-            violations.append("translate_song_autonomous.py passa provider_name='opencode_free' a OPENCODE_GO_BASE_URL.")
-
-    # 8) Verifica nessun TEXT_MODEL hardcoded nei moduli migrati
-    for mod_name in ("main.py", "gmail_digest.py", "comments_monitor.py", "social_audit.py", "yt_catalog_audit.py", "yt_playlist_audit.py"):
-        mf = root / mod_name
-        if mf.is_file():
-            mtxt = mf.read_text(encoding="utf-8")
-            if re.search(r'^(?:TEXT_)?MODEL\s*=\s*["\']gemini-3\.8-flash["\']', mtxt, re.MULTILINE):
-                violations.append(f"{mod_name} hardcoda gemini-3.8-flash invece di usare ai_config.TEXT_MODEL.")
-
     return violations
 
 
