@@ -39,6 +39,15 @@ class TestYoutubeSpotifySync(unittest.TestCase):
         self.assertFalse(changed2)
         self.assertEqual(desc1, desc2)
 
+    def test_prepend_spotify_link_rejects_spotify_substring_in_other_host(self):
+        url = "https://open.spotify.com/album/ABC123"
+        desc, changed = yss.prepend_spotify_link(
+            "Official: https://evil.example/open.spotify.com/album/ABC123",
+            url,
+        )
+        self.assertTrue(changed)
+        self.assertIn(url, desc)
+
     @patch("youtube_spotify_sync.get_youtube_service")
     def test_sync_updates_videos_marks_history_and_notifies_telegram(self, mock_get_yt):
         mock_yt = MagicMock()

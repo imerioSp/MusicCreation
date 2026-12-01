@@ -1,5 +1,8 @@
 name: Mark Gmail Message Read
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
     inputs:

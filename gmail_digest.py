@@ -433,7 +433,7 @@ def enrich_billing_items_from_pdfs(billing_items, all_emails, max_pdfs=3, max_by
             ).execute()
             pdf_bytes = base64.urlsafe_b64decode(att_resp["data"])
             if len(pdf_bytes) > max_bytes:
-                print(f"[!] PDF troppo grande ({len(pdf_bytes)} byte), salto: {pdf_att['filename']}")
+                print("[!] PDF allegato troppo grande, salto elaborazione.")
                 continue
 
             extracted = extract_billing_from_pdf(pdf_bytes, item)
@@ -452,9 +452,9 @@ def enrich_billing_items_from_pdfs(billing_items, all_emails, max_pdfs=3, max_by
 
             if updated_any:
                 enriched += 1
-                print(f"[PDF] Estratti dati per {item.get('service')}: {item.get('amount_eur')} EUR, scadenza {item.get('next_renewal_date')}")
+                print("[PDF] Arricchita una voce billing da allegato PDF.")
         except Exception as e:
-            print(f"[!] Errore estrazione PDF per {item.get('service')}: {e}")
+            print(f"[!] Errore estrazione PDF: {e.__class__.__name__}")
 
     return enriched
 
@@ -592,9 +592,9 @@ def _run_main():
         try:
             pdf_count = enrich_billing_items_from_pdfs(billing_items, all_emails)
             if pdf_count:
-                print(f"[PDF] Arricchite {pdf_count} voci billing da allegati PDF.")
+                print("[PDF] Arricchite voci billing da allegati PDF.")
         except Exception as e:
-            print(f"[!] Errore arricchimento PDF billing: {e}")
+            print(f"[!] Errore arricchimento PDF billing: {e.__class__.__name__}")
         billing_html = run_subprompt_2_billing(billing_items)
         send_telegram_html(f"💶 <b>Confronto Prezzi &amp; Alternative</b>\n\n{billing_html}")
 

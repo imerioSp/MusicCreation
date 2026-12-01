@@ -3,10 +3,19 @@ import html
 import os
 import re
 import unicodedata
+import urllib.parse
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 YT_SCOPES = ["https://www.googleapis.com/auth/youtube", "https://www.googleapis.com/auth/youtube.force-ssl"]
+
+
+def _is_spotify_url(url):
+    try:
+        parsed = urllib.parse.urlparse(url)
+        return parsed.scheme in {"http", "https"} and parsed.hostname == "open.spotify.com"
+    except ValueError:
+        return False
 
 
 def normalize_title(text):
@@ -89,7 +98,12 @@ def get_youtube_service(is_itphonk):
 
 def prepend_spotify_link(description, spotify_url):
     desc = str(description or "")
-    if spotify_url in desc or "open.spotify.com/" in desc:
+    existing_urls = re.findall(r"https?://[^\s]+", desc)
+    has_spotify_url = any(
+        _is_spotify_url(url.rstrip(".,;)"))
+        for url in existing_urls
+    )
+    if spotify_url in desc or has_spotify_url:
         return desc, False
     header = f"🎧 Listen on Spotify: {spotify_url}"
     new_desc = f"{header}\n\n{desc}".strip() if desc.strip() else header

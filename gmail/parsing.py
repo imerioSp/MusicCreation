@@ -67,7 +67,12 @@ def extract_body_and_attachments(payload):
             raw_html = base64.urlsafe_b64decode(body["data"]).decode("utf-8", errors="ignore")
             for href in re.findall(r'href=["\'](https?://[^"\']+)["\']', raw_html, flags=re.IGNORECASE):
                 u = html.unescape(href).strip()
-                if "open.spotify.com/" in u.lower() and u not in html_spotify_links:
+                parsed = urllib.parse.urlparse(u)
+                if (
+                    parsed.scheme in {"http", "https"}
+                    and parsed.hostname == "open.spotify.com"
+                    and u not in html_spotify_links
+                ):
                     html_spotify_links.append(u)
             if not html_text:
                 cleaned_h = re.sub(r"</?(?:br|p|div|li|tr|h[1-6])[^>]*>", "\n", raw_html, flags=re.IGNORECASE)
