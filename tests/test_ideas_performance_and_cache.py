@@ -29,7 +29,8 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _fake_get(url, headers=None, timeout=6):
             calls["n"] += 1
-            if str(urlparse(url).hostname or "").endswith("marketingtools.apple.com"):
+            hostname = str(urlparse(url).hostname or "").lower()
+            if hostname == "marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={
