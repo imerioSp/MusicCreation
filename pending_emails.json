@@ -594,7 +594,7 @@
   },
   {
     "id": "m_1796184772_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796184772,
     "spotify_url": "https://open.spotify.com/album/3JXAVNUfo40UJJScugX9lB",
     "sender_account": "spimaiproject@gmail.com",
@@ -611,7 +611,11 @@
       "message_id": "1a230506a3418131",
       "filename": "distrokid_promocard_APPELS%C3%8DNUGUL_%2840_m%26%2347%3Bs_DROP%29.jpg",
       "attachment_id": "ANGjdJ9MxfDL6kkd5GnNkyMNhbeSevQ5AgGCxqRrM10NAxG0A3HlDRbL8K6ltZFnxb0aAfnx-OlYc3uVcVudqC9jUYxwiaRRi2cvZu5nhcZE-GaU0-fPTekqn5o8o4rrxwNCy27LQuhspzj_egmXG79rhQLB7t0yOzBulTi5XRMMTY1o2ng1bAdgwd-1NS8CJPZZkvJ1Q5PU0gnVW6wl72QECXtgiaXNMKjEZ_KiyXYnF95bahOyR4WTrSiWtjxrgWGjj4thnsMYCdtqTbB7K9Eiu54wd1xRvXbY2mhJ9pHi34KEAIaxVCqB8IlKKmZUmh3HyoOPv-OT3YJ4hMw8FONyvWosHqHwBBzEZHWSC8jbb-7c3mnKByr_kBBJ1D5n9TVX1qVOVOtxkmEylilx"
-    }
+    },
+    "sent_at": 1796190483,
+    "gmail_message_id": "1a2354bb2a20ddc2",
+    "gmail_thread_id": "1a2354bb2a20ddc2",
+    "rfc_message_id": "<179619048221.2261.6878640607394584872@gmail.com>"
   },
   {
     "id": "m_1796184772_3",
