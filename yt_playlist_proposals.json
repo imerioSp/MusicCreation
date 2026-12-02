@@ -2398,5 +2398,171 @@
       "total_ops": 20
     },
     "applied_at": "2026-12-02T09:19:13.104590+00:00"
+  },
+  {
+    "id": "pl_1796249557_itphonk",
+    "channel": "itphonk",
+    "status": "pending",
+    "created_at": "2026-12-02T22:12:42.755546+00:00",
+    "plan": {
+      "rationale": "I due video sono già presenti nella playlist Italian Phonk & Meme Songs e sono pertinenti, quindi non servono aggiunte né rimozioni. Non essendoci almeno tre video affini non raggruppati, non creo nuove playlist SEO.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "playlist_item_id": "UExJUmRLLTRpR1FENC4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "SsZA4shMCzE",
+          "video_title": "ALLEGRIA FUNK TV 📺 Italian Phonk Meme #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "playlist_item_id": "UExJUmRLLTRpR1FENC41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "HJzdKxbCey4",
+          "video_title": "Allegria! Funk TV – Brazilian Phonk Drop (Tamborzao 132 BPM)",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41QTY1Q0UxMTVCODczNThE",
+          "video_id": "iZ5o7JxcDao",
+          "video_title": "AÒ AÒ FUNK 🔥 Italian Phonk Meme Italiano #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4yMUQyQTQzMjRDNzMyQTMy",
+          "video_id": "mCcFSkgImT0",
+          "video_title": "Aò Aò Funk 🎧 Italian Phonk (Bass Boosted Club Mix)",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "6NNFh-nbFMI",
+          "video_title": "TI SPIA LE STORIES 👁️ Italian Phonk Meme #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "3cZ5bEiWeRE",
+          "video_title": "Sei tu Grande Fratello Funk 🎧 Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 6
+    }
+  },
+  {
+    "id": "pl_1796249557_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-12-02T22:15:19.086961+00:00",
+    "plan": {
+      "rationale": "Il piano completa le playlist vuote più rilevanti (meme dance, phonk GTA 6, canzoni italiane) aggiungendo i video mancanti già prodotti. Nessuna rimozione necessaria perché le playlist attuali contengono solo contenuti coerenti.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "video_ids": [
+            "Qr__7DA84FE",
+            "Z7M5feOfbbA",
+            "EGVdjvG30wM",
+            "YZCGYJaGOCs",
+            "LZdsKiCDLHg",
+            "xOezmsNucX0",
+            "O4pY0JzN2no",
+            "p67eMz9Cl3A",
+            "wEm6VX2t52Y",
+            "3Dyy2PDNzTc",
+            "Hzl2QMPU39g",
+            "MJ4T-m9p2Xw",
+            "02m0MieN0Ik"
+          ],
+          "video_titles": [
+            "Chicken Potato (Electro Meme Dance) – spim ai project #Shorts",
+            "SODA POP (Versione Italiana Dance Pop) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "ACELERADA (Versione Italiana) – sma$her, MXZI (Brazilian Phonk)",
+            "Ballerina Cappuccino (Italo English / Glitchcore) – spim ai project (Italian Brainrot AI Cover)",
+            "Ballerino Lololo (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Tung Tung Tung Sahur (Horror Glitchcore Mix) | Italian Brainrot #shorts",
+            "Trippi Troppi (Glitchcore Brainrot) – Italian Brainrot AI Remix",
+            "Bombardiro Crocodilo canta la canzone 🐊 | Italian Brainrot #shorts",
+            "Bombardini Gusini (Glitchcore Remix) – Italian Brainrot #Shorts",
+            "Ballerina Cappuccina (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Brr Brr Patapim (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Lirilì Larilà (Glitchcore Remix) – Italian Brainrot #Shorts",
+            "Trulimero Trulichina (Glitchcore Remix) – Italian Brainrot #Shorts"
+          ],
+          "reason": "Aggiunge video meme dance, phonk e glitchcore virali per copertura 2026"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "video_ids": [
+            "EGVdjvG30wM"
+          ],
+          "video_titles": [
+            "ACELERADA (Versione Italiana) – sma$her, MXZI (Brazilian Phonk)"
+          ],
+          "reason": "Inserisce Brazilian Phonk ACELERADA per vibe GTA 6 drift"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "vWMMXAVQyGA"
+          ],
+          "video_titles": [
+            "La Patata Balla (Versione Italiana / Italian Brainrot) – spim ai project #Shorts"
+          ],
+          "reason": "Aggiunge La Patata Balla (Italian Brainrot) alla raccolta italiane"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4yMUQyQTQzMjRDNzMyQTMy",
+          "video_id": "2xty-xsWPHQ",
+          "video_title": "CRUMBL (English Eurodance Meme Dance) – spim ai project #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "mmv7MDKQ44o",
+          "video_title": "CRUMBL SUGAR RUSH DROP (English Eurodance Gym Rave) – spim",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "8uhEOsoNyCk",
+          "video_title": "Freeze Dried Candy (English Eurodance Meme Dance) – spim ai project #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4yMDhBMkNBNjRDMjQxQTg1",
+          "video_id": "Q6bWD-oajWo",
+          "video_title": "Freeze Dried Candy (Crunch Drop) (English Eurodance Meme) – spim",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 19
+    }
   }
 ]
