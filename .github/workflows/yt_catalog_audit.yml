@@ -26,11 +26,11 @@ jobs:
       - run: pip install google-genai google-api-python-client google-auth pillow pydantic requests
 
       - name: Run YouTube Catalog Audit
-        timeout-minutes: 14
+        timeout-minutes: 18
         env:
-          YT_AUDIT_TIME_BUDGET_S: "600"
+          YT_AUDIT_TIME_BUDGET_S: "540"
           YT_AUDIT_MAX_PROPOSALS: "8"
-          YT_AUDIT_PER_VIDEO_TIMEOUT_S: "180"
+          YT_AUDIT_PER_VIDEO_TIMEOUT_S: "150"
           YT_AUDIT_PUSH_EACH_PROPOSAL: "1"
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

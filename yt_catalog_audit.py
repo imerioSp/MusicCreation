@@ -1345,7 +1345,7 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
 
 
 def main():
-    _per_video_timeout_s = float(os.environ.get("YT_AUDIT_PER_VIDEO_TIMEOUT_S", "180") or 180)
+    _per_video_timeout_s = float(os.environ.get("YT_AUDIT_PER_VIDEO_TIMEOUT_S", "150") or 150)
     _audit_state = {"saved": 0}
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
