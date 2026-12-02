@@ -17235,5 +17235,93 @@
       "pinned_comment": "Sen de Sigma çocuk musun? Yorumlarda yaz!"
     },
     "saved_at": "2026-12-02T19:39:11.087489+00:00"
+  },
+  {
+    "id": "b1796239706_R3f8QjPXLsQ",
+    "batch_id": "b1796239706",
+    "channel": "spim",
+    "video_id": "R3f8QjPXLsQ",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-02T19:40:35.433445+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1796239706_R3f8QjPXLsQ.jpg",
+    "current": {
+      "channel": "spim",
+      "video_id": "R3f8QjPXLsQ",
+      "title": "Sigma Boy (Versiunea în Română) – Betsy & Maria (AI Cover)",
+      "description": "Ascultă Sigma Boy în limba română , adaptarea dance meme AI după piesa originală semnată de Betsy & Maria cu versuri complete .\n\n▶ Toate versiunile / Playlist complet: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n\n⚠️ Versiune neoficială creată cu inteligență artificială: piesa originală aparține @betsyofficial & @MariaIankovskaia. Toate drepturile sunt rezervate autorilor legali. Proiect fan-made creat pentru divertisment.\n\nCredits:\nOriginal Track by Betsy & Maria: https://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz\nTrack Generated: Suno AI\nTranslation: DeepL\nRemaster: BandLab & GoldWave\nVideo Editing: CapCut\n\nAscultă și celelalte versiuni internaționale:\nItalian Version: https://youtu.be/-j0TfoP50Qs\nEnglish Version: https://youtu.be/ikceSQ_KsgM\nCzech Version: https://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nGerman Version: https://youtu.be/lWQzH9ZZrFI\nEspañol Version: https://youtu.be/i87ZRVBl650\nRomanian Version: https://youtu.be/R3f8QjPXLsQ\nUkrainian Version: https://youtu.be/GTwg7cLbRl4\nPolish Version: https://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nAlbanian Version: https://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nKorean Version: https://youtu.be/MONnJa4nPG4\n\nVersuri / Lyrics:\nSigma, Sigma boy, Sigma Boy, Sigma boy\nFiecare fată vrea să danseze cu tine.\nSigma, Sigma boy, Sigma Boy, Sigma boy\nSunt așa, încât o să mă cucerești într-un an.\n\nSigma, Sigma boy, Sigma Boy, Sigma boy\nFiecare fată vrea să danseze cu tine.\nSigma, Sigma boy, Sigma Boy, Sigma boy\nSunt așa, încât o să mă cucerești într-un an.\n\n#SigmaBoy #VersiuneaRomână #AICover #BetsyMaria\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "tags": [
+        "Betsy & Maria",
+        "Betsy Maria Sigma Boy",
+        "Sigma Boy",
+        "Sigma Boy ai cover",
+        "Sigma Boy remix",
+        "Sigma Boy romanian lyrics",
+        "Sigma Boy romanian version",
+        "Sigma Boy română versuri",
+        "Sigma Boy versiunea în română",
+        "Sigma Boy în română",
+        "muzica tiktok romania",
+        "sigma boy traducere",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "ro",
+      "default_audio_language": "ro",
+      "published_at": "2025-01-16T06:23:55Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/R3f8QjPXLsQ/maxresdefault.jpg",
+      "duration_s": 157,
+      "is_short": false,
+      "views": 420514,
+      "likes": 3779,
+      "comments": 623,
+      "views_per_day": 613.4,
+      "engagement_rate": 0.0164,
+      "diagnostic_flags": [
+        "cannibalization:vs_-j0TfoP50Qs"
+      ]
+    },
+    "proposed": {
+      "rationale": "Cannibalizzazione con il gemello italiano e titolo generico riducono il CTR. Differenziare con subgenre 'Dance Meme AI' e parole chiave romene alza CTR e indicizzazione.",
+      "new_title": "Sigma Boy (Versiunea în Română / Dance Meme AI) – Betsy & Maria (AI Cover)",
+      "new_description": "Ascultă Sigma Boy în Versiunea în Română, cover AI dance meme di Betsy & Maria con testi completi e traduzione autentica.\n\n▶ Toate versiunile / Playlist complet: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n\n⚠️ Versiune neoficială creată cu inteligență artificială: piesa originală aparține @betsyofficial & @MariaIankovskaia. Toate drepturile sunt rezervate autorilor legali. Proiect fan-made creat pentru divertisment.\n\nCredits:\nOriginal Track by Betsy & Maria: https://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz\nTrack Generated: Suno AI\nTranslation: DeepL\nRemaster: BandLab & GoldWave\nVideo Editing: CapCut\n\nAscultă și celelalte versiuni internaționale:\nItalian Version: https://youtu.be/-j0TfoP50Qs\nEnglish Version: https://youtu.be/ikceSQ_KsgM\nCzech Version: https://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nGerman Version: https://youtu.be/lWQzH9ZZrFI\nEspañol Version: https://youtu.be/i87ZRVBl650\nRomanian Version: https://youtu.be/R3f8QjPXLsQ\nUkrainian Version\n\n#SigmaBoy #VersiuneaInRomana #BetsyMaria #AICover #DanceMeme\n\nLinks:\nhttps://youtu.be/GTwg7cLbRl4\nhttps://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nhttps://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nhttps://youtu.be/MONnJa4nPG4\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "new_tags": [
+        "sigma boy",
+        "sigma boy română",
+        "sigma boy versiunea în română",
+        "betsy maria sigma boy",
+        "sigma boy ai cover",
+        "sigma boy dance meme",
+        "sigma boy lyrics română",
+        "muzica tiktok romania",
+        "spim ai project",
+        "betsy & maria",
+        "sigma boy traducere română",
+        "dance meme ai"
+      ],
+      "new_hashtags": [
+        "SigmaBoy",
+        "VersiuneaInRomana",
+        "BetsyMaria",
+        "AICover",
+        "DanceMeme"
+      ],
+      "category_id": "10",
+      "default_language": "ro",
+      "default_audio_language": "ro",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Two stylized teenage girls in futuristic streetwear standing in the right third, cinematic rim light, 35mm f/1.8 lens, bokeh background, saturated neon pink and cyan dual-tone color grading, dark empty left third for text overlay, bottom right corner clear for timestamp, high contrast, no text, 16:9, photorealistic, vibrant dance pop mood.",
+      "thumbnail_title_text": "SIGMA BOY RO",
+      "thumbnail_hook": "VERSIUNE ROMÂNĂ",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Care este părerea ta despre versiunea română? Scrie un emoji în comentarii!"
+    },
+    "saved_at": "2026-12-02T19:40:35.444558+00:00"
   }
 ]
