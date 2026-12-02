@@ -28,11 +28,9 @@ from review.scoring import (
 from opencode_review_utils import (
     commit_touched_files,
     extract_python_imports as _extract_python_imports,
-    extract_report_json,
     format_commits_diff_context,
     format_pr_diff_context,
     is_code_file,
-    normalize_review_report,
 )
 from state_paths import state_path
 

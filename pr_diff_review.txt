@@ -1,0 +1,941 @@
+diff --git a/generate_ideas.py b/generate_ideas.py
+index 2acc7d4..6994fa8 100644
+--- a/generate_ideas.py
++++ b/generate_ideas.py
+@@ -133,9 +133,18 @@ def validate_and_normalize_ideas(raw_ideas, bundle: dict | None = None) -> list[
+ 
+ 
+ def generate_new_ideas(history):
+-    approved = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "approved"][-12:]
+-    rejected = [f"{h.get('channel', '')} - {h['title']} ({h['genre']})" for h in history if h.get("status") == "rejected"][-12:]
+-    all_titles = list(dict.fromkeys(str(h.get("title", "")).strip() for h in history if h.get("title")))[-60:]
++    # get() difensivo: le voci di history.json possono essere parziali o corrotte
++    # e non devono far fallire l'intera generazione con un KeyError.
++    entries = [h for h in history if isinstance(h, dict)]
++    approved = [
++        f"{h.get('channel', '')} - {h.get('title', '')} ({h.get('genre', '')})"
++        for h in entries if h.get("status") == "approved"
++    ][-12:]
++    rejected = [
++        f"{h.get('channel', '')} - {h.get('title', '')} ({h.get('genre', '')})"
++        for h in entries if h.get("status") == "rejected"
++    ][-12:]
++    all_titles = list(dict.fromkeys(str(h.get("title", "")).strip() for h in entries if h.get("title")))[-60:]
+ 
+     prompt = f"""
+ Data odierna: {datetime.date.today().isoformat()}.
+diff --git a/gmail/parsing.py b/gmail/parsing.py
+index 205fba6..7e1bcff 100644
+--- a/gmail/parsing.py
++++ b/gmail/parsing.py
+@@ -93,22 +93,28 @@ def extract_body_and_attachments(payload):
+ def collect_unsubscribe_candidates(all_emails, pending_unsubs):
+     """Raccoglie mittenti con List-Unsubscribe non ancora gestiti."""
+     decided = {
+-        (u.get("account", "").lower(), u.get("sender_email", "").lower())
++        (
++            str(u.get("account") or "").strip().lower(),
++            str(u.get("sender_email") or "").strip().lower(),
++        )
+         for u in pending_unsubs
+         if u.get("status") in ("pending", "approved", "unsubscribed", "manual_link_sent", "kept")
+     }
+     candidates = {}
+     for e in all_emails:
+         uinfo = e.get("unsubscribe_info")
++        account = e.get("account", "")
+         sender_email = e.get("sender_email", "")
+-        if not uinfo or not sender_email:
++        if not uinfo or not sender_email or not account:
+             continue
+-        key = (e["account"].lower(), sender_email)
++        # Normalizza chiave e confronto: mittenti con case/spazi diversi non devono
++        # generare candidati duplicati rispetto a quelli già decisi.
++        key = (str(account).strip().lower(), str(sender_email).strip().lower())
+         if key in decided:
+             continue
+         if key not in candidates:
+             candidates[key] = {
+-                "account": e["account"],
++                "account": account,
+                 "sender_email": sender_email,
+                 "sender_name": e.get("sender_name") or sender_email,
+                 "sample_subject": e.get("subject", "")[:120],
+@@ -131,12 +137,12 @@ def find_pdf_for_billing_item(item, all_emails):
+     best_score = -1
+ 
+     for e in all_emails:
+-        if acc and e.get("account", "").lower() != acc:
++        if acc and str(e.get("account") or "").strip().lower() != acc:
+             continue
+         pdfs = [
+             a for a in (e.get("attachments") or [])
+-            if a.get("filename", "").lower().endswith(".pdf")
+-            or a.get("mime_type", "").lower() == "application/pdf"
++            if str(a.get("filename") or "").lower().endswith(".pdf")
++            or str(a.get("mime_type") or "").lower() == "application/pdf"
+         ]
+         if not pdfs:
+             continue
+diff --git a/opencode_review_utils.py b/opencode_review_utils.py
+index eb5d07d..ba54563 100644
+--- a/opencode_review_utils.py
++++ b/opencode_review_utils.py
+@@ -1,19 +1,22 @@
+ """Helper puri per OpenCode review: parsing del report, import e formattazione diff.
+ 
+-Questo modulo non esegue comandi git né legge file di stato: riceve input già
+-raccolti e restituisce strutture/testi deterministici. In questo modo le parti
+-più delicate della review (normalizzazione report e budget del diff) sono
+-testabili in isolamento, mentre `opencode_reviewer.py` resta l'entrypoint che
+-parla con git, OpenCode e i workflow.
++Questo modulo non esegue comandi git né legge i file di stato runtime: riceve
++input già raccolti e restituisce strutture/testi deterministici. L'unico I/O è
++la lettura opzionale del report prodotto dalla review (`.opencode_review_report.json`).
++In questo modo le parti più delicate della review (normalizzazione report e
++budget del diff) sono testabili in isolamento, mentre `opencode_reviewer.py`
++resta l'entrypoint che parla con git, OpenCode e i workflow.
+ """
+ from __future__ import annotations
+ 
+ import ast
++import copy
+ import json
+ import os
+ import re
+ from pathlib import Path
+ 
++DEFAULT_REPORT_FILE = ".opencode_review_report.json"
+ CODE_EXTENSIONS = (".py", ".yml", ".yaml", ".sh", ".toml", ".txt")
+ CODE_EXACT_NAMES = ("vercel.json", "opencode.json", "requirements.txt", "pyproject.toml")
+ 
+@@ -73,7 +76,7 @@ def default_review_report() -> dict:
+     }
+ 
+ 
+-def extract_report_json(stdout_text: str) -> dict | None:
++def extract_report_json(stdout_text: str = "") -> dict | None:
+     """Estrae il primo oggetto JSON valido con `summary_it` dallo stdout di OpenCode."""
+     if not stdout_text:
+         return None
+@@ -88,11 +91,11 @@ def extract_report_json(stdout_text: str) -> dict | None:
+     return None
+ 
+ 
+-def normalize_review_report(raw_data: object) -> dict:
++def normalize_review_report(raw_data: object, default: dict | None = None) -> dict:
+     """Normalizza il report grezzo (file o stdout) con limiti di lunghezza e opzioni valide."""
+-    default = default_review_report()
++    base = copy.deepcopy(default) if isinstance(default, dict) else default_review_report()
+     if not isinstance(raw_data, dict):
+-        return default
++        return base
+ 
+     proposals_clean = []
+     for item in (raw_data.get("decision_proposals") or [])[:4]:
+@@ -123,7 +126,7 @@ def normalize_review_report(raw_data: object) -> dict:
+             })
+ 
+     return {
+-        "summary_it": str(raw_data.get("summary_it") or default["summary_it"]).strip()[:600],
++        "summary_it": str(raw_data.get("summary_it") or base["summary_it"]).strip()[:600],
+         "applied_fixes": [
+             str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()
+         ][:12],
+@@ -135,6 +138,21 @@ def normalize_review_report(raw_data: object) -> dict:
+     }
+ 
+ 
++def parse_review_report(stdout_text: str = "", report_file: str = DEFAULT_REPORT_FILE) -> dict:
++    """Legge il file report (se presente) oppure estrae un blocco JSON da stdout e lo normalizza."""
++    raw_data = None
++    if report_file and Path(report_file).exists():
++        try:
++            raw_data = json.loads(Path(report_file).read_text(encoding="utf-8"))
++        except (OSError, ValueError):
++            raw_data = None
++
++    if raw_data is None:
++        raw_data = extract_report_json(stdout_text)
++
++    return normalize_review_report(raw_data)
++
++
+ def commit_touched_files(commits: list[dict]) -> list[str]:
+     """Restituisce i file di codice toccati dalle commit, senza duplicati e in ordine."""
+     touched: list[str] = []
+diff --git a/opencode_reviewer.py b/opencode_reviewer.py
+index f8f0183..a440828 100644
+--- a/opencode_reviewer.py
++++ b/opencode_reviewer.py
+@@ -28,11 +28,9 @@ from review.scoring import (
+ from opencode_review_utils import (
+     commit_touched_files,
+     extract_python_imports as _extract_python_imports,
+-    extract_report_json,
+     format_commits_diff_context,
+     format_pr_diff_context,
+     is_code_file,
+-    normalize_review_report,
+ )
+ from state_paths import state_path
+ 
+diff --git a/review/parsing.py b/review/parsing.py
+index 9e3d10b..78f45cf 100644
+--- a/review/parsing.py
++++ b/review/parsing.py
+@@ -1,88 +1,25 @@
+-"""Parsing, validazione e normalizzazione del report JSON di review."""
+-
+-import json
+-import re
+-from pathlib import Path
+-
+-DEFAULT_REPORT_FILE = ".opencode_review_report.json"
+-
+-DEFAULT_REPORT = {
+-    "summary_it": "Review completata da OpenCode.",
+-    "applied_fixes": [],
+-    "structure_findings": [],
+-    "tests_reviewed": "",
+-    "decision_proposals": [],
+-}
+-
+-
+-def extract_report_json(stdout_text: str = "") -> dict | None:
+-    """Estrae il primo oggetto JSON valido con ``summary_it`` da un output testuale."""
+-    if not stdout_text:
+-        return None
+-    decoder = json.JSONDecoder()
+-    for match in re.finditer(r"\{", stdout_text):
+-        try:
+-            parsed, _ = decoder.raw_decode(stdout_text, match.start())
+-        except ValueError:
+-            continue
+-        if isinstance(parsed, dict) and "summary_it" in parsed:
+-            return parsed
+-    return None
+-
+-
+-def normalize_review_report(raw_data, default: dict | None = None) -> dict:
+-    """Normalizza un report grezzo nella struttura pubblica, senza I/O."""
+-    base = default if default is not None else DEFAULT_REPORT
+-    if not isinstance(raw_data, dict):
+-        return dict(base)
+-
+-    proposals_clean = []
+-    for item in (raw_data.get("decision_proposals") or [])[:4]:
+-        if not isinstance(item, dict):
+-            continue
+-        title = str(item.get("title") or "").strip()[:90]
+-        context = str(item.get("context") or "").strip()[:300]
+-        opts = []
+-        for idx, o in enumerate(item.get("options") or []):
+-            if not isinstance(o, dict):
+-                continue
+-            key = str(o.get("key") or chr(65 + idx)).strip().upper()[:2]
+-            lbl = str(o.get("label") or f"Opzione {key}").strip()[:40]
+-            desc = str(o.get("description") or "").strip()[:220]
+-            if lbl:
+-                opts.append({"key": key, "label": lbl, "description": desc})
+-            if len(opts) >= 4:
+-                break
+-        if title and len(opts) >= 2:
+-            rec = str(item.get("recommended") or opts[0]["key"]).strip().upper()
+-            if rec not in {o["key"] for o in opts}:
+-                rec = opts[0]["key"]
+-            proposals_clean.append({
+-                "title": title,
+-                "context": context,
+-                "options": opts,
+-                "recommended": rec,
+-            })
+-
+-    return {
+-        "summary_it": str(raw_data.get("summary_it") or base["summary_it"]).strip()[:600],
+-        "applied_fixes": [str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()][:12],
+-        "structure_findings": [str(x).strip()[:220] for x in (raw_data.get("structure_findings") or []) if str(x).strip()][:10],
+-        "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
+-        "decision_proposals": proposals_clean,
+-    }
+-
+-
+-def parse_review_report(stdout_text: str = "", report_file: str = DEFAULT_REPORT_FILE) -> dict:
+-    """Legge il file report o estrae un blocco JSON da stdout come fallback."""
+-    raw_data = None
+-    if report_file and Path(report_file).exists():
+-        try:
+-            raw_data = json.loads(Path(report_file).read_text(encoding="utf-8"))
+-        except Exception:
+-            raw_data = None
+-
+-    if raw_data is None:
+-        raw_data = extract_report_json(stdout_text)
+-
+-    return normalize_review_report(raw_data)
++"""Parsing, validazione e normalizzazione del report JSON di review.
++
++Le implementazioni pure vivono in ``opencode_review_utils`` (unica fonte di
++verità); questo modulo mantiene i nomi storici e il percorso di default per
++compatibilità con il package ``review``, ``opencode_reviewer`` e i test.
++"""
++
++from opencode_review_utils import (
++    DEFAULT_REPORT_FILE,
++    default_review_report,
++    extract_report_json,
++    normalize_review_report,
++    parse_review_report,
++)
++
++DEFAULT_REPORT = default_review_report()
++
++__all__ = [
++    "DEFAULT_REPORT",
++    "DEFAULT_REPORT_FILE",
++    "default_review_report",
++    "extract_report_json",
++    "normalize_review_report",
++    "parse_review_report",
++]
+diff --git a/smart_scheduler.py b/smart_scheduler.py
+index a7eef64..c5704c8 100644
+--- a/smart_scheduler.py
++++ b/smart_scheduler.py
+@@ -1,12 +1,10 @@
+ from collections import defaultdict
+ from datetime import datetime, timedelta, timezone
+-import json
+ import math
+-import os
+ import re
+ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+ 
+-from core_utils import atomic_write_json
++from core_utils import atomic_write_json, load_json_safe
+ from state_paths import state_path
+ 
+ SCHEDULER_PROFILE_FILE = state_path("scheduler_profile.json")
+@@ -111,20 +109,18 @@ def parse_utc_iso(iso_str: str) -> datetime | None:
+         return None
+ 
+ 
+-def _load_json_safe(path: str, default):
+-    if not path or not os.path.exists(path):
+-        return default
++def _safe_float(value, default: float = 0.0) -> float:
++    """Converte un valore (anche stringa da JSON AI) in float, senza sollevare eccezioni."""
+     try:
+-        with open(path, "r", encoding="utf-8") as f:
+-            return json.load(f)
+-    except Exception:
+-        return default
++        return float(value)
++    except (TypeError, ValueError):
++        return float(default)
+ 
+ 
+ def load_scheduler_profile(path: str  = None) -> dict:
+     if not path:
+         path = SCHEDULER_PROFILE_FILE
+-    data = _load_json_safe(path, None)
++    data = load_json_safe(path, None)
+     if isinstance(data, dict) and isinstance(data.get("profiles"), dict):
+         return data
+     return {"version": 1, "updated_at": None, "profiles": {}}
+@@ -205,7 +201,7 @@ def adapt_schedule_profile(
+     seen_yt_ids = set()
+ 
+     # 1) Dati reali da yt_audit_proposals.json (views_per_day + engagement_rate + published_at)
+-    yt_props = _load_json_safe(yt_proposals_path, [])
++    yt_props = load_json_safe(yt_proposals_path, [])
+     if isinstance(yt_props, list):
+         for p in yt_props:
+             if not isinstance(p, dict) or p.get("kind") == "channel_meta":
+@@ -215,8 +211,8 @@ def adapt_schedule_profile(
+             if not vid or vid in seen_yt_ids:
+                 continue
+             pub_dt = parse_utc_iso(cur.get("published_at") or "")
+-            vpd = float(cur.get("views_per_day") or 0.0)
+-            eng = float(cur.get("engagement_rate") or 0.0)
++            vpd = _safe_float(cur.get("views_per_day") or 0.0, 0.0)
++            eng = _safe_float(cur.get("engagement_rate") or 0.0, 0.0)
+             if not pub_dt or vpd <= 0:
+                 continue
+             seen_yt_ids.add(vid)
+@@ -226,7 +222,7 @@ def adapt_schedule_profile(
+             buckets[(plat, ch_key)].append((pub_dt, perf_score))
+ 
+     # 2) Dati reali da history.json (yt_stats.score + timestamp rilascio)
+-    history = _load_json_safe(history_path, [])
++    history = load_json_safe(history_path, [])
+     if isinstance(history, list):
+         for h in history:
+             if not isinstance(h, dict):
+@@ -237,7 +233,7 @@ def adapt_schedule_profile(
+             yt_stats = h.get("yt_stats") or {}
+             if not isinstance(yt_stats, dict):
+                 continue
+-            score = float(yt_stats.get("score") or yt_stats.get("views_per_day") or yt_stats.get("views") or 0.0)
++            score = _safe_float(yt_stats.get("score") or yt_stats.get("views_per_day") or yt_stats.get("views") or 0.0, 0.0)
+             pub_dt = parse_utc_iso(
+                 h.get("yt_published_at")
+                 or yt_stats.get("published_at")
+@@ -251,7 +247,7 @@ def adapt_schedule_profile(
+             buckets[("youtube", ch_key)].append((pub_dt, score))
+ 
+     # 3) Dati social da social_audit_proposals.json (slot + SEO score + approvazione)
+-    soc_props = _load_json_safe(social_proposals_path, [])
++    soc_props = load_json_safe(social_proposals_path, [])
+     if isinstance(soc_props, list):
+         for p in soc_props:
+             if not isinstance(p, dict) or p.get("kind") == "bio_seo":
+@@ -262,7 +258,7 @@ def adapt_schedule_profile(
+             if not due_dt or plat not in ("instagram", "tiktok", "threads"):
+                 continue
+             ch_key = "itphonk" if "itphonk" in str(p.get("channel") or "").lower() else "spim"
+-            base_sc = float(cur.get("seo_score") or 50.0)
++            base_sc = _safe_float(cur.get("seo_score") or 50.0, 50.0)
+             if p.get("status") in ("applied", "approved_copy_sent"):
+                 base_sc *= 1.15
+             elif p.get("status") == "rejected":
+diff --git a/social_audit.py b/social_audit.py
+index e6ed05e..d41452b 100644
+--- a/social_audit.py
++++ b/social_audit.py
+@@ -369,6 +369,8 @@ def verify_applied_social_posts(proposals: List[dict], channel_key: str, platfor
+         elif pid not in scheduled_ids and days_since(p.get("applied_at") or p.get("created_at") or "") >= 7.0:
+             p["post_check_due"] = False
+             p["verified_at"] = now_iso
++            p["published_verified"] = True
++            verified += 1
+     return verified
+ 
+ 
+diff --git a/state_paths.py b/state_paths.py
+index 13713bd..f47aadd 100644
+--- a/state_paths.py
++++ b/state_paths.py
+@@ -5,6 +5,9 @@ I file di stato restano nella radice del repository per compatibilità: senza
+ ``STATE_DIR`` (es. ``STATE_DIR=state``) tutti i moduli risolvono i percorsi
+ nella cartella indicata, così la futura migrazione a ``state/`` non richiederà
+ modifiche ai singoli file.
++
++Scelta di progetto attuale: la migrazione a ``state/`` è intenzionalmente
++rinviata e il default resta la radice; nessun workflow imposta ``STATE_DIR``.
+ """
+ 
+ from __future__ import annotations
+diff --git a/tests/test_domain_packages.py b/tests/test_domain_packages.py
+index 2a6d8b5..9a09c94 100644
+--- a/tests/test_domain_packages.py
++++ b/tests/test_domain_packages.py
+@@ -169,6 +169,23 @@ class TestGmailParsing(unittest.TestCase):
+         self.assertEqual(candidates[0]["sender_email"], "n1@s.com")
+         self.assertEqual(candidates[0]["count_24h"], 2)
+ 
++    def test_collect_unsubscribe_candidates_normalizes_decided_key(self):
++        emails = [{
++            "account": " A@X.com ",
++            "sender_email": " n1@s.com ",
++            "unsubscribe_info": {"unsubscribe_url": "u"},
++        }]
++        pending = [{"account": "a@x.com", "sender_email": "n1@s.com", "status": "kept"}]
++        self.assertEqual(gmail_parsing.collect_unsubscribe_candidates(emails, pending), [])
++
++    def test_collect_unsubscribe_candidates_handles_none_fields(self):
++        emails = [
++            {"account": None, "sender_email": "a@s.com", "unsubscribe_info": {"unsubscribe_url": "u"}},
++            {"account": "a@x.com", "sender_email": None, "unsubscribe_info": {"unsubscribe_url": "u"}},
++        ]
++        pending = [{"account": None, "sender_email": None, "status": "kept"}]
++        self.assertEqual(gmail_parsing.collect_unsubscribe_candidates(emails, pending), [])
++
+     def test_find_pdf_for_billing_item_picks_best_match(self):
+         emails = [
+             {
+@@ -190,6 +207,18 @@ class TestGmailParsing(unittest.TestCase):
+         self.assertIsNotNone(match)
+         self.assertEqual(match[1]["filename"], "fattura.pdf")
+ 
++    def test_find_pdf_for_billing_item_handles_none_fields(self):
++        emails = [{
++            "account": None,
++            "from": "Vodafone <billing@vodafone.it>",
++            "subject": "Fattura",
++            "attachments": [{"filename": None, "mime_type": "application/pdf"}],
++        }]
++        match = gmail_parsing.find_pdf_for_billing_item(
++            {"account": "", "service": "Fattura Vodafone"}, emails
++        )
++        self.assertIsNotNone(match)
++
+ 
+ class TestGmailTelegram(unittest.TestCase):
+     def test_sanitize_telegram_html_normalizes_tags(self):
+diff --git a/tests/test_generate_ideas.py b/tests/test_generate_ideas.py
+index 4e75199..b787401 100644
+--- a/tests/test_generate_ideas.py
++++ b/tests/test_generate_ideas.py
+@@ -42,6 +42,19 @@ class TestGenerateIdeas(unittest.TestCase):
+         self.assertEqual(len(parsed), 2)
+         self.assertEqual(parsed[1]["title"], "B")
+ 
++    def test_generate_new_ideas_tolerates_partial_history(self):
++        with patch("generate_ideas.ai_config.smart_generate_content", return_value=MagicMock()), \
++                patch("generate_ideas.prompt_registry.compose_system_prompt", return_value="sys"), \
++                patch("generate_ideas.parse_json_response", return_value=[{"title": "X"}]), \
++                patch("generate_ideas._USAGE"):
++            result = gi.generate_new_ideas([
++                {"status": "approved"},
++                {"title": "Old"},
++                "bad-entry",
++                None,
++            ])
++        self.assertEqual(result, [{"title": "X"}])
++
+     def test_retry_succeeds_after_failure(self):
+         calls = {"n": 0}
+ 
+diff --git a/tests/test_opencode_review_utils.py b/tests/test_opencode_review_utils.py
+index 3a7a40b..7080f59 100644
+--- a/tests/test_opencode_review_utils.py
++++ b/tests/test_opencode_review_utils.py
+@@ -98,6 +98,57 @@ class TestReviewReportParsing(unittest.TestCase):
+         self.assertEqual(prop["recommended"], "A")
+         self.assertEqual(len(prop["options"][0]["description"]), 220)
+ 
++    def test_normalize_uses_custom_default_without_mutating_it(self):
++        custom_default = {
++            "summary_it": "Fallback custom",
++            "applied_fixes": [],
++            "structure_findings": [],
++            "tests_reviewed": "",
++            "decision_proposals": [],
++        }
++        parsed = utils.normalize_review_report(None, default=custom_default)
++        self.assertEqual(parsed, custom_default)
++        self.assertIsNot(parsed, custom_default)
++        parsed["applied_fixes"].append("mutato")
++        self.assertEqual(custom_default["applied_fixes"], [])
++
++    def test_parse_review_report_prefers_file_and_falls_back_to_stdout(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            report = Path(tmp) / "report.json"
++            report.write_text(
++                '{"summary_it": "Dal file", "structure_findings": ["Fix struttura"]}',
++                encoding="utf-8",
++            )
++            parsed = utils.parse_review_report('{"summary_it": "Dallo stdout"}', report_file=str(report))
++            self.assertEqual(parsed["summary_it"], "Dal file")
++            self.assertEqual(parsed["structure_findings"], ["Fix struttura"])
++
++            missing = Path(tmp) / "missing.json"
++            parsed = utils.parse_review_report(
++                'output\n{"summary_it": "Dallo stdout", "tests_reviewed": "OK"}',
++                report_file=str(missing),
++            )
++            self.assertEqual(parsed["summary_it"], "Dallo stdout")
++            self.assertEqual(parsed["tests_reviewed"], "OK")
++
++    def test_parse_review_report_tolerates_corrupt_file(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            report = Path(tmp) / "report.json"
++            report.write_text("{json rotto", encoding="utf-8")
++            parsed = utils.parse_review_report(
++                '{"summary_it": "Recuperato da stdout"}', report_file=str(report)
++            )
++        self.assertEqual(parsed["summary_it"], "Recuperato da stdout")
++
++    def test_review_package_reexports_canonical_report_helpers(self):
++        from review import parsing as review_parsing
++
++        self.assertEqual(review_parsing.DEFAULT_REPORT_FILE, utils.DEFAULT_REPORT_FILE)
++        self.assertIs(review_parsing.extract_report_json, utils.extract_report_json)
++        self.assertIs(review_parsing.normalize_review_report, utils.normalize_review_report)
++        self.assertIs(review_parsing.parse_review_report, utils.parse_review_report)
++        self.assertEqual(review_parsing.DEFAULT_REPORT, utils.default_review_report())
++
+ 
+ class TestDiffFormatting(unittest.TestCase):
+     def test_commit_touched_files_deduplicates_in_order(self):
+diff --git a/tests/test_smart_scheduler.py b/tests/test_smart_scheduler.py
+index 6b378bf..65ba630 100644
+--- a/tests/test_smart_scheduler.py
++++ b/tests/test_smart_scheduler.py
+@@ -105,6 +105,41 @@ class TestSmartScheduler(unittest.TestCase):
+             # Verifica propagazione cross-platform su TikTok
+             self.assertEqual(data["profiles"]["tiktok"]["itphonk"]["best_hours"][0], 21)
+ 
++    def test_adapt_schedule_profile_tolerates_non_numeric_metrics(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            tmp_p = Path(tmp)
++            yt_props = tmp_p / "yt_audit_proposals.json"
++            prof_p = tmp_p / "scheduler_profile.json"
++            yt_props.write_text(json.dumps([
++                {"video_id": "bad", "channel": "itphonk", "current": {
++                    "published_at": "2026-11-07T20:00:00Z",
++                    "views_per_day": "n/a", "engagement_rate": "n/a", "is_short": False,
++                }},
++                {"video_id": "v1", "channel": "itphonk", "current": {
++                    "published_at": "2026-11-14T20:00:00Z",
++                    "views_per_day": 600, "engagement_rate": 0.09, "is_short": False,
++                }},
++                {"video_id": "v2", "channel": "itphonk", "current": {
++                    "published_at": "2026-11-21T20:00:00Z",
++                    "views_per_day": 500, "engagement_rate": 0.08, "is_short": False,
++                }},
++                {"video_id": "v3", "channel": "itphonk", "current": {
++                    "published_at": "2026-11-07T10:00:00Z",
++                    "views_per_day": 20, "engagement_rate": 0.01, "is_short": False,
++                }},
++            ]), encoding="utf-8")
++
++            msg = ss.adapt_schedule_profile(
++                history_path=str(tmp_p / "missing_hist.json"),
++                yt_proposals_path=str(yt_props),
++                social_proposals_path=str(tmp_p / "missing_soc.json"),
++                profile_path=str(prof_p),
++                min_samples=3,
++                now_utc=datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc),
++            )
++            self.assertTrue(msg.startswith("✅"))
++            self.assertTrue(prof_p.is_file())
++
+     def test_save_scheduler_profile_is_atomic_and_roundtrips(self):
+         with tempfile.TemporaryDirectory() as tmp:
+             prof_p = Path(tmp) / "nested" / "scheduler_profile.json"
+diff --git a/tests/test_social_audit.py b/tests/test_social_audit.py
+index 4e21480..686401f 100644
+--- a/tests/test_social_audit.py
++++ b/tests/test_social_audit.py
+@@ -1,5 +1,6 @@
+ import os
+ import unittest
++from datetime import datetime, timedelta, timezone
+ from unittest.mock import patch
+ 
+ from tests.support._test_env import install_test_env
+@@ -107,6 +108,24 @@ class TestSocialAudit(unittest.TestCase):
+         self.assertTrue(target["published_verified"])
+         self.assertFalse(target["post_check_due"])
+ 
++    def test_verify_marks_old_unconfirmed_post_as_verified(self):
++        old = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
++        target = {
++            "id": "sa_old",
++            "channel": "itphonk",
++            "platform": "instagram",
++            "post_id": "p_old",
++            "status": "applied",
++            "post_check_due": True,
++            "applied_at": old,
++        }
++        verified = sa.verify_applied_social_posts(
++            [target], "itphonk", "instagram", sent_ids=set(), scheduled_ids=set()
++        )
++        self.assertEqual(verified, 1)
++        self.assertTrue(target["published_verified"])
++        self.assertFalse(target["post_check_due"])
++
+     def test_load_json_is_resilient_to_corrupt_state_file(self):
+         import tempfile
+         from pathlib import Path
+diff --git a/tests/test_state_paths.py b/tests/test_state_paths.py
+index 1c24585..0c1a5a1 100644
+--- a/tests/test_state_paths.py
++++ b/tests/test_state_paths.py
+@@ -24,6 +24,26 @@ class TestStatePaths(unittest.TestCase):
+             self.assertEqual(state_paths.HISTORY_FILE, "history.json")
+             self.assertEqual(state_paths.PENDING_EMAILS_FILE, "pending_emails.json")
+ 
++    def test_missing_env_var_keeps_state_in_repository_root(self):
++        env = {k: v for k, v in os.environ.items() if k != "STATE_DIR"}
++        with patch.dict(os.environ, env, clear=True):
++            self.assertEqual(state_paths.get_state_dir(), Path("."))
++            for name in state_paths.STATE_FILE_NAMES:
++                with self.subTest(file=name):
++                    self.assertEqual(state_paths.state_path(name), name)
++                    self.assertFalse(
++                        state_paths.state_path(name).startswith("state/"),
++                        f"{name} non deve migrare in state/ (migrazione rinviata)",
++                    )
++
++    def test_no_workflow_forces_state_dir_migration(self):
++        repo_root = Path(__file__).resolve().parents[1]
++        workflows = repo_root / ".github" / "workflows"
++        self.assertTrue(workflows.is_dir())
++        for wf in sorted(workflows.glob("*.yml")):
++            with self.subTest(workflow=wf.name):
++                self.assertNotIn("STATE_DIR", wf.read_text(encoding="utf-8"))
++
+     def test_state_dir_env_relocates_paths(self):
+         with patch.dict(os.environ, {"STATE_DIR": "state"}, clear=False):
+             self.assertEqual(state_paths.get_state_dir(), Path("state"))
+diff --git a/tests/test_webhook_utils.py b/tests/test_webhook_utils.py
+new file mode 100644
+index 0000000..4bf0359
+--- /dev/null
++++ b/tests/test_webhook_utils.py
+@@ -0,0 +1,96 @@
++import base64
++import json
++import unittest
++from unittest.mock import Mock
++
++from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
++
++install_test_env()
++ensure_vercel_bot_on_path()
++
++from api.webhook_utils import gh_get_json_content, is_translation_idea, mutate_github_json_with_retry, resolve_artist_name
++
++
++class TestWebhookUtils(unittest.TestCase):
++    def test_resolve_artist_name(self):
++        self.assertEqual(resolve_artist_name({"channel": "ItPhonk"}), "ItPhonk")
++        self.assertEqual(resolve_artist_name({"artist_name": "spim ai project"}), "spim ai project")
++        self.assertEqual(resolve_artist_name({}), "spim ai project")
++
++    def test_is_translation_idea(self):
++        self.assertTrue(is_translation_idea({"channel": "spim ai project (Traduzioni)"}))
++        self.assertTrue(is_translation_idea({"channel": "Translations"}))
++        self.assertFalse(is_translation_idea({"channel": "ItPhonk"}))
++
++    def test_mutate_github_json_with_retry_updates_and_clears_cache(self):
++        payload = [{"id": "1", "status": "pending"}]
++        content = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("utf-8")
++        get_r = Mock()
++        get_r.json.return_value = {"sha": "sha1", "content": content}
++        get_r.raise_for_status.return_value = None
++        put_r = Mock(status_code=200)
++        put_r.raise_for_status.return_value = None
++        http_get = Mock(return_value=get_r)
++        http_put = Mock(return_value=put_r)
++        clear = Mock()
++
++        def mut(items):
++            items[0]["status"] = "approved"
++            return items[0], True
++
++        out = mutate_github_json_with_retry(
++            "https://api.test/x.json",
++            mut,
++            "msg",
++            http_get=http_get,
++            http_put=http_put,
++            gh_headers=lambda: {"A": "B"},
++            clear_read_cache=clear,
++            retries=2,
++        )
++
++        self.assertEqual(out["status"], "approved")
++        clear.assert_called_once()
++        sent = json.loads(base64.b64decode(http_put.call_args.kwargs["json"]["content"]).decode("utf-8"))
++        self.assertEqual(sent[0]["status"], "approved")
++
++    def test_mutate_github_json_with_retry_conflict_then_success(self):
++        payload = [{"id": "1", "status": "pending"}]
++        content = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("utf-8")
++        get_r = Mock()
++        get_r.json.return_value = {"sha": "sha1", "content": content}
++        get_r.raise_for_status.return_value = None
++        conflict = Mock(status_code=409)
++        ok = Mock(status_code=200)
++        ok.raise_for_status.return_value = None
++        http_put = Mock(side_effect=[conflict, ok])
++        sleeps = []
++
++        out = mutate_github_json_with_retry(
++            "https://api.test/x.json",
++            lambda items: (items.__setitem__(0, {**items[0], "status": "approved"}) or items[0], True),
++            "msg",
++            http_get=Mock(return_value=get_r),
++            http_put=http_put,
++            gh_headers=lambda: {},
++            clear_read_cache=Mock(),
++            retries=3,
++            sleep_fn=sleeps.append,
++        )
++
++        self.assertEqual(out["status"], "approved")
++        self.assertEqual(http_put.call_count, 2)
++        self.assertEqual(sleeps, [0.6])
++
++    def test_gh_get_json_content(self):
++        payload = {"a": 1}
++        content = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("utf-8")
++        r = Mock()
++        r.json.return_value = {"content": content}
++        r.raise_for_status.return_value = None
++        out = gh_get_json_content("u", http_get=Mock(return_value=r), gh_headers=lambda: {"H": "1"})
++        self.assertEqual(out, payload)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/vercel_bot/api/webhook.py b/vercel_bot/api/webhook.py
+index 698c622..cf4bdd8 100644
+--- a/vercel_bot/api/webhook.py
++++ b/vercel_bot/api/webhook.py
+@@ -47,6 +47,12 @@ from api.command_usage import (
+     record_command_usage,
+     sync_telegram_commands,
+ )
++from api.webhook_utils import (
++    gh_get_json_content as _gh_get_json_content_impl,
++    is_translation_idea as _is_translation_idea_impl,
++    mutate_github_json_with_retry as _mutate_github_json_with_retry_impl,
++    resolve_artist_name as _resolve_artist_name_impl,
++)
+ 
+ app = Flask(__name__)
+ 
+@@ -116,13 +122,7 @@ def tg_post(method, payload):
+ 
+ 
+ def resolve_artist_name(idea):
+-    raw = str(
+-        idea.get("artist_name")
+-        or idea.get("artist")
+-        or idea.get("channel")
+-        or ""
+-    ).strip().lower()
+-    return "ItPhonk" if "itphonk" in raw else "spim ai project"
++    return _resolve_artist_name_impl(idea)
+ 
+ 
+ def _mutate_history_with_retry(mutator_fn, commit_msg, retries=3):
+@@ -159,8 +159,7 @@ def update_quality_rating(idea_id, rating):
+ 
+ 
+ def is_translation_idea(idea):
+-    channel = str(idea.get("channel") or "").lower()
+-    return "traduz" in channel or "translat" in channel
++    return _is_translation_idea_impl(idea)
+ 
+ 
+ def trigger_grok_translation(idea):
+@@ -223,29 +222,16 @@ def trigger_music_workflow(idea):
+ 
+ 
+ def _mutate_github_json_with_retry(url, mutator_fn, commit_msg, retries=3):
+-    for attempt in range(retries):
+-        r = _http_get(url, headers=_gh_headers(), timeout=10)
+-        r.raise_for_status()
+-        data = r.json()
+-        sha = data["sha"]
+-        items = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+-        result, changed = mutator_fn(items)
+-        if not changed:
+-            return result
+-        encoded = base64.b64encode(json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8")).decode("utf-8")
+-        put_r = _http_put(
+-            url,
+-            headers=_gh_headers(),
+-            json={"message": commit_msg, "content": encoded, "sha": sha, "branch": "main"},
+-            timeout=10,
+-        )
+-        if put_r.status_code == 409 and attempt < retries - 1:
+-            time.sleep(0.6 * (attempt + 1))
+-            continue
+-        put_r.raise_for_status()
+-        clear_read_cache()
+-        return result
+-    raise RuntimeError("Conflitto persistente su GitHub dopo 3 tentativi.")
++    return _mutate_github_json_with_retry_impl(
++        url,
++        mutator_fn,
++        commit_msg,
++        http_get=_http_get,
++        http_put=_http_put,
++        gh_headers=_gh_headers,
++        clear_read_cache=clear_read_cache,
++        retries=retries,
++    )
+ 
+ 
+ def update_pending_mail(mail_id, new_status):
+@@ -329,9 +315,7 @@ def handle_spese_command(chat_id):
+ 
+ 
+ def _gh_get_json_content(url):
+-    r = _http_get(url, headers=_gh_headers(), timeout=10)
+-    r.raise_for_status()
+-    return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
++    return _gh_get_json_content_impl(url, http_get=_http_get, gh_headers=_gh_headers)
+ 
+ 
+ def handle_digest_command(chat_id):
+diff --git a/vercel_bot/api/webhook_utils.py b/vercel_bot/api/webhook_utils.py
+new file mode 100644
+index 0000000..6e96d6b
+--- /dev/null
++++ b/vercel_bot/api/webhook_utils.py
+@@ -0,0 +1,66 @@
++"""Pure/stateless helpers extracted from webhook.py for testability and reuse."""
++
++import base64
++import json
++import time
++
++
++def resolve_artist_name(idea):
++    raw = str(
++        idea.get("artist_name")
++        or idea.get("artist")
++        or idea.get("channel")
++        or ""
++    ).strip().lower()
++    return "ItPhonk" if "itphonk" in raw else "spim ai project"
++
++
++def is_translation_idea(idea):
++    channel = str(idea.get("channel") or "").lower()
++    return "traduz" in channel or "translat" in channel
++
++
++def gh_get_json_content(url, http_get, gh_headers, timeout=10):
++    r = http_get(url, headers=gh_headers(), timeout=timeout)
++    r.raise_for_status()
++    return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
++
++
++def mutate_github_json_with_retry(
++    url,
++    mutator_fn,
++    commit_msg,
++    *,
++    http_get,
++    http_put,
++    gh_headers,
++    clear_read_cache,
++    retries=3,
++    timeout=10,
++    sleep_fn=time.sleep,
++):
++    for attempt in range(retries):
++        r = http_get(url, headers=gh_headers(), timeout=timeout)
++        r.raise_for_status()
++        data = r.json()
++        sha = data["sha"]
++        items = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
++        result, changed = mutator_fn(items)
++        if not changed:
++            return result
++        encoded = base64.b64encode(
++            json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8")
++        ).decode("utf-8")
++        put_r = http_put(
++            url,
++            headers=gh_headers(),
++            json={"message": commit_msg, "content": encoded, "sha": sha, "branch": "main"},
++            timeout=timeout,
++        )
++        if put_r.status_code == 409 and attempt < retries - 1:
++            sleep_fn(0.6 * (attempt + 1))
++            continue
++        put_r.raise_for_status()
++        clear_read_cache()
++        return result
++    raise RuntimeError("Conflitto persistente su GitHub dopo 3 tentativi.")

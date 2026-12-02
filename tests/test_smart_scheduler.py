@@ -105,6 +105,41 @@ class TestSmartScheduler(unittest.TestCase):
             # Verifica propagazione cross-platform su TikTok
             self.assertEqual(data["profiles"]["tiktok"]["itphonk"]["best_hours"][0], 21)
 
+    def test_adapt_schedule_profile_tolerates_non_numeric_metrics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            yt_props = tmp_p / "yt_audit_proposals.json"
+            prof_p = tmp_p / "scheduler_profile.json"
+            yt_props.write_text(json.dumps([
+                {"video_id": "bad", "channel": "itphonk", "current": {
+                    "published_at": "2026-11-07T20:00:00Z",
+                    "views_per_day": "n/a", "engagement_rate": "n/a", "is_short": False,
+                }},
+                {"video_id": "v1", "channel": "itphonk", "current": {
+                    "published_at": "2026-11-14T20:00:00Z",
+                    "views_per_day": 600, "engagement_rate": 0.09, "is_short": False,
+                }},
+                {"video_id": "v2", "channel": "itphonk", "current": {
+                    "published_at": "2026-11-21T20:00:00Z",
+                    "views_per_day": 500, "engagement_rate": 0.08, "is_short": False,
+                }},
+                {"video_id": "v3", "channel": "itphonk", "current": {
+                    "published_at": "2026-11-07T10:00:00Z",
+                    "views_per_day": 20, "engagement_rate": 0.01, "is_short": False,
+                }},
+            ]), encoding="utf-8")
+
+            msg = ss.adapt_schedule_profile(
+                history_path=str(tmp_p / "missing_hist.json"),
+                yt_proposals_path=str(yt_props),
+                social_proposals_path=str(tmp_p / "missing_soc.json"),
+                profile_path=str(prof_p),
+                min_samples=3,
+                now_utc=datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc),
+            )
+            self.assertTrue(msg.startswith("✅"))
+            self.assertTrue(prof_p.is_file())
+
     def test_save_scheduler_profile_is_atomic_and_roundtrips(self):
         with tempfile.TemporaryDirectory() as tmp:
             prof_p = Path(tmp) / "nested" / "scheduler_profile.json"

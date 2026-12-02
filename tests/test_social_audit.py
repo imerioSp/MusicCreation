@@ -1,5 +1,6 @@
 import os
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from tests.support._test_env import install_test_env
@@ -103,6 +104,24 @@ class TestSocialAudit(unittest.TestCase):
         self.assertEqual(target["pre_snapshot"]["seo_score_before"], 30)
 
         verified = sa.verify_applied_social_posts([target], "itphonk", "instagram", sent_ids={"p_fb_1"}, scheduled_ids=set())
+        self.assertEqual(verified, 1)
+        self.assertTrue(target["published_verified"])
+        self.assertFalse(target["post_check_due"])
+
+    def test_verify_marks_old_unconfirmed_post_as_verified(self):
+        old = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
+        target = {
+            "id": "sa_old",
+            "channel": "itphonk",
+            "platform": "instagram",
+            "post_id": "p_old",
+            "status": "applied",
+            "post_check_due": True,
+            "applied_at": old,
+        }
+        verified = sa.verify_applied_social_posts(
+            [target], "itphonk", "instagram", sent_ids=set(), scheduled_ids=set()
+        )
         self.assertEqual(verified, 1)
         self.assertTrue(target["published_verified"])
         self.assertFalse(target["post_check_due"])
