@@ -1,7 +1,6 @@
 import sys
 import threading
 import audit_cooldown
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 import subprocess
 from pathlib import Path
 import html

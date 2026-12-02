@@ -96,15 +96,25 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
     def test_call_with_timeout_does_not_hang_interpreter_exit(self):
         import subprocess
         import sys
+        import textwrap
 
-        code = (
-            "import os, time; os.environ['TESTING']='1'; "
-            "import yt_catalog_audit as yca; "
-            "def _stuck(): time.sleep(30); "
-            "try: yca._call_with_timeout(_stuck, 0.05)\n"
-            "except TimeoutError: pass\n"
-            "assert yca._TIMED_OUT_CALLS >= 1"
-        )
+        code = textwrap.dedent(
+            """
+            import os, time
+            os.environ['TESTING'] = '1'
+            import yt_catalog_audit as yca
+
+            def _stuck():
+                time.sleep(30)
+
+            try:
+                yca._call_with_timeout(_stuck, 0.05)
+            except TimeoutError:
+                pass
+
+            assert yca._TIMED_OUT_CALLS >= 1
+            """
+        ).strip()
         t0 = time.monotonic()
         res = subprocess.run([sys.executable, "-c", code], timeout=5, capture_output=True, text=True)
         elapsed = time.monotonic() - t0
