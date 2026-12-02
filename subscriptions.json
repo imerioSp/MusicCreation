@@ -256,5 +256,35 @@
     "amount_history": [],
     "created_at": 1796068879,
     "updated_at": 1796070647
+  },
+  {
+    "id": "s_1796184600_15",
+    "key": "google_cloud_platform_apis_google_cloud_",
+    "status": "active",
+    "account": "google cloud platform & apis",
+    "service": "Google Cloud Platform & APIs",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2027-01-02",
+    "notes": "Fattura GCITD0008408471, ID profilo 7240-7629-0633, importo non specificato nel testo",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1796184600,
+    "updated_at": 1796184600
+  },
+  {
+    "id": "s_1796184600_16",
+    "key": "etsy_etsy_venditore_spimdesigners",
+    "status": "active",
+    "account": "etsy",
+    "service": "Etsy venditore spimdesigners",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2027-01-02",
+    "notes": "Estratto conto novembre 2026 negozio spimdesigners, carta American Express-1002, importo non specificato nel testo",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1796184600,
+    "updated_at": 1796184600
   }
 ]
