@@ -14570,7 +14570,7 @@
     "batch_id": "b1796244622",
     "channel": "spim",
     "video_id": "-j0TfoP50Qs",
-    "status": "approved_all",
+    "status": "applied_all",
     "prompt_version": 13,
     "created_at": "2026-12-02T20:53:29.798283+00:00",
     "preview_thumb_path": null,
@@ -14650,6 +14650,7 @@
       "thumbnail_hook": "",
       "thumbnail_badge": "",
       "pinned_comment": "Quale parte del brano ti piace di più? Scrivilo nei commenti!"
-    }
+    },
+    "applied_at": "2026-12-02T21:57:47.453953+00:00"
   }
 ]
