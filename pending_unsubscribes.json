@@ -1301,14 +1301,14 @@
   },
   {
     "id": "u_1796184600_7",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "Fischer und Lustig",
     "sender_email": "info@fischerundlustig.de",
     "sample_subject": "Unser Dezember für dich: schmeckt nach Heimat, klingt nach Abend ",
     "reason": "Newsletter promozionale generica",
-    "unsubscribe_url": "https://19942.seu.cleverreach.com/rmftlp.php?cid=0&mid=15426673&h=0-a6dd50ab4c02c",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
