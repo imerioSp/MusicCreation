@@ -396,5 +396,33 @@
         "ratio_pct": 110
       }
     }
+  },
+  "yl8oqBWcNzU": {
+    "channel": "itphonk",
+    "title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-02T06:26:59.984679+00:00",
+        "verdict": "on_track",
+        "views": 30,
+        "vpd": 19.75,
+        "median_vpd": 4.92,
+        "ratio_pct": 401
+      }
+    }
+  },
+  "PtLZCmeLpJ8": {
+    "channel": "spim",
+    "title": "Stop the Wedding! (Versione Italiana) – Pop AI Cover #Shorts",
+    "stages": {
+      "30d": {
+        "checked_at": "2026-12-02T06:26:59.984679+00:00",
+        "verdict": "breakout",
+        "views": 959,
+        "vpd": 33.53,
+        "median_vpd": 4.03,
+        "ratio_pct": 832
+      }
+    }
   }
 }
