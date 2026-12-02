@@ -998,5 +998,30 @@
     "selected_option": "A",
     "selected_label": "Helper in opencode_review_utils",
     "applied_at": "2026-12-01T22:17:50.472465+00:00"
+  },
+  {
+    "id": "oc_1796251399_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-02T22:43:19.371237+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/nemotron-3.5-super-vl-free",
+    "title": "Riorganizzazione moduli root di dominio in package dedicati",
+    "context": "La radice contiene molti moduli affini (ai_*, drive_*, notify_*, opencode_*, optimize_*, pr_*, prompt_*, scheduled_*) che potrebbero essere accorpati in sottopackage per semplificare la struttura. Rischio: molti sono entrypoint richiamati da .github/workflows e vercel_bot/api; spostarli richiede agg",
+    "options": [
+      {
+        "key": "A",
+        "label": "Mantieni struttura attuale",
+        "description": "Nessun spostamento: i moduli restano in radice, entrypoint protetti invariati, zero rischio di rottura workflow/Vercel. Contro: radice resta affollata."
+      },
+      {
+        "key": "B",
+        "label": "Crea sottopackage di dominio gradualment",
+        "description": "Sposta gruppi affini (es. drive_*, notify_*) in package dedicati aggiornando import e riferimenti workflow/Vercel. Pro: radice piu' ordinata. Contro: alto rischio di regressioni, richiede coordinamento con orchestrator e"
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Mantieni struttura attuale",
+    "applied_at": "2026-12-02T22:44:28.324137+00:00"
   }
 ]
