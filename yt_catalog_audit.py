@@ -253,7 +253,6 @@ def prune_and_compact_proposals_for_size(proposals: list, max_bytes: int = 650_0
 
     if _size_bytes(proposals) > max_bytes:
         # Rimuove i record chiusi piu vecchi (>30gg) in ordine FIFO finche si torna sotto soglia
-        kept: list = []
         closed_old_indices = [
             i for i, p in enumerate(proposals)
             if isinstance(p, dict)
@@ -293,7 +292,7 @@ def cleanup_proposals_and_previews(proposals, previews_dir=PREVIEWS_DIR):
         elif thumb:
             p["preview_thumb_path"] = None
 
-        if status not in ("pending", "approved_all", "approved_meta", "approved_thumb", "approved_batch", "approved_batch_meta") and age >= COMPACT_AGE_DAYS:
+        if status not in ACTIVE_PROPOSAL_STATUSES and age >= COMPACT_AGE_DAYS:
             cur = p.get("current") or {}
             prop = p.get("proposed") or {}
             if "description" in cur or "new_description" in prop:
@@ -1626,6 +1625,9 @@ def main():
             },
         )
 
+    _size_gc_final = prune_and_compact_proposals_for_size(proposals)
+    if _size_gc_final.get("compacted") or _size_gc_final.get("pruned"):
+        print(f"[GC Size] Compattazione finale anti-1MB: {_size_gc_final}")
     save_json(PROPOSALS_FILE, proposals)
     save_json(HISTORY_FILE, history)
     save_json(PROMPTS_FILE, prompts_cfg)
