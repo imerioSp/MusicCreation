@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import subprocess
 from pathlib import Path
 import html
 import io
@@ -1277,7 +1279,74 @@ def _audit_budget_reached(elapsed_s, saved, budget_s, max_props):
     return elapsed_s >= budget_s or saved >= max_props
 
 
+def _call_with_timeout(fn, timeout_s: float, *args, **kwargs):
+    """Esegue `fn(*args, **kwargs)` con timeout rigido per evitare blocchi prolungati su chiamate AI."""
+    if not timeout_s or timeout_s <= 0:
+        return fn(*args, **kwargs)
+    ex = ThreadPoolExecutor(max_workers=1)
+    fut = ex.submit(fn, *args, **kwargs)
+    try:
+        return fut.result(timeout=timeout_s)
+    except FuturesTimeoutError as exc:
+        fut.cancel()
+        raise TimeoutError(f"Timeout dopo {timeout_s:.0f}s in {getattr(fn, '__name__', 'call')}") from exc
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+
+
+def _git_push_incremental(files: list[str], commit_message: str) -> bool:
+    """
+    Se YT_AUDIT_PUSH_EACH_PROPOSAL=1 (e non siamo in TESTING=1), committa e pusha subito
+    i file indicati su origin/main così il bot Telegram riconosce la proposta nell'istante in cui arriva.
+    """
+    if os.environ.get("TESTING", "").strip() == "1":
+        return False
+    if os.environ.get("YT_AUDIT_PUSH_EACH_PROPOSAL", "").strip() != "1":
+        return False
+
+    existing = [str(f) for f in files if f and Path(f).is_file()]
+    if not existing:
+        return False
+
+    def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+
+    try:
+        if not _run(["git", "config", "user.name"]).stdout.strip():
+            _run(["git", "config", "user.name", "github-actions[bot]"])
+        if not _run(["git", "config", "user.email"]).stdout.strip():
+            _run(["git", "config", "user.email", "github-actions[bot]@users.noreply.github.com"])
+
+        _run(["git", "add", "--", *existing])
+        diff_res = _run(["git", "diff", "--staged", "--quiet"])
+        if diff_res.returncode == 0:
+            return True
+
+        c_res = _run(["git", "commit", "-m", commit_message])
+        if c_res.returncode != 0:
+            print(f"[Incremental Push] git commit fallito: {c_res.stderr.strip()[:200]}")
+            return False
+
+        for attempt in range(1, 4):
+            f_res = _run(["git", "fetch", "origin", "main"], timeout=30)
+            r_res = _run(["git", "rebase", "--autostash", "origin/main"], timeout=30) if f_res.returncode == 0 else f_res
+            p_res = _run(["git", "push", "origin", "HEAD:main"], timeout=30) if r_res.returncode == 0 else r_res
+            if p_res.returncode == 0:
+                print(f"[Incremental Push] Salvata e pushata su main: {commit_message}")
+                return True
+            _run(["git", "rebase", "--abort"], timeout=15)
+            time.sleep(attempt * 2)
+
+        print(f"[Incremental Push] Push fallito dopo 3 tentativi per: {commit_message}")
+        return False
+    except Exception as exc:
+        print(f"[Incremental Push] Errore: {exc}")
+        return False
+
+
 def main():
+    _per_video_timeout_s = float(os.environ.get("YT_AUDIT_PER_VIDEO_TIMEOUT_S", "180") or 180)
+    _audit_state = {"saved": 0}
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
@@ -1367,10 +1436,11 @@ def main():
             print(f"[Audit Budget] Limite raggiunto ({_audit_saved_count}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
             break
         try:
-            prop = generate_proposal_for_video(v, prompts_cfg)
+            _t_vid = time.monotonic()
+            prop = _call_with_timeout(generate_proposal_for_video, _per_video_timeout_s, v, prompts_cfg)
             pid = f"{batch_id}_{v['video_id']}"
             thumb_path = None
-            if prop.suggest_new_thumbnail and prop.thumbnail_prompt:
+            if prop.suggest_new_thumbnail and prop.thumbnail_prompt and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 60):
                 thumb_path = generate_preview_thumbnail(
                     prop.thumbnail_prompt,
                     pid,
@@ -1405,16 +1475,26 @@ def main():
                 "current": v,
                 "proposed": prop_dict,
             }
-            send_proposal_card(record)
-            _saved_rec = save_proposal_incremental(record)
-            _audit_saved_count += 1
             proposals.append(record)
             created.append(record)
-            save_json(PROPOSALS_FILE, proposals)
+            save_proposal_incremental(record, proposals_file=PROPOSALS_FILE)
+            _audit_state["saved"] += 1
+            _push_files = [str(PROPOSALS_FILE)]
+            if thumb_path and Path(thumb_path).is_file():
+                _push_files.append(str(thumb_path))
+            _git_push_incremental(_push_files, f"Incremental YT audit proposal {pid}")
+            send_proposal_card(record)
+            print(
+                f"[Audit Progress] Proposta {_audit_state['saved']}/{_audit_max_props} ({pid}) "
+                f"in {time.monotonic() - _t_vid:.1f}s (tot {time.monotonic() - _audit_start_mono:.0f}s/{_audit_budget_s:.0f}s)"
+            )
         except Exception as e:
             print(f"[!] Errore proposta per {v['video_id']}: {e}")
 
-    _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
+    if (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 90):
+        _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
+    else:
+        print("[Audit Budget] Budget residuo ridotto: salto _run_channel_meta_audit per chiudere in sicurezza.")
 
     if created:
         tg_post(
