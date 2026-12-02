@@ -732,5 +732,20 @@
       "instagram": "OK (Lun 07/12 15:00 CET)",
       "youtube_short": "errore: analyze_youtube_channel_schedule() got an unexpected keyword argument 'market'"
     }
+  },
+  {
+    "text": "⏭️ Salta",
+    "callback_data": "drvpub:ds123:skip",
+    "status": "pending"
+  },
+  {
+    "text": "⏭️ Salta",
+    "callback_data": "drvpub:ds123:skip",
+    "status": "pending"
+  },
+  {
+    "text": "⏭️ Salta",
+    "callback_data": "drvpub:ds123:skip",
+    "status": "pending"
   }
 ]

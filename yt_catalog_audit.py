@@ -1272,10 +1272,6 @@ def save_proposal_incremental(
 
 
 def main():
-    _audit_start_mono = time.monotonic()
-    _audit_budget_s = float(os.environ.get("YT_AUDIT_TIME_BUDGET_S", "780") or 780)
-    _audit_max_props = int(os.environ.get("YT_AUDIT_MAX_PROPOSALS", "12") or 12)
-    _audit_saved_count = 0
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
