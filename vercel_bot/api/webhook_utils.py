@@ -20,10 +20,31 @@ def is_translation_idea(idea):
     return "traduz" in channel or "translat" in channel
 
 
+def _blob_url_for(data, contents_url):
+    blob_url = data.get("git_url")
+    if blob_url:
+        return blob_url
+    sha = data.get("sha")
+    base = contents_url.split("/contents/", 1)[0]
+    if sha and base != contents_url:
+        return f"{base}/git/blobs/{sha}"
+    return None
+
+
 def gh_get_json_content(url, http_get, gh_headers, timeout=10):
     r = http_get(url, headers=gh_headers(), timeout=timeout)
     r.raise_for_status()
-    return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+    data = r.json()
+    content = data.get("content")
+    if content:
+        return json.loads(base64.b64decode(content).decode("utf-8"))
+    blob_url = _blob_url_for(data, url)
+    if not blob_url:
+        raise ValueError(f"Contenuto non disponibile e nessun blob Git per {url}")
+    blob_r = http_get(blob_url, headers=gh_headers(), timeout=timeout)
+    blob_r.raise_for_status()
+    blob = blob_r.json()
+    return json.loads(base64.b64decode(blob["content"]).decode("utf-8"))
 
 
 def mutate_github_json_with_retry(

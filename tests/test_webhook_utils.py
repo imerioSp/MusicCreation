@@ -91,6 +91,91 @@ class TestWebhookUtils(unittest.TestCase):
         out = gh_get_json_content("u", http_get=Mock(return_value=r), gh_headers=lambda: {"H": "1"})
         self.assertEqual(out, payload)
 
+    def _blob_response(self, payload):
+        blob = Mock()
+        blob.json.return_value = {
+            "content": base64.b64encode(json.dumps(payload).encode("utf-8")).decode("utf-8")
+        }
+        blob.raise_for_status.return_value = None
+        return blob
+
+    def test_gh_get_json_content_falls_back_to_git_blob_when_content_missing(self):
+        payload = {"big": True}
+        contents = Mock()
+        contents.json.return_value = {
+            "sha": "abc123",
+            "git_url": "https://api.test/repos/o/r/git/blobs/abc123",
+        }
+        contents.raise_for_status.return_value = None
+        http_get = Mock(side_effect=[contents, self._blob_response(payload)])
+
+        out = gh_get_json_content(
+            "https://api.test/repos/o/r/contents/history.json",
+            http_get=http_get,
+            gh_headers=lambda: {"H": "1"},
+        )
+
+        self.assertEqual(out, payload)
+        self.assertEqual(http_get.call_count, 2)
+        self.assertEqual(
+            http_get.call_args_list[1].args[0],
+            "https://api.test/repos/o/r/git/blobs/abc123",
+        )
+        self.assertEqual(http_get.call_args_list[1].kwargs["headers"], {"H": "1"})
+
+    def test_gh_get_json_content_falls_back_with_derived_blob_url(self):
+        payload = [{"a": 1}]
+        contents = Mock()
+        contents.json.return_value = {"sha": "deadbeef"}
+        contents.raise_for_status.return_value = None
+        http_get = Mock(side_effect=[contents, self._blob_response(payload)])
+
+        out = gh_get_json_content(
+            "https://api.test/repos/o/r/contents/pending_emails.json",
+            http_get=http_get,
+            gh_headers=lambda: {},
+        )
+
+        self.assertEqual(out, payload)
+        self.assertEqual(
+            http_get.call_args_list[1].args[0],
+            "https://api.test/repos/o/r/git/blobs/deadbeef",
+        )
+
+    def test_gh_get_json_content_empty_content_uses_blob(self):
+        payload = {"a": 2}
+        contents = Mock()
+        contents.json.return_value = {
+            "content": "",
+            "sha": "sha2",
+            "git_url": "https://api.test/repos/o/r/git/blobs/sha2",
+        }
+        contents.raise_for_status.return_value = None
+        http_get = Mock(side_effect=[contents, self._blob_response(payload)])
+
+        out = gh_get_json_content(
+            "https://api.test/repos/o/r/contents/x.json",
+            http_get=http_get,
+            gh_headers=lambda: {},
+        )
+
+        self.assertEqual(out, payload)
+        self.assertEqual(http_get.call_count, 2)
+
+    def test_gh_get_json_content_raises_without_content_or_blob(self):
+        contents = Mock()
+        contents.json.return_value = {}
+        contents.raise_for_status.return_value = None
+        http_get = Mock(return_value=contents)
+
+        with self.assertRaises(ValueError):
+            gh_get_json_content(
+                "https://api.test/repos/o/r/contents/x.json",
+                http_get=http_get,
+                gh_headers=lambda: {},
+            )
+        http_get.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
