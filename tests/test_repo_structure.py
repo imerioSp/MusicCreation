@@ -1,3 +1,4 @@
+import importlib
 import re
 import unittest
 from pathlib import Path
@@ -132,6 +133,86 @@ class TestIdeasTestFileCohesion(unittest.TestCase):
             f"{IDEAS_TEST_FILE.name} ha {line_count} righe: oltre {MAX_IDEAS_TEST_LINES} "
             "va rivalutato lo split per dominio",
         )
+
+
+ROOT_ENTRYPOINT_MODULES = (
+    "ai_config",
+    "core_utils",
+    "drive_social_apply",
+    "drive_social_audit",
+    "free_ai_router",
+    "generate_ideas",
+    "gmail_digest",
+    "mark_gmail_read",
+    "notify_buffer",
+    "notify_grok",
+    "opencode_reviewer",
+    "opencode_review_utils",
+    "optimize_gmail_prompts",
+    "optimize_prompts",
+    "pr_conflict_resolver",
+    "pr_merge_watcher",
+    "prompt_adapter",
+    "prompt_evolution",
+    "prompt_registry",
+    "rules_validator",
+    "scheduled_posts_apply",
+    "scheduled_posts_audit",
+    "send_comment_reply",
+    "send_curator_email",
+    "shorts_retention_engine",
+    "smart_scheduler",
+    "social_apply",
+    "social_audit",
+    "state_paths",
+    "subscriptions_tracker",
+    "translate_song_autonomous",
+    "trend_sources",
+    "unsubscribe_service",
+    "usage_tracker",
+    "weekly_pulse",
+    "yt_catalog_apply",
+    "yt_catalog_audit",
+    "yt_description",
+    "yt_launch_express_check",
+    "yt_playlist_apply",
+    "yt_playlist_audit",
+    "yt_schedule_apply",
+    "yt_schedule_audit",
+    "yt_audit_common",
+    "buffer_spotify_relaunch",
+    "comments_monitor",
+    "ai_quality_tracker",
+    "curator_crm",
+    "distrokid_releases",
+    "audio_video_variants",
+    "audit_cooldown",
+    "lyric_visualizer",
+    "youtube_spotify_sync",
+    "yt_analytics_client",
+)
+
+
+class TestRootStructurePreserved(unittest.TestCase):
+    """Decisione A: la struttura attuale resta invariata, zero spostamenti di moduli."""
+
+    def test_root_entrypoint_modules_stay_in_root(self):
+        for module_name in ROOT_ENTRYPOINT_MODULES:
+            with self.subTest(module=module_name):
+                self.assertTrue(
+                    (REPO_ROOT / f"{module_name}.py").is_file(),
+                    f"Il modulo entrypoint '{module_name}.py' deve restare nella radice del repo",
+                )
+
+    def test_root_entrypoint_modules_are_importable(self):
+        for module_name in ROOT_ENTRYPOINT_MODULES:
+            with self.subTest(module=module_name):
+                try:
+                    importlib.import_module(module_name)
+                except Exception as exc:
+                    self.fail(
+                        f"Il modulo '{module_name}' non è importabile: {exc}"
+                    )
 
 
 if __name__ == "__main__":
