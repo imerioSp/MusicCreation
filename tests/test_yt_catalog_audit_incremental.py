@@ -81,9 +81,17 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
         )
 
         wf = Path(".github/workflows/yt_catalog_audit.yml").read_text(encoding="utf-8")
-        self.assertIn("timeout-minutes: 14", wf)
+        self.assertIn("timeout-minutes: 18", wf)
         self.assertIn("if: always()", wf)
         self.assertIn("YT_AUDIT_PUSH_EACH_PROPOSAL", wf)
+
+    def test_workflow_budget_is_strictly_below_step_timeout(self):
+        import re
+        wf = Path(".github/workflows/yt_catalog_audit.yml").read_text(encoding="utf-8")
+        step_m = int(re.search(r"- name: Run YouTube Catalog Audit\n\s+timeout-minutes:\s*(\d+)", wf).group(1))
+        bud_s = int(re.search(r'YT_AUDIT_TIME_BUDGET_S:\s*"(\d+)"', wf).group(1))
+        vid_s = int(re.search(r'YT_AUDIT_PER_VIDEO_TIMEOUT_S:\s*"(\d+)"', wf).group(1))
+        self.assertLess(bud_s + vid_s, step_m * 60)
 
 
 if __name__ == "__main__":
