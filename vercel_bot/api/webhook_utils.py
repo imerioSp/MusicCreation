@@ -20,10 +20,31 @@ def is_translation_idea(idea):
     return "traduz" in channel or "translat" in channel
 
 
+def _decode_github_contents_payload(data: dict, *, http_get, gh_headers) -> str:
+    """Decodifica il contenuto base64 da Contents API con fallback automatico a Git Blobs API se > 1 MB."""
+    raw_content = data.get("content") or ""
+    if raw_content:
+        return base64.b64decode(raw_content).decode("utf-8")
+    headers = gh_headers() if callable(gh_headers) else gh_headers
+    git_url = data.get("git_url") or ""
+    if git_url:
+        br = http_get(git_url, headers=headers, timeout=15)
+        br.raise_for_status()
+        bdata = br.json()
+        if bdata.get("content"):
+            return _decode_github_contents_payload(bdata, http_get=http_get, gh_headers=gh_headers)
+    download_url = data.get("download_url") or ""
+    if download_url:
+        dr = http_get(download_url, headers=headers, timeout=15)
+        dr.raise_for_status()
+        return dr.text
+    raise ValueError("GitHub file payload privo di content/git_url/download_url")
+
+
 def gh_get_json_content(url, http_get, gh_headers, timeout=10):
     r = http_get(url, headers=gh_headers(), timeout=timeout)
     r.raise_for_status()
-    return json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
+    return json.loads(_decode_github_contents_payload(r.json(), http_get=http_get, gh_headers=gh_headers))
 
 
 def mutate_github_json_with_retry(
@@ -44,7 +65,7 @@ def mutate_github_json_with_retry(
         r.raise_for_status()
         data = r.json()
         sha = data["sha"]
-        items = json.loads(base64.b64decode(data["content"]).decode("utf-8"))
+        items = json.loads(_decode_github_contents_payload(data, http_get=http_get, gh_headers=gh_headers))
         result, changed = mutator_fn(items)
         if not changed:
             return result

@@ -205,6 +205,74 @@ def fetch_full_catalog(youtube, channel_key):
     return videos
 
 
+ACTIVE_PROPOSAL_STATUSES = {
+    "pending",
+    "approved_all",
+    "approved_meta",
+    "approved_thumb",
+    "approved_batch",
+    "approved_batch_meta",
+}
+
+
+def prune_and_compact_proposals_for_size(proposals: list, max_bytes: int = 650_000) -> dict:
+    """
+    Mantiene yt_audit_proposals.json ben sotto il limite di 1 MB della GitHub Contents API
+    senza mai alterare proposte pending/approved o rompere il cooldown >= 7 giorni.
+    """
+    if not isinstance(proposals, list):
+        return {"compacted": 0, "pruned": 0, "bytes_after": 0}
+
+    def _size_bytes(items: list) -> int:
+        return len(json.dumps(items, indent=2, ensure_ascii=False).encode("utf-8"))
+
+    compacted = 0
+    pruned = 0
+
+    if _size_bytes(proposals) > max_bytes:
+        for p in proposals:
+            if not isinstance(p, dict):
+                continue
+            if str(p.get("status") or "").strip().lower() in ACTIVE_PROPOSAL_STATUSES:
+                continue
+            changed = False
+            cur = p.get("current")
+            if isinstance(cur, dict):
+                for k in ("description", "tags", "diagnostics", "diagnostic_flags", "thumbnail_url"):
+                    if k in cur:
+                        cur.pop(k, None)
+                        changed = True
+            prop = p.get("proposed")
+            if isinstance(prop, dict):
+                for k in ("new_description", "new_tags", "thumbnail_prompt", "rationale", "reason"):
+                    if k in prop:
+                        prop.pop(k, None)
+                        changed = True
+            if changed:
+                compacted += 1
+
+    if _size_bytes(proposals) > max_bytes:
+        # Rimuove i record chiusi piu vecchi (>30gg) in ordine FIFO finche si torna sotto soglia
+        kept: list = []
+        closed_old_indices = [
+            i for i, p in enumerate(proposals)
+            if isinstance(p, dict)
+            and str(p.get("status") or "").strip().lower() not in ACTIVE_PROPOSAL_STATUSES
+            and days_since(p.get("applied_at") or p.get("created_at") or "") >= 30.0
+        ]
+        drop_set: set[int] = set()
+        for idx in closed_old_indices:
+            drop_set.add(idx)
+            pruned += 1
+            cand = [p for i, p in enumerate(proposals) if i not in drop_set]
+            if _size_bytes(cand) <= max_bytes:
+                break
+        if drop_set:
+            proposals[:] = [p for i, p in enumerate(proposals) if i not in drop_set]
+
+    return {"compacted": compacted, "pruned": pruned, "bytes_after": _size_bytes(proposals)}
+
+
 def cleanup_proposals_and_previews(proposals, previews_dir=PREVIEWS_DIR):
     """Scade proposte vecchie, compatta campi pesanti (>30gg) e rimuove anteprime .jpg orfane."""
     active_thumbs = set()
@@ -1280,6 +1348,7 @@ def save_proposal_incremental(
     else:
         existing.append(rec)
 
+    prune_and_compact_proposals_for_size(existing)
     _atomic_write_json(p_path, existing)
     return rec
 
@@ -1378,6 +1447,9 @@ def main():
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
 
     gc_stats = cleanup_proposals_and_previews(proposals)
+    _size_gc = prune_and_compact_proposals_for_size(proposals)
+    if _size_gc.get('compacted') or _size_gc.get('pruned'):
+        print(f"[GC Size] Compattazione anti-1MB: {_size_gc}")
     if any(gc_stats.values()):
         print(f"[GC] Pulizia completata: {gc_stats}")
 
