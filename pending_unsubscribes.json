@@ -1236,15 +1236,15 @@
   },
   {
     "id": "u_1796184600_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "Leonardo.Ai",
     "sender_email": "hello@m.leonardo.ai",
     "sample_subject": "Introducing the Leonardo MCP",
     "reason": "AI newsletter non operativa",
-    "unsubscribe_url": "https://07.emailinboundprocessing.com/enc_user/list_unsubscribe?d=%241%24UdWORbyU7KEBIAvVQvfmBg%3D%3D%249Y6GXsKcULhVUi37g43tgd5AMunAuzu%2BPzqGgkTPCSWR%2FBOTlabevdgOZKuR%0AYXgZdkHusYzYFp3vYyb2ouOpRVA8CKhCSZL%2F1azSinP%2B0MzwdN6Sz%2BJVD1%2F4%0A6GqZ6d6ZV1PSDpW476KWKLw57DhFIhPLzyopn44wy32s8VZV17IFCPl65Xjc%0AHH2wAv71dgh05OXHIB3j%2FI1ppAvv8TAscV3BII662ARqjphIf3ve1I9bkfjc%0A0AAC0aiKbbRHsd7LHHrEI8kr2wdE1IAzXMXZJIuxNxiYrcVT6P3FbtyeUoxw%0Aj8nD8l73X%2F5oWXoxnTlOty3SACAzmWAddLMdEFStAbemXu52Sil%2FybZ12kgE%0ATRkYDkEpDXoYaWeTUwnrM4Wy&1=1",
-    "unsubscribe_mailto": "mailto:4_ph8sbfgmf6795h7fo4oqyf1bkgzzrl85pyup1j0y5i8n0u3suzuvhx@unsubscribe-07.emailinboundprocessing.com?subject=Unsubscribe%20pnrcgsq8rmef4xz4d7q7o40dbu7z10n78tpnwovcfd&body=DO_NOT_DELETE-808foliscw6pfr652k8dzt09m00bp2ba87ur82mfpvhbjmkgpqi8zl16k2ucj3q9k43ji8hialcjmnugrx-DO_NOT_DELETE",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
