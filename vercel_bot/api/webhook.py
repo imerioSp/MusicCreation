@@ -308,7 +308,7 @@ def handle_spese_command(chat_id):
         r = _http_get(SUBSCRIPTIONS_URL, headers=_gh_headers(), timeout=10)
         r.raise_for_status()
         subs = json.loads(base64.b64decode(r.json()["content"]).decode("utf-8"))
-        active = [s for s in subs if s.get("status") == "active"]
+        active = [s for s in subs if isinstance(s, dict) and s.get("status") == "active"]
         if not active:
             tg_post("sendMessage", {"chat_id": chat_id, "text": "💶 Nessun abbonamento attivo registrato in scadenzario."})
             return
