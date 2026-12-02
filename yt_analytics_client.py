@@ -1,7 +1,9 @@
 """Wrapper retrocompatibile per il client YouTube Analytics.
 
-L'implementazione vive in :mod:`yt_audit.analytics_client`; questo modulo
-mantiene gli import storici ``import yt_analytics_client as ytac``.
+L'implementazione vive in :mod:`yt_audit.analytics_client`; questo modulo root è
+mantenuto intenzionalmente per preservare gli import storici
+``import yt_analytics_client as ytac`` usati da entrypoint, workflow e test.
+Non accorparlo né rimuoverlo senza aggiornare tutti i riferimenti.
 """
 
 from yt_audit.analytics_client import *  # noqa: F401,F403
