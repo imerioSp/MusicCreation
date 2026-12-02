@@ -1,10 +1,11 @@
 import json
 import os
-
-os.environ["TESTING"] = "1"
 import tempfile
+import time
 import unittest
 from pathlib import Path
+
+os.environ["TESTING"] = "1"
 
 import yt_catalog_audit as yca
 
@@ -30,7 +31,6 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
             self.assertEqual(len(rows_after_1), 1)
             self.assertEqual(rows_after_1[0]["proposal_id"], "prop_1")
 
-            # Seconda proposta salvata prima che finisca il ciclo
             p2 = {
                 "proposal_id": "prop_2",
                 "channel": "itphonk",
@@ -42,7 +42,6 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
             rows_after_2 = json.loads(p_file.read_text(encoding="utf-8"))
             self.assertEqual(len(rows_after_2), 2)
 
-            # Aggiornamento sullo stesso proposal_id (es. dopo invio Telegram) non duplica
             p1_updated = {
                 "proposal_id": "prop_1",
                 "channel": "spim",
@@ -56,6 +55,35 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
             by_id = {r["proposal_id"]: r for r in rows_after_3}
             self.assertTrue(by_id["prop_1"].get("telegram_sent"))
             self.assertEqual(by_id["prop_1"]["proposed"]["title"], "Boza Nuova Titolo CTR")
+
+    def test_call_with_timeout_aborts_stalled_call(self):
+        def _slow():
+            time.sleep(0.4)
+            return "late"
+
+        with self.assertRaises(TimeoutError):
+            yca._call_with_timeout(_slow, 0.05)
+
+    def test_git_push_incremental_is_noop_in_testing_mode(self):
+        self.assertFalse(yca._git_push_incremental(["yt_audit_proposals.json"], "test msg"))
+
+    def test_main_persists_and_pushes_before_sending_telegram_and_workflow_commits_always(self):
+        src = Path("yt_catalog_audit.py").read_text(encoding="utf-8")
+        main_part = src.split("def main():", 1)[1]
+        self.assertIn("_audit_start_mono = time.monotonic()", main_part)
+        self.assertLess(
+            main_part.index("save_proposal_incremental(record"),
+            main_part.index("send_proposal_card(record)"),
+        )
+        self.assertLess(
+            main_part.index("_git_push_incremental("),
+            main_part.index("send_proposal_card(record)"),
+        )
+
+        wf = Path(".github/workflows/yt_catalog_audit.yml").read_text(encoding="utf-8")
+        self.assertIn("timeout-minutes: 14", wf)
+        self.assertIn("if: always()", wf)
+        self.assertIn("YT_AUDIT_PUSH_EACH_PROPOSAL", wf)
 
 
 if __name__ == "__main__":
