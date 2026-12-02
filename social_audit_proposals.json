@@ -137,5 +137,38 @@
       ]
     },
     "applied_at": "2026-11-25T12:37:24.980073+00:00"
+  },
+  {
+    "id": "sa1796195342_spi_ti_1",
+    "kind": "scheduled_fix",
+    "batch_id": "sa1796195342",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "6b0f461ad1a17f10b985e53d",
+    "status": "pending",
+    "created_at": "2026-12-02T07:09:15.836403+00:00",
+    "current": {
+      "text": "CRUMBL meme dance song, 150 BPM Eurodance gym rave with a crunch intro - use it for cookie run POVs, PR reveals or transition edits (drop hits at 0:07). Comment CRUNCH if the hook stuck, save it for your next gym edit.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "due_at": "2026-12-09T20:30:00.000Z",
+      "seo_score": 75,
+      "issues": [
+        "Prima riga hook troppo lunga (218 char)",
+        "Parentesi di regia/audio nel testo"
+      ]
+    },
+    "proposed": {
+      "rationale": "Hook <90 char con Crumbl ed Eurodance, domanda dibattito, CTA commento/salvataggio e DM IG, hashtag nicchia, rimossa regia tecnica.",
+      "new_caption": "Crumbl + Eurodance 150 BPM gym rave: team Cookie Run or PR Reveal?\nCrunch intro, 150 BPM Eurodance, gym-rave energy for cookie run POVs, PR reveals or transition edits. Drop hits at 0:07.\nComment CRUNCH if the hook stuck, then save it for your next gym edit. On IG, DM COOKIE for the drop time.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "hook_preview": "Crumbl + Eurodance 150 BPM gym rave: team Cookie Run or PR Reveal?",
+      "target_keywords": [
+        "Crumbl meme dance",
+        "Eurodance 150 BPM",
+        "Cookie Run POV",
+        "gym rave transition",
+        "sugarrushdrop"
+      ]
+    }
   }
 ]
