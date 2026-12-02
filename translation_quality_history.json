@@ -20,8 +20,29 @@
         "output/sexo_nama_ai_cs_version_youtube_16x9.mp4"
       ],
       "srt_path": "output/sexo_nama_ai_cs_version_lyrics.srt"
+    },
+    {
+      "timestamp": "2026-12-02T06:43:13.052138+00:00",
+      "idea_id": "1796193340_3",
+      "title": "Neblina (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+      "slug": "neblina_it_ai_version",
+      "market": "Italian",
+      "genre": "Pop / Dance",
+      "text_model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "image_model": "gemini-3.1-flash-lite-image",
+      "audio_model": "lyria-3.5",
+      "overall_score": 100.0,
+      "issues": [],
+      "duration_s": 162.85,
+      "cues_count": 22,
+      "lyric_coverage": 0.965,
+      "videos": [
+        "output/neblina_it_ai_version_tiktok_9x16.mp4",
+        "output/neblina_it_ai_version_youtube_16x9.mp4"
+      ],
+      "srt_path": "output/neblina_it_ai_version_lyrics.srt"
     }
   ],
   "lessons": [],
-  "updated_at": "2026-12-01T22:12:17.789814+00:00"
+  "updated_at": "2026-12-02T06:43:13.052324+00:00"
 }

@@ -1929,5 +1929,55 @@
         "cost_eur": 0.00507
       }
     }
+  },
+  {
+    "script": "translate_song_autonomous.py",
+    "timestamp": "2026-12-02T06:43:13.054826+00:00",
+    "calls": 3,
+    "input_tokens": 1518,
+    "output_tokens": 10980,
+    "cached_tokens": 0,
+    "total_tokens": 12498,
+    "cost_usd": 0.07063,
+    "cost_eur": 0.06498,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1068,
+        "out_tokens": 6262,
+        "cached_tokens": 0,
+        "total_tokens": 7330,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 137,
+        "out_tokens": 1538,
+        "cached_tokens": 0,
+        "total_tokens": 1675,
+        "cost_usd": 0.02063,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01898
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 313,
+        "out_tokens": 3180,
+        "cached_tokens": 0,
+        "total_tokens": 3493,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
   }
 ]
