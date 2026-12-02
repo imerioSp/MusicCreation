@@ -459,5 +459,25 @@ class TestWebhook(unittest.TestCase):
         self.assertEqual(len(remaining), 1)
         self.assertEqual(remaining[0][0]["callback_data"], "pend_ok:yt:b1_v2")
 
+    def test_normalize_sub_frequency_maps_legacy_casing(self):
+        self.assertEqual(wh._normalize_sub_frequency("Yearly"), "yearly")
+        self.assertEqual(wh._normalize_sub_frequency("MENSILE"), "monthly")
+        self.assertEqual(wh._normalize_sub_frequency("trimestrale"), "quarterly")
+        self.assertEqual(wh._normalize_sub_frequency("settimanale"), "weekly")
+        self.assertEqual(wh._normalize_sub_frequency(""), "monthly")
+        self.assertEqual(wh._normalize_sub_frequency(None), "monthly")
+        self.assertEqual(wh._normalize_sub_frequency("mensile"), "monthly")
+        self.assertEqual(wh._normalize_sub_frequency("annuo"), "yearly")
+        self.assertEqual(wh._normalize_sub_frequency("sconosciuto"), "sconosciuto")
+
+    def test_subscription_monthly_cost_by_frequency(self):
+        self.assertAlmostEqual(wh._subscription_monthly_cost(120, "yearly"), 10.0)
+        self.assertAlmostEqual(wh._subscription_monthly_cost(30, "quarterly"), 10.0)
+        self.assertAlmostEqual(wh._subscription_monthly_cost(10, "weekly"), 43.3)
+        self.assertAlmostEqual(wh._subscription_monthly_cost(9.99, "monthly"), 9.99)
+        self.assertAlmostEqual(wh._subscription_monthly_cost(100, "Yearly"), 100.0 / 12.0)
+        self.assertEqual(wh._subscription_monthly_cost(None, "monthly"), 0.0)
+        self.assertEqual(wh._subscription_monthly_cost("", "monthly"), 0.0)
+
 if __name__ == "__main__":
     unittest.main()

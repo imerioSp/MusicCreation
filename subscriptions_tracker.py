@@ -130,7 +130,7 @@ def monthly_cost_eur(sub):
 
 
 def compute_totals(subscriptions):
-    active = [s for s in subscriptions if s.get("status") == "active"]
+    active = [s for s in subscriptions if isinstance(s, dict) and s.get("status") == "active"]
     monthly = round(sum(monthly_cost_eur(s) for s in active), 2)
     yearly = round(monthly * 12.0, 2)
     return len(active), monthly, yearly
@@ -233,7 +233,7 @@ def _detect_amount_anomaly(existing, new_amount, new_freq, notes="", today_iso="
     old_amount = round(float(existing.get("amount_eur") or 0.0), 2)
     if old_amount <= 0 or new_amount <= 0:
         return None
-    old_freq = existing.get("frequency", "monthly")
+    old_freq = normalize_frequency(existing.get("frequency", "monthly"))
     if old_freq != new_freq:
         return {
             "id": existing.get("id", ""),
@@ -430,12 +430,14 @@ def advance_expired_renewals(subscriptions, today=None):
     today = today or datetime.date.today()
     changed = False
     for sub in subscriptions:
+        if not isinstance(sub, dict):
+            continue
         if sub.get("status") != "active":
             continue
         dt = parse_iso_date(sub.get("next_renewal_date"))
         if not dt or dt >= today:
             continue
-        freq = sub.get("frequency", "monthly")
+        freq = normalize_frequency(sub.get("frequency", "monthly"))
         while dt < today:
             if freq == "yearly":
                 dt = add_months(dt, 12)
@@ -465,6 +467,8 @@ def check_upcoming_renewals(subscriptions, send_telegram_fn, days_ahead=5, today
     }
 
     for sub in subscriptions:
+        if not isinstance(sub, dict):
+            continue
         if sub.get("status") != "active":
             continue
         dt = parse_iso_date(sub.get("next_renewal_date"))
@@ -479,21 +483,23 @@ def check_upcoming_renewals(subscriptions, send_telegram_fn, days_ahead=5, today
         when_txt = "OGGI" if delta == 0 else ("domani" if delta == 1 else f"tra {delta} giorni")
         amt = float(sub.get("amount_eur") or 0.0)
         amt_txt = f"{amt:.2f} €" if amt > 0 else "importo da verificare"
+        freq = normalize_frequency(sub.get("frequency", "monthly"))
         note_line = f"\n📝 <b>Note:</b> {html.escape(sub['notes'])}" if sub.get("notes") else ""
 
         msg = (
             f"⏰ <b>Rinnovo Abbonamento in Scadenza ({when_txt})</b>\n"
-            f"🏷️ <b>Servizio:</b> {html.escape(sub['service'])}\n"
-            f"💶 <b>Importo:</b> {amt_txt} ({freq_it.get(sub.get('frequency', 'monthly'), 'ricorrente')})\n"
+            f"🏷️ <b>Servizio:</b> {html.escape(str(sub.get('service') or 'Servizio'))}\n"
+            f"💶 <b>Importo:</b> {amt_txt} ({freq_it.get(freq, 'ricorrente')})\n"
             f"📅 <b>Data rinnovo:</b> <code>{dt.strftime('%d/%m/%Y')}</code>\n"
             f"📥 <b>Account:</b> <code>{html.escape(sub.get('account', ''))}</code>"
             f"{note_line}\n\n"
             f"📊 <b>Totale abbonamenti attivi ({active_count}):</b> ~{tot_m:.2f} €/mese (~{tot_y:.2f} €/anno)"
         )
+        sub_id = str(sub.get("id") or "")
         kb = {
             "inline_keyboard": [[
-                {"text": "✅ Mantieni attivo", "callback_data": f"sub_keep:{sub['id']}"},
-                {"text": "❌ Disdetto / Archivia", "callback_data": f"sub_cancel:{sub['id']}"},
+                {"text": "✅ Mantieni attivo", "callback_data": f"sub_keep:{sub_id}"},
+                {"text": "❌ Disdetto / Archivia", "callback_data": f"sub_cancel:{sub_id}"},
             ]]
         }
         send_telegram_fn(msg, reply_markup=kb)

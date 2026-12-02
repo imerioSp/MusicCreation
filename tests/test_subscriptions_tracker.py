@@ -89,6 +89,53 @@ class TestSubscriptionsTracker(unittest.TestCase):
         self.assertEqual(subs[0]["next_renewal_date"], "2026-12-15")
         self.assertEqual(subs[0]["last_alerted_for"], "")
 
+    def test_legacy_capitalized_yearly_frequency_is_not_advanced_monthly(self):
+        subs = [{
+            "id": "s_y",
+            "status": "active",
+            "frequency": "Yearly",
+            "next_renewal_date": "2025-01-01",
+        }]
+        changed = st.advance_expired_renewals(subs, today=datetime.date(2026, 6, 1))
+        self.assertTrue(changed)
+        self.assertEqual(subs[0]["next_renewal_date"], "2027-01-01")
+
+    def test_legacy_frequency_casing_does_not_fake_frequency_change_anomaly(self):
+        existing = {
+            "id": "s_1",
+            "service": "Spotify",
+            "account": "a@b.it",
+            "amount_eur": 10.99,
+            "frequency": "Monthly",
+        }
+        anomaly = st._detect_amount_anomaly(
+            existing, 12.99, "monthly", today_iso="2026-11-25"
+        )
+        self.assertIsNotNone(anomaly)
+        self.assertEqual(anomaly["kind"], "increase")
+
+    def test_check_upcoming_renewals_normalizes_legacy_frequency_label(self):
+        sent = []
+        subs = [{
+            "id": "s_1",
+            "status": "active",
+            "service": "Cloud",
+            "account": "a@b.it",
+            "amount_eur": 120.0,
+            "frequency": "Yearly",
+            "next_renewal_date": "2026-12-18",
+            "last_alerted_for": "",
+        }]
+        changed = st.check_upcoming_renewals(
+            subs,
+            lambda txt, reply_markup=None: sent.append(txt),
+            days_ahead=5,
+            today=datetime.date(2026, 12, 15),
+        )
+        self.assertTrue(changed)
+        self.assertIn("annuale", sent[0])
+        self.assertNotIn("Yearly", sent[0])
+
 
 
     def test_respects_explicit_non_recurring_and_skips_bank_statements(self):
@@ -253,6 +300,50 @@ class TestSubscriptionsTracker(unittest.TestCase):
             self.assertEqual(st.parse_amount_eur("1,234.56"), 1234.56)
         finally:
             st.parse_decimal = original
+
+    def test_advance_expired_renewals_skips_non_dict_entries(self):
+        subs = [
+            "string_invece_di_dict",
+            42,
+            None,
+            {
+                "id": "s_ok",
+                "status": "active",
+                "frequency": "monthly",
+                "next_renewal_date": "2020-01-01",
+            },
+        ]
+        changed = st.advance_expired_renewals(subs, today=datetime.date(2026, 6, 1))
+        self.assertTrue(changed)
+        self.assertEqual(subs[0], "string_invece_di_dict")
+        self.assertEqual(subs[1], 42)
+        self.assertIsNone(subs[2])
+        self.assertEqual(subs[3]["next_renewal_date"], "2026-06-01")
+
+    def test_check_upcoming_renewals_skips_non_dict_entries(self):
+        sent = []
+        subs = [
+            "decoy",
+            {
+                "id": "s_ok",
+                "status": "active",
+                "service": "S",
+                "account": "a@b.it",
+                "amount_eur": 9.99,
+                "frequency": "monthly",
+                "next_renewal_date": "2026-12-18",
+                "last_alerted_for": "",
+            },
+        ]
+        changed = st.check_upcoming_renewals(
+            subs,
+            lambda txt, reply_markup=None: sent.append(txt),
+            days_ahead=5,
+            today=datetime.date(2026, 12, 15),
+        )
+        self.assertTrue(changed)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(subs[0], "decoy")
 
 if __name__ == "__main__":
     unittest.main()
