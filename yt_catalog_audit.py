@@ -66,6 +66,8 @@ IMAGE_MODEL = "gemini-3.1-flash-lite-image"
 
 MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "20"))
 MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "10"))
+AUDIT_BUDGET_SECONDS = int(os.environ.get("AUDIT_BUDGET_SECONDS", "900"))
+AUDIT_MAX_PROPOSALS = int(os.environ.get("AUDIT_MAX_PROPOSALS", str(MAX_TOTAL_PROPOSALS)))
 COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
@@ -1271,6 +1273,10 @@ def save_proposal_incremental(
     return rec
 
 
+def _audit_budget_reached(elapsed_s, saved, budget_s, max_props):
+    return elapsed_s >= budget_s or saved >= max_props
+
+
 def main():
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
@@ -1350,7 +1356,16 @@ def main():
             yt_services.get(ch_k), ch_k, ch_vids_all, proposals
         )
 
+    _audit_start_mono = time.monotonic()
+    _audit_budget_s = AUDIT_BUDGET_SECONDS
+    _audit_max_props = AUDIT_MAX_PROPOSALS
+    _audit_saved_count = 0
+
     for ch, v in selected_videos:
+        _audit_elapsed_s = time.monotonic() - _audit_start_mono
+        if _audit_budget_reached(_audit_elapsed_s, _audit_saved_count, _audit_budget_s, _audit_max_props):
+            print(f"[Audit Budget] Limite raggiunto ({_audit_saved_count}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
+            break
         try:
             prop = generate_proposal_for_video(v, prompts_cfg)
             pid = f"{batch_id}_{v['video_id']}"
