@@ -1223,15 +1223,15 @@
   },
   {
     "id": "u_1796184600_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "Fine Dining Lovers",
     "sender_email": "finedininglovers@email.nestle.it",
     "sample_subject": "Le feste si avvicinano, le idee non mancano",
     "reason": "Newsletter retail/food promozionale non operativa",
-    "unsubscribe_url": "https://click.email.nestle.it/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiIxMDk2NjM2MSIsInMiOiIxNjE3MDcxMTMiLCJsaWQiOiIxNiIsImoiOiIxMzY4MTI1IiwiamIiOiIxNDYiLCJkIjoiMTAyMDcifQ._RlQR5zwby5544_aeuLPUqnjeT8trJEZ-7WHJK4t3fs",
-    "unsubscribe_mailto": "mailto:leave-V43P7PLCJ36UVMIX2KFNUX7LVU.10207@leave.email.nestle.it",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
