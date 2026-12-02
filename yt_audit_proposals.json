@@ -17314,5 +17314,90 @@
       "thumbnail_badge": "SPIM AI",
       "pinned_comment": "Care este părerea ta despre versiunea română? Scrie un emoji în comentarii!"
     }
+  },
+  {
+    "id": "b1796244622_2ej5cOQrNPk",
+    "batch_id": "b1796244622",
+    "channel": "spim",
+    "video_id": "2ej5cOQrNPk",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-02T20:51:00.235823+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1796244622_2ej5cOQrNPk.jpg",
+    "current": {
+      "channel": "spim",
+      "video_id": "2ej5cOQrNPk",
+      "title": "APT. (MAGYAR VERZIÓ) – ROSÉ & BRUNO MARS (POP DANCE)",
+      "description": "🇭🇺 APT. magyarul (Pop Dance feldolgozás) – Eredeti előadók: ROSÉ & Bruno Mars.\nHallgasd meg a magyar fordítást és énekeld velünk a dalszöveget!\n\n▶ Teljes lejátszási lista (Összes verzió): https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n⚠️ Nem hivatalos rajongói verzió / Fan-made AI Pop Dance cover. Minden jog az eredeti dal készítőit és kiadóit illeti (ROSÉ & Bruno Mars). Szórakoztatási és demonstrációs célból készült.\n\nEredeti dal & Készítők:\n@brunomars @roses_are_rosie Bruno Mars, Rosé - APT.\nEredeti videó: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n\nDalszöveg (Hungarian Lyrics):\n\nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh  \nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh  \n\nCsókos arc, csókos arc  \nElküldtem a telefonodra, de  \nIgazán meg akarom csókolni az ajkaidat (uh-huh, uh-huh)  \nPiros szívek, piros szívek  \nErre vagyok hangolva, igen  \nGyere, adj valamit, amit érezhetek, oh-oh-oh  \nNem akarsz engem, ahogy én téged akarok, bébi?  \nNem van szükséged rám, ahogy most én szükségem van rád?  \nHolnap alszunk, de ma este őrüljünk  \nCsak annyit kell tenned, hogy találkozol velem az  \n\nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh  \nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh  \n\nMindegy (mindegy), mindegy (mindegy)  \nMindegy (mindegy), ahogy neked tetszik (ooh)  \nAlakítsd át ezt an Apateau-t egy klubbá (uh-huh, uh-huh)  \nIgyunk, táncolunk, dohányozunk, kiborulunk, és egész éjjel bulizunk (gyerünk)  \nEgészségedre, egészségedre, lány!\n\n#APT #Magyarul #RoseBrunoMars #MagyarZene\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "tags": [
+        "APT Pop Dance",
+        "APT dalszoveg",
+        "APT hungarian lyrics",
+        "APT hungarian version",
+        "APT magyar verzio",
+        "APT magyarul",
+        "APT zene magyarul",
+        "Bruno Mars magyarul",
+        "ROSE Bruno Mars APT",
+        "ROSE magyarul",
+        "hungarian pop cover",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "hu",
+      "default_audio_language": "hu",
+      "published_at": "2025-02-23T06:58:32Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/2ej5cOQrNPk/hqdefault.jpg",
+      "duration_s": 181,
+      "is_short": false,
+      "views": 19231,
+      "likes": 215,
+      "comments": 39,
+      "views_per_day": 29.7,
+      "engagement_rate": 0.0213,
+      "diagnostic_flags": [
+        "cannibalization:vs_VbReUilFHAg"
+      ]
+    },
+    "proposed": {
+      "rationale": "Titolo generico e cannibalizzazione -> aggiungo magyarul, Pop Dance e AI Cover per più CTR e SEO.",
+      "new_title": "APT. (magyarul / Pop Dance) – ROSÉ & BRUNO MARS (AI Cover)",
+      "new_description": "APT. magyarul, magyar nyelvű Pop Dance feldolgozás ROSÉ & Bruno Mars dalából. Énekeld velem a magyar szöveget, és hallgasd a magyar változatot.\n\n▶ Teljes lejátszási lista: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n⚠️ Nem hivatalos rajongói verzió / Fan-made AI Pop Dance cover. Minden jog az eredeti dal készítőit és kiadóit illeti ROSÉ & Bruno Mars. Szórakoztatási és demonstrációs célból készült.\n\nEredeti dal & Készítők:\n@brunomars @roses_are_rosie Bruno Mars, Rosé - APT.\nEredeti videó: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n\nDalszöveg magyarul:\n\nApateau, Apateau\nApateau, Apateau\nApateau, Apateau\nUh, uh-huh, uh-huh\nApateau, Apateau\nApateau, Apateau\nApateau, Apateau\nUh, uh-huh, uh-huh\n\nCsókos arc, csókos arc\nElküldtem a telefonodra, de\nIgazán meg akarom csókolni az ajkaidat\nPiros szívek, piros szívek\nErre vagyok hangolva, igen\nGyere, adj valamit, amit érezhetek, oh-oh-oh\n\n#APTmagyarul #PopDance #MagyarCover\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "new_tags": [
+        "APT magyarul",
+        "APT magyar verzió",
+        "APT Pop Dance",
+        "APT dalszöveg magyarul",
+        "APT magyar szöveg",
+        "ROSÉ Bruno Mars APT",
+        "Bruno Mars magyarul",
+        "Rosé magyarul",
+        "magyar Pop Dance cover",
+        "AI Pop Dance cover",
+        "APT Hungarian version",
+        "spim ai project"
+      ],
+      "new_hashtags": [
+        "APTmagyarul",
+        "PopDance",
+        "MagyarCover"
+      ],
+      "category_id": "10",
+      "default_language": "hu",
+      "default_audio_language": "hu",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "A charismatic male pop singer and a stylish female K-pop inspired singer, oversized in the right third, playful glossy red hearts and retro dance-floor light streaks, 35mm f/1.8 bokeh, cinematic rim lighting, dual-tone hot pink and electric blue high contrast, dark clean left third for later overlay, lower-right timestamp safe area, zero text",
+      "thumbnail_title_text": "APT MAGYARUL",
+      "thumbnail_hook": "ÉNEKELJ VELEM",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Melyik sor a kedvenced az APT. magyar változatból? Írd meg! 👇"
+    },
+    "saved_at": "2026-12-02T20:51:00.248653+00:00"
   }
 ]
