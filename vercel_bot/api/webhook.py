@@ -274,6 +274,35 @@ def update_subscription_status(sub_id, new_status):
     return _mutate_github_json_with_retry(SUBSCRIPTIONS_URL, _mut, f"Update subscription {sub_id} -> {new_status}")
 
 
+def _normalize_sub_frequency(value):
+    f = str(value or "").strip().lower()
+    if not f:
+        return "monthly"
+    if any(k in f for k in ("year", "annu", "anno", "12m")):
+        return "yearly"
+    if any(k in f for k in ("quarter", "trimestr", "3m")):
+        return "quarterly"
+    if any(k in f for k in ("week", "settiman")):
+        return "weekly"
+    if any(k in f for k in ("month", "mensil", "mese", "30d")):
+        return "monthly"
+    return f
+
+
+def _subscription_monthly_cost(amount, frequency):
+    amt = float(amount or 0.0)
+    freq = _normalize_sub_frequency(frequency)
+    if freq == "yearly":
+        return amt / 12.0
+    if freq == "quarterly":
+        return amt / 3.0
+    if freq == "weekly":
+        return amt * 4.33
+    if freq == "monthly":
+        return amt
+    return 0.0
+
+
 def handle_spese_command(chat_id):
     try:
         r = _http_get(SUBSCRIPTIONS_URL, headers=_gh_headers(), timeout=10)
@@ -290,7 +319,7 @@ def handle_spese_command(chat_id):
         unpriced = []
         for s in active:
             amt = float(s.get("amount_eur") or 0.0)
-            freq = s.get("frequency", "monthly")
+            freq = _normalize_sub_frequency(s.get("frequency", "monthly"))
             delta_v = s.get("last_delta_eur")
             badge = ""
             if isinstance(delta_v, (int, float)) and abs(float(delta_v)) >= 0.5:
@@ -298,8 +327,7 @@ def handle_spese_command(chat_id):
             if amt <= 0:
                 unpriced.append(s)
                 continue
-            m_cost = amt / 12.0 if freq == "yearly" else (amt / 3.0 if freq == "quarterly" else (amt * 4.33 if freq == "weekly" else amt))
-            tot_m += m_cost
+            tot_m += _subscription_monthly_cost(amt, freq)
             lines.append(
                 f"• <b>{html.escape(s.get('service', ''))}</b> — {amt:.2f} € ({freq}){badge}\n"
                 f"  📅 Rinnovo: <code>{html.escape(s.get('next_renewal_date', 'N/D'))}</code> | <code>{html.escape(s.get('account', ''))}</code>"
