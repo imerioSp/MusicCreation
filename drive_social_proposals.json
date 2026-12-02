@@ -747,5 +747,15 @@
     "text": "⏭️ Salta",
     "callback_data": "drvpub:ds123:skip",
     "status": "pending"
+  },
+  {
+    "text": "⏭️ Salta",
+    "callback_data": "drvpub:ds123:skip",
+    "status": "pending"
+  },
+  {
+    "text": "⏭️ Salta",
+    "callback_data": "drvpub:ds123:skip",
+    "status": "pending"
   }
 ]

@@ -451,5 +451,37 @@ class TestYtCatalogAudit(unittest.TestCase):
             corrupt.write_text("{not valid json", encoding="utf-8")
             self.assertEqual(yac.load_json(corrupt, []), [])
 
+    def test_audit_budget_reached_boundaries(self):
+        self.assertFalse(yca._audit_budget_reached(10, 1, 900, 5))
+        self.assertTrue(yca._audit_budget_reached(900, 0, 900, 5))
+        self.assertTrue(yca._audit_budget_reached(10, 5, 900, 5))
+        self.assertFalse(yca._audit_budget_reached(899, 4, 900, 5))
+
+    def test_main_stops_before_generation_when_audit_budget_exhausted(self):
+        catalog = [
+            {"channel": "itphonk", "video_id": "v1"},
+            {"channel": "spim", "video_id": "v2"},
+        ]
+        with patch.object(yca, "load_json", return_value=[]), \
+             patch.object(yca, "cleanup_proposals_and_previews", return_value={}), \
+             patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
+             patch.object(yca, "fetch_full_catalog", side_effect=lambda _yt, _ch: catalog), \
+             patch.object(yca.ytac, "enrich_catalog_with_analytics", return_value=(0, {})), \
+             patch.object(yca, "annotate_catalog_diagnostics", return_value={}), \
+             patch.object(yca, "apply_analytics_diagnostics", return_value={}), \
+             patch.object(yca, "evaluate_and_self_optimize", return_value=None), \
+             patch.object(yca, "get_recently_proposed_video_ids", return_value=set()), \
+             patch.object(yca, "collect_channel_booked_datetimes", return_value={}), \
+             patch.object(yca, "opportunity_score", return_value=10), \
+             patch.object(yca, "generate_proposal_for_video") as mock_generate, \
+             patch.object(yca, "_run_channel_meta_audit"), \
+             patch.object(yca, "save_json"), \
+             patch.object(yca, "_UT"), \
+             patch.object(yca, "AUDIT_MAX_PROPOSALS", 0), \
+             patch.object(yca, "AUDIT_BUDGET_SECONDS", 9999):
+            yca.main()
+
+        mock_generate.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
