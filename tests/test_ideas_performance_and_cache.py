@@ -122,7 +122,8 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
             self.assertGreater(first_calls, 0)
 
             payload = json.loads(cache_file.read_text(encoding="utf-8"))
-            payload["fetched_at_ts"] = float(payload["fetched_at_ts"]) - (4 * 3600)
+            original_ts = float(payload["fetched_at_ts"])
+            payload["fetched_at_ts"] = original_ts - (4 * 3600)
             cache_file.write_text(json.dumps(payload), encoding="utf-8")
 
             refreshed = ts.collect_7day_trends(
@@ -136,6 +137,9 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
             )
             self.assertFalse(refreshed["cached"])
             self.assertGreater(calls["n"], first_calls)
+            self.assertTrue(any("Meme Cache TTL" in it["title"] for it in refreshed["items"]))
+            rewritten = json.loads(cache_file.read_text(encoding="utf-8"))
+            self.assertGreater(float(rewritten["fetched_at_ts"]), original_ts - (4 * 3600))
 
     def test_parallel_deadline_returns_healthy_items_even_if_one_endpoint_stalls(self):
         now = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
