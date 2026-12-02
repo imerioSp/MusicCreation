@@ -2,13 +2,10 @@ import html
 import json
 import os
 from datetime import datetime, timezone
-import requests
 
 import subscriptions_tracker
+from core_utils import send_telegram_resilient
 from state_paths import state_path
-
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 HISTORY_FILE = state_path("history.json")
 PROMPTS_FILE = state_path("prompts.json")
@@ -181,18 +178,7 @@ def build_weekly_pulse_html() -> str:
 
 
 def send_weekly_pulse_telegram(html_text: str):
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        return
-    payload = {
-        "chat_id": TELEGRAM_CHAT_ID,
-        "text": html_text,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": True,
-    }
-    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
-    if not r.ok:
-        payload.pop("parse_mode", None)
-        requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+    return send_telegram_resilient(html_text, log_prefix="WeeklyPulse")
 
 
 def main():

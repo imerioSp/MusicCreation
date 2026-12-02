@@ -67,7 +67,7 @@ class TestScheduledPostsCommand(unittest.TestCase):
             self.assertEqual(kb["inline_keyboard"][1][0]["callback_data"], f"sched_ok:{p['id']}")
             self.assertEqual(kb["inline_keyboard"][1][0]["text"], "✅ OK")
 
-    @patch("scheduled_posts_apply._send_telegram")
+    @patch("scheduled_posts_apply.send_telegram_resilient")
     @patch("scheduled_posts_apply.nb.buffer_graphql")
     def test_apply_reschedule_updates_buffer_post(self, mock_gql, mock_tg):
         mock_gql.return_value = {"editPost": {"post": {"id": "buf_1", "dueAt": "2026-12-06T18:00:00Z"}}}
@@ -94,7 +94,7 @@ class TestScheduledPostsCommand(unittest.TestCase):
             self.assertEqual(saved[0]["current_at"], "2026-12-06T18:00:00Z")
             mock_tg.assert_called_once()
 
-    @patch("scheduled_posts_apply._send_telegram")
+    @patch("scheduled_posts_apply.send_telegram_resilient")
     @patch("scheduled_posts_apply.yac.get_youtube_service")
     def test_apply_reschedule_updates_youtube_private_video(self, mock_yt_svc, mock_tg):
         fake_yt = MagicMock()
