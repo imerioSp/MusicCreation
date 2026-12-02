@@ -1271,5 +1271,20 @@
     "views_before": 277,
     "views_per_day_before": 23.0,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1796236249_6NNFh-nbFMI",
+    "kind": "video",
+    "channel": "itphonk",
+    "video_id": "6NNFh-nbFMI",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-12-02T21:59:19.883176+00:00",
+    "views_before": 0,
+    "views_per_day_before": 0.0,
+    "evaluated": false
   }
 ]
