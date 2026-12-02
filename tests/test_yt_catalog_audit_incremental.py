@@ -1,4 +1,7 @@
 import json
+import os
+
+os.environ["TESTING"] = "1"
 import tempfile
 import unittest
 from pathlib import Path
