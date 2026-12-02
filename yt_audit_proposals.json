@@ -17399,5 +17399,86 @@
       "pinned_comment": "Melyik sor a kedvenced az APT. magyar változatból? Írd meg! 👇"
     },
     "saved_at": "2026-12-02T20:51:00.248653+00:00"
+  },
+  {
+    "id": "b1796244622_ZAp-SFSh6vw",
+    "batch_id": "b1796244622",
+    "channel": "spim",
+    "video_id": "ZAp-SFSh6vw",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-02T20:51:13.544837+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "spim",
+      "video_id": "ZAp-SFSh6vw",
+      "title": "Bass Drops! 🔊 | Techno Drop #shorts",
+      "description": "🔊 Bass Drops: i drop techno più potenti.\n🔔 Altri video: https://www.youtube.com/playlist?list=PLf1tL7E4evOs\n#shorts #AIMusic\n\nGet ready to rave with the most epic bass drops that will take your party vibes to the next level! This techno DJ mix is packed with infectious festival beats, guaranteed to get you moving on the dance floor. The synth sounds are electrifying, building up to a psytrance drop that will blow your mind. If you're looking for a party anthem to vibe check with your friends, this is the ultimate festival music to get you in the mood. Turn up the volume and let the bass drop!",
+      "tags": [
+        "bass drops",
+        "techno drop",
+        "techno",
+        "bass drop",
+        "party",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2025-01-29T07:00:21Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/ZAp-SFSh6vw/maxresdefault.jpg",
+      "duration_s": 16,
+      "is_short": true,
+      "views": 675,
+      "likes": 13,
+      "comments": 0,
+      "views_per_day": 1.0,
+      "engagement_rate": 0.0193,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Short con titolo generico e debole per mobile/search; manca subgenre forte. -> Allinea query techno/psytrance e aumenta CTR/SEO.",
+      "new_title": "Bass Drops 🔊 | Techno Drop – Psytrance Festival #shorts",
+      "new_description": "Bass drops, techno drop and psytrance festival energy in one epic DJ mix. Turn up the volume for the most powerful bass drops to rave with friends.\n\n🔔 More videos: https://www.youtube.com/playlist?list=PLf1tL7E4evOs\n\n#TechnoDrop #BassDrops #Psytrance #shorts #AIMusic",
+      "new_tags": [
+        "bass drops",
+        "techno drop",
+        "techno",
+        "bass drop",
+        "psytrance",
+        "psytrance drop",
+        "festival techno",
+        "techno mix",
+        "dj mix",
+        "party music",
+        "rave music",
+        "spim ai project",
+        "ai music",
+        "shorts"
+      ],
+      "new_hashtags": [
+        "TechnoDrop",
+        "BassDrops",
+        "Psytrance",
+        "shorts",
+        "AIMusic"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Which drop is harder: the techno build or the psytrance drop? 🔊"
+    },
+    "saved_at": "2026-12-02T20:51:13.557955+00:00"
   }
 ]
