@@ -263,12 +263,20 @@
         "vpd": 9.09,
         "median_vpd": 6.34,
         "ratio_pct": 143
+      },
+      "7d": {
+        "checked_at": "2026-12-02T22:32:10.093072+00:00",
+        "verdict": "on_track",
+        "views": 27,
+        "vpd": 4.36,
+        "median_vpd": 4.36,
+        "ratio_pct": 100
       }
     }
   },
   "GyTa9Xvyeok": {
     "channel": "itphonk",
-    "title": "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+    "title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
     "stages": {
       "48h": {
         "checked_at": "2026-11-28T06:57:16.623243+00:00",
@@ -277,6 +285,14 @@
         "vpd": 52.02,
         "median_vpd": 4.75,
         "ratio_pct": 1095
+      },
+      "7d": {
+        "checked_at": "2026-12-02T22:32:10.093072+00:00",
+        "verdict": "on_track",
+        "views": 126,
+        "vpd": 20.43,
+        "median_vpd": 12.55,
+        "ratio_pct": 163
       }
     }
   },
@@ -422,6 +438,34 @@
         "vpd": 33.53,
         "median_vpd": 4.03,
         "ratio_pct": 832
+      }
+    }
+  },
+  "BZ7dingGLes": {
+    "channel": "spim",
+    "title": "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-02T22:32:10.093072+00:00",
+        "verdict": "on_track",
+        "views": 8,
+        "vpd": 4.57,
+        "median_vpd": 4.12,
+        "ratio_pct": 111
+      }
+    }
+  },
+  "H07OjNZEsy4": {
+    "channel": "itphonk",
+    "title": "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-02T22:32:10.093072+00:00",
+        "verdict": "on_track",
+        "views": 48,
+        "vpd": 22.14,
+        "median_vpd": 12.55,
+        "ratio_pct": 176
       }
     }
   }
