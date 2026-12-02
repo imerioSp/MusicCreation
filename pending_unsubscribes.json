@@ -1249,15 +1249,15 @@
   },
   {
     "id": "u_1796184600_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "AzzurroService.net",
     "sender_email": "info@azzurroservice.it",
     "sample_subject": "PISAPIA & GRUPPO SMERALDO",
     "reason": "Promo evento/teatro non operativa",
-    "unsubscribe_url": "https://ilteatroinrete.musvc3.net/e/o?q=7%3dMbRcPf%265%3dU%260%3dYPX%26A%3dYNZQdM%26B%3dSDOaQhM8-U9Jd-PCw5-xgQZ-UDLa19PZ10y9%261%3dG69DG8cM_Pjwl_bSA992F.yM6%26CE%3dcKX%26C%3d9MCUBQ.GwG5OBA5C1LC.7AK%26w%3dGGQE7O.LxN%26zAD%3dBFR9_Lm1i_Ww_Pjwl_Zy_Lm1i_V29MCUBQ.GwG5OBA5C1LC.7AK_Auox_K02P8HFC78_Dylt_ND8JFMDN_ANCCALB.5ENG_Lm1i_W2Gw_Lm1i_WzYNZQdM_Lm1i_VRFtM4_Pjwl_awa2dPYVbw-cwYS-X1Bt-6UfO-c2aP5w9t9weO9xDx_Lm1i_VRGwp5QC_Lm1i_WzY_Auox_KZ5Bgp_Dylt_OBJaP%26R%3d-ObRcPZQaN",
-    "unsubscribe_mailto": "mailto:149948.156564.7f67504d-9a10-4eda-b986-9f37ea76ebfe.1.174@unsubscribe.musvc.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
