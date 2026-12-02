@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 import requests
 import trend_sources
 from core_utils import atomic_write_json
@@ -280,13 +281,6 @@ def send_to_telegram(idea):
     r.raise_for_status()
 
 
-def _write_json_atomic(path: Path, payload: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
-
-
 def save_idea_incremental(
     idea: dict,
     *,
@@ -295,7 +289,7 @@ def save_idea_incremental(
     """Salva o aggiorna immediatamente una singola idea in history.json."""
     if not isinstance(idea, dict):
         return {}
-    target = Path(history_file or globals().get("HISTORY_FILE", "history.json"))
+    target = Path(history_file or HISTORY_FILE)
     items: list = []
     if target.is_file():
         try:
@@ -327,7 +321,7 @@ def save_idea_incremental(
     else:
         items.append(rec)
 
-    _write_json_atomic(target, items)
+    atomic_write_json(target, items)
     return rec
 
 

@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import generate_ideas as gi
 import yt_playlist_audit as ypa
@@ -43,6 +44,31 @@ class TestIncrementalProposalsAllFlows(unittest.TestCase):
                 proposals_file=p_ds,
             )
             self.assertEqual(len(json.loads(p_ds.read_text(encoding="utf-8"))), 1)
+
+            ypa.save_playlist_proposal_incremental(
+                {"proposal_id": "pl_2", "channel": "spim", "video_id": "v1", "status": "applied"},
+                proposals_file=p_pl,
+            )
+            pl_rows = json.loads(p_pl.read_text(encoding="utf-8"))
+            self.assertEqual(len(pl_rows), 1)
+            self.assertEqual(pl_rows[0]["status"], "applied")
+
+            dsa.save_drive_proposal_incremental(
+                {"proposal_id": "ds_2", "channel": "itphonk", "video_id": "v2", "status": "applied"},
+                proposals_file=p_ds,
+            )
+            ds_rows = json.loads(p_ds.read_text(encoding="utf-8"))
+            self.assertEqual(len(ds_rows), 1)
+            self.assertEqual(ds_rows[0]["status"], "applied")
+
+    def test_drive_keyboard_does_not_persist_ui_buttons_as_proposals(self):
+        with mock.patch.object(
+            dsa,
+            "save_drive_proposal_incremental",
+            side_effect=AssertionError("build_proposal_keyboard must not persist UI state"),
+        ):
+            kb = dsa.build_proposal_keyboard("p1", ["youtube_short"])
+        self.assertEqual(kb["inline_keyboard"][-1][-1]["callback_data"], "drvpub:p1:skip")
 
 
 if __name__ == "__main__":

@@ -319,7 +319,6 @@ def build_proposal_keyboard(proposal_id: str, eligible: list[str]) -> dict:
     row2: list[dict] = []
     if "youtube_short" in eligible:
         row2.append({"text": "📱 Solo YT Short", "callback_data": f"drvpub:{proposal_id}:ytshort"})
-    save_drive_proposal_incremental({"text": "⏭️ Salta", "callback_data": f"drvpub:{proposal_id}:skip"})
     row2.append({"text": "⏭️ Salta", "callback_data": f"drvpub:{proposal_id}:skip"})
     rows = [r for r in (row1, row2) if r]
     return {"inline_keyboard": rows}
@@ -354,17 +353,10 @@ def _compute_social_slots(
     }
 
 
-def _write_json_atomic(path: Path, payload: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
-
-
 def save_drive_proposal_incremental(
     proposal: dict,
     *,
-    proposals_file: str | Path = "drive_social_proposals.json",
+    proposals_file: str | Path = PROPOSALS_FILE,
 ) -> dict:
     """Salva o aggiorna immediatamente una singola proposta su disco in modo atomico."""
     if not isinstance(proposal, dict):
@@ -403,7 +395,7 @@ def save_drive_proposal_incremental(
     else:
         existing.append(rec)
 
-    _write_json_atomic(p_path, existing)
+    atomic_write_json(p_path, existing)
     return rec
 
 
@@ -465,6 +457,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                     "created_at": datetime.now(timezone.utc).isoformat(),
                 }
                 existing_props.append(prop)
+                save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
                 pending_keys.add(cand["dedup_key"])
                 new_proposals.append(prop)
 

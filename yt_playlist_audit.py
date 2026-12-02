@@ -3,6 +3,7 @@ import json
 import os
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 try:
     from google import genai
 except ImportError:
@@ -29,7 +30,7 @@ import ai_config
 import prompt_registry
 from ai.retry import call_with_retry as _shared_call_with_retry
 import yt_audit_common as yac
-from core_utils import clip_text
+from core_utils import atomic_write_json, clip_text
 from state_paths import state_path
 from usage_tracker import RunUsageTracker
 
@@ -459,17 +460,10 @@ def expire_old_proposals(proposals: list[dict], max_pending_days: int = 14) -> i
     return expired
 
 
-def _write_json_atomic(path: Path, payload: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
-
-
 def save_playlist_proposal_incremental(
     proposal: dict,
     *,
-    proposals_file: str | Path = "yt_playlist_proposals.json",
+    proposals_file: str | Path = PLAYLIST_PROPOSALS_FILE,
 ) -> dict:
     """Salva o aggiorna immediatamente una singola proposta su disco in modo atomico."""
     if not isinstance(proposal, dict):
@@ -508,7 +502,7 @@ def save_playlist_proposal_incremental(
     else:
         existing.append(rec)
 
-    _write_json_atomic(p_path, existing)
+    atomic_write_json(p_path, existing)
     return rec
 
 
