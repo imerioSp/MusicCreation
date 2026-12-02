@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T19:16:29.124091+00:00",
+  "updated_at": "2026-12-02T20:07:12.561321+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -226,13 +226,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "runs": 4,
-      "ok_runs": 4,
+      "runs": 6,
+      "ok_runs": 6,
       "schema_failures": 0,
       "quality_rejections": 0,
-      "avg_quality": 94.2,
-      "avg_latency_s": 49.48,
-      "last_used_at": "2026-12-02T19:16:29.124091+00:00",
+      "avg_quality": 93.4,
+      "avg_latency_s": 76.63,
+      "last_used_at": "2026-12-02T20:07:12.561321+00:00",
       "last_error_at": ""
     }
   },
@@ -486,13 +486,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "runs": 4,
-      "avg_quality": 94.2,
+      "runs": 6,
+      "avg_quality": 93.4,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T19:16:29.124091+00:00",
+      "last_used_at": "2026-12-02T20:07:12.561321+00:00",
       "last_issues": []
     }
   },
@@ -1839,6 +1839,36 @@
       "ok": true,
       "quality_score": 96.0,
       "latency_s": 33.1,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T20:06:37.764837+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/nemotron-3.5-super-vl-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 202.3,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T20:07:12.561321+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/nemotron-3.5-super-vl-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 27.7,
       "issues": [],
       "fallback_from": ""
     }

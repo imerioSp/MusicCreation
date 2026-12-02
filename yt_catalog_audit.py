@@ -1,5 +1,6 @@
+import sys
+import threading
 import audit_cooldown
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 import subprocess
 from pathlib import Path
 import html
@@ -412,7 +413,8 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
         w, h = img.size
         if w < 640 or h < 360:
             return False, f"Risoluzione bassa ({w}x{h})"
-        hsv_s = list(img.resize((64, 36), Image.Resampling.BILINEAR).convert("HSV").getdata())
+        _hsv_img = img.resize((64, 36), Image.Resampling.BILINEAR).convert("HSV")
+        hsv_s = list(_hsv_img.get_flattened_data() if hasattr(_hsv_img, "get_flattened_data") else _hsv_img.getdata())
         avg_v = sum(px[2] for px in hsv_s) / max(len(hsv_s), 1)
         avg_s = sum(px[1] for px in hsv_s) / max(len(hsv_s), 1)
         if avg_v < 35 and avg_s < 40:
@@ -1286,19 +1288,36 @@ def _audit_budget_reached(elapsed_s, saved, budget_s, max_props):
     return elapsed_s >= budget_s or saved >= max_props
 
 
+_TIMED_OUT_CALLS = 0
+
+
 def _call_with_timeout(fn, timeout_s: float, *args, **kwargs):
-    """Esegue `fn(*args, **kwargs)` con timeout rigido per evitare blocchi prolungati su chiamate AI."""
+    """
+    Esegue `fn(*args, **kwargs)` in un daemon thread puro (NON ThreadPoolExecutor),
+    così eventuali chiamate bloccate non impediscono mai la chiusura dell'interprete Python (atexit).
+    """
+    global _TIMED_OUT_CALLS
     if not timeout_s or timeout_s <= 0:
         return fn(*args, **kwargs)
-    ex = ThreadPoolExecutor(max_workers=1)
-    fut = ex.submit(fn, *args, **kwargs)
-    try:
-        return fut.result(timeout=timeout_s)
-    except FuturesTimeoutError as exc:
-        fut.cancel()
-        raise TimeoutError(f"Timeout dopo {timeout_s:.0f}s in {getattr(fn, '__name__', 'call')}") from exc
-    finally:
-        ex.shutdown(wait=False, cancel_futures=True)
+
+    box: dict[str, object] = {}
+
+    def _runner():
+        try:
+            box["result"] = fn(*args, **kwargs)
+        except BaseException as exc:
+            box["error"] = exc
+
+    t = threading.Thread(target=_runner, daemon=True, name=f"timeout-{getattr(fn, '__name__', 'call')}")
+    t.start()
+    t.join(timeout=float(timeout_s))
+    if t.is_alive():
+        _TIMED_OUT_CALLS += 1
+        raise TimeoutError(f"Timeout dopo {timeout_s:.0f}s in {getattr(fn, '__name__', 'call')}")
+    if "error" in box:
+        raise box["error"]
+    return box.get("result")
+
 
 
 def _git_push_incremental(files: list[str], commit_message: str) -> bool:
@@ -1452,7 +1471,9 @@ def main():
             pid = f"{batch_id}_{v['video_id']}"
             thumb_path = None
             if prop.suggest_new_thumbnail and prop.thumbnail_prompt and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 60):
-                thumb_path = generate_preview_thumbnail(
+                thumb_path = _call_with_timeout(
+                    generate_preview_thumbnail,
+                    min(90.0, _per_video_timeout_s),
                     prop.thumbnail_prompt,
                     pid,
                     title_text=prop.thumbnail_title_text or prop.new_title,
@@ -1541,3 +1562,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if _TIMED_OUT_CALLS > 0 and os.environ.get("TESTING", "").strip() != "1":
+        print(f"[Audit Exit] Chiusura immediata pulita ({_TIMED_OUT_CALLS} chiamate andate in timeout in background).", flush=True)
+        os._exit(0)
