@@ -556,7 +556,8 @@ def _extract_vibrant_accent(img: Image.Image) -> tuple[int, int, int]:
     small = img.resize((48, 27), Image.Resampling.BILINEAR).convert("HSV")
     best_rgb = (255, 224, 0)
     best_score = -1.0
-    for h, s, v in small.getdata():
+    _pixels = small.get_flattened_data() if hasattr(small, 'get_flattened_data') else small.getdata()
+    for h, s, v in _pixels:
         if s > 140 and v > 150:
             score = s * 1.2 + v
             if score > best_score:
@@ -1203,7 +1204,77 @@ def propose_schedule_for_private_video(
     return sched_utc, sched_lbl
 
 
+def _atomic_write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def save_proposal_incremental(
+    proposal: dict,
+    *,
+    proposals_file: str | Path = "yt_audit_proposals.json",
+) -> dict:
+    """
+    Salva o aggiorna immediatamente una singola proposta in `yt_audit_proposals.json`
+    così resta disponibile per la lavorazione anche se il run va in timeout o viene interrotto.
+    """
+    if not isinstance(proposal, dict):
+        return {}
+    p_path = Path(proposals_file)
+    existing: list = []
+    if p_path.is_file():
+        try:
+            raw = json.loads(p_path.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                existing = [x for x in raw if isinstance(x, dict)]
+        except Exception:
+            existing = []
+
+    rec = dict(proposal)
+    rec.setdefault("status", "pending")
+    rec.setdefault("saved_at", datetime.now(timezone.utc).isoformat())
+
+    pid = str(rec.get("proposal_id") or rec.get("id") or "").strip()
+    ch = str(rec.get("channel") or "").strip().lower()
+    vid = str(rec.get("video_id") or "").strip()
+    mode = str(rec.get("mode") or rec.get("action") or "").strip().lower()
+
+    match_idx = -1
+    for idx, cur in enumerate(existing):
+        cur_pid = str(cur.get("proposal_id") or cur.get("id") or "").strip()
+        if pid and cur_pid == pid:
+            match_idx = idx
+            break
+        if (
+            ch
+            and vid
+            and str(cur.get("channel") or "").strip().lower() == ch
+            and str(cur.get("video_id") or "").strip() == vid
+            and str(cur.get("mode") or cur.get("action") or "").strip().lower() == mode
+            and str(cur.get("status") or "pending").lower() in ("pending", "proposed", "approved")
+        ):
+            match_idx = idx
+            break
+
+    if match_idx >= 0:
+        merged = dict(existing[match_idx])
+        merged.update(rec)
+        existing[match_idx] = merged
+        rec = merged
+    else:
+        existing.append(rec)
+
+    _atomic_write_json(p_path, existing)
+    return rec
+
+
 def main():
+    _audit_start_mono = time.monotonic()
+    _audit_budget_s = float(os.environ.get("YT_AUDIT_TIME_BUDGET_S", "780") or 780)
+    _audit_max_props = int(os.environ.get("YT_AUDIT_MAX_PROPOSALS", "12") or 12)
+    _audit_saved_count = 0
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
@@ -1323,6 +1394,8 @@ def main():
                 "proposed": prop_dict,
             }
             send_proposal_card(record)
+            _saved_rec = save_proposal_incremental(record)
+            _audit_saved_count += 1
             proposals.append(record)
             created.append(record)
             save_json(PROPOSALS_FILE, proposals)
