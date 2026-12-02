@@ -14158,10 +14158,10 @@
     "batch_id": "b1796244622",
     "channel": "spim",
     "video_id": "2ej5cOQrNPk",
-    "status": "approved_meta",
+    "status": "applied_meta",
     "prompt_version": 13,
     "created_at": "2026-12-02T20:51:00.235823+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1796244622_2ej5cOQrNPk.jpg",
+    "preview_thumb_path": null,
     "current": {
       "channel": "spim",
       "video_id": "2ej5cOQrNPk",
@@ -14235,7 +14235,8 @@
       "thumbnail_hook": "ÉNEKELJ VELEM",
       "thumbnail_badge": "SPIM AI",
       "pinned_comment": "Melyik sor a kedvenced az APT. magyar változatból? Írd meg! 👇"
-    }
+    },
+    "applied_at": "2026-12-02T21:58:15.181809+00:00"
   },
   {
     "id": "b1796244622_ZAp-SFSh6vw",
