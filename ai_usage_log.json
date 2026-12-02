@@ -2193,5 +2193,67 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-02T20:53:32.895671+00:00",
+    "calls": 8,
+    "input_tokens": 16961,
+    "output_tokens": 25400,
+    "cached_tokens": 0,
+    "total_tokens": 42361,
+    "cost_usd": 0.02066,
+    "cost_eur": 0.01901,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 3,
+        "in_tokens": 8077,
+        "out_tokens": 18494,
+        "cached_tokens": 0,
+        "total_tokens": 26571,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 231,
+        "out_tokens": 1596,
+        "cached_tokens": 0,
+        "total_tokens": 1827,
+        "cost_usd": 0.02066,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01901
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 3,
+        "in_tokens": 7924,
+        "out_tokens": 4914,
+        "cached_tokens": 0,
+        "total_tokens": 12838,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 1,
+        "in_tokens": 729,
+        "out_tokens": 396,
+        "cached_tokens": 0,
+        "total_tokens": 1125,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]
