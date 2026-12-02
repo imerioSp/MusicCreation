@@ -1288,15 +1288,15 @@
   },
   {
     "id": "u_1796184600_6",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "MutuiOnline.it",
     "sender_email": "news@news.mutuionline.it",
     "sample_subject": "Mutui online: è il momento di valutare le alternative",
     "reason": "Fintech/mutui promozionale non operativo",
-    "unsubscribe_url": "https://t.segugio.it/unsubscription_form/segugio/default/5016427/01a2310c-d7b9-70e9-8ffa-4a1a1966e954/1260882298",
-    "unsubscribe_mailto": "mailto:m4-segugio-5016427-580309065@news.mutuionline.it?subject=https://t.segugio.it/unsubscription_form/segugio/default/5016427/01a23 10c-d7b9-70e9-8ffa-4a1a1966e954/1260882298&body=https://t.segugio.it/unsubscription_form/segugio/default/5016427/01a2310c-d7b9-70e9-8ffa-4a1a1966e954/1260882298",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
