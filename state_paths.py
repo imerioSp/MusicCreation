@@ -5,6 +5,9 @@ I file di stato restano nella radice del repository per compatibilità: senza
 ``STATE_DIR`` (es. ``STATE_DIR=state``) tutti i moduli risolvono i percorsi
 nella cartella indicata, così la futura migrazione a ``state/`` non richiederà
 modifiche ai singoli file.
+
+Scelta di progetto attuale: la migrazione a ``state/`` è intenzionalmente
+rinviata e il default resta la radice; nessun workflow imposta ``STATE_DIR``.
 """
 
 from __future__ import annotations

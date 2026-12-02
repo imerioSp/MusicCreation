@@ -923,5 +923,80 @@
     "selected_option": "A",
     "selected_label": "Percorsi configurabili",
     "applied_at": "2026-11-28T12:44:48.289214+00:00"
+  },
+  {
+    "id": "oc_1796163192_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-01T22:13:12.074260+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Estrarre handler da vercel_bot/api/webhook.py in sottomoduli",
+    "context": "webhook.py (1346 righe) e extra_commands.py (1019 righe) concentrano routing, comandi e callback Telegram; l'estrazione ridurrebbe complessità ma tocca il runtime Vercel.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrazione incrementale helper",
+        "description": "Spostare solo funzioni pure/handler in moduli api/*.py lasciando webhook.py come router; basso rischio e testabile."
+      },
+      {
+        "key": "B",
+        "label": "Split completo in package handler",
+        "description": "Riorganizzare tutti i comandi in un package dedicato; più pulito ma alto rischio di regressioni Vercel."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Estrazione incrementale helper",
+    "applied_at": "2026-12-01T22:15:01.237729+00:00"
+  },
+  {
+    "id": "oc_1796163192_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-01T22:13:12.074260+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Migrare i JSON di stato runtime nella cartella state/",
+    "context": "state_paths.py supporta già STATE_DIR e 25 file JSON vivono in root; la migrazione ridurrebbe il rumore in radice ma impatta workflow e orchestratore.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Stato in root (STATE_DIR)",
+        "description": "Nessun rischio: si continua a usare state_path, migrazione rinviabile quando i workflow saranno pronti."
+      },
+      {
+        "key": "B",
+        "label": "Spostare tutto in state/",
+        "description": "Radice più pulita ma richiede aggiornare workflow, Vercel e tutti i riferimenti ai path."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Stato in root (STATE_DIR)",
+    "applied_at": "2026-12-01T22:15:57.022328+00:00"
+  },
+  {
+    "id": "oc_1796163192_3",
+    "status": "auto_applied",
+    "created_at": "2026-12-01T22:13:12.074260+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Alleggerire opencode_reviewer.py estraendo utility pure",
+    "context": "opencode_reviewer.py ha 2001 righe con parsing/stato/report mescolati; estrarre helper puri riduce il monolite senza cambiare gli entrypoint dei workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Helper in opencode_review_utils",
+        "description": "Spostare parsing e validazione report nel modulo utility già esistente; basso rischio e test già presenti."
+      },
+      {
+        "key": "B",
+        "label": "Creare package review dedicato",
+        "description": "Dividere reviewer in più moduli sotto review/; migliore separazione ma richiede aggiornare import e test."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Helper in opencode_review_utils",
+    "applied_at": "2026-12-01T22:17:50.472465+00:00"
   }
 ]

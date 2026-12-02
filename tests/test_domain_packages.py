@@ -169,6 +169,23 @@ class TestGmailParsing(unittest.TestCase):
         self.assertEqual(candidates[0]["sender_email"], "n1@s.com")
         self.assertEqual(candidates[0]["count_24h"], 2)
 
+    def test_collect_unsubscribe_candidates_normalizes_decided_key(self):
+        emails = [{
+            "account": " A@X.com ",
+            "sender_email": " n1@s.com ",
+            "unsubscribe_info": {"unsubscribe_url": "u"},
+        }]
+        pending = [{"account": "a@x.com", "sender_email": "n1@s.com", "status": "kept"}]
+        self.assertEqual(gmail_parsing.collect_unsubscribe_candidates(emails, pending), [])
+
+    def test_collect_unsubscribe_candidates_handles_none_fields(self):
+        emails = [
+            {"account": None, "sender_email": "a@s.com", "unsubscribe_info": {"unsubscribe_url": "u"}},
+            {"account": "a@x.com", "sender_email": None, "unsubscribe_info": {"unsubscribe_url": "u"}},
+        ]
+        pending = [{"account": None, "sender_email": None, "status": "kept"}]
+        self.assertEqual(gmail_parsing.collect_unsubscribe_candidates(emails, pending), [])
+
     def test_find_pdf_for_billing_item_picks_best_match(self):
         emails = [
             {
@@ -189,6 +206,18 @@ class TestGmailParsing(unittest.TestCase):
         )
         self.assertIsNotNone(match)
         self.assertEqual(match[1]["filename"], "fattura.pdf")
+
+    def test_find_pdf_for_billing_item_handles_none_fields(self):
+        emails = [{
+            "account": None,
+            "from": "Vodafone <billing@vodafone.it>",
+            "subject": "Fattura",
+            "attachments": [{"filename": None, "mime_type": "application/pdf"}],
+        }]
+        match = gmail_parsing.find_pdf_for_billing_item(
+            {"account": "", "service": "Fattura Vodafone"}, emails
+        )
+        self.assertIsNotNone(match)
 
 
 class TestGmailTelegram(unittest.TestCase):

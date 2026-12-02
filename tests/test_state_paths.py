@@ -24,6 +24,26 @@ class TestStatePaths(unittest.TestCase):
             self.assertEqual(state_paths.HISTORY_FILE, "history.json")
             self.assertEqual(state_paths.PENDING_EMAILS_FILE, "pending_emails.json")
 
+    def test_missing_env_var_keeps_state_in_repository_root(self):
+        env = {k: v for k, v in os.environ.items() if k != "STATE_DIR"}
+        with patch.dict(os.environ, env, clear=True):
+            self.assertEqual(state_paths.get_state_dir(), Path("."))
+            for name in state_paths.STATE_FILE_NAMES:
+                with self.subTest(file=name):
+                    self.assertEqual(state_paths.state_path(name), name)
+                    self.assertFalse(
+                        state_paths.state_path(name).startswith("state/"),
+                        f"{name} non deve migrare in state/ (migrazione rinviata)",
+                    )
+
+    def test_no_workflow_forces_state_dir_migration(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        workflows = repo_root / ".github" / "workflows"
+        self.assertTrue(workflows.is_dir())
+        for wf in sorted(workflows.glob("*.yml")):
+            with self.subTest(workflow=wf.name):
+                self.assertNotIn("STATE_DIR", wf.read_text(encoding="utf-8"))
+
     def test_state_dir_env_relocates_paths(self):
         with patch.dict(os.environ, {"STATE_DIR": "state"}, clear=False):
             self.assertEqual(state_paths.get_state_dir(), Path("state"))

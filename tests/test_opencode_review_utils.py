@@ -98,6 +98,57 @@ class TestReviewReportParsing(unittest.TestCase):
         self.assertEqual(prop["recommended"], "A")
         self.assertEqual(len(prop["options"][0]["description"]), 220)
 
+    def test_normalize_uses_custom_default_without_mutating_it(self):
+        custom_default = {
+            "summary_it": "Fallback custom",
+            "applied_fixes": [],
+            "structure_findings": [],
+            "tests_reviewed": "",
+            "decision_proposals": [],
+        }
+        parsed = utils.normalize_review_report(None, default=custom_default)
+        self.assertEqual(parsed, custom_default)
+        self.assertIsNot(parsed, custom_default)
+        parsed["applied_fixes"].append("mutato")
+        self.assertEqual(custom_default["applied_fixes"], [])
+
+    def test_parse_review_report_prefers_file_and_falls_back_to_stdout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "report.json"
+            report.write_text(
+                '{"summary_it": "Dal file", "structure_findings": ["Fix struttura"]}',
+                encoding="utf-8",
+            )
+            parsed = utils.parse_review_report('{"summary_it": "Dallo stdout"}', report_file=str(report))
+            self.assertEqual(parsed["summary_it"], "Dal file")
+            self.assertEqual(parsed["structure_findings"], ["Fix struttura"])
+
+            missing = Path(tmp) / "missing.json"
+            parsed = utils.parse_review_report(
+                'output\n{"summary_it": "Dallo stdout", "tests_reviewed": "OK"}',
+                report_file=str(missing),
+            )
+            self.assertEqual(parsed["summary_it"], "Dallo stdout")
+            self.assertEqual(parsed["tests_reviewed"], "OK")
+
+    def test_parse_review_report_tolerates_corrupt_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "report.json"
+            report.write_text("{json rotto", encoding="utf-8")
+            parsed = utils.parse_review_report(
+                '{"summary_it": "Recuperato da stdout"}', report_file=str(report)
+            )
+        self.assertEqual(parsed["summary_it"], "Recuperato da stdout")
+
+    def test_review_package_reexports_canonical_report_helpers(self):
+        from review import parsing as review_parsing
+
+        self.assertEqual(review_parsing.DEFAULT_REPORT_FILE, utils.DEFAULT_REPORT_FILE)
+        self.assertIs(review_parsing.extract_report_json, utils.extract_report_json)
+        self.assertIs(review_parsing.normalize_review_report, utils.normalize_review_report)
+        self.assertIs(review_parsing.parse_review_report, utils.parse_review_report)
+        self.assertEqual(review_parsing.DEFAULT_REPORT, utils.default_review_report())
+
 
 class TestDiffFormatting(unittest.TestCase):
     def test_commit_touched_files_deduplicates_in_order(self):
