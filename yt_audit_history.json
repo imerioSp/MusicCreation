@@ -1286,5 +1286,21 @@
     "views_before": 0,
     "views_per_day_before": 0.0,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1796236249_mCcFSkgImT0",
+    "kind": "video",
+    "channel": "itphonk",
+    "video_id": "mCcFSkgImT0",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config",
+      "Copertina"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-12-02T21:59:51.154162+00:00",
+    "views_before": 0,
+    "views_per_day_before": 0.0,
+    "evaluated": false
   }
 ]

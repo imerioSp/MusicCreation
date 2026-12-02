@@ -12626,10 +12626,10 @@
     "batch_id": "b1796236249",
     "channel": "itphonk",
     "video_id": "mCcFSkgImT0",
-    "status": "approved_all",
+    "status": "applied_all",
     "prompt_version": 13,
     "created_at": "2026-12-02T18:34:41.434569+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1796236249_mCcFSkgImT0.jpg",
+    "preview_thumb_path": null,
     "current": {
       "channel": "itphonk",
       "video_id": "mCcFSkgImT0",
@@ -12705,7 +12705,8 @@
       "thumbnail_badge": "ITPHONK",
       "pinned_comment": "Quale parte del drop ti fa esplodere di più? 🎧🔥"
     },
-    "saved_at": "2026-12-02T18:34:41.446140+00:00"
+    "saved_at": "2026-12-02T18:34:41.446140+00:00",
+    "applied_at": "2026-12-02T21:59:51.154140+00:00"
   },
   {
     "id": "b1796236249_oqkNu6lQkiE",
