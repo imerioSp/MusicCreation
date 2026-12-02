@@ -511,7 +511,15 @@
     "genre": "Brazilian Phonk / Funk",
     "market": "Italian",
     "id": "1796075952_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "SsZA4shMCzE",
+      "HJzdKxbCey4"
+    ],
+    "prompt_version": 5,
+    "bpm": 132,
+    "thumbnail_hook": "ALLEGRA! TROPPO FUNK",
+    "yt_published_at": "2026-12-08T18:00:00Z"
   },
   {
     "channel": "spim ai project",
