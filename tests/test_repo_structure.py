@@ -13,6 +13,10 @@ REMOVED_PLACEHOLDERS = (
 
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
 
+TESTS_DIR = REPO_ROOT / "tests"
+IDEAS_TEST_FILE = TESTS_DIR / "test_ideas_performance_and_cache.py"
+MAX_IDEAS_TEST_LINES = 300
+
 MAX_GROUP_EXPRESSION_LENGTH = 200
 FORBIDDEN_FREE_TEXT_INPUTS = (
     "inputs.prompt",
@@ -110,6 +114,24 @@ class TestWorkflowConcurrencyLimits(unittest.TestCase):
                 MAX_GROUP_EXPRESSION_LENGTH,
                 f"concurrency.group troppo lungo in {wf.name}",
             )
+
+
+class TestIdeasTestFileCohesion(unittest.TestCase):
+    """Decisione A: trend, cache e validazione idee restano in un unico file."""
+
+    def test_ideas_domain_tests_live_in_one_file(self):
+        matches = sorted(path.name for path in TESTS_DIR.glob("test_ideas_*.py"))
+        self.assertEqual(matches, [IDEAS_TEST_FILE.name])
+
+    def test_ideas_test_file_stays_under_line_budget(self):
+        self.assertTrue(IDEAS_TEST_FILE.is_file())
+        line_count = len(IDEAS_TEST_FILE.read_text(encoding="utf-8").splitlines())
+        self.assertLessEqual(
+            line_count,
+            MAX_IDEAS_TEST_LINES,
+            f"{IDEAS_TEST_FILE.name} ha {line_count} righe: oltre {MAX_IDEAS_TEST_LINES} "
+            "va rivalutato lo split per dominio",
+        )
 
 
 if __name__ == "__main__":
