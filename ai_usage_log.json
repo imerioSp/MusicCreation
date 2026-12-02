@@ -1865,5 +1865,43 @@
         "cost_eur": 0.046
       }
     }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-12-02T04:12:53.837048+00:00",
+    "calls": 3,
+    "input_tokens": 25004,
+    "output_tokens": 27955,
+    "cached_tokens": 2575,
+    "total_tokens": 52959,
+    "cost_usd": 0.00654,
+    "cost_eur": 0.00602,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 1,
+        "in_tokens": 19422,
+        "out_tokens": 17969,
+        "cached_tokens": 0,
+        "total_tokens": 37391,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 5582,
+        "out_tokens": 9986,
+        "cached_tokens": 2575,
+        "total_tokens": 15568,
+        "cost_usd": 0.00654,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00602
+      }
+    }
   }
 ]
