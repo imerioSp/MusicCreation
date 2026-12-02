@@ -89,6 +89,23 @@ class TestSubscriptionsTracker(unittest.TestCase):
         self.assertEqual(subs[0]["next_renewal_date"], "2026-12-15")
         self.assertEqual(subs[0]["last_alerted_for"], "")
 
+    def test_normalize_frequency_mappa_casing_e_sinonimi(self):
+        self.assertEqual(st.normalize_frequency("Monthly"), "monthly")
+        self.assertEqual(st.normalize_frequency("  MENSILE  "), "monthly")
+        self.assertEqual(st.normalize_frequency("mese"), "monthly")
+        self.assertEqual(st.normalize_frequency("30d"), "monthly")
+        self.assertEqual(st.normalize_frequency("Yearly"), "yearly")
+        self.assertEqual(st.normalize_frequency("ANNUO"), "yearly")
+        self.assertEqual(st.normalize_frequency("12m"), "yearly")
+        self.assertEqual(st.normalize_frequency("Quarterly"), "quarterly")
+        self.assertEqual(st.normalize_frequency("trimestrale"), "quarterly")
+        self.assertEqual(st.normalize_frequency("3m"), "quarterly")
+        self.assertEqual(st.normalize_frequency("Weekly"), "weekly")
+        self.assertEqual(st.normalize_frequency("settimanale"), "weekly")
+        self.assertEqual(st.normalize_frequency(""), "one_off")
+        self.assertEqual(st.normalize_frequency(None), "one_off")
+        self.assertEqual(st.normalize_frequency("sconosciuto"), "one_off")
+
     def test_legacy_capitalized_yearly_frequency_is_not_advanced_monthly(self):
         subs = [{
             "id": "s_y",
