@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 import requests
 import trend_sources
-from core_utils import atomic_write_json
+from core_utils import atomic_write_json, upsert_json_list_record
 from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from google import genai
@@ -281,48 +281,30 @@ def send_to_telegram(idea):
     r.raise_for_status()
 
 
+def _match_idea(cur: dict, rec: dict) -> bool:
+    iid = str(rec.get("id") or "").strip()
+    if iid and str(cur.get("id") or "").strip() == iid:
+        return True
+    title = str(rec.get("title") or "").strip().lower()
+    return bool(
+        title
+        and str(cur.get("title") or "").strip().lower() == title
+        and str(cur.get("status") or "") == "proposed"
+    )
+
+
 def save_idea_incremental(
     idea: dict,
     *,
     history_file: str | Path | None = None,
 ) -> dict:
     """Salva o aggiorna immediatamente una singola idea in history.json."""
-    if not isinstance(idea, dict):
-        return {}
-    target = Path(history_file or HISTORY_FILE)
-    items: list = []
-    if target.is_file():
-        try:
-            raw = json.loads(target.read_text(encoding="utf-8"))
-            if isinstance(raw, list):
-                items = [x for x in raw if isinstance(x, dict)]
-        except Exception:
-            items = []
-
-    rec = dict(idea)
-    rec.setdefault("status", "proposed")
-    iid = str(rec.get("id") or "").strip()
-    title = str(rec.get("title") or "").strip().lower()
-
-    idx_match = -1
-    for i, cur in enumerate(items):
-        if iid and str(cur.get("id") or "").strip() == iid:
-            idx_match = i
-            break
-        if title and str(cur.get("title") or "").strip().lower() == title and str(cur.get("status") or "") == "proposed":
-            idx_match = i
-            break
-
-    if idx_match >= 0:
-        merged = dict(items[idx_match])
-        merged.update(rec)
-        items[idx_match] = merged
-        rec = merged
-    else:
-        items.append(rec)
-
-    atomic_write_json(target, items)
-    return rec
+    return upsert_json_list_record(
+        Path(history_file or HISTORY_FILE),
+        idea,
+        defaults={"status": "proposed"},
+        match_fn=_match_idea,
+    )
 
 
 def main():

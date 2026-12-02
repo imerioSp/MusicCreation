@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T13:55:09.881095+00:00",
+  "updated_at": "2026-12-02T13:58:10.312138+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -83,13 +83,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/iceman-free",
-      "runs": 4,
-      "ok_runs": 3,
+      "runs": 5,
+      "ok_runs": 4,
       "schema_failures": 0,
       "quality_rejections": 1,
-      "avg_quality": 69.0,
-      "avg_latency_s": 191.59,
-      "last_used_at": "2026-12-02T13:55:09.881095+00:00",
+      "avg_quality": 75.7,
+      "avg_latency_s": 185.22,
+      "last_used_at": "2026-12-02T13:58:10.312138+00:00",
       "last_error_at": "2026-12-01T07:34:33.220459+00:00"
     },
     "code_review|opencode_free|opencode/mimo-v2.6-flash-free": {
@@ -329,13 +329,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "opencode/iceman-free",
-      "runs": 4,
-      "avg_quality": 69.0,
+      "runs": 5,
+      "avg_quality": 75.7,
       "schema_failures": 0,
       "low_quality_runs": 1,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T13:55:09.881095+00:00",
+      "last_used_at": "2026-12-02T13:58:10.312138+00:00",
       "last_issues": []
     },
     "image_gen|gemini_media|gemini-3.1-flash-lite-image": {
@@ -1611,6 +1611,21 @@
       "ok": true,
       "quality_score": 88.0,
       "latency_s": 201.1,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T13:58:10.312138+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/iceman-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 173.4,
       "issues": [],
       "fallback_from": ""
     }

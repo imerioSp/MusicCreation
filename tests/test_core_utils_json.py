@@ -55,6 +55,35 @@ class TestCoreUtilsJsonHelpers(unittest.TestCase):
                 self.assertIs(module.load_json, cu.load_json)
                 self.assertIs(module.save_json, cu.save_json)
 
+    def test_upsert_json_list_record_insert_update_and_no_duplicate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "items.json"
+            rec1 = {"id": "1", "status": "pending", "value": 1}
+            out1 = cu.upsert_json_list_record(
+                target, rec1, defaults={"status": "pending"}, match_fn=lambda c, r: c.get("id") == r.get("id")
+            )
+            self.assertEqual(out1["id"], "1")
+            out2 = cu.upsert_json_list_record(
+                target, {"id": "1", "status": "applied"}, defaults={"status": "pending"}, match_fn=lambda c, r: c.get("id") == r.get("id")
+            )
+            self.assertEqual(out2["status"], "applied")
+            self.assertEqual(out2["value"], 1)
+            rows = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["status"], "applied")
+
+    def test_upsert_json_list_record_invalid_input_and_corrupt_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "items.json"
+            target.write_text("{broken", encoding="utf-8")
+            self.assertEqual(cu.upsert_json_list_record(target, "not-a-dict"), {})
+            out = cu.upsert_json_list_record(
+                target, {"id": "x"}, defaults={"status": "pending"}, match_fn=lambda c, r: c.get("id") == r.get("id")
+            )
+            self.assertEqual(out["status"], "pending")
+            rows = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(len(rows), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -64,6 +64,53 @@ def save_json(path: str | os.PathLike, data) -> None:
     atomic_write_json(path, data)
 
 
+def upsert_json_list_record(
+    path: str | os.PathLike,
+    record: dict,
+    *,
+    defaults: dict | None = None,
+    match_fn=None,
+) -> dict:
+    """Upsert atomico di un record in un file JSON contenente una lista di dict.
+
+    Carica la lista in modo safe, applica defaults mancanti, cerca un match con
+    `match_fn(existing_item, rec)`; se trovato fa merge (existing sovrascritto da rec),
+    altrimenti appende. Scrive atomicamente e restituisce il record risultante.
+    """
+    if not isinstance(record, dict):
+        return {}
+    p = Path(path)
+    existing = load_json_safe(p, [])
+    if not isinstance(existing, list):
+        existing = []
+    existing = [x for x in existing if isinstance(x, dict)]
+
+    rec = dict(record)
+    for k, v in (defaults or {}).items():
+        rec.setdefault(k, v)
+
+    match_idx = -1
+    if callable(match_fn):
+        for idx, cur in enumerate(existing):
+            try:
+                if match_fn(cur, rec):
+                    match_idx = idx
+                    break
+            except Exception:
+                continue
+
+    if match_idx >= 0:
+        merged = dict(existing[match_idx])
+        merged.update(rec)
+        existing[match_idx] = merged
+        rec = merged
+    else:
+        existing.append(rec)
+
+    atomic_write_json(p, existing)
+    return rec
+
+
 def atomic_write_json(path: str | os.PathLike, data) -> None:
     """Scrive un JSON in modo atomico (temp file + fsync + os.replace) per evitare corruzioni parziali."""
     target = Path(path)

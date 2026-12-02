@@ -20,7 +20,7 @@ import requests
 
 import notify_buffer as nb
 import smart_scheduler
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import atomic_write_json, load_json_safe, upsert_json_list_record
 from state_paths import state_path
 
 PROPOSALS_FILE = state_path("drive_social_proposals.json")
@@ -353,50 +353,33 @@ def _compute_social_slots(
     }
 
 
+def _match_drive_proposal(cur: dict, rec: dict) -> bool:
+    pid = str(rec.get("proposal_id") or rec.get("id") or "").strip()
+    cur_pid = str(cur.get("proposal_id") or cur.get("id") or "").strip()
+    if pid and cur_pid == pid:
+        return True
+    ch = str(rec.get("channel") or "").strip().lower()
+    vid = str(rec.get("video_id") or "").strip()
+    return bool(
+        ch
+        and vid
+        and str(cur.get("channel") or "").strip().lower() == ch
+        and str(cur.get("video_id") or "").strip() == vid
+    )
+
+
 def save_drive_proposal_incremental(
     proposal: dict,
     *,
     proposals_file: str | Path = PROPOSALS_FILE,
 ) -> dict:
     """Salva o aggiorna immediatamente una singola proposta su disco in modo atomico."""
-    if not isinstance(proposal, dict):
-        return {}
-    p_path = Path(proposals_file)
-    existing: list = []
-    if p_path.is_file():
-        try:
-            raw = json.loads(p_path.read_text(encoding="utf-8"))
-            if isinstance(raw, list):
-                existing = [x for x in raw if isinstance(x, dict)]
-        except Exception:
-            existing = []
-
-    rec = dict(proposal)
-    rec.setdefault("status", "pending")
-    pid = str(rec.get("proposal_id") or rec.get("id") or "").strip()
-    ch = str(rec.get("channel") or "").strip().lower()
-    vid = str(rec.get("video_id") or "").strip()
-
-    match_idx = -1
-    for idx, cur in enumerate(existing):
-        cur_pid = str(cur.get("proposal_id") or cur.get("id") or "").strip()
-        if pid and cur_pid == pid:
-            match_idx = idx
-            break
-        if ch and vid and str(cur.get("channel") or "").strip().lower() == ch and str(cur.get("video_id") or "").strip() == vid:
-            match_idx = idx
-            break
-
-    if match_idx >= 0:
-        merged = dict(existing[match_idx])
-        merged.update(rec)
-        existing[match_idx] = merged
-        rec = merged
-    else:
-        existing.append(rec)
-
-    atomic_write_json(p_path, existing)
-    return rec
+    return upsert_json_list_record(
+        Path(proposals_file),
+        proposal,
+        defaults={"status": "pending"},
+        match_fn=_match_drive_proposal,
+    )
 
 
 def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
