@@ -231,9 +231,25 @@
     "steps": {
       "youtube_synced": false,
       "buffer_instagram": false,
+      "buffer_threads": true,
+      "curators_proposed": true
+    }
+  },
+  "spim::palm_coast_drift": {
+    "title": "Palm Coast Drift",
+    "artist": "spim ai project",
+    "spotify_url": "",
+    "track_count": 1,
+    "stores": [
+      "amazon"
+    ],
+    "promo_card": null,
+    "detected_at": 1796184607,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
       "buffer_threads": false,
       "curators_proposed": false
-    },
-    "last_error": "curators: Chiamata Gemini fallita dopo 3 tentativi: 402 RESOURCE_EXHAUSTED. {'error': {'code': 402, 'message': 'Your prepayment cr"
+    }
   }
 }
