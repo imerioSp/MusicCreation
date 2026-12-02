@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T16:41:29.796110+00:00",
+  "updated_at": "2026-12-02T16:42:09.778685+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -226,13 +226,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "runs": 2,
-      "ok_runs": 2,
+      "runs": 3,
+      "ok_runs": 3,
       "schema_failures": 0,
       "quality_rejections": 0,
-      "avg_quality": 92.0,
-      "avg_latency_s": 71.0,
-      "last_used_at": "2026-12-02T16:41:29.796110+00:00",
+      "avg_quality": 93.3,
+      "avg_latency_s": 58.3,
+      "last_used_at": "2026-12-02T16:42:09.778685+00:00",
       "last_error_at": ""
     }
   },
@@ -486,13 +486,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "runs": 2,
-      "avg_quality": 92.0,
+      "runs": 3,
+      "avg_quality": 93.3,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T16:41:29.796110+00:00",
+      "last_used_at": "2026-12-02T16:42:09.778685+00:00",
       "last_issues": []
     }
   },
@@ -1809,6 +1809,21 @@
       "ok": true,
       "quality_score": 88.0,
       "latency_s": 84.3,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T16:42:09.778685+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/nemotron-3.5-super-vl-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 32.9,
       "issues": [],
       "fallback_from": ""
     }
