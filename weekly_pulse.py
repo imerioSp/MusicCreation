@@ -37,25 +37,44 @@ def _load_json(path: str, default):
         return default
 
 
+def _as_list(value) -> list:
+    """Garantisce una lista: uno stato JSON corrotto (dict/None) non deve rompere il pulse."""
+    return value if isinstance(value, list) else []
+
+
+def _safe_int(value, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_float(value, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def _sub_monthly_eur(sub: dict) -> float:
     """Wrapper retrocompatibile: usa l'unica implementazione in subscriptions_tracker."""
     return subscriptions_tracker.monthly_cost_eur(sub)
 
 
 def build_weekly_pulse_html() -> str:
-    history = _load_json(HISTORY_FILE, [])
+    history = _as_list(_load_json(HISTORY_FILE, []))
     p_music = _load_json(PROMPTS_FILE, {})
     p_gmail = _load_json(GMAIL_PROMPTS_FILE, {})
     p_yt = _load_json(YT_AUDIT_PROMPTS_FILE, {})
-    yt_hist = _load_json(YT_AUDIT_HISTORY_FILE, [])
-    curators = _load_json(CURATORS_HISTORY_FILE, [])
-    p_mails = _load_json(PENDING_EMAILS_FILE, [])
-    p_unsubs = _load_json(PENDING_UNSUBS_FILE, [])
-    subs = _load_json(SUBSCRIPTIONS_FILE, [])
-    p_pl = _load_json(YT_PLAYLIST_PROPOSALS_FILE, [])
-    p_reps = _load_json(PENDING_REPLIES_FILE, [])
+    yt_hist = _as_list(_load_json(YT_AUDIT_HISTORY_FILE, []))
+    curators = _as_list(_load_json(CURATORS_HISTORY_FILE, []))
+    p_mails = _as_list(_load_json(PENDING_EMAILS_FILE, []))
+    p_unsubs = _as_list(_load_json(PENDING_UNSUBS_FILE, []))
+    subs = _as_list(_load_json(SUBSCRIPTIONS_FILE, []))
+    p_pl = _as_list(_load_json(YT_PLAYLIST_PROPOSALS_FILE, []))
+    p_reps = _as_list(_load_json(PENDING_REPLIES_FILE, []))
     p_social = _load_json(SOCIAL_AUDIT_PROMPTS_FILE, {})
-    p_soc_props = _load_json(SOCIAL_AUDIT_PROPOSALS_FILE, [])
+    p_soc_props = _as_list(_load_json(SOCIAL_AUDIT_PROPOSALS_FILE, []))
     sched_prof = _load_json(SCHEDULER_PROFILE_FILE, {})
 
     now_str = datetime.now(timezone.utc).strftime("%d/%m/%Y")
@@ -64,9 +83,11 @@ def build_weekly_pulse_html() -> str:
     # 1) Top brani YouTube
     scored_tracks = [
         h for h in history
-        if isinstance(h.get("yt_stats"), dict) and int(h["yt_stats"].get("views", 0)) > 0
+        if isinstance(h, dict)
+        and isinstance(h.get("yt_stats"), dict)
+        and _safe_int(h["yt_stats"].get("views", 0)) > 0
     ]
-    scored_tracks.sort(key=lambda x: float(x["yt_stats"].get("score", 0.0)), reverse=True)
+    scored_tracks.sort(key=lambda x: _safe_float(x["yt_stats"].get("score", 0.0)), reverse=True)
     lines.append("<b>🏆 Top Brani (Score Normalizzato)</b>")
     if scored_tracks:
         for t in scored_tracks[:3]:
@@ -74,7 +95,7 @@ def build_weekly_pulse_html() -> str:
             title = html.escape(str(t.get("title", "Senza titolo"))[:38])
             ch = html.escape(str(t.get("channel", "")))
             lines.append(
-                f"• <b>{title}</b> (<i>{ch}</i>): {int(st.get('views', 0))} views • score <b>{st.get('score', 0)}</b>"
+                f"• <b>{title}</b> (<i>{ch}</i>): {_safe_int(st.get('views', 0))} views • score <b>{st.get('score', 0)}</b>"
             )
     else:
         lines.append("• <i>Nessuna statistica YouTube ancora aggregata.</i>")
@@ -93,12 +114,12 @@ def build_weekly_pulse_html() -> str:
     )
 
     # 3) CRM Curatori + Risposte commenti + Coda in attesa
-    pos_c = sum(1 for c in curators if c.get("reply_outcome") in ("positive_added", "needs_assets"))
-    neg_c = sum(1 for c in curators if c.get("reply_outcome") in ("rejected", "paid_pitch_scam"))
-    pend_m = sum(1 for m in p_mails if m.get("status") == "pending")
-    pend_u = sum(1 for u in p_unsubs if u.get("status") == "pending")
-    pend_r = sum(1 for r in p_reps if r.get("status") == "pending")
-    pend_pl = sum(1 for pl in p_pl if pl.get("status") == "pending")
+    pos_c = sum(1 for c in curators if isinstance(c, dict) and c.get("reply_outcome") in ("positive_added", "needs_assets"))
+    neg_c = sum(1 for c in curators if isinstance(c, dict) and c.get("reply_outcome") in ("rejected", "paid_pitch_scam"))
+    pend_m = sum(1 for m in p_mails if isinstance(m, dict) and m.get("status") == "pending")
+    pend_u = sum(1 for u in p_unsubs if isinstance(u, dict) and u.get("status") == "pending")
+    pend_r = sum(1 for r in p_reps if isinstance(r, dict) and r.get("status") == "pending")
+    pend_pl = sum(1 for pl in p_pl if isinstance(pl, dict) and pl.get("status") == "pending")
     pend_soc = sum(1 for sp in p_soc_props if isinstance(sp, dict) and sp.get("status") == "pending")
     lines.append(
         f"\n<b>🎧 CRM Curatori &amp; Community</b>\n"
@@ -107,7 +128,7 @@ def build_weekly_pulse_html() -> str:
     )
 
     # 4) Abbonamenti & scadenze
-    active_subs = [s for s in subs if s.get("status") == "active"]
+    active_subs = [s for s in subs if isinstance(s, dict) and s.get("status") == "active"]
     tot_m = round(sum(_sub_monthly_eur(s) for s in active_subs), 2)
     tot_y = round(tot_m * 12.0, 2)
     next_subs = sorted(active_subs, key=lambda x: x.get("next_renewal_date") or "9999-12-31")[:2]

@@ -47,6 +47,26 @@ class TestWeeklyPulse(unittest.TestCase):
             self.assertIn("39.90 €/mese", out)
             self.assertIn("1 positivi/asset, 1 rifiuti/pay-to-play", out)
 
+    def test_build_weekly_pulse_tolerates_corrupt_state_and_string_metrics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            h_file = os.path.join(tmp, "history.json")
+            sub_file = os.path.join(tmp, "subscriptions.json")
+            with open(h_file, "w", encoding="utf-8") as f:
+                json.dump([
+                    {"title": "Brano", "channel": "spim", "yt_stats": {"views": "4200", "score": "310.5"}},
+                    {"title": "Senza stats"},
+                ], f)
+            # Stato corrotto: un dict al posto di una lista non deve rompere il pulse.
+            with open(sub_file, "w", encoding="utf-8") as f:
+                json.dump({"non": "una lista"}, f)
+
+            with patch.object(wp, "HISTORY_FILE", h_file), \
+                 patch.object(wp, "SUBSCRIPTIONS_FILE", sub_file):
+                out = wp.build_weekly_pulse_html()
+
+            self.assertIn("4200 views", out)
+            self.assertIn("Abbonamenti Attivi (0)", out)
+
 
 if __name__ == "__main__":
     unittest.main()
