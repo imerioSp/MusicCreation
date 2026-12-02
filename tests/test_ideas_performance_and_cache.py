@@ -84,7 +84,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
         def _mixed_get(url, headers=None, timeout=6):
             if "us" in urlparse(url).path.lower().split("/"):
                 time.sleep(0.25)
-            if str(urlparse(url).hostname or "").endswith("marketingtools.apple.com"):
+            if (urlparse(url).hostname or "").lower() == "marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={"feed": {"results": [{"name": "Fast Hit", "artistName": "DJ"}]}},
