@@ -31,7 +31,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _fake_get(url, headers=None, timeout=6):
             calls["n"] += 1
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            if urlparse(url).hostname == "rss.marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={
@@ -85,7 +85,7 @@ class TestIdeasPerformanceAndCache(unittest.TestCase):
 
         def _fake_get(url, headers=None, timeout=6):
             calls["n"] += 1
-            if urlparse(url).hostname == "marketingtools.apple.com":
+            if urlparse(url).hostname == "rss.marketingtools.apple.com":
                 return _DummyResp(
                     200,
                     json_data={
