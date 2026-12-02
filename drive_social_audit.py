@@ -17,11 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import requests
-
 import notify_buffer as nb
 import smart_scheduler
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
 from state_paths import state_path
 
 PROPOSALS_FILE = state_path("drive_social_proposals.json")
@@ -290,22 +288,7 @@ def _detect_yt_channels_ready() -> set[str]:
 
 
 def _send_telegram(text: str, reply_markup: dict | None = None) -> None:
-    tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
-    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not tok or not chat:
-        return
-    payload: dict[str, Any] = {
-        "chat_id": chat,
-        "text": text,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": True,
-    }
-    if reply_markup:
-        payload["reply_markup"] = reply_markup
-    try:
-        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json=payload, timeout=15)
-    except Exception as exc:
-        print(f"⚠️ Errore invio Telegram: {exc}")
+    send_telegram_resilient(text, reply_markup=reply_markup, log_prefix="DriveSocialAudit")
 
 
 def build_proposal_keyboard(proposal_id: str, eligible: list[str]) -> dict:

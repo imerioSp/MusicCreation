@@ -13,6 +13,9 @@ install_test_env()
 
 import core_utils as cu
 import drive_social_apply
+import drive_social_audit
+import mark_gmail_read
+import optimize_prompts
 import scheduled_posts_apply
 import send_comment_reply
 import social_apply
@@ -75,6 +78,9 @@ class TestModulesUseSharedTelegramHelper(unittest.TestCase):
             scheduled_posts_apply,
             send_comment_reply,
             drive_social_apply,
+            drive_social_audit,
+            mark_gmail_read,
+            optimize_prompts,
             weekly_pulse,
         ):
             with self.subTest(module=module.__name__):
@@ -84,6 +90,25 @@ class TestModulesUseSharedTelegramHelper(unittest.TestCase):
         with patch.object(weekly_pulse, "send_telegram_resilient", return_value=True) as mock_send:
             self.assertTrue(weekly_pulse.send_weekly_pulse_telegram("pulse"))
         mock_send.assert_called_once_with("pulse", log_prefix="WeeklyPulse")
+
+    def test_drive_social_audit_delegates_with_reply_markup(self):
+        markup = {"inline_keyboard": [[{"text": "OK", "callback_data": "x"}]]}
+        with patch.object(drive_social_audit, "send_telegram_resilient", return_value=True) as mock_send:
+            drive_social_audit._send_telegram("ciao", reply_markup=markup)
+        mock_send.assert_called_once_with("ciao", reply_markup=markup, log_prefix="DriveSocialAudit")
+
+    def test_mark_gmail_read_delegates_to_shared_helper(self):
+        with patch.object(mark_gmail_read, "send_telegram_resilient", return_value=True) as mock_send:
+            mark_gmail_read.notify_telegram("ciao")
+        mock_send.assert_called_once_with("ciao", log_prefix="MarkGmailRead")
+
+    def test_optimize_prompts_delegates_and_escapes_summary(self):
+        with patch.object(optimize_prompts, "send_telegram_resilient", return_value=True) as mock_send:
+            optimize_prompts.notify_telegram(3, 5, "<b>ok</b>")
+        text = mock_send.call_args.args[0]
+        self.assertIn("v3", text)
+        self.assertIn("&lt;b&gt;ok&lt;/b&gt;", text)
+        self.assertEqual(mock_send.call_args.kwargs["log_prefix"], "OptimizePrompts")
 
 
 if __name__ == "__main__":
