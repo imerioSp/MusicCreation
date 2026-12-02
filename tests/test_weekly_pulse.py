@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 import weekly_pulse as wp
@@ -66,6 +67,24 @@ class TestWeeklyPulse(unittest.TestCase):
 
             self.assertIn("4200 views", out)
             self.assertIn("Abbonamenti Attivi (0)", out)
+
+    def test_build_weekly_pulse_tolerates_non_numeric_ai_costs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ai_file = os.path.join(tmp, "ai_usage_log.json")
+            with open(ai_file, "w", encoding="utf-8") as f:
+                json.dump([
+                    {
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "cost_eur": ["non", "numerico"],
+                        "cost_usd": {"x": 1},
+                        "total_tokens": {"y": 2},
+                    }
+                ], f)
+
+            with patch.object(wp, "AI_USAGE_LOG_FILE", ai_file):
+                out = wp.build_weekly_pulse_html()
+
+            self.assertIn("Consumi AI (7gg)", out)
 
 
 if __name__ == "__main__":

@@ -154,11 +154,11 @@ def build_weekly_pulse_html() -> str:
                 if dt.tzinfo is None:
                     dt = dt.replace(tzinfo=timezone.utc)
                 if (now_dt - dt).total_seconds() <= 7 * 86400:
-                    eur_7 += float(entry.get("cost_eur") or 0.0)
-                    usd_7 += float(entry.get("cost_usd") or 0.0)
-                    tok_7 += int(entry.get("total_tokens") or 0)
+                    eur_7 += _safe_float(entry.get("cost_eur"))
+                    usd_7 += _safe_float(entry.get("cost_usd"))
+                    tok_7 += _safe_int(entry.get("total_tokens"))
                     runs_7 += 1
-            except ValueError:
+            except (TypeError, ValueError):
                 continue
         if runs_7 > 0:
             lines.append(
