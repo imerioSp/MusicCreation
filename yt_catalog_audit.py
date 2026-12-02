@@ -1351,6 +1351,9 @@ def main():
         )
 
     for ch, v in selected_videos:
+        if (time.monotonic() - _audit_start_mono) >= _audit_budget_s or _audit_state["saved"] >= _audit_max_props:
+            print(f"[Audit Budget] Limite raggiunto ({_audit_state['saved']}/{_audit_max_props} proposte, {time.monotonic() - _audit_start_mono:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
+            break
         try:
             prop = generate_proposal_for_video(v, prompts_cfg)
             pid = f"{batch_id}_{v['video_id']}"
@@ -1392,7 +1395,7 @@ def main():
             }
             send_proposal_card(record)
             _saved_rec = save_proposal_incremental(record)
-            _audit_saved_count += 1
+            _audit_state["saved"] += 1
             proposals.append(record)
             created.append(record)
             save_json(PROPOSALS_FILE, proposals)
