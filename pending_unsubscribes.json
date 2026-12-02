@@ -1275,15 +1275,15 @@
   },
   {
     "id": "u_1796184600_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "Segugio.it",
     "sender_email": "news@news.segugio.it",
     "sample_subject": "🚗RC Auto: trova il prezzo giusto per te",
     "reason": "Assicurazioni/mobilità promozionale non richiesta",
-    "unsubscribe_url": "https://t.segugio.it/unsubscription_form/segugio/default/5016427/01a2310d-97a8-7d9c-9fdd-c9b96cac95ef/3224659654",
-    "unsubscribe_mailto": "mailto:m4-segugio-5016427-580309065@news.segugio.it?subject=https://t.segugio.it/unsubscription_form/segugio/default/5016427/01a2310d- 97a8-7d9c-9fdd-c9b96cac95ef/3224659654&body=https://t.segugio.it/unsubscription_form/segugio/default/5016427/01a2310d-97a8-7d9c-9fdd-c9b96cac95ef/3224659654",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
