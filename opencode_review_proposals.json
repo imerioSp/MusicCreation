@@ -1023,5 +1023,55 @@
     "selected_option": "A",
     "selected_label": "Mantieni struttura attuale",
     "applied_at": "2026-12-02T22:44:28.324137+00:00"
+  },
+  {
+    "id": "oc_1796252855_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-02T23:07:35.679435+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Consolidare helper Telegram duplicati in un modulo condiviso",
+    "context": "Molti entrypoint (social_apply, scheduled_posts_apply, send_comment_reply, drive_social_apply, weekly_pulse) ridefiniscono notify_tg/_send_telegram con piccole varianti. Duplicazione a basso rischio ma fonte di divergenze.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrarre helper in core_utils",
+        "description": "Unica funzione send_telegram_resilient usata dai moduli; meno duplicazione e fallback HTML coerente. Refactor medio, coperto da test."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere helper locali",
+        "description": "Nessun rischio di regressione ma duplicazione e comportamenti divergenti restano. Zero lavoro immediato."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Estrarre helper in core_utils",
+    "applied_at": "2026-12-02T23:09:49.527195+00:00"
+  },
+  {
+    "id": "oc_1796252855_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-02T23:07:35.679435+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Mantenere wrapper e entrypoint root documentandone il ruolo",
+    "context": "I micro-moduli segnalati come accorpabili (yt_description, gmail/telegram, scheduled_callbacks, wrapper yt_audit) sono usati o intenzionali. Un accorpamento richiederebbe di aggiornare workflow e Vercel.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Mantenere con note nei docstring",
+        "description": "Rischio nullo, preserva import storici e workflow; documenta che i wrapper sono voluti. Scelta consigliata."
+      },
+      {
+        "key": "B",
+        "label": "Accorpare nei package di dominio",
+        "description": "Riduce i file root ma richiede aggiornare import, test e possibili riferimenti nei workflow: rischio più alto."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Mantenere con note nei docstring",
+    "applied_at": "2026-12-02T23:12:42.469241+00:00"
   }
 ]
