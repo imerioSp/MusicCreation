@@ -1314,15 +1314,15 @@
   },
   {
     "id": "u_1796184600_8",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796184600,
     "account": "imerio91@gmail.com",
     "sender_name": "Guido, MyApotecaNatura Community",
     "sender_email": "guido@myapotecanatura.it",
     "sample_subject": "Una nuova routine per prenderci cura della pelle",
     "reason": "Retail farmacia/benessere promozionale",
-    "unsubscribe_url": "https://r.trndsphere.com/unsub2?m=EAAACfNtM0gAAcxQ6hYAAMugAJ0AAYCq16kAAAAAAAY34wBrDnEbQP_PsA4JSCK_gTFKEfwj-QAF8-E&b=003ba18e&e=708133be&x=UEP4Dd6PT-ikuZN_zDjk96h1e4euWQ5991wXReMPNLg",
-    "unsubscribe_mailto": "mailto:unsub-003ba18e.t0qs.0l0zzz67zvwki@bnc3.mailjet.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
