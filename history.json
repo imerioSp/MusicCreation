@@ -648,5 +648,69 @@
     "id": "1796162643_3",
     "status": "approved",
     "quality_rating": "top"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Sei Tu Il Grande Fratello Funk / Phonk",
+    "summary": "Gancio vocale cult riemerso in prima serata durante la finale del Grande Fratello Vip (30 novembre 2026), dove Guendalina Tavassi ha ricreato la celebre battuta 'Sei tu, il Grande Fratello sei tu!', esplosa all'istante nei POV comici e nelle reaction di TikTok Italia. Arrangiamento a 130 BPM in perfetto stile Brazilian Funk / Phonk con kick percussivo da favela, cowbell distorta e vocal chop isterico nei primi 2 secondi, studiato per un'altissima conversione da TikTok/Shorts a Spotify.",
+    "prompt": "Aggressive Brazilian phonk track blended with gritty favela funk rhythm, 130 BPM. Heavy distorted 808 sub-bass, punchy syncopated percussion, classic phonk cowbell melodies, and dark atmosphere. Features an urgent, iconic Italian male/female vocal hook shouting 'Sei tu! Il Grande Fratello sei tu!' starting at second 0, sliced with pitch-shifted vocal chops and relentless club drive.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italian",
+    "trend_window": "2026-11-25..2026-12-02",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Guendalina Tavassi ha ricreato la scena iconica 'Sei tu, il Grande Fratello sei tu!' nella finale del GF Vip del 30 novembre 2026, generando un'ondata di riutilizzi audio e video trend su TikTok Italia.",
+    "id": "1796193340_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Freeze Dried Candy",
+    "summary": "Snack virale di riferimento su TikTok con miliardi di visualizzazioni e una rinnovata ondata di contenuti ASMR e snack-haul documentata a fine novembre 2026. Traccia Eurodance / Meme Dance a 140 BPM con cassa dritta 909, synth gommosi e sound design arricchito da campioni di sgranocchiamento e un hook ritmico ipnotico sul nome esatto del prodotto. Finestra attiva di 3-4 settimane con ottimo potenziale di trazione algoritmica immediata oltre i 1.000 stream organici.",
+    "prompt": "Energetic, hyper-catchy Eurodance and Meme Dance track, 140 BPM. Driving 909 kick drum, bouncy offbeat bassline, bright trance synth stabs, and crunchy ASMR sound effects in the background. Playful female pop vocal chanting the repetitive hook 'Freeze Dried Candy, crunch it, love it, Freeze Dried Candy' right from the intro with an infectious, addictive build-up and drop.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "trend_window": "2026-11-25..2026-12-02",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Il trend 'Freeze-Dried Candy' ha registrato un nuovo picco di engagement su TikTok negli ultimi 7 giorni guidato dal lancio stagionale di dolciumi invernali e tasting video virali.",
+    "id": "1796193340_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Neblina (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua della nuova hit latina di Anuel AA con Ovy On The Drums rilasciata il 26 novembre 2026, posizionatasi nei piani alti delle classifiche Apple Music europee e virale nei trend audio di TikTok. Priorità assoluta agli adattamenti in Italiano ('Nebbia') e Ceco ('Mlha'), mercati dove le versioni AI localizzate vantano saturazione nulla; mercato bonus consigliato a bassissima concorrenza: Polacco. Strategia YouTube: Short con hook comparativo multilingua 0-15s per stimolare i commenti e link diretto alla versione completa con testo a schermo.",
+    "prompt": "Modern Latin dance-pop arrangement, 105 BPM, crisp rhythmic drums, deep warm 808 bass, atmospheric synth pads, and melodic acoustic guitar accents. Expressive vocal melody primed for multilingual lyrical delivery in Italian, Czech, German, French, and English, retaining the melancholic, catchy flow and emotional cadence of the original chorus.",
+    "genre": "Pop / Dance",
+    "market": "Italian",
+    "trend_window": "2026-11-25..2026-12-02",
+    "platforms": [
+      "Apple Music",
+      "TikTok",
+      "Spotify"
+    ],
+    "regions": [
+      "Europa",
+      "USA"
+    ],
+    "evidence": "'Neblina' di Anuel AA & Ovy On The Drums, uscita il 26 novembre 2026, si è imposta tra i brani più ascoltati su Apple Music Europa e nelle playlist virali di TikTok degli ultimi giorni.",
+    "id": "1796193340_3",
+    "status": "proposed"
   }
 ]
