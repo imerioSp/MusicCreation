@@ -16376,5 +16376,88 @@
       "pinned_comment": "Quale palestra o auto useresti per questo drop? Scrivilo nei commenti! 🔥"
     },
     "saved_at": "2026-12-02T18:42:23.791087+00:00"
+  },
+  {
+    "id": "b1796236249_s755HIBOR-o",
+    "batch_id": "b1796236249",
+    "channel": "spim",
+    "video_id": "s755HIBOR-o",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-02T18:43:39.540018+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "spim",
+      "video_id": "s755HIBOR-o",
+      "title": "Sour Patch Kids (Eurodance / Meme Dance) #Shorts",
+      "description": "Sour Patch Kids CRUNCH DROP hits in 3 seconds - the loudest candy-rave Eurodance meme drop of the year.\n142 BPM of sour-then-sweet chaos built for TikTok transitions and candy edits.\n\nThis track loops a hypnotic 8-second 'Sour Patch Kids' chant over hard techno kicks, offbeat saw leads, arcade blips and real candy-wrapper crackle. Perfect for dance challenges, snack edits, and sour-then-sweet transformation transitions. Turn it up, hit record, and let the sugar rush take over.\n\n#SourPatchKids #Eurodance #MemeDance #HardTechno #CandyRave\n\n#Shorts\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n👉 Ascolta il brano completo (16:9): https://youtu.be/oqkNu6lQkiE\n🎵 Altre tracce e versioni su spim ai project — iscriviti e lascia un commento!",
+      "tags": [
+        "CandyCrunch",
+        "CandyRave",
+        "CrunchDrop",
+        "Eurodance",
+        "HardTechno",
+        "MemeDance",
+        "RaveEdit",
+        "SourPatchKids",
+        "SourThenSweet",
+        "TikTokDance"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2026-12-01T07:00:12Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-04T02:00:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/s755HIBOR-o/maxresdefault.jpg?sqp=CKjHwdgG&rs=AOn4CLB3Z2gVfsA0t4cuIeMsluxUvd2RXg",
+      "duration_s": 19,
+      "is_short": true,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza artista e descrizione sopra la piega con troppi hashtag -> Titolo con keyword e artista nei primi 45 caratteri e descrizione sopra la piega ottimizzata aumentano CTR e indicizzazione Shorts.",
+      "new_title": "Sour Patch Kids (Eurodance Meme Dance) – spim ai project #Shorts",
+      "new_description": "Sour Patch Kids Eurodance Meme Dance hit in 3 seconds - the loudest candy-rave meme drop of the year. 142 BPM sour-then-sweet chaos for TikTok transitions and candy edits.\n\nThis track loops a hypnotic 8-second Sour Patch Kids chant over hard techno kicks, offbeat saw leads, arcade blips and real candy-wrapper crackle. Perfect for dance challenges, snack edits, and sour-then-sweet transformation transitions. Turn it up, hit record, and let the sugar rush take over.\n\n👉 Ascolta il brano completo (16:9): https://youtu.be/oqkNu6lQkiE\n🎵 Altre tracce e versioni su spim ai project — iscriviti e lascia un commento!\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#SourPatchKids #Eurodance #MemeDance #HardTechno #Shorts",
+      "new_tags": [
+        "Sour Patch Kids",
+        "Eurodance",
+        "Meme Dance",
+        "Hard Techno",
+        "Candy Rave",
+        "TikTok Dance",
+        "Dance Challenge",
+        "Snack Edit",
+        "Sour Then Sweet",
+        "Crunch Drop",
+        "spim ai project",
+        "AI Music"
+      ],
+      "new_hashtags": [
+        "SourPatchKids",
+        "Eurodance",
+        "MemeDance",
+        "HardTechno",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Which candy flavor should we turn into a Eurodance track next? Comment below!"
+    },
+    "saved_at": "2026-12-02T18:43:39.552554+00:00"
   }
 ]
