@@ -5,6 +5,7 @@ TikTok, Instagram Reels e/o YouTube Shorts, calcola gli slot ottimali (0 token A
 e invia su Telegram proposte interattive con pulsanti 1-tap.
 """
 from __future__ import annotations
+import audit_cooldown
 
 import hashlib
 import html
@@ -319,7 +320,6 @@ def build_proposal_keyboard(proposal_id: str, eligible: list[str]) -> dict:
     row2: list[dict] = []
     if "youtube_short" in eligible:
         row2.append({"text": "📱 Solo YT Short", "callback_data": f"drvpub:{proposal_id}:ytshort"})
-    save_drive_proposal_incremental({"text": "⏭️ Salta", "callback_data": f"drvpub:{proposal_id}:skip"})
     row2.append({"text": "⏭️ Salta", "callback_data": f"drvpub:{proposal_id}:skip"})
     rows = [r for r in (row1, row2) if r]
     return {"inline_keyboard": rows}
@@ -421,6 +421,18 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
         for p in existing_props
         if isinstance(p, dict) and p.get("status") == "pending"
     }
+    recently_modified_keys = (
+        audit_cooldown.extract_modified_ids(
+            existing_props, id_keys=("dedup_key", "video_id", "post_id"), cooldown_days=7.0
+        )
+        | audit_cooldown.extract_modified_ids(
+            history,
+            id_keys=("dedup_key", "video_id", "post_id"),
+            cooldown_days=7.0,
+            require_modified_status=False,
+        )
+        | audit_cooldown.load_cross_audit_modified_ids("social", cooldown_days=7.0)
+    )
     buf_services = _detect_available_buffer_services()
     yt_ready = _detect_yt_channels_ready()
 
@@ -447,7 +459,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
             for cand in cands:
                 if len(new_proposals) >= max_proposals:
                     break
-                if cand["dedup_key"] in pending_keys:
+                if cand["dedup_key"] in pending_keys or cand["dedup_key"] in recently_modified_keys:
                     continue
                 eligible = check_platform_availability(cand, history, buf_services, yt_ready)
                 if not eligible:
@@ -467,6 +479,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 existing_props.append(prop)
                 pending_keys.add(cand["dedup_key"])
                 new_proposals.append(prop)
+                save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
 
                 plat_str = ", ".join(
                     {"tiktok": "TikTok", "instagram": "Instagram Reel", "youtube_short": "YouTube Short"}[p]

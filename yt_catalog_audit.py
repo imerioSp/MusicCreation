@@ -1,3 +1,4 @@
+import audit_cooldown
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 import subprocess
 from pathlib import Path
@@ -70,7 +71,7 @@ MAX_TOTAL_PROPOSALS = int(os.environ.get("MAX_TOTAL_PROPOSALS", "20"))
 MAX_PROPOSALS_PER_CHANNEL = int(os.environ.get("MAX_PROPOSALS_PER_CHANNEL", "10"))
 AUDIT_BUDGET_SECONDS = int(os.environ.get("AUDIT_BUDGET_SECONDS", "900"))
 AUDIT_MAX_PROPOSALS = int(os.environ.get("AUDIT_MAX_PROPOSALS", str(MAX_TOTAL_PROPOSALS)))
-COOLDOWN_DAYS = int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21"))
+COOLDOWN_DAYS = max(7, int(os.environ.get("AUDIT_COOLDOWN_DAYS", "21")))
 EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
@@ -1119,7 +1120,13 @@ def get_recently_proposed_video_ids(proposals: list, cooldown_days: int = PROPOS
         vid = str(p.get("video_id") or "").strip()
         if not vid:
             continue
-        if p.get("status") == "pending" or _exact_days_since(p.get("created_at", "")) < float(cooldown_days):
+        mod_ts = audit_cooldown.extract_record_timestamp(p)
+        min_mod_days = audit_cooldown.get_modified_cooldown_days(cooldown_days)
+        if (
+            p.get("status") == "pending"
+            or _exact_days_since(p.get("created_at", "")) < float(cooldown_days)
+            or (audit_cooldown.is_modified_status(p.get("status")) and _exact_days_since(mod_ts) < min_mod_days)
+        ):
             blocked.add(vid)
     return blocked
 
@@ -1390,7 +1397,11 @@ def main():
     recent_ids = {
         h["video_id"] for h in history if days_since(h.get("applied_at", "")) < COOLDOWN_DAYS
     }
-    pending_ids = get_recently_proposed_video_ids(proposals, cooldown_days=PROPOSAL_COOLDOWN_DAYS)
+    recent_ids |= audit_cooldown.extract_modified_ids(
+        proposals, id_keys=("video_id",), cooldown_days=max(7, COOLDOWN_DAYS)
+    )
+    recent_ids |= audit_cooldown.load_cross_audit_modified_ids("youtube", cooldown_days=7.0)
+    pending_ids = get_recently_proposed_video_ids(proposals, cooldown_days=max(7, PROPOSAL_COOLDOWN_DAYS))
 
     batch_id = f"b{int(time.time())}"
     created = []

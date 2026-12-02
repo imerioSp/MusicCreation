@@ -12,6 +12,7 @@ e invia su Telegram una scheda con due pulsanti:
 0 token AI consumati.
 """
 from __future__ import annotations
+import audit_cooldown
 
 import html
 import os
@@ -223,6 +224,7 @@ def compute_reschedule_proposals(
     now_utc: datetime | None = None,
     market: str = MARKET,
     min_gap_hours: float = MIN_GAP_HOURS,
+    skip_target_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Arricchisce ogni post programmato con label locale, flag conflitto <24h e nuovo slot proposto."""
     now_utc = now_utc or datetime.now(timezone.utc)
@@ -241,6 +243,8 @@ def compute_reschedule_proposals(
     out: list[dict[str, Any]] = []
 
     for idx, it in enumerate(sorted_items, start=1):
+        if skip_target_ids and str(it.get("target_id") or "").strip() in skip_target_ids:
+            continue
         cur_dt = smart_scheduler.parse_utc_iso(it["current_at"])
         if not cur_dt:
             continue
@@ -380,13 +384,25 @@ def run_audit() -> list[dict[str, Any]]:
     raw_items.extend(collect_buffer_scheduled_items(now_utc))
     raw_items.extend(collect_youtube_scheduled_items(now_utc, tz))
 
-    proposals = compute_reschedule_proposals(raw_items, now_utc=now_utc, market=MARKET, min_gap_hours=MIN_GAP_HOURS)
-
     existing = load_json_safe(QUEUE_FILE, [])
     if not isinstance(existing, list):
         existing = []
+    recently_modified_ids = (
+        audit_cooldown.extract_modified_ids(
+            existing, id_keys=("target_id", "video_id", "post_id"), cooldown_days=7.0, now_utc=now_utc
+        )
+        | audit_cooldown.load_cross_audit_modified_ids("all", cooldown_days=7.0, now_utc=now_utc)
+    )
+    proposals = compute_reschedule_proposals(
+        raw_items,
+        now_utc=now_utc,
+        market=MARKET,
+        min_gap_hours=MIN_GAP_HOURS,
+        skip_target_ids=recently_modified_ids,
+    )
+
     # Mantiene solo lo storico recente di elementi gia applicati/chiusi + il nuovo snapshot
-    closed = [x for x in existing if isinstance(x, dict) and x.get("status") != "pending"][-40:]
+    closed = [x for x in existing if isinstance(x, dict) and x.get("status") != "pending"][-80:]
     atomic_write_json(QUEUE_FILE, closed + proposals)
 
     if not proposals:

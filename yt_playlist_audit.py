@@ -1,3 +1,4 @@
+import audit_cooldown
 from pathlib import Path
 import html
 import json
@@ -533,8 +534,21 @@ def main():
 
                 print(f"[{channel_key}] Scansione video e playlist YouTube...")
                 videos, playlists = fetch_channel_videos_and_playlists(youtube)
+                modified_vids = (
+                    audit_cooldown.extract_modified_ids(proposals, id_keys=("video_id",), cooldown_days=7.0)
+                    | audit_cooldown.load_cross_audit_modified_ids("youtube", cooldown_days=7.0)
+                )
+                if modified_vids and videos:
+                    before_n = len(videos)
+                    videos = [
+                        v for v in videos
+                        if str(v.get("video_id") or v.get("id") or "").strip() not in modified_vids
+                    ]
+                    skipped_n = before_n - len(videos)
+                    if skipped_n:
+                        print(f"[{channel_key}] Saltati {skipped_n} video gia modificati negli ultimi 7 giorni.")
                 if not videos:
-                    print(f"[{channel_key}] Nessun video pubblico trovato, salto.")
+                    print(f"[{channel_key}] Nessun video idoneo (o tutti in cooldown 7gg), salto.")
                     continue
 
                 raw_plan = generate_playlist_plan(channel_key, videos, playlists)
@@ -551,7 +565,7 @@ def main():
                     "created_at": datetime.now(timezone.utc).isoformat(),
                     "plan": clean_plan,
                 }
-                save_playlist_proposal_incremental(proposal)
+                save_playlist_proposal_incremental(proposal, proposals_file=PLAYLIST_PROPOSALS_FILE)
                 proposals.append(proposal)
                 send_proposal_to_telegram(proposal)
                 created_any = True
