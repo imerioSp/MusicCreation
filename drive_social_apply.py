@@ -200,6 +200,8 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
 
     any_ok = any(v.startswith("OK") for v in outcomes.values())
     prop["status"] = "applied" if any_ok else "error"
+    if any_ok:
+        prop["applied_at"] = datetime.now(timezone.utc).isoformat()
     prop["last_outcomes"] = outcomes
     atomic_write_json(PROPOSALS_FILE, proposals)
 

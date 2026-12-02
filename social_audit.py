@@ -1,3 +1,4 @@
+import audit_cooldown
 import html
 import json
 import os
@@ -528,6 +529,10 @@ def main():
         for p in proposals
         if p.get("post_id") and p.get("status") in ("pending", "approved", "applied")
     }
+    existing_post_ids |= audit_cooldown.extract_modified_ids(
+        proposals, id_keys=("post_id", "target_id"), cooldown_days=7.0
+    )
+    existing_post_ids |= audit_cooldown.load_cross_audit_modified_ids("social", cooldown_days=7.0)
 
     batch_id = f"sa{int(time.time())}"
     created = []

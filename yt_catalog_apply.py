@@ -451,6 +451,7 @@ def main():
             parts = apply_single(p, effective_mode)
             quota_guard.consume(est_units, label=str(p.get("video_id") or p.get("id") or ""))
             p["status"] = f"applied_{effective_mode}"
+            p["applied_at"] = datetime.now(timezone.utc).isoformat()
             is_channel_meta = p.get("kind") == "channel_meta"
             history.append({
                 "proposal_id": p["id"],

@@ -1,3 +1,4 @@
+import audit_cooldown
 import html
 import os
 import time
@@ -299,6 +300,20 @@ def main():
                 yt_sched_info=yt_sched_info,
                 min_gap_hours=MIN_GAP_HOURS,
             )
+
+            modified_vids = (
+                audit_cooldown.extract_modified_ids(proposals, id_keys=("video_id",), cooldown_days=7.0)
+                | audit_cooldown.load_cross_audit_modified_ids("youtube", cooldown_days=7.0)
+            )
+            if modified_vids and plan.get("items"):
+                before_sch = len(plan["items"])
+                plan["items"] = [
+                    it for it in plan["items"]
+                    if str(it.get("video_id") or "").strip() not in modified_vids
+                ]
+                skipped_sch = before_sch - len(plan["items"])
+                if skipped_sch:
+                    print(f"[YT Schedule] {artist_label}: saltati {skipped_sch} video gia modificati negli ultimi 7 giorni.")
 
             if not plan["items"]:
                 ok_channels.append(f"{artist_label} ({plan['total_private']} privati, tutti OK ≥ {int(MIN_GAP_HOURS)}h)")
