@@ -17654,5 +17654,82 @@
       "pinned_comment": "ما رأيك في هذه النسخة العربية؟"
     },
     "saved_at": "2026-12-02T20:52:08.491869+00:00"
+  },
+  {
+    "id": "b1796244622_jWicT9Lx32s",
+    "batch_id": "b1796244622",
+    "channel": "spim",
+    "video_id": "jWicT9Lx32s",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-02T20:52:40.311046+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "spim",
+      "video_id": "jWicT9Lx32s",
+      "title": "Fly Me to the Moon (Dance Edit) | Remix #shorts",
+      "description": "🌙 Fly Me to the Moon in versione Dance Edit (remix non ufficiale).\n🔔 Altri video: https://www.youtube.com/playlist?list=PLf1tL7E4evOs\n#shorts #AIMusic\n\nFly me to the Moon from Squid Game ost - Dance Remix!\n\n#squidgame #ost #squidgameremix",
+      "tags": [
+        "fly me to the moon",
+        "fly me to the moon remix",
+        "fly me to the moon dance",
+        "dance edit",
+        "dance remix",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2025-01-11T07:00:29Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/jWicT9Lx32s/maxresdefault.jpg",
+      "duration_s": 16,
+      "is_short": true,
+      "views": 1044,
+      "likes": 30,
+      "comments": 0,
+      "views_per_day": 1.51,
+      "engagement_rate": 0.0287,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza franchise e subgenre chiaro -> Aumento CTR e SEO grazie a keyword mirate e lore Squid Game. Descrizione priva di hook iniziale e hashtag ottimizzati -> Migliore indicizzazione e engagement.",
+      "new_title": "Fly Me to the Moon (Dance Edit) – Squid Game OST (AI Cover) #Shorts",
+      "new_description": "Fly Me to the Moon Dance Edit remix from Squid Game OST, AI cover by spim ai project. 🎧 Playlist: https://www.youtube.com/playlist?list=PLf1tL7E4evOs\n#Shorts #SquidGame #DanceEdit #AIMusic #Remix",
+      "new_tags": [
+        "fly me to the moon",
+        "fly me to the moon dance edit",
+        "squid game ost",
+        "squid game remix",
+        "dance edit",
+        "dance remix",
+        "ai cover",
+        "spim ai project",
+        "shorts",
+        "viral shorts"
+      ],
+      "new_hashtags": [
+        "Shorts",
+        "SquidGame",
+        "DanceEdit",
+        "AIMusic",
+        "Remix"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Which Squid Game track should we remix next? 🎶"
+    },
+    "saved_at": "2026-12-02T20:52:40.324563+00:00"
   }
 ]
