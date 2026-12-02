@@ -280,6 +280,57 @@ def send_to_telegram(idea):
     r.raise_for_status()
 
 
+def _write_json_atomic(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def save_idea_incremental(
+    idea: dict,
+    *,
+    history_file: str | Path | None = None,
+) -> dict:
+    """Salva o aggiorna immediatamente una singola idea in history.json."""
+    if not isinstance(idea, dict):
+        return {}
+    target = Path(history_file or globals().get("HISTORY_FILE", "history.json"))
+    items: list = []
+    if target.is_file():
+        try:
+            raw = json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                items = [x for x in raw if isinstance(x, dict)]
+        except Exception:
+            items = []
+
+    rec = dict(idea)
+    rec.setdefault("status", "proposed")
+    iid = str(rec.get("id") or "").strip()
+    title = str(rec.get("title") or "").strip().lower()
+
+    idx_match = -1
+    for i, cur in enumerate(items):
+        if iid and str(cur.get("id") or "").strip() == iid:
+            idx_match = i
+            break
+        if title and str(cur.get("title") or "").strip().lower() == title and str(cur.get("status") or "") == "proposed":
+            idx_match = i
+            break
+
+    if idx_match >= 0:
+        merged = dict(items[idx_match])
+        merged.update(rec)
+        items[idx_match] = merged
+        rec = merged
+    else:
+        items.append(rec)
+
+    _write_json_atomic(target, items)
+    return rec
+
+
 def main():
     history = load_history()
     new_ideas = generate_new_ideas(history)
@@ -289,6 +340,7 @@ def main():
         idea["id"] = f"{ts}_{idx}"
         idea["status"] = "proposed"
         send_to_telegram(idea)
+        save_idea_incremental(idea)
         history.append(idea)
 
     save_history(history)
