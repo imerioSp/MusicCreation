@@ -1,10 +1,10 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "3d4e27f2c1780a2a7e539f7a53524a4542d06426",
-  "last_review_at": "2026-12-01T22:13:12.060750+00:00",
+  "last_reviewed_sha": "90e206de628c1025d9c60c461b252bfebd368274",
+  "last_review_at": "2026-12-02T22:43:19.352200+00:00",
   "last_mode": "all",
-  "model_used": "opencode/big-pickle",
-  "total_reviews": 15,
+  "model_used": "opencode/nemotron-3.5-super-vl-free",
+  "total_reviews": 16,
   "model_stats": {
     "opencode/beam-free": {
       "runs": 1,
@@ -26,13 +26,13 @@
       "last_error": "timeout dopo 240s su opencode/flint-40b-free"
     },
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 41,
+      "runs": 42,
       "successes": 39,
-      "failures": 2,
+      "failures": 3,
       "tests_passed": 39,
-      "avg_duration_s": 117.2,
-      "last_used_at": "2026-12-01T22:05:15.682107+00:00",
-      "last_error_at": "2026-12-01T22:05:15.682107+00:00",
+      "avg_duration_s": 120.1,
+      "last_used_at": "2026-12-02T22:36:31.701730+00:00",
+      "last_error_at": "2026-12-02T22:36:31.701730+00:00",
       "last_error": "timeout dopo 240s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/glm-5.3-flash-free": {
@@ -66,16 +66,25 @@
       "last_error": "timeout dopo 240s su opencode/mimo-v2.6-flash-free"
     },
     "opencode/nemotron-3.5-lightning-free": {
-      "runs": 1,
+      "runs": 2,
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "tests_passed": 0,
-      "avg_duration_s": 240.0,
-      "last_used_at": "2026-12-01T22:09:15.711492+00:00",
-      "last_error_at": "2026-12-01T22:09:15.711492+00:00",
+      "avg_duration_s": 240.1,
+      "last_used_at": "2026-12-02T22:40:31.763732+00:00",
+      "last_error_at": "2026-12-02T22:40:31.763732+00:00",
       "last_error": "timeout dopo 240s su opencode/nemotron-3.5-lightning-free"
+    },
+    "opencode/nemotron-3.5-super-vl-free": {
+      "runs": 2,
+      "successes": 2,
+      "failures": 0,
+      "tests_passed": 2,
+      "avg_duration_s": 112.2,
+      "last_used_at": "2026-12-02T22:44:28.307019+00:00",
+      "last_error_at": ""
     }
   },
-  "last_selection_reason": "priorità OpenCode free | score 112.49 (storico 39/40 ok)",
+  "last_selection_reason": "priorità OpenCode free | score 128.73 (storico 39/41 ok)",
   "last_conflict_check_at": "2026-12-01T01:13:31.694887+00:00"
 }
