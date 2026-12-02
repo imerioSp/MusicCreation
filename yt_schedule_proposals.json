@@ -617,7 +617,7 @@
   },
   {
     "id": "sch_1796248995_spim",
-    "status": "pending",
+    "status": "ignored",
     "created_at": "2026-12-02T22:03:19.415876+00:00",
     "channel": "spim",
     "artist": "spim ai project",
