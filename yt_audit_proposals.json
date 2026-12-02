@@ -16712,5 +16712,93 @@
       "pinned_comment": "Quale versione di Sigma Boy preferisci? Scrivicelo nei commenti!"
     },
     "saved_at": "2026-12-02T19:32:56.788901+00:00"
+  },
+  {
+    "id": "b1796239706_ikceSQ_KsgM",
+    "batch_id": "b1796239706",
+    "channel": "spim",
+    "video_id": "ikceSQ_KsgM",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-02T19:33:51.923262+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1796239706_ikceSQ_KsgM.jpg",
+    "current": {
+      "channel": "spim",
+      "video_id": "ikceSQ_KsgM",
+      "title": "Sigma Boy (in English) – Betsy & Maria (AI Cover)",
+      "description": "Sigma Boy in English . Full English lyrics translation of the viral hit by Betsy & Maria.\n\n▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n\n⚠️ Versione non ufficiale creata con IA: canzone originale di Betsy & Maria; tutti i diritti ai legittimi titolari. Fan-made, a scopo di intrattenimento.\n\nCredits:\nOriginal song by @betsyofficial & @MariaIankovskaia\nOriginal Video: https://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz\n\nOther language versions:\nItalian Version: https://youtu.be/-j0TfoP50Qs\nEnglish Version: https://youtu.be/ikceSQ_KsgM\nCzech Version: https://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nGerman Version: https://youtu.be/lWQzH9ZZrFI\nEspañola Version: https://youtu.be/i87ZRVBl650\nRomanian Version: https://youtu.be/R3f8QjPXLsQ\nUkrainian Version: https://youtu.be/GTwg7cLbRl4\nPolish Version: https://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nAlbanian Version: https://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nKorean Version: https://youtu.be/MONnJa4nPG4\n\nLyrics:\nSigma, sigma boy, sigma boy, sigma boy\nEvery girl wants to dance with you\nSigma, sigma boy, sigma boy, sigma boy\nI'm the kind of person you'll need a year to win over\n\nSigma, sigma boy, sigma boy, sigma boy\nEvery girl wants to dance with you\nSigma, sigma boy, sigma boy, sigma boy\nI'm the kind of person you'll need a year to win over\n\nSigma, sigma boy, sigma boy, sigma boy\nEvery girl wants to dance with you\nSigma, sigma boy, sigma boy, sigma\n\n#SigmaBoy #EnglishLyrics #AICover #BetsyMaria\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "tags": [
+        "betsy and maria",
+        "betsy maria sigma boy",
+        "sigma boy",
+        "sigma boy ai cover",
+        "sigma boy english",
+        "sigma boy english lyrics",
+        "sigma boy english version",
+        "sigma boy in english",
+        "sigma boy lyrics",
+        "sigma boy song",
+        "sigma meme song",
+        "sigma sigma boy",
+        "spim ai"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2025-01-09T07:00:33Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/ikceSQ_KsgM/maxresdefault.jpg",
+      "duration_s": 205,
+      "is_short": false,
+      "views": 8051,
+      "likes": 57,
+      "comments": 17,
+      "views_per_day": 11.63,
+      "engagement_rate": 0.0176,
+      "diagnostic_flags": [
+        "cannibalization:vs_-j0TfoP50Qs"
+      ]
+    },
+    "proposed": {
+      "rationale": "Titolo generico 'in English' riduce match di ricerca e CTR; cannibalizzazione con versioni gemelle. Subgenre specifico e hook differenziato aumentano CTR e indicizzazione.",
+      "new_title": "Sigma Boy (English Dance Pop) – Betsy & Maria (AI Cover)",
+      "new_description": "Sigma Boy English Dance Pop AI cover by Betsy & Maria. Full English lyrics translation of the viral hit by Betsy & Maria. Fan-made, non ufficiale.\n\n▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n\n⚠️ Versione non ufficiale creata con IA: canzone originale di Betsy & Maria; tutti i diritti ai legittimi titolari. Fan-made, a scopo di intrattenimento.\n\nCredits:\nOriginal song by @betsyofficial & @MariaIankovskaia\nOriginal Video: https://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz\n\nOther language versions:\nItalian Version: https://youtu.be/-j0TfoP50Qs\nEnglish Version: https://youtu.be/ikceSQ_KsgM\nCzech Version: https://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nGerman Version: https://youtu.be/lWQzH9ZZrFI\nEspañola Version: https://youtu.be/i87ZRVBl650\nRomanian Version: https://youtu.be/R3f8QjPXLsQ\nUkrainian Version: https://youtu.be/GTwg7cLbRl4\nPolish Version: https://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nAlbanian Version: https://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nKorean Version: https://youtu.be\n\n#SigmaBoy #EnglishDancePop #AICover #BetsyAndMaria #SigmaMeme\n\nLinks:\nhttps://youtu.be/MONnJa4nPG4\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "new_tags": [
+        "sigma boy",
+        "sigma boy english",
+        "betsy and maria",
+        "betsy maria sigma boy",
+        "english dance pop",
+        "sigma boy ai cover",
+        "sigma boy lyrics",
+        "sigma boy song",
+        "sigma meme song",
+        "spim ai",
+        "сигма бой",
+        "sigma boy english version"
+      ],
+      "new_hashtags": [
+        "SigmaBoy",
+        "EnglishDancePop",
+        "AICover",
+        "BetsyAndMaria",
+        "SigmaMeme"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic Sigma Boy meme character in foreground right, 35mm f/1.8 bokeh, dramatic cinematic rim lighting, high-contrast neon purple and dark palette, dark empty left third for text, bottom-right corner free for timestamp, ZERO text, photorealistic, 16:9",
+      "thumbnail_title_text": "SIGMA BOY ENG",
+      "thumbnail_hook": "ENGLISH VERSION",
+      "thumbnail_badge": "AICOVER",
+      "pinned_comment": "Do you prefer the English version or the original? Comment below!"
+    },
+    "saved_at": "2026-12-02T19:33:51.933739+00:00"
   }
 ]
