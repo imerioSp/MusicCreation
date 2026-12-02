@@ -1,0 +1,184 @@
+[
+  {
+    "id": "sa1795603391_bio_itp_ti",
+    "kind": "bio_seo",
+    "batch_id": "sa1795603391",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e8698541f09ecb8f9d52",
+    "post_id": "",
+    "status": "approved_copy_sent",
+    "created_at": "2026-11-25T10:43:25.349665+00:00",
+    "current": {
+      "seo_score": 0,
+      "issues": [
+        "Aggiornamento mensile Bio SEO"
+      ]
+    },
+    "proposed": {
+      "rationale": "Posizionamento mirato sulle chiavi di ricerca virali Italian Phonk e Brazilian Funk, intercettando il trend dei meme audio italiani e convertendo subito verso streaming Spotify e YouTube.",
+      "new_bio": "Italian Phonk & Brazilian Funk. Ascolta le hit su Spotify & YT 👇",
+      "cta_line": "Linktree / Beacons con pulsanti diretti a Spotify e YouTube"
+    },
+    "applied_at": "2026-11-25T10:44:49.741864+00:00"
+  },
+  {
+    "id": "sa1795603391_spi_ti_r2",
+    "kind": "sent_relaunch",
+    "batch_id": "sa1795603391",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "6b05e2070afc46e7ad6caa44",
+    "status": "approved_copy_sent",
+    "created_at": "2026-11-25T10:43:37.853795+00:00",
+    "current": {
+      "text": "Per sempre sì Techno Remix",
+      "due_at": "2026-03-12T21:15:28.000Z",
+      "seo_score": 35,
+      "issues": [
+        "Caption troppo breve (<40 caratteri)",
+        "Nessun hashtag di nicchia",
+        "Manca CTA per commenti/salvataggi/DM"
+      ]
+    },
+    "proposed": {
+      "rationale": "Hook indicizzato per la ricerca TikTok con brano e genere, CTA conversazionale per stimolare commenti e salvataggi audio, con hashtag mirati di nicchia ed eliminazione del vuoto SEO.",
+      "new_caption": "Per sempre sì Techno Remix: il meme del matrimonio trasformato in rave dance. Chi ha il coraggio di usarlo per il primo ballo? Salva l'audio e dicci nei commenti se approvi o chiami il prete!\n\n#persempresi #technoremix #memedance #spimaiproject",
+      "hook_preview": "Per sempre sì Techno Remix: il meme del matrimonio trasformato in rave dance. Chi ha il coraggio di ",
+      "target_keywords": [
+        "Per sempre sì",
+        "Techno Remix",
+        "Meme Dance",
+        "spim ai project"
+      ]
+    },
+    "applied_at": "2026-11-25T10:44:40.512536+00:00"
+  },
+  {
+    "id": "sa1795603391_bio_spi_ti",
+    "kind": "bio_seo",
+    "batch_id": "sa1795603391",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "",
+    "status": "approved_copy_sent",
+    "created_at": "2026-11-25T10:43:53.868373+00:00",
+    "current": {
+      "seo_score": 0,
+      "issues": [
+        "Aggiornamento mensile Bio SEO"
+      ]
+    },
+    "proposed": {
+      "rationale": "Posizionamento mirato su AI Music e Meme Hits per intercettare le ricerche di trend audio, valorizzando il format multilingua e monetizzando con CTA diretta a Spotify e YouTube.",
+      "new_bio": "AI Music & Meme Hits 🎶 Versioni multilingua virali. Spotify & YT 👇",
+      "cta_line": "Linktree con pulsanti in evidenza per gli streaming completi su Spotify e YouTube."
+    },
+    "applied_at": "2026-11-25T10:44:21.147914+00:00"
+  },
+  {
+    "id": "sa1795603391_bio_spi_in",
+    "kind": "bio_seo",
+    "batch_id": "sa1795603391",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "instagram",
+    "buffer_channel_id": "6b05e1eb8541f09ecb8f53dd",
+    "post_id": "",
+    "status": "approved",
+    "created_at": "2026-11-25T10:44:05.503189+00:00",
+    "current": {
+      "seo_score": 0,
+      "issues": [
+        "Aggiornamento mensile Bio SEO"
+      ]
+    },
+    "proposed": {
+      "rationale": "Il posizionamento unisce le keyword più ricercate nella nicchia emergente (AI Music, Eurodance, Viral Meme Hits) evidenziando l'unicità delle versioni multilingua (IT/CZ) per massimizzare la discoverability SEO e la conversione a Spotify/YouTube.",
+      "new_bio": "AI Music • Viral Meme Hits & Eurodance 🤖 Versioni multilingua IT/CZ 🌍 Ascolta le nuove uscite su Spotify & YT 👇",
+      "cta_line": "Stream su Spotify & YouTube"
+    }
+  },
+  {
+    "id": "sa1795610197_spi_ti_r1",
+    "kind": "sent_relaunch",
+    "batch_id": "sa1795610197",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "6b05e2070afc46e7ad6caa86",
+    "status": "approved_copy_sent",
+    "created_at": "2026-11-25T12:36:49.732751+00:00",
+    "current": {
+      "text": "#chickenpotato Chicken Potato Song",
+      "due_at": "2026-01-18T14:07:49.000Z",
+      "seo_score": 50,
+      "issues": [
+        "Caption troppo breve (<40 caratteri)",
+        "Manca CTA per commenti/salvataggi/DM"
+      ]
+    },
+    "proposed": {
+      "rationale": "Ottimizzata la ricerca TikTok inserendo titolo e genere meme dance nei primi 90 caratteri, aggiunta CTA per stimolare commenti e salvataggi, e selezionati hashtag di nicchia privi di spam.",
+      "new_caption": "Chicken Potato Song in full Eurodance meme dance mode! L'inno definitivo a base di pollo e patate creato da spim ai project. Quante volte l'hai riascoltata oggi? Salva il video e votala nei commenti da 1 a 10!\n\n#chickenpotato #memedance #eurodance #aimusic #spimaiproject",
+      "hook_preview": "Chicken Potato Song in full Eurodance meme dance mode! L'inno definitivo a base di pollo e patate cr",
+      "target_keywords": [
+        "Chicken Potato Song",
+        "Eurodance",
+        "meme dance",
+        "spim ai project",
+        "AI music"
+      ]
+    },
+    "applied_at": "2026-11-25T12:37:24.980073+00:00"
+  },
+  {
+    "id": "sa1796195342_spi_ti_1",
+    "kind": "scheduled_fix",
+    "batch_id": "sa1796195342",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "platform": "tiktok",
+    "buffer_channel_id": "6b05e2048541f09ecb8f5575",
+    "post_id": "6b0f461ad1a17f10b985e53d",
+    "status": "applied",
+    "created_at": "2026-12-02T07:09:15.836403+00:00",
+    "current": {
+      "text": "CRUMBL meme dance song, 150 BPM Eurodance gym rave with a crunch intro - use it for cookie run POVs, PR reveals or transition edits (drop hits at 0:07). Comment CRUNCH if the hook stuck, save it for your next gym edit.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "due_at": "2026-12-09T20:30:00.000Z",
+      "seo_score": 75,
+      "issues": [
+        "Prima riga hook troppo lunga (218 char)",
+        "Parentesi di regia/audio nel testo"
+      ]
+    },
+    "proposed": {
+      "rationale": "Hook <90 char con Crumbl ed Eurodance, domanda dibattito, CTA commento/salvataggio e DM IG, hashtag nicchia, rimossa regia tecnica.",
+      "new_caption": "Crumbl + Eurodance 150 BPM gym rave: team Cookie Run or PR Reveal?\nCrunch intro, 150 BPM Eurodance, gym-rave energy for cookie run POVs, PR reveals or transition edits. Drop hits at 0:07.\nComment CRUNCH if the hook stuck, then save it for your next gym edit. On IG, DM COOKIE for the drop time.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "hook_preview": "Crumbl + Eurodance 150 BPM gym rave: team Cookie Run or PR Reveal?",
+      "target_keywords": [
+        "Crumbl meme dance",
+        "Eurodance 150 BPM",
+        "Cookie Run POV",
+        "gym rave transition",
+        "sugarrushdrop"
+      ]
+    },
+    "pre_snapshot": {
+      "text_before": "CRUMBL meme dance song, 150 BPM Eurodance gym rave with a crunch intro - use it for cookie run POVs, PR reveals or transition edits (drop hits at 0:07). Comment CRUNCH if the hook stuck, save it for your next gym edit.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "seo_score_before": 75,
+      "due_at": "2026-12-09T20:30:00.000Z"
+    },
+    "seo_score_after": 75,
+    "seo_delta": 0,
+    "post_check_due": true,
+    "published_verified": false,
+    "applied_at": "2026-12-02T07:09:43.419556+00:00"
+  }
+]

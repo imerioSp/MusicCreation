@@ -1,0 +1,439 @@
+import html
+import json
+import os
+import re
+import time
+from typing import Literal
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel
+import requests
+
+import ai_config
+import prompt_registry
+from ai.retry import call_with_retry
+import notify_buffer as nb
+from state_paths import state_path
+from usage_tracker import RunUsageTracker
+import yt_audit_common as yac
+
+GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
+TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
+TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+
+SEEN_COMMENTS_FILE = state_path("seen_comments.json")
+PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
+MODEL = ai_config.TEXT_MODEL
+MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
+
+SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
+
+client = genai.Client(api_key=GOOGLE_API_KEY)
+_ut = RunUsageTracker("comments_monitor.py")
+
+
+class CommentReplyDecision(BaseModel):
+    should_reply: bool
+    category: Literal["question", "request_idea_lang", "hype_feedback", "spam_bot", "low_value"]
+    reason_it: str
+    reply_text: str
+
+
+def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
+    return call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        error_message="Gemini comments fallito dopo {retries} tentativi: {error}",
+    )
+
+
+def _is_obvious_spam_or_empty(text: str) -> bool:
+    raw = str(text or "").strip()
+    if "?" in raw and not _SPAM_URL_RE.search(raw) and not any(p in raw.lower() for p in SPAM_PATTERNS):
+        return False
+    if any(p in raw.lower() for p in SPAM_PATTERNS):
+        return True
+    skip, _ = should_prefilter_skip(raw)
+    return skip
+
+
+def _reply_author_channel_id(reply: dict) -> str:
+    """Estrae in modo difensivo l'ID canale dell'autore di una risposta."""
+    snippet = (reply or {}).get("snippet") or {}
+    return (snippet.get("authorChannelId") or {}).get("value") or ""
+
+
+def _owner_already_replied_youtube(yt, thread_item: dict, cid: str, own_channel_id: str) -> bool:
+    """Ritorna True se il canale proprietario ha già risposto al commento (inline o via comments.list)."""
+    if not own_channel_id:
+        return False
+
+    inline_replies = ((thread_item.get("replies") or {}).get("comments")) or []
+    for rep in inline_replies:
+        if _reply_author_channel_id(rep) == own_channel_id:
+            return True
+
+    try:
+        total_replies = int((thread_item.get("snippet") or {}).get("totalReplyCount") or 0)
+    except (TypeError, ValueError):
+        total_replies = 0
+    if total_replies <= len(inline_replies) or not cid:
+        return False
+
+    page_token = None
+    for _ in range(10):
+        try:
+            params = {
+                "part": "snippet",
+                "parentId": cid,
+                "maxResults": 100,
+                "textFormat": "plainText",
+            }
+            if page_token:
+                params["pageToken"] = page_token
+            rep_resp = yt.comments().list(**params).execute()
+        except Exception as exc:
+            print(f"[YT Comments] Controllo risposte extra fallito per {cid}: {exc}")
+            return False
+        for rep in rep_resp.get("items") or []:
+            if _reply_author_channel_id(rep) == own_channel_id:
+                return True
+        page_token = rep_resp.get("nextPageToken")
+        if not page_token:
+            break
+
+    return False
+
+
+def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict]:
+    """Recupera i commenti recenti sui video del canale YouTube non ancora processati."""
+    yt = yac.get_youtube_service(channel_key)
+    if not yt:
+        return []
+
+    artist_label = "ItPhonk" if channel_key == "itphonk" else "spim ai project"
+    own_channel_id = ""
+    try:
+        me = yt.channels().list(part="id", mine=True).execute()
+        if me.get("items"):
+            own_channel_id = me["items"][0].get("id", "")
+    except Exception:
+        own_channel_id = ""
+
+    if not own_channel_id:
+        print(f"[YT Comments] Channel ID non risolto per {artist_label}, salto.")
+        return []
+
+    comments_out = []
+    try:
+        resp = yt.commentThreads().list(
+            part="snippet,replies",
+            allThreadsRelatedToChannelId=own_channel_id,
+            maxResults=40,
+            order="time",
+            textFormat="plainText",
+        ).execute()
+    except Exception as e:
+        print(f"[YT Comments] Errore lettura commenti {artist_label}: {e}")
+        return []
+
+    for item in resp.get("items", []):
+        top = (item.get("snippet") or {}).get("topLevelComment") or {}
+        cid = top.get("id") or item.get("id", "")
+        uid = f"yt_{cid}"
+        snip = top.get("snippet") or {}
+        author_ch = snip.get("authorChannelId", {}).get("value", "")
+        if not cid or cid in seen_ids or uid in seen_ids:
+            continue
+        if author_ch == own_channel_id:
+            seen_ids.add(cid)
+            seen_ids.add(uid)
+            continue
+
+        vid = snip.get("videoId", "")
+        text = str(snip.get("textOriginal") or snip.get("textDisplay") or "").strip()
+        if not text:
+            continue
+
+        if own_channel_id and _owner_already_replied_youtube(yt, item, cid, own_channel_id):
+            seen_ids.add(cid)
+            seen_ids.add(f"yt_{cid}")
+            continue
+
+        comments_out.append({
+            "id": uid,
+            "raw_comment_id": cid,
+            "platform": "youtube",
+            "channel": channel_key,
+            "artist": artist_label,
+            "video_id": vid,
+            "url": f"https://youtu.be/{vid}?lc={cid}" if vid else "https://youtube.com",
+            "author": snip.get("authorDisplayName", "Utente"),
+            "text": text[:600],
+        })
+
+    return comments_out
+
+
+def fetch_buffer_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict]:
+    """Recupera eventuali nuovi commenti su Instagram e TikTok tramite Buffer GraphQL."""
+    tok_spim = os.environ.get("BUFFER_API_TOKEN", "").strip()
+    tok_itphonk = os.environ.get("BUFFER_API_ITPHONK", "").strip()
+    artist_label = "ItPhonk" if channel_key == "itphonk" else "spim ai project"
+    active_token = tok_itphonk if channel_key == "itphonk" else tok_spim
+    if not active_token:
+        return []
+
+    nb.BUFFER_API_TOKEN = active_token
+    try:
+        channels = nb.get_buffer_channels()
+    except Exception as e:
+        print(f"[Buffer Comments] Canali non raggiungibili per {artist_label}: {e}")
+        return []
+
+    target_ch = [c for c in channels if str(c.get("service", "")).lower() in ("instagram", "tiktok")]
+    if not target_ch:
+        return []
+
+    found = []
+    query = """
+    query GetRecentSentPosts($input: PostsInput!) {
+      posts(input: $input) {
+        edges {
+          node {
+            id
+            text
+            comments {
+              edges {
+                node {
+                  id
+                  text
+                  authorName
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    for ch in target_ch:
+        svc = str(ch.get("service", "")).lower()
+        org_id = ch.get("organizationId", "")
+        if not org_id:
+            continue
+        try:
+            data = nb.buffer_graphql(
+                query,
+                {"input": {"organizationId": org_id, "filter": {"channelIds": [ch["id"]], "status": ["sent"]}}},
+                retries=1,
+            )
+            edges = (data.get("posts") or {}).get("edges") or []
+            for edge in edges[:10]:
+                node = edge.get("node") or {}
+                post_id = node.get("id", "")
+                c_edges = ((node.get("comments") or {}).get("edges")) or []
+                for c_edge in c_edges:
+                    cnode = c_edge.get("node") or {}
+                    raw_id = str(cnode.get("id") or "")
+                    uid = f"buf_{svc}_{raw_id}"
+                    ctext = str(cnode.get("text") or "").strip()
+                    if not raw_id or not ctext or uid in seen_ids or raw_id in seen_ids:
+                        continue
+                    found.append({
+                        "id": uid,
+                        "raw_comment_id": raw_id,
+                        "platform": svc,
+                        "channel": channel_key,
+                        "artist": artist_label,
+                        "post_id": post_id,
+                        "url": "",
+                        "author": cnode.get("authorName") or f"Utente {svc.title()}",
+                        "text": ctext[:600],
+                    })
+        except Exception:
+            continue
+
+    return found
+
+
+_SPAM_URL_RE = re.compile(r"(?:https?://|www\.|t\.me/|bit\.ly/|whatsapp|telegram\.me)", re.IGNORECASE)
+
+
+def should_prefilter_skip(text: str) -> tuple[bool, str]:
+    """Scarta a costo 0 commenti solo-emoji, troppo brevi (<3 alfanumerici) o spam con link."""
+    raw = str(text or "").strip()
+    if not raw:
+        return True, "Commento vuoto"
+    if _SPAM_URL_RE.search(raw):
+        return True, "Link promozionale/spam rilevato"
+    alnum = re.findall(r"[A-Za-z0-9À-ÿ]", raw)
+    if len(alnum) < 3:
+        return True, "Solo emoji/simboli senza testo conversazionale"
+    return False, ""
+
+
+def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
+    """Valuta se rispondere e genera una risposta SMM nella lingua del commento usando Flash-Lite + thinking=0."""
+    skip, skip_reason = should_prefilter_skip(comment.get("text", ""))
+    if skip:
+        cat = "spam_bot" if "spam" in skip_reason.lower() else "low_value"
+        return CommentReplyDecision(should_reply=False, category=cat, reason_it=skip_reason, reply_text="")
+
+    artist = comment.get("artist", "spim ai project")
+    platform = comment.get("platform", "youtube")
+    vibe_guide = (
+        "ItPhonk: stile carico, diretto, gym/car edit/meme phonk, rapido e punchy."
+        if comment.get("channel") == "itphonk"
+        else "spim ai project: stile fresco, ironico, coinvolgente su meme, remix e traduzioni multilingua."
+    )
+
+    sys_inst = prompt_registry.compose_system_prompt(
+        "comments_monitor.smm_reply",
+        variables={"artist": artist, "platform": platform.upper(), "vibe_guide": vibe_guide},
+        model_id=ai_config.LITE_MODEL,
+    )
+    user_payload = json.dumps(
+        {"author": comment.get("author", "Utente"), "text": comment.get("text", "")},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    cfg = ai_config.build_genai_config(
+        system_instruction=sys_inst,
+        response_schema=CommentReplyDecision,
+        temperature=0.25,
+        thinking_budget=0,
+    )
+    resp, used_model = _call_with_retry(
+        lambda: ai_config.generate_with_fallback(
+            client, ai_config.LITE_MODEL, user_payload, config=cfg, fallback_model=MODEL
+        )
+    )
+    _ut.record_response(used_model, resp, extra_kind='text')
+    if resp.parsed is None:
+        return CommentReplyDecision(
+            should_reply=False,
+            category="low_value",
+            reason_it="Risposta modello non disponibile",
+            reply_text="",
+        )
+    return resp.parsed
+
+
+def send_telegram_html(text: str, reply_markup: dict | None = None):
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": text[:3900],
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+    if not r.ok:
+        payload.pop("parse_mode", None)
+        requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+
+
+def main():
+    seen_map = yac.load_json(SEEN_COMMENTS_FILE, {})
+    seen_order = list(dict.fromkeys(seen_map.get("ids", [])))
+    seen_ids = set(seen_order)
+    pending = yac.load_json(PENDING_REPLIES_FILE, [])
+    for _p in pending:
+        if isinstance(_p, dict) and _p.get("raw_comment_id"):
+            _rcid = str(_p["raw_comment_id"])
+            seen_ids.add(_rcid)
+            if _p.get("platform") == "youtube":
+                seen_ids.add(f"yt_{_rcid}")
+            elif _p.get("platform"):
+                seen_ids.add(f"buf_{_p['platform']}_{_rcid}")
+
+    incoming = []
+    for ch in ("itphonk", "spim"):
+        incoming.extend(fetch_youtube_new_comments(ch, seen_ids))
+        incoming.extend(fetch_buffer_new_comments(ch, seen_ids))
+
+    for new_id in sorted(seen_ids):
+        if new_id not in seen_order:
+            seen_order.append(new_id)
+
+    if not incoming:
+        print("Nessun nuovo commento da valutare.")
+        seen_map["ids"] = seen_order[-1000:]
+        yac.save_json(SEEN_COMMENTS_FILE, seen_map)
+        return
+
+    ts = int(time.time())
+    proposed_count = 0
+
+    for idx, c in enumerate(incoming, start=1):
+        for k_id in (c["id"], c.get("raw_comment_id", "")):
+            if k_id and k_id not in seen_ids:
+                seen_ids.add(k_id)
+                seen_order.append(k_id)
+
+        if proposed_count >= MAX_REPLIES_PER_RUN:
+            continue
+        if _is_obvious_spam_or_empty(c.get("text", "")):
+            print(f"[SMM] Pre-filtro salto commento {c['id']}: testo breve/emoji o link spam.")
+            continue
+
+        decision = evaluate_comment_with_smm(c)
+        if not decision.should_reply or not decision.reply_text.strip():
+            print(f"[SMM] Salto commento {c['id']} ({decision.category}): {decision.reason_it}")
+            continue
+
+        rep_id = f"c_{ts}_{idx}"
+        record = {
+            "id": rep_id,
+            "status": "pending",
+            "timestamp": ts,
+            "platform": c["platform"],
+            "channel": c["channel"],
+            "artist": c["artist"],
+            "raw_comment_id": c["raw_comment_id"],
+            "video_id": c.get("video_id", ""),
+            "post_id": c.get("post_id", ""),
+            "url": c.get("url", ""),
+            "author": c.get("author", "Utente"),
+            "original_comment": c["text"],
+            "category": decision.category,
+            "reason_it": decision.reason_it,
+            "reply_text": decision.reply_text.strip(),
+        }
+        pending.append(record)
+        proposed_count += 1
+
+        plat_icon = {"youtube": "▶️ YouTube", "instagram": "📸 Instagram", "tiktok": "🎵 TikTok"}.get(c["platform"], c["platform"])
+        link_line = f'🔗 <a href="{html.escape(c["url"], quote=True)}">Apri commento</a>\n' if c.get("url") else ""
+
+        msg = (
+            f"💬 <b>Nuovo Commento — {plat_icon} ({html.escape(c['artist'])})</b>\n"
+            f"{link_line}"
+            f"👤 <b>{html.escape(record['author'])}</b> • <i>{html.escape(decision.reason_it)}</i>\n"
+            f"<blockquote>{html.escape(record['original_comment'])}</blockquote>\n"
+            f"<b>🤖 Risposta SMM proposta:</b>\n"
+            f"<code>{html.escape(record['reply_text'])}</code>"
+        )
+        kb = {
+            "inline_keyboard": [[
+                {"text": "📤 Invia Risposta", "callback_data": f"reply_send:{rep_id}"},
+                {"text": "🗑️ Ignora", "callback_data": f"reply_trash:{rep_id}"},
+            ]]
+        }
+        send_telegram_html(msg, reply_markup=kb)
+
+    seen_map["ids"] = seen_order[-1000:]
+    yac.save_json(SEEN_COMMENTS_FILE, seen_map)
+    if len(pending) > 100:
+        pending = pending[-100:]
+    yac.save_json(PENDING_REPLIES_FILE, pending)
+    _ut.log_and_persist()
+    print(f"Valutati {len(incoming)} nuovi commenti, proposte {proposed_count} risposte su Telegram.")
+
+
+if __name__ == "__main__":
+    main()

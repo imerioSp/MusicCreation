@@ -1,0 +1,71 @@
+name: Daily Gmail Digest & Curator Pitch
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install google-genai google-api-python-client google-auth pydantic requests
+
+      - name: Setup rclone for Promo Cards
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          if [ -n "$RCLONE_CONF" ]; then
+            sudo apt-get update && sudo apt-get install -y rclone
+            mkdir -p ~/.config/rclone
+            printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+
+      - name: Run Gmail Digest
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          GMAIL_REFRESH_IMERIO91: ${{ secrets.GMAIL_REFRESH_IMERIO91 }}
+          GMAIL_REFRESH_SPAGNUOLO: ${{ secrets.GMAIL_REFRESH_SPAGNUOLO }}
+          GMAIL_REFRESH_SPIM: ${{ secrets.GMAIL_REFRESH_SPIM }}
+          GMAIL_REFRESH_ITPHONK: ${{ secrets.GMAIL_REFRESH_ITPHONK }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+        run: python gmail_digest.py
+
+      - name: Commit updated state files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tmp_media/promo_cards curators_history.json curator_blacklist.json pending_emails.json pending_unsubscribes.json subscriptions.json history.json distrokid_processed.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update Gmail digest state files"
+            for i in 1 2 3 4 5 6; do git fetch origin main && git rebase --autostash origin/main && git push origin HEAD:main && break || { git rebase --abort 2>/dev/null || true; sleep $((i * 2)); }; done
+          fi

@@ -1,0 +1,22 @@
+"""Wrapper retrocompatibile per gli helper condivisi del catalogo YouTube.
+
+L'implementazione vive in :mod:`yt_audit.common`; questo modulo mantiene gli
+import storici ``import yt_audit_common as yac`` senza modificarli.
+"""
+
+from yt_audit.common import *  # noqa: F401,F403
+from yt_audit.common import (  # noqa: F401
+    HISTORY_FILE,
+    PREVIEWS_DIR,
+    PROMPTS_FILE,
+    PROPOSALS_FILE,
+    days_since,
+    get_youtube_service,
+    load_json,
+    sanitize_description,
+    sanitize_tags,
+    sanitize_title,
+    sanitize_youtube_description,
+    save_json,
+    tg_post_safe,
+)

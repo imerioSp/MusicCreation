@@ -1,0 +1,81 @@
+{
+  "initialized": true,
+  "last_reviewed_sha": "3d4e27f2c1780a2a7e539f7a53524a4542d06426",
+  "last_review_at": "2026-12-01T22:13:12.060750+00:00",
+  "last_mode": "all",
+  "model_used": "opencode/big-pickle",
+  "total_reviews": 15,
+  "model_stats": {
+    "opencode/beam-free": {
+      "runs": 1,
+      "successes": 1,
+      "failures": 0,
+      "tests_passed": 1,
+      "avg_duration_s": 139.5,
+      "last_used_at": "2026-11-28T14:32:00.162551+00:00",
+      "last_error_at": ""
+    },
+    "opencode/big-pickle": {
+      "runs": 5,
+      "successes": 4,
+      "failures": 1,
+      "tests_passed": 4,
+      "avg_duration_s": 147.7,
+      "last_used_at": "2026-12-01T22:17:50.459938+00:00",
+      "last_error_at": "2026-11-28T14:29:36.680457+00:00",
+      "last_error": "timeout dopo 240s su opencode/flint-40b-free"
+    },
+    "opencode/deepseek-v4.1-flash-free": {
+      "runs": 41,
+      "successes": 39,
+      "failures": 2,
+      "tests_passed": 39,
+      "avg_duration_s": 117.2,
+      "last_used_at": "2026-12-01T22:05:15.682107+00:00",
+      "last_error_at": "2026-12-01T22:05:15.682107+00:00",
+      "last_error": "timeout dopo 240s su opencode/deepseek-v4.1-flash-free"
+    },
+    "opencode/glm-5.3-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 2.4,
+      "last_used_at": "2026-11-28T14:10:11.228714+00:00",
+      "last_error_at": "2026-11-28T14:10:11.228714+00:00",
+      "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
+    },
+    "opencode/hy4-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.1,
+      "last_used_at": "2026-11-28T14:21:36.579411+00:00",
+      "last_error_at": "2026-11-28T14:21:36.579411+00:00",
+      "last_error": "timeout dopo 240s su opencode/hy4-flash-free"
+    },
+    "opencode/mimo-v2.6-flash-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.0,
+      "last_used_at": "2026-11-28T14:25:36.635649+00:00",
+      "last_error_at": "2026-11-28T14:25:36.635649+00:00",
+      "last_error": "timeout dopo 240s su opencode/mimo-v2.6-flash-free"
+    },
+    "opencode/nemotron-3.5-lightning-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 240.0,
+      "last_used_at": "2026-12-01T22:09:15.711492+00:00",
+      "last_error_at": "2026-12-01T22:09:15.711492+00:00",
+      "last_error": "timeout dopo 240s su opencode/nemotron-3.5-lightning-free"
+    }
+  },
+  "last_selection_reason": "priorità OpenCode free | score 112.49 (storico 39/40 ok)",
+  "last_conflict_check_at": "2026-12-01T01:13:31.694887+00:00"
+}

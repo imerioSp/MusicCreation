@@ -1,0 +1,549 @@
+[
+  {
+    "id": "sch_1795777292_itphonk",
+    "status": "applied",
+    "created_at": "2026-11-27T11:01:33.852886+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 7,
+    "latest_public_at": "2026-11-26T18:30:38Z",
+    "latest_public_label": "Gio 26/11 19:30 CET",
+    "kept_items": [
+      {
+        "video_id": "fO_Ezo-ZwQE",
+        "title": "DEL MESTIERE FUNK (Brazilian Phonk) | Bass Boosted 138 BPM",
+        "publish_at": "2026-11-28T15:00:00Z",
+        "label": "Sab 28/11 16:00 CET"
+      },
+      {
+        "video_id": "xVZdKt-IaUY",
+        "title": "Saluta Antonio Funk (Brazilian Phonk 136 BPM)",
+        "publish_at": "2026-11-29T15:00:00Z",
+        "label": "Dom 29/11 16:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "FxbkRw-x2kE",
+        "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "is_short": false,
+        "current_publish_at": "2026-11-27T18:00:00Z",
+        "current_label": "Ven 27/11 19:00 CET",
+        "proposed_publish_at": "2026-12-01T18:00:00Z",
+        "proposed_label": "Mar 01/12 19:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "qC12N5Rna_c",
+        "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-29T15:30:00Z",
+        "current_label": "Dom 29/11 16:30 CET",
+        "proposed_publish_at": "2026-12-02T18:30:00Z",
+        "proposed_label": "Mer 02/12 19:30 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "c-RunfVKrr4",
+        "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-28T15:30:00Z",
+        "current_label": "Sab 28/11 16:30 CET",
+        "proposed_publish_at": "2026-12-03T18:30:00Z",
+        "proposed_label": "Gio 03/12 19:30 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO FUNK (Brazilian Phonk / Funk) #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-27T18:30:00Z",
+        "current_label": "Ven 27/11 19:30 CET",
+        "proposed_publish_at": "2026-12-04T18:30:00Z",
+        "proposed_label": "Ven 04/12 19:30 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "",
+        "current_label": "",
+        "proposed_publish_at": "2026-12-05T19:00:00Z",
+        "proposed_label": "Sab 05/12 20:00 CET",
+        "reason": "Privato senza programmazione"
+      }
+    ],
+    "applied_at": "2026-11-27T11:02:38.608957+00:00"
+  },
+  {
+    "id": "sch_1795777292_spim",
+    "status": "applied",
+    "created_at": "2026-11-27T11:01:35.746543+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 24.0,
+    "total_private": 7,
+    "latest_public_at": "2026-11-25T07:00:20Z",
+    "latest_public_label": "Mer 25/11 08:00 CET",
+    "kept_items": [
+      {
+        "video_id": "13tVE9InYD8",
+        "title": "Crumbl Cookie Sugar Rush (Official Eurodance Meme Anthem)",
+        "publish_at": "2026-11-27T20:00:00Z",
+        "label": "Ven 27/11 21:00 CET"
+      },
+      {
+        "video_id": "NpGsBP3FRso",
+        "title": "Buldak Carbonara - Eurodance Rave Anthem",
+        "publish_at": "2026-11-28T20:00:00Z",
+        "label": "Sab 28/11 21:00 CET"
+      },
+      {
+        "video_id": "dhxBHuOft_U",
+        "title": "Chamoy Pickle (150 BPM Eurodance) – spim AI",
+        "publish_at": "2026-11-29T22:00:00Z",
+        "label": "Dom 29/11 23:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "BZ7dingGLes",
+        "title": "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-27T20:30:00Z",
+        "current_label": "Ven 27/11 15:30 EST",
+        "proposed_publish_at": "2026-12-01T04:30:00Z",
+        "proposed_label": "Lun 30/11 23:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "qYUOawBihfk",
+        "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-28T20:30:00Z",
+        "current_label": "Sab 28/11 15:30 EST",
+        "proposed_publish_at": "2026-12-02T04:30:00Z",
+        "proposed_label": "Mar 01/12 23:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "zxldfeF-ecU",
+        "title": "Chamoy Pickle (Eurodance Rave) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-29T22:30:00Z",
+        "current_label": "Dom 29/11 17:30 EST",
+        "proposed_publish_at": "2026-12-03T04:30:00Z",
+        "proposed_label": "Mer 02/12 23:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "--O9dydIrus",
+        "title": "Gata Only (Versione Italiana Slap House) – FloyyMenor & Cris MJ (AI Cover)",
+        "is_short": false,
+        "current_publish_at": "",
+        "current_label": "",
+        "proposed_publish_at": "2026-12-04T22:00:00Z",
+        "proposed_label": "Ven 04/12 23:00 CET",
+        "reason": "Privato senza programmazione"
+      }
+    ],
+    "applied_at": "2026-11-27T11:02:46.637305+00:00"
+  },
+  {
+    "id": "sch_1795978514_itphonk",
+    "status": "ignored",
+    "created_at": "2026-11-29T18:55:15.880277+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 7,
+    "latest_public_at": "2026-11-29T15:00:38Z",
+    "latest_public_label": "Dom 29/11 16:00 CET",
+    "kept_items": [
+      {
+        "video_id": "yl8oqBWcNzU",
+        "title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+        "publish_at": "2026-11-30T18:00:00Z",
+        "label": "Lun 30/11 19:00 CET"
+      },
+      {
+        "video_id": "FxbkRw-x2kE",
+        "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "publish_at": "2026-12-01T18:00:00Z",
+        "label": "Mar 01/12 19:00 CET"
+      },
+      {
+        "video_id": "qC12N5Rna_c",
+        "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-02T18:30:00Z",
+        "label": "Mer 02/12 19:30 CET"
+      },
+      {
+        "video_id": "c-RunfVKrr4",
+        "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-03T18:30:00Z",
+        "label": "Gio 03/12 19:30 CET"
+      },
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-04T18:30:00Z",
+        "label": "Ven 04/12 19:30 CET"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-05T19:00:00Z",
+        "label": "Sab 05/12 20:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "H07OjNZEsy4",
+        "title": "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-30T18:30:00Z",
+        "current_label": "Lun 30/11 19:30 CET",
+        "proposed_publish_at": "2026-12-06T19:00:00Z",
+        "proposed_label": "Dom 06/12 20:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  },
+  {
+    "id": "sch_1795978514_spim",
+    "status": "applied",
+    "created_at": "2026-11-29T18:55:18.562360+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 24.0,
+    "total_private": 9,
+    "latest_public_at": "2026-11-28T20:00:15Z",
+    "latest_public_label": "Sab 28/11 21:00 CET",
+    "kept_items": [
+      {
+        "video_id": "dhxBHuOft_U",
+        "title": "Chamoy Pickle (150 BPM Eurodance) – spim AI",
+        "publish_at": "2026-11-29T22:00:00Z",
+        "label": "Dom 29/11 23:00 CET"
+      },
+      {
+        "video_id": "BZ7dingGLes",
+        "title": "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+        "publish_at": "2026-12-01T04:30:00Z",
+        "label": "Mar 01/12 05:30 CET"
+      },
+      {
+        "video_id": "qYUOawBihfk",
+        "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+        "publish_at": "2026-12-02T04:30:00Z",
+        "label": "Mer 02/12 05:30 CET"
+      },
+      {
+        "video_id": "zxldfeF-ecU",
+        "title": "Chamoy Pickle (Eurodance Rave) – spim ai project #Shorts",
+        "publish_at": "2026-12-03T04:30:00Z",
+        "label": "Gio 03/12 05:30 CET"
+      },
+      {
+        "video_id": "--O9dydIrus",
+        "title": "Gata Only (Versione Italiana Slap House) – FloyyMenor & Cris MJ (AI Cover)",
+        "publish_at": "2026-12-04T22:00:00Z",
+        "label": "Ven 04/12 23:00 CET"
+      },
+      {
+        "video_id": "FHRle0nrWZU",
+        "title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+        "publish_at": "2026-12-05T22:00:00Z",
+        "label": "Sab 05/12 23:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "-jHoJIMRNBQ",
+        "title": "Honey Butter Chips (Eurodance / Meme Dance) #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-04T02:00:00Z",
+        "current_label": "Gio 03/12 21:00 EST",
+        "proposed_publish_at": "2026-12-07T00:00:00Z",
+        "proposed_label": "Dom 06/12 19:00 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "dQZVmaB-htw",
+        "title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+        "is_short": false,
+        "current_publish_at": "2026-12-04T01:30:00Z",
+        "current_label": "Gio 03/12 20:30 EST",
+        "proposed_publish_at": "2026-12-08T04:00:00Z",
+        "proposed_label": "Lun 07/12 23:00 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "33dYMC9M8FA",
+        "title": "Chopped Chin (English Eurodance / Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-05T22:30:00Z",
+        "current_label": "Sab 05/12 17:30 EST",
+        "proposed_publish_at": "2026-12-10T04:30:00Z",
+        "proposed_label": "Mer 09/12 23:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ],
+    "applied_at": "2026-11-29T18:56:35.987109+00:00"
+  },
+  {
+    "id": "sch_1795988585_itphonk",
+    "status": "ignored",
+    "created_at": "2026-11-29T21:43:06.182068+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 7,
+    "latest_public_at": "2026-11-29T15:00:38Z",
+    "latest_public_label": "Dom 29/11 16:00 CET",
+    "kept_items": [
+      {
+        "video_id": "yl8oqBWcNzU",
+        "title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+        "publish_at": "2026-11-30T18:00:00Z",
+        "label": "Lun 30/11 19:00 CET"
+      },
+      {
+        "video_id": "FxbkRw-x2kE",
+        "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "publish_at": "2026-12-01T18:00:00Z",
+        "label": "Mar 01/12 19:00 CET"
+      },
+      {
+        "video_id": "qC12N5Rna_c",
+        "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-02T18:30:00Z",
+        "label": "Mer 02/12 19:30 CET"
+      },
+      {
+        "video_id": "c-RunfVKrr4",
+        "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-03T18:30:00Z",
+        "label": "Gio 03/12 19:30 CET"
+      },
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-04T18:30:00Z",
+        "label": "Ven 04/12 19:30 CET"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-05T19:00:00Z",
+        "label": "Sab 05/12 20:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "H07OjNZEsy4",
+        "title": "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-30T18:30:00Z",
+        "current_label": "Lun 30/11 19:30 CET",
+        "proposed_publish_at": "2026-12-06T19:00:00Z",
+        "proposed_label": "Dom 06/12 20:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  },
+  {
+    "id": "sch_1796054806_itphonk",
+    "status": "ignored",
+    "created_at": "2026-11-30T16:06:47.393402+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 7,
+    "latest_public_at": "2026-11-29T15:00:38Z",
+    "latest_public_label": "Dom 29/11 16:00 CET",
+    "kept_items": [
+      {
+        "video_id": "yl8oqBWcNzU",
+        "title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+        "publish_at": "2026-11-30T18:00:00Z",
+        "label": "Lun 30/11 19:00 CET"
+      },
+      {
+        "video_id": "FxbkRw-x2kE",
+        "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "publish_at": "2026-12-01T18:00:00Z",
+        "label": "Mar 01/12 19:00 CET"
+      },
+      {
+        "video_id": "qC12N5Rna_c",
+        "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-02T18:30:00Z",
+        "label": "Mer 02/12 19:30 CET"
+      },
+      {
+        "video_id": "c-RunfVKrr4",
+        "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-03T18:30:00Z",
+        "label": "Gio 03/12 19:30 CET"
+      },
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-04T18:30:00Z",
+        "label": "Ven 04/12 19:30 CET"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-05T19:00:00Z",
+        "label": "Sab 05/12 20:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "H07OjNZEsy4",
+        "title": "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-11-30T18:30:00Z",
+        "current_label": "Lun 30/11 19:30 CET",
+        "proposed_publish_at": "2026-12-06T19:00:00Z",
+        "proposed_label": "Dom 06/12 20:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  },
+  {
+    "id": "sch_1796136884_itphonk",
+    "status": "ignored",
+    "created_at": "2026-12-01T14:54:45.276781+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 5,
+    "latest_public_at": "2026-11-30T18:30:33Z",
+    "latest_public_label": "Lun 30/11 19:30 CET",
+    "kept_items": [
+      {
+        "video_id": "qC12N5Rna_c",
+        "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-02T18:30:00Z",
+        "label": "Mer 02/12 19:30 CET"
+      },
+      {
+        "video_id": "c-RunfVKrr4",
+        "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-03T18:30:00Z",
+        "label": "Gio 03/12 19:30 CET"
+      },
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-04T18:30:00Z",
+        "label": "Ven 04/12 19:30 CET"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-05T19:00:00Z",
+        "label": "Sab 05/12 20:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "FxbkRw-x2kE",
+        "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "is_short": false,
+        "current_publish_at": "2026-12-01T18:00:00Z",
+        "current_label": "Mar 01/12 19:00 CET",
+        "proposed_publish_at": "2026-12-07T18:00:00Z",
+        "proposed_label": "Lun 07/12 19:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  },
+  {
+    "id": "sch_1796136884_spim",
+    "status": "ignored",
+    "created_at": "2026-12-01T14:54:47.519510+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 24.0,
+    "total_private": 9,
+    "latest_public_at": "2026-12-01T04:30:37Z",
+    "latest_public_label": "Mar 01/12 05:30 CET",
+    "kept_items": [
+      {
+        "video_id": "zxldfeF-ecU",
+        "title": "Chamoy Pickle (Eurodance Rave) – spim ai project #Shorts",
+        "publish_at": "2026-12-03T04:30:00Z",
+        "label": "Gio 03/12 05:30 CET"
+      },
+      {
+        "video_id": "--O9dydIrus",
+        "title": "Gata Only (Versione Italiana Slap House) – FloyyMenor & Cris MJ (AI Cover)",
+        "publish_at": "2026-12-04T22:00:00Z",
+        "label": "Ven 04/12 23:00 CET"
+      },
+      {
+        "video_id": "FHRle0nrWZU",
+        "title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+        "publish_at": "2026-12-05T22:00:00Z",
+        "label": "Sab 05/12 23:00 CET"
+      },
+      {
+        "video_id": "-jHoJIMRNBQ",
+        "title": "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+        "publish_at": "2026-12-07T00:00:00Z",
+        "label": "Lun 07/12 01:00 CET"
+      },
+      {
+        "video_id": "dQZVmaB-htw",
+        "title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+        "publish_at": "2026-12-08T04:00:00Z",
+        "label": "Mar 08/12 05:00 CET"
+      },
+      {
+        "video_id": "33dYMC9M8FA",
+        "title": "Chopped Chin (English Eurodance / Meme Dance) – spim ai project #Shorts",
+        "publish_at": "2026-12-10T04:30:00Z",
+        "label": "Gio 10/12 05:30 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "oqkNu6lQkiE",
+        "title": "Sour Patch Kids CRUNCH DROP (Eurodance Meme Track)",
+        "is_short": false,
+        "current_publish_at": "2026-12-04T01:30:00Z",
+        "current_label": "Gio 03/12 20:30 EST",
+        "proposed_publish_at": "2026-12-11T20:00:00Z",
+        "proposed_label": "Ven 11/12 15:00 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "qYUOawBihfk",
+        "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-02T04:30:00Z",
+        "current_label": "Mar 01/12 23:30 EST",
+        "proposed_publish_at": "2026-12-12T20:30:00Z",
+        "proposed_label": "Sab 12/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "s755HIBOR-o",
+        "title": "Sour Patch Kids (Eurodance / Meme Dance) #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-04T02:00:00Z",
+        "current_label": "Gio 03/12 21:00 EST",
+        "proposed_publish_at": "2026-12-14T20:30:00Z",
+        "proposed_label": "Lun 14/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  }
+]

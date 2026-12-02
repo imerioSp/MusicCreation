@@ -1,0 +1,2259 @@
+[
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-27T08:24:35.751862+00:00",
+    "calls": 6,
+    "input_tokens": 7839,
+    "output_tokens": 7432,
+    "total_tokens": 15271,
+    "cost_usd": 0.00564,
+    "cost_eur": 0.00519,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 6,
+        "in_tokens": 7839,
+        "out_tokens": 7432,
+        "cached_tokens": 0,
+        "total_tokens": 15271,
+        "cost_usd": 0.00564,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00518
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-27T08:30:35.911396+00:00",
+    "calls": 3,
+    "input_tokens": 17317,
+    "output_tokens": 12207,
+    "total_tokens": 29524,
+    "cost_usd": 0.00972,
+    "cost_eur": 0.00894,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 3,
+        "in_tokens": 17317,
+        "out_tokens": 12207,
+        "cached_tokens": 1802,
+        "total_tokens": 29524,
+        "cost_usd": 0.00972,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00894
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-27T08:46:24.071736+00:00",
+    "calls": 2,
+    "input_tokens": 6513,
+    "output_tokens": 11531,
+    "total_tokens": 18044,
+    "cost_usd": 0.0079,
+    "cost_eur": 0.00727,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 6513,
+        "out_tokens": 11531,
+        "cached_tokens": 0,
+        "total_tokens": 18044,
+        "cost_usd": 0.0079,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00726
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-27T08:57:34.884073+00:00",
+    "calls": 28,
+    "input_tokens": 25401,
+    "output_tokens": 38841,
+    "total_tokens": 64242,
+    "cost_usd": 0.22387,
+    "cost_eur": 0.20596,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 18,
+        "in_tokens": 22944,
+        "out_tokens": 23254,
+        "cached_tokens": 0,
+        "total_tokens": 46198,
+        "cost_usd": 0.01739,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.016
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 10,
+        "in_tokens": 2457,
+        "out_tokens": 15587,
+        "cached_tokens": 0,
+        "total_tokens": 18044,
+        "cost_usd": 0.20648,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.18996
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-27T09:17:25.602708+00:00",
+    "calls": 23,
+    "input_tokens": 21914,
+    "output_tokens": 31159,
+    "total_tokens": 53073,
+    "cost_usd": 0.17942,
+    "cost_eur": 0.16507,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 15,
+        "in_tokens": 20024,
+        "out_tokens": 18822,
+        "cached_tokens": 0,
+        "total_tokens": 38846,
+        "cost_usd": 0.0143,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.01315
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 8,
+        "in_tokens": 1890,
+        "out_tokens": 12337,
+        "cached_tokens": 0,
+        "total_tokens": 14227,
+        "cost_usd": 0.16512,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.15191
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-27T09:30:43.362323+00:00",
+    "calls": 17,
+    "input_tokens": 17079,
+    "output_tokens": 21245,
+    "total_tokens": 38324,
+    "cost_usd": 0.11367,
+    "cost_eur": 0.10458,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 12,
+        "in_tokens": 15917,
+        "out_tokens": 13345,
+        "cached_tokens": 0,
+        "total_tokens": 29262,
+        "cost_usd": 0.01039,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00956
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 5,
+        "in_tokens": 1162,
+        "out_tokens": 7900,
+        "cached_tokens": 0,
+        "total_tokens": 9062,
+        "cost_usd": 0.10328,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.09501
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-27T09:37:47.344125+00:00",
+    "calls": 2,
+    "input_tokens": 6626,
+    "output_tokens": 9983,
+    "total_tokens": 16609,
+    "cost_usd": 0.00698,
+    "cost_eur": 0.00642,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 6626,
+        "out_tokens": 9983,
+        "cached_tokens": 0,
+        "total_tokens": 16609,
+        "cost_usd": 0.00698,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00643
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-27T10:47:44.088227+00:00",
+    "calls": 2,
+    "input_tokens": 15218,
+    "output_tokens": 8332,
+    "total_tokens": 23550,
+    "cost_usd": 0.0072,
+    "cost_eur": 0.00662,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 15218,
+        "out_tokens": 8332,
+        "cached_tokens": 721,
+        "total_tokens": 23550,
+        "cost_usd": 0.0072,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00662
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-27T11:06:30.691973+00:00",
+    "calls": 3,
+    "input_tokens": 17179,
+    "output_tokens": 14251,
+    "total_tokens": 31430,
+    "cost_usd": 0.01099,
+    "cost_eur": 0.01011,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 3,
+        "in_tokens": 17179,
+        "out_tokens": 14251,
+        "cached_tokens": 1229,
+        "total_tokens": 31430,
+        "cost_usd": 0.01099,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.01011
+      }
+    }
+  },
+  {
+    "script": "optimize_prompts.py",
+    "timestamp": "2026-11-27T12:16:00.315987+00:00",
+    "calls": 1,
+    "input_tokens": 1943,
+    "output_tokens": 2199,
+    "cached_tokens": 0,
+    "total_tokens": 4142,
+    "cost_usd": 0.00161,
+    "cost_eur": 0.00148,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 1943,
+        "out_tokens": 2199,
+        "cached_tokens": 0,
+        "total_tokens": 4142,
+        "cost_usd": 0.00161,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00148
+      }
+    }
+  },
+  {
+    "script": "optimize_gmail_prompts.py",
+    "timestamp": "2026-11-27T12:37:47.161183+00:00",
+    "calls": 1,
+    "input_tokens": 2393,
+    "output_tokens": 1924,
+    "cached_tokens": 0,
+    "total_tokens": 4317,
+    "cost_usd": 0.00151,
+    "cost_eur": 0.00139,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 2393,
+        "out_tokens": 1924,
+        "cached_tokens": 0,
+        "total_tokens": 4317,
+        "cost_usd": 0.00151,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00139
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-27T12:43:39.948892+00:00",
+    "calls": 2,
+    "input_tokens": 6855,
+    "output_tokens": 876,
+    "cached_tokens": 0,
+    "total_tokens": 7731,
+    "cost_usd": 0.00155,
+    "cost_eur": 0.00143,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 6855,
+        "out_tokens": 876,
+        "cached_tokens": 0,
+        "total_tokens": 7731,
+        "cost_usd": 0.00155,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00143
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-27T12:46:45.620022+00:00",
+    "calls": 10,
+    "input_tokens": 14194,
+    "output_tokens": 4835,
+    "cached_tokens": 0,
+    "total_tokens": 19029,
+    "cost_usd": 0.00503,
+    "cost_eur": 0.00463,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 10,
+        "in_tokens": 14194,
+        "out_tokens": 4835,
+        "cached_tokens": 0,
+        "total_tokens": 19029,
+        "cost_usd": 0.00503,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00463
+      }
+    }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-11-27T12:49:43.562673+00:00",
+    "calls": 11,
+    "input_tokens": 12502,
+    "output_tokens": 7612,
+    "cached_tokens": 0,
+    "total_tokens": 20114,
+    "cost_usd": 0.06545,
+    "cost_eur": 0.06021,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 8,
+        "in_tokens": 11809,
+        "out_tokens": 2832,
+        "cached_tokens": 0,
+        "total_tokens": 14641,
+        "cost_usd": 0.00347,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00319
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 3,
+        "in_tokens": 693,
+        "out_tokens": 4780,
+        "cached_tokens": 0,
+        "total_tokens": 5473,
+        "cost_usd": 0.06198,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.05702
+      }
+    }
+  },
+  {
+    "script": "comments_monitor.py",
+    "timestamp": "2026-11-27T17:51:07.491907+00:00",
+    "calls": 10,
+    "input_tokens": 2199,
+    "output_tokens": 758,
+    "cached_tokens": 0,
+    "total_tokens": 2957,
+    "cost_usd": 0.00078,
+    "cost_eur": 0.00072,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 10,
+        "in_tokens": 2199,
+        "out_tokens": 758,
+        "cached_tokens": 0,
+        "total_tokens": 2957,
+        "cost_usd": 0.00078,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00072
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-11-27T18:43:35.824855+00:00",
+    "calls": 1,
+    "input_tokens": 7244,
+    "output_tokens": 9827,
+    "cached_tokens": 3717,
+    "total_tokens": 17071,
+    "cost_usd": 0.00656,
+    "cost_eur": 0.00604,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 7244,
+        "out_tokens": 9827,
+        "cached_tokens": 3717,
+        "total_tokens": 17071,
+        "cost_usd": 0.00656,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00604
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-27T23:50:54.309029+00:00",
+    "calls": 2,
+    "input_tokens": 6979,
+    "output_tokens": 1139,
+    "cached_tokens": 0,
+    "total_tokens": 8118,
+    "cost_usd": 0.00173,
+    "cost_eur": 0.00159,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 6979,
+        "out_tokens": 1139,
+        "cached_tokens": 0,
+        "total_tokens": 8118,
+        "cost_usd": 0.00173,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00159
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-28T06:43:49.158959+00:00",
+    "calls": 2,
+    "input_tokens": 18720,
+    "output_tokens": 23890,
+    "cached_tokens": 0,
+    "total_tokens": 42610,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 18720,
+        "out_tokens": 23890,
+        "cached_tokens": 0,
+        "total_tokens": 42610,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-28T06:52:04.249578+00:00",
+    "calls": 10,
+    "input_tokens": 24205,
+    "output_tokens": 47286,
+    "cached_tokens": 0,
+    "total_tokens": 71491,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 10,
+        "in_tokens": 24205,
+        "out_tokens": 47286,
+        "cached_tokens": 0,
+        "total_tokens": 71491,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-28T06:58:10.842439+00:00",
+    "calls": 2,
+    "input_tokens": 7898,
+    "output_tokens": 14434,
+    "cached_tokens": 0,
+    "total_tokens": 22332,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 7898,
+        "out_tokens": 14434,
+        "cached_tokens": 0,
+        "total_tokens": 22332,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-28T14:47:48.349610+00:00",
+    "calls": 4,
+    "input_tokens": 19106,
+    "output_tokens": 11134,
+    "cached_tokens": 0,
+    "total_tokens": 30240,
+    "cost_usd": 0.00061,
+    "cost_eur": 0.00056,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 1,
+        "in_tokens": 16698,
+        "out_tokens": 10076,
+        "cached_tokens": 0,
+        "total_tokens": 26774,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 1540,
+        "out_tokens": 638,
+        "cached_tokens": 0,
+        "total_tokens": 2178,
+        "cost_usd": 0.00061,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00056
+      },
+      "openrouter/google/lyria-3-pro-preview": {
+        "calls": 1,
+        "in_tokens": 868,
+        "out_tokens": 420,
+        "cached_tokens": 0,
+        "total_tokens": 1288,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-11-28T14:50:53.955777+00:00",
+    "calls": 2,
+    "input_tokens": 3429,
+    "output_tokens": 545,
+    "cached_tokens": 0,
+    "total_tokens": 3974,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 2,
+        "in_tokens": 3429,
+        "out_tokens": 545,
+        "cached_tokens": 0,
+        "total_tokens": 3974,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-28T14:54:44.081694+00:00",
+    "calls": 2,
+    "input_tokens": 8443,
+    "output_tokens": 5394,
+    "cached_tokens": 0,
+    "total_tokens": 13837,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 2,
+        "in_tokens": 8443,
+        "out_tokens": 5394,
+        "cached_tokens": 0,
+        "total_tokens": 13837,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-11-28T17:23:27.779190+00:00",
+    "calls": 1,
+    "input_tokens": 1888,
+    "output_tokens": 1522,
+    "cached_tokens": 0,
+    "total_tokens": 3410,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 1,
+        "in_tokens": 1888,
+        "out_tokens": 1522,
+        "cached_tokens": 0,
+        "total_tokens": 3410,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-11-28T19:27:20.685916+00:00",
+    "calls": 3,
+    "input_tokens": 2183,
+    "output_tokens": 6244,
+    "cached_tokens": 0,
+    "total_tokens": 8427,
+    "cost_usd": 0.07062,
+    "cost_eur": 0.06497,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/glm-5.3-flash": {
+        "calls": 1,
+        "in_tokens": 1381,
+        "out_tokens": 1173,
+        "cached_tokens": 0,
+        "total_tokens": 2554,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 139,
+        "out_tokens": 1526,
+        "cached_tokens": 0,
+        "total_tokens": 1665,
+        "cost_usd": 0.02062,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01897
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 663,
+        "out_tokens": 3545,
+        "cached_tokens": 0,
+        "total_tokens": 4208,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-29T09:12:35.394478+00:00",
+    "calls": 15,
+    "input_tokens": 32159,
+    "output_tokens": 65240,
+    "cached_tokens": 0,
+    "total_tokens": 97399,
+    "cost_usd": 0.04128,
+    "cost_eur": 0.03798,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 11,
+        "in_tokens": 26829,
+        "out_tokens": 57445,
+        "cached_tokens": 0,
+        "total_tokens": 84274,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 2,
+        "in_tokens": 471,
+        "out_tokens": 3083,
+        "cached_tokens": 0,
+        "total_tokens": 3554,
+        "cost_usd": 0.04128,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.03798
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 2,
+        "in_tokens": 4859,
+        "out_tokens": 4712,
+        "cached_tokens": 0,
+        "total_tokens": 9571,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-29T09:42:54.182835+00:00",
+    "calls": 16,
+    "input_tokens": 29849,
+    "output_tokens": 38862,
+    "cached_tokens": 0,
+    "total_tokens": 68711,
+    "cost_usd": 0.06192,
+    "cost_eur": 0.05697,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 5315,
+        "out_tokens": 17770,
+        "cached_tokens": 0,
+        "total_tokens": 23085,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 3,
+        "in_tokens": 694,
+        "out_tokens": 4635,
+        "cached_tokens": 0,
+        "total_tokens": 5329,
+        "cost_usd": 0.06192,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.05697
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 7,
+        "in_tokens": 18703,
+        "out_tokens": 11592,
+        "cached_tokens": 0,
+        "total_tokens": 30295,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/free": {
+        "calls": 1,
+        "in_tokens": 710,
+        "out_tokens": 629,
+        "cached_tokens": 0,
+        "total_tokens": 1339,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/particle-ai/particle-1:free": {
+        "calls": 3,
+        "in_tokens": 4427,
+        "out_tokens": 4236,
+        "cached_tokens": 0,
+        "total_tokens": 8663,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-29T11:24:51.908147+00:00",
+    "calls": 8,
+    "input_tokens": 16387,
+    "output_tokens": 10406,
+    "cached_tokens": 0,
+    "total_tokens": 26793,
+    "cost_usd": 0.00108,
+    "cost_eur": 0.00099,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 11006,
+        "out_tokens": 9478,
+        "cached_tokens": 0,
+        "total_tokens": 20484,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 6,
+        "in_tokens": 4516,
+        "out_tokens": 668,
+        "cached_tokens": 0,
+        "total_tokens": 5184,
+        "cost_usd": 0.00108,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00099
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 1,
+        "in_tokens": 865,
+        "out_tokens": 260,
+        "cached_tokens": 0,
+        "total_tokens": 1125,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "optimize_gmail_prompts.py",
+    "timestamp": "2026-11-29T12:17:34.176126+00:00",
+    "calls": 1,
+    "input_tokens": 2855,
+    "output_tokens": 4253,
+    "cached_tokens": 0,
+    "total_tokens": 7108,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2855,
+        "out_tokens": 4253,
+        "cached_tokens": 0,
+        "total_tokens": 7108,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-29T16:04:54.103295+00:00",
+    "calls": 4,
+    "input_tokens": 11880,
+    "output_tokens": 16245,
+    "cached_tokens": 0,
+    "total_tokens": 28125,
+    "cost_usd": 0.00036,
+    "cost_eur": 0.00033,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 10374,
+        "out_tokens": 16023,
+        "cached_tokens": 0,
+        "total_tokens": 26397,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 1506,
+        "out_tokens": 222,
+        "cached_tokens": 0,
+        "total_tokens": 1728,
+        "cost_usd": 0.00036,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00033
+      }
+    }
+  },
+  {
+    "script": "comments_monitor.py",
+    "timestamp": "2026-11-29T16:44:05.876897+00:00",
+    "calls": 2,
+    "input_tokens": 935,
+    "output_tokens": 330,
+    "cached_tokens": 0,
+    "total_tokens": 1265,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 2,
+        "in_tokens": 935,
+        "out_tokens": 330,
+        "cached_tokens": 0,
+        "total_tokens": 1265,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-11-29T17:23:43.994777+00:00",
+    "calls": 2,
+    "input_tokens": 2915,
+    "output_tokens": 2986,
+    "cached_tokens": 0,
+    "total_tokens": 5901,
+    "cost_usd": 0.02064,
+    "cost_eur": 0.01899,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 1,
+        "in_tokens": 2690,
+        "out_tokens": 1447,
+        "cached_tokens": 0,
+        "total_tokens": 4137,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 225,
+        "out_tokens": 1539,
+        "cached_tokens": 0,
+        "total_tokens": 1764,
+        "cost_usd": 0.02064,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01899
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-11-29T17:28:30.920819+00:00",
+    "calls": 1,
+    "input_tokens": 1877,
+    "output_tokens": 24543,
+    "cached_tokens": 0,
+    "total_tokens": 26420,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1877,
+        "out_tokens": 24543,
+        "cached_tokens": 0,
+        "total_tokens": 26420,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-11-29T18:26:38.294816+00:00",
+    "calls": 3,
+    "input_tokens": 2947,
+    "output_tokens": 8511,
+    "cached_tokens": 0,
+    "total_tokens": 11458,
+    "cost_usd": 0.07064,
+    "cost_eur": 0.06499,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1421,
+        "out_tokens": 3979,
+        "cached_tokens": 0,
+        "total_tokens": 5400,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 255,
+        "out_tokens": 1534,
+        "cached_tokens": 0,
+        "total_tokens": 1789,
+        "cost_usd": 0.02064,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01899
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 1271,
+        "out_tokens": 2998,
+        "cached_tokens": 0,
+        "total_tokens": 4269,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "optimize_gmail_prompts.py",
+    "timestamp": "2026-11-29T19:42:47.916863+00:00",
+    "calls": 1,
+    "input_tokens": 2982,
+    "output_tokens": 4254,
+    "cached_tokens": 0,
+    "total_tokens": 7236,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2982,
+        "out_tokens": 4254,
+        "cached_tokens": 0,
+        "total_tokens": 7236,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-29T20:22:54.501579+00:00",
+    "calls": 20,
+    "input_tokens": 32178,
+    "output_tokens": 72359,
+    "cached_tokens": 0,
+    "total_tokens": 104537,
+    "cost_usd": 0.1033,
+    "cost_eur": 0.09504,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 4,
+        "in_tokens": 10797,
+        "out_tokens": 23154,
+        "cached_tokens": 0,
+        "total_tokens": 33951,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 5,
+        "in_tokens": 1146,
+        "out_tokens": 7968,
+        "cached_tokens": 0,
+        "total_tokens": 9114,
+        "cost_usd": 0.1033,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.09504
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 11,
+        "in_tokens": 20235,
+        "out_tokens": 41237,
+        "cached_tokens": 0,
+        "total_tokens": 61472,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-11-29T21:45:53.661158+00:00",
+    "calls": 2,
+    "input_tokens": 8295,
+    "output_tokens": 27347,
+    "cached_tokens": 0,
+    "total_tokens": 35642,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 8295,
+        "out_tokens": 27347,
+        "cached_tokens": 0,
+        "total_tokens": 35642,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-11-29T22:08:28.758413+00:00",
+    "calls": 1,
+    "input_tokens": 1937,
+    "output_tokens": 10462,
+    "cached_tokens": 0,
+    "total_tokens": 12399,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1937,
+        "out_tokens": 10462,
+        "cached_tokens": 0,
+        "total_tokens": 12399,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "optimize_prompts.py",
+    "timestamp": "2026-11-30T01:52:59.273824+00:00",
+    "calls": 1,
+    "input_tokens": 2427,
+    "output_tokens": 4879,
+    "cached_tokens": 0,
+    "total_tokens": 7306,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2427,
+        "out_tokens": 4879,
+        "cached_tokens": 0,
+        "total_tokens": 7306,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "optimize_gmail_prompts.py",
+    "timestamp": "2026-11-30T02:06:25.692993+00:00",
+    "calls": 1,
+    "input_tokens": 3314,
+    "output_tokens": 1615,
+    "cached_tokens": 0,
+    "total_tokens": 4929,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 1,
+        "in_tokens": 3314,
+        "out_tokens": 1615,
+        "cached_tokens": 0,
+        "total_tokens": 4929,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-30T16:23:31.338423+00:00",
+    "calls": 10,
+    "input_tokens": 23944,
+    "output_tokens": 60352,
+    "cached_tokens": 0,
+    "total_tokens": 84296,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 5,
+        "in_tokens": 11428,
+        "out_tokens": 31222,
+        "cached_tokens": 0,
+        "total_tokens": 42650,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 1,
+        "in_tokens": 2643,
+        "out_tokens": 1790,
+        "cached_tokens": 0,
+        "total_tokens": 4433,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 4,
+        "in_tokens": 9873,
+        "out_tokens": 27340,
+        "cached_tokens": 0,
+        "total_tokens": 37213,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-30T20:02:04.440570+00:00",
+    "calls": 3,
+    "input_tokens": 15051,
+    "output_tokens": 18105,
+    "cached_tokens": 0,
+    "total_tokens": 33156,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 3,
+        "in_tokens": 15051,
+        "out_tokens": 18105,
+        "cached_tokens": 0,
+        "total_tokens": 33156,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-11-30T20:31:39.420663+00:00",
+    "calls": 2,
+    "input_tokens": 13991,
+    "output_tokens": 22102,
+    "cached_tokens": 0,
+    "total_tokens": 36093,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 13991,
+        "out_tokens": 22102,
+        "cached_tokens": 0,
+        "total_tokens": 36093,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-11-30T21:36:05.985515+00:00",
+    "calls": 10,
+    "input_tokens": 24166,
+    "output_tokens": 42055,
+    "cached_tokens": 0,
+    "total_tokens": 66221,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 7,
+        "in_tokens": 17002,
+        "out_tokens": 38821,
+        "cached_tokens": 0,
+        "total_tokens": 55823,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 3,
+        "in_tokens": 7164,
+        "out_tokens": 3234,
+        "cached_tokens": 0,
+        "total_tokens": 10398,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-11-30T21:44:06.329069+00:00",
+    "calls": 1,
+    "input_tokens": 2050,
+    "output_tokens": 8490,
+    "cached_tokens": 0,
+    "total_tokens": 10540,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2050,
+        "out_tokens": 8490,
+        "cached_tokens": 0,
+        "total_tokens": 10540,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-11-30T21:53:30.833039+00:00",
+    "calls": 4,
+    "input_tokens": 6319,
+    "output_tokens": 11536,
+    "cached_tokens": 0,
+    "total_tokens": 17855,
+    "cost_usd": 0.02067,
+    "cost_eur": 0.01902,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2696,
+        "out_tokens": 4334,
+        "cached_tokens": 0,
+        "total_tokens": 7030,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 254,
+        "out_tokens": 1624,
+        "cached_tokens": 0,
+        "total_tokens": 1878,
+        "cost_usd": 0.02067,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01902
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 2,
+        "in_tokens": 3369,
+        "out_tokens": 5578,
+        "cached_tokens": 0,
+        "total_tokens": 8947,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-11-30T21:59:13.709694+00:00",
+    "calls": 1,
+    "input_tokens": 2107,
+    "output_tokens": 10096,
+    "cached_tokens": 0,
+    "total_tokens": 12203,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2107,
+        "out_tokens": 10096,
+        "cached_tokens": 0,
+        "total_tokens": 12203,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-12-01T05:57:27.061938+00:00",
+    "calls": 1,
+    "input_tokens": 2147,
+    "output_tokens": 10782,
+    "cached_tokens": 0,
+    "total_tokens": 12929,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2147,
+        "out_tokens": 10782,
+        "cached_tokens": 0,
+        "total_tokens": 12929,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-12-01T07:00:22.556267+00:00",
+    "calls": 3,
+    "input_tokens": 2522,
+    "output_tokens": 7173,
+    "cached_tokens": 0,
+    "total_tokens": 9695,
+    "cost_usd": 0.07064,
+    "cost_eur": 0.06499,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1607,
+        "out_tokens": 2891,
+        "cached_tokens": 0,
+        "total_tokens": 4498,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 179,
+        "out_tokens": 1543,
+        "cached_tokens": 0,
+        "total_tokens": 1722,
+        "cost_usd": 0.02064,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01898
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 736,
+        "out_tokens": 2739,
+        "cached_tokens": 0,
+        "total_tokens": 3475,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-12-01T14:56:25.185402+00:00",
+    "calls": 5,
+    "input_tokens": 9203,
+    "output_tokens": 21142,
+    "cached_tokens": 0,
+    "total_tokens": 30345,
+    "cost_usd": 0.02067,
+    "cost_eur": 0.01902,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2888,
+        "out_tokens": 7463,
+        "cached_tokens": 0,
+        "total_tokens": 10351,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 237,
+        "out_tokens": 1616,
+        "cached_tokens": 0,
+        "total_tokens": 1853,
+        "cost_usd": 0.02067,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01902
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 3,
+        "in_tokens": 6078,
+        "out_tokens": 12063,
+        "cached_tokens": 0,
+        "total_tokens": 18141,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_playlist_audit.py",
+    "timestamp": "2026-12-01T16:03:27.132613+00:00",
+    "calls": 2,
+    "input_tokens": 9687,
+    "output_tokens": 30591,
+    "cached_tokens": 0,
+    "total_tokens": 40278,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 2,
+        "in_tokens": 9687,
+        "out_tokens": 30591,
+        "cached_tokens": 0,
+        "total_tokens": 40278,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-12-01T20:27:33.690878+00:00",
+    "calls": 1,
+    "input_tokens": 16269,
+    "output_tokens": 9074,
+    "cached_tokens": 0,
+    "total_tokens": 25343,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 1,
+        "in_tokens": 16269,
+        "out_tokens": 9074,
+        "cached_tokens": 0,
+        "total_tokens": 25343,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "optimize_prompts.py",
+    "timestamp": "2026-12-01T22:01:36.613506+00:00",
+    "calls": 1,
+    "input_tokens": 2763,
+    "output_tokens": 3762,
+    "cached_tokens": 0,
+    "total_tokens": 6525,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2763,
+        "out_tokens": 3762,
+        "cached_tokens": 0,
+        "total_tokens": 6525,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-12-01T22:04:05.524650+00:00",
+    "calls": 1,
+    "input_tokens": 6000,
+    "output_tokens": 7258,
+    "cached_tokens": 2265,
+    "total_tokens": 13258,
+    "cost_usd": 0.005,
+    "cost_eur": 0.0046,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 6000,
+        "out_tokens": 7258,
+        "cached_tokens": 2265,
+        "total_tokens": 13258,
+        "cost_usd": 0.005,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0046
+      }
+    }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-12-01T22:10:30.984732+00:00",
+    "calls": 3,
+    "input_tokens": 2911,
+    "output_tokens": 8653,
+    "cached_tokens": 0,
+    "total_tokens": 11564,
+    "cost_usd": 0.07067,
+    "cost_eur": 0.06502,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1623,
+        "out_tokens": 3669,
+        "cached_tokens": 0,
+        "total_tokens": 5292,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 248,
+        "out_tokens": 1611,
+        "cached_tokens": 0,
+        "total_tokens": 1859,
+        "cost_usd": 0.02067,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01902
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 1040,
+        "out_tokens": 3373,
+        "cached_tokens": 0,
+        "total_tokens": 4413,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "translate_song_autonomous.py",
+    "timestamp": "2026-12-01T22:12:17.792562+00:00",
+    "calls": 3,
+    "input_tokens": 1640,
+    "output_tokens": 10951,
+    "cached_tokens": 0,
+    "total_tokens": 12591,
+    "cost_usd": 0.0706,
+    "cost_eur": 0.06495,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1013,
+        "out_tokens": 6726,
+        "cached_tokens": 0,
+        "total_tokens": 7739,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 109,
+        "out_tokens": 1482,
+        "cached_tokens": 0,
+        "total_tokens": 1591,
+        "cost_usd": 0.0206,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01896
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 518,
+        "out_tokens": 2743,
+        "cached_tokens": 0,
+        "total_tokens": 3261,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-12-02T04:12:53.837048+00:00",
+    "calls": 3,
+    "input_tokens": 25004,
+    "output_tokens": 27955,
+    "cached_tokens": 2575,
+    "total_tokens": 52959,
+    "cost_usd": 0.00654,
+    "cost_eur": 0.00602,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 1,
+        "in_tokens": 19422,
+        "out_tokens": 17969,
+        "cached_tokens": 0,
+        "total_tokens": 37391,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 2,
+        "in_tokens": 5582,
+        "out_tokens": 9986,
+        "cached_tokens": 2575,
+        "total_tokens": 15568,
+        "cost_usd": 0.00654,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00602
+      }
+    }
+  },
+  {
+    "script": "generate_ideas.py",
+    "timestamp": "2026-12-02T06:35:41.614015+00:00",
+    "calls": 1,
+    "input_tokens": 7609,
+    "output_tokens": 7879,
+    "cached_tokens": 3164,
+    "total_tokens": 15488,
+    "cost_usd": 0.00551,
+    "cost_eur": 0.00507,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 7609,
+        "out_tokens": 7879,
+        "cached_tokens": 3164,
+        "total_tokens": 15488,
+        "cost_usd": 0.00551,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00507
+      }
+    }
+  },
+  {
+    "script": "translate_song_autonomous.py",
+    "timestamp": "2026-12-02T06:43:13.054826+00:00",
+    "calls": 3,
+    "input_tokens": 1518,
+    "output_tokens": 10980,
+    "cached_tokens": 0,
+    "total_tokens": 12498,
+    "cost_usd": 0.07063,
+    "cost_eur": 0.06498,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1068,
+        "out_tokens": 6262,
+        "cached_tokens": 0,
+        "total_tokens": 7330,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 137,
+        "out_tokens": 1538,
+        "cached_tokens": 0,
+        "total_tokens": 1675,
+        "cost_usd": 0.02063,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01898
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 313,
+        "out_tokens": 3180,
+        "cached_tokens": 0,
+        "total_tokens": 3493,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "social_audit.py",
+    "timestamp": "2026-12-02T07:09:17.571770+00:00",
+    "calls": 1,
+    "input_tokens": 1080,
+    "output_tokens": 1910,
+    "cached_tokens": 0,
+    "total_tokens": 2990,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1080,
+        "out_tokens": 1910,
+        "cached_tokens": 0,
+        "total_tokens": 2990,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "main.py",
+    "timestamp": "2026-12-02T09:23:28.529631+00:00",
+    "calls": 3,
+    "input_tokens": 2522,
+    "output_tokens": 11630,
+    "cached_tokens": 0,
+    "total_tokens": 14152,
+    "cost_usd": 0.07066,
+    "cost_eur": 0.06501,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 1730,
+        "out_tokens": 7862,
+        "cached_tokens": 0,
+        "total_tokens": 9592,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 143,
+        "out_tokens": 1618,
+        "cached_tokens": 0,
+        "total_tokens": 1761,
+        "cost_usd": 0.02066,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01901
+      },
+      "lyria-3.5": {
+        "calls": 1,
+        "in_tokens": 649,
+        "out_tokens": 2150,
+        "cached_tokens": 0,
+        "total_tokens": 2799,
+        "cost_usd": 0.05,
+        "kinds": [
+          "audio"
+        ],
+        "cost_eur": 0.046
+      }
+    }
+  },
+  {
+    "script": "comments_monitor.py",
+    "timestamp": "2026-12-02T13:34:03.965184+00:00",
+    "calls": 1,
+    "input_tokens": 557,
+    "output_tokens": 134,
+    "cached_tokens": 0,
+    "total_tokens": 691,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 557,
+        "out_tokens": 134,
+        "cached_tokens": 0,
+        "total_tokens": 691,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-02T16:50:24.422076+00:00",
+    "calls": 25,
+    "input_tokens": 47847,
+    "output_tokens": 113947,
+    "cached_tokens": 0,
+    "total_tokens": 161794,
+    "cost_usd": 0.16517,
+    "cost_eur": 0.15196,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 5795,
+        "out_tokens": 11250,
+        "cached_tokens": 0,
+        "total_tokens": 17045,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 8,
+        "in_tokens": 1843,
+        "out_tokens": 12462,
+        "cached_tokens": 0,
+        "total_tokens": 14305,
+        "cost_usd": 0.16517,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.15196
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 1,
+        "in_tokens": 3003,
+        "out_tokens": 1798,
+        "cached_tokens": 0,
+        "total_tokens": 4801,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 14,
+        "in_tokens": 37206,
+        "out_tokens": 88437,
+        "cached_tokens": 0,
+        "total_tokens": 125643,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-02T19:40:39.279509+00:00",
+    "calls": 21,
+    "input_tokens": 33446,
+    "output_tokens": 72013,
+    "cached_tokens": 0,
+    "total_tokens": 105459,
+    "cost_usd": 0.12397,
+    "cost_eur": 0.11405,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 1,
+        "in_tokens": 2908,
+        "out_tokens": 5872,
+        "cached_tokens": 0,
+        "total_tokens": 8780,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 6,
+        "in_tokens": 1368,
+        "out_tokens": 9592,
+        "cached_tokens": 0,
+        "total_tokens": 10960,
+        "cost_usd": 0.12397,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.11406
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 14,
+        "in_tokens": 29170,
+        "out_tokens": 56549,
+        "cached_tokens": 0,
+        "total_tokens": 85719,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-02T20:53:32.895671+00:00",
+    "calls": 8,
+    "input_tokens": 16961,
+    "output_tokens": 25400,
+    "cached_tokens": 0,
+    "total_tokens": 42361,
+    "cost_usd": 0.02066,
+    "cost_eur": 0.01901,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 3,
+        "in_tokens": 8077,
+        "out_tokens": 18494,
+        "cached_tokens": 0,
+        "total_tokens": 26571,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 231,
+        "out_tokens": 1596,
+        "cached_tokens": 0,
+        "total_tokens": 1827,
+        "cost_usd": 0.02066,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.01901
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 3,
+        "in_tokens": 7924,
+        "out_tokens": 4914,
+        "cached_tokens": 0,
+        "total_tokens": 12838,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 1,
+        "in_tokens": 729,
+        "out_tokens": 396,
+        "cached_tokens": 0,
+        "total_tokens": 1125,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
+  }
+]

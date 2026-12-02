@@ -1,0 +1,2402 @@
+[
+  {
+    "id": "pl_1795552585_spim",
+    "channel": "spim",
+    "status": "ignored",
+    "created_at": "2026-11-24T20:37:20.782259+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione intercetta i trend ad alto volume creando un cluster dedicato a GTA 6 e Phonk, completa le playlist linguistiche e Shorts con le versioni mancanti, e rifinisce la coerenza del segmento Glitchcore Brainrot per aumentare la session duration.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "HoHS-QZSRSg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "p5aNowGu91U",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "KsqsGgg28AQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "4VcVSFPrEh0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "EqJWkzYI6hM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "X57KSd4u6CY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "8qdLalGnKnk",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "sFQdUUmGX14",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "0RXO8r1w5jo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "buRzfQ3jUj0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "MdQuEM0fnRA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41QTY1Q0UxMTVCODczNThE",
+          "video_id": "h9ysGcEPz9c",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "PR1TRpPe_4g",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "TgrAObcUK_c",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "4Hj6mngxOQA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "bTO_exRaZoU",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "VSr913vqQH8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "ZUM61RPWD9I",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "ZYYhOP-tAbg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "FwjlhnZjC4o",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    }
+  },
+  {
+    "id": "pl_1795552991_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-24T20:44:04.779261+00:00",
+    "plan": {
+      "rationale": "Sono stati colmati i vuoti di indicizzazione per le versioni linguistiche (Bonito Bonito, cover in inglese e francese) e aggregati i recenti brani Phonk e Glitchcore Brainrot nelle playlist tematiche per estendere il watch time. È stata inoltre creata una playlist mirata sul trend ad altissimo volume di ricerca 'GTA 6 Phonk' ed eliminati i brani ambient/relax inseriti per errore nella playlist EDM",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "HoHS-QZSRSg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "p5aNowGu91U",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "KsqsGgg28AQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "4VcVSFPrEh0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "EqJWkzYI6hM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "X57KSd4u6CY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "8qdLalGnKnk",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "sFQdUUmGX14",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "0RXO8r1w5jo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE",
+          "playlist_title": "Soda Pop & KPop Demon Hunters – versioni in tutte le lingue (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1czYks1SFFMSDFwbm84eXAwX3VXRS5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "buRzfQ3jUj0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5ENDU4Q0M4RDExNzM1Mjcy",
+          "video_id": "MdQuEM0fnRA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41QTY1Q0UxMTVCODczNThE",
+          "video_id": "h9ysGcEPz9c",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "PR1TRpPe_4g",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "TgrAObcUK_c",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "4Hj6mngxOQA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "bTO_exRaZoU",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "VSr913vqQH8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "ZUM61RPWD9I",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "ZYYhOP-tAbg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "FwjlhnZjC4o",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-24T20:45:15.851923+00:00"
+  },
+  {
+    "id": "pl_1795559270_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-24T22:28:46.244256+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione raggruppa i brani tematici non ancora indicizzati (come il filone GTA 6 Phonk e i meme virali) e completa le playlist linguistiche esistenti con gli Shorts correlati per massimizzare la ritenzione da ricerca e suggeriti. Inoltre, ripulisce la playlist EDM principale dai brani ambient/pianoforte fuori tema, migliorando il segnale algoritmico del canale.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi40NzZCMERDMjVEN0RFRThB",
+          "video_id": "oB5X2m6MPfY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "OMz8XEsLslI",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVElMVnZJaXRMWThzZ2ZaQmcycEIzeS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "p5aNowGu91U",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVElMVnZJaXRMWThzZ2ZaQmcycEIzeS4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "PpahaWX2mPg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVElMVnZJaXRMWThzZ2ZaQmcycEIzeS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "xPctLagLv94",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspQ9XO37xkX3fa7dmXTHOwwS",
+          "playlist_title": "🇪🇸 Versiones en español – canciones virales (IA)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUTlYTzM3eGtYM2ZhN2RtWFRIT3d3Uy45NDk1REZENzhEMzU5MDQz",
+          "video_id": "HoHS-QZSRSg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRoCnT1ysRENiU-MI8n-ODy",
+          "playlist_title": "🇷🇴 Versiuni în română – melodii virale (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUm9DblQxeXNSRU5pVS1NSThuLU9EeS5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "waK4hsilKTI",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRoCnT1ysRENiU-MI8n-ODy",
+          "playlist_title": "🇷🇴 Versiuni în română – melodii virale (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUm9DblQxeXNSRU5pVS1NSThuLU9EeS41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "1le0n1JFa_A",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy43NERCMDIzQzFBMERCMEE3",
+          "video_id": "YAqru3jj_8w",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41NTZEOThBNThFOUVGQkVB",
+          "video_id": "Xhv2Q6e7iD8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41RTNBREYwMkI5QzU3RkY2",
+          "video_id": "Luz9eqFToYQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4yQUJFNUVCMzVDNjcxRTlF",
+          "video_id": "0RXO8r1w5jo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41MzY4MzcwOUFFRUU3QzEx",
+          "video_id": "buRzfQ3jUj0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5DNkMwRUI2MkI4QkI4NDFG",
+          "video_id": "Zmdqgmjvsb8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5GNDg1Njc1QzZERjlFRjE5",
+          "video_id": "EqJWkzYI6hM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5BRjJDODk5REM0NjkzMUIy",
+          "video_id": "X57KSd4u6CY",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5CMEQ2Mjk5NTc3NDZFRUNB",
+          "video_id": "ez3Qp4kUZho",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy44Mjc5REFBRUE2MTdFRDU0",
+          "video_id": "RseviTERHyo",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5DMkU4NTY1QUFGQTYwMDE3",
+          "video_id": "OTVtELMohNg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5DNzE1RjZEMUZCMjA0RDBB",
+          "video_id": "H3wyVexYcjM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-24T22:32:43.990899+00:00"
+  },
+  {
+    "id": "pl_1795560549_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-24T22:50:12.990137+00:00",
+    "plan": {
+      "rationale": "L'intervento colma le lacune di catalogazione inserendo gli Short multilingua e i brani Phonk nelle rispettive playlist, aumentando il watch time complessivo. Sono state inoltre introdotte due nuove playlist ad alto volume di ricerca su GTA 6 e Meme Dance per capitalizzare sui trend virali attuali.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "qaFN5g8a7G8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "ql4Kg9rHat0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "o2DKakF5Mec",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "QVBDQv6vvh8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "d23Bxpo2-2M",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "6Sm0V5Po88M",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "J3D4sTfz5t8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "xqh8E6QiFP0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy42QzdBMzlBQzQzRjQ0QkQy",
+          "video_id": "KujSodbdEI0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5ERkUyQTM0MzEwQjZCMTY5",
+          "video_id": "b5WLwlEk4zA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy42MjYzMTMyQjA0QURCN0JF",
+          "video_id": "2zu81X-RMok",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy43QzNCNkZENzIyMDY2MjZB",
+          "video_id": "1Nr0LDjYxhg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspQxvgthEcLX0nK35fT7yr6j",
+          "playlist_title": "🇦🇱 Versione shqip – këngë virale të përkthyera (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUXh2Z3RoRWNMWDBuSzM1ZlQ3eXI2ai41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "fqNhfE_nm2k",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "wy-73MbP_uM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "TG6T-fDEi78",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "sFQdUUmGX14",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS45NDk1REZENzhEMzU5MDQz",
+          "video_id": "NHSZYQdDlFs",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTalFcNMkUp5AjxuW8C0gO5",
+          "playlist_title": "🇨🇿 Česká verze – české překlady písní (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVGFsRmNOTWtVcDVBanh1VzhDMGdPNS41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "K7l0ucNn080",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "fqNhfE_nm2k",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy41NkI0NEY2RDEwNTU3Q0M2",
+          "video_id": "QVBDQv6vvh8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-24T22:55:58.762285+00:00"
+  },
+  {
+    "id": "pl_1795589420_itphonk",
+    "channel": "itphonk",
+    "status": "applied",
+    "created_at": "2026-11-25T06:50:35.224774+00:00",
+    "plan": {
+      "rationale": "Abbiamo integrato la traccia basata sul celebre meme 'Stacca Stacca' nella playlist principale per consolidare i brani meme phonk in un unico punto focale. Non sono state create nuove playlist poiché il catalogo attuale è contenuto, favorendo la concentrazione delle visualizzazioni e della retention su una raccolta ben posizionata.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "I0IFuTU4-n8"
+          ],
+          "video_titles": [
+            "STACCA STACCA! ⚠️ Brazilian Phonk (136 BPM Bass Boosted Workout)"
+          ],
+          "reason": "Brano phonk ispirato al celebre meme audio italiano Stacca Stacca."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "GyTa9Xvyeok",
+          "video_title": "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "AfCZp35GMFA",
+          "video_title": "Signora I Limoni Funk - Brazilian Phonk Aggressivo",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 3
+    },
+    "applied_at": "2026-11-25T06:54:42.551688+00:00"
+  },
+  {
+    "id": "pl_1795589420_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-25T06:51:30.018323+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione consolida le serie linguistiche e i sottogeneri ad alto traffico (come Phonk e Glitchcore Brainrot), colmando i vuoti nelle playlist esistenti. Viene inoltre creata una playlist tematica per i brani dedicati a GTA 6, intercettando una query di ricerca globale e ad altissimo volume.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLI0kDRgB8j7Y",
+          "playlist_title": "Bonito Bonito – All Languages 🌍",
+          "video_ids": [
+            "Ox4T2lu1obs",
+            "h21xgEnT4SQ"
+          ],
+          "video_titles": [
+            "Bonito Bonito in English 🇬🇧 How beautiful to live! #shorts",
+            "Bonito Bonito en français 🇫🇷 Qu'il est beau de vivre ! #shorts"
+          ],
+          "reason": "Completa il raggruppamento di tutte le versioni e Shorts di Bonito Bonito multilingua."
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "ArfMcAa2IOw",
+            "Ox4T2lu1obs"
+          ],
+          "video_titles": [
+            "Recházame in English 🇬🇧 \"Understand, understand, corazón\" #shorts",
+            "Bonito Bonito in English 🇬🇧 How beautiful to live! #shorts"
+          ],
+          "reason": "Aggiunge canzoni e adattamenti virali interpretati in lingua inglese."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTILVvIitLY8sgfZBg2pB3y",
+          "playlist_title": "🇫🇷 Versions françaises – chansons virales (IA)",
+          "video_ids": [
+            "h21xgEnT4SQ"
+          ],
+          "video_titles": [
+            "Bonito Bonito en français 🇫🇷 Qu'il est beau de vivre ! #shorts"
+          ],
+          "reason": "Integra lo short virale in lingua francese di Bonito Bonito."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "dybq4psd3-A",
+            "a45pE16Vc9g",
+            "kFE9KjDslxc"
+          ],
+          "video_titles": [
+            "Palm Coast Drift 🌴🔥 GTA 6 Phonk Vibes #shorts #phonk",
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts",
+            "Ciao sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale? #shorts"
+          ],
+          "reason": "Inclusione di tracce drift phonk e Brazilian remix mancanti nel catalogo ritmico."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "video_ids": [
+            "T9loJ0tM4kU"
+          ],
+          "video_titles": [
+            "Cappuccino Assassino (Glitchcore Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Raggruppa le release virali Glitchcore e Brainrot italiano per massimizzare la retention."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "qYUOawBihfk",
+          "video_title": "Buldak Carbonara (Eurodance / Meme Dance) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy5DNzE1RjZEMUZCMjA0RDBB",
+          "video_id": "NpGsBP3FRso",
+          "video_title": "Buldak Carbonara - Eurodance Rave Anthem",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy40NzZCMERDMjVEN0RFRThB",
+          "video_id": "MLbAEubEkGs",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy45NDk1REZENzhEMzU5MDQz",
+          "video_id": "sWpXvIsI15I",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "xPctLagLv94",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "jKA_r9jepMc",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC",
+          "playlist_title": "APT. – tutte le versioni (ROSÉ & Bruno Mars, AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Vsd1JlUHI1SFBQV1EtS09aX3lLQy41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "d23Bxpo2-2M",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS4yMDhBMkNBNjRDMjQxQTg1",
+          "video_id": "GPMJP4pkh-Q",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUkh4ejA1aXo0bVR5RlBxa0k3a1Rqay5GMDBDNkJGMzYzREUyMTYw",
+          "video_id": "sEI-_NoU5qw",
+          "video_title": "Queen of Drama in italiano 🇮🇹 | Traduzione – Betsy #shorts",
+          "reason": "Duplicato nella playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUkh4ejA1aXo0bVR5RlBxa0k3a1Rqay4wQUE0QzM4MkJGQ0YwQjUx",
+          "video_id": "FJj9_C5j6xM",
+          "video_title": "Cuoricini (Dance Remix) 💕 | Ma tu volevi solo Cuoricini #shorts",
+          "reason": "Duplicato nella playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "rNNxEGkC_Jg",
+          "video_title": "Duck Banana – Techno DJ Remix | Meme Song #shorts",
+          "reason": "Traccia Techno DJ Remix non coerente con il genere Glitchcore/Hyperpop."
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-25T06:55:42.597630+00:00"
+  },
+  {
+    "id": "pl_1795593938_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-25T08:07:09.195279+00:00",
+    "plan": {
+      "rationale": "L'intervento valorizza i filoni a maggior trazione del canale raggruppando i brani Glitchcore e Phonk nelle playlist tematiche già avviate per massimizzare il watch time, e introduce due nuove playlist verticali su chiavi di ricerca in forte trend (GTA 6 Phonk e Eurodance Meme) per intercettare traffico organico e da video consigliati.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "video_ids": [
+            "LZdsKiCDLHg",
+            "wEm6VX2t52Y",
+            "PWjueC4MA5o",
+            "3Dyy2PDNzTc",
+            "MJ4T-m9p2Xw",
+            "xOezmsNucX0",
+            "Hzl2QMPU39g",
+            "p67eMz9Cl3A",
+            "02m0MieN0Ik"
+          ],
+          "video_titles": [
+            "Ballerino Lololo (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Bombardini Gusini (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Trippi Troppi (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Ballerina Cappuccina (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Lirilì Larilà (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Tung Tung Tung Sahur (Horror Glitchcore Mix) | Italian Brainrot #shorts",
+            "Brr Brr Patapim (Glitchcore Remix) | Italian Brainrot #shorts",
+            "Bombardiro Crocodilo canta la canzone 🐊 | Italian Brainrot #shorts",
+            "Trulimero Trulichina (Glitchcore Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Aggrega tutti i brani Glitchcore Italian Brainrot per massimizzare la retention."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "-Jcepvi1R_Q",
+            "rwQeI2ZILf4",
+            "qdS6ig-45Lw"
+          ],
+          "video_titles": [
+            "-10.000 d'aura 😭 | Italian Phonk Meme #shorts",
+            "Mangio al McDonald's 🍔 | Italian Phonk Meme #shorts",
+            "Ballerina Capuchina (Phonk Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Arricchisce la playlist con le uscite phonk e meme phonk virali mancanti."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS4yMUQyQTQzMjRDNzMyQTMy",
+          "video_id": "a_7VP0Fy5Rg",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "r2LIhDstXTU",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "0C0zi4gEI_4",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwVHY2cEVCRExFeDRVSEt1eVVCX1BPRS45NDk1REZENzhEMzU5MDQz",
+          "video_id": "FTxipxb0KaE",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy4xOTEzQzhBQzU3MDNDNjcz",
+          "video_id": "NHSZYQdDlFs",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy45RjNFMDhGQ0Q2RkFCQTc1",
+          "video_id": "UyJ7M_-0Mww",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy42MTI4Njc2QjM1RjU1MjlG",
+          "video_id": "qaFN5g8a7G8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy5CMEQ2Mjk5NTc3NDZFRUNB",
+          "video_id": "ZOyRs_yxqJA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-25T10:40:07.088177+00:00"
+  },
+  {
+    "id": "pl_1795632261_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-25T18:45:24.645527+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione colma lacune critiche inserendo le tracce più viste del canale (Enrico Papi Phonk e le versioni internazionali di Soda Pop/TOC TOC) nelle rispettive playlist tematiche e nella raccolta dei migliori Shorts per massimizzare la retention. Inoltre, vengono create due nuove playlist verticali ad alto intento di ricerca (K-Pop in italiano ed Eurodance meme remix) per valorizzare contenu",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "HYshi63wck0"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale la Tua Auto? Meme"
+          ],
+          "reason": "Mancava la traccia Phonk più vista del canale (66k view), fondamentale per la retention."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "1fg4QHTUw44",
+            "-qhR7RZHglw"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Hard Techno) – spim #Shorts",
+            "BUBS & SKULLS (Swedish Candy Song) (Eurodance / Meme Dance) #Shorts"
+          ],
+          "reason": "Shorts Hard Techno e meme dance perfettamente coerenti con il target della playlist."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "Dg5Px38X-EE",
+            "aU3r3Y5KJKE",
+            "qiwXEz5-mUI"
+          ],
+          "video_titles": [
+            "Mamadou Funk (Brazilian Phonk) – Mama-doux #Shorts",
+            "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts",
+            "Chicken Potato Dance 🐔🥔 | Viral Meme 2026 #shorts"
+          ],
+          "reason": "Aggiunta degli Shorts con le migliori metriche di visualizzazioni ancora esclusi."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "2r2u0MUSdNg",
+            "-PIzeGEvMOc",
+            "NKDjnplJwJ8",
+            "eeKqegIcpnY"
+          ],
+          "video_titles": [
+            "Soda Pop v češtině 🇨🇿 (Sodovka) | Saja Boys – KPop Demon Hunters | český text (AI)",
+            "Soda Pop στα ελληνικά 🇬🇷 | Saja Boys – KPop Demon Hunters | Στίχοι (AI)",
+            "Soda Pop auf Deutsch 🇩🇪 | Saja Boys – KPop Demon Hunters | Deutsche Version, Text (KI)",
+            "TOC TOC auf Deutsch – Patrick Sébastien (Deutsche Version)"
+          ],
+          "reason": "Inclusione delle cover/traduzioni AI più performanti per amplificare i suggeriti YouTube."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy41QUZGQTY5OTE4QTREQUU4",
+          "video_id": "rumVBe26RKw",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy4yQUE2Q0JEMTk4NTM3RTZC",
+          "video_id": "aSQfD5w4dEQ",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy43MTI1NDIwOTMwQjIxMzNG",
+          "video_id": "JMKCGDBP7PA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "Xez3Rm0rJcA",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy4zRjM0MkVCRTg0MkYyQTM0",
+          "video_id": "xlgFwjargwE",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy5GM0Q3M0MzMzY5NTJFNTdE",
+          "video_id": "qtEYWp5X8Po",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy45RTgxNDRBMzUwRjQ0MDhC",
+          "video_id": "lq53USw_awI",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "J3D4sTfz5t8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 18
+    },
+    "applied_at": "2026-11-25T19:47:32.580842+00:00"
+  },
+  {
+    "id": "pl_1795769095_itphonk",
+    "channel": "itphonk",
+    "status": "applied_with_errors",
+    "created_at": "2026-11-27T08:45:06.721259+00:00",
+    "plan": {
+      "rationale": "Ottimizzata la playlist principale includendo i brani meme mancanti per massimizzare il watch time interno. Creata una playlist verticale su Brazilian Phonk Gym per intercettare la forte domanda di ricerca legata al fitness.",
+      "new_playlists": [
+        {
+          "title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "description": "La migliore selezione di Brazilian Phonk e Funk ad alta intensità per i tuoi workout. Bassi potenziati ed energia pura con i trend e meme più virali.",
+          "video_ids": [
+            "AfCZp35GMFA",
+            "I0IFuTU4-n8",
+            "GyTa9Xvyeok"
+          ],
+          "video_titles": [
+            "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+            "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+            "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "GyTa9Xvyeok",
+            "AfCZp35GMFA"
+          ],
+          "video_titles": [
+            "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+            "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)"
+          ],
+          "reason": "Tracce Italian Meme Phonk perfettamente a tema con la playlist."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "c-RunfVKrr4",
+          "video_title": "Del Mestiere Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41MzJCQjBCNDIyRkJDN0VD",
+          "video_id": "fO_Ezo-ZwQE",
+          "video_title": "DEL MESTIERE FUNK (Brazilian Phonk) | Bass Boosted 138 BPM",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5DQUNERDQ2NkIzRUQxNTY1",
+          "video_id": "qC12N5Rna_c",
+          "video_title": "Saluta Antonio Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC45NDk1REZENzhEMzU5MDQz",
+          "video_id": "xVZdKt-IaUY",
+          "video_title": "Saluta Antonio Funk (Brazilian Phonk 136 BPM)",
+          "reason": "Video privato/eliminato"
+        }
+      ],
+      "total_ops": 10
+    },
+    "applied_at": "2026-11-27T08:50:11.506142+00:00"
+  },
+  {
+    "id": "pl_1795769095_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-27T08:46:23.727553+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione intercetta la forte domanda di ricerca legata a GTA 6 raggruppando i remix dedicati e consolida i bootleg ad alte visualizzazioni nelle playlist strategiche. Viene inoltre ripulita la playlist EDM originale rimuovendo meme remix e cover non ufficiali per massimizzare la rilevanza tematica.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "55dNUAEfEzc"
+          ],
+          "video_titles": [
+            "Passo Bem Solto (Versione Italiana Brazilian Funk) – ATLXS #Shorts"
+          ],
+          "reason": "Traccia Brazilian Funk pertinente mancante nella raccolta dedicata al genere."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "pb3OWDGG4ek",
+            "FOYYd_rqvKE",
+            "Dg5Px38X-EE",
+            "uKYXOtG73zo",
+            "LafVWiajXKI"
+          ],
+          "video_titles": [
+            "Disfruto 🇮🇹 Versione Italiana | Carla Morrison – Testo e Traduzione (AI)",
+            "BONITO BONITO (Versione Italiana) – Thiago Navarro (AI Cover)",
+            "Mamadou Funk (Brazilian Phonk) – Mama-doux #Shorts",
+            "Soda Pop în română 🇷🇴 | Saja Boys – KPop Demon Hunters | Versuri (AI)",
+            "GOLDEN (Versiunea în Română) – HUNTR/X (K-Pop Demon Hunters AI Cover)"
+          ],
+          "reason": "Top cover e bootleg virali del canale con milioni di ricerche e alto retention."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "e5J_oyYo8a0",
+            "rsqxttYWfJ4",
+            "115vAvGDoNs",
+            "IWErFScZOw8"
+          ],
+          "video_titles": [
+            "Aura Battle Anthem (Italian Phonk) – spim ai project #Shorts",
+            "Per Sempre Sì (Techno Remix) | Sal Da Vinci – Eurovision 2026 #shorts",
+            "Sigma Sire ⚔️ Sigma Boy in stile medievale (Bardcore) #shorts",
+            "WE ARE BROTHERS IN A PERFECT WORLD (Brazilian Funk Remix) #Shorts"
+          ],
+          "reason": "Shorts performanti e virali assenti dalla selezione principale dei migliori Shorts."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy4yQUE2Q0JEMTk4NTM3RTZC",
+          "video_id": "zxldfeF-ecU",
+          "video_title": "Chamoy Pickle (Eurodance / Meme Dance) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy5DMkU4NTY1QUFGQTYwMDE3",
+          "video_id": "dhxBHuOft_U",
+          "video_title": "Chamoy Pickle - Official Eurodance Meme Anthem (150 BPM)",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc",
+          "playlist_title": "Sigma Boy in tutte le lingue – 🇨🇿🇮🇹🇭🇺 e altre (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUzB6QmRLMDJpa2tYNUxITnBiNUlMYy40NzZCMERDMjVEN0RFRThB",
+          "video_id": "xqh8E6QiFP0",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4yNkM4QUUzQkY2ODdDMzEw",
+          "video_id": "6tRDPBRg87g",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4zNzc2MEFBNDdGMDZBREI3",
+          "video_id": "i189rZmn7QM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC5FRDJBNjdDRkUwOTZDNERB",
+          "video_id": "HSkwxkfu1dM",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4xRjNBNzI3Njc3OTE1Q0E5",
+          "video_id": "AxMuXJXw_k8",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC41MDBCOTA5RjdCQ0U2OTg4",
+          "video_id": "9kwDObkYfqw",
+          "video_title": "Deleted video",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC42QUVERTU3RkM1QUE1MTFG",
+          "video_id": "aU3r3Y5KJKE",
+          "video_title": "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts",
+          "reason": "Meme remix e bootleg non ufficiali, fuori tema nella raccolta di produzioni EDM originali."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC42RUM2RjEyQzFGMjkxMjY4",
+          "video_id": "xs1I_87BBa0",
+          "video_title": "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+          "reason": "Meme remix e bootleg non ufficiali, fuori tema nella raccolta di produzioni EDM originali."
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-27T08:49:53.895114+00:00"
+  },
+  {
+    "id": "pl_1795772191_itphonk",
+    "channel": "itphonk",
+    "status": "applied",
+    "created_at": "2026-11-27T09:36:39.781439+00:00",
+    "plan": {
+      "rationale": "Abbiamo integrato la traccia Brazilian Phonk mancante nella playlist dedicata al gym workout per massimizzarne il tempo di visualizzazione e la fidelizzazione. Il catalogo attuale risulta così perfettamente ottimizzato sia per la nicchia fitness sia per i trend dei meme musicali italiani.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "video_ids": [
+            "AfCZp35GMFA"
+          ],
+          "video_titles": [
+            "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)"
+          ],
+          "reason": "Traccia Brazilian Phonk Gym Workout perfetta per la playlist fitness."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 1
+    },
+    "applied_at": "2026-11-27T09:38:39.866753+00:00"
+  },
+  {
+    "id": "pl_1795772191_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-27T09:37:46.952885+00:00",
+    "plan": {
+      "rationale": "Ottimizzata la catalogazione dei brani originali EDM e dei bootleg/remix non ufficiali ad alto traffico nelle rispettive playlist tematiche. Integrati inoltre gli Shorts con le migliori metriche di visualizzazione per massimizzare la retention e la scopribilità SEO del canale.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "7gOAwkybRcQ",
+            "-qhR7RZHglw",
+            "Ii4MXxnnsRQ",
+            "jufWg8SyTq8",
+            "y1I_HBti7P4",
+            "GAKTVIR4bFA"
+          ],
+          "video_titles": [
+            "Swedish Candy (90s Eurodance Anthem) – spim AI",
+            "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+            "Capitale Calabria (Hard Techno 154 BPM) – spim AI",
+            "IA IA A A YEE YEE (Hard Dance) – Spim AI Project #Shorts",
+            "IA IA A A YEE YEE (Hard Techno Remix) – Spim AI Project #Shorts",
+            "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme"
+          ],
+          "reason": "Produzioni originali EDM, Eurodance e Hard Techno firmate spim AI."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "p1wGttWyIQs",
+            "VnoanEj8V2s",
+            "PtLZCmeLpJ8"
+          ],
+          "video_titles": [
+            "Passo Bem Solto (Versione Italiana Brazilian Funk) – ATLXS #Shorts",
+            "Sigma Dad (Sigma Boy Remix 2026) | Betsy & Maria #shorts",
+            "Stop the Wedding! (Versione Italiana) – Pop AI Cover #Shorts"
+          ],
+          "reason": "Shorts virali ad alte visualizzazioni mancanti nella raccolta principale."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "ntRoiPzQQA4",
+            "THOn4rl2wDw",
+            "4sjG_88sXP0",
+            "Tc9ViELMR7I",
+            "a45pE16Vc9g"
+          ],
+          "video_titles": [
+            "No Tiene Sentido (Versione Italiana) – Beéle (AI Cover)",
+            "Dame Hombro 🇮🇹 Versione Italiana | Bulin 47 x Kevin Wai – Testo (AI)",
+            "TAKEDOWN (Versione Italiana) – HUNTR/X (K-Pop Demon Hunters AI Cover)",
+            "PINKY UP (Versione Italiana) – KATSEYE (AI Cover)",
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts"
+          ],
+          "reason": "Cover e bootleg AI virali non ufficiali con alto volume di visualizzazioni."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 14
+    },
+    "applied_at": "2026-11-27T09:38:46.701413+00:00"
+  },
+  {
+    "id": "pl_1795783404_spim",
+    "channel": "spim",
+    "status": "applied_with_errors",
+    "created_at": "2026-11-27T12:43:39.354545+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione massimizza la scopribilità multilingua e dei formati virali (Shorts e Brainrot Phonk), assicurando che i video siano inseriti nelle rispettive playlist tematiche e linguistiche. Nessuna rimozione necessaria poiché le associazioni attuali risultano coerenti con il catalogo.",
+      "new_playlists": [
+        {
+          "title": "Medieval & Bardcore Remix (AI Tavern Songs)",
+          "description": "I migliori remix medievali e versioni Bardcore taverna create da spim ai project. Rivisitazioni epiche in stile medioevo dei tormentoni virali di TikTok e YouTube.",
+          "video_ids": [
+            "fPlyJT4g2Cc",
+            "115vAvGDoNs"
+          ],
+          "video_titles": [
+            "Cuoricini in stile medievale ⚔️ | Bardcore Remix #shorts",
+            "Sigma Sire ⚔️ Sigma Boy in stile medievale (Bardcore) #shorts"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "-qhR7RZHglw",
+            "Ox4T2lu1obs",
+            "X_1FZ4maCqM"
+          ],
+          "video_titles": [
+            "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+            "Bonito Bonito in English 🇬🇧 How beautiful to live! #shorts",
+            "CHICKEN POTATO (Viral TikTok Meme) - spim ai project (AI Song) #Shorts"
+          ],
+          "reason": "Shorts virali del canale mancanti nella playlist dedicata."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "P02EEvXNXp0"
+          ],
+          "video_titles": [
+            "Corriere distrutto 📦 | La canzone dei corrieri d'Italia #vitadacorriere #shorts"
+          ],
+          "reason": "Canzone originale comica/meme in italiano."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "rsqxttYWfJ4"
+          ],
+          "video_titles": [
+            "Per Sempre Sì (Techno Remix) | Sal Da Vinci – Eurovision 2026 #shorts"
+          ],
+          "reason": "Remix dance techno originale EDM."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 8
+    },
+    "applied_at": "2026-11-27T12:44:15.904604+00:00"
+  },
+  {
+    "id": "pl_1795823420_spim",
+    "channel": "spim",
+    "status": "applied_with_errors",
+    "created_at": "2026-11-27T23:50:53.954995+00:00",
+    "plan": {
+      "rationale": "L'ottimizzazione consolida i contenuti virali nelle rispettive playlist tematiche e linguistiche, valorizzando i cluster Eurodance ed Enrico Papi. Le nuove inclusioni massimizzano la scopribilità organica e il watch time tramite una catalogazione coerente dei remix.",
+      "new_playlists": [
+        {
+          "title": "Eurodance & 90s Dance Revival (spim AI)",
+          "description": "I migliori brani Eurodance anni '90 e dance revival prodotti da spim AI.\nRitmi energici, casse dritte e melodie contagiose in perfetto stile dance.",
+          "video_ids": [
+            "13tVE9InYD8",
+            "-qhR7RZHglw",
+            "7gOAwkybRcQ"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+            "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+            "Swedish Candy (90s Eurodance Anthem) – spim AI"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLeQn4TAl0d0Y",
+          "playlist_title": "Medieval & Bardcore Remix (AI Tavern Songs)",
+          "video_ids": [
+            "fPlyJT4g2Cc"
+          ],
+          "video_titles": [
+            "Cuoricini in stile medievale ⚔️ | Bardcore Remix #shorts"
+          ],
+          "reason": "Brano medievale Bardcore perfettamente allineato al tema della playlist."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim"
+          ],
+          "reason": "Traccia dance/techno ad alto BPM ideale per il pubblico dei meme remix."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim"
+          ],
+          "reason": "Produzione EDM/Dance originale di spim AI ad alta energia."
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "IWErFScZOw8"
+          ],
+          "video_titles": [
+            "WE ARE BROTHERS IN A PERFECT WORLD (Brazilian Funk Remix) #Shorts"
+          ],
+          "reason": "Traccia vocale virale cantata interamente in lingua inglese."
+        },
+        {
+          "playlist_id": "PLSCmnBygln-w",
+          "playlist_title": "Enrico Papi, Aura & Italian Brainrot Phonk",
+          "video_ids": [
+            "a45pE16Vc9g"
+          ],
+          "video_titles": [
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts"
+          ],
+          "reason": "Iconico brano Brazilian Phonk e meme brainrot molto affine al pubblico."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "RjVgccUPV-Y"
+          ],
+          "video_titles": [
+            "Per Sempre Sì in inglese 🇬🇧 | Sal Da Vinci – Eurovision 2026 (AI) #shorts"
+          ],
+          "reason": "Cover e adattamento italiano del brano virale di Sal Da Vinci."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspTv6pEBDLEx4UHKuyUB_POE",
+          "playlist_title": "Glitchcore, Digicore & Hyperpop – Italian brainrot (AI)",
+          "video_ids": [
+            "qdS6ig-45Lw"
+          ],
+          "video_titles": [
+            "Ballerina Capuchina (Phonk Remix) | Italian Brainrot #shorts"
+          ],
+          "reason": "Meme song glitchcore/brainrot coerente con il filone Cappuccina."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "wAAatK-7VWo",
+            "DNKrnsvqn8Y",
+            "LIB8-gpmJqE",
+            "p1wGttWyIQs",
+            "p1avcfq2Q6A"
+          ],
+          "video_titles": [
+            "Free (Versiunea în Română) – K-Pop Demon Hunters (AI Cover)",
+            "Soda Pop (Në Shqip) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "TAKEDOWN (Versiunea Română) – HUNTR/X Demon Hunters (AI Cover)",
+            "Passo Bem Solto (Versione Italiana Brazilian Funk) – ATLXS #Shorts",
+            "Lava Chicken (Versione Italiana) – Steve (Minecraft AI Cover) #Shorts"
+          ],
+          "reason": "Bootleg e remix AI non ufficiali e traduzioni multilingue virali."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy5DQ0MyQ0Y4Mzg0M0VGOEYw",
+          "video_id": "-qhR7RZHglw",
+          "video_title": "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+          "reason": "Brani prettamente Eurodance '90s fuori focus rispetto all'Hard Techno."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy4zRjM0MkVCRTg0MkYyQTM0",
+          "video_id": "7gOAwkybRcQ",
+          "video_title": "Swedish Candy (90s Eurodance Anthem) – spim AI",
+          "reason": "Brani prettamente Eurodance '90s fuori focus rispetto all'Hard Techno."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC4wRTc1MDhCODRBM0I3NDM0",
+          "video_id": "-qhR7RZHglw",
+          "video_title": "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
+          "reason": "Spostati nella nuova playlist dedicata esclusivamente all'Eurodance."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "playlist_item_id": "UExyYlplU2c1dnNwUlJMaS1GWVRKLXNnNmdqQ1V2ekkxZC42NEI5MTcyMUVCNEFGRDgx",
+          "video_id": "7gOAwkybRcQ",
+          "video_title": "Swedish Candy (90s Eurodance Anthem) – spim AI",
+          "reason": "Spostati nella nuova playlist dedicata esclusivamente all'Eurodance."
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-27T23:51:38.535322+00:00"
+  },
+  {
+    "id": "pl_1795849012_itphonk",
+    "channel": "itphonk",
+    "status": "ignored",
+    "created_at": "2026-11-28T06:57:01.848565+00:00",
+    "plan": {
+      "rationale": "La playlist Brazilian Phonk Gym Workout è già completa e coerente; nella playlist Italian Phonk & Meme Songs rimuovo i tre video Brazilian Phonk non pertinenti. Non creo nuove playlist perché non esistono almeno tre video affini non raggruppati.",
+      "new_playlists": [],
+      "add_to_existing": [],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5GNjNDRDREMDQxOThCMDQ2",
+          "video_id": "GyTa9Xvyeok",
+          "video_title": "Signora I Limoni Funk (Brazilian Phonk / Funk) #Shorts",
+          "reason": "Video Brazilian Phonk fuori tema in playlist Italian Phonk & Meme Songs"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC40NzZCMERDMjVEN0RFRThB",
+          "video_id": "AfCZp35GMFA",
+          "video_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Video Brazilian Phonk fuori tema in playlist Italian Phonk & Meme Songs"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "I0IFuTU4-n8",
+          "video_title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Video Brazilian Phonk fuori tema in playlist Italian Phonk & Meme Songs"
+        }
+      ],
+      "total_ops": 3
+    }
+  },
+  {
+    "id": "pl_1795849012_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-28T06:58:10.410557+00:00",
+    "plan": {
+      "rationale": "La strategia rafforza le playlist esistenti con i video mancanti più pertinenti e virali, evitando duplicati inutili. Rimuove un solo contenuto chiaramente fuori tema e non crea nuove playlist perché i cluster principali sono già coperti.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim"
+          ],
+          "reason": "Crumbl Cookie Sugar Rush: Eurodance anthem spim mancante."
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "P02EEvXNXp0",
+            "-Jcepvi1R_Q"
+          ],
+          "video_titles": [
+            "Corriere Distrutto (Canzone Meme Italiana) – spim ai project #Shorts",
+            "-10.000 d'aura 😭 | Italian Phonk Meme #shorts"
+          ],
+          "reason": "Meme song italiane pertinenti al mix hard techno/meme."
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "H8dW9p0U_Tg",
+            "T9loJ0tM4kU"
+          ],
+          "video_titles": [
+            "IA IA A A YEE YEE (English Meme Techno 2026) – spim AI Project #Shorts",
+            "Cappuccino Assassino (English Glitchcore Remix) – Italian Brainrot #Shorts"
+          ],
+          "reason": "Versioni inglesi AI mancanti: IA IA techno e Cappuccino Assassino."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "rwQeI2ZILf4",
+            "rsqxttYWfJ4"
+          ],
+          "video_titles": [
+            "Mangio al McDonald's 🍔 | Italian Phonk Meme #shorts",
+            "Per Sempre Sì (Techno Remix) | Sal Da Vinci – Eurovision 2026 #shorts"
+          ],
+          "reason": "Contenuti virali italiani mancanti: meme, phonk e techno."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk",
+          "playlist_title": "Shorts – i più virali (spim ai project)",
+          "video_ids": [
+            "HYshi63wck0",
+            "2r2u0MUSdNg",
+            "-PIzeGEvMOc",
+            "NKDjnplJwJ8",
+            "tyazFkISu5U",
+            "AF0t3OoZ_HM",
+            "eeKqegIcpnY",
+            "uKYXOtG73zo",
+            "pb3OWDGG4ek",
+            "LPYn7oCSttE"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale la Tua Auto? Meme",
+            "Soda Pop (v češtině) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "Soda Pop στα ελληνικά 🇬🇷 | Saja Boys – KPop Demon Hunters | Στίχοι (AI)",
+            "Soda Pop (Deutsche Version) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "TOC TOC (Versione Italiana) – Patrick Sébastien",
+            "TOC TOC in English – Patrick Sébastien (AI TikTok Cover)",
+            "TOC TOC auf Deutsch – Patrick Sébastien (Deutsche Version)",
+            "Soda Pop (Versiunea în Română) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+            "Disfruto (Versione Italiana) – Carla Morrison (AI Cover)",
+            "SURVIVE (Versione Italiana) – Lewis Capaldi (AI Cover)"
+          ],
+          "reason": "Shorts virali ad alto view mancanti nella raccolta."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "1fg4QHTUw44",
+            "aU3r3Y5KJKE"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Hard Techno) – spim #Shorts",
+            "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts"
+          ],
+          "reason": "Hard techno e hyper techno originali spim mancanti."
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU2Rxa2dUbGI3bFlMYWhPdTJkNjNCTy5EMzJDRTUwQjBEOUVFQzAw",
+          "video_id": "RjVgccUPV-Y",
+          "video_title": "Per Sempre Sì in inglese 🇬🇧 | Sal Da Vinci – Eurovision 2026 (AI) #shorts",
+          "reason": "Versione inglese fuori tema nella playlist italiana."
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-28T06:59:03.065077+00:00"
+  },
+  {
+    "id": "pl_1795877615_spim",
+    "channel": "spim",
+    "status": "applied_with_errors",
+    "created_at": "2026-11-28T14:54:43.628761+00:00",
+    "plan": {
+      "rationale": "Il catalogo è già ben segmentato per lingua e genere; le aggiunte mirano a colmare lacune nelle playlist EDM/Techno e nelle raccolte per lingua (IT/EN/RO/FR) sfruttando i video più performanti. Le nuove playlist aggregano temi ricorrenti ad alto potenziale di ricerca (GTA 6 Phonk e meme dance virali) oggi dispersi tra più raccolte.",
+      "new_playlists": [
+        {
+          "title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "description": "Tutti i remix phonk ispirati a GTA 6 e Vice City: drift beats, Miami vibes e synth anni '80. Perfetti per gaming, montage e sessioni di guida.",
+          "video_ids": [
+            "dybq4psd3-A",
+            "HKynixBJWCg",
+            "GAKTVIR4bFA"
+          ],
+          "video_titles": [
+            "Palm Coast Drift 🌴🔥 GTA 6 Phonk Vibes #shorts #phonk",
+            "Palm Coast Drift | GTA 6 Phonk (Vice City Drift Phonk)",
+            "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme"
+          ]
+        },
+        {
+          "title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "description": "Le meme song virali di TikTok in versione dance, techno e glitchcore: da Chicken Potato a Dame un Grr. Remix ballabili per shorts e trend 2026.",
+          "video_ids": [
+            "qiwXEz5-mUI",
+            "Zycj3k5o0Ug"
+          ],
+          "video_titles": [
+            "Chicken Potato Dance 🐔🥔 | Viral Meme 2026 #shorts",
+            "Dame un Grr (Hyper Techno Remix) 🔊 | Meme #shorts"
+          ]
+        }
+      ],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "4-6vhGwzXUc",
+            "Zycj3k5o0Ug",
+            "xs1I_87BBa0",
+            "qiwXEz5-mUI"
+          ],
+          "video_titles": [
+            "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts",
+            "Dame un Grr (Hyper Techno Remix) 🔊 | Meme #shorts",
+            "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+            "Chicken Potato Dance 🐔🥔 | Viral Meme 2026 #shorts"
+          ],
+          "reason": "Remix techno/dance originali coerenti con la playlist EDM"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "InzApV2c0Ik",
+            "a45pE16Vc9g"
+          ],
+          "video_titles": [
+            "Dul Dul Dul Gundul (Phonk Remix) | Meme Song #shorts",
+            "Sigma Boy (Phonk Remix) 🔥 | Betsy & Maria #shorts"
+          ],
+          "reason": "Remix techno e phonk meme in tema con la playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "4-6vhGwzXUc",
+            "xs1I_87BBa0",
+            "fPlyJT4g2Cc"
+          ],
+          "video_titles": [
+            "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts",
+            "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+            "Cuoricini (Bardcore Medieval Folk) – Coma Cose (AI Cover) #Shorts"
+          ],
+          "reason": "Versioni italiane e cover AI in lingua italiana mancanti"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "Tc9ViELMR7I"
+          ],
+          "video_titles": [
+            "PINKY UP (Versione Italiana) – KATSEYE (AI Cover)"
+          ],
+          "reason": "PINKY UP in italiano non pertinente qui: sostituita con versione inglese mancante"
+        },
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "xs1I_87BBa0"
+          ],
+          "video_titles": [
+            "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece"
+          ],
+          "reason": "Remix stile Gigi D'Agostino affine all'eurodance 90s"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy44Mjc5REFBRUE2MTdFRDU0",
+          "video_id": "13tVE9InYD8",
+          "video_title": "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+          "reason": "Eurodance 90s, fuori tema hard techno: già in playlist dedicata"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "playlist_item_id": "UExyYlplU2c1dnNwU1BhUVkybkVwaThURzRkVWFOcnVERi4yMUQyQTQzMjRDNzMyQTMy",
+          "video_id": "ZqcuYl43DtU",
+          "video_title": "TOC TOC (Brazilian Phonk Remix) - Patrick Sébastien",
+          "reason": "TOC TOC phonk è francese/italiano, non funk brasiliano"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-28T14:59:55.996887+00:00"
+  },
+  {
+    "id": "pl_1795988632_itphonk",
+    "channel": "itphonk",
+    "status": "applied",
+    "created_at": "2026-11-29T21:44:06.957006+00:00",
+    "plan": {
+      "rationale": "La playlist gym viene ripulita dal meme non pertinente e integrata con l'edit gym mancante, mentre la playlist meme/Italian Phonk assorbe i brani Brazilian Phonk affini per aumentare la copertura SEO. Non emergono almeno tre video affini non raggruppati, quindi non si creano nuove playlist.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "video_ids": [
+            "fO_Ezo-ZwQE"
+          ],
+          "video_titles": [
+            "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)"
+          ],
+          "reason": "Brazilian Phonk gym edit mancante nella playlist workout"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "xVZdKt-IaUY",
+            "fO_Ezo-ZwQE"
+          ],
+          "video_titles": [
+            "Saluta Antonio 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+            "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)"
+          ],
+          "reason": "Brani Brazilian Phonk affini al mood meme/phonk già presente"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC5EMEEwRUY5M0RDRTU3NDJC",
+          "video_id": "H07OjNZEsy4",
+          "video_title": "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "yl8oqBWcNzU",
+          "video_title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "playlist_item_id": "UExJUmRLLTRpR1FENC4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "GyTa9Xvyeok",
+          "video_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
+          "reason": "Meme #Shorts non pertinente alla playlist gym workout"
+        }
+      ],
+      "total_ops": 6
+    },
+    "applied_at": "2026-11-29T21:46:53.133417+00:00"
+  },
+  {
+    "id": "pl_1795988632_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-11-29T21:45:53.046483+00:00",
+    "plan": {
+      "rationale": "Strategia: consolidare le playlist esistenti con i video pertinenti mancanti, evitando duplicati e rimuovendo solo i chiaramente fuori tema. Nessuna nuova playlist: i cluster principali sono già coperti e le aggiunte migliorano SEO e navigazione.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "video_ids": [
+            "X_1FZ4maCqM",
+            "P02EEvXNXp0",
+            "jufWg8SyTq8",
+            "y1I_HBti7P4",
+            "H8dW9p0U_Tg",
+            "InzApV2c0Ik",
+            "rwQeI2ZILf4",
+            "-Jcepvi1R_Q",
+            "rNNxEGkC_Jg"
+          ],
+          "video_titles": [
+            "CHICKEN POTATO (Viral TikTok Meme) - spim ai project (AI Song) #Shorts",
+            "Corriere Distrutto (Canzone Meme Italiana) – spim ai project #Shorts",
+            "IA IA A A YEE YEE (Hard Dance) – Spim AI Project #Shorts",
+            "IA IA A A YEE YEE (Hard Techno Remix) – Spim AI Project #Shorts",
+            "IA IA A A YEE YEE (English Meme Techno 2026) – spim AI Project #Shorts",
+            "Dul Dul Dul Gundul (Phonk Remix) | Meme Song #shorts",
+            "Mangio al McDonald's 🍔 | Italian Phonk Meme #shorts",
+            "-10.000 d'aura 😭 | Italian Phonk Meme #shorts",
+            "Duck Banana – Techno DJ Remix | Meme Song #shorts"
+          ],
+          "reason": "Meme dance/techno virali mancanti"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "video_ids": [
+            "dybq4psd3-A"
+          ],
+          "video_titles": [
+            "Palm Coast Drift (Drift Phonk) – spim ai project (GTA 6 AI Cover) #Shorts"
+          ],
+          "reason": "Palm Coast Drift GTA 6 mancante"
+        },
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "NpGsBP3FRso"
+          ],
+          "video_titles": [
+            "Buldak Carbonara (90s Eurodance Rave) – spim"
+          ],
+          "reason": "Buldak Carbonara 90s Eurodance mancante"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "13tVE9InYD8"
+          ],
+          "video_titles": [
+            "Crumbl Cookie Sugar Rush (English Eurodance Hands-Up) – spim"
+          ],
+          "reason": "Crumbl Cookie English Eurodance mancante"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSPaQY2nEpi8TG4dUaNruDF",
+          "playlist_title": "Brazilian Funk & Phonk Remix (AI)",
+          "video_ids": [
+            "ZqcuYl43DtU"
+          ],
+          "video_titles": [
+            "TOC TOC (Brazilian Phonk Remix) - Patrick Sébastien"
+          ],
+          "reason": "TOC TOC Brazilian Phonk Remix mancante"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4wMTcyMDhGQUE4NTIzM0Y5",
+          "video_id": "33dYMC9M8FA",
+          "video_title": "Chopped Chin (English Eurodance / Meme Dance) – spim ai project #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "FHRle0nrWZU",
+          "video_title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "-jHoJIMRNBQ",
+          "video_title": "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS4xMkVGQjNCMUM1N0RFNEUx",
+          "video_id": "dQZVmaB-htw",
+          "video_title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "playlist_item_id": "UExLaGl1UzlLQk5tby41MjE1MkI0OTQ2QzJGNzNG",
+          "video_id": "xs1I_87BBa0",
+          "video_title": "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+          "reason": "Remix Gigi D'Agostino, non 90s Eurodance"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "playlist_item_id": "UExmMXRMN0U0ZXZPcy4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "xs1I_87BBa0",
+          "video_title": "Il Liquore di Binks (Yo-ho-ho) – Gigi D'Agostino Style Remix | One Piece",
+          "reason": "Stile Gigi D'Agostino, non Hard Techno"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "playlist_item_id": "UExCQUNTc1huZmRCTS4yODlGNEE0NkRGMEEzMEQy",
+          "video_id": "GAKTVIR4bFA",
+          "video_title": "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme",
+          "reason": "Hard Techno, non Phonk/Drift"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-11-29T21:47:27.651763+00:00"
+  },
+  {
+    "id": "pl_1796140715_itphonk",
+    "channel": "itphonk",
+    "status": "applied",
+    "created_at": "2026-12-01T16:00:48.212716+00:00",
+    "plan": {
+      "rationale": "Razionalizzo le playlist separando i contenuti Brazilian Phonk non meme dalla raccolta Italian Phonk, migliorando la coerenza SEO per query geografiche e di genere. Inserisco il video gym/drift mancante nella workout playlist e il meme shorts nella raccolta meme, intercettando intenti di ricerca distinti.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLIRdK-4iGQD4",
+          "playlist_title": "Brazilian Phonk Gym Workout | Bass Boosted",
+          "video_ids": [
+            "yl8oqBWcNzU"
+          ],
+          "video_titles": [
+            "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit"
+          ],
+          "reason": "Edit gym/drift 142 BPM coerente con workout bass boosted"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "video_ids": [
+            "H07OjNZEsy4"
+          ],
+          "video_titles": [
+            "SIX SEVEN FUNK 🔥 Brazilian Phonk Meme #Shorts"
+          ],
+          "reason": "Meme #Shorts coerente con sezione meme della playlist"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4zMDg5MkQ5MEVDMEM1NTg2",
+          "video_id": "xVZdKt-IaUY",
+          "video_title": "Saluta Antonio 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC41Mzk2QTAxMTkzNDk4MDhF",
+          "video_id": "fO_Ezo-ZwQE",
+          "video_title": "DEL MESTIERE FUNK 🔨 Brazilian Phonk (Bass Boosted Gym Edit)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC40NzZCMERDMjVEN0RFRThB",
+          "video_id": "AfCZp35GMFA",
+          "video_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        },
+        {
+          "playlist_id": "PLCMGmUP43_s0",
+          "playlist_title": "Italian Phonk & Meme Songs",
+          "playlist_item_id": "UExDTUdtVVA0M19zMC4wOTA3OTZBNzVEMTUzOTMy",
+          "video_id": "I0IFuTU4-n8",
+          "video_title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+          "reason": "Contenuti Brazilian Phonk non italiani e non meme, fuori tema"
+        }
+      ],
+      "total_ops": 6
+    },
+    "applied_at": "2026-12-01T19:30:49.158762+00:00"
+  },
+  {
+    "id": "pl_1796140715_spim",
+    "channel": "spim",
+    "status": "applied",
+    "created_at": "2026-12-01T16:03:25.736521+00:00",
+    "plan": {
+      "rationale": "Aggiungo i video Eurodance e Phonk italiani ancora orfani alle playlist tematiche per aumentare la scopribilità SEO e rimuovo l’unico video fuori tema dalla raccolta inglese. Non creo nuove playlist perché non esistono almeno tre video affini non già raggruppati.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "BZ7dingGLes",
+            "dhxBHuOft_U"
+          ],
+          "video_titles": [
+            "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+            "Chamoy Pickle (150 BPM Eurodance) – spim AI"
+          ],
+          "reason": "Eurodance inediti non ancora inseriti in playlist tematiche"
+        },
+        {
+          "playlist_id": "PLf1tL7E4evOs",
+          "playlist_title": "Hard Techno & Meme Remix (AI)",
+          "video_ids": [
+            "e5J_oyYo8a0",
+            "kFE9KjDslxc",
+            "HYshi63wck0",
+            "rwQeI2ZILf4"
+          ],
+          "video_titles": [
+            "Aura Battle Anthem (Italian Phonk) – spim ai project #Shorts",
+            "Ciao sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale? #shorts",
+            "Ciao Sono Enrico Papi (Versione Italiana / Italian Phonk) – Enrico Papi (AI Cover) #Shorts",
+            "Mangio al McDonald's (Italiano/Italian Phonk) – spim ai project #Shorts"
+          ],
+          "reason": "Italiano phonk/hard techno mancanti nella raccolta"
+        },
+        {
+          "playlist_id": "PLSCmnBygln-w",
+          "playlist_title": "Enrico Papi, Aura & Italian Brainrot Phonk",
+          "video_ids": [
+            "Zycj3k5o0Ug",
+            "4-6vhGwzXUc"
+          ],
+          "video_titles": [
+            "Dame un Grr (Italiano Hyper Techno Remix) – Artie & Neima #shorts",
+            "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts"
+          ],
+          "reason": "Hard techno italiano affini a Enrico Papi e brainrot"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "qiwXEz5-mUI",
+            "rNNxEGkC_Jg"
+          ],
+          "video_titles": [
+            "Chicken Potato Dance 🐔🥔 (English Meme Dance 2026) – spim ai project #Shorts",
+            "Duck Banana (English Minimal Techno) – spim ai project #Shorts"
+          ],
+          "reason": "Versioni inglesi virali mancanti nella playlist"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspRRLi-FYTJ-sg6gjCUvzI1d",
+          "playlist_title": "EDM originale – Dance, Techno, Electro, Big Room (spim)",
+          "video_ids": [
+            "BZ7dingGLes",
+            "dhxBHuOft_U",
+            "NpGsBP3FRso"
+          ],
+          "video_titles": [
+            "Crumbl Cookies Sugar Rush (Eurodance) – spim AI #Shorts",
+            "Chamoy Pickle (150 BPM Eurodance) – spim AI",
+            "Buldak Carbonara (90s Eurodance Rave) – spim"
+          ],
+          "reason": "Eurodance e dance originale per playlist EDM"
+        },
+        {
+          "playlist_id": "PLBACSsXnfdBM",
+          "playlist_title": "GTA 6 Phonk & Drift Vibes – Vice City Remix (spim ai project)",
+          "video_ids": [
+            "GAKTVIR4bFA",
+            "InzApV2c0Ik"
+          ],
+          "video_titles": [
+            "GTA 6 (Hard Techno Remix 150 BPM) - Raul Batista Theme",
+            "Dul Dul Dul Gundul (Drift Phonk) – Meme Song #Shorts"
+          ],
+          "reason": "GTA 6 e drift phonk affini alla raccolta Vice City"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "-Jcepvi1R_Q",
+            "Ii4MXxnnsRQ"
+          ],
+          "video_titles": [
+            "Meno 10.000 d'Aura 😭 (Italian Phonk) – spim AI Project #Shorts",
+            "La Capitale d'Italia è la Calabria (Hard Techno 154 BPM) – spim AI"
+          ],
+          "reason": "Versioni italiane techno/phonk/brainrot mancanti"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS5EQUE1NTFDRjcwMDg0NEMz",
+          "video_id": "s755HIBOR-o",
+          "video_title": "Sour Patch Kids (Eurodance / Meme Dance) #Shorts",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "playlist_item_id": "UExjOTd3X21KMEl2SS41QTY1Q0UxMTVCODczNThE",
+          "video_id": "oqkNu6lQkiE",
+          "video_title": "Sour Patch Kids CRUNCH DROP (Eurodance Meme Track)",
+          "reason": "Video privato/eliminato"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "playlist_item_id": "UExJYVB6VWRsYjYydy45ODRDNTg0QjA4NkFBNkQy",
+          "video_id": "Tc9ViELMR7I",
+          "video_title": "PINKY UP (Versione Italiana) – KATSEYE (AI Cover)",
+          "reason": "Brano in italiano, non appartiene a playlist English versions"
+        }
+      ],
+      "total_ops": 20
+    },
+    "applied_at": "2026-12-02T09:19:13.104590+00:00"
+  }
+]

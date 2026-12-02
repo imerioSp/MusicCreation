@@ -1,0 +1,290 @@
+[
+  {
+    "id": "s_1795517636_1",
+    "key": "imerio91_gmail_com_tim_linea_fissa",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "TIM Linea Fissa",
+    "amount_eur": 40.89,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-09",
+    "notes": "[PDF] Novembre 2026 | RZ04547566 | Fattura TIM Fisso e TIMVISION con domiciliazione su c/c ING BANK",
+    "last_alerted_for": "",
+    "created_at": 1795517636,
+    "updated_at": 1795561597
+  },
+  {
+    "id": "s_1795519466_2",
+    "key": "imerio_spagnuolo_gmail_com_ing_domicilia",
+    "status": "archived_non_sub",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "ING Domiciliazione Bancaria",
+    "amount_eur": 231.44,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-23",
+    "notes": "Addebito diretto di 231.44 EUR eseguito il 23/11/2026 su Conto Corrente Arancio ***5811.",
+    "last_alerted_for": "",
+    "created_at": 1795519466,
+    "updated_at": 1795626055
+  },
+  {
+    "id": "s_1795519466_3",
+    "key": "imerio_spagnuolo_gmail_com_american_expr",
+    "status": "archived_non_sub",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "American Express Estratto Conto",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-24",
+    "notes": "Estratto conto periodico disponibile online; importo e scadenza addebito non indicati nel testo.",
+    "last_alerted_for": "",
+    "created_at": 1795519466,
+    "updated_at": 1795626055
+  },
+  {
+    "id": "s_1795603898_4",
+    "key": "imerio91_gmail_com_assicurazione_tesla_f",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Assicurazione Tesla (Facile.it)",
+    "amount_eur": 303.48,
+    "frequency": "yearly",
+    "next_renewal_date": "2027-11-28",
+    "notes": "Avviso di scadenza tra 3 giorni per la Tesla di Marilena; preventivo di rinnovo da 303,48€.",
+    "last_alerted_for": "",
+    "created_at": 1795603898,
+    "updated_at": 1795629146,
+    "amount_history": [
+      {
+        "date": "2026-11-25",
+        "amount_eur": 303.48
+      }
+    ]
+  },
+  {
+    "id": "s_1795605165_5",
+    "key": "imerio91_gmail_com_facile_it_assicurazio",
+    "status": "archived_duplicate",
+    "account": "imerio91@gmail.com",
+    "service": "Facile.it (Assicurazione Tesla)",
+    "amount_eur": 303.48,
+    "frequency": "yearly",
+    "next_renewal_date": "2026-11-28",
+    "notes": "Promemoria rinnovo polizza in scadenza tra 3 giorni per vettura Tesla.",
+    "last_alerted_for": "2026-11-28",
+    "created_at": 1795605165,
+    "updated_at": 1795766891,
+    "amount_history": [
+      {
+        "date": "2026-11-25",
+        "amount_eur": 303.48
+      }
+    ],
+    "duplicate_of": "s_1795603898_4"
+  },
+  {
+    "id": "s_1795626055_6",
+    "key": "imerio91_gmail_com_assicurazione_auto_te",
+    "status": "archived_duplicate",
+    "account": "imerio91@gmail.com",
+    "service": "Assicurazione Auto Tesla (Facile.it)",
+    "amount_eur": 303.48,
+    "frequency": "yearly",
+    "next_renewal_date": "2026-11-28",
+    "notes": "Polizza auto in scadenza tra 3 giorni (28/11/2026); preventivi proposti a partire da 303,48€",
+    "last_alerted_for": "2026-11-28",
+    "amount_history": [
+      {
+        "date": "2026-11-25",
+        "amount_eur": 303.48
+      }
+    ],
+    "created_at": 1795626055,
+    "updated_at": 1795766891,
+    "duplicate_of": "s_1795603898_4"
+  },
+  {
+    "id": "s_1795714629_7",
+    "key": "imerio91_gmail_com_octopus_energy",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Octopus Energy",
+    "amount_eur": 23.51,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-16",
+    "notes": "Bolletta luce periodo 06/10/2026 - 31/10/2026, addebito diretto SDD programmato per il 16/12/2026",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-26",
+        "amount_eur": 23.51
+      }
+    ],
+    "created_at": 1795714629,
+    "updated_at": 1795714629
+  },
+  {
+    "id": "s_1795758957_8",
+    "key": "imerio91_gmail_com_cloudflare_registrar_",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Cloudflare Registrar (affilshield.link)",
+    "amount_eur": 6.85,
+    "frequency": "yearly",
+    "next_renewal_date": "2027-11-26",
+    "notes": "Fattura IN-91127755 pagata con Mastercard. Importo addebitato: $7.20 (~6.85 EUR). Autorinnovo attivo fino al 26 novembre 2027.",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-27",
+        "amount_eur": 6.85
+      }
+    ],
+    "created_at": 1795758957,
+    "updated_at": 1795768153
+  },
+  {
+    "id": "s_1795776452_9",
+    "key": "imerio91_gmail_com_cloudflare",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "Cloudflare",
+    "amount_eur": 6.8,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-26",
+    "notes": "Fattura IN-91127755 emessa il 26/11/2026 per $7.20 USD (circa 6.80 EUR) pagata con Mastercard.",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-27",
+        "amount_eur": 7.2
+      },
+      {
+        "date": "2026-11-27",
+        "amount_eur": 6.8
+      }
+    ],
+    "created_at": 1795776452,
+    "updated_at": 1795777524
+  },
+  {
+    "id": "s_1795848217_10",
+    "key": "imerio_spagnuolo_gmail_com_giroconto_aut",
+    "status": "active",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "Giroconto automatico ING (Conto Arancio ***450)",
+    "amount_eur": 800.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-28",
+    "notes": "Giroconto di 800 € non eseguito per saldo insufficiente; serie periodica ancora attiva. Frequenza esatta non indicata nel testo (ipotizzata mensile).",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-28",
+        "amount_eur": 800.0
+      }
+    ],
+    "created_at": 1795848217,
+    "updated_at": 1795848217
+  },
+  {
+    "id": "s_1795848217_11",
+    "key": "imerio_spagnuolo_gmail_com_rata_mutuo_in",
+    "status": "active",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "Rata mutuo ING",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-28",
+    "notes": "Importo non indicato nell'email: addebito nei prossimi giorni, verificare disponibilità sul conto di addebito.",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1795848217,
+    "updated_at": 1795877215
+  },
+  {
+    "id": "s_1795877215_12",
+    "key": "imerio91_gmail_com_github_pro_imeriosp",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "GitHub Pro (imerioSp)",
+    "amount_eur": 3.8,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-27",
+    "notes": "[PDF] Nov 28, 2026 - Dec 27, 2026 | ch_3Ugle1JFr6CCHwIi0K2EgikT | Ricevuta GitHub Pro di $4.00 USD pagata con MasterCard.",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-28",
+        "amount_eur": 3.8
+      }
+    ],
+    "created_at": 1795877215,
+    "updated_at": 1795951438
+  },
+  {
+    "id": "s_1795877215_13",
+    "key": "imerio91_gmail_com_opencode_go_abbonamen",
+    "status": "active",
+    "account": "imerio91@gmail.com",
+    "service": "OpenCode Go – abbonamento mensile (ricevuta #2504-8854)",
+    "amount_eur": 9.51,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-28",
+    "notes": "$10.00 USD addebitati €9,51 il 28/11/2026 con carta *4992.",
+    "last_alerted_for": "",
+    "amount_history": [
+      {
+        "date": "2026-11-28",
+        "amount_eur": 9.51
+      }
+    ],
+    "created_at": 1795877215,
+    "updated_at": 1795877215
+  },
+  {
+    "id": "s_1796068879_14",
+    "key": "imerio_spagnuolo_gmail_com_netflix",
+    "status": "active",
+    "account": "imerio.spagnuolo@gmail.com",
+    "service": "Netflix",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2026-12-30",
+    "notes": "Abbonamento Netflix rilevato da alert sicurezza; importo e data rinnovo non presenti.",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1796068879,
+    "updated_at": 1796070647
+  },
+  {
+    "id": "s_1796184600_15",
+    "key": "google_cloud_platform_apis_google_cloud_",
+    "status": "active",
+    "account": "google cloud platform & apis",
+    "service": "Google Cloud Platform & APIs",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2027-01-02",
+    "notes": "Fattura GCITD0008408471, ID profilo 7240-7629-0633, importo non specificato nel testo",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1796184600,
+    "updated_at": 1796184600
+  },
+  {
+    "id": "s_1796184600_16",
+    "key": "etsy_etsy_venditore_spimdesigners",
+    "status": "active",
+    "account": "etsy",
+    "service": "Etsy venditore spimdesigners",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "2027-01-02",
+    "notes": "Estratto conto novembre 2026 negozio spimdesigners, carta American Express-1002, importo non specificato nel testo",
+    "last_alerted_for": "",
+    "amount_history": [],
+    "created_at": 1796184600,
+    "updated_at": 1796184600
+  }
+]

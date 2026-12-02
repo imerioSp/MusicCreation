@@ -1,0 +1,31 @@
+"""Utility per la formattazione e suddivisione dei messaggi Telegram."""
+import re
+
+
+def sanitize_telegram_html(text):
+    """Pulisce i tag HTML non supportati da Telegram preservando <b>, <i>, <code> e <a href>."""
+    s = re.sub(r"<br\s*/?>", "\n", str(text or ""), flags=re.IGNORECASE)
+    s = re.sub(r"</?(?:p|div|ul|ol|li|h[1-6])[^>]*>", "\n", s, flags=re.IGNORECASE)
+    s = re.sub(r"\n{3,}", "\n\n", s)
+    return s.strip()
+
+
+def split_telegram_chunks(text, max_len=3900):
+    """Divide il testo rispettando i ritorni a capo per non spezzare tag HTML."""
+    if len(text) <= max_len:
+        return [text]
+    chunks, current = [], []
+    cur_len = 0
+    for line in text.splitlines(keepends=True):
+        if cur_len + len(line) > max_len and current:
+            chunks.append("".join(current))
+            current, cur_len = [], 0
+        if len(line) > max_len:
+            for i in range(0, len(line), max_len):
+                chunks.append(line[i:i + max_len])
+        else:
+            current.append(line)
+            cur_len += len(line)
+    if current:
+        chunks.append("".join(current))
+    return chunks

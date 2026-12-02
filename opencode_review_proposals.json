@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "oc_1795797873_1",
+    "status": "approved_option",
+    "created_at": "2026-11-27T16:44:33.344413+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Scheduling video privati durante l'audit metadati canale",
+    "context": "Il blocco rimosso in _run_channel_meta_audit tentava di programmare video privati ma usava variabili locali di main(). Lo scheduling video resta gia' coperto dall'audit video: decidere se e come reintrodurlo a livello canale.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Solo audit video",
+        "description": "Lo scheduling dei privati resta nell'audit video gia' funzionante. Semplice e senza rischio di doppie prenotazioni."
+      },
+      {
+        "key": "B",
+        "label": "Passare channel_sched_state",
+        "description": "Iniettare lo stato canale in _run_channel_meta_audit per programmare anche qui. Piu' copertura ma rischio di duplicati."
+      },
+      {
+        "key": "C",
+        "label": "Funzione dedicata",
+        "description": "Estrarre lo scheduling in una funzione condivisa richiamata da entrambi gli audit. Piu' pulito ma refactoring piu' ampio."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "C"
+  },
+  {
+    "id": "oc_1795797873_2",
+    "status": "approved_option",
+    "created_at": "2026-11-27T16:44:33.344413+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Politica di recupero per file JSON di stato corrotti",
+    "context": "load_json ora ritorna il default con warning, evitando crash ma rischiando di sovrascrivere dati persi. Scegliere la politica di recupero per history, proposals e prompts.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Default + warning",
+        "description": "Comportamento attuale: log e fallback al default. Semplice ma puo' mascherare corruzioni dei dati."
+      },
+      {
+        "key": "B",
+        "label": "Backup del file corrotto",
+        "description": "Rinominare il file corrotto in .bak prima del default. Preserva i dati per analisi con costo minimo."
+      },
+      {
+        "key": "C",
+        "label": "Fail-fast in produzione",
+        "description": "Sollevare eccezione e bloccare il job. Massima visibilita' ma puo' fermare l'audit settimanale."
+      }
+    ],
+    "recommended": "B",
+    "selected_option": "B"
+  },
+  {
+    "id": "oc_1795797873_3",
+    "status": "applied",
+    "created_at": "2026-11-27T16:44:33.344413+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Formato importi: euristica locale o parsing esplicito",
+    "context": "parse_amount_eur usa euristiche per separatori migliaia/decimali. Per importi ambigui (es. '1,234') la scelta cambia il risultato: valutare se introdurre un formato esplicito.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Euristica attuale",
+        "description": "Mantiene la logica locale attuale senza dipendenze. Sufficiente per email italiane ma ambigua su formati misti."
+      },
+      {
+        "key": "B",
+        "label": "Campo valuta/format esplicito",
+        "description": "Aggiungere currency/locale al dato di billing e parsare di conseguenza. Piu' corretto ma richiede modifiche a monte."
+      },
+      {
+        "key": "C",
+        "label": "Libreria Babel",
+        "description": "Usare Babel per il parsing localizzato. Robusto ma aggiunge una dipendenza e complessita'."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "C",
+    "applied_at": "2026-11-27T16:50:12.965048+00:00"
+  },
+  {
+    "id": "oc_1795798212_1",
+    "status": "approved_option",
+    "created_at": "2026-11-27T16:50:12.965048+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Origine del locale per il parsing degli importi",
+    "context": "parse_amount_eur accetta un locale esplicito e, se assente, lo deduce dai separatori. Decidere se propagare un locale dal billing a monte o mantenere l'auto-rilevamento nei moduli che consumano gli importi.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Auto-rilevamento",
+        "description": "Mantiene il comportamento attuale basato sui separatori. Nessuna modifica a monte, ma resta ambiguo sui formati misti."
+      },
+      {
+        "key": "B",
+        "label": "Locale esplicito dal billing",
+        "description": "Aggiungere currency/locale ai dati di billing e passarlo a parse_amount_eur. Piu' corretto ma richiede modifiche a gmail_digest e ai chiamanti."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "B"
+  },
+  {
+    "id": "oc_1795798212_2",
+    "status": "applied",
+    "created_at": "2026-11-27T16:50:12.965048+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Gestione della dipendenza Babel",
+    "context": "Babel e' ora in requirements.txt ma subscriptions_tracker mantiene un fallback all'euristica se l'import fallisce. Decidere se renderla obbligatoria o lasciarla opzionale.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Opzionale con fallback",
+        "description": "Comportamento attuale: usa Babel se presente, altrimenti euristica storica. Massima robustezza in ambienti diversi."
+      },
+      {
+        "key": "B",
+        "label": "Obbligatoria fail-fast",
+        "description": "Import diretto di Babel senza fallback. Segnala subito dipendenze mancanti ma puo' rompere script in ambienti non aggiornati."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T16:54:04.688906+00:00"
+  },
+  {
+    "id": "oc_1795798444_1",
+    "status": "approved_option",
+    "created_at": "2026-11-27T16:54:04.688906+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Telemetria quando si usa il fallback senza Babel",
+    "context": "subscriptions_tracker.py usa silenziosamente l'euristica se Babel manca o fallisce. In produzione sarebbe utile sapere se l'ambiente sta effettivamente usando Babel o il fallback, senza introdurre dipendenze obbligatorie.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Log warning una tantum",
+        "description": "Emette un warning al primo fallback per diagnosi rapida; pro: visibilita' problemi, contro: rumore nei log."
+      },
+      {
+        "key": "B",
+        "label": "Contatore metriche interno",
+        "description": "Espone un contatore incrementato a ogni fallback; pro: misurabile senza log, contro: richiede integrazione con il sistema metriche."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A"
+  },
+  {
+    "id": "oc_1795798444_2",
+    "status": "applied",
+    "created_at": "2026-11-27T16:54:04.688906+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Vincolo versione Babel in requirements.txt",
+    "context": "requirements.txt richiede Babel>=2.14.0. Il parsing dipende da API stabili di babel.numbers, ma aggiornamenti major futuri potrebbero cambiare comportamenti di locale.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Range con upper bound",
+        "description": "Usare Babel>=2.14,<3; pro: evita breaking major, contro: richiede manutenzione periodica del bound."
+      },
+      {
+        "key": "B",
+        "label": "Solo lower bound attuale",
+        "description": "Mantenere Babel>=2.14.0; pro: aggiornamenti automatici, contro: possibile breaking in futuro."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "B",
+    "applied_at": "2026-11-27T16:57:53.450460+00:00"
+  },
+  {
+    "id": "oc_1795798673_1",
+    "status": "approved_option",
+    "created_at": "2026-11-27T16:57:53.450460+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Test CI compatibilita Babel minima e ultima versione",
+    "context": "Con il solo lower bound Babel>=2.14.0, future major potrebbero cambiare il parsing locale in subscriptions_tracker.py. La CI attuale testa solo la versione installata da requirements.txt.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Matrice Babel min + latest",
+        "description": "Aggiungere job CI con Babel==2.14.0 e ultima release; pro: intercetta breaking futuri, contro: CI piu lenta e piu complessa."
+      },
+      {
+        "key": "B",
+        "label": "Solo versione da requirements",
+        "description": "Continuare a testare la sola versione risolta da pip; pro: CI semplice e veloce, contro: nessun rilevamento precoce di breaking major."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A"
+  },
+  {
+    "id": "oc_1795799958_1",
+    "status": "pending",
+    "created_at": "2026-11-27T17:19:18.760527+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare la scrittura atomica di tutti i file JSON di stato",
+    "context": "Diversi moduli (smart_scheduler, optimizer, ecc.) scrivono JSON con open() diretto; un crash puo corrompere lo stato. core_utils.atomic_write_json esiste gia ma non e usato ovunque.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Adottare atomic_write_json ovunque",
+        "description": "Unifica e riduce le corruzioni; richiede di toccare piu moduli e relativi test."
+      },
+      {
+        "key": "B",
+        "label": "Solo moduli critici",
+        "description": "Meno rischio di regressioni; lascia debito tecnico nei moduli secondari."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795799958_2",
+    "status": "applied",
+    "created_at": "2026-11-27T17:19:18.760527+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Helper condiviso per la normalizzazione dei codici lingua",
+    "context": "yt_drive_matcher, yt_catalog_audit e yt_catalog_apply gestiscono mappature lingua duplicate e potenzialmente divergenti. Serve una fonte unica per evitare mismatch.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrarre in core_utils",
+        "description": "Una sola logica testata e riusabile; refactoring trasversale da validare."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare per-modulo",
+        "description": "Nessun refactoring; rischio di comportamenti incoerenti tra audit e apply."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T17:26:33.350556+00:00"
+  },
+  {
+    "id": "oc_1795799958_3",
+    "status": "applied",
+    "created_at": "2026-11-27T17:19:18.760527+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Strategia di troncamento copy social con link",
+    "context": "sanitize_social_copy deve rispettare i limiti per piattaforma ma anche preservare il link YouTube su Threads. Esistono piu politiche di priorita tra body, link e hashtag.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Preserva footer/link, taglia il body",
+        "description": "Mantiene CTA e link utili; il testo puo ridursi a poco piu di un'emoji."
+      },
+      {
+        "key": "B",
+        "label": "Tronca tutto rigidamente",
+        "description": "Rispetto letterale del limite; puo spezzare link/hashtag e perdere la CTA."
+      },
+      {
+        "key": "C",
+        "label": "Rifiuta e logga se footer troppo lungo",
+        "description": "Massima integrita; richiede gestione errore a monte e puo bloccare il post."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T17:26:51.423463+00:00"
+  },
+  {
+    "id": "oc_1795800393_1",
+    "status": "pending",
+    "created_at": "2026-11-27T17:26:33.350556+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Estendere la copertura delle lingue normalizzate",
+    "context": "core_utils.py ora mappa un sottoinsieme di lingue; per input in lingue non previste il codice resta invariato. Valutare se ampliare la copertura mantenendo l'attuale comportamento non-breaking.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Mappa statica estesa",
+        "description": "Aggiungere manualmente altre lingue ISO 639-1 alla mappa; zero dipendenze, ma manutenzione manuale."
+      },
+      {
+        "key": "B",
+        "label": "Usare pycountry",
+        "description": "Derivare nomi e codici da pycountry; copertura ampia ma nuova dipendenza e peso runtime."
+      },
+      {
+        "key": "C",
+        "label": "Solo BCP-47 validi",
+        "description": "Accettare qualsiasi codice BCP-47 valido senza mappare altri nomi; semplice ma meno tollerante agli input LLM."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795814848_1",
+    "status": "applied",
+    "created_at": "2026-11-27T21:27:28.632790+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare le helper _clip duplicate in 5 moduli",
+    "context": "social_audit, yt_catalog_audit, yt_playlist_audit, yt_schedule_audit e vercel_bot/api/extra_commands duplicano _clip con slicing fragile per limit<=0. Manutenzione e bug risk aumentano.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Helper condiviso in core_utils",
+        "description": "Una sola clip_text(text, limit) robusta importata dai moduli; meno duplicazione, ma tocca 5 file."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere ma irrobustire",
+        "description": "Lasciare le copie e aggiungere guardia limit<=0 in ognuna; intervento minimo ma duplicazione resta."
+      },
+      {
+        "key": "C",
+        "label": "Non intervenire",
+        "description": "Zero rischi immediati, ma il debito tecnico e il rischio di divergenza restano."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:09:52.836721+00:00"
+  },
+  {
+    "id": "oc_1795814848_2",
+    "status": "approved_option",
+    "created_at": "2026-11-27T21:27:28.632790+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Scritture JSON di stato sempre atomiche",
+    "context": "main._record_youtube_ids_in_history scrive history.json con json.dump diretto; un crash può corrompere lo stato. core_utils offre già atomic_write_json.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Migrare a atomic_write_json",
+        "description": "Sostituzione mirata delle scritture dirette con helper atomico; alta affidabilità, rischio basso."
+      },
+      {
+        "key": "B",
+        "label": "Backup prima della scrittura",
+        "description": "Copiare il file in .bak prima di scrivere; recupero semplice ma non evita corruzione parziale."
+      },
+      {
+        "key": "C",
+        "label": "Lasciare invariato",
+        "description": "Nessun cambio; semplicità massima ma persistenza non transazionale."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A"
+  },
+  {
+    "id": "oc_1795814848_3",
+    "status": "applied",
+    "created_at": "2026-11-27T21:27:28.632790+00:00",
+    "mode": "all",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Utility condivisa per descrizioni YouTube",
+    "context": "main.py e yt_catalog_apply.py gestiscono separatamente disclosure AI, preservazione link e limite 5000 char, con logiche divergenti e rischio di regressioni.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Modulo sanitizer condiviso",
+        "description": "Un unico sanitize_youtube_description con link+disclosure+limite; coerente e testabile, refactor medio."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere separato e testare",
+        "description": "Tenere le due implementazioni e coprire i casi limite con test; meno refactor ma duplicazione."
+      },
+      {
+        "key": "C",
+        "label": "Documentare solo i contratti",
+        "description": "Nessun cambio di codice, solo docstring; minimo sforzo ma divergenze future probabili."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:09:13.754306+00:00"
+  },
+  {
+    "id": "oc_1795817315_1",
+    "status": "applied",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Migrare tutte le scritture JSON residue ad atomic_write_json",
+    "context": "gmail_digest.py, send_curator_email.py, unsubscribe_service.py, generate_ideas.py, social_apply.py e audio_video_variants.py usano ancora json.dump diretto; un crash può corrompere stato persistente.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Migrazione completa",
+        "description": "Sostituire tutte le scritture dirette con atomic_write_json e aggiungere test. Alta affidabilità, rischio basso ma più file toccati."
+      },
+      {
+        "key": "B",
+        "label": "Solo file di stato critici",
+        "description": "Migrare solo pending_emails, pending_unsubscribes e history-related. Rischio minimo ma lascia copertura parziale."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:19:40.647000+00:00"
+  },
+  {
+    "id": "oc_1795817315_2",
+    "status": "applied",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Rimuovere i file placeholder vuoti alla radice",
+    "context": "I file Commento, Copertina, Miniatura e Monetizzazione sono vuoti e non hanno riferimenti nel codice o nei workflow; sembrano residui che confondono la struttura del repo.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Eliminare i placeholder",
+        "description": "Rimuovere i quattro file vuoti per pulire la radice. Zero impatto funzionale, ma verificare che non siano marker manuali."
+      },
+      {
+        "key": "B",
+        "label": "Documentarne lo scopo",
+        "description": "Mantenerli e aggiungere un README che ne spieghi l'eventuale uso manuale. Nessuna modifica distruttiva."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:19:04.895047+00:00"
+  },
+  {
+    "id": "oc_1795817315_3",
+    "status": "approved_option",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Riorganizzare i moduli root in package tematici",
+    "context": "La radice contiene decine di moduli Python (main, gmail_digest, yt_*, social_*, prompt_*); una struttura a package migliorerebbe navigabilità ma richiede aggiornare import, test e workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Riorganizzazione graduale",
+        "description": "Creare package per area e spostare prima i moduli a basso accoppiamento. Basso rischio incrementale, tempi più lunghi."
+      },
+      {
+        "key": "B",
+        "label": "Riorganizzazione completa",
+        "description": "Spostare tutti i moduli in package in un'unica PR con aggiornamento globale degli import. Rapida ma alto rischio di regressioni."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A"
+  },
+  {
+    "id": "oc_1795817315_4",
+    "status": "applied",
+    "created_at": "2026-11-27T22:08:35.863482+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Scindere tests/test_main.py per area funzionale",
+    "context": "tests/test_main.py raccoglie test su upload, miniature, disclosure AI, storia e utility; un file così misto è meno leggibile e più soggetto a conflitti.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Split per area",
+        "description": "Creare test_main_upload.py, test_main_history.py e test_main_content.py mantenendo i test invariati. Migliora chiarezza senza cambiare codice produttivo."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere unico file",
+        "description": "Lasciare tutto in test_main.py per evitare spostamenti. Nessun beneficio strutturale ma zero rischio di import errati."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T22:19:52.868521+00:00"
+  },
+  {
+    "id": "oc_1795817353_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:13.754306+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Accorpare sanitize_title e sanitize_tags in yt_description.py",
+    "context": "Le utility di normalizzazione YouTube sono divise tra yt_audit_common.py e yt_description.py, rendendo meno ovvio dove intervenire. Coinvolti yt_audit_common.py, yt_description.py e relativi import/test.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Unico modulo yt_description",
+        "description": "Sposta title/tags nel modulo condiviso e mantiene alias in yt_audit_common. Pro: coerenza; contro: refactor medio e import da aggiornare."
+      },
+      {
+        "key": "B",
+        "label": "Solo re-export",
+        "description": "Lascia le implementazioni dove sono e aggiunge re-export. Pro: rischio minimo; contro: duplicazione logica residua."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817392_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:52.836721+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Eliminare i file vuoti artefatto nella root",
+    "context": "Commento, Copertina, Miniatura e Monetizzazione sono file da 0 byte, tracciati ma senza alcun riferimento nel codice o nei workflow. Sembrano artefatti accidentali.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Rimuovere i 4 file vuoti",
+        "description": "Elimina artefatti inutili dalla root; rischio nullo, semplifica la struttura del repo."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere e documentare",
+        "description": "Li lascia come placeholder; nessun beneficio pratico ma nessuna modifica alla struttura."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817353_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:13.754306+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Rimuovere i file vuoti obsoleti dalla root",
+    "context": "Commento, Copertina, Miniatura e Monetizzazione sono file a 0 byte non referenziati da codice o workflow, probabilmente residui. Rischio di confondere la struttura del repo.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Eliminare i 4 file vuoti",
+        "description": "Rimozione pulita di file senza riferimenti. Pro: repo piu chiaro; contro: verificare prima eventuali usi manuali esterni."
+      },
+      {
+        "key": "B",
+        "label": "Documentarli e mantenerli",
+        "description": "Aggiunge nota nel README sul loro scopo. Pro: nessun rischio; contro: resta rumore nella root."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817392_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:52.836721+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Modulo shared unico per clip_text root/Vercel",
+    "context": "core_utils.clip_text non e importabile nel deploy Vercel isolato, quindi extra_commands mantiene un fallback duplicato. Serve un modulo condiviso davvero deployabile.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Creare shared/text_utils.py",
+        "description": "Modulo minimale incluso nel deploy Vercel e importato da core_utils e extra_commands; elimina il fallback duplicato."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere il fallback locale",
+        "description": "Nessun rischio di packaging Vercel ma resta una copia della logica da mantenere allineata."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817392_3",
+    "status": "pending",
+    "created_at": "2026-11-27T22:09:52.836721+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Raggruppare gli script audit YouTube in un package",
+    "context": "yt_catalog_audit, yt_playlist_audit, yt_schedule_audit, yt_audit_common e i rispettivi apply occupano la root e condividono helper; la navigazione e la manutenzione sono disperse.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Creare package yt_audit/",
+        "description": "Accorpa audit/apply/common in un package con entrypoint aggiornati; struttura piu chiara ma tocca workflow e import."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare i file nella root",
+        "description": "Zero rischio su workflow ed entrypoint; mantiene pero la frammentazione attuale."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795817944_1",
+    "status": "pending",
+    "created_at": "2026-11-27T22:19:04.895047+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Riorganizzare i moduli Python sparsi nella radice",
+    "context": "La radice contiene circa 50 moduli .py eseguibili, con entrypoint richiamati dai workflow .github. Una riorganizzazione in package migliorerebbe la leggibilita ma richiede aggiornamenti diffusi di import e workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Pacchetto src/ con shim compatibilita",
+        "description": "Sposta i moduli in src/ mantenendo shim agli entrypoint; struttura pulita ma piu lavoro e rischio su workflow."
+      },
+      {
+        "key": "B",
+        "label": "Mantenere flat e documentare indice",
+        "description": "Nessun rischio funzionale; aggiunge un indice/README dei moduli. Miglioramento limitato della leggibilita."
+      }
+    ],
+    "recommended": "B"
+  },
+  {
+    "id": "oc_1795817944_2",
+    "status": "pending",
+    "created_at": "2026-11-27T22:19:04.895047+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Separare i file JSON di stato runtime dalla radice",
+    "context": "History, seen_comments, pending_emails e simili risiedono nella radice insieme al codice. Spostarli in una cartella state/ ridurrebbe il rumore, ma richiede percorsi configurabili e attenzione ai workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Cartella state/ configurabile",
+        "description": "Sposta i JSON in state/ con path via variabile d'ambiente; piu ordine ma tocca molti moduli e workflow."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare invariati e documentare",
+        "description": "Zero rischio sui dati runtime; la radice resta affollata ma i file sono riconoscibili per nome."
+      }
+    ],
+    "recommended": "B"
+  },
+  {
+    "id": "oc_1795817980_1",
+    "status": "applied",
+    "created_at": "2026-11-27T22:19:40.647000+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Accorpare load_json/save_json duplicati in core_utils",
+    "context": "gmail_digest, social_apply, optimize_gmail_prompts e altri ridefiniscono helper JSON quasi identici; centralizzarli riduce duplicazione e bug, ma richiede aggiornare import e test in più file.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Centralizzare gli helper",
+        "description": "Spostare load_json/save_json in core_utils e aggiornare tutti gli import: meno duplicazione, più file toccati."
+      },
+      {
+        "key": "B",
+        "label": "Solo save_json centralizzato",
+        "description": "Mantenere i loader locali e centralizzare solo la scrittura atomica: intervento minimo, duplicazione residua."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:38:24.202734+00:00"
+  },
+  {
+    "id": "oc_1795817992_1",
+    "status": "applied",
+    "created_at": "2026-11-27T22:19:52.868521+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Estrarre fixture condivisa per i test di main.py",
+    "context": "I tre nuovi file tests/test_main_*.py ripetono setup di ambiente e import di main; un helper comune ridurrebbe la duplicazione ma introduce un nuovo modulo di supporto.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Helper condiviso",
+        "description": "Creare tests/_main_fixtures.py con env e dummy mp4 riusabili. Pro: meno duplicazione. Contro: accoppiamento tra moduli di test."
+      },
+      {
+        "key": "B",
+        "label": "Setup locale per file",
+        "description": "Lasciare il setup duplicato in ogni file. Pro: test indipendenti e semplici. Contro: piccola ripetizione."
+      }
+    ],
+    "recommended": "B",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:37:52.954934+00:00"
+  },
+  {
+    "id": "oc_1795822672_1",
+    "status": "applied",
+    "created_at": "2026-11-27T23:37:52.954934+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare il setup ambiente comune a tutti i test",
+    "context": "Molti test (gmail, yt, social, ecc.) ripetono os.environ.setdefault('GOOGLE_API_KEY', ...) e import di moduli. Un setup condiviso ridurrebbe la duplicazione ma aumenterebbe l'accoppiamento tra suite.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Setup env unico tipo conftest",
+        "description": "Spostare l'ambiente minimo in un helper comune importato da tutti i test. Pro: meno duplicazione. Contro: maggiore accoppiamento e modifiche a molti file."
+      },
+      {
+        "key": "B",
+        "label": "Lasciare setup per-modulo",
+        "description": "Mantenere ogni test autonomo con il proprio setdefault. Pro: isolamento e lettura locale. Contro: duplicazione ripetuta e rischio di divergenze."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-27T23:51:33.777840+00:00"
+  },
+  {
+    "id": "oc_1795822704_1",
+    "status": "pending",
+    "created_at": "2026-11-27T23:38:24.202734+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Centralizzare sanitize_rules e days_since in core_utils",
+    "context": "sanitize_rules è duplicato in optimize_prompts.py, optimize_gmail_prompts.py e yt_catalog_audit.py; days_since in yt_audit_common.py e social_audit.py. Consolidarli riduce divergenze di validazione e gestione date.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Centralizza entrambi",
+        "description": "Sposta sanitize_rules e days_since in core_utils e aggiorna gli import; meno duplicazione, tocca 5 file."
+      },
+      {
+        "key": "B",
+        "label": "Solo days_since",
+        "description": "Centralizza solo days_since, lascia sanitize_rules locale; intervento minimo ma duplicazione parziale."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795822704_2",
+    "status": "pending",
+    "created_at": "2026-11-27T23:38:24.202734+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Unificare gli helper di notifica Telegram",
+    "context": "notify_tg è duplicato in social_apply.py e send_comment_reply.py, mentre tg_post/tg_post_safe variano tra yt_catalog_audit.py e yt_audit_common.py. Un modulo condiviso eviterebbe gestione errori incoerente.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Modulo notify_telegram",
+        "description": "Crea helper comune con invio HTML e fallback senza parse_mode; più coerenza, richiede aggiornare 4 file."
+      },
+      {
+        "key": "B",
+        "label": "Solo notify_tg condiviso",
+        "description": "Sposta notify_tg in core_utils senza toccare tg_post; intervento rapido e a basso rischio."
+      }
+    ],
+    "recommended": "A"
+  },
+  {
+    "id": "oc_1795822704_3",
+    "status": "pending",
+    "created_at": "2026-11-27T23:38:24.202734+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Riorganizzare i moduli root in package tematici",
+    "context": "La root contiene circa 60 moduli Python piatti (audit YouTube, Gmail, social, scheduler). Raggrupparli in package migliorerebbe navigabilità ma richiede aggiornare molti import, test e workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package per dominio",
+        "description": "Crea package youtube/, gmail/, social/, infra/ e aggiorna import; migliore struttura, alto impatto e rischio."
+      },
+      {
+        "key": "B",
+        "label": "Documentare la mappa moduli",
+        "description": "Aggiungi docs/ARCHITECTURE.md con mappa file e dipendenze; zero rischi ma nessun refactor."
+      }
+    ],
+    "recommended": "B"
+  },
+  {
+    "id": "oc_1795823493_1",
+    "status": "applied",
+    "created_at": "2026-11-27T23:51:33.777840+00:00",
+    "mode": "apply",
+    "model_used": "opencode/big-pickle",
+    "title": "Dividere i moduli radice più grandi in package tematici",
+    "context": "main.py, gmail_digest.py e yt_catalog_audit.py superano 45-70KB e mescolano I/O, parsing e logica AI. Estrarre package per dominio ridurrebbe il rischio nei futuri interventi ma richiede molti aggiornamenti di import e test.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package per dominio",
+        "description": "Creare package (es. gmail/, youtube/, ai/) con moduli piccoli; pro: chiarezza e test mirati; contro: refactor ampio e import da aggiornare."
+      },
+      {
+        "key": "B",
+        "label": "Solo estrazione helper comuni",
+        "description": "Spostare solo utility condivise in un modulo core; pro: basso rischio; contro: i moduli principali restano grandi e misti."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-28T06:40:36.593520+00:00"
+  },
+  {
+    "id": "oc_1795823493_2",
+    "status": "applied",
+    "created_at": "2026-11-27T23:51:33.777840+00:00",
+    "mode": "apply",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Raggruppare gli helper di test in tests/support/",
+    "context": "tests/ contiene molti file piatti e tre helper (_ai_guard, _main_fixtures, _test_env). Una sottocartella dedicata chiarirebbe le responsabilità ma richiede l'aggiornamento degli import in molte suite.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Cartella tests/support",
+        "description": "Spostare gli helper in tests/support/ con __init__.py; pro: struttura chiara; contro: aggiornare gli import in circa 35 file."
+      },
+      {
+        "key": "B",
+        "label": "Restare con file piatti",
+        "description": "Mantenere gli helper direttamente in tests/; pro: zero refactor; contro: la radice dei test resta affollata."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "applied_at": "2026-11-28T06:26:27.913357+00:00"
+  },
+  {
+    "id": "oc_1795848036_1",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T06:40:36.615540+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Estrarre helper puri da opencode_reviewer.py",
+    "context": "opencode_reviewer.py resta 2125 righe e mescola I/O GitHub, parsing risposte AI e scoring proposte. Un package review/ con helper puri renderebbe i test mirati senza rinominare l'entrypoint richiamato dal workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package review/ fino a nuovo ordine",
+        "description": "Estrarre in review/ parsing JSON, scoring e costruzione prompt; l'entrypoint resta invariato. Pro: test mirati. Contro: aggiornare import interni."
+      },
+      {
+        "key": "B",
+        "label": "Tenere file unico",
+        "description": "Mantenere opencode_reviewer.py intero limitandosi a riordinare le funzioni. Pro: zero import da aggiornare. Contro: resta un monolita da 2125 righe."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package review/ fino a nuovo ordine",
+    "applied_at": "2026-11-28T06:46:34.938338+00:00"
+  },
+  {
+    "id": "oc_1795869233_1",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T12:33:53.595724+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Raggruppare i moduli yt_* in package yt_audit",
+    "context": "11 moduli yt_* in root (analytics, audit, apply, description, playlist) affollano la root ma sono entrypoint o importati da workflow e Vercel: serve una migrazione graduale con re-export.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package con re-export",
+        "description": "Crea yt_audit/ e sposta gli helper lasciando wrapper root e import invariati: basso rischio e root piu' ordinata."
+      },
+      {
+        "key": "B",
+        "label": "Spostamento diretto",
+        "description": "Sposta tutti i moduli e aggiorna workflow/Vercel: root piu' pulita ma rischio elevato di rompere gli entrypoint."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package con re-export",
+    "applied_at": "2026-11-28T12:36:46.329053+00:00"
+  },
+  {
+    "id": "oc_1795869233_2",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T12:33:53.595724+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/deepseek-v4.1-flash-free",
+    "title": "Splittare opencode_reviewer.py in sottomoduli",
+    "context": "opencode_reviewer.py ha 2178 righe e mescola parsing, review, apply e gestione PR: difficile da testare e mantenere. Estrarre helper puri mantenendo l'entrypoint.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrarre helper puri",
+        "description": "Crea opencode_review_utils.py per parsing/diff e importa dall'entrypoint: migliore testabilita' senza toccare i workflow."
+      },
+      {
+        "key": "B",
+        "label": "Split completo in package",
+        "description": "Divide in piu' sottomoduli con orchestratore sottile: massima pulizia ma refactor ampio e piu' rischioso."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Estrarre helper puri",
+    "applied_at": "2026-11-28T12:39:19.456434+00:00"
+  },
+  {
+    "id": "oc_1795869233_3",
+    "status": "auto_applied",
+    "created_at": "2026-11-28T12:33:53.595724+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Ridurre il rumore dei 26 JSON di stato in root",
+    "context": "La root contiene 26 file JSON di stato/log che rendono difficile distinguere codice e dati. Non vanno rimossi: si puo' introdurre una cartella state/ con percorsi configurabili.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Percorsi configurabili",
+        "description": "Introduce costanti/path da env per una futura cartella state/ senza spostare subito i file: zero rischio runtime."
+      },
+      {
+        "key": "B",
+        "label": "Spostamento fisico in state/",
+        "description": "Sposta i JSON e aggiorna tutti i moduli/workflow: root pulita ma migrazione ampia e rischio di perdita stato."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Percorsi configurabili",
+    "applied_at": "2026-11-28T12:44:48.289214+00:00"
+  },
+  {
+    "id": "oc_1796163192_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-01T22:13:12.074260+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Estrarre handler da vercel_bot/api/webhook.py in sottomoduli",
+    "context": "webhook.py (1346 righe) e extra_commands.py (1019 righe) concentrano routing, comandi e callback Telegram; l'estrazione ridurrebbe complessità ma tocca il runtime Vercel.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Estrazione incrementale helper",
+        "description": "Spostare solo funzioni pure/handler in moduli api/*.py lasciando webhook.py come router; basso rischio e testabile."
+      },
+      {
+        "key": "B",
+        "label": "Split completo in package handler",
+        "description": "Riorganizzare tutti i comandi in un package dedicato; più pulito ma alto rischio di regressioni Vercel."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Estrazione incrementale helper",
+    "applied_at": "2026-12-01T22:15:01.237729+00:00"
+  },
+  {
+    "id": "oc_1796163192_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-01T22:13:12.074260+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Migrare i JSON di stato runtime nella cartella state/",
+    "context": "state_paths.py supporta già STATE_DIR e 25 file JSON vivono in root; la migrazione ridurrebbe il rumore in radice ma impatta workflow e orchestratore.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Stato in root (STATE_DIR)",
+        "description": "Nessun rischio: si continua a usare state_path, migrazione rinviabile quando i workflow saranno pronti."
+      },
+      {
+        "key": "B",
+        "label": "Spostare tutto in state/",
+        "description": "Radice più pulita ma richiede aggiornare workflow, Vercel e tutti i riferimenti ai path."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Stato in root (STATE_DIR)",
+    "applied_at": "2026-12-01T22:15:57.022328+00:00"
+  },
+  {
+    "id": "oc_1796163192_3",
+    "status": "auto_applied",
+    "created_at": "2026-12-01T22:13:12.074260+00:00",
+    "mode": "auto_recommended",
+    "model_used": "opencode/big-pickle",
+    "title": "Alleggerire opencode_reviewer.py estraendo utility pure",
+    "context": "opencode_reviewer.py ha 2001 righe con parsing/stato/report mescolati; estrarre helper puri riduce il monolite senza cambiare gli entrypoint dei workflow.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Helper in opencode_review_utils",
+        "description": "Spostare parsing e validazione report nel modulo utility già esistente; basso rischio e test già presenti."
+      },
+      {
+        "key": "B",
+        "label": "Creare package review dedicato",
+        "description": "Dividere reviewer in più moduli sotto review/; migliore separazione ma richiede aggiornare import e test."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Helper in opencode_review_utils",
+    "applied_at": "2026-12-01T22:17:50.472465+00:00"
+  }
+]
