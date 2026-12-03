@@ -107,7 +107,7 @@ jobs:
 
           RATE_ID="${IDEA_ID:-${SONG_NAME:-track}}"
           RATE_ID="${RATE_ID:0:48}"
-          REPLY_MARKUP="{\"inline_keyboard\":[[{\"text\":\"🔥 Audio/Cover Top\",\"callback_data\":\"rate_top:${RATE_ID}\"},{\"text\":\"👎 Qualità bassa\",\"callback_data\":\"rate_low:${RATE_ID}\"}]]}"
+          REPLY_MARKUP="{\"inline_keyboard\":[[{\"text\":\"🔥 Audio/Cover Top\",\"callback_data\":\"rate_top:${RATE_ID}\"},{\"text\":\"👎 Qualità bassa\",\"callback_data\":\"rate_low:${RATE_ID}\"}],[{\"text\":\"🚀 Approva & Schedula Tutto\",\"callback_data\":\"launch_all:${RATE_ID}\"}]]}"
 
           TG_RESP=$(curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \

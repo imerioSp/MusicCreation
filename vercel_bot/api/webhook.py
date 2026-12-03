@@ -78,6 +78,7 @@ OWNER = "imerioSp"
 REPO = "MusicCreation"
 HISTORY_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/history.json"
 DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/run_agent.yml/dispatches"
+SMART_RELEASE_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/smart_release_launch.yml/dispatches"
 TRANSLATE_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/translate_song_autonomous.yml/dispatches"
 YT_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/yt_audit_proposals.json"
 SOCIAL_PROPOSALS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/social_audit_proposals.json"
@@ -638,6 +639,31 @@ def handle_callback(call):
         return
 
     if handle_genera_wizard_callback(action, idea_id, call_id, chat_id, message_id, tg_post):
+        return
+
+    if action == "launch_all":
+        try:
+            disp = _http_post(
+                SMART_RELEASE_DISPATCH_URL,
+                headers=_gh_headers(),
+                json={"ref": "main", "inputs": {"target_id": str(idea_id)}},
+                timeout=10,
+            )
+            if disp.status_code == 204:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "🚀 Smart Release Launcher avviato!"})
+                _remove_clicked_button_row(chat_id, message_id, raw_data, orig_msg=call.get("message"))
+                tg_post("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": (
+                        f"🚀 <b>Smart Release Launcher avviato!</b> (<code>{html.escape(str(idea_id))}</code>)\n"
+                        f"Sto programmando in sincronia <b>YT 16:9 + YT Short + Buffer IG/TikTok/Threads</b>."
+                    ),
+                    "parse_mode": "HTML",
+                })
+            else:
+                tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"❌ Errore dispatch (HTTP {disp.status_code})."})
+        except Exception as exc:
+            tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"❌ Errore: {str(exc)[:140]}"})
         return
 
     if action == "menu_sync":
