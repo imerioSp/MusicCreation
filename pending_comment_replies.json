@@ -170,5 +170,39 @@
     "reason_it": "Feedback positivo generico sul brano",
     "reply_text": "Thanks! 😎 Which part hit hardest? Drop a timestamp!",
     "sent_at": "2026-11-29T18:13:28.824658+00:00"
+  },
+  {
+    "id": "c_1796316617_1",
+    "status": "pending",
+    "timestamp": 1796316617,
+    "platform": "youtube",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "raw_comment_id": "Ugyf3grh3FrBY9d4yEJ4AaABAg",
+    "video_id": "FOYYd_rqvKE",
+    "post_id": "",
+    "url": "https://youtu.be/FOYYd_rqvKE?lc=Ugyf3grh3FrBY9d4yEJ4AaABAg",
+    "author": "@Janalva1970",
+    "original_comment": "Concordo !! in lingua spagnola ha il suo incanto l’italiano è una bella lingua \nMa non così vasta e suggestiva in Positivo come lo Spagnolo",
+    "category": "hype_feedback",
+    "reason_it": "Commento positivo sul fascino delle lingue, utile per alimentare l'ironia multilingua del progetto.",
+    "reply_text": "Grazie! Spagnolo magnetico, italiano elegante: nel progetto li facciamo duettare. Vuoi un remix ita-spa su un brano?"
+  },
+  {
+    "id": "c_1796316617_2",
+    "status": "pending",
+    "timestamp": 1796316617,
+    "platform": "youtube",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "raw_comment_id": "UgwT-eS-qPNFTdtaiht4AaABAg",
+    "video_id": "-j0TfoP50Qs",
+    "post_id": "",
+    "url": "https://youtu.be/-j0TfoP50Qs?lc=UgwT-eS-qPNFTdtaiht4AaABAg",
+    "author": "@MichaelShtenko",
+    "original_comment": "Quanto hai pagato l inyelligenza artificiale ? ( ti Hanno dovuto pagarti per postarla",
+    "category": "question",
+    "reason_it": "È una domanda diretta su costi e pagamenti legati all'uso dell'AI nel progetto.",
+    "reply_text": "Nessun pagamento: l'AI è solo uno strumento creativo del progetto. Niente fees per postare! Se vuoi, proponi una lingua o un remix e lo mettiamo in cantiere. 😄"
   }
 ]
