@@ -28,6 +28,7 @@ import smart_scheduler
 from state_paths import state_path
 from usage_tracker import RunUsageTracker
 from yt_description import sanitize_youtube_description
+import yt_monetization
 import ai_config
 import prompt_registry
 from ai.fewshot import build_fewshot_block
@@ -887,16 +888,17 @@ def _get_youtube_service(is_itphonk):
     return build("youtube", "v3", credentials=creds), channel_label
 
 
-def _enable_monetization_best_effort(youtube, video_id: str):
-    """Tenta l'attivazione monetizzazione se supportata dall'account/API, senza mai bloccare l'upload."""
-    try:
-        if hasattr(youtube, "monetization") and hasattr(youtube.monetization(), "update"):
-            youtube.monetization().update(
-                body={"videoId": video_id, "monetizationStatus": "enabled"}
-            ).execute()
-            print(f"-> Monetizzazione abilitata per {video_id}")
-    except Exception as e:
-        print(f"[!] Monetizzazione via API non applicata per {video_id} ({e}); verifica impostazioni YPP su YouTube Studio.")
+def _enable_monetization_best_effort(youtube, video_id: str, title: str = "", channel_key: str = "") -> dict:
+    """Attiva la monetizzazione via Partner API se disponibile e imposta compliance paidProductPlacementDetails."""
+    ch = channel_key or ("itphonk" if "itphonk" in ARTIST_NAME.strip().lower() else "spim")
+    return yt_monetization.ensure_video_monetization(
+        youtube,
+        video_id,
+        title=title,
+        channel_key=ch,
+        set_paid_placement=True,
+    )
+
 
 
 def _upload_single_video(
