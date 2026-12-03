@@ -685,7 +685,7 @@
   },
   {
     "id": "sp_1796334939_36",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-03T21:55:39.502829+00:00",
     "platform": "instagram",
     "channel": "itphonk",
@@ -694,11 +694,13 @@
     "buffer_channel_id": "6b0962ac8541f09ecbbff0be",
     "title": "A A Funk — Parte 2 🔥 (ItPhonk)",
     "url": "",
-    "current_at": "2026-12-16T11:30:00Z",
+    "current_at": "2026-12-13T17:30:00Z",
     "current_label": "Mer 16/12 12:30 CET",
     "proposed_at": "2026-12-13T17:30:00Z",
     "proposed_label": "Dom 13/12 18:30 CET",
     "proposed_btn_label": "Dom 13/12 18:30",
-    "has_gap_conflict": false
+    "has_gap_conflict": false,
+    "previous_at": "2026-12-16T11:30:00Z",
+    "applied_at": "2026-12-03T22:04:42.708951+00:00"
   }
 ]
