@@ -9,6 +9,7 @@ from ai.retry import call_with_retry
 from ai.safety import sanitize_untrusted_draft_reply, wrap_untrusted_text
 from core_utils import atomic_write_json
 from pydantic import BaseModel
+from release_links import find_press_kit_for_track
 from state_paths import state_path
 
 
@@ -170,10 +171,15 @@ Compito:
         analysis: CuratorReplyAnalysis = resp.parsed
         if not analysis:
             continue
-        allowed_urls = [orig_pitch.get("spotify_url", ""), curator_rec.get("spotify_url", "")]
+        press_kit = find_press_kit_for_track(title, artist) if analysis.outcome == "needs_assets" else None
+        press_kit_url = (press_kit or {}).get("drive_url", "")
+        allowed_urls = [orig_pitch.get("spotify_url", ""), curator_rec.get("spotify_url", ""), press_kit_url]
         safe_body, body_flags = sanitize_untrusted_draft_reply(analysis.reply_body, allowed_urls=allowed_urls)
         if body_flags:
             print(f"[CRM Safety] Rimossi elementi non fidati dalla bozza per {sender}: {body_flags}")
+        if press_kit_url and press_kit_url not in safe_body:
+            safe_body = f"{safe_body}\n\nPress Kit (WAV/MP3 + Cover Art): {press_kit_url}".strip()
+        if safe_body != analysis.reply_body:
             analysis = analysis.model_copy(update={"reply_body": safe_body})
 
         # Aggiorna l'esito reale in curators_history.json per il Meta-Optimizer
@@ -225,6 +231,8 @@ Compito:
         pending_emails.append(reply_record)
 
         gmail_line = f'🔗 <a href="{html.escape(e["gmail_url"], quote=True)}">Apri email in Gmail</a>\n' if e.get("gmail_url") else ""
+        if press_kit_url:
+            gmail_line += f'📁 <a href="{html.escape(press_kit_url, quote=True)}">Press Kit allegato automaticamente</a>\n' 
         msg = (
             f"🔔 <b>RISPOSTA CURATORE — {badge}</b>\n"
             f"{gmail_line}"
