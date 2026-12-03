@@ -666,7 +666,7 @@
   {
     "id": "f_1796284986_2",
     "kind": "followup",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796284986,
     "parent_mail_id": "m_1795605364_2",
     "sender_account": "itphonk0@gmail.com",
@@ -680,7 +680,10 @@
     "body": "Hi Victor, just checking in on the track below.\nhttps://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx\nThanks for your time! Imerio (ItPhonk)",
     "gmail_thread_id": "1a212766e40dae31",
     "in_reply_to": "<179560607981.2197.9281717302075593864@gmail.com>",
-    "promo_card": null
+    "promo_card": null,
+    "sent_at": 1796287516,
+    "gmail_message_id": "1a23b144ef455709",
+    "rfc_message_id": "<179628751565.2251.4542856661858370519@gmail.com>"
   },
   {
     "id": "f_1796284986_3",
