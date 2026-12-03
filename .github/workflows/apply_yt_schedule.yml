@@ -44,7 +44,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add yt_schedule_proposals.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Apply approved YouTube schedule proposal ${INPUT_ID}"
-            for i in 1 2 3 4 5 6; do git fetch origin main && git rebase --autostash origin/main && git push origin HEAD:main && break || { git rebase --abort 2>/dev/null || true; sleep $((i * 2)); }; done
-          fi
+          bash scripts/git_safe_push.sh "Apply approved YouTube schedule proposal ${INPUT_ID}"

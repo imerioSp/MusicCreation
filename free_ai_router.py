@@ -170,7 +170,72 @@ _CODE_MODEL_TOKENS = (
 
 _MODEL_CATALOG_CACHE: dict[str, tuple[float, list[dict]]] = {}
 _RUNTIME_HEALTH: dict[str, dict[str, Any]] = {}
+_PROVIDER_CIRCUIT: dict[str, dict[str, Any]] = {}
 _COOLDOWN_SEC = 600.0
+
+
+def _env_int(name: str, default: int, *, min_val: int = 1) -> int:
+    try:
+        return max(min_val, int(os.environ.get(name, str(default))))
+    except (TypeError, ValueError):
+        return default
+
+
+def _env_float(name: str, default: float, *, min_val: float = 0.0) -> float:
+    try:
+        return max(min_val, float(os.environ.get(name, str(default))))
+    except (TypeError, ValueError):
+        return default
+
+
+def clear_provider_circuits() -> None:
+    _PROVIDER_CIRCUIT.clear()
+
+
+def _provider_breaker_enabled() -> bool:
+    return (
+        os.environ.get("TESTING", "").strip() != "1"
+        or os.environ.get("FREE_AI_BREAKER_IN_TEST", "").strip() == "1"
+    )
+
+
+def _is_provider_circuit_open(provider: str) -> bool:
+    if not _provider_breaker_enabled():
+        return False
+    rec = _PROVIDER_CIRCUIT.get(provider)
+    if not rec:
+        return False
+    open_until = float(rec.get("open_until") or 0.0)
+    if open_until > time.monotonic():
+        return True
+    if open_until > 0.0:
+        _PROVIDER_CIRCUIT.pop(provider, None)
+    return False
+
+
+def _record_provider_circuit(provider: str, *, ok: bool, error_msg: str = "") -> None:
+    if not _provider_breaker_enabled():
+        return
+    if ok:
+        _PROVIDER_CIRCUIT.pop(provider, None)
+        return
+
+    now = time.monotonic()
+    cooldown = _env_float("FREE_AI_CIRCUIT_COOLDOWN_SEC", 180.0, min_val=1.0)
+    threshold = _env_int("FREE_AI_CIRCUIT_THRESHOLD", 2, min_val=1)
+    low = str(error_msg or "").lower()
+
+    hard_tokens = ("401", "403", "free-models-per-min", "free-models-per-day", "missingsessionid")
+    transient_tokens = ("429", "500", "502", "503", "504", "timeout", "timed out", "unavailable", "rate limit", "overloaded", "connection")
+
+    rec = _PROVIDER_CIRCUIT.setdefault(provider, {"consecutive_errors": 0, "open_until": 0.0})
+    if any(tok in low for tok in hard_tokens):
+        rec["consecutive_errors"] = threshold
+        rec["open_until"] = now + cooldown
+    elif any(tok in low for tok in transient_tokens):
+        rec["consecutive_errors"] = int(rec.get("consecutive_errors") or 0) + 1
+        if rec["consecutive_errors"] >= threshold:
+            rec["open_until"] = now + cooldown
 _THINK_TAG_RE = re.compile(r"<think>[\s\S]*?</think>\s*", re.IGNORECASE)
 _DATA_URI_RE = re.compile(r"data:([a-zA-Z0-9.+/-]+);base64,([A-Za-z0-9+/=\s]+)")
 
@@ -1317,18 +1382,48 @@ def generate_with_free_cascade(
         )
 
     ctx_chars = len(user_content) if isinstance(user_content, str) else len(json.dumps(user_content, ensure_ascii=False))
+    cascade_start = time.monotonic()
+    cascade_budget_s = _env_float("FREE_CASCADE_BUDGET_SEC", 55.0, min_val=0.0)
+    max_attempts = _env_int("FREE_CASCADE_MAX_ATTEMPTS", 6, min_val=1)
+    max_per_tier = _env_int("FREE_CASCADE_MAX_PER_TIER", 2, min_val=1)
+    free_timeout_s = _env_int("FREE_AI_FREE_TIMEOUT_SEC", 20, min_val=5)
+    paid_timeout_s = _env_int("FREE_AI_PAID_TIMEOUT_SEC", 30, min_val=5)
+    attempts_used = 0
+    budget_exhausted = False
+
+    def _next_call_timeout(tier_timeout: int) -> int | None:
+        nonlocal budget_exhausted
+        if attempts_used >= max_attempts:
+            budget_exhausted = True
+            return None
+        remaining = cascade_budget_s - (time.monotonic() - cascade_start)
+        if remaining < 1.0:
+            budget_exhausted = True
+            return None
+        return max(1, min(tier_timeout, int(remaining)))
+
     for provider in get_provider_priority(task_kind):
+        if budget_exhausted:
+            break
+        if _is_provider_circuit_open(provider):
+            errors.append(f"{provider}: circuit_open")
+            continue
+
         if provider == "openrouter_free":
             or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
             if not or_key:
                 continue
             or_models = discover_openrouter_free_models(
-                max_models=3,
+                max_models=max_per_tier,
                 task_kind=task_kind,
                 context_chars=ctx_chars,
                 wants_json=wants_json,
             )
-            for or_model in or_models:
+            for or_model in or_models[:max_per_tier]:
+                call_to = _next_call_timeout(free_timeout_s)
+                if call_to is None:
+                    break
+                attempts_used += 1
                 try:
                     resp = _call_openai_compatible(
                         provider_name="openrouter_free",
@@ -1339,13 +1434,18 @@ def generate_with_free_cascade(
                         config=config,
                         task_kind=task_kind,
                         min_text_chars=min_text_chars,
+                        timeout=call_to,
                     )
+                    _record_provider_circuit("openrouter_free", ok=True)
                     print(f"🟢 [Free AI Router] Completato via OpenRouter Free ({resp.model_used}, €0.00)")
                     return resp, resp.model_used
                 except Exception as exc:
                     err_s = str(exc)
+                    _record_provider_circuit("openrouter_free", ok=False, error_msg=err_s)
                     errors.append(f"openrouter/{or_model}: {err_s[:110]}")
-                    if any(tok in err_s.lower() for tok in ("401", "403", "free-models-per-min", "free-models-per-day")):
+                    if _is_provider_circuit_open("openrouter_free") or any(
+                        tok in err_s.lower() for tok in ("401", "403", "free-models-per-min", "free-models-per-day")
+                    ):
                         break
 
         elif provider == "opencode_free":
@@ -1355,12 +1455,16 @@ def generate_with_free_cascade(
                 continue
             effective_oc_key = oc_key or "public"
             oc_models = discover_opencode_free_models(
-                max_models=3,
+                max_models=max_per_tier,
                 task_kind=task_kind,
                 context_chars=ctx_chars,
                 wants_json=wants_json,
             )
-            for oc_model in oc_models:
+            for oc_model in oc_models[:max_per_tier]:
+                call_to = _next_call_timeout(free_timeout_s)
+                if call_to is None:
+                    break
+                attempts_used += 1
                 try:
                     resp = _call_openai_compatible(
                         provider_name="opencode_free",
@@ -1371,23 +1475,33 @@ def generate_with_free_cascade(
                         config=config,
                         task_kind=task_kind,
                         min_text_chars=min_text_chars,
+                        timeout=call_to,
                     )
+                    _record_provider_circuit("opencode_free", ok=True)
                     print(f"🔵 [Free AI Router] Completato via OpenCode Zen Free ({resp.model_used}, €0.00)")
                     return resp, resp.model_used
                 except Exception as exc:
-                    errors.append(f"opencode/{oc_model}: {str(exc)[:110]}")
+                    err_s = str(exc)
+                    _record_provider_circuit("opencode_free", ok=False, error_msg=err_s)
+                    errors.append(f"opencode/{oc_model}: {err_s[:110]}")
+                    if _is_provider_circuit_open("opencode_free") or any(tok in err_s for tok in ("401", "403")):
+                        break
 
     # Fallback OpenCode Go (incluso in abbonamento) -> OpenCode Economici prima di Gemini
     oc_paid_key = os.environ.get("OPENCODE_API_KEY", "").strip()
-    if oc_paid_key and oc_paid_key != "test-key-no-ai-calls":
+    if not budget_exhausted and oc_paid_key and oc_paid_key != "test-key-no-ai-calls":
         use_go = os.environ.get("OPENCODE_USE_GO", "1").strip().lower() not in ("0", "false", "no", "off")
-        if use_go:
+        if use_go and not _is_provider_circuit_open("opencode_go"):
             for go_model in discover_opencode_go_models(
-                max_models=4,
+                max_models=max_per_tier,
                 task_kind=task_kind,
                 context_chars=ctx_chars,
                 wants_json=wants_json,
-            ):
+            )[:max_per_tier]:
+                call_to = _next_call_timeout(paid_timeout_s)
+                if call_to is None:
+                    break
+                attempts_used += 1
                 try:
                     resp = _call_openai_compatible(
                         provider_name="opencode_go",
@@ -1398,18 +1512,27 @@ def generate_with_free_cascade(
                         config=config,
                         task_kind=task_kind,
                         min_text_chars=min_text_chars,
+                        timeout=call_to,
                     )
+                    _record_provider_circuit("opencode_go", ok=True)
                     print(f"🟣 [Free AI Router] Completato via OpenCode Go ({resp.model_used}, incluso nel piano)")
                     return resp, resp.model_used
                 except Exception as exc:
                     err_s = str(exc)
+                    _record_provider_circuit("opencode_go", ok=False, error_msg=err_s)
                     errors.append(f"opencode-go/{go_model}: {err_s[:110]}")
-                    if any(tok in err_s for tok in ("401", "403", "MissingSessionID")):
+                    if _is_provider_circuit_open("opencode_go") or any(tok in err_s for tok in ("401", "403", "MissingSessionID")):
                         break
+        elif use_go:
+            errors.append("opencode_go: circuit_open")
 
         allow_cheap = os.environ.get("OPENCODE_ALLOW_CHEAP_PAID", "1").strip().lower() not in ("0", "false", "no", "off")
-        if allow_cheap:
-            for cheap_model in discover_opencode_cheap_paid_models(max_models=4):
+        if not budget_exhausted and allow_cheap and not _is_provider_circuit_open("opencode_cheap"):
+            for cheap_model in discover_opencode_cheap_paid_models(max_models=max_per_tier)[:max_per_tier]:
+                call_to = _next_call_timeout(paid_timeout_s)
+                if call_to is None:
+                    break
+                attempts_used += 1
                 try:
                     resp = _call_openai_compatible(
                         provider_name="opencode_cheap",
@@ -1420,14 +1543,19 @@ def generate_with_free_cascade(
                         config=config,
                         task_kind=task_kind,
                         min_text_chars=min_text_chars,
+                        timeout=call_to,
                     )
+                    _record_provider_circuit("opencode_cheap", ok=True)
                     print(f"🔵 [Free AI Router] Completato via OpenCode Economico ({resp.model_used})")
                     return resp, resp.model_used
                 except Exception as exc:
                     err_s = str(exc)
+                    _record_provider_circuit("opencode_cheap", ok=False, error_msg=err_s)
                     errors.append(f"opencode-cheap/{cheap_model}: {err_s[:110]}")
-                    if any(tok in err_s for tok in ("401", "403")):
+                    if _is_provider_circuit_open("opencode_cheap") or any(tok in err_s for tok in ("401", "403")):
                         break
+        elif not budget_exhausted and allow_cheap:
+            errors.append("opencode_cheap: circuit_open")
 
     if errors:
         print(f"🟡 [Free AI Router] Modelli free non riusciti ({'; '.join(errors[:2])}), passo a Gemini...")

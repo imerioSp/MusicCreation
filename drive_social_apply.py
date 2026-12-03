@@ -43,47 +43,46 @@ def _publish_on_buffer(proposal: dict[str, Any], target_services: set[str]) -> d
     if not token:
         return {s: "token Buffer mancante" for s in target_services}
 
-    nb.BUFFER_API_TOKEN = token
-    video_url = _ensure_public_drive_url(proposal["video_remote_path"], proposal.get("video_drive_id", ""))
-    if not video_url:
-        return {s: "URL video Drive non disponibile" for s in target_services}
+    with nb.use_buffer_token(token):
+        video_url = _ensure_public_drive_url(proposal["video_remote_path"], proposal.get("video_drive_id", ""))
+        if not video_url:
+            return {s: "URL video Drive non disponibile" for s in target_services}
 
-    channels = nb.get_buffer_channels()
-    results: dict[str, str] = {}
-    copies = proposal.get("copies") or {}
+        channels = nb.get_buffer_channels()
+        results: dict[str, str] = {}
+        copies = proposal.get("copies") or {}
 
-    for ch in channels:
-        svc = str(ch.get("service", "")).lower()
-        if svc not in target_services:
-            continue
-        ch_id = ch["id"]
-        text = copies.get(svc) or copies.get("tiktok") or proposal["title"]
+        for ch in channels:
+            svc = str(ch.get("service", "")).lower()
+            if svc not in target_services:
+                continue
+            ch_id = ch["id"]
+            text = copies.get(svc) or copies.get("tiktok") or proposal["title"]
 
-        audio_id = ""
-        audio_note = ""
-        if svc == "instagram":
-            matched = nb.find_confident_instagram_audio(ch_id, proposal["title"], proposal.get("artist", ""))
-            if matched and matched.get("id"):
-                audio_id = str(matched["id"])
-                audio_note = f" + audio '{matched.get('title')}'"
+            audio_id = ""
+            audio_note = ""
+            if svc == "instagram":
+                matched = nb.find_confident_instagram_audio(ch_id, proposal["title"], proposal.get("artist", ""))
+                if matched and matched.get("id"):
+                    audio_id = str(matched["id"])
+                    audio_note = f" + audio '{matched.get('title')}'"
 
-        existing_buf = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch_id)
-        due_utc, due_lbl = smart_scheduler.compute_best_schedule(
-            platform=svc,
-            artist=proposal.get("artist", "spim ai project"),
-            market="Italian",
-            booked_datetimes_utc=existing_buf,
-            min_gap_hours=20.0,
-        )
+            existing_buf = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch_id)
+            due_utc, due_lbl = smart_scheduler.compute_best_schedule(
+                platform=svc,
+                artist=proposal.get("artist", "spim ai project"),
+                market="Italian",
+                booked_datetimes_utc=existing_buf,
+                min_gap_hours=20.0,
+            )
 
-        res = nb.create_buffer_post(
-            ch_id, svc, text, video_url=video_url, audio_id=audio_id, due_at=due_utc
-        )
-        if res.get("message"):
-            results[svc] = f"errore: {res['message'][:120]}"
-        else:
-            results[svc] = f"OK ({due_lbl}{audio_note})"
-
+            res = nb.create_buffer_post(
+                ch_id, svc, text, video_url=video_url, audio_id=audio_id, due_at=due_utc
+            )
+            if res.get("message"):
+                results[svc] = f"errore: {res['message'][:120]}"
+            else:
+                results[svc] = f"OK ({due_lbl}{audio_note})"
     return results
 
 

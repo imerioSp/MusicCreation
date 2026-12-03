@@ -19,7 +19,6 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
     if not post_id:
         return False, "post_id mancante"
 
-    nb.BUFFER_API_TOKEN = active_token
     clean_text = nb.sanitize_social_copy(new_text, platform)
 
     mutation = """
@@ -38,11 +37,12 @@ def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, 
     }
     """
     try:
-        res = nb.buffer_graphql(
-            mutation,
-            {"input": {"id": post_id, "text": clean_text}},
-            retries=2,
-        )
+        with nb.use_buffer_token(active_token):
+            res = nb.buffer_graphql(
+                mutation,
+                {"input": {"id": post_id, "text": clean_text}},
+                retries=2,
+            )
         out = res.get("editPost") or res.get("updatePost") or {}
         if out.get("message"):
             return False, str(out["message"])

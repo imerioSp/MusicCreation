@@ -186,77 +186,77 @@ def fetch_buffer_new_comments(channel_key: str, seen_ids: set[str]) -> list[dict
     if not active_token:
         return []
 
-    nb.BUFFER_API_TOKEN = active_token
-    try:
-        channels = nb.get_buffer_channels()
-    except Exception as e:
-        print(f"[Buffer Comments] Canali non raggiungibili per {artist_label}: {e}")
-        return []
+    with nb.use_buffer_token(active_token):
+        try:
+            channels = nb.get_buffer_channels()
+        except Exception as e:
+            print(f"[Buffer Comments] Canali non raggiungibili per {artist_label}: {e}")
+            return []
 
-    target_ch = [c for c in channels if str(c.get("service", "")).lower() in ("instagram", "tiktok")]
-    if not target_ch:
-        return []
+        target_ch = [c for c in channels if str(c.get("service", "")).lower() in ("instagram", "tiktok")]
+        if not target_ch:
+            return []
 
-    found = []
-    query = """
-    query GetRecentSentPosts($input: PostsInput!) {
-      posts(input: $input) {
-        edges {
-          node {
-            id
-            text
-            comments {
-              edges {
-                node {
-                  id
-                  text
-                  authorName
+        found = []
+        query = """
+        query GetRecentSentPosts($input: PostsInput!) {
+          posts(input: $input) {
+            edges {
+              node {
+                id
+                text
+                comments {
+                  edges {
+                    node {
+                      id
+                      text
+                      authorName
+                    }
+                  }
                 }
               }
             }
           }
         }
-      }
-    }
-    """
-    for ch in target_ch:
-        svc = str(ch.get("service", "")).lower()
-        org_id = ch.get("organizationId", "")
-        if not org_id:
-            continue
-        try:
-            data = nb.buffer_graphql(
-                query,
-                {"input": {"organizationId": org_id, "filter": {"channelIds": [ch["id"]], "status": ["sent"]}}},
-                retries=1,
-            )
-            edges = (data.get("posts") or {}).get("edges") or []
-            for edge in edges[:10]:
-                node = edge.get("node") or {}
-                post_id = node.get("id", "")
-                c_edges = ((node.get("comments") or {}).get("edges")) or []
-                for c_edge in c_edges:
-                    cnode = c_edge.get("node") or {}
-                    raw_id = str(cnode.get("id") or "")
-                    uid = f"buf_{svc}_{raw_id}"
-                    ctext = str(cnode.get("text") or "").strip()
-                    if not raw_id or not ctext or uid in seen_ids or raw_id in seen_ids:
-                        continue
-                    found.append({
-                        "id": uid,
-                        "raw_comment_id": raw_id,
-                        "platform": svc,
-                        "channel": channel_key,
-                        "artist": artist_label,
-                        "post_id": post_id,
-                        "url": "",
-                        "author": cnode.get("authorName") or f"Utente {svc.title()}",
-                        "text": ctext[:600],
-                    })
-        except Exception:
-            continue
+        """
+        for ch in target_ch:
+            svc = str(ch.get("service", "")).lower()
+            org_id = ch.get("organizationId", "")
+            if not org_id:
+                continue
+            try:
+                data = nb.buffer_graphql(
+                    query,
+                    {"input": {"organizationId": org_id, "filter": {"channelIds": [ch["id"]], "status": ["sent"]}}},
+                    retries=1,
+                )
+                edges = (data.get("posts") or {}).get("edges") or []
+                for edge in edges[:10]:
+                    node = edge.get("node") or {}
+                    post_id = node.get("id", "")
+                    c_edges = ((node.get("comments") or {}).get("edges")) or []
+                    for c_edge in c_edges:
+                        cnode = c_edge.get("node") or {}
+                        raw_id = str(cnode.get("id") or "")
+                        uid = f"buf_{svc}_{raw_id}"
+                        ctext = str(cnode.get("text") or "").strip()
+                        if not raw_id or not ctext or uid in seen_ids or raw_id in seen_ids:
+                            continue
+                        found.append({
+                            "id": uid,
+                            "raw_comment_id": raw_id,
+                            "platform": svc,
+                            "channel": channel_key,
+                            "artist": artist_label,
+                            "post_id": post_id,
+                            "url": "",
+                            "author": cnode.get("authorName") or f"Utente {svc.title()}",
+                            "text": ctext[:600],
+                        })
+            except Exception:
+                continue
 
-    return found
+        return found
 
 
 _SPAM_URL_RE = re.compile(r"(?:https?://|www\.|t\.me/|bit\.ly/|whatsapp|telegram\.me)", re.IGNORECASE)

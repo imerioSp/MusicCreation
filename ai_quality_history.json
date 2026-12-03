@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T12:07:24.553498+00:00",
+  "updated_at": "2026-12-03T12:59:10.390174+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -44,14 +44,14 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/flint-40b-free",
-      "runs": 3,
+      "runs": 4,
       "ok_runs": 0,
       "schema_failures": 0,
-      "quality_rejections": 3,
+      "quality_rejections": 4,
       "avg_quality": 0.0,
-      "avg_latency_s": 180.03,
-      "last_used_at": "2026-12-03T11:26:10.900716+00:00",
-      "last_error_at": "2026-12-03T11:26:10.900716+00:00"
+      "avg_latency_s": 138.02,
+      "last_used_at": "2026-12-03T12:58:44.953272+00:00",
+      "last_error_at": "2026-12-03T12:58:44.953272+00:00"
     },
     "code_review|opencode_free|opencode/glm-5.3-flash-free": {
       "task_kind": "code_review",
@@ -96,27 +96,27 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/inkling-2-small-free",
-      "runs": 2,
+      "runs": 3,
       "ok_runs": 0,
       "schema_failures": 0,
-      "quality_rejections": 2,
+      "quality_rejections": 3,
       "avg_quality": 0.0,
-      "avg_latency_s": 1.75,
-      "last_used_at": "2026-12-02T14:07:31.131642+00:00",
-      "last_error_at": "2026-12-02T14:07:31.131642+00:00"
+      "avg_latency_s": 1.57,
+      "last_used_at": "2026-12-03T12:58:46.166222+00:00",
+      "last_error_at": "2026-12-03T12:58:46.166222+00:00"
     },
     "code_review|opencode_free|opencode/longcat-2.5-free": {
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/longcat-2.5-free",
-      "runs": 2,
+      "runs": 3,
       "ok_runs": 0,
       "schema_failures": 0,
-      "quality_rejections": 2,
+      "quality_rejections": 3,
       "avg_quality": 0.0,
-      "avg_latency_s": 1.75,
-      "last_used_at": "2026-12-02T14:07:32.909643+00:00",
-      "last_error_at": "2026-12-02T14:07:32.909643+00:00"
+      "avg_latency_s": 1.57,
+      "last_used_at": "2026-12-03T12:58:47.358894+00:00",
+      "last_error_at": "2026-12-03T12:58:47.358894+00:00"
     },
     "code_review|opencode_free|opencode/mimo-v2.6-flash-free": {
       "task_kind": "code_review",
@@ -239,13 +239,13 @@
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 5,
-      "ok_runs": 5,
+      "runs": 6,
+      "ok_runs": 6,
       "schema_failures": 0,
       "quality_rejections": 0,
       "avg_quality": 96.0,
-      "avg_latency_s": 13.01,
-      "last_used_at": "2026-12-03T12:07:24.553498+00:00",
+      "avg_latency_s": 14.37,
+      "last_used_at": "2026-12-03T12:59:10.390174+00:00",
       "last_error_at": ""
     },
     "code_review|opencode_go|opencode-go/glm-5.3-flash": {
@@ -297,13 +297,13 @@
       "task_kind": "code_review",
       "prompt_profile": "compact_stealth",
       "model_id": "opencode/flint-40b-free",
-      "runs": 3,
+      "runs": 4,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 3,
+      "low_quality_runs": 4,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T11:26:10.900716+00:00",
+      "last_used_at": "2026-12-03T12:58:44.953272+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -387,13 +387,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "opencode/inkling-2-small-free",
-      "runs": 2,
+      "runs": 3,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 2,
+      "low_quality_runs": 3,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T14:07:31.131642+00:00",
+      "last_used_at": "2026-12-03T12:58:46.166222+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -402,13 +402,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "opencode/longcat-2.5-free",
-      "runs": 2,
+      "runs": 3,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 2,
+      "low_quality_runs": 3,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T14:07:32.909643+00:00",
+      "last_used_at": "2026-12-03T12:58:47.358894+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -531,13 +531,13 @@
       "task_kind": "code_review",
       "prompt_profile": "gemini_native",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 5,
+      "runs": 6,
       "avg_quality": 96.0,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T12:07:24.553498+00:00",
+      "last_used_at": "2026-12-03T12:59:10.390174+00:00",
       "last_issues": []
     },
     "code_review|deepseek_glm_flash|opencode-go/glm-5.3-flash": {
@@ -557,66 +557,6 @@
     }
   },
   "recent_runs": [
-    {
-      "timestamp": "2026-11-28T14:32:00.162591+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/beam-free",
-      "prompt_profile": "compact_stealth",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 139.5,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-11-28T14:39:19.580749+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/beam-free",
-      "prompt_profile": "compact_stealth",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 106.1,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-11-28T19:25:10.863887+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/beam-free",
-      "prompt_profile": "compact_stealth",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 161.8,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-11-29T18:10:02.283603+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/deepseek-v4.1-flash-free",
-      "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 63.2,
-      "issues": [],
-      "fallback_from": ""
-    },
     {
       "timestamp": "2026-11-29T18:11:00.899780+00:00",
       "task_kind": "code_review",
@@ -2452,6 +2392,72 @@
       "ok": true,
       "quality_score": 96.0,
       "latency_s": 13.6,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T12:58:44.953272+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/flint-40b-free",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.0,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T12:58:46.166222+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/inkling-2-small-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 1.2,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T12:58:47.358894+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/longcat-2.5-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 1.2,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T12:59:10.390174+00:00",
+      "task_kind": "code_review",
+      "provider": "gemini",
+      "model_id": "gemini-api/gemini-3.8-flash",
+      "prompt_profile": "gemini_native",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 16.9,
       "issues": [],
       "fallback_from": ""
     }
