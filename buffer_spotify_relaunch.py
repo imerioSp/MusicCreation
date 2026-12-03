@@ -59,7 +59,12 @@ def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
     return f"https://raw.githubusercontent.com/{repo_slug}/main/tmp_media/promo_cards/{safe_name}"
 
 def build_relaunch_copies(release: dict, *, smart_link_base: str | None = None) -> dict[str, str]:
-    """Genera copy SEO dedicati per il lancio Spotify su Instagram e Threads (usa /go/<slug> se SMART_LINK_BASE_URL è attivo)."""
+    """
+    Genera copy realmente nativi per piattaforma (mai copia-incolla):
+    - TikTok: 1-2 righe secche, hook gym/meme, max 3-4 hashtag di nicchia, ZERO link.
+    - Instagram Reels: hook + CTA salvataggio + rimando a /go/itphonk o /go/spim in bio.
+    - Threads: tono conversazionale/BTS, max 1 hashtag, link /go/<slug>?utm_source=threads.
+    """
     title = release.get("title", "New Track").strip()
     artist = release.get("artist", "spim ai project").strip()
     raw_spotify_url = release.get("spotify_url", "").strip()
@@ -67,41 +72,116 @@ def build_relaunch_copies(release: dict, *, smart_link_base: str | None = None) 
         smart_link_base if smart_link_base is not None else os.environ.get("SMART_LINK_BASE_URL", "")
     ).strip().rstrip("/")
     slug = re.sub(r"[\s-]+", "_", re.sub(r"[^a-zA-Z0-9\s_-]", "", title)).strip("_").lower()[:64]
-    spotify_url = f"{base_smart}/go/{slug}" if (base_smart and slug) else raw_spotify_url
+    threads_url = f"{base_smart}/go/{slug}?utm_source=threads" if (base_smart and slug) else raw_spotify_url
     track_count = int(release.get("track_count") or 1)
-    pack_note = f" ({track_count} tracce / pack completo)" if track_count > 1 else ""
+    pack_note = f" ({track_count} tracce)" if track_count > 1 else ""
     is_itphonk = "itphonk" in artist.lower()
 
     if is_itphonk:
+        bio_path = "/go/itphonk"
+        tt_raw = (
+            f"POV: parte il drop di \"{title}\" all'ultima serie in palestra 💀🔥\n"
+            f"Normale o Slowed + Reverb? Scrivilo sotto 👇\n\n"
+            f"#brazilianphonk #itphonk #gymmusic #italianphonk"
+        )
         ig_raw = (
-            f"🔥 \"{title}\"{pack_note} è finalmente OUT su Spotify!\n\n"
-            f"Bassi 808 pesanti e ritmo Brazilian Funk / Italian Phonk perfetti per car edits, gym e gaming.\n"
-            f"🎧 Ascoltala ora dal link in bio e manda questo post a chi ha bisogno di carica!\n\n"
-            f"#italianphonk #brazilianfunk #driftphonk #itphonk #phonkmusic"
+            f"🔥 \"{title}\"{pack_note} è OUT ora!\n"
+            f"Bassi 808 spinti e drop Brazilian Funk pensati per car edit, gym e gaming.\n"
+            f"💾 Salva questo audio per il prossimo workout e ascolta il brano completo dal link in bio ({bio_path})!\n\n"
+            f"#brazilianphonk #itphonk #italianphonk #gymmusic"
         )
         th_raw = (
-            f"🔥 \"{title}\" ({artist}) è ufficialmente su Spotify!\n"
-            f"Perfetta per allenamento o guida notturna — da 1 a 10 quanto spacca il drop?\n\n"
-            f"🎧 {spotify_url}\n\n#italianphonk"
+            f"Dietro le quinte di \"{title}\" ({artist}): abbiamo spinto gli 808 finché non tremava la scrivania 😅\n"
+            f"Da 1 a 10 quanto spacca il drop?\n\n"
+            f"🎧 {threads_url}\n\n#italianphonk"
         )
     else:
+        bio_path = "/go/spim"
+        tt_raw = (
+            f"Quando \"{title}\" ti entra in testa e non esce più 😂🚀\n"
+            f"Quale altra lingua o meme dovremmo fare? 👇\n\n"
+            f"#aimusic #eurodance #mememusic #spimaiproject"
+        )
         ig_raw = (
-            f"🚀 \"{title}\"{pack_note} è ora disponibile su Spotify!\n\n"
-            f"Nuova uscita {artist}: energia Dance / Eurodance super catchy pensata per restare in testa dal primo ascolto.\n"
-            f"🎧 Trovi il link in bio — salvala in playlist e condividila con un amico!\n\n"
-            f"#aimusic #eurodance #newmusic #spimaiproject #dancemusic"
+            f"🚀 \"{title}\"{pack_note} è finalmente disponibile!\n"
+            f"Energia Dance / Eurodance super catchy pensata per restare in testa al primo ascolto.\n"
+            f"💾 Salva questo audio per i tuoi Reel e ascolta il brano completo dal link in bio ({bio_path})!\n\n"
+            f"#aimusic #eurodance #spimaiproject #dancemusic"
         )
         th_raw = (
-            f"🚀 \"{title}\" ({artist}) è finalmente live su Spotify!\n"
-            f"L'avete già aggiunta alla vostra playlist? Ditemi che ne pensate!\n\n"
-            f"🎧 {spotify_url}\n\n#aimusic"
+            f"Dietro le quinte di \"{title}\" ({artist}): nata quasi per gioco ed è diventata la più catchy della settimana 🎶\n"
+            f"Che voto le date da 1 a 10?\n\n"
+            f"🎧 {threads_url}\n\n#aimusic"
         )
 
     return {
+        "tiktok": nb.sanitize_social_copy(tt_raw, "tiktok"),
         "instagram": nb.sanitize_social_copy(ig_raw, "instagram"),
-        "tiktok": nb.sanitize_social_copy(ig_raw, "tiktok"),
         "threads": nb.sanitize_social_copy(th_raw, "threads"),
     }
+
+
+def build_content_waterfall_copies(
+    title: str,
+    artist: str = "spim ai project",
+    genre: str = "Phonk",
+    *,
+    smart_link_base: str = "https://music-creation-psi.vercel.app",
+) -> list[dict]:
+    """
+    Genera il piano Content Waterfall (3 uscite da 1 brano):
+    - Giorno 0: Drop principale (hook più forte).
+    - Giorno +3: Variante Slowed + Reverb (Phonk/Funk) o Sped Up (Dance/Pop).
+    - Giorno +7: Clip breve dietro le quinte / lyric hook / risposta fan.
+    """
+    is_itphonk = "itphonk" in str(artist or "").lower()
+    is_phonk_style = is_itphonk or any(k in str(genre or "").lower() for k in ("phonk", "funk", "drift", "dark"))
+    variant_label = "Slowed + Reverb" if is_phonk_style else "Sped Up"
+    bio_path = "/go/itphonk" if is_itphonk else "/go/spim"
+    slug = re.sub(r"[\s-]+", "_", re.sub(r"[^a-zA-Z0-9\s_-]", "", str(title or ""))).strip("_").lower()[:64]
+    base = str(smart_link_base or "").strip().rstrip("/")
+    th_link = f"{base}/go/{slug}?utm_source=threads" if (base and slug) else ""
+    tags_tt = "#brazilianphonk #itphonk #gymmusic" if is_itphonk else "#aimusic #eurodance #mememusic #spimaiproject"
+    tag_th = "#italianphonk" if is_itphonk else "#aimusic"
+
+    day0 = build_relaunch_copies(
+        {"title": title, "artist": artist, "spotify_url": th_link},
+        smart_link_base=base,
+    )
+    day3 = {
+        "tiktok": nb.sanitize_social_copy(
+            f"\"{title}\" ({variant_label}) — questa versione cambia tutto 🔥\nMeglio originale o {variant_label}? 👇\n\n{tags_tt}",
+            "tiktok",
+        ),
+        "instagram": nb.sanitize_social_copy(
+            f"⚡ \"{title}\" — {variant_label} Edit!\n💾 Salva questo audio per il prossimo workout/Reel • versione completa in bio ({bio_path}).\n\n{tags_tt}",
+            "instagram",
+        ),
+        "threads": nb.sanitize_social_copy(
+            f"Abbiamo testato \"{title}\" in versione {variant_label}: quale preferite? 🎧 {th_link}\n\n{tag_th}",
+            "threads",
+        ),
+    }
+    day7 = {
+        "tiktok": nb.sanitize_social_copy(
+            f"Il verso di \"{title}\" che ci avete chiesto di più 🎤🔥\nQuale brano o lingua facciamo nel prossimo drop? 👇\n\n{tags_tt}",
+            "tiktok",
+        ),
+        "instagram": nb.sanitize_social_copy(
+            f"🎬 Dietro le quinte / Lyric Hook di \"{title}\" ({artist}).\n💾 Salva il Reel e scrivi nei commenti la tua prossima richiesta • link in bio ({bio_path}).\n\n{tags_tt}",
+            "instagram",
+        ),
+        "threads": nb.sanitize_social_copy(
+            f"Una settimana da \"{title}\"! Grazie per i commenti — prossima traccia: più spinta o più melodica? 🎧 {th_link}\n\n{tag_th}",
+            "threads",
+        ),
+    }
+
+    return [
+        {"day_offset": 0, "stage": "main_drop", "label": "Giorno 0 — Drop Principale", "copies": day0},
+        {"day_offset": 3, "stage": "audio_variant", "label": f"Giorno +3 — Variante {variant_label}", "copies": day3},
+        {"day_offset": 7, "stage": "bts_lyric_fan", "label": "Giorno +7 — BTS / Lyric Hook / Fan Reply", "copies": day7},
+    ]
 
 
 def find_release_video_url_on_drive(title: str) -> str:

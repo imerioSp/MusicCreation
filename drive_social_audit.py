@@ -88,14 +88,18 @@ def _parse_captions_from_pack(pack_text: str, title: str, artist: str) -> dict[s
         m = re.search(rf"=== {re.escape(header)} ===\s*(.*?)(?=\n=== |\Z)", pack_text, re.DOTALL)
         return m.group(1).strip() if m else ""
 
-    if "itphonk" in artist.lower():
-        default_tags = "#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
+    is_itphonk = "itphonk" in artist.lower()
+    if is_itphonk:
+        default_tags = "#brazilianphonk #itphonk #italianphonk #gymmusic"
+        tt_fallback = f"POV: parte il drop di {title} all'ultima serie 💀🔥\nNormale o Slowed + Reverb? 👇\n\n{default_tags}"
+        ig_fallback = f"🔥 {title} — {artist}!\n💾 Salva questo audio per il prossimo workout • ascoltala dal link in bio (/go/itphonk)!\n\n{default_tags}"
     else:
-        default_tags = "#aimusic #newmusic #spimaiproject #dance #musicvideo"
+        default_tags = "#aimusic #eurodance #spimaiproject #dancemusic"
+        tt_fallback = f"Quando {title} ti resta in testa tutto il giorno 😂🚀\nQuale lingua o meme vuoi dopo? 👇\n\n#aimusic #eurodance #mememusic #spimaiproject"
+        ig_fallback = f"🚀 {title} — {artist}!\n💾 Salva questo audio e ascolta il brano completo dal link in bio (/go/spim)!\n\n{default_tags}"
 
-    fallback = f"🔥 {title} — {artist}! Salvala e dimmi cosa ne pensi nei commenti! {default_tags}"
-    tt_raw = _extract("TIKTOK CAPTION") or _extract("TIKTOK / REELS CAPTION") or fallback
-    ig_raw = _extract("INSTAGRAM REELS CAPTION") or _extract("TIKTOK / REELS CAPTION") or fallback
+    tt_raw = _extract("TIKTOK CAPTION") or _extract("TIKTOK / REELS CAPTION") or tt_fallback
+    ig_raw = _extract("INSTAGRAM REELS CAPTION") or _extract("TIKTOK / REELS CAPTION") or ig_fallback
 
     # Supporta anche SEO_pack_*.txt (es. cartelle di Suno_Viral_Agent)
     yt_title = title
