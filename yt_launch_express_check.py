@@ -217,6 +217,84 @@ def send_breakout_alert(video: dict, ev: dict) -> None:
     )
 
 
+def _norm_title_cmp(text: str) -> str:
+    s = str(text or "").lower()
+    s = s.replace("#shorts", "")
+    return " ".join(s.split()).strip()
+
+
+def find_ab_title_candidate(
+    video_id: str,
+    current_title: str,
+    history_items: list | None = None,
+    *,
+    is_short: bool = False,
+) -> tuple[str, int] | None:
+    """
+    Cerca in history.json una variante alternativa pre-generata in `youtube_titles`
+    per il `video_id` (0 token AI), saltando il titolo attuale e quelli già provati.
+    """
+    vid = str(video_id or "").strip()
+    if not vid:
+        return None
+    items = history_items if history_items is not None else load_json_safe(state_path("history.json"), [])
+    if not isinstance(items, list):
+        return None
+
+    cur_norm = _norm_title_cmp(current_title)
+    for item in reversed(items):
+        if not isinstance(item, dict):
+            continue
+        vids = item.get("youtube_video_ids") or []
+        if not isinstance(vids, list) or vid not in [str(x).strip() for x in vids]:
+            continue
+        variants = item.get("youtube_titles") or []
+        if not isinstance(variants, list) or len(variants) < 2:
+            return None
+        tried = {_norm_title_cmp(t) for t in (item.get("ab_tried_titles") or []) if str(t or "").strip()}
+        tried.add(cur_norm)
+        for idx, raw_cand in enumerate(variants):
+            cand = str(raw_cand or "").strip()
+            if not cand:
+                continue
+            if _norm_title_cmp(cand) in tried:
+                continue
+            if is_short and "#shorts" not in cand.lower():
+                cand = f"{cand[:90].rstrip()} #Shorts"
+            return yca.sanitize_title(cand), idx
+        return None
+    return None
+
+
+def build_zero_token_ab_title_proposal(
+    v: dict,
+    alt_title: str,
+    variant_idx: int,
+    ev: dict,
+) -> yca.VideoOptimizationProposal:
+    """Costruisce una VideoOptimizationProposal di solo A/B Swap Titolo a 0 token AI."""
+    existing_tags = [str(t).strip() for t in (v.get("tags") or []) if str(t).strip()][:15]
+    existing_desc = str(v.get("description") or "")
+    found_tags = [h.lstrip("#") for h in existing_desc.split() if h.startswith("#") and len(h) > 1][:5]
+    ratio_pct = ev.get("ratio_pct", 0)
+    rationale = (
+        f"A/B Swap Titolo 0-token (variante #{variant_idx + 1}): "
+        f"48h sotto mediana ({ratio_pct}%) -> test immediato titolo alternativo già pronto."
+    )
+    return yca.VideoOptimizationProposal(
+        rationale=rationale[:180],
+        new_title=yca.sanitize_title(alt_title),
+        new_description=existing_desc,
+        new_tags=existing_tags,
+        new_hashtags=found_tags,
+        category_id=str(v.get("category_id") or "10"),
+        default_language=v.get("default_language"),
+        default_audio_language=v.get("default_audio_language"),
+        suggest_new_thumbnail=False,
+        thumbnail_prompt="",
+    )
+
+
 def run_express_checks(
     catalog: list[dict],
     proposals: list[dict],
@@ -225,6 +303,7 @@ def run_express_checks(
     *,
     now_utc: datetime | None = None,
     max_proposals: int = MAX_EXPRESS_PROPOSALS_PER_RUN,
+    history_items: list | None = None,
 ) -> dict:
     """Esegue la valutazione 48h/7d/30d, genera le proposte urgenti e aggiorna stato/proposte."""
     now = now_utc or datetime.now(timezone.utc)
@@ -267,8 +346,10 @@ def run_express_checks(
         "breakouts": 0,
         "on_track": 0,
         "skipped_pending": 0,
+        "ab_swaps_zero_token": 0,
         "created_ids": [],
     }
+    _hist_cache = history_items if history_items is not None else load_json_safe(state_path("history.json"), [])
     ts = int(now.timestamp())
     batch_id = f"exp{ts}"
 
@@ -340,10 +421,33 @@ def run_express_checks(
                     except Exception:
                         skip_thumb_check = False
 
-            prop = _call_generate_proposal(v_enriched, prompts_cfg)
-            if skip_thumb_check or v_enriched.get("is_short"):
-                prop.suggest_new_thumbnail = False
-                prop.thumbnail_prompt = ""
+            ab_cand = (
+                find_ab_title_candidate(
+                    vid,
+                    str(v_enriched.get("title") or ""),
+                    _hist_cache,
+                    is_short=bool(v_enriched.get("is_short")),
+                )
+                if stage == "48h"
+                else None
+            )
+            ab_meta = None
+            if ab_cand is not None:
+                alt_title, var_idx = ab_cand
+                prop = build_zero_token_ab_title_proposal(v_enriched, alt_title, var_idx, ev)
+                ab_meta = {
+                    "zero_token": True,
+                    "variant_index": var_idx,
+                    "previous_title": str(v_enriched.get("title") or ""),
+                    "new_title": prop.new_title,
+                }
+                stats["ab_swaps_zero_token"] += 1
+                print(f"[Express 48h A/B Swap 0-token] {vid} -> variante #{var_idx + 1}: {prop.new_title}")
+            else:
+                prop = _call_generate_proposal(v_enriched, prompts_cfg)
+                if skip_thumb_check or v_enriched.get("is_short"):
+                    prop.suggest_new_thumbnail = False
+                    prop.thumbnail_prompt = ""
 
             pid = f"exp{stage}_{ts}_{vid}"
             thumb_path = None
@@ -374,6 +478,7 @@ def run_express_checks(
                 },
                 "current": v_enriched,
                 "proposed": prop.model_dump(),
+                **({"ab_title_swap": ab_meta} if ab_meta else {}),
             }
             yca.send_proposal_card(record)
             proposals.append(record)

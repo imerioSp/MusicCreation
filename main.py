@@ -266,6 +266,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
             if pkg.youtube_titles
             else pkg.title.strip()
         ),
+        "youtube_titles": [str(t).strip() for t in (pkg.youtube_titles or []) if str(t).strip()][:3],
         "youtube_title_rationale": str(pkg.youtube_title_rationale or "").strip(),
         "hook_variants": [str(h).strip().upper() for h in (pkg.hook_variants or []) if str(h).strip()][:3],
         "youtube_description": pkg.youtube_description,
@@ -985,6 +986,8 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
                 item["prompt_version"] = _get_prompt_version()
                 item["bpm"] = song_data.get("bpm")
                 item["thumbnail_hook"] = song_data.get("thumbnail_hook")
+                if song_data.get("youtube_titles"):
+                    item["youtube_titles"] = list(song_data["youtube_titles"])[:3]
                 item["yt_published_at"] = pub_iso
                 matched = True
                 break
@@ -999,6 +1002,7 @@ def _record_youtube_ids_in_history(video_ids, song_data, channel_label, publishe
             "prompt_version": _get_prompt_version(),
             "bpm": song_data.get("bpm"),
             "thumbnail_hook": song_data.get("thumbnail_hook"),
+            **({"youtube_titles": list(song_data["youtube_titles"])[:3]} if song_data.get("youtube_titles") else {}),
             "yt_published_at": pub_iso,
         })
     atomic_write_json(HISTORY_FILE, history)

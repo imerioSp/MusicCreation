@@ -1,0 +1,66 @@
+name: Smart Release Launcher (1-Tap YT + Buffer)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_id:
+        description: "ID, slug o titolo del brano in history.json"
+        required: true
+        type: string
+      force_reschedule:
+        description: "Forza riprogrammazione anche se già schedulato (true/false)"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-smart-release-${{ github.event.inputs.target_id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies & rclone
+        run: |
+          command -v rclone >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rclone)
+          pip install --disable-pip-version-check -r requirements-core.txt
+
+      - name: Run Smart Release Launcher
+        env:
+          TARGET_ID: ${{ github.event.inputs.target_id }}
+          FORCE_RESCHEDULE: ${{ github.event.inputs.force_reschedule || 'false' }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          SMART_LINK_BASE_URL: "https://music-creation-psi.vercel.app"
+        run: |
+          if [ -n "$RCLONE_CONF" ]; then
+            mkdir -p ~/.config/rclone
+            printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+          python -u smart_release_launcher.py
+
+      - name: Persist launch state in history.json
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f history.json ] && git add history.json || true
+          bash scripts/git_safe_push.sh "chore(release): smart launch ${{ github.event.inputs.target_id }} [skip ci]"
