@@ -1173,5 +1173,55 @@
     "selected_option": "A",
     "selected_label": "Deprecazione e rimozione sicura",
     "applied_at": "2026-12-03T12:07:24.572386+00:00"
+  },
+  {
+    "id": "oc_1796316841_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-03T16:54:01.534929+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Riorganizzazione moduli di root in sottopackage di dominio",
+    "context": "56 file Python su 85 risiedono nella root, raggruppabili per prefisso di dominio (drive_*, prompt_*, scheduled_*, notify_*, pr_*), complicando la navigazione del codice.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Creazione package con stub root",
+        "description": "Sposta i moduli in core/, drive/, prompt/ mantenendo leggeri proxy in root per garantire piena compatibilità con workflow CI e Vercel senza disservizi."
+      },
+      {
+        "key": "B",
+        "label": "Rifattorizzazione radicale CI",
+        "description": "Sposta tutti i moduli e aggiorna direttamente tutti i file .github/workflows/*.yml e Vercel runtime. Più pulito ma con rischio elevato di rottura entrypoint."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Creazione package con stub root",
+    "applied_at": "2026-12-03T16:56:22.974923+00:00"
+  },
+  {
+    "id": "oc_1796316841_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-03T16:54:01.534929+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Dismissione moduli orfani analytics e rules_validator",
+    "context": "analytics/dashboard.py (242 righe) e rules_validator.py (113 righe) non hanno chiamanti in produzione o workflow, solo test dedicati non integrati.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Deprecazione e rimozione",
+        "description": "Rimuove i moduli e i relativi test isolati per ridurre il debito tecnico e le righe di codice inutilizzate nel repository."
+      },
+      {
+        "key": "B",
+        "label": "Integrazione attiva nei workflow",
+        "description": "Mantiene i moduli e collega rules_validator.py come step obbligatorio di pre-commit o CI in pull_request.yml."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Deprecazione e rimozione",
+    "applied_at": "2026-12-03T16:58:42.863813+00:00"
   }
 ]
