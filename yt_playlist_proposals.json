@@ -2565,5 +2565,53 @@
       "total_ops": 19
     },
     "applied_at": "2026-12-02T22:22:20.892256+00:00"
+  },
+  {
+    "id": "pl_1796293615_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-12-03T10:27:34.702804+00:00",
+    "plan": {
+      "rationale": "Il piano consolida i video pertinenti già presenti nell’input senza creare duplicati, rafforzando playlist tematiche ad alta ricerca. Non sono necessarie rimozioni perché tutti i video visibili nelle playlist risultano coerenti col tema.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLc97w_mJ0IvI",
+          "playlist_title": "Viral Meme Dance & Techno Songs 2026 (spim ai project)",
+          "video_ids": [
+            "0VhR4aRT5kw",
+            "MxZpNJAzjoU",
+            "u_hp4Eqfixc"
+          ],
+          "video_titles": [
+            "Bonito Bonito (Version Française) – Thiago Navarro (AI Cover)",
+            "Zako (English Denpa Song) – Akita Neru (Loser AI Cover) #Shorts",
+            "TOC TOC (Česká verze AI Cover) – Patrick Sébastien"
+          ],
+          "reason": "Cover AI virali da ballo/meme: Bonito FR, Zako EN e TOC TOC CZ."
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSSysis2ltduJ43wAiuqqPk",
+          "playlist_title": "Bootleg e remix AI non ufficiali – traduzioni e techno",
+          "video_ids": [
+            "0VhR4aRT5kw",
+            "ArfMcAa2IOw",
+            "pEncIWv61L0",
+            "pL5dREukiWo",
+            "MxZpNJAzjoU"
+          ],
+          "video_titles": [
+            "Bonito Bonito (Version Française) – Thiago Navarro (AI Cover)",
+            "Recházame (English Bachata) – Prince Royce (AI Cover) #Shorts",
+            "TOC TOC (Versiunea în Română) – Patrick Sébastien (AI Cover)",
+            "You're Under Arrest (Versione Italiana / Italian K-pop) – ILLIT (K-pop AI Cover)",
+            "Zako (English Denpa Song) – Akita Neru (Loser AI Cover) #Shorts"
+          ],
+          "reason": "Traduzioni AI non ufficiali: FR, EN, RO, IT e EN denpa."
+        }
+      ],
+      "remove_from_existing": [],
+      "total_ops": 8
+    }
   }
 ]
