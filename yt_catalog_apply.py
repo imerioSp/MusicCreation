@@ -448,6 +448,12 @@ def main():
             else:
                 pin_txt = (p.get("proposed") or {}).get("pinned_comment", "").strip()
                 line = f"✅ https://youtu.be/{p['video_id']} ({' + '.join(parts)})"
+                mon_url = str(
+                    p.get("monetization_studio_url")
+                    or yt_monetization.studio_monetization_url(p.get("video_id", ""))
+                ).strip()
+                if mon_url and "Monetizzazione" not in parts:
+                    line += f'\n   💰 <a href="{html.escape(mon_url, quote=True)}">Attiva monetizzazione (YouTube Studio)</a>'
                 if pin_txt and effective_mode in ("all", "meta"):
                     line += f"\n   💬 <i>Commento da fissare:</i> <code>{html.escape(pin_txt[:180])}</code>"
                 results.append(line)

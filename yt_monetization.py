@@ -8,7 +8,9 @@ Gestione monetizzazione e compliance YouTube (primo caricamento + audit):
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 from typing import Any
 
 from googleapiclient.discovery import build
@@ -158,3 +160,59 @@ def ensure_video_monetization(
         "paid_placement_cleared": placement_ok,
         "studio_url": studio_url,
     }
+
+
+_YT_ID_RE = re.compile(
+    r"(?:youtu\.be/|youtube\.com/(?:shorts/|watch\?(?:[^\s&]*&)*v=))([A-Za-z0-9_-]{6,20})"
+)
+
+
+def extract_youtube_video_ids_from_text(text: str) -> list[str]:
+    """Estrae in ordine i video_id YouTube unici da youtube_links.txt o testo libero."""
+    seen: set[str] = set()
+    out: list[str] = []
+    for m in _YT_ID_RE.finditer(str(text or "")):
+        vid = m.group(1).strip()
+        if vid and vid not in seen:
+            seen.add(vid)
+            out.append(vid)
+    return out
+
+
+def format_studio_monetization_links_text(video_ids: list[str]) -> str:
+    """Genera il blocco testuale con i link 1-tap di YouTube Studio per Telegram."""
+    vids = [str(v).strip() for v in (video_ids or []) if str(v).strip()]
+    if not vids:
+        return ""
+    lines = ["💰 Monetizzazione 1-tap (YouTube Studio):"]
+    for idx, vid in enumerate(vids):
+        lbl = "Video" if idx == 0 else ("Short" if idx == 1 else f"Video {idx + 1}")
+        lines.append(f"• {lbl}: {studio_monetization_url(vid)}")
+    return "\n".join(lines)
+
+
+def build_run_agent_reply_markup(
+    rate_id: str,
+    video_ids: list[str],
+    *,
+    include_launch_all: bool = True,
+) -> str:
+    """Costruisce il JSON inline_keyboard per run_agent.yml con pulsanti URL 1-tap di monetizzazione."""
+    rid = str(rate_id or "track")[:48]
+    rows: list[list[dict[str, str]]] = [
+        [
+            {"text": "🔥 Audio/Cover Top", "callback_data": f"rate_top:{rid}"},
+            {"text": "👎 Qualità bassa", "callback_data": f"rate_low:{rid}"},
+        ]
+    ]
+    if include_launch_all:
+        rows.append([{"text": "🚀 Approva & Schedula Tutto", "callback_data": f"launch_all:{rid}"}])
+
+    mon_row: list[dict[str, str]] = []
+    for idx, vid in enumerate([str(v).strip() for v in (video_ids or []) if str(v).strip()][:2]):
+        lbl = "💰 Monetizza Video" if idx == 0 else "💰 Monetizza Short"
+        mon_row.append({"text": lbl, "url": studio_monetization_url(vid)})
+    if mon_row:
+        rows.append(mon_row)
+
+    return json.dumps({"inline_keyboard": rows}, ensure_ascii=False, separators=(",", ":"))

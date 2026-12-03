@@ -101,13 +101,17 @@ jobs:
           if [ -s output/youtube_links.txt ]; then
             YT_LINKS=$(cat output/youtube_links.txt)
             YT_SECTION=$'\n\n'"▶️ YouTube:"$'\n'"${YT_LINKS}"
+            MON_LINKS=$(python -c 'from pathlib import Path; import yt_monetization as m; ids = m.extract_youtube_video_ids_from_text(Path("output/youtube_links.txt").read_text(encoding="utf-8")); print(m.format_studio_monetization_links_text(ids))')
+            if [ -n "$MON_LINKS" ]; then
+              YT_SECTION="${YT_SECTION}"$'\n\n'"${MON_LINKS}"
+            fi
           fi
 
           MSG=$(printf "✅ Ok fatto! Trovi i file qui:\n🎨 %s\n📁 %s\n🔗 %s%s" "$ARTIST_NAME" "$FOLDER_NAME" "$DRIVE_URL" "$YT_SECTION")
 
           RATE_ID="${IDEA_ID:-${SONG_NAME:-track}}"
           RATE_ID="${RATE_ID:0:48}"
-          REPLY_MARKUP="{\"inline_keyboard\":[[{\"text\":\"🔥 Audio/Cover Top\",\"callback_data\":\"rate_top:${RATE_ID}\"},{\"text\":\"👎 Qualità bassa\",\"callback_data\":\"rate_low:${RATE_ID}\"}],[{\"text\":\"🚀 Approva & Schedula Tutto\",\"callback_data\":\"launch_all:${RATE_ID}\"}]]}"
+          REPLY_MARKUP=$(RATE_ID="$RATE_ID" python -c 'import os; from pathlib import Path; import yt_monetization as m; p = Path("output/youtube_links.txt"); ids = m.extract_youtube_video_ids_from_text(p.read_text(encoding="utf-8")) if p.is_file() else []; print(m.build_run_agent_reply_markup(os.environ.get("RATE_ID", "track"), ids, include_launch_all=True))')
 
           TG_RESP=$(curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
