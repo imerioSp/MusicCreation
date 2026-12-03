@@ -33,7 +33,7 @@ _AI_CUE_PARENS_RE = re.compile(
 
 class GuidelineSection(BaseModel):
     key: str = Field(description="Nome esatto della chiave di sezione presente in ATTUALI.")
-    rules: List[str] = Field(description="Lista di regole operative brevi (max 6 regole, <=150 char ciascuna).")
+    rules: List[str] = Field(description="Lista di regole operative brevi, positive e non ridondanti (max 5 regole, <=135 char ciascuna).")
 
 
 class EvolvedGuidelines(BaseModel):
@@ -80,9 +80,15 @@ def _days_since_update(raw_ts: str) -> float:
     return 999.0
 
 
-def clean_rule_list(rules, max_items: int = 6, max_len: int = 150) -> List[str]:
+def _rule_tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"\d+|[a-z0-9àèéìòù]{3,}", str(text or "").lower())}
+
+
+def clean_rule_list(rules, max_items: int = 5, max_len: int = 135) -> List[str]:
+    """Comprimi e deduplica le regole (tetto rigido 5 regole brevi, deduplica esatta + Jaccard >= 0.72)."""
     out: List[str] = []
-    seen = set()
+    seen_exact: set[str] = set()
+    seen_toks: list[set[str]] = []
     for r in rules or []:
         s = _AI_CUE_PARENS_RE.sub("", str(r or ""))
         s = re.sub(r"\s+", " ", s).strip()
@@ -90,9 +96,17 @@ def clean_rule_list(rules, max_items: int = 6, max_len: int = 150) -> List[str]:
             continue
         clipped = s[:max_len].rstrip(" ,;")
         key = clipped.lower()
-        if key in seen:
+        if key in seen_exact:
             continue
-        seen.add(key)
+        toks = _rule_tokens(clipped)
+        if toks and any(
+            (len(toks & prev) / max(1, len(toks | prev))) >= 0.72
+            for prev in seen_toks
+            if prev
+        ):
+            continue
+        seen_exact.add(key)
+        seen_toks.append(toks)
         out.append(clipped)
         if len(out) >= max_items:
             break
@@ -346,7 +360,7 @@ def evolve_prompt_file(
         f'ATTUALI:{json.dumps(flat_current, ensure_ascii=False, separators=(",", ":"))}\n'
         f'SEGNALI:{json.dumps(signals, ensure_ascii=False, separators=(",", ":"))}\n'
         'REGOLE: 1) Restituisci ogni sezione come oggetto {key, rules} mantenendo esattamente le stesse chiavi presenti in ATTUALI. '
-        '2) Max 6 regole concrete e brevi (<=150 char, zero markdown) per sezione. '
+        '2) Max 5 regole concrete, positive, non contraddittorie e brevi (<=135 char, zero markdown) per sezione. '
         '3) Rafforza wins/approved e riduci pattern presenti in losses/rejected.'
     )
 

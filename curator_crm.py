@@ -156,15 +156,18 @@ Compito:
 3. Imposta "should_reply": true se conviene rispondere (positive_added, needs_assets), false se è pay-to-play/auto-reply/rifiuto definitivo.
 4. Scrivi comunque una bozza "reply_body" breve e professionale in inglese firmata "Imerio ({artist})" (se paid_pitch_scam, un rifiuto educato di 2 righe; se positive_added, un ringraziamento breve).
 """
+        triage_model = ai_config.LITE_MODEL
         resp = _call_with_retry(lambda: ai_config.smart_generate_content(genai_client, 
-            model=model_name,
+            model=triage_model,
             contents=prompt,
             config=ai_config.build_genai_config(
-                system_instruction=prompt_registry.compose_system_prompt("curator_crm.reply_analysis", model_id=model_name),
+                system_instruction=prompt_registry.compose_system_prompt("curator_crm.reply_analysis", model_id=triage_model),
                 response_schema=CuratorReplyAnalysis,
-                temperature=0.15,
+                temperature=0.1,
                 thinking_budget=0,
             ),
+            fallback_model=model_name,
+            task_kind="triage",
         ))
         if usage_tracker is not None:
             usage_tracker.record_response(ai_config.resolve_used_model(resp, model_name), resp, extra_kind="text")
