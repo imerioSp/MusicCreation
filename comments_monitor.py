@@ -309,12 +309,17 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
     cfg = ai_config.build_genai_config(
         system_instruction=sys_inst,
         response_schema=CommentReplyDecision,
-        temperature=0.25,
+        temperature=0.1,
         thinking_budget=0,
     )
     resp, used_model = _call_with_retry(
         lambda: ai_config.generate_with_fallback(
-            client, ai_config.LITE_MODEL, user_payload, config=cfg, fallback_model=MODEL
+            client,
+            ai_config.LITE_MODEL,
+            user_payload,
+            config=cfg,
+            fallback_model=ai_config.LITE_MODEL,
+            task_kind="triage",
         )
     )
     _ut.record_response(used_model, resp, extra_kind='text')

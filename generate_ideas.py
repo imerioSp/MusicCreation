@@ -14,6 +14,7 @@ from google import genai
 from google.genai import types
 import ai_config
 import prompt_registry
+from ai.fewshot import build_fewshot_block
 from ai.retry import call_with_retry
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
@@ -207,6 +208,9 @@ Ogni oggetto deve avere queste chiavi esatte:
 """
     _hist_titles = [str(h.get('title', '')) for h in (history or []) if isinstance(h, dict)]
     _addendum_7d, _bundle_7d = build_7day_research_addendum(exclude_titles=_hist_titles)
+    _fewshot_ideas = build_fewshot_block(history_items=entries)
+    if _fewshot_ideas and _fewshot_ideas not in prompt:
+        prompt = prompt + "\n\n" + _fewshot_ideas
     if _addendum_7d not in prompt:
         prompt = prompt + _addendum_7d
 
@@ -225,6 +229,7 @@ Ogni oggetto deve avere queste chiavi esatte:
                 system_instruction=sys_ideas,
                 tools=[{"google_search": {}}],
             ),
+            task_kind="ideas",
         )
         _USAGE.record_response(
             ai_config.resolve_used_model(resp, ai_config.TEXT_MODEL),
