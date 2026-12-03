@@ -221,7 +221,9 @@
     "playlist_name": "EDM Dance Music",
     "artist": "spim ai project",
     "title": "Palm Coast Drift",
-    "timestamp": 1796285181
+    "timestamp": 1796285181,
+    "reply_outcome": "other",
+    "replied_at": 1796287707
   },
   {
     "to_email": "fr0stpunkbox@gmail.com",
@@ -237,6 +239,8 @@
     "playlist_name": "EDM News for Weekend 2026",
     "artist": "spim ai project",
     "title": "Palm Coast Drift",
-    "timestamp": 1796285181
+    "timestamp": 1796285181,
+    "reply_outcome": "other",
+    "replied_at": 1796287707
   }
 ]

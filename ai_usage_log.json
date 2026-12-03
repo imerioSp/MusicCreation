@@ -2357,5 +2357,55 @@
         "cost_eur": 0.00399
       }
     }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-12-03T08:50:35.016977+00:00",
+    "calls": 7,
+    "input_tokens": 18913,
+    "output_tokens": 14531,
+    "cached_tokens": 455,
+    "total_tokens": 33444,
+    "cost_usd": 0.0016,
+    "cost_eur": 0.00147,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 3,
+        "in_tokens": 16255,
+        "out_tokens": 11219,
+        "cached_tokens": 0,
+        "total_tokens": 27474,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 1,
+        "in_tokens": 1150,
+        "out_tokens": 2460,
+        "cached_tokens": 455,
+        "total_tokens": 3610,
+        "cost_usd": 0.0016,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00147
+      },
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 3,
+        "in_tokens": 1508,
+        "out_tokens": 852,
+        "cached_tokens": 0,
+        "total_tokens": 2360,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]

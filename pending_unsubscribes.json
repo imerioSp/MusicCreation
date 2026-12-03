@@ -1428,5 +1428,70 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1796287705_1",
+    "status": "pending",
+    "timestamp": 1796287705,
+    "account": "imerio91@gmail.com",
+    "sender_name": "ScraperAPI Team",
+    "sender_email": "noreply@scraperapi.com",
+    "sample_subject": "Let's begin your web scraping journey with ScraperAPI!",
+    "reason": "Email di onboarding/marketing per trial web scraping, non operativa.",
+    "unsubscribe_url": "https://hs-6840215.s.hubspotemail.net/subscription-preferences/v2/unsubscribe-all?data=aM2L-Qv5Dsd6W7CxC_B6qLvMhW27tmKp2Z9QVVW6kF-bt5Bh8-4W45Nq9l5pmlNVW7V8xK57FywjvW2NnRzh7cYyR9N4V7Wjxmf_VbVFCSn7113RjbW3LYT6y1YZWKvW51RW_j5-hXwxW3dPpK4568XYr0",
+    "unsubscribe_mailto": "mailto:1axdiz13uxdsmlo94zi266ihjiqxf0ngv0acaz-imerio91=gmail.com@bf03.hubspotemail.net?subject=unsubscribe",
+    "one_click": true
+  },
+  {
+    "id": "u_1796287705_2",
+    "status": "pending",
+    "timestamp": 1796287705,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Notion Team",
+    "sender_email": "team@mail.notion.so",
+    "sample_subject": "A helpful teammate, built into Notion",
+    "reason": "Promo prodotto Notion AI (\"A helpful teammate\"), newsletter non operativa.",
+    "unsubscribe_url": "https://e.customeriomail.com/unsubscribe/dgTv2AUBAKL-ppgBof6mmAEBojhsQNArx9Y-cwb7RuKm?sig=a1bec5763e920cfbb3da56d152e98a7e",
+    "unsubscribe_mailto": "mailto:1UG7MK5R6SIGPX36YAUAQBIX6U2MADIP6U2MACANCHBWEBUBLY7LD44YG7NDOFJQ@unsubscribe2.customer.io",
+    "one_click": true
+  },
+  {
+    "id": "u_1796287705_3",
+    "status": "pending",
+    "timestamp": 1796287705,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Etsy Sellers",
+    "sender_email": "email@seller.etsy.com",
+    "sample_subject": "Invoglia i clienti a tornare nel nuovo anno",
+    "reason": "Promo Cyber Week retail per venditori Etsy.",
+    "unsubscribe_url": "https://www.etsy.com/marketing/preference-center/email-unsubscribe",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1796287705_4",
+    "status": "pending",
+    "timestamp": 1796287705,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Etsy Sellers",
+    "sender_email": "email@seller.etsy.com",
+    "sample_subject": "Invoglia i clienti a tornare nel nuovo anno",
+    "reason": "Promo Cyber Week retail per venditori Etsy.",
+    "unsubscribe_url": "https://www.etsy.com/marketing/preference-center/email-unsubscribe",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1796287705_5",
+    "status": "pending",
+    "timestamp": 1796287705,
+    "account": "spimaiproject@gmail.com",
+    "sender_name": "Pinterest",
+    "sender_email": "recommendations@inspire.pinterest.com",
+    "sample_subject": "SpimAiProject, sei tu",
+    "reason": "Newsletter di raccomandazioni/promo Pinterest.",
+    "unsubscribe_url": "https://unsubscribe.spmta.com/u/rPMzsWwZqiRMTRpiv9ZWfw~~/AAAAARA~/9_TQujnu04dCO2mqiQFMc3VsPPnpCaWZ3ae1r8D4iE0u14SB3GZFepuVb0HYuoxW1PABn9Uz9Icr2ZC-9w_G4g~~",
+    "unsubscribe_mailto": "mailto:unsubscribe@post.pinterest.com?subject=unsubscribe%3AqCgl9oVVFpCTDlinesb9T3XnK23x6Raa53WhF4BN1vU~%7CeyAicmNwdF90byI6ICJzcGltYWlwcm9qZWN0QGdtYWlsLmNvbSIsICJ0ZW5hbnRfaWQiOiAicGludGVyZXN0IiwgImN1c3RvbWVyX2lkIjogIjEiLCAic3ViYWNjb3VudF9pZCI6ICIwIiwgIm1lc3NhZ2VfaWQiOiAiNmIwNTA2ODAxMDZiZGQyNDM4YTkiIH0~",
+    "one_click": true
   }
 ]

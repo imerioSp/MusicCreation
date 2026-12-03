@@ -163,7 +163,8 @@
     "sent_at": 1795606094,
     "gmail_message_id": "1a21276a2dacca53",
     "gmail_thread_id": "1a21276a2dacca53",
-    "rfc_message_id": "<179560609335.2323.10314352275337707476@gmail.com>"
+    "rfc_message_id": "<179560609335.2323.10314352275337707476@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605414_2",
@@ -209,7 +210,8 @@
     "sent_at": 1795606096,
     "gmail_message_id": "1a21276a944615c3",
     "gmail_thread_id": "1a21276a944615c3",
-    "rfc_message_id": "<179560609456.2119.17657237046422289813@gmail.com>"
+    "rfc_message_id": "<179560609456.2119.17657237046422289813@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605469_1",
@@ -234,7 +236,8 @@
     "sent_at": 1795606100,
     "gmail_message_id": "1a21276bb84e49cd",
     "gmail_thread_id": "1a21276bb84e49cd",
-    "rfc_message_id": "<179560609964.2114.13729408056155492381@gmail.com>"
+    "rfc_message_id": "<179560609964.2114.13729408056155492381@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605469_2",
@@ -730,7 +733,9 @@
     "sent_at": 1796287535,
     "gmail_message_id": "1a23b149984061d2",
     "gmail_thread_id": "1a23b149984061d2",
-    "rfc_message_id": "<179628753416.2457.2202772699634246834@gmail.com>"
+    "rfc_message_id": "<179628753416.2457.2202772699634246834@gmail.com>",
+    "replied": true,
+    "reply_outcome": "other"
   },
   {
     "id": "m_1796285181_2",
@@ -780,6 +785,103 @@
     "sent_at": 1796287546,
     "gmail_message_id": "1a23b14c2c70931a",
     "gmail_thread_id": "1a23b14c2c70931a",
-    "rfc_message_id": "<179628754469.2464.17563195652746834653@gmail.com>"
+    "rfc_message_id": "<179628754469.2464.17563195652746834653@gmail.com>",
+    "replied": true,
+    "reply_outcome": "other"
+  },
+  {
+    "id": "r_1796287707_1",
+    "kind": "reply",
+    "status": "pending",
+    "timestamp": 1796287707,
+    "source_reply_msg_id": "1a23b14d2b1bcd4f",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "spimaiproject@gmail.com",
+    "artist": "spim ai project",
+    "title": "Palm Coast Drift",
+    "curator_name": "NEXTO",
+    "playlist_name": "EDM News for Weekend 2026",
+    "to_email": "nextoproduction.promotion@gmail.com",
+    "subject": "Re: THANKS FOR YOUR SUBMISSION !!! Re: EDM News for Weekend 2026 Submission: spim ai project - Palm Coast Drift",
+    "body": "Thank you for the automated update. I will use the direct submission links provided and will not reply to this message. Best regards, Imerio (spim ai project)",
+    "gmail_thread_id": "1a23b14d2b1bcd4f",
+    "in_reply_to": "<CAM8gAtKD22JTG+7dY7J7vHNsdATyd4oRGxMJHAHuhcVf3qmTsw@mail.gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "r_1796287707_2",
+    "kind": "reply",
+    "status": "pending",
+    "timestamp": 1796287707,
+    "source_reply_msg_id": "1a23b14adb4b9086",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "spimaiproject@gmail.com",
+    "artist": "spim ai project",
+    "title": "Palm Coast Drift",
+    "curator_name": "Neon Collective",
+    "playlist_name": "EDM Dance Music",
+    "to_email": "neoncollectivemusic@gmail.com",
+    "subject": "Re: News about your music submission Re: EDM Dance Music Submission: spim ai project - Palm Coast Drift",
+    "body": "Thank you for the update and for considering our submission. We appreciate your time and will keep an eye out for any news. Best regards, Imerio (spim ai project)",
+    "gmail_thread_id": "1a23b14adb4b9086",
+    "in_reply_to": "<CAAPC-Qx-G-Ww9KxrmL17ZaVHSeK2OcduVcYiye688tLYsAd4CA@mail.gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796287713_1",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796287713,
+    "parent_mail_id": "m_1795605414_1",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "Mamadou Mama-doux",
+    "curator_name": "Techno Addict Global",
+    "playlist_name": "Hard Techno",
+    "to_email": "stiffywalshmusic@gmail.com",
+    "subject": "Re: Hard Techno - spim ai project - Mamadou Mama-doux",
+    "body": "Hi, just checking in on the track “Mamadou Mama-doux” – here’s the link: https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5\nThanks for your time!\nImerio (spim ai project)",
+    "gmail_thread_id": "1a21276a2dacca53",
+    "in_reply_to": "<179560609335.2323.10314352275337707476@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796287713_2",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796287713,
+    "parent_mail_id": "m_1795605414_3",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "Mamadou Mama-doux",
+    "curator_name": "Timothy Tunes",
+    "playlist_name": "EDM Bangers",
+    "to_email": "timdv1999@gmail.com",
+    "subject": "Re: EDM Bangers - spim ai project - Mamadou Mama-doux",
+    "body": "Hi Timothy,\nJust checking in — here's the track link: https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5\nThanks for your time!\nImerio (spim ai project)",
+    "gmail_thread_id": "1a21276a944615c3",
+    "in_reply_to": "<179560609456.2119.17657237046422289813@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796287713_3",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796287713,
+    "parent_mail_id": "m_1795605469_1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Cowboy Boots (808s Honky Tonk Drift)",
+    "curator_name": "Twisco Phonk",
+    "playlist_name": "TOP 50 VIRAL PHONK & FUNK 2026",
+    "to_email": "twiscophk.contact@gmail.com",
+    "subject": "Re: TOP 50 VIRAL PHONK & FUNK 2026 - ItPhonk - Cowboy Boots (808s Honky Tonk Drift)",
+    "body": "Hi Twisco, just checking in on the track below.\nhttps://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4\nThanks for your time! – Imerio (ItPhonk)",
+    "gmail_thread_id": "1a21276bb84e49cd",
+    "in_reply_to": "<179560609964.2114.13729408056155492381@gmail.com>",
+    "promo_card": null
   }
 ]
