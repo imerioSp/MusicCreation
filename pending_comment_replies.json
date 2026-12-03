@@ -191,7 +191,7 @@
   },
   {
     "id": "c_1796316617_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796316617,
     "platform": "youtube",
     "channel": "spim",
@@ -204,6 +204,7 @@
     "original_comment": "Quanto hai pagato l inyelligenza artificiale ? ( ti Hanno dovuto pagarti per postarla",
     "category": "question",
     "reason_it": "È una domanda diretta su costi e pagamenti legati all'uso dell'AI nel progetto.",
-    "reply_text": "Nessun pagamento: l'AI è solo uno strumento creativo del progetto. Niente fees per postare! Se vuoi, proponi una lingua o un remix e lo mettiamo in cantiere. 😄"
+    "reply_text": "Nessun pagamento: l'AI è solo uno strumento creativo del progetto. Niente fees per postare! Se vuoi, proponi una lingua o un remix e lo mettiamo in cantiere. 😄",
+    "sent_at": "2026-12-03T16:51:58.872402+00:00"
   }
 ]
