@@ -2569,7 +2569,7 @@
   {
     "id": "pl_1796293615_spim",
     "channel": "spim",
-    "status": "approved",
+    "status": "applied",
     "created_at": "2026-12-03T10:27:34.702804+00:00",
     "plan": {
       "rationale": "Il piano consolida i video pertinenti già presenti nell’input senza creare duplicati, rafforzando playlist tematiche ad alta ricerca. Non sono necessarie rimozioni perché tutti i video visibili nelle playlist risultano coerenti col tema.",
@@ -2612,6 +2612,7 @@
       ],
       "remove_from_existing": [],
       "total_ops": 8
-    }
+    },
+    "applied_at": "2026-12-03T10:28:14.005299+00:00"
   }
 ]
