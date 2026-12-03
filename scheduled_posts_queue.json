@@ -665,7 +665,7 @@
   },
   {
     "id": "sp_1796334939_35",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-03T21:55:39.502829+00:00",
     "platform": "tiktok",
     "channel": "itphonk",
@@ -674,12 +674,14 @@
     "buffer_channel_id": "6b05e8698541f09ecb8f9d52",
     "title": "Part 2 di A A Funk (ItPhonk) — questo drop picchia ancora più forte! 🔥",
     "url": "",
-    "current_at": "2026-12-15T18:30:00Z",
+    "current_at": "2026-12-09T18:30:00Z",
     "current_label": "Mar 15/12 19:30 CET",
     "proposed_at": "2026-12-09T18:30:00Z",
     "proposed_label": "Mer 09/12 19:30 CET",
     "proposed_btn_label": "Mer 09/12 19:30",
-    "has_gap_conflict": false
+    "has_gap_conflict": false,
+    "previous_at": "2026-12-15T18:30:00Z",
+    "applied_at": "2026-12-03T22:04:32.406579+00:00"
   },
   {
     "id": "sp_1796334939_36",
