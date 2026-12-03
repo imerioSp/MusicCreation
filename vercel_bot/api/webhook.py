@@ -36,10 +36,18 @@ def _http_put(url, **kwargs):
         return requests.put(url, **kwargs)
     return _HTTP_SESSION.put(url, **kwargs)
 
-from flask import Flask, request
+from flask import Flask, Response, redirect, request
 from api.opencode_commands import handle_opencode_callback, handle_opencode_reply_message
 from api.extra_commands import clear_read_cache, handle_extra_command
 from api.scheduled_callbacks import handle_scheduled_callback
+from api.genera_wizard import handle_genera_wizard_callback, handle_genera_wizard_reply
+from api.smart_links import (
+    find_track_by_slug,
+    get_cached_public_catalog,
+    is_safe_public_music_url,
+    render_catalog_page,
+    render_track_page,
+)
 from api.command_usage import (
     build_menu_message,
     get_top_commands,
@@ -627,6 +635,9 @@ def handle_callback(call):
         return
 
     if handle_scheduled_callback(action, idea_id, call_id, chat_id, message_id, OWNER, REPO, _gh_headers(), tg_post):
+        return
+
+    if handle_genera_wizard_callback(action, idea_id, call_id, chat_id, message_id, tg_post):
         return
 
     if action == "menu_sync":
@@ -1296,6 +1307,15 @@ def webhook():
     update = request.get_json(silent=True) or {}
     if "message" in update and handle_opencode_reply_message(update["message"], OWNER, REPO, _gh_headers(), tg_post, ALLOWED_USER_ID):
         return "OK", 200
+    if "message" in update and handle_genera_wizard_reply(
+        update["message"],
+        is_authorized_fn=_is_authorized,
+        tg_post=tg_post,
+        trigger_music_workflow=trigger_music_workflow,
+        trigger_grok_translation=trigger_grok_translation,
+        trigger_autonomous_translation_workflow=trigger_autonomous_translation_workflow,
+    ):
+        return "OK", 200
     if "message" in update and handle_extra_message(update["message"]):
         return "OK", 200
     if "callback_query" in update:
@@ -1356,3 +1376,23 @@ def webhook():
             if tracked_cmd:
                 record_command_usage(tracked_cmd, OWNER, REPO, _gh_headers(), tg_post_fn=tg_post)
     return "OK", 200
+
+
+@app.route("/go", methods=["GET"])
+def smart_links_catalog():
+    tracks = get_cached_public_catalog(lambda: _gh_get_json_content(HISTORY_URL))
+    return Response(render_catalog_page(tracks), status=200, mimetype="text/html")
+
+
+@app.route("/go/<slug>", methods=["GET"])
+def smart_links_track(slug):
+    tracks = get_cached_public_catalog(lambda: _gh_get_json_content(HISTORY_URL))
+    track = find_track_by_slug(tracks, slug)
+    if not track:
+        return Response(render_catalog_page(tracks), status=404, mimetype="text/html")
+    dest = str(request.args.get("to") or "").strip().lower()
+    if dest == "spotify" and is_safe_public_music_url(track.get("spotify_url", "")):
+        return redirect(track["spotify_url"], code=302)
+    if dest == "youtube" and is_safe_public_music_url(track.get("youtube_url", "")):
+        return redirect(track["youtube_url"], code=302)
+    return Response(render_track_page(track), status=200, mimetype="text/html")

@@ -770,7 +770,13 @@ def handle_extra_command(text, chat_id, ctx):
                 "• Rapido: <code>/genera traduzione Hit X in Italiano</code>\n"
                 "• Avanzato: <code>/genera canale | genere | prompt [| mercato]</code>"
             )
-            tg_post("sendMessage", {"chat_id": chat_id, "text": usage, "parse_mode": "HTML"})
+            from api.genera_wizard import build_genera_channel_keyboard
+            tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": usage + "\n\n👇 <b>Oppure usa il Wizard guidato 1-tap:</b>",
+                "parse_mode": "HTML",
+                "reply_markup": build_genera_channel_keyboard(),
+            })
             return True
 
         is_trans = "traduz" in channel_raw.lower() or "translat" in channel_raw.lower()
