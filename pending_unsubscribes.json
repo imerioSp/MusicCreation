@@ -1353,15 +1353,15 @@
   },
   {
     "id": "u_1796284983_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796284983,
     "account": "imerio91@gmail.com",
     "sender_name": "Tomorrowland",
     "sender_email": "noreply@tomorrowland.com",
     "sample_subject": "Tomorrowland Belgium 2027 | PRE-REGISTER NOW",
     "reason": "Event marketing (festival 2027), non operativo",
-    "unsubscribe_url": "https://mail.useinsider.com/user/v1/scu/tomorrowland/email/3928/779b9eb5-88e7-4dce-bd12-5a031bc8e028",
-    "unsubscribe_mailto": "mailto:unsubscribe@useinsider.com?subject=unsubscribe_from||aHR0cHM6Ly9tYWlsLnVzZWluc2lkZXIuY29tL3VzZXIvdjEvc2N1L3RvbW9ycm93bGFuZC9lbWFpbC8zOTI4Lzc3OWI5ZWI1LTg4ZTctNGRjZS1iZDEyLTVhMDMxYmM4ZTAyOA==",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
