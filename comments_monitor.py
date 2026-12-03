@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import html
 import json
 import os
@@ -174,6 +175,7 @@ def fetch_youtube_new_comments(channel_key: str, seen_ids: set[str]) -> list[dic
             "url": f"https://youtu.be/{vid}?lc={cid}" if vid else "https://youtube.com",
             "author": snip.get("authorDisplayName", "Utente"),
             "text": text[:600],
+            "published_at": str(snip.get("publishedAt") or ""),
         })
 
     return comments_out
@@ -295,6 +297,11 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
     sys_inst = prompt_registry.compose_system_prompt(
         "comments_monitor.smm_reply",
         variables={"artist": artist, "platform": platform.upper(), "vibe_guide": vibe_guide},
+        extra_rules=[
+            'FORMULA OBBLIGATORIA "Acknowledge + Micro-Domanda": VIETATO scrivere risposte chiuse (es. solo "Grazie!"). '
+            'Riconosci sempre il commento e chiudi con una micro-domanda breve per stimolare una seconda risposta '
+            '(es. "Grazie! La preferisci normale o Slowed + Reverb? 🔥").',
+        ],
         model_id=ai_config.LITE_MODEL,
     )
     user_payload = wrap_untrusted_text(
@@ -461,6 +468,67 @@ def send_telegram_html(text: str, reply_markup: dict | None = None):
         requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
 
 
+def _parse_iso_utc(raw: str) -> datetime | None:
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def prioritize_golden_hour_comments(
+    comments: list[dict],
+    history_items: list | None = None,
+    *,
+    now_utc: datetime | None = None,
+    golden_hours: float = 2.0,
+) -> list[dict]:
+    """
+    Marca `is_golden_hour=True` e porta in testa i commenti arrivati nelle prime `golden_hours` ore
+    dalla pubblicazione del video/Reel (o commentati negli ultimi 120 minuti).
+    """
+    now_dt = now_utc or datetime.now(timezone.utc)
+    window_sec = max(60.0, float(golden_hours) * 3600.0)
+
+    vid_pub_map: dict[str, datetime] = {}
+    for h in history_items or []:
+        if not isinstance(h, dict):
+            continue
+        pub_dt = _parse_iso_utc(str(h.get("yt_published_at") or ""))
+        if not pub_dt:
+            continue
+        for vid in h.get("youtube_video_ids") or []:
+            if vid:
+                vid_pub_map[str(vid)] = pub_dt
+
+    scored: list[tuple[int, float, int, dict]] = []
+    for idx, c in enumerate(comments or []):
+        if not isinstance(c, dict):
+            continue
+        c_dt = _parse_iso_utc(str(c.get("published_at") or ""))
+        v_dt = vid_pub_map.get(str(c.get("video_id") or ""))
+        is_gh = False
+        if v_dt and c_dt and 0.0 <= (c_dt - v_dt).total_seconds() <= window_sec:
+            is_gh = True
+        elif v_dt and not c_dt and 0.0 <= (now_dt - v_dt).total_seconds() <= window_sec:
+            is_gh = True
+        elif c_dt and 0.0 <= (now_dt - c_dt).total_seconds() <= window_sec:
+            is_gh = True
+
+        rec = dict(c)
+        rec["is_golden_hour"] = is_gh
+        recency = c_dt.timestamp() if c_dt else 0.0
+        scored.append((1 if is_gh else 0, recency, -idx, rec))
+
+    scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    return [x[3] for x in scored]
+
+
 def main():
     seen_map = yac.load_json(SEEN_COMMENTS_FILE, {})
     seen_order = list(dict.fromkeys(seen_map.get("ids", [])))
@@ -500,6 +568,7 @@ def main():
         if isinstance(h, dict) and h.get("source_comment_id")
     }
     fan_ideas_added = 0
+    incoming = prioritize_golden_hour_comments(incoming, history_items)
 
     for idx, c in enumerate(incoming, start=1):
         for k_id in (c["id"], c.get("raw_comment_id", "")):
@@ -543,6 +612,7 @@ def main():
         link_line = f'🔗 <a href="{html.escape(c["url"], quote=True)}">Apri commento</a>\n' if c.get("url") else ""
 
         msg = (
+            f"{'⚡ <b>GOLDEN HOUR</b> • ' if c.get('is_golden_hour') else ''}"
             f"💬 <b>Nuovo Commento — {plat_icon} ({html.escape(c['artist'])})</b>\n"
             f"{link_line}"
             f"👤 <b>{html.escape(record['author'])}</b> • <i>{html.escape(decision.reason_it)}</i>\n"
