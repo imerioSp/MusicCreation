@@ -1483,15 +1483,15 @@
   },
   {
     "id": "u_1796287705_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796287705,
     "account": "spimaiproject@gmail.com",
     "sender_name": "Pinterest",
     "sender_email": "recommendations@inspire.pinterest.com",
     "sample_subject": "SpimAiProject, sei tu",
     "reason": "Newsletter di raccomandazioni/promo Pinterest.",
-    "unsubscribe_url": "https://unsubscribe.spmta.com/u/rPMzsWwZqiRMTRpiv9ZWfw~~/AAAAARA~/9_TQujnu04dCO2mqiQFMc3VsPPnpCaWZ3ae1r8D4iE0u14SB3GZFepuVb0HYuoxW1PABn9Uz9Icr2ZC-9w_G4g~~",
-    "unsubscribe_mailto": "mailto:unsubscribe@post.pinterest.com?subject=unsubscribe%3AqCgl9oVVFpCTDlinesb9T3XnK23x6Raa53WhF4BN1vU~%7CeyAicmNwdF90byI6ICJzcGltYWlwcm9qZWN0QGdtYWlsLmNvbSIsICJ0ZW5hbnRfaWQiOiAicGludGVyZXN0IiwgImN1c3RvbWVyX2lkIjogIjEiLCAic3ViYWNjb3VudF9pZCI6ICIwIiwgIm1lc3NhZ2VfaWQiOiAiNmIwNTA2ODAxMDZiZGQyNDM4YTkiIH0~",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
