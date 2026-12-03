@@ -256,7 +256,7 @@
     "steps": {
       "youtube_synced": false,
       "buffer_instagram": true,
-      "buffer_threads": false,
+      "buffer_threads": true,
       "curators_proposed": true
     }
   }
