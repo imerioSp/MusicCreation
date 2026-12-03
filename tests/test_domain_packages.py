@@ -40,6 +40,13 @@ def _top_level_defs(path: Path):
 
 
 class TestAiRetry(unittest.TestCase):
+    def test_docstring_documents_callbacks_and_placeholders(self):
+        doc = ai_retry.call_with_retry.__doc__ or ""
+        self.assertIn("{retries}", doc)
+        self.assertIn("{error}", doc)
+        self.assertIn("on_error", doc)
+        self.assertIn("on_retry", doc)
+
     def test_returns_first_success(self):
         self.assertEqual(ai_retry.call_with_retry(lambda: 42), 42)
 
