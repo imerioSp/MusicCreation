@@ -30,6 +30,7 @@ from usage_tracker import RunUsageTracker
 from yt_description import sanitize_youtube_description
 import ai_config
 import prompt_registry
+from ai.fewshot import build_fewshot_block
 from ai.retry import call_with_retry
 from youtube.text import (
     build_end_cta_block as _build_end_cta_block,
@@ -195,12 +196,14 @@ SYSTEM_PROMPT_COVER_ART = prompt_registry.compose_system_prompt(
 # ============================================================
 def phase_1_generate_song(theme, genre, destination_folder):
     print("\n=== PHASE 1: Songwriting, Struttura Audio & Social Pack ===")
+    fewshot_ctx = build_fewshot_block(channel_key=_CHANNEL_KEY, history_path=HISTORY_FILE)
+    fewshot_section = f"\n\n{fewshot_ctx}" if fewshot_ctx else ""
     prompt = (
         f"Write a full viral song package based on the following theme. Musical style: {genre}.\n"
         "Provide 3 distinct youtube_titles angles (0=Curiosity Gap, 1=Meme/Punchline, 2=Genre/Mood SEO), "
         "select the strongest via best_youtube_title_index (0..2) with a brief youtube_title_rationale, "
         "and provide 3 punchy thumbnail hook_variants (<=3 words each).\n\n"
-        f"Theme: {theme}"
+        f"Theme: {theme}{fewshot_section}"
     )
 
     def _gen_song():
@@ -212,6 +215,7 @@ def phase_1_generate_song(theme, genre, destination_folder):
                 response_mime_type="application/json",
                 response_schema=SongPackage,
             ),
+            task_kind="song_lyrics",
         )
         _USAGE.record_response(ai_config.resolve_used_model(r, TEXT_MODEL), r, extra_kind="text")
         if r.parsed is None:

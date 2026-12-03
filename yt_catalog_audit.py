@@ -1,3 +1,4 @@
+from functools import lru_cache
 import sys
 import threading
 import audit_cooldown
@@ -37,6 +38,7 @@ from yt_audit_common import (
     save_json,
     tg_post_safe,
 )
+from ai.fewshot import build_fewshot_block
 from ai.retry import call_with_retry as _shared_call_with_retry
 from youtube.audit_scoring import (
     PROPOSAL_COOLDOWN_DAYS,
@@ -526,6 +528,17 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
         return False, "Fallback a generazione"
 
 
+@lru_cache(maxsize=2)
+def _get_static_video_audit_system_prompt() -> str:
+    """System instruction 100% statico e deterministico per massimizzare il Prompt Caching nel batch."""
+    return prompt_registry.compose_system_prompt(
+        "yt_catalog_audit.optimize",
+        model_id=TEXT_MODEL,
+        include_learned=False,
+        include_runtime_hints=False,
+    )
+
+
 def generate_proposal_for_video(v, prompts_cfg):
     ch_rules = prompts_cfg["guidelines"].get(v["channel"], [])
     thumb_rules = prompts_cfg["guidelines"].get("thumbnails", [])
@@ -567,15 +580,10 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
    - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
 """
 
-    extra_vid_rules = [str(x) for x in (ch_rules or []) if str(x).strip()]
-    if not v["is_short"]:
-        extra_vid_rules.extend(str(x) for x in (thumb_rules or []) if str(x).strip())
-    sys_vid = prompt_registry.compose_system_prompt(
-        "yt_catalog_audit.optimize",
-        extra_rules=extra_vid_rules,
-        model_id=TEXT_MODEL,
-        include_learned=False,
-    )
+    fewshot_seo = build_fewshot_block(channel_key=v["channel"])
+    if fewshot_seo:
+        prompt = f"{prompt}\n\n{fewshot_seo}"
+    sys_vid = _get_static_video_audit_system_prompt()
 
     def _run_prop():
         cfg = ai_config.build_genai_config(
@@ -584,7 +592,14 @@ APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
             temperature=0.35,
             thinking_budget=0,
         )
-        r, used_m = ai_config.generate_with_fallback(client, TEXT_MODEL, prompt, config=cfg, fallback_model=TEXT_MODEL)
+        r, used_m = ai_config.generate_with_fallback(
+            client,
+            TEXT_MODEL,
+            prompt,
+            config=cfg,
+            fallback_model=TEXT_MODEL,
+            task_kind="seo_audit",
+        )
         _UT.record_response(used_m, r, extra_kind="text")
         if not r.text:
             raise ValueError("VideoOptimizationProposal risposta vuota.")
