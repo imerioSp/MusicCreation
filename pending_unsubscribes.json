@@ -1379,15 +1379,15 @@
   },
   {
     "id": "u_1796284983_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796284983,
     "account": "imerio91@gmail.com",
     "sender_name": "OpenTable",
     "sender_email": "opentable@em.opentable.com",
     "sample_subject": "I ristoranti più visualizzati, salvati e prenotati di Berlin a Dicembre",
     "reason": "Restaurant discovery promo, non operativo",
-    "unsubscribe_url": "https://07.emailinboundprocessing.com/enc_user/list_unsubscribe?d=%241%248r7O6ikGbMAtnuNdaJyzsA%3D%3D%24kC0NgP4F7eiBF0UC0ugkejr4i%2Fs9YG2YV%2Bj6u4TgEvlKxBW072meoeD0gFgm%0AedIY6wFv5hBkDL2OArEhUV102t%2FA0yWBG3EEYvhzLYGR2oIIvw%2Ba5V2yaiID%0AZ7ayn8mc96pp%2BOA1NdSjYXKKhYaive86dnksCcQIVKA5qhMY%2BbIGgC3RTeto%0AE5%2BFvAk8Jovfu%2BEJ4QAolhUTtheVyHLDWQHaUK3rs1o1pfJzo2GCxJg9auhz%0AOKM0%2FJvGDoRE200XAKJjLKnS37g51cJojZBA9LK2jOoDaI67BeL95I7DcTwF%0ApNldnsjv3QjCPTpQwcsRhxWaZ4buDnbg5ICRTk5KzCX4awRQO4t9oDC8hFxx%0AitwVQ8b%2BSl%2FnLOVXkpFQAcyM&1=1",
-    "unsubscribe_mailto": "mailto:4_qdjdqgfvqjcb955w4rlfompcavecksa516u68h20p2v49s2dr90kdv@unsubscribe-07.emailinboundprocessing.com?subject=Unsubscribe%20pnrcgsq8rmef4xz4d7q7o40dbu7z10n78tpnwovcfd&body=DO_NOT_DELETE-808folikqynxv042cw5mif8zjt5xwbyyrxb0s1wgknwi7gvxjlgd1ivpcd3llm6kn5zxavz7g4kg6u10ml-DO_NOT_DELETE",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
