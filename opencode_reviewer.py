@@ -55,7 +55,9 @@ try:
     MAX_AUTO_APPLY_PROPOSALS = max(1, int(os.environ.get("MAX_AUTO_APPLY_PROPOSALS", "3")))
 except (TypeError, ValueError):
     MAX_AUTO_APPLY_PROPOSALS = 3
-OPENCODE_TIMEOUT_SEC = int(os.environ.get("OPENCODE_TIMEOUT_SEC", "240"))
+OPENCODE_TIMEOUT_SEC = max(10, int(os.environ.get("OPENCODE_TIMEOUT_SEC", "60")))
+OPENCODE_CHAIN_BUDGET_SEC = max(30, int(os.environ.get("OPENCODE_CHAIN_BUDGET_SEC", "300")))
+OPENCODE_MAX_MODELS = max(1, int(os.environ.get("OPENCODE_MAX_MODELS", "3")))
 
 FALLBACK_FREE_MODELS = [
     "opencode/deepseek-v4.1-flash-free",
@@ -878,7 +880,18 @@ def run_opencode_with_fallback(
 
     last_err = ""
     paid_cheap = set(_get_opencode_cheap_code_fallback_models())
+    chain_start = time.monotonic()
+    tried_models = 0
     for model in candidate_chain:
+        if tried_models >= OPENCODE_MAX_MODELS:
+            print(f"⏭️ [OpenCode] Raggiunto limite tentativi modelli ({OPENCODE_MAX_MODELS}), passo al fallback.")
+            break
+        remaining_budget = OPENCODE_CHAIN_BUDGET_SEC - (time.monotonic() - chain_start)
+        if remaining_budget < 10:
+            print(f"⏱️ [OpenCode] Budget catena esaurito ({OPENCODE_CHAIN_BUDGET_SEC}s), esco dal ciclo modelli.")
+            break
+        call_timeout = max(5, min(OPENCODE_TIMEOUT_SEC, int(remaining_budget)))
+        tried_models += 1
         adapted_prompt, prof_name = prompt_adapter.adapt_opencode_agent_prompt(
             model, prompt, effective_mode=effective_mode
         )
@@ -889,7 +902,7 @@ def run_opencode_with_fallback(
             if model in paid_cheap
             else "free"
         )
-        print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}): {model} [profilo prompt: {prof_name}]")
+        print(f"🤖 [OpenCode] Avvio modello ({tier_lbl}, timeout={call_timeout}s): {model} [profilo prompt: {prof_name}]")
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
@@ -899,7 +912,7 @@ def run_opencode_with_fallback(
         try:
             proc = _run_cmd(
                 [opencode_bin, "run", "-m", model, adapted_prompt],
-                timeout=OPENCODE_TIMEOUT_SEC,
+                timeout=call_timeout,
                 env=env,
             )
             dur = round(time.monotonic() - t0, 1)
