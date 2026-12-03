@@ -1587,15 +1587,15 @@
   },
   {
     "id": "u_1796326720_8",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796326720,
     "account": "spimaiproject@gmail.com",
     "sender_name": "Spreadshirt",
     "sender_email": "partner-news@reply.spreadshirt.net",
     "sample_subject": "✨ New: Order product samples and see your designs for real",
     "reason": "Promo retail prodotti/design.",
-    "unsubscribe_url": "https://list-unsubscribe.eservice.emarsys.net/api/unsubscribe/120331169_5018616_2992_Xms6bQpQDT",
-    "unsubscribe_mailto": "mailto:list-unsub+120331169_5018616_2992_Xms6bQpQDT@edp.sap.emarsys.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
