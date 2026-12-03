@@ -14666,7 +14666,7 @@
     "batch_id": "b1796336137",
     "channel": "itphonk",
     "video_id": "x6Nx9ZsA1pE",
-    "status": "pending",
+    "status": "applied_all",
     "prompt_version": 13,
     "created_at": "2026-12-03T22:15:53.614723+00:00",
     "preview_thumb_path": null,
@@ -14742,14 +14742,16 @@
       "thumbnail_hook": "",
       "thumbnail_badge": "",
       "pinned_comment": "Which drop hits hardest for your gym edit? 💪"
-    }
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/x6Nx9ZsA1pE/monetization",
+    "applied_at": "2026-12-03T22:22:38.285678+00:00"
   },
   {
     "id": "b1796336137_GNW5SeGcr0A",
     "batch_id": "b1796336137",
     "channel": "spim",
     "video_id": "GNW5SeGcr0A",
-    "status": "pending",
+    "status": "approved_all",
     "prompt_version": 13,
     "created_at": "2026-12-03T22:16:38.549625+00:00",
     "preview_thumb_path": null,
