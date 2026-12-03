@@ -644,7 +644,7 @@
   {
     "id": "f_1796284986_1",
     "kind": "followup",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796284986,
     "parent_mail_id": "m_1795605364_1",
     "sender_account": "itphonk0@gmail.com",
@@ -658,7 +658,10 @@
     "body": "Hi ORAYTONES, just checking in on the track “10 Lei Barosănel pe Bord”.\nHere’s the Spotify link: https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx\nThanks for your time!\nImerio (ItPhonk)",
     "gmail_thread_id": "1a212765c11ec8c1",
     "in_reply_to": "<179560607551.2112.11227948450627343954@gmail.com>",
-    "promo_card": null
+    "promo_card": null,
+    "sent_at": 1796287516,
+    "gmail_message_id": "1a23b144f546280c",
+    "rfc_message_id": "<179628751594.2402.13916457923433335245@gmail.com>"
   },
   {
     "id": "f_1796284986_2",
