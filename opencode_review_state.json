@@ -1,10 +1,10 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "f93ee173afea9f25a5421b748c9a83d35d76b528",
-  "last_review_at": "2026-12-03T16:54:01.518633+00:00",
+  "last_reviewed_sha": "b2bf10f65661f950e20fed6e1474138348cc44d3",
+  "last_review_at": "2026-12-03T22:29:40.819680+00:00",
   "last_mode": "all",
   "model_used": "gemini-api/gemini-3.8-flash",
-  "total_reviews": 20,
+  "total_reviews": 21,
   "model_stats": {
     "opencode/beam-free": {
       "runs": 2,
@@ -47,24 +47,24 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
-      "runs": 1,
+      "runs": 4,
       "successes": 0,
-      "failures": 1,
+      "failures": 4,
       "tests_passed": 0,
-      "avg_duration_s": 240.1,
-      "last_used_at": "2026-11-28T14:21:36.579411+00:00",
-      "last_error_at": "2026-11-28T14:21:36.579411+00:00",
-      "last_error": "timeout dopo 240s su opencode/hy4-flash-free"
+      "avg_duration_s": 105.1,
+      "last_used_at": "2026-12-03T22:35:03.142606+00:00",
+      "last_error_at": "2026-12-03T22:35:03.142606+00:00",
+      "last_error": "timeout dopo 60s su opencode/hy4-flash-free"
     },
     "opencode/mimo-v2.6-flash-free": {
-      "runs": 1,
+      "runs": 4,
       "successes": 0,
-      "failures": 1,
+      "failures": 4,
       "tests_passed": 0,
-      "avg_duration_s": 240.0,
-      "last_used_at": "2026-11-28T14:25:36.635649+00:00",
-      "last_error_at": "2026-11-28T14:25:36.635649+00:00",
-      "last_error": "timeout dopo 240s su opencode/mimo-v2.6-flash-free"
+      "avg_duration_s": 105.1,
+      "last_used_at": "2026-12-03T22:34:02.936899+00:00",
+      "last_error_at": "2026-12-03T22:34:02.936899+00:00",
+      "last_error": "timeout dopo 60s su opencode/mimo-v2.6-flash-free"
     },
     "opencode/nemotron-3.5-lightning-free": {
       "runs": 2,
@@ -97,22 +97,22 @@
       "last_error": "timeout dopo 60s su opencode/iceman-free"
     },
     "gemini-api/gemini-3.8-flash": {
-      "runs": 6,
-      "successes": 6,
+      "runs": 9,
+      "successes": 9,
       "failures": 0,
-      "tests_passed": 6,
-      "avg_duration_s": 14.0,
-      "last_used_at": "2026-12-03T16:58:42.848599+00:00",
+      "tests_passed": 9,
+      "avg_duration_s": 14.1,
+      "last_used_at": "2026-12-03T22:36:23.979792+00:00",
       "last_error_at": ""
     },
     "opencode-go/glm-5.3-flash": {
-      "runs": 4,
+      "runs": 6,
       "successes": 0,
-      "failures": 4,
+      "failures": 6,
       "tests_passed": 0,
       "avg_duration_s": 60.1,
-      "last_used_at": "2026-12-03T16:58:24.267606+00:00",
-      "last_error_at": "2026-12-03T16:58:24.267606+00:00",
+      "last_used_at": "2026-12-03T22:36:03.270651+00:00",
+      "last_error_at": "2026-12-03T22:36:03.270651+00:00",
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
     },
     "opencode/flint-40b-free": {
@@ -144,8 +144,18 @@
       "last_used_at": "2026-12-03T16:53:34.757287+00:00",
       "last_error_at": "2026-12-03T16:53:34.757287+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
+    },
+    "openrouter/google/lyria-3-clip-preview": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 1.9,
+      "last_used_at": "2026-12-03T22:29:22.033841+00:00",
+      "last_error_at": "2026-12-03T22:29:22.033841+00:00",
+      "last_error": "\u001b[0m\n> build · google/lyria-3-clip-preview\n\u001b[0m\n\u001b[91m\u001b[1mError: \u001b[0mNo endpoints found that support tool use. Try disabling \"bash\". To learn"
     }
   },
-  "last_selection_reason": "priorità OpenCode free | score 56.5 (nuovo candidato (esplorazione))",
+  "last_selection_reason": "priorità OpenCode free | score 43.39 (storico 0/1 ok)",
   "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00"
 }
