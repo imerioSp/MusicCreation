@@ -724,5 +724,71 @@
     "id": "1796193340_3",
     "status": "approved",
     "quality_rating": "top"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "ALTA",
+    "title": "Huss Huss Huss Funk / Phonk",
+    "trend_window": "2026-11-26..2026-12-03",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "USA",
+      "Europa",
+      "Italia"
+    ],
+    "evidence": "L'audio comico e trend TikTok 'Huss Huss Huss' (meme 'In This Town') ha generato un'impennata di remix funk e phonk tra fine novembre e il 2 dicembre 2026 con milioni di visualizzazioni su clip e Shorts.",
+    "summary": "Concept basato sull'iconica clip vocale ritmata con respirazione enfatica ('In this town everybody goes out partying except me... Huss! Huss! Huss!'), con gancio vocale immediato nei primi 2 secondi. Struttura a 145 BPM in puro stile Brazilian Phonk / Funk con percussioni montagem sincopate, 808 distorti e melodie taglienti di cowbell. Finestra temporale residua stimata in circa 2-3 settimane prima della saturazione meme; alto potenziale di conversione organica verso Spotify dove gli utenti cercano costantemente il nome del sample. Strategia: YouTube Short con animazione loop gaming/drift sincronizzata sui colpi 'Huss' e rimando diretto all'audio Spotify.",
+    "prompt": "Aggressive Brazilian phonk and meme funk drill, 145 BPM. Heavy distorted 808 sub bass, punchy Brazilian montagem claps and syncopated snare rolls, dark tuned phonk cowbell hook. Track begins immediately at 0-2s with iconic comedic vocal phrase 'In this town everybody goes out partying except me' leading directly into repetitive rhythmic panting chants 'Huss, huss, huss' on beat. Dynamic explosive drop, raw underground rave energy, brass stabs, clean pumping master.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "English",
+    "id": "1796295697_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "ALTA",
+    "title": "Peelerz",
+    "trend_window": "2026-11-26..2026-12-03",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Le caramelle peelable Amos Peelerz registrano un rinnovato picco virale di unboxing, ASMR e recensioni su TikTok Shop e YouTube Shorts nell'ultima settimana tra fine novembre e inizio dicembre 2026.",
+    "summary": "Brano Eurodance / Meme Dance a 138 BPM costruito attorno al nome exact-match 'Peelerz', seguendo il filone vincente 80/20 degli snack virali (già validato con Buldak, Sour Patch e Freeze Dried Candy). Hook vocale istantaneo entro i primi 3 secondi con un coro sped-up infantile e contagioso ('Peel it, peel it, Peelerz, so sweet and peelable!'). Finestra temporale di 3-4 settimane spinta dalle vendite natalizie dei candy pack; eccellente potenziale di superare rapidamente i 1.000 ascolti organici intercettando chi cerca il nome del dolciume su Spotify. Strategia Short+video: Short con montaggio iper-dinamico di 'peeling' della caramella sincronizzato sui kick Eurodance e link al brano integrale.",
+    "prompt": "High energy 90s/2000s Eurodance and meme pop track, 138 BPM. Driving four-on-the-floor kick, bouncy supersaw lead synthesizers, vibrant rolling bassline and euphoric piano chords. Begins instantly at 0-3s with high-pitched catchy vocal hook chanting 'Peel it, peel it, Peelerz! Juicy candy fruit, peel it right now!'. Ultra-infectious and repetitive pop melody, energetic breakdowns, playful upbeat rhythm crafted for viral short-form food videos.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "English",
+    "id": "1796295697_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "ALTA",
+    "title": "Roulette Russe (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "trend_window": "2026-11-26..2026-12-03",
+    "platforms": [
+      "Apple Music",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "Europa",
+      "Italia"
+    ],
+    "evidence": "Il singolo rap/melodico 'Roulette Russe' dell'artista francese Lagui è stato pubblicato il 26 novembre 2026, scalando rapidamente le classifiche streaming in Francia ed entrando nei radar europei.",
+    "summary": "Riadattamento pop/dance a 128 BPM della hit emergente 'Roulette Russe', incentrato sul ritornello melodico e drammatico del rischio calcolato. Priorità massima ai singoli adattamenti monolingua in Italiano (IT) e Ceco (CS), mercati a bassissima saturazione per cover e versioni dance AI che garantiscono elevati tassi di completamento d'ascolto, con opportunità bonus di espansione verso Polonia e Grecia (concorrenza locale quasi assente). Strategia: Short focalizzato sul ritornello in ceco e italiano con testo dinamico in sovrimpressione, abbinato a video YouTube completo con visualizer audio-reattivo per ciascuna lingua.",
+    "prompt": "Modern European dance-pop and melodic club track, 128 BPM. Deep sidechain bass groove, sharp house drums, atmospheric synthesizer plucks and warm piano accents. Smooth emotional pop vocals delivering the translated hook of 'Roulette Russe', building from an intimate melodic verse into an uplifting, driving four-on-the-floor dance-pop drop. Radio-ready polished mix, cinematic mood, infectious vocal melody suited for multilingual adaptations.",
+    "genre": "Pop / Dance",
+    "market": "French",
+    "id": "1796295697_3",
+    "status": "proposed"
   }
 ]
