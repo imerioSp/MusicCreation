@@ -17,13 +17,7 @@ def call_with_retry(
     on_retry=None,
     error_message=None,
 ):
-    """Esegue ``fn`` fino a ``retries`` volte applicando il backoff.
-
-    - ``on_error(attempt, retries, exc)`` viene chiamato a ogni errore.
-    - ``on_retry(attempt, retries, wait, exc)`` solo prima di un nuovo tentativo.
-    - ``error_message`` può essere una stringa con i placeholder ``{retries}`` e
-      ``{error}`` oppure un callable che riceve l'ultima eccezione.
-    """
+    # Esegue fn fino a retries volte applicando il backoff.
     last_err = None
     for attempt in range(retries):
         try:
