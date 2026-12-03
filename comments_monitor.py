@@ -25,6 +25,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 SEEN_COMMENTS_FILE = state_path("seen_comments.json")
 PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
+HISTORY_FILE = state_path("history.json")
 MODEL = ai_config.TEXT_MODEL
 MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
 
@@ -338,6 +339,113 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
     return decision
 
 
+
+
+_LANG_MARKET_HINTS = (
+    ("spagnol", "Spanish"), ("spanish", "Spanish"), ("español", "Spanish"),
+    ("ceco", "Czech"), ("czech", "Czech"), ("česk", "Czech"),
+    ("tedesc", "German"), ("german", "German"), ("deutsch", "German"),
+    ("frances", "French"), ("french", "French"), ("français", "French"),
+    ("ingles", "English"), ("english", "English"),
+    ("italian", "Italian"), ("polacc", "Polish"), ("polish", "Polish"),
+)
+_TRANSLATION_REQ_KW = ("traduz", "traduc", "translat", "versione in", "version in", "in lingua")
+
+
+def build_fan_request_idea(comment: dict, decision: CommentReplyDecision, ts: int, idx: int) -> dict | None:
+    """Converte un commento `request_idea_lang` in un record idea compatibile con history.json e webhook.py."""
+    if getattr(decision, "category", "") != "request_idea_lang":
+        return None
+    raw_text = re.sub(r"\s+", " ", str(comment.get("text") or "")).strip()
+    if not raw_text:
+        return None
+    low = raw_text.lower()
+
+    detected_market = "Italian"
+    has_lang_hint = False
+    for kw, market_name in _LANG_MARKET_HINTS:
+        if kw in low:
+            detected_market = market_name
+            has_lang_hint = True
+            break
+
+    is_trans_req = has_lang_hint or any(kw in low for kw in _TRANSLATION_REQ_KW)
+    is_itphonk = str(comment.get("channel") or "").lower() == "itphonk"
+
+    if is_trans_req and not is_itphonk:
+        channel_lbl = "spim ai project (Traduzioni)"
+        genre_lbl = "Pop / Dance"
+    elif is_itphonk:
+        channel_lbl = "ItPhonk"
+        genre_lbl = "Brazilian Phonk / Funk"
+    else:
+        channel_lbl = "spim ai project"
+        genre_lbl = "Eurodance / Meme Dance"
+
+    author = re.sub(r"\s+", " ", str(comment.get("author") or "Fan")).strip()[:40]
+    short_req = raw_text[:68].rstrip(" .,;:")
+    title = f"Fan Request: {short_req}"
+    prompt_txt = (
+        f"Create a high-energy {genre_lbl} track for {detected_market} audience inspired by this fan request: "
+        f"{raw_text[:220]}"
+    )
+
+    return {
+        "id": f"fan_{ts}_{idx}",
+        "status": "proposed",
+        "source": "fan_comment",
+        "source_comment_id": str(comment.get("raw_comment_id") or comment.get("id") or ""),
+        "source_platform": str(comment.get("platform") or "youtube"),
+        "source_url": str(comment.get("url") or ""),
+        "source_author": author,
+        "channel": channel_lbl,
+        "priority": "ALTA",
+        "title": title,
+        "genre": genre_lbl,
+        "market": detected_market,
+        "summary": f"Richiesta fan ({author}): {decision.reason_it or raw_text[:140]}",
+        "prompt": prompt_txt,
+    }
+
+
+def build_fan_idea_telegram_card(idea: dict) -> tuple[str, dict]:
+    """Costruisce messaggio HTML e pulsanti 1-tap compatibili con api/webhook.py."""
+    iid = str(idea.get("id") or "")
+    is_trans = "traduz" in str(idea.get("channel") or "").lower()
+    link_line = (
+        f'🔗 <a href="{html.escape(str(idea["source_url"]), quote=True)}">Commento originale</a>\n'
+        if idea.get("source_url")
+        else ""
+    )
+    text = (
+        f"💬 <b>RICHIESTA FAN — Nuova Idea Pronta</b>\n"
+        f"{link_line}"
+        f"🎤 <b>Canale:</b> {html.escape(str(idea.get('channel', '')))} | "
+        f"🎵 {html.escape(str(idea.get('genre', '')))} | "
+        f"🌍 {html.escape(str(idea.get('market', 'Italian')))}\n"
+        f"📌 <b>{html.escape(str(idea.get('title', '')))}</b>\n"
+        f"📝 <i>{html.escape(str(idea.get('summary', ''))[:240])}</i>"
+    )
+    if is_trans:
+        kb = {
+            "inline_keyboard": [
+                [
+                    {"text": "🤖 Notifica Grok", "callback_data": f"approve_grok:{iid}"},
+                    {"text": "⚡ Crea Autonomamente", "callback_data": f"approve_auto:{iid}"},
+                ],
+                [{"text": "❌ Scarta", "callback_data": f"reject:{iid}"}],
+            ]
+        }
+    else:
+        kb = {
+            "inline_keyboard": [[
+                {"text": "✅ Approva e Genera", "callback_data": f"approve:{iid}"},
+                {"text": "❌ Scarta", "callback_data": f"reject:{iid}"},
+            ]]
+        }
+    return text, kb
+
+
 def send_telegram_html(text: str, reply_markup: dict | None = None):
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
@@ -384,6 +492,14 @@ def main():
 
     ts = int(time.time())
     proposed_count = 0
+    history_raw = yac.load_json(HISTORY_FILE, [])
+    history_items = history_raw if isinstance(history_raw, list) else []
+    existing_fan_cids = {
+        str(h.get("source_comment_id") or "")
+        for h in history_items
+        if isinstance(h, dict) and h.get("source_comment_id")
+    }
+    fan_ideas_added = 0
 
     for idx, c in enumerate(incoming, start=1):
         for k_id in (c["id"], c.get("raw_comment_id", "")):
@@ -441,6 +557,19 @@ def main():
             ]]
         }
         send_telegram_html(msg, reply_markup=kb)
+
+        # Fan Request -> Idea Pipeline automatica
+        fan_idea = build_fan_request_idea(c, decision, ts, idx)
+        if fan_idea and fan_idea["source_comment_id"] not in existing_fan_cids:
+            history_items.append(fan_idea)
+            existing_fan_cids.add(fan_idea["source_comment_id"])
+            fan_ideas_added += 1
+            f_msg, f_kb = build_fan_idea_telegram_card(fan_idea)
+            send_telegram_html(f_msg, reply_markup=f_kb)
+
+    if fan_ideas_added > 0:
+        yac.save_json(HISTORY_FILE, history_items)
+        print(f"💡 Aggiunte {fan_ideas_added} richieste fan come nuove idee in {HISTORY_FILE}.")
 
     seen_map["ids"] = seen_order[-1000:]
     yac.save_json(SEEN_COMMENTS_FILE, seen_map)
