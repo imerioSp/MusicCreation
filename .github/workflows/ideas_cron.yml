@@ -28,7 +28,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install --disable-pip-version-check google-genai requests
+        run: pip install --disable-pip-version-check -r requirements-core.txt
 
       - name: Generate and send ideas
         env:

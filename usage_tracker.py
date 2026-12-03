@@ -195,6 +195,6 @@ class RunUsageTracker:
                 if not r.ok and r.status_code == 400:
                     payload.pop("parse_mode", None)
                     requests.post(f"https://api.telegram.org/bot{tg_tok}/sendMessage", json=payload, timeout=10)
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[warn][usage_tracker] notifica Telegram fallita: {type(exc).__name__}: {str(exc)[:120]}")
         return s

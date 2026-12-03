@@ -31,7 +31,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install google-api-python-client google-auth requests
+        run: pip install --disable-pip-version-check -r requirements-core.txt
 
       - name: Send Email via Gmail API
         env:
