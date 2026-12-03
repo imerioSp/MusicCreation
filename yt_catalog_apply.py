@@ -5,6 +5,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 import smart_scheduler
+import yt_monetization
 
 from googleapiclient.http import MediaFileUpload
 
@@ -107,33 +108,23 @@ def _recover_lyrics_and_sections(video_id: str, existing_desc: str, duration_s: 
     return "\n\n".join(parts).strip()
 
 
-def _apply_ai_sponsorship_and_monetization(youtube, video_id: str, snippet: dict, status: dict):
-    """Imposta flag AI, rimuove eventuale flag sponsorizzazione e tenta monetizzazione senza bloccare."""
-    new_status = dict(status or {})
-    new_status["containsSyntheticMedia"] = True
-    new_status["paidProductPlacement"] = False
-    try:
-        youtube.videos().update(
-            part="status",
-            body={"id": video_id, "status": new_status},
-        ).execute()
-    except Exception:
-        new_status.pop("paidProductPlacement", None)
-        try:
-            youtube.videos().update(
-                part="status",
-                body={"id": video_id, "status": new_status},
-            ).execute()
-        except Exception as e2:
-            print(f"[!] Stato AI/sponsorship non aggiornato su {video_id}: {e2}")
-
-    try:
-        if hasattr(youtube, "monetization") and hasattr(youtube.monetization(), "update"):
-            youtube.monetization().update(
-                body={"videoId": video_id, "monetizationStatus": "enabled"}
-            ).execute()
-    except Exception as e:
-        print(f"[!] Monetizzazione via API non applicata per {video_id} ({e}).")
+def _apply_ai_sponsorship_and_monetization(
+    youtube,
+    video_id: str,
+    snippet: dict,
+    status: dict,
+    *,
+    channel_key: str = "",
+    set_paid_placement: bool = True,
+) -> dict:
+    """Imposta compliance no-paid-placement e attiva la monetizzazione via Partner API se disponibile."""
+    return yt_monetization.ensure_video_monetization(
+        youtube,
+        video_id,
+        title=str((snippet or {}).get("title") or video_id),
+        channel_key=channel_key,
+        set_paid_placement=set_paid_placement,
+    )
 
 
 def _format_channel_keywords_apply(keywords, max_chars: int = 480) -> str:
@@ -353,8 +344,13 @@ def apply_single(p, mode):
             p["applied_publish_at"] = safe_pub_utc
         try:
             yt.videos().update(
-                part="snippet,status",
-                body={"id": video_id, "snippet": update_snippet, "status": status_body},
+                part="snippet,status,paidProductPlacementDetails",
+                body={
+                    "id": video_id,
+                    "snippet": update_snippet,
+                    "status": status_body,
+                    "paidProductPlacementDetails": {"hasPaidProductPlacement": False},
+                },
             ).execute()
         except Exception as upd_err:
             if "400" in str(upd_err):
@@ -369,6 +365,17 @@ def apply_single(p, mode):
         applied_parts.append("SEO+Config")
         if scheduled_label_applied:
             applied_parts.append(f"Programmato({scheduled_label_applied})")
+        mon_res = _apply_ai_sponsorship_and_monetization(
+            yt,
+            video_id,
+            update_snippet,
+            status_body,
+            channel_key=str(p.get("channel") or ""),
+            set_paid_placement=False,
+        )
+        p["monetization_studio_url"] = mon_res.get("studio_url", "")
+        if mon_res.get("enabled"):
+            applied_parts.append("Monetizzazione")
 
     thumb_path = p.get("preview_thumb_path")
     if mode in ("all", "thumb"):
