@@ -734,7 +734,7 @@
   },
   {
     "id": "m_1796285181_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796285181,
     "spotify_url": "https://open.spotify.com/album/0skEIw1ig1OlImBsuzSRto",
     "sender_account": "spimaiproject@gmail.com",
@@ -751,7 +751,11 @@
       "message_id": "1a2357e1701319a5",
       "filename": "distrokid_promocard_Palm_Coast_Drift.jpg",
       "attachment_id": "ANGjdJ9XhnlrmTOv-Gh2thOGNcG5UeMmQXXwXsNYYoxszk8K5Of-K2Nxnm2aBLiZBCJbdTZ8aD948I5zbvqLyqW7GWkKLJuuNrz2RWsnfoZc_vmb3PMQcYrzBYNR8t7wTDVG5IbeBGKsUyKeJG0AcpaIT9IvJmx4-wqHJNU_YlCDpO8Lj3O3QiHyWHyTurVyM8yacoStzjFVSZd8ij_PW84GFCMEWDJQRracfIvU1Twl_2VVSuuY_V98WWwyodV7vL7OauxkMdYi_CxQouQJS-w8Yxi9SrrJHUViU4o0lSbnyNE4Cp5lmxZFTWKkk2YufTGwDGf6wx5H1HF4RUSY5lNffigsqjg9TJ3_ONm_L3Vz6t17Rv4pNuu1mCBSanbN6aKmKYYNsZvidItG1kcg"
-    }
+    },
+    "sent_at": 1796287558,
+    "gmail_message_id": "1a23b14f031aa394",
+    "gmail_thread_id": "1a23b14f031aa394",
+    "rfc_message_id": "<179628755654.2430.7320638485479653426@gmail.com>"
   },
   {
     "id": "m_1796285181_3",
