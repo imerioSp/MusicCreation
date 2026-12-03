@@ -264,8 +264,8 @@
       "quality_rejections": 13,
       "avg_quality": 0.0,
       "avg_latency_s": 60.09,
-      "last_used_at": "2026-12-03T21:06:48.776893+00:00",
-      "last_error_at": "2026-12-03T21:06:48.776893+00:00",
+      "last_used_at": "2026-12-03T21:12:30.466693+00:00",
+      "last_error_at": "2026-12-03T21:12:30.466693+00:00",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
     },
@@ -2623,7 +2623,7 @@
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:05:48.631885+00:00",
+      "timestamp": "2026-12-03T21:11:30.389660+00:00",
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/hy4-flash-free",
