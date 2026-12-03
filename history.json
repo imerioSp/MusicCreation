@@ -746,7 +746,15 @@
     "genre": "Brazilian Phonk / Funk",
     "market": "English",
     "id": "1796295697_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "x6Nx9ZsA1pE",
+      "TzwnoLsJ5Vs"
+    ],
+    "prompt_version": 5,
+    "bpm": 145,
+    "thumbnail_hook": "HUSS HUSS HUSS",
+    "yt_published_at": "2026-12-10T18:00:00Z"
   },
   {
     "channel": "spim ai project",
