@@ -2,9 +2,10 @@
 
 La scelta di progetto (opzione A) mantiene gli entrypoint ``yt_*`` nella radice
 per non rompere workflow e comandi esistenti, mentre gli helper condivisi
-vivono nel package ``yt_audit``. I vecchi moduli root restano wrapper di
-re-export, quindi gli import storici continuano a funzionare e devono puntare
-agli stessi oggetti dell'implementazione.
+vivono nel package ``yt_audit``. I moduli root ``yt_audit_common``,
+``yt_analytics_client`` e ``yt_description`` sono wrapper intenzionali di
+compatibilità: gli import storici devono continuare a funzionare e puntare agli
+stessi oggetti dell'implementazione.
 """
 import ast
 import unittest
@@ -119,6 +120,15 @@ class TestYtAuditPackage(unittest.TestCase):
             with self.subTest(wrapper=wrapper_name):
                 modules = _imported_modules(REPO_ROOT / wrapper_name)
                 self.assertIn(package_module, modules)
+
+    def test_root_wrappers_document_intentional_compatibility_role(self):
+        for wrapper_name in HELPER_WRAPPERS:
+            with self.subTest(wrapper=wrapper_name):
+                text = (REPO_ROOT / wrapper_name).read_text(encoding="utf-8")
+                lower = text.lower()
+                self.assertIn("intenzional", lower)
+                self.assertIn("compatibil", lower)
+                self.assertIn("non accorpar", lower)
 
     def test_entrypoint_scripts_stay_in_root(self):
         for name in ENTRYPOINTS:

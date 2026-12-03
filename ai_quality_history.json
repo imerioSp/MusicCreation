@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T03:28:09.586356+00:00",
+  "updated_at": "2026-12-03T06:23:58.243794+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -18,13 +18,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/big-pickle",
-      "runs": 18,
-      "ok_runs": 14,
+      "runs": 20,
+      "ok_runs": 16,
       "schema_failures": 0,
       "quality_rejections": 4,
-      "avg_quality": 77.3,
-      "avg_latency_s": 125.1,
-      "last_used_at": "2026-12-03T03:28:09.586356+00:00",
+      "avg_quality": 81.0,
+      "avg_latency_s": 141.9,
+      "last_used_at": "2026-12-03T06:23:58.243794+00:00",
       "last_error_at": "2026-12-02T16:39:58.255174+00:00"
     },
     "code_review|opencode_free|opencode/deepseek-v4.1-flash-free": {
@@ -92,6 +92,32 @@
       "last_used_at": "2026-12-02T14:07:27.508772+00:00",
       "last_error_at": "2026-12-02T14:07:27.508772+00:00"
     },
+    "code_review|opencode_free|opencode/inkling-2-small-free": {
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/inkling-2-small-free",
+      "runs": 2,
+      "ok_runs": 0,
+      "schema_failures": 0,
+      "quality_rejections": 2,
+      "avg_quality": 0.0,
+      "avg_latency_s": 1.75,
+      "last_used_at": "2026-12-02T14:07:31.131642+00:00",
+      "last_error_at": "2026-12-02T14:07:31.131642+00:00"
+    },
+    "code_review|opencode_free|opencode/longcat-2.5-free": {
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/longcat-2.5-free",
+      "runs": 2,
+      "ok_runs": 0,
+      "schema_failures": 0,
+      "quality_rejections": 2,
+      "avg_quality": 0.0,
+      "avg_latency_s": 1.75,
+      "last_used_at": "2026-12-02T14:07:32.909643+00:00",
+      "last_error_at": "2026-12-02T14:07:32.909643+00:00"
+    },
     "code_review|opencode_free|opencode/mimo-v2.6-flash-free": {
       "task_kind": "code_review",
       "provider": "opencode_free",
@@ -104,6 +130,32 @@
       "avg_latency_s": 240.0,
       "last_used_at": "2026-12-02T14:11:34.731775+00:00",
       "last_error_at": "2026-12-02T14:11:34.731775+00:00"
+    },
+    "code_review|opencode_free|opencode/nemotron-3.5-lightning-free": {
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/nemotron-3.5-lightning-free",
+      "runs": 5,
+      "ok_runs": 4,
+      "schema_failures": 0,
+      "quality_rejections": 1,
+      "avg_quality": 59.0,
+      "avg_latency_s": 156.01,
+      "last_used_at": "2026-12-02T22:40:31.763788+00:00",
+      "last_error_at": "2026-12-02T22:40:31.763788+00:00"
+    },
+    "code_review|opencode_free|opencode/nemotron-3.5-super-vl-free": {
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/nemotron-3.5-super-vl-free",
+      "runs": 10,
+      "ok_runs": 9,
+      "schema_failures": 0,
+      "quality_rejections": 1,
+      "avg_quality": 60.0,
+      "avg_latency_s": 135.52,
+      "last_used_at": "2026-12-03T03:19:19.801053+00:00",
+      "last_error_at": "2026-12-03T03:19:19.801053+00:00"
     },
     "image_gen|gemini|gemini-3.1-flash-lite-image": {
       "task_kind": "image_gen",
@@ -130,6 +182,19 @@
       "avg_latency_s": 0.08,
       "last_used_at": "2026-12-01T06:49:39.031020+00:00",
       "last_error_at": "2026-12-01T06:49:39.031020+00:00"
+    },
+    "song_audio|gemini|lyria-3.5": {
+      "task_kind": "song_audio",
+      "provider": "gemini",
+      "model_id": "lyria-3.5",
+      "runs": 2,
+      "ok_runs": 2,
+      "schema_failures": 0,
+      "quality_rejections": 0,
+      "avg_quality": 90.0,
+      "avg_latency_s": 30.04,
+      "last_used_at": "2026-12-02T06:39:02.284408+00:00",
+      "last_error_at": ""
     },
     "song_audio|openrouter_free|google/lyria-3-clip-preview": {
       "task_kind": "song_audio",
@@ -169,71 +234,6 @@
       "avg_latency_s": 27.06,
       "last_used_at": "2026-12-02T06:38:26.340024+00:00",
       "last_error_at": ""
-    },
-    "code_review|opencode_free|opencode/inkling-2-small-free": {
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/inkling-2-small-free",
-      "runs": 2,
-      "ok_runs": 0,
-      "schema_failures": 0,
-      "quality_rejections": 2,
-      "avg_quality": 0.0,
-      "avg_latency_s": 1.75,
-      "last_used_at": "2026-12-02T14:07:31.131642+00:00",
-      "last_error_at": "2026-12-02T14:07:31.131642+00:00"
-    },
-    "code_review|opencode_free|opencode/longcat-2.5-free": {
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/longcat-2.5-free",
-      "runs": 2,
-      "ok_runs": 0,
-      "schema_failures": 0,
-      "quality_rejections": 2,
-      "avg_quality": 0.0,
-      "avg_latency_s": 1.75,
-      "last_used_at": "2026-12-02T14:07:32.909643+00:00",
-      "last_error_at": "2026-12-02T14:07:32.909643+00:00"
-    },
-    "code_review|opencode_free|opencode/nemotron-3.5-lightning-free": {
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-lightning-free",
-      "runs": 5,
-      "ok_runs": 4,
-      "schema_failures": 0,
-      "quality_rejections": 1,
-      "avg_quality": 59.0,
-      "avg_latency_s": 156.01,
-      "last_used_at": "2026-12-02T22:40:31.763788+00:00",
-      "last_error_at": "2026-12-02T22:40:31.763788+00:00"
-    },
-    "song_audio|gemini|lyria-3.5": {
-      "task_kind": "song_audio",
-      "provider": "gemini",
-      "model_id": "lyria-3.5",
-      "runs": 2,
-      "ok_runs": 2,
-      "schema_failures": 0,
-      "quality_rejections": 0,
-      "avg_quality": 90.0,
-      "avg_latency_s": 30.04,
-      "last_used_at": "2026-12-02T06:39:02.284408+00:00",
-      "last_error_at": ""
-    },
-    "code_review|opencode_free|opencode/nemotron-3.5-super-vl-free": {
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "runs": 10,
-      "ok_runs": 9,
-      "schema_failures": 0,
-      "quality_rejections": 1,
-      "avg_quality": 60.0,
-      "avg_latency_s": 135.52,
-      "last_used_at": "2026-12-03T03:19:19.801053+00:00",
-      "last_error_at": "2026-12-03T03:19:19.801053+00:00"
     }
   },
   "prompt_quality": {
@@ -256,13 +256,13 @@
       "task_kind": "code_review",
       "prompt_profile": "compact_stealth",
       "model_id": "opencode/big-pickle",
-      "runs": 18,
-      "avg_quality": 77.3,
+      "runs": 20,
+      "avg_quality": 81.0,
       "schema_failures": 0,
       "low_quality_runs": 4,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T03:28:09.586356+00:00",
+      "last_used_at": "2026-12-03T06:23:58.243794+00:00",
       "last_issues": []
     },
     "code_review|compact_stealth|opencode/flint-40b-free": {
@@ -355,77 +355,6 @@
         "opencode_failed"
       ]
     },
-    "image_gen|gemini_media|gemini-3.1-flash-lite-image": {
-      "task_kind": "image_gen",
-      "prompt_profile": "gemini_media",
-      "model_id": "gemini-3.1-flash-lite-image",
-      "runs": 4,
-      "avg_quality": 80.0,
-      "schema_failures": 0,
-      "low_quality_runs": 0,
-      "high_latency_runs": 0,
-      "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T06:38:29.043546+00:00",
-      "last_issues": []
-    },
-    "song_audio|gemini_media|gemini": {
-      "task_kind": "song_audio",
-      "prompt_profile": "gemini_media",
-      "model_id": "gemini",
-      "runs": 2,
-      "avg_quality": 0.0,
-      "schema_failures": 0,
-      "low_quality_runs": 2,
-      "high_latency_runs": 0,
-      "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:49:39.031020+00:00",
-      "last_issues": [
-        "api_error"
-      ]
-    },
-    "song_audio|openrouter_media|google/lyria-3-clip-preview": {
-      "task_kind": "song_audio",
-      "prompt_profile": "openrouter_media",
-      "model_id": "google/lyria-3-clip-preview",
-      "runs": 2,
-      "avg_quality": 0.0,
-      "schema_failures": 0,
-      "low_quality_runs": 2,
-      "high_latency_runs": 0,
-      "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:49:38.956281+00:00",
-      "last_issues": [
-        "api_error"
-      ]
-    },
-    "song_audio|openrouter_media|google/lyria-3-pro-preview": {
-      "task_kind": "song_audio",
-      "prompt_profile": "openrouter_media",
-      "model_id": "google/lyria-3-pro-preview",
-      "runs": 2,
-      "avg_quality": 0.0,
-      "schema_failures": 0,
-      "low_quality_runs": 2,
-      "high_latency_runs": 0,
-      "trimmed_runs": 0,
-      "last_used_at": "2026-12-01T06:49:38.888996+00:00",
-      "last_issues": [
-        "api_error"
-      ]
-    },
-    "song_translation|deepseek_glm_flash|baidu/ernie-5.5-flash-preview:free": {
-      "task_kind": "song_translation",
-      "prompt_profile": "deepseek_glm_flash",
-      "model_id": "baidu/ernie-5.5-flash-preview:free",
-      "runs": 4,
-      "avg_quality": 96.0,
-      "schema_failures": 0,
-      "low_quality_runs": 0,
-      "high_latency_runs": 0,
-      "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T06:38:26.340024+00:00",
-      "last_issues": []
-    },
     "code_review|open_weights_general|opencode/inkling-2-small-free": {
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
@@ -471,19 +400,6 @@
         "opencode_failed"
       ]
     },
-    "song_audio|gemini_media|lyria-3.5": {
-      "task_kind": "song_audio",
-      "prompt_profile": "gemini_media",
-      "model_id": "lyria-3.5",
-      "runs": 2,
-      "avg_quality": 90.0,
-      "schema_failures": 0,
-      "low_quality_runs": 1,
-      "high_latency_runs": 0,
-      "trimmed_runs": 0,
-      "last_used_at": "2026-12-02T06:39:02.284408+00:00",
-      "last_issues": []
-    },
     "code_review|open_weights_general|opencode/nemotron-3.5-super-vl-free": {
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
@@ -498,6 +414,90 @@
       "last_issues": [
         "opencode_failed"
       ]
+    },
+    "image_gen|gemini_media|gemini-3.1-flash-lite-image": {
+      "task_kind": "image_gen",
+      "prompt_profile": "gemini_media",
+      "model_id": "gemini-3.1-flash-lite-image",
+      "runs": 4,
+      "avg_quality": 80.0,
+      "schema_failures": 0,
+      "low_quality_runs": 0,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-02T06:38:29.043546+00:00",
+      "last_issues": []
+    },
+    "song_audio|gemini_media|gemini": {
+      "task_kind": "song_audio",
+      "prompt_profile": "gemini_media",
+      "model_id": "gemini",
+      "runs": 2,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 2,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-01T06:49:39.031020+00:00",
+      "last_issues": [
+        "api_error"
+      ]
+    },
+    "song_audio|gemini_media|lyria-3.5": {
+      "task_kind": "song_audio",
+      "prompt_profile": "gemini_media",
+      "model_id": "lyria-3.5",
+      "runs": 2,
+      "avg_quality": 90.0,
+      "schema_failures": 0,
+      "low_quality_runs": 1,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-02T06:39:02.284408+00:00",
+      "last_issues": []
+    },
+    "song_audio|openrouter_media|google/lyria-3-clip-preview": {
+      "task_kind": "song_audio",
+      "prompt_profile": "openrouter_media",
+      "model_id": "google/lyria-3-clip-preview",
+      "runs": 2,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 2,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-01T06:49:38.956281+00:00",
+      "last_issues": [
+        "api_error"
+      ]
+    },
+    "song_audio|openrouter_media|google/lyria-3-pro-preview": {
+      "task_kind": "song_audio",
+      "prompt_profile": "openrouter_media",
+      "model_id": "google/lyria-3-pro-preview",
+      "runs": 2,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 2,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-01T06:49:38.888996+00:00",
+      "last_issues": [
+        "api_error"
+      ]
+    },
+    "song_translation|deepseek_glm_flash|baidu/ernie-5.5-flash-preview:free": {
+      "task_kind": "song_translation",
+      "prompt_profile": "deepseek_glm_flash",
+      "model_id": "baidu/ernie-5.5-flash-preview:free",
+      "runs": 4,
+      "avg_quality": 96.0,
+      "schema_failures": 0,
+      "low_quality_runs": 0,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-02T06:38:26.340024+00:00",
+      "last_issues": []
     }
   },
   "recent_runs": [
@@ -1482,6 +1482,36 @@
       "fallback_from": ""
     },
     {
+      "timestamp": "2026-12-01T22:25:19.774219+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 182.3,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-01T22:26:22.869550+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/deepseek-v4.1-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 57.3,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
       "timestamp": "2026-12-01T22:28:48.860011+00:00",
       "task_kind": "code_review",
       "provider": "opencode_free",
@@ -1510,36 +1540,6 @@
       "ok": true,
       "quality_score": 88.0,
       "latency_s": 232.5,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-01T22:25:19.774219+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/deepseek-v4.1-flash-free",
-      "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 182.3,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-01T22:26:22.869550+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/deepseek-v4.1-flash-free",
-      "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 96.0,
-      "latency_s": 57.3,
       "issues": [],
       "fallback_from": ""
     },
@@ -1956,6 +1956,98 @@
       "fallback_from": ""
     },
     {
+      "timestamp": "2026-12-02T23:04:43.012323+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/nemotron-3.5-super-vl-free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 240.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T23:07:35.660495+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 167.8,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T23:09:49.510242+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 129.1,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T23:12:42.453162+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 168.1,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T23:14:34.026120+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 102.5,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-02T23:15:59.832464+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 79.7,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
       "timestamp": "2026-12-03T03:19:19.801053+00:00",
       "task_kind": "code_review",
       "provider": "opencode_free",
@@ -2029,6 +2121,21 @@
       "ok": true,
       "quality_score": 88.0,
       "latency_s": 73.8,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T06:23:58.243794+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 173.1,
       "issues": [],
       "fallback_from": ""
     }

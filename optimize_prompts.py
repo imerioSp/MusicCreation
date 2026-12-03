@@ -3,7 +3,6 @@ import html
 import json
 import os
 from datetime import datetime, timezone
-import requests
 from usage_tracker import RunUsageTracker
 from google import genai
 from google.genai import types
@@ -11,13 +10,11 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
 import ai_config
-from core_utils import load_json, save_json
+from core_utils import load_json, save_json, send_telegram_resilient
 from state_paths import state_path
 import yt_analytics_client as ytac
 
 GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
 
 HISTORY_FILE = state_path("history.json")
@@ -426,18 +423,12 @@ Scartate: {json.dumps(_compact(rejected), ensure_ascii=False, separators=(",", "
 
 
 def notify_telegram(version: int, updated_yt: int, summary: str):
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        return
     text = (
         f"🧠 <b>Prompt Auto-Optimizer v{version}</b>\n\n"
         f"📊 Video YouTube aggiornati: <b>{updated_yt}</b>\n"
         f"📝 <b>Esito:</b>\n{html.escape(summary)}"
     )
-    requests.post(
-        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-        json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML"},
-        timeout=15,
-    )
+    send_telegram_resilient(text, log_prefix="OptimizePrompts")
 
 
 def main():

@@ -1,8 +1,8 @@
 """Test unitari per i package tematici ``ai/``, ``gmail/`` e ``youtube/``.
 
-Verificano che gli helper estratti dai tre moduli radice più grandi mantengano
-il comportamento originale e che i root module li riesportino senza
-ridefinirli (opzione A: package per dominio).
+Verificano che gli helper estratti mantengano il comportamento originale e che
+i root module li riesportino senza ridefinirli (opzione A: package per dominio).
+I sottomoduli come ``gmail.telegram`` sono intenzionali e non vanno accorpati.
 """
 import ast
 import base64

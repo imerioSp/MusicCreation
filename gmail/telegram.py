@@ -1,4 +1,9 @@
-"""Utility per la formattazione e suddivisione dei messaggi Telegram."""
+"""Utility per la formattazione e suddivisione dei messaggi Telegram.
+
+Modulo intenzionale del package ``gmail``: centralizza sanitizzazione HTML e
+chunking usati dai flussi Gmail/Telegram. Non è un duplicato da eliminare;
+mantenerlo separato evita dipendenze circolari e facilita il riuso.
+"""
 import re
 
 

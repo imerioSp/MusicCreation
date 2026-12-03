@@ -1,5 +1,6 @@
+import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import notify_buffer as nb
 
@@ -152,6 +153,36 @@ class TestNotifyBuffer(unittest.TestCase):
         self.assertEqual(first_meta["type"], "reel")
         self.assertEqual(first_meta["audio"]["audioId"], "meta_audio_123")
         self.assertNotIn("audio", second_meta)
+
+    @patch("notify_buffer.time.sleep")
+    @patch("notify_buffer.requests.post")
+    def test_buffer_graphql_retries_on_non_json_response(self, mock_post, mock_sleep):
+        bad = Mock()
+        bad.raise_for_status = Mock()
+        bad.json = Mock(side_effect=json.JSONDecodeError("bad", "", 0))
+        good = Mock()
+        good.raise_for_status = Mock()
+        good.json = Mock(return_value={"data": {"ok": 1}})
+        mock_post.side_effect = [bad, good]
+
+        result = nb.buffer_graphql("query { x }", retries=2)
+
+        self.assertEqual(result, {"ok": 1})
+        self.assertEqual(mock_post.call_count, 2)
+        mock_sleep.assert_called_once()
+
+    @patch("notify_buffer.time.sleep")
+    @patch("notify_buffer.requests.post")
+    def test_buffer_graphql_does_not_retry_permanent_graphql_errors(self, mock_post, mock_sleep):
+        bad = Mock()
+        bad.raise_for_status = Mock()
+        bad.json = Mock(return_value={"errors": [{"message": "Cannot query field foo"}]})
+        mock_post.return_value = bad
+
+        with self.assertRaises(ValueError):
+            nb.buffer_graphql("query { x }", retries=3)
+        self.assertEqual(mock_post.call_count, 1)
+        mock_sleep.assert_not_called()
 
     @patch("notify_buffer.get_buffer_channels")
     def test_main_skips_itphonk_if_token_missing(self, mock_ch):

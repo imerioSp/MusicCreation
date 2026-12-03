@@ -1,4 +1,9 @@
-"""Callback handler Telegram per i pulsanti di /scheduled (sched_move / sched_ok)."""
+"""Callback handler Telegram per i pulsanti di /scheduled (sched_move / sched_ok).
+
+Modulo separato intenzionalmente dal webhook principale: mantiene la logica dei
+callback sched_* riusabile/testabile e viene importato da ``api.webhook``.
+Non accorparlo nel webhook senza aggiornare i riferimenti e i test.
+"""
 from __future__ import annotations
 
 import requests

@@ -1,8 +1,9 @@
 import html
 import os
-import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+
+from core_utils import send_telegram_resilient
 
 ACCOUNT_ALIASES = {
     "i1": "imerio91@gmail.com",
@@ -58,15 +59,7 @@ def mark_message_as_read(account_alias_or_email: str, message_id: str) -> str:
 
 
 def notify_telegram(text: str):
-    tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not tok or not chat_id:
-        return
-    requests.post(
-        f"https://api.telegram.org/bot{tok}/sendMessage",
-        json={"chat_id": chat_id, "text": text[:3900], "parse_mode": "HTML", "disable_web_page_preview": True},
-        timeout=15,
-    )
+    send_telegram_resilient(text, log_prefix="MarkGmailRead")
 
 
 def main():

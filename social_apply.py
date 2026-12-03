@@ -1,31 +1,13 @@
 import html
 import os
 from datetime import datetime, timezone
-import requests
 
-from core_utils import load_json, save_json
+from core_utils import load_json, save_json, send_telegram_resilient
 from state_paths import state_path
 import notify_buffer as nb
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
 PROPOSALS_FILE = state_path("social_audit_proposals.json")
-
-
-def notify_tg(text: str):
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        return
-    requests.post(
-        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-        json={
-            "chat_id": TELEGRAM_CHAT_ID,
-            "text": text[:3900],
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        },
-        timeout=15,
-    )
 
 
 def update_buffer_scheduled_post(channel_key: str, post_id: str, new_text: str, platform: str) -> tuple[bool, str]:
@@ -130,7 +112,7 @@ def main():
     target["status"] = new_status
     target["applied_at"] = datetime.now(timezone.utc).isoformat()
     save_json(PROPOSALS_FILE, proposals)
-    notify_tg(msg)
+    send_telegram_resilient(msg, log_prefix="SocialApply")
     print(f"✅ Proposta {PROPOSAL_ID} -> {new_status}")
 
 
@@ -138,5 +120,8 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as err:
-        notify_tg(f"❌ <b>Errore apply Social Audit ({html.escape(PROPOSAL_ID)}):</b>\n<code>{html.escape(str(err)[:250])}</code>")
+        send_telegram_resilient(
+            f"❌ <b>Errore apply Social Audit ({html.escape(PROPOSAL_ID)}):</b>\n<code>{html.escape(str(err)[:250])}</code>",
+            log_prefix="SocialApply",
+        )
         raise
