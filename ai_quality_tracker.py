@@ -7,7 +7,7 @@ sia a prompt_adapter.py per migliorare prompt e scelta modello a ogni run.
 import hashlib
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -249,6 +249,16 @@ def record_run(
         "runs": new_runs,
         "ok_runs": int(m_rec.get("ok_runs") or 0) + (1 if ok else 0),
         "schema_failures": int(m_rec.get("schema_failures") or 0) + (1 if "schema_invalid" in iss else 0),
+        "consecutive_schema_failures": (
+            int(m_rec.get("consecutive_schema_failures") or 0) + 1
+            if "schema_invalid" in iss
+            else (0 if ok else int(m_rec.get("consecutive_schema_failures") or 0))
+        ),
+        "schema_banned_until": (
+            (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+            if ("schema_invalid" in iss and int(m_rec.get("consecutive_schema_failures") or 0) + 1 >= 2)
+            else ("" if (ok and "schema_invalid" not in iss) else str(m_rec.get("schema_banned_until") or ""))
+        ),
         "quality_rejections": int(m_rec.get("quality_rejections") or 0) + (1 if (not ok or q_val < 55.0) else 0),
         "avg_quality": new_avg_q,
         "avg_latency_s": new_avg_lat,
@@ -433,3 +443,58 @@ def record_domain_feedback(
         issues=issues,
         history_file=history_file,
     )
+
+
+def get_model_quality_stats(
+    provider: str,
+    model_id: str,
+    task_kind: str = "text",
+    *,
+    history_file: str | Path | None = None,
+) -> dict[str, Any] | None:
+    """Restituisce il record storico `model_quality` per (provider, model_id, task_kind) se presente."""
+    data = load_quality_history(history_file)
+    model_q = data.get("model_quality")
+    if not isinstance(model_q, dict) or not model_q:
+        return None
+    norm_task = str(task_kind or "text").strip().lower()
+    norm_prov = str(provider or "").strip().lower()
+    norm_model = str(model_id or "").strip()
+
+    rec = model_q.get(f"{norm_task}|{norm_prov}|{norm_model}")
+    if isinstance(rec, dict):
+        return rec
+    short_id = norm_model.split("/", 1)[1] if norm_model.startswith(("opencode/", "openrouter/")) else norm_model
+    for v in model_q.values():
+        if not isinstance(v, dict):
+            continue
+        if v.get("task_kind") == norm_task and (
+            v.get("model_id") in (norm_model, short_id) or str(v.get("model_id") or "").endswith(f"/{short_id}")
+        ):
+            return v
+    return None
+
+
+def is_model_schema_banned(
+    provider: str,
+    model_id: str,
+    task_kind: str = "text",
+    *,
+    history_file: str | Path | None = None,
+    now_utc: datetime | None = None,
+) -> bool:
+    """True se il modello ha fallito il parsing JSON 2+ volte consecutive ed è in ban 24h."""
+    rec = get_model_quality_stats(provider, model_id, task_kind, history_file=history_file)
+    if not isinstance(rec, dict):
+        return False
+    until_raw = str(rec.get("schema_banned_until") or "").strip()
+    if not until_raw:
+        return False
+    try:
+        until_dt = datetime.fromisoformat(until_raw.replace("Z", "+00:00"))
+        if until_dt.tzinfo is None:
+            until_dt = until_dt.replace(tzinfo=timezone.utc)
+        now_dt = now_utc or datetime.now(timezone.utc)
+        return now_dt < until_dt
+    except Exception:
+        return False

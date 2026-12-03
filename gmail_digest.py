@@ -350,10 +350,17 @@ REGOLE DI OUTPUT:
         cfg = ai_config.build_genai_config(
             system_instruction=sys_digest,
             response_schema=DigestResponse,
-            temperature=0.2,
+            temperature=0.1,
             thinking_budget=0,
         )
-        resp, _used_m = ai_config.generate_with_fallback(client, MODEL, prompt, config=cfg, fallback_model=MODEL)
+        resp, _used_m = ai_config.generate_with_fallback(
+            client,
+            ai_config.LITE_MODEL,
+            prompt,
+            config=cfg,
+            fallback_model=MODEL,
+            task_kind="triage",
+        )
         _USAGE.record_response(_used_m, resp, extra_kind="text")
         out = resp.parsed.model_dump() if resp.parsed is not None else parse_json_text(resp.text, expect_array=False)
         dh = str(out.get("digest_html") or "")
