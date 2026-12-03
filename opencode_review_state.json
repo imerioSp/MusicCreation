@@ -1,10 +1,10 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "79b57d7ce834329d7ff7593c4d5b9aba2ed8640e",
-  "last_review_at": "2026-12-03T12:00:47.284827+00:00",
+  "last_reviewed_sha": "f93ee173afea9f25a5421b748c9a83d35d76b528",
+  "last_review_at": "2026-12-03T16:54:01.518633+00:00",
   "last_mode": "all",
   "model_used": "gemini-api/gemini-3.8-flash",
-  "total_reviews": 19,
+  "total_reviews": 20,
   "model_stats": {
     "opencode/beam-free": {
       "runs": 2,
@@ -97,25 +97,55 @@
       "last_error": "timeout dopo 60s su opencode/iceman-free"
     },
     "gemini-api/gemini-3.8-flash": {
-      "runs": 3,
-      "successes": 3,
+      "runs": 6,
+      "successes": 6,
       "failures": 0,
-      "tests_passed": 3,
-      "avg_duration_s": 12.0,
-      "last_used_at": "2026-12-03T12:07:24.553465+00:00",
+      "tests_passed": 6,
+      "avg_duration_s": 14.0,
+      "last_used_at": "2026-12-03T16:58:42.848599+00:00",
       "last_error_at": ""
     },
     "opencode-go/glm-5.3-flash": {
-      "runs": 2,
+      "runs": 4,
       "successes": 0,
-      "failures": 2,
+      "failures": 4,
       "tests_passed": 0,
       "avg_duration_s": 60.1,
-      "last_used_at": "2026-12-03T12:07:04.044673+00:00",
-      "last_error_at": "2026-12-03T12:07:04.044673+00:00",
+      "last_used_at": "2026-12-03T16:58:24.267606+00:00",
+      "last_error_at": "2026-12-03T16:58:24.267606+00:00",
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
+    },
+    "opencode/flint-40b-free": {
+      "runs": 3,
+      "successes": 0,
+      "failures": 3,
+      "tests_passed": 0,
+      "avg_duration_s": 60.0,
+      "last_used_at": "2026-12-03T16:57:23.085655+00:00",
+      "last_error_at": "2026-12-03T16:57:23.085655+00:00",
+      "last_error": "timeout dopo 60s su opencode/flint-40b-free"
+    },
+    "opencode/inkling-2-small-free": {
+      "runs": 3,
+      "successes": 0,
+      "failures": 3,
+      "tests_passed": 0,
+      "avg_duration_s": 1.2,
+      "last_used_at": "2026-12-03T16:57:24.217959+00:00",
+      "last_error_at": "2026-12-03T16:57:24.217959+00:00",
+      "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
+    },
+    "opencode/longcat-2.5-free": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 1.2,
+      "last_used_at": "2026-12-03T16:53:34.757287+00:00",
+      "last_error_at": "2026-12-03T16:53:34.757287+00:00",
+      "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     }
   },
-  "last_selection_reason": "priorità OpenCode free | score 85.49 (storico 11/12 ok)",
+  "last_selection_reason": "priorità OpenCode free | score 56.5 (nuovo candidato (esplorazione))",
   "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00"
 }
