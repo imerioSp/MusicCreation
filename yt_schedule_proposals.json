@@ -705,5 +705,205 @@
         "reason": "Conflitto <24h con altro video"
       }
     ]
+  },
+  {
+    "id": "sch_1796316491_itphonk",
+    "status": "pending",
+    "created_at": "2026-12-03T16:48:12.885878+00:00",
+    "channel": "itphonk",
+    "artist": "ItPhonk",
+    "min_gap_hours": 24.0,
+    "total_private": 11,
+    "latest_public_at": "2026-12-02T18:30:11Z",
+    "latest_public_label": "Mer 02/12 19:30 CET",
+    "kept_items": [
+      {
+        "video_id": "k3dOfIPP_sg",
+        "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-04T18:30:00Z",
+        "label": "Ven 04/12 19:30 CET"
+      },
+      {
+        "video_id": "nAsqvrmBLdQ",
+        "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+        "publish_at": "2026-12-05T19:00:00Z",
+        "label": "Sab 05/12 20:00 CET"
+      },
+      {
+        "video_id": "mCcFSkgImT0",
+        "title": "Aò Aò Funk 🎧 Italian Phonk (Bass Boosted Club Mix)",
+        "publish_at": "2026-12-07T18:00:00Z",
+        "label": "Lun 07/12 19:00 CET"
+      },
+      {
+        "video_id": "HJzdKxbCey4",
+        "title": "Allegria! Funk TV – Brazilian Phonk Drop (Tamborzao 132 BPM)",
+        "publish_at": "2026-12-08T18:00:00Z",
+        "label": "Mar 08/12 19:00 CET"
+      },
+      {
+        "video_id": "TzwnoLsJ5Vs",
+        "title": "HUSS HUSS HUSS 😈 Brazilian Phonk (Everybody Goes Out)",
+        "publish_at": "2026-12-10T18:00:00Z",
+        "label": "Gio 10/12 19:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "3cZ5bEiWeRE",
+        "title": "Sei tu Grande Fratello Funk 🎧 Brazilian Phonk (Bass Boosted Gym Workout)",
+        "is_short": false,
+        "current_publish_at": "2026-12-06T18:00:00Z",
+        "current_label": "Dom 06/12 19:00 CET",
+        "proposed_publish_at": "2026-12-09T18:00:00Z",
+        "proposed_label": "Mer 09/12 19:00 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "SsZA4shMCzE",
+        "title": "ALLEGRIA FUNK TV 📺 Italian Phonk Meme #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-08T18:30:00Z",
+        "current_label": "Mar 08/12 19:30 CET",
+        "proposed_publish_at": "2026-12-13T18:30:00Z",
+        "proposed_label": "Dom 13/12 19:30 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "iZ5o7JxcDao",
+        "title": "AÒ AÒ FUNK 🔥 Italian Phonk Meme Italiano #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-07T18:30:00Z",
+        "current_label": "Lun 07/12 19:30 CET",
+        "proposed_publish_at": "2026-12-14T18:30:00Z",
+        "proposed_label": "Lun 14/12 19:30 CET",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "x6Nx9ZsA1pE",
+        "title": "Huss Huss Huss (Brazilian Phonk / Funk) #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-10T18:30:00Z",
+        "current_label": "Gio 10/12 13:30 EST",
+        "proposed_publish_at": "2026-12-17T00:30:00Z",
+        "proposed_label": "Mer 16/12 19:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
+  },
+  {
+    "id": "sch_1796316491_spim",
+    "status": "pending",
+    "created_at": "2026-12-03T16:48:15.109533+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 24.0,
+    "total_private": 12,
+    "latest_public_at": "2026-12-03T10:27:02Z",
+    "latest_public_label": "Gio 03/12 11:27 CET",
+    "kept_items": [
+      {
+        "video_id": "dw1YO6SMzMM",
+        "title": "Peel It Peelerz (English Eurodance) – spim",
+        "publish_at": "2026-12-04T23:00:00Z",
+        "label": "Sab 05/12 00:00 CET"
+      },
+      {
+        "video_id": "-jHoJIMRNBQ",
+        "title": "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+        "publish_at": "2026-12-07T00:00:00Z",
+        "label": "Lun 07/12 01:00 CET"
+      },
+      {
+        "video_id": "dQZVmaB-htw",
+        "title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+        "publish_at": "2026-12-08T04:00:00Z",
+        "label": "Mar 08/12 05:00 CET"
+      },
+      {
+        "video_id": "33dYMC9M8FA",
+        "title": "Chopped Chin (English Eurodance / Meme Dance) – spim ai project #Shorts",
+        "publish_at": "2026-12-10T04:30:00Z",
+        "label": "Gio 10/12 05:30 CET"
+      },
+      {
+        "video_id": "Q6bWD-oajWo",
+        "title": "Freeze Dried Candy (Crunch Drop) (English Eurodance Meme) – spim",
+        "publish_at": "2026-12-11T17:00:00Z",
+        "label": "Ven 11/12 18:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "oqkNu6lQkiE",
+        "title": "Sour Patch Kids CRUNCH DROP (English Eurodance Meme) – spim",
+        "is_short": false,
+        "current_publish_at": "2026-12-04T01:30:00Z",
+        "current_label": "Gio 03/12 20:30 EST",
+        "proposed_publish_at": "2026-12-05T23:30:00Z",
+        "proposed_label": "Sab 05/12 18:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "s755HIBOR-o",
+        "title": "Sour Patch Kids (Eurodance Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-04T02:00:00Z",
+        "current_label": "Gio 03/12 21:00 EST",
+        "proposed_publish_at": "2026-12-12T20:30:00Z",
+        "proposed_label": "Sab 12/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "GNW5SeGcr0A",
+        "title": "Peel It Peelerz (Eurodance / Meme Dance) #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-04T23:30:00Z",
+        "current_label": "Ven 04/12 18:30 EST",
+        "proposed_publish_at": "2026-12-13T20:30:00Z",
+        "proposed_label": "Dom 13/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "FHRle0nrWZU",
+        "title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+        "is_short": false,
+        "current_publish_at": "2026-12-05T22:00:00Z",
+        "current_label": "Sab 05/12 17:00 EST",
+        "proposed_publish_at": "2026-12-15T20:00:00Z",
+        "proposed_label": "Mar 15/12 15:00 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "mmv7MDKQ44o",
+        "title": "CRUMBL SUGAR RUSH DROP (English Eurodance Gym Rave) – spim",
+        "is_short": false,
+        "current_publish_at": "2026-12-09T01:30:00Z",
+        "current_label": "Mar 08/12 20:30 EST",
+        "proposed_publish_at": "2026-12-16T20:00:00Z",
+        "proposed_label": "Mer 16/12 15:00 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "2xty-xsWPHQ",
+        "title": "CRUMBL (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-09T02:00:00Z",
+        "current_label": "Mar 08/12 21:00 EST",
+        "proposed_publish_at": "2026-12-18T20:30:00Z",
+        "proposed_label": "Ven 18/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "8uhEOsoNyCk",
+        "title": "Freeze Dried Candy (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-11T17:30:00Z",
+        "current_label": "Ven 11/12 12:30 EST",
+        "proposed_publish_at": "2026-12-19T20:30:00Z",
+        "proposed_label": "Sab 19/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
   }
 ]
