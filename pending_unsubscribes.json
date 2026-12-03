@@ -1418,15 +1418,15 @@
   },
   {
     "id": "u_1796284983_8",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796284983,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "Mastercard",
     "sender_email": "no-responder@mastercard-email.com",
     "sample_subject": "CHASE ATLANTIC - DON’T LOOK DOWN TOUR",
     "reason": "Fintech promo non operativa (concerto Chase Atlantic)",
-    "unsubscribe_url": "http://click.mastercard-email.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI2MjYyNzgxIiwicyI6IjI0MDcwOTI3IiwibGlkIjoiMTYiLCJqIjoiMjM3NDk3IiwiamIiOiIxNjAwMiIsImQiOiI2MDI3MiJ9.8PjtXk4ErIp-prtdnb7pMIWByQeN_QouNVq9btPw4Ho",
-    "unsubscribe_mailto": "mailto:leave-TXULNYEHHCSETPKD2TLMM7OOJU.60272@leave.mastercard-email.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   }
 ]
