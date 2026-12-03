@@ -1086,15 +1086,30 @@ def _add_video_to_best_playlist(youtube, video_id: str, song_data: dict, channel
         return ""
 
 
-def _post_pinned_style_comment(youtube, video_id: str, song_data: dict, is_short: bool, related_url: str = ""):
-    """Pubblica un commento guida/domanda sul video (con link correlato se disponibile) senza bloccare l'upload."""
+def _build_pinned_launch_comment(song_data: dict, is_short: bool, related_url: str = "", smart_link_base: str | None = None) -> str:
+    """Genera il commento pinnato al lancio con /go/<slug>?utm_source=yt_pin + domanda secca per Golden Hour."""
     title = str(song_data.get("display_title") or "questo brano").strip()
+    slug = str(song_data.get("slug") or "").strip()
+    if not slug:
+        slug = re.sub(r"[\s-]+", "_", re.sub(r"[^a-zA-Z0-9\s_-]", "", title)).strip("_").lower()[:64]
+    base = (
+        smart_link_base
+        if smart_link_base is not None
+        else os.environ.get("SMART_LINK_BASE_URL", "https://music-creation-psi.vercel.app")
+    ).strip().rstrip("/")
+    pin_link = f"{base}/go/{slug}?utm_source=yt_pin" if (base and slug) else related_url
+
     if is_short and related_url:
-        comment_text = f"🎶 Ti piace {title}? Ascolta la versione completa qui: {related_url} — che voto gli dai da 1 a 10?"
-    elif related_url:
-        comment_text = f"🔥 {title} — hai già visto la clip Short qui? {related_url} Scrivi nei commenti quale traccia vuoi vedere dopo!"
-    else:
-        comment_text = f"🔥 {title} — che voto gli dai da 1 a 10? Scrivi nei commenti quale brano o lingua vorresti ascoltare prossimamente!"
+        extra = f" | Spotify & YT: {pin_link}" if (pin_link and pin_link != related_url) else ""
+        return f"🔥 Ti piace {title}? Versione completa: {related_url}{extra} — la preferisci normale o Slowed + Reverb? 👇"
+    if pin_link:
+        return f"🔥 {title} è OUT! Ascoltala su Spotify & YouTube: {pin_link} — da 1 a 10 quanto spacca il drop? 👇"
+    return f"🔥 {title} — da 1 a 10 quanto spacca il drop? Scrivi nei commenti quale traccia o lingua vuoi dopo! 👇"
+
+
+def _post_pinned_style_comment(youtube, video_id: str, song_data: dict, is_short: bool, related_url: str = ""):
+    """Pubblica subito al lancio il commento guida/CTA (con /go/<slug>?utm_source=yt_pin) senza bloccare l'upload."""
+    comment_text = _build_pinned_launch_comment(song_data, is_short=is_short, related_url=related_url)
 
     try:
         youtube.commentThreads().insert(

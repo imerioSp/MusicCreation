@@ -31,7 +31,17 @@ MARKET_TIMEZONES = {
     "ro": "Europe/Bucharest",
     "english": "America/New_York",
     "en": "America/New_York",
+    "global": "America/New_York",
+    "us": "America/New_York",
+    "usa": "America/New_York",
     "uk": "Europe/London",
+}
+
+# Finestre di picco dedicate per mercato (ore locali del mercato target)
+MARKET_PEAK_SLOTS = {
+    "italian": [(19, 0), (20, 30), (13, 0)],          # 13:00-14:00 o 19:00-20:30 CET
+    "english_global": [(17, 0), (19, 0), (21, 0)],    # 17:00-21:00 EST (= 23:00-03:00 CET)
+    "spanish": [(20, 0), (21, 30), (22, 30)],         # 20:00-23:00 CET (pomeriggio LATAM + sera Spagna)
 }
 
 # Giorni migliori di default (0=Lun, 1=Mar, 2=Mer, 3=Gio, 4=Ven, 5=Sab, 6=Dom) ordinati per priorita
@@ -95,6 +105,73 @@ def resolve_timezone(market: str):
         return ZoneInfo(tz_name)
     except ZoneInfoNotFoundError:
         return timezone(timedelta(hours=1), name="CET")
+
+
+def resolve_market_bucket(market: str) -> str:
+    words = set(re.findall(r"[a-z]+", str(market or "Italian").lower()))
+    if words & {"english", "en", "global", "us", "usa"}:
+        return "english_global"
+    if words & {"spanish", "es", "latam"}:
+        return "spanish"
+    return "italian"
+
+
+def get_market_peak_slots(market: str, platform: str = "youtube") -> list[tuple[int, int]]:
+    bucket = resolve_market_bucket(market)
+    return list(MARKET_PEAK_SLOTS.get(bucket, MARKET_PEAK_SLOTS["italian"]))
+
+
+def compute_release_day_sync_schedule(
+    artist: str = "spim ai project",
+    market: str = "Italian",
+    now_utc: datetime | None = None,
+    booked_by_platform: dict[str, list[datetime]] | None = None,
+    min_gap_hours: float = 24.0,
+) -> dict[str, dict[str, str]]:
+    """
+    Sincronia cross-platform nel giorno di release:
+    - Mantiene gap >= 24h da altri brani gia programmati sullo stesso canale.
+    - Concentra YT 16:9, YT Short, TikTok, Instagram Reel e Threads dello STESSO brano
+      nella stessa giornata di uscita per massimizzare il picco di ricerche su Spotify.
+    - Calcola anche gli slot Content Waterfall a Giorno +3 e Giorno +7.
+    """
+    now_utc = now_utc or datetime.now(timezone.utc)
+    tz = resolve_timezone(market)
+    booked_map = booked_by_platform or {}
+    all_other_tracks_utc: list[datetime] = []
+    for dts in booked_map.values():
+        for dt in dts or []:
+            if dt:
+                all_other_tracks_utc.append(dt.astimezone(timezone.utc))
+
+    anchor_iso, anchor_lbl = compute_best_schedule(
+        "youtube",
+        artist=artist,
+        market=market,
+        now_utc=now_utc,
+        booked_datetimes_utc=all_other_tracks_utc,
+        min_gap_hours=min_gap_hours,
+        search_days=21,
+    )
+    anchor_dt = parse_utc_iso(anchor_iso) or (now_utc + timedelta(hours=2))
+    day_names = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
+
+    def _fmt(dt_u: datetime) -> dict[str, str]:
+        loc = dt_u.astimezone(tz)
+        return {
+            "iso_utc": dt_u.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "label": f"{day_names[loc.weekday()]} {loc.strftime('%d/%m %H:%M %Z')}",
+        }
+
+    return {
+        "youtube": {"iso_utc": anchor_iso, "label": anchor_lbl},
+        "youtube_short": _fmt(anchor_dt + timedelta(minutes=15)),
+        "tiktok": _fmt(anchor_dt + timedelta(minutes=30)),
+        "instagram": _fmt(anchor_dt + timedelta(minutes=45)),
+        "threads": _fmt(anchor_dt + timedelta(minutes=60)),
+        "waterfall_day3": _fmt(anchor_dt + timedelta(days=3)),
+        "waterfall_day7": _fmt(anchor_dt + timedelta(days=7)),
+    }
 
 
 def parse_utc_iso(iso_str: str) -> datetime | None:
@@ -485,7 +562,11 @@ def compute_best_schedule(
     for day_offset in range(0, max(1, search_days)):
         day_date = (earliest_local + timedelta(days=day_offset)).date()
         is_weekend = day_date.weekday() >= 5
-        slots = list(plat_cfg["weekend" if is_weekend else "weekday"])
+        mkt_bucket = resolve_market_bucket(market)
+        if mkt_bucket in ("english_global", "spanish"):
+            slots = get_market_peak_slots(market, plat_key)
+        else:
+            slots = list(plat_cfg["weekend" if is_weekend else "weekday"])
 
         dyn_slots = []
         minute = _default_minute_for_platform(plat_key)
