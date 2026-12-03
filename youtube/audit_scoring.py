@@ -110,9 +110,14 @@ def detect_language_mismatch(v: dict) -> Optional[str]:
 
 def is_sleeping_gem(v: dict) -> bool:
     """Video/Short con buon engagement (>=4% su >=30 views) ma bassa trazione giornaliera (<5 views/gg)."""
-    views = int(v.get("views") or 0)
-    eng = float(v.get("engagement_rate") or 0.0)
-    vpd = float(v.get("views_per_day") or 0.0)
+    if not isinstance(v, dict):
+        return False
+    try:
+        views = int(v.get("views") or 0)
+        eng = float(v.get("engagement_rate") or 0.0)
+        vpd = float(v.get("views_per_day") or 0.0)
+    except (TypeError, ValueError):
+        return False
     return views >= 30 and eng >= 0.04 and 0.0 < vpd < 5.0
 
 
@@ -165,16 +170,25 @@ def annotate_catalog_diagnostics(catalog: List[dict]) -> dict:
 
 
 def opportunity_score(v):
-    """Priorità di intervento SEO: video privati e metadati deboli valgono di più."""
+    """Priorità di intervento SEO: video privati e metadati deboli valgono di più.
+
+    Accetta cataloghi parziali/sintetici: i campi mancanti o non numerici non
+    devono sollevare ``KeyError``/``TypeError`` durante la prioritizzazione.
+    """
+    if not isinstance(v, dict):
+        return -1
     privacy = str(v.get("privacy_status") or "public").lower()
     if privacy not in ("public", "private"):
         return -1
     score = 500.0 if privacy == "private" else 0.0
     if privacy == "private" and (v.get("auto_scheduled_label") or v.get("publish_at")):
         score += 50.0
-    desc = v.get("description", "")
+    desc = str(v.get("description") or "")
     hashtags_count = len(re.findall(r"#\w+", desc))
-    if len(v["tags"]) < 5:
+    tags = v.get("tags") or []
+    if not isinstance(tags, list):
+        tags = [tags]
+    if len(tags) < 5:
         score += 25
     if len(desc) < 150:
         score += 25
@@ -182,15 +196,20 @@ def opportunity_score(v):
         score += 15
     if "http" not in desc.lower():
         score += 10
-    if v["category_id"] != "10":
+    if str(v.get("category_id") or "") != "10":
         score += 20
-    if not v["default_language"] or not v["default_audio_language"]:
+    if not v.get("default_language") or not v.get("default_audio_language"):
         score += 15
-    if len(v["title"]) < 20 or len(v["title"]) > 75:
+    title = str(v.get("title") or "")
+    if len(title) < 20 or len(title) > 75:
         score += 15
-    if 100 <= v["views"] <= 50000:
+    try:
+        views = int(v.get("views") or 0)
+    except (TypeError, ValueError):
+        views = 0
+    if 100 <= views <= 50000:
         score += 15
-    if not v["is_short"]:
+    if not v.get("is_short"):
         score += 10
     if _has_unwanted_parenthetical_cues(desc):
         score += 12

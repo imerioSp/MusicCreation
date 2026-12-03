@@ -17,8 +17,12 @@ PREVIEWS_DIR = "yt_audit_previews"
 
 
 def days_since(iso_str):
+    if not iso_str:
+        return 30.0
     try:
-        dt = datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(str(iso_str).strip().replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
         return max(1.0, (datetime.now(timezone.utc) - dt).total_seconds() / 86400.0)
     except Exception:
         return 30.0

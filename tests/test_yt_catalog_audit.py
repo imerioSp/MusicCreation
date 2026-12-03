@@ -35,6 +35,12 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertEqual(yca.parse_iso_duration_seconds("P1DT2H3M4S"), 93784)
         self.assertEqual(yca.parse_iso_duration_seconds(""), 0)
 
+    def test_days_since_handles_naive_iso_and_missing_values(self):
+        naive = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=2)).isoformat()
+        self.assertAlmostEqual(yac.days_since(naive), 2.0, delta=0.1)
+        self.assertEqual(yac.days_since(""), 30.0)
+        self.assertEqual(yac.days_since("not-a-date"), 30.0)
+
     def test_opportunity_score_prioritizes_unoptimized_public_videos(self):
         private_vid = {
             "privacy_status": "private",

@@ -378,6 +378,15 @@ class TestYoutubeAuditScoring(unittest.TestCase):
         self.assertTrue(any(f.startswith("cannibalization") for f in catalog[1]["diagnostic_flags"]))
         self.assertFalse(any(f.startswith("cannibalization") for f in catalog[0]["diagnostic_flags"]))
 
+    def test_opportunity_score_tolerates_sparse_and_invalid_fields(self):
+        sparse = {"privacy_status": "public"}
+        self.assertGreaterEqual(audit_scoring.opportunity_score(sparse), 0)
+        self.assertEqual(
+            audit_scoring.opportunity_score({"privacy_status": "public", "views": "many", "tags": None}),
+            audit_scoring.opportunity_score({"privacy_status": "public", "views": 0, "tags": []}),
+        )
+        self.assertEqual(audit_scoring.opportunity_score(None), -1)
+
     def test_opportunity_score_prioritizes_private_and_rejects_unlisted(self):
         base = {
             "privacy_status": "public", "tags": [], "description": "", "category_id": "22",
@@ -438,6 +447,9 @@ class TestDomainPackageStructure(unittest.TestCase):
                 "parse_unsubscribe_headers", "extract_body_and_attachments",
                 "split_telegram_chunks", "collect_unsubscribe_candidates",
                 "_find_pdf_for_billing_item",
+            },
+            "yt_catalog_apply.py": {
+                "_format_mm_ss", "strip_parenthetical_cues",
             },
             "yt_catalog_audit.py": {
                 "parse_iso_duration_seconds", "sanitize_rules", "strip_parenthetical_cues",

@@ -16,7 +16,6 @@ import audit_cooldown
 
 import html
 import os
-import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -28,6 +27,7 @@ import smart_scheduler
 import yt_audit_common as yac
 from core_utils import atomic_write_json, clip_text, load_json_safe
 from state_paths import state_path
+from youtube.audit_scoring import parse_iso_duration_seconds
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -36,15 +36,7 @@ QUEUE_FILE = state_path("scheduled_posts_queue.json")
 MARKET = os.environ.get("SCHEDULE_MARKET", "Italian").strip() or "Italian"
 MIN_GAP_HOURS = float(os.environ.get("SCHEDULE_MIN_GAP_HOURS", "24.0"))
 
-_ISO_DUR_RE = re.compile(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
 _DAY_NAMES = ("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom")
-
-
-def _parse_iso_duration_seconds(raw: str) -> int:
-    m = _ISO_DUR_RE.match(str(raw or "").strip())
-    if not m:
-        return 0
-    return int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
 
 
 def format_local_slot(dt_utc: datetime, tz) -> str:
@@ -192,7 +184,7 @@ def collect_youtube_scheduled_items(now_utc: datetime, tz) -> list[dict[str, Any
                     snip = v.get("snippet") or {}
                     title = str(snip.get("title") or v["id"]).strip()
                     desc = str(snip.get("description") or "")
-                    dur_s = _parse_iso_duration_seconds((v.get("contentDetails") or {}).get("duration", ""))
+                    dur_s = parse_iso_duration_seconds((v.get("contentDetails") or {}).get("duration", ""))
                     is_short = dur_s <= 60 or "#shorts" in title.lower() or "#shorts" in desc.lower()
                     vid = v["id"]
                     items.append({
