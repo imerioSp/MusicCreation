@@ -1574,15 +1574,15 @@
   },
   {
     "id": "u_1796326720_7",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796326720,
     "account": "imerio.spagnuolo@gmail.com",
     "sender_name": "RIU Class",
     "sender_email": "newsletter@communication.riuclass.com",
     "sample_subject": "💥 Cyber Week con fino al -30%* esclusivo!",
     "reason": "Promo viaggi Cyber Week.",
-    "unsubscribe_url": "https://click.communication.riuclass.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDMzNjciLCJzIjoiNTE0NjA4NDUiLCJsaWQiOiI0NiIsImoiOiI0MjY0OTIiLCJqYiI6IjEyNSIsImQiOiI1MTAwMTAifQ.Jtfd5t5X0F-xL0GqMsm12RTku_ju_7g6coutjoSJpAo",
-    "unsubscribe_mailto": "mailto:leave-3CDXHLNUQCJETCWXO3LS5XDYUA.510010@leave.communication.riuclass.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
