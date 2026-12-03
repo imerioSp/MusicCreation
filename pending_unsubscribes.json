@@ -1340,15 +1340,15 @@
   },
   {
     "id": "u_1796284983_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796284983,
     "account": "imerio91@gmail.com",
     "sender_name": "Flying Blue",
     "sender_email": "flyingbluecrm@info-flyingblue.com",
     "sample_subject": "Un’offerta natalizia solo per lei",
     "reason": "Loyalty program promo (offerta natalizia), non essenziale",
-    "unsubscribe_url": "https://click.airfranceklm.flyingblue.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDU5OTciLCJzIjoiNDk4NjA3OSIsImxpZCI6IjE2NyIsImoiOiIxMTkxNjgiLCJqYiI6IjIyNDE2IiwiZCI6IjUxMDAwOSJ9.UagOF75NvvelvmNJ1Hi5_XXuMbOLcrTUJ-ppJehmazQ",
-    "unsubscribe_mailto": "mailto:leave-WORKAY3ZEA6ETJUOWAQUCZMBYY.510009@leave.airfranceklm.flyingblue.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
