@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T03:23:19.583393+00:00",
+  "updated_at": "2026-12-03T03:24:32.451117+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -18,13 +18,13 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/big-pickle",
-      "runs": 15,
-      "ok_runs": 11,
+      "runs": 16,
+      "ok_runs": 12,
       "schema_failures": 0,
       "quality_rejections": 4,
-      "avg_quality": 49.1,
-      "avg_latency_s": 222.29,
-      "last_used_at": "2026-12-03T03:23:19.583393+00:00",
+      "avg_quality": 62.7,
+      "avg_latency_s": 167.59,
+      "last_used_at": "2026-12-03T03:24:32.451117+00:00",
       "last_error_at": "2026-12-02T16:39:58.255174+00:00"
     },
     "code_review|opencode_free|opencode/deepseek-v4.1-flash-free": {
@@ -256,13 +256,13 @@
       "task_kind": "code_review",
       "prompt_profile": "compact_stealth",
       "model_id": "opencode/big-pickle",
-      "runs": 15,
-      "avg_quality": 49.1,
+      "runs": 16,
+      "avg_quality": 62.7,
       "schema_failures": 0,
       "low_quality_runs": 4,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T03:23:19.583393+00:00",
+      "last_used_at": "2026-12-03T03:24:32.451117+00:00",
       "last_issues": []
     },
     "code_review|compact_stealth|opencode/flint-40b-free": {
@@ -1984,6 +1984,21 @@
       "ok": true,
       "quality_score": 88.0,
       "latency_s": 232.7,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T03:24:32.451117+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/big-pickle",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 88.0,
+      "latency_s": 66.0,
       "issues": [],
       "fallback_from": ""
     }

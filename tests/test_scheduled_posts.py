@@ -17,6 +17,7 @@ import scheduled_posts_apply as spa
 import scheduled_posts_audit as saud
 from api import command_usage as cu
 from api import webhook as wh
+from youtube.audit_scoring import parse_iso_duration_seconds as shared_parse_iso_duration_seconds
 
 
 class TestScheduledPostsCommand(unittest.TestCase):
@@ -181,6 +182,20 @@ class TestScheduledPostsCommand(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("apply_scheduled_reschedule.yml/dispatches", mock_post.call_args.args[0])
         self.assertEqual(mock_post.call_args.kwargs["json"]["inputs"], {"item_id": "sp_1_01"})
+
+
+class TestScheduledAuditIsoDuration(unittest.TestCase):
+    def test_uses_shared_parser_with_days_and_optional_components(self):
+        self.assertIs(saud.parse_iso_duration_seconds, shared_parse_iso_duration_seconds)
+        self.assertEqual(saud.parse_iso_duration_seconds("P1DT2H3M4S"), 93784)
+        self.assertEqual(saud.parse_iso_duration_seconds("PT45S"), 45)
+        self.assertEqual(saud.parse_iso_duration_seconds("P1D"), 86400)
+        self.assertEqual(saud.parse_iso_duration_seconds("nope"), 0)
+        self.assertEqual(saud.parse_iso_duration_seconds(""), 0)
+
+    def test_local_parser_and_regex_were_removed(self):
+        self.assertFalse(hasattr(saud, "_parse_iso_duration_seconds"))
+        self.assertFalse(hasattr(saud, "_ISO_DUR_RE"))
 
 
 if __name__ == "__main__":
