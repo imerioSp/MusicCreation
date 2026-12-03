@@ -35,8 +35,8 @@ def send_reply_to_platform(rec: dict) -> str:
     # Instagram / TikTok via Buffer
     tok_spim = os.environ.get("BUFFER_API_TOKEN", "").strip()
     tok_itphonk = os.environ.get("BUFFER_API_ITPHONK", "").strip()
-    nb.BUFFER_API_TOKEN = tok_itphonk if rec.get("channel") == "itphonk" else tok_spim
-    if not nb.BUFFER_API_TOKEN:
+    active_token = tok_itphonk if rec.get("channel") == "itphonk" else tok_spim
+    if not active_token:
         raise RuntimeError("Token Buffer mancante.")
 
     mutation = """
@@ -53,17 +53,18 @@ def send_reply_to_platform(rec: dict) -> str:
       }
     }
     """
-    res = nb.buffer_graphql(
-        mutation,
-        {
-            "input": {
-                "postId": rec.get("post_id", ""),
-                "parentCommentId": rec.get("raw_comment_id", ""),
-                "text": text[:400],
-            }
-        },
-        retries=2,
-    )
+    with nb.use_buffer_token(active_token):
+        res = nb.buffer_graphql(
+            mutation,
+            {
+                "input": {
+                    "postId": rec.get("post_id", ""),
+                    "parentCommentId": rec.get("raw_comment_id", ""),
+                    "text": text[:400],
+                }
+            },
+            retries=2,
+        )
     err = (res.get("createComment") or {}).get("message")
     if err:
         raise RuntimeError(f"Buffer reply non supportata o errore: {err}")

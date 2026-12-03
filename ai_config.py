@@ -7,6 +7,46 @@ try:
 except ImportError:
     types = None
 
+try:
+    from google import genai as _genai_mod
+except ImportError:
+    _genai_mod = None
+
+_GENAI_CLIENTS: dict[tuple[str, str], object] = {}
+
+
+def clear_genai_client_cache() -> None:
+    _GENAI_CLIENTS.clear()
+
+
+def get_genai_client(*, api_version: str | None = None, api_key: str | None = None):
+    """Restituisce un genai.Client lazy e cachato per (api_key, api_version) senza side effect all'import."""
+    key = str(api_key if api_key is not None else os.environ.get("GOOGLE_API_KEY", "")).strip()
+    if not key or _genai_mod is None:
+        return None
+    ver = str(api_version or "").strip()
+    client_cls = getattr(_genai_mod, "Client", None)
+    if client_cls is None:
+        return None
+    is_mock_cls = (
+        str(getattr(client_cls, "__module__", "")).startswith("unittest.mock")
+        or hasattr(client_cls, "assert_called")
+    )
+    use_cache = (not is_mock_cls) and (os.environ.get("TESTING", "").strip() != "1")
+    cache_key = (key, ver)
+    if use_cache:
+        cached = _GENAI_CLIENTS.get(cache_key)
+        if cached is not None:
+            return cached
+    kwargs = {"api_key": key}
+    if ver:
+        kwargs["http_options"] = {"api_version": ver}
+    cli = client_cls(**kwargs)
+    if use_cache:
+        _GENAI_CLIENTS[cache_key] = cli
+    return cli
+
+
 TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
 LITE_MODEL = os.environ.get("GEMINI_LITE_MODEL", "gemini-2.5-flash-lite").strip() or "gemini-2.5-flash-lite"
 

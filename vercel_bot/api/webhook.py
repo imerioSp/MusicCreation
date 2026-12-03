@@ -200,7 +200,7 @@ def trigger_autonomous_translation_workflow(idea):
             "idea_id": str(idea.get("id", "")),
         },
     }
-    r = requests.post(TRANSLATE_DISPATCH_URL, headers=GH_HEADERS, json=payload, timeout=10)
+    r = _http_post(TRANSLATE_DISPATCH_URL, headers=_gh_headers(), json=payload, timeout=10)
     return r.status_code == 204, artist_name
 
 

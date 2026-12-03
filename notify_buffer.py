@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 import re
@@ -25,9 +27,39 @@ SPAM_HASHTAGS = {
 }
 
 
-def buffer_graphql(query: str, variables: dict | None = None, retries: int = 3) -> dict:
+_BUFFER_TOKEN_CTX: ContextVar[str | None] = ContextVar("buffer_api_token", default=None)
+
+
+def get_active_buffer_token(api_token: str | None = None) -> str:
+    explicit = str(api_token or "").strip()
+    if explicit:
+        return explicit
+    ctx_tok = _BUFFER_TOKEN_CTX.get()
+    if ctx_tok is not None and str(ctx_tok).strip():
+        return str(ctx_tok).strip()
+    return str(BUFFER_API_TOKEN or "").strip()
+
+
+@contextmanager
+def use_buffer_token(token: str):
+    """Imposta il token Buffer nel contesto corrente (thread/async-safe) con reset garantito."""
+    handle = _BUFFER_TOKEN_CTX.set(str(token or "").strip())
+    try:
+        yield
+    finally:
+        _BUFFER_TOKEN_CTX.reset(handle)
+
+
+def buffer_graphql(
+    query: str,
+    variables: dict | None = None,
+    retries: int = 3,
+    *,
+    api_token: str | None = None,
+) -> dict:
+    active_token = get_active_buffer_token(api_token)
     headers = {
-        "Authorization": f"Bearer {BUFFER_API_TOKEN}",
+        "Authorization": f"Bearer {active_token}",
         "Content-Type": "application/json",
     }
     payload = {"query": query}
@@ -489,118 +521,117 @@ def main():
         print(f"⚠️ {missing} non configurato per {ARTIST}, salto pubblicazione su Buffer.")
         return
 
-    global BUFFER_API_TOKEN
-    BUFFER_API_TOKEN = active_token
+    with use_buffer_token(active_token):
 
-    channels = get_buffer_channels()
-    target_services = {"instagram", "threads", "tiktok"}
-    selected = [c for c in channels if str(c.get("service", "")).lower() in target_services]
-    if not selected:
-        print("⚠️ Nessun canale Instagram/Threads/TikTok trovato su Buffer.")
-        return
+        channels = get_buffer_channels()
+        target_services = {"instagram", "threads", "tiktok"}
+        selected = [c for c in channels if str(c.get("service", "")).lower() in target_services]
+        if not selected:
+            print("⚠️ Nessun canale Instagram/Threads/TikTok trovato su Buffer.")
+            return
 
-    files = get_drive_files(FOLDER_NAME)
-    short_file = find_drive_file(files, ("short_18s", "tiktok", "9x16"), (".mp4", ".mov"))
-    clip_b_file = find_drive_file(files, ("short_clipb", "clipb_18s"), (".mp4", ".mov"), allow_fallback=False)
-    if clip_b_file and short_file and clip_b_file.get("ID") == short_file.get("ID"):
-        clip_b_file = None
-    cover_file = find_drive_file(files, ("cover", "thumb_9x16"), (".jpg", ".jpeg", ".png"))
+        files = get_drive_files(FOLDER_NAME)
+        short_file = find_drive_file(files, ("short_18s", "tiktok", "9x16"), (".mp4", ".mov"))
+        clip_b_file = find_drive_file(files, ("short_clipb", "clipb_18s"), (".mp4", ".mov"), allow_fallback=False)
+        if clip_b_file and short_file and clip_b_file.get("ID") == short_file.get("ID"):
+            clip_b_file = None
+        cover_file = find_drive_file(files, ("cover", "thumb_9x16"), (".jpg", ".jpeg", ".png"))
 
-    video_url = drive_direct_url(FOLDER_NAME, short_file) if short_file else ""
-    clip_b_url = drive_direct_url(FOLDER_NAME, clip_b_file) if clip_b_file else ""
-    image_url = drive_direct_url(FOLDER_NAME, cover_file) if cover_file else ""
-    yt_url = get_youtube_url()
+        video_url = drive_direct_url(FOLDER_NAME, short_file) if short_file else ""
+        clip_b_url = drive_direct_url(FOLDER_NAME, clip_b_file) if clip_b_file else ""
+        image_url = drive_direct_url(FOLDER_NAME, cover_file) if cover_file else ""
+        yt_url = get_youtube_url()
 
-    title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
-    copies = load_social_copies(title, yt_url=yt_url)
+        title = SONG_NAME.replace("_", " ").strip().title() if SONG_NAME else FOLDER_NAME
+        copies = load_social_copies(title, yt_url=yt_url)
 
-    # Legge l'orario di pubblicazione YouTube per sincronizzare Threads/social (zero link a video privati)
-    sched_info = {}
-    sched_path = Path("output/schedule_info.json")
-    if sched_path.is_file():
-        try:
-            sched_info = json.loads(sched_path.read_text(encoding="utf-8"))
-        except Exception:
-            sched_info = {}
-    market = sched_info.get("market") or os.environ.get("MARKET", "Italian")
-    yt_pub_dt = None
-    if sched_info.get("youtube_publish_at"):
-        try:
-            yt_pub_dt = datetime.fromisoformat(sched_info["youtube_publish_at"].replace("Z", "+00:00"))
-        except ValueError:
-            yt_pub_dt = None
+        # Legge l'orario di pubblicazione YouTube per sincronizzare Threads/social (zero link a video privati)
+        sched_info = {}
+        sched_path = Path("output/schedule_info.json")
+        if sched_path.is_file():
+            try:
+                sched_info = json.loads(sched_path.read_text(encoding="utf-8"))
+            except Exception:
+                sched_info = {}
+        market = sched_info.get("market") or os.environ.get("MARKET", "Italian")
+        yt_pub_dt = None
+        if sched_info.get("youtube_publish_at"):
+            try:
+                yt_pub_dt = datetime.fromisoformat(sched_info["youtube_publish_at"].replace("Z", "+00:00"))
+            except ValueError:
+                yt_pub_dt = None
 
-    outcomes = []
-    for ch in selected:
-        svc = str(ch.get("service", "")).lower()
-        ch_id = ch["id"]
-        ch_name = ch.get("name", svc)
+        outcomes = []
+        for ch in selected:
+            svc = str(ch.get("service", "")).lower()
+            ch_id = ch["id"]
+            ch_name = ch.get("name", svc)
 
-        if svc in ("instagram", "tiktok") and not video_url:
-            print(f"⚠️ Nessun video verticale trovato su Drive per {svc}, salto.")
-            outcomes.append(f"⚠️ {svc} (no video)")
-            continue
+            if svc in ("instagram", "tiktok") and not video_url:
+                print(f"⚠️ Nessun video verticale trovato su Drive per {svc}, salto.")
+                outcomes.append(f"⚠️ {svc} (no video)")
+                continue
 
-        booked_ch = get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch_id)
-        if booked_ch:
-            print(f"-> Backlog Buffer ({svc}): {len(booked_ch)} post gia programmati.")
-        not_before = (yt_pub_dt + timedelta(minutes=15)) if (svc == "threads" and yt_pub_dt) else yt_pub_dt
-        due_utc, due_lbl = smart_scheduler.compute_best_schedule(
-            svc,
-            artist=ARTIST,
-            market=market,
-            not_before_utc=not_before,
-            booked_datetimes_utc=booked_ch,
-        )
-        text = copies.get(svc, copies["tiktok"])
-        ig_audio_id = ""
-        if svc == "instagram" and video_url:
-            matched_audio = find_confident_instagram_audio(ch_id, title, ARTIST)
-            if matched_audio:
-                ig_audio_id = str(matched_audio.get("id") or "")
-                print(f"🎵 Audio Instagram agganciato con certezza: {matched_audio.get('title')} ({matched_audio.get('displayArtist') or matched_audio.get('creatorUsername')})")
-        result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url, audio_id=ig_audio_id, due_at=due_utc)
-        if result.get("message"):
-            print(f"❌ Buffer ({svc} - {ch_name}): {result['message']}")
-            outcomes.append(f"❌ {svc}")
-        else:
-            post_id = result.get("post", {}).get("id", "ok")
-            print(f"✅ Buffer ({svc} - {ch_name}): programmato per {due_lbl} ({post_id})")
-            outcomes.append(f"✅ {svc} ({due_lbl})")
-
-            # 2a Clip 9:16 (Clip B) distanziata di +4 giorni su Instagram Reels & TikTok
-            if clip_b_url and svc in ("instagram", "tiktok"):
-                try:
-                    clip_a_dt = smart_scheduler.parse_utc_iso(due_utc) or datetime.now(timezone.utc)
-                    cb_due_utc, cb_due_lbl = smart_scheduler.compute_best_schedule(
-                        svc,
-                        artist=ARTIST,
-                        market=market,
-                        not_before_utc=clip_a_dt + timedelta(days=4),
-                        booked_datetimes_utc=[clip_a_dt],
-                        min_gap_hours=24.0,
-                        search_days=30,
-                    )
-                    cb_text = build_clip_b_copy(text, svc, title, ARTIST)
-                    cb_res = create_buffer_post(ch_id, svc, cb_text, video_url=clip_b_url, due_at=cb_due_utc)
-                    if cb_res.get("message"):
-                        print(f"[!] Buffer Clip B ({svc}): {cb_res['message']}")
-                    else:
-                        print(f"✅ Buffer Clip B ({svc} - {ch_name}): programmata per {cb_due_lbl}")
-                        outcomes.append(f"✅ {svc} Pt.2 ({cb_due_lbl})")
-                except Exception as cb_buf_err:
-                    print(f"[!] Errore programmazione Clip B su Buffer ({svc}): {cb_buf_err}")
-
-    if outcomes and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
-        summary = f"📣 Buffer ({ARTIST} — Smart Schedule): " + " | ".join(outcomes)
-        try:
-            requests.post(
-                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                json={"chat_id": TELEGRAM_CHAT_ID, "text": summary},
-                timeout=10,
+            booked_ch = get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch_id)
+            if booked_ch:
+                print(f"-> Backlog Buffer ({svc}): {len(booked_ch)} post gia programmati.")
+            not_before = (yt_pub_dt + timedelta(minutes=15)) if (svc == "threads" and yt_pub_dt) else yt_pub_dt
+            due_utc, due_lbl = smart_scheduler.compute_best_schedule(
+                svc,
+                artist=ARTIST,
+                market=market,
+                not_before_utc=not_before,
+                booked_datetimes_utc=booked_ch,
             )
-        except Exception as e:
-            print(f"⚠️ Errore notifica Telegram Buffer: {e}")
+            text = copies.get(svc, copies["tiktok"])
+            ig_audio_id = ""
+            if svc == "instagram" and video_url:
+                matched_audio = find_confident_instagram_audio(ch_id, title, ARTIST)
+                if matched_audio:
+                    ig_audio_id = str(matched_audio.get("id") or "")
+                    print(f"🎵 Audio Instagram agganciato con certezza: {matched_audio.get('title')} ({matched_audio.get('displayArtist') or matched_audio.get('creatorUsername')})")
+            result = create_buffer_post(ch_id, svc, text, video_url=video_url, image_url=image_url, audio_id=ig_audio_id, due_at=due_utc)
+            if result.get("message"):
+                print(f"❌ Buffer ({svc} - {ch_name}): {result['message']}")
+                outcomes.append(f"❌ {svc}")
+            else:
+                post_id = result.get("post", {}).get("id", "ok")
+                print(f"✅ Buffer ({svc} - {ch_name}): programmato per {due_lbl} ({post_id})")
+                outcomes.append(f"✅ {svc} ({due_lbl})")
+
+                # 2a Clip 9:16 (Clip B) distanziata di +4 giorni su Instagram Reels & TikTok
+                if clip_b_url and svc in ("instagram", "tiktok"):
+                    try:
+                        clip_a_dt = smart_scheduler.parse_utc_iso(due_utc) or datetime.now(timezone.utc)
+                        cb_due_utc, cb_due_lbl = smart_scheduler.compute_best_schedule(
+                            svc,
+                            artist=ARTIST,
+                            market=market,
+                            not_before_utc=clip_a_dt + timedelta(days=4),
+                            booked_datetimes_utc=[clip_a_dt],
+                            min_gap_hours=24.0,
+                            search_days=30,
+                        )
+                        cb_text = build_clip_b_copy(text, svc, title, ARTIST)
+                        cb_res = create_buffer_post(ch_id, svc, cb_text, video_url=clip_b_url, due_at=cb_due_utc)
+                        if cb_res.get("message"):
+                            print(f"[!] Buffer Clip B ({svc}): {cb_res['message']}")
+                        else:
+                            print(f"✅ Buffer Clip B ({svc} - {ch_name}): programmata per {cb_due_lbl}")
+                            outcomes.append(f"✅ {svc} Pt.2 ({cb_due_lbl})")
+                    except Exception as cb_buf_err:
+                        print(f"[!] Errore programmazione Clip B su Buffer ({svc}): {cb_buf_err}")
+
+        if outcomes and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+            summary = f"📣 Buffer ({ARTIST} — Smart Schedule): " + " | ".join(outcomes)
+            try:
+                requests.post(
+                    f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                    json={"chat_id": TELEGRAM_CHAT_ID, "text": summary},
+                    timeout=10,
+                )
+            except Exception as e:
+                print(f"⚠️ Errore notifica Telegram Buffer: {e}")
 
 
 if __name__ == "__main__":

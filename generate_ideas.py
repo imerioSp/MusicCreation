@@ -16,13 +16,13 @@ import ai_config
 import prompt_registry
 from ai.retry import call_with_retry
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 HISTORY_FILE = state_path("history.json")
 PROMPTS_FILE = state_path("prompts.json")
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = ai_config.get_genai_client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 _USAGE = RunUsageTracker("generate_ideas.py")
 
 

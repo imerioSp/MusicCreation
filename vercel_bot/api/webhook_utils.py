@@ -21,23 +21,30 @@ def is_translation_idea(idea):
 
 
 def _decode_github_contents_payload(data: dict, *, http_get, gh_headers) -> str:
-    """Decodifica il contenuto base64 da Contents API con fallback automatico a Git Blobs API se > 1 MB."""
-    raw_content = data.get("content") or ""
+    """Decodifica il contenuto base64 da Contents API con fallback non-ricorsivo a Git Blobs API se > 1 MB."""
+    raw_content = str(data.get("content") or "").strip()
     if raw_content:
         return base64.b64decode(raw_content).decode("utf-8")
+
     headers = gh_headers() if callable(gh_headers) else gh_headers
-    git_url = data.get("git_url") or ""
+    git_url = str(data.get("git_url") or "").strip()
     if git_url:
         br = http_get(git_url, headers=headers, timeout=15)
         br.raise_for_status()
-        bdata = br.json()
-        if bdata.get("content"):
-            return _decode_github_contents_payload(bdata, http_get=http_get, gh_headers=gh_headers)
-    download_url = data.get("download_url") or ""
+        bdata = br.json() if hasattr(br, "json") else {}
+        blob_content = str((bdata or {}).get("content") or "").strip()
+        if blob_content:
+            encoding = str((bdata or {}).get("encoding") or "base64").strip().lower()
+            if encoding == "base64":
+                return base64.b64decode(blob_content).decode("utf-8")
+            return blob_content
+
+    download_url = str(data.get("download_url") or "").strip()
     if download_url:
         dr = http_get(download_url, headers=headers, timeout=15)
         dr.raise_for_status()
         return dr.text
+
     raise ValueError("GitHub file payload privo di content/git_url/download_url")
 
 

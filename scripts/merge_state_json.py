@@ -19,6 +19,16 @@ AUTO_MERGEABLE_STATE_FILES = {
     "drive_social_proposals.json",
     "drive_social_history.json",
     "translation_quality_history.json",
+    "history.json",
+    "yt_audit_proposals.json",
+    "social_audit_proposals.json",
+    "yt_playlist_proposals.json",
+    "yt_schedule_proposals.json",
+    "pending_emails.json",
+    "pending_unsubscribes.json",
+    "pending_comment_replies.json",
+    "curators_history.json",
+    "curator_blacklist.json",
 }
 
 
@@ -337,6 +347,178 @@ def merge_drive_social_proposals(remote: list | None, local: list | None) -> lis
     return [by_key[k] for k in order][-120:]
 
 
+
+
+def _merge_ranked_records(
+    remote: list | None,
+    local: list | None,
+    *,
+    status_rank: dict[str, int],
+    key_fields: tuple[str, ...] = ("id",),
+    list_union_fields: tuple[str, ...] = (),
+    max_items: int | None = None,
+) -> list:
+    """Unisce due liste JSON di record per chiave, privilegiando lo stato più avanzato e preservando arricchimenti."""
+    r_list = remote if isinstance(remote, list) else []
+    l_list = local if isinstance(local, list) else []
+    by_key: dict[str, dict] = {}
+    order: list[str] = []
+
+    def _rec_key(item: dict) -> str:
+        for kf in key_fields:
+            val = str(item.get(kf) or "").strip()
+            if val:
+                return val
+        return ""
+
+    for item in [*r_list, *l_list]:
+        if not isinstance(item, dict):
+            continue
+        k = _rec_key(item)
+        if not k:
+            continue
+        prev = by_key.get(k)
+        if prev is None:
+            order.append(k)
+            by_key[k] = dict(item)
+            continue
+
+        prev_rank = status_rank.get(str(prev.get("status") or "pending").lower(), 0)
+        new_rank = status_rank.get(str(item.get("status") or "pending").lower(), 0)
+        base, winner = (prev, item) if new_rank >= prev_rank else (item, prev)
+        combined = dict(base)
+        for fk, fv in winner.items():
+            if fv is not None and fv != "" and fv != [] and fv != {}:
+                combined[fk] = fv
+            elif fk not in combined:
+                combined[fk] = fv
+        combined["status"] = winner.get("status", base.get("status"))
+
+        for uf in list_union_fields:
+            u_vals: list = []
+            seen_u: set[str] = set()
+            for src_dict in (prev, item):
+                raw_u = src_dict.get(uf)
+                if isinstance(raw_u, list):
+                    for el in raw_u:
+                        s_el = str(el)
+                        if s_el and s_el not in seen_u:
+                            seen_u.add(s_el)
+                            u_vals.append(el)
+            if u_vals:
+                combined[uf] = u_vals
+        by_key[k] = combined
+
+    out = [by_key[k] for k in order]
+    return out[-max_items:] if (max_items and len(out) > max_items) else out
+
+
+def merge_history(remote: list | None, local: list | None) -> list:
+    return _merge_ranked_records(
+        remote,
+        local,
+        status_rank={
+            "pending": 0,
+            "rejected": 1,
+            "approved": 2,
+            "approved_grok": 2,
+            "approved_auto": 2,
+        },
+        key_fields=("id",),
+        list_union_fields=("youtube_video_ids",),
+    )
+
+
+def merge_yt_audit_proposals(remote: list | None, local: list | None) -> list:
+    return _merge_ranked_records(
+        remote,
+        local,
+        status_rank={
+            "pending": 0,
+            "expired": 1,
+            "ignored": 1,
+            "approved_meta": 2,
+            "approved_thumb": 2,
+            "approved_all": 2,
+            "applied_meta": 3,
+            "applied_thumb": 3,
+            "applied_all": 3,
+        },
+        key_fields=("id",),
+    )
+
+
+def merge_generic_proposals(remote: list | None, local: list | None) -> list:
+    return _merge_ranked_records(
+        remote,
+        local,
+        status_rank={"pending": 0, "expired": 1, "ignored": 1, "error": 1, "approved": 2, "applied": 3},
+        key_fields=("id",),
+    )
+
+
+def merge_pending_mails_or_replies(remote: list | None, local: list | None) -> list:
+    return _merge_ranked_records(
+        remote,
+        local,
+        status_rank={"pending": 0, "approved": 1, "discarded": 2, "sent": 2},
+        key_fields=("id",),
+    )
+
+
+def merge_pending_unsubscribes(remote: list | None, local: list | None) -> list:
+    return _merge_ranked_records(
+        remote,
+        local,
+        status_rank={"pending": 0, "approved": 1, "kept": 2, "manual_link_sent": 2, "unsubscribed": 2},
+        key_fields=("id",),
+    )
+
+
+def merge_curators_history(remote: list | None, local: list | None) -> list:
+    r_list = remote if isinstance(remote, list) else []
+    l_list = local if isinstance(local, list) else []
+    outcome_rank = {"": 0, "other": 1, "rejected": 2, "paid_pitch_scam": 2, "needs_assets": 3, "positive_added": 4}
+    by_k: dict[tuple[str, str], dict] = {}
+    order: list[tuple[str, str]] = []
+    for item in [*r_list, *l_list]:
+        if not isinstance(item, dict):
+            continue
+        email_k = str(item.get("to_email") or item.get("email") or "").strip().lower()
+        ref_k = str(item.get("id") or item.get("timestamp") or item.get("sent_at") or item.get("title") or "").strip()
+        k = (email_k, ref_k)
+        if not email_k and not ref_k:
+            continue
+        if k not in by_k:
+            order.append(k)
+            by_k[k] = dict(item)
+        else:
+            prev = by_k[k]
+            pr = outcome_rank.get(str(prev.get("reply_outcome") or ""), 0)
+            nr = outcome_rank.get(str(item.get("reply_outcome") or ""), 0)
+            by_k[k] = {**prev, **item} if nr >= pr else {**item, **prev}
+    return [by_k[k] for k in order]
+
+
+def merge_curator_blacklist(remote: list | None, local: list | None) -> list:
+    r_list = remote if isinstance(remote, list) else []
+    l_list = local if isinstance(local, list) else []
+    by_email: dict[str, dict] = {}
+    order: list[str] = []
+    for item in [*r_list, *l_list]:
+        if not isinstance(item, dict):
+            continue
+        em = str(item.get("email") or item.get("to_email") or "").strip().lower()
+        if not em:
+            continue
+        if em not in by_email:
+            order.append(em)
+            by_email[em] = dict(item)
+        else:
+            by_email[em] = {**by_email[em], **item}
+    return [by_email[em] for em in order]
+
+
 def _git_show_stage_json(stage: int, rel_path: str) -> Any:
     proc = subprocess.run(
         ["git", "show", f":{stage}:{rel_path}"],
@@ -381,6 +563,20 @@ def resolve_git_conflict_for_state_file(rel_path: str) -> bool:
         merged = merge_drive_social_history(remote_obj, local_obj)
     elif name == "drive_social_proposals.json":
         merged = merge_drive_social_proposals(remote_obj, local_obj)
+    elif name == "history.json":
+        merged = merge_history(remote_obj, local_obj)
+    elif name == "yt_audit_proposals.json":
+        merged = merge_yt_audit_proposals(remote_obj, local_obj)
+    elif name in ("social_audit_proposals.json", "yt_playlist_proposals.json", "yt_schedule_proposals.json"):
+        merged = merge_generic_proposals(remote_obj, local_obj)
+    elif name in ("pending_emails.json", "pending_comment_replies.json"):
+        merged = merge_pending_mails_or_replies(remote_obj, local_obj)
+    elif name == "pending_unsubscribes.json":
+        merged = merge_pending_unsubscribes(remote_obj, local_obj)
+    elif name == "curators_history.json":
+        merged = merge_curators_history(remote_obj, local_obj)
+    elif name == "curator_blacklist.json":
+        merged = merge_curator_blacklist(remote_obj, local_obj)
     else:
         return False
 

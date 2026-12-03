@@ -14,14 +14,14 @@ from core_utils import load_json, save_json, send_telegram_resilient
 from state_paths import state_path
 import yt_analytics_client as ytac
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
 
 HISTORY_FILE = state_path("history.json")
 PROMPTS_FILE = state_path("prompts.json")
-TEXT_MODEL = "gemini-3.8-flash"
+TEXT_MODEL = ai_config.TEXT_MODEL
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = ai_config.get_genai_client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 _USAGE = RunUsageTracker("optimize_prompts.py")
 
 

@@ -127,13 +127,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add history.json
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Track YouTube video IDs in history.json"
-            for i in 1 2 3; do
-              git pull --rebase --autostash origin main && git push && break
-              sleep 3
-            done
-          fi
+          bash scripts/git_safe_push.sh "Track YouTube video IDs in history.json"
 
       - name: Publish to Buffer (Instagram, Threads, TikTok)
         continue-on-error: true

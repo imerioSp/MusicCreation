@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 import ai_config
 from ai.retry import call_with_retry
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 FORCE_OPTIMIZE = os.environ.get("FORCE_OPTIMIZE", "0").strip() == "1"
@@ -22,9 +22,9 @@ PROMPTS_FILE = state_path("gmail_prompts.json")
 PENDING_EMAILS_FILE = state_path("pending_emails.json")
 PENDING_UNSUBS_FILE = state_path("pending_unsubscribes.json")
 CURATORS_HISTORY_FILE = state_path("curators_history.json")
-MODEL = "gemini-3.8-flash"
+MODEL = ai_config.TEXT_MODEL
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = ai_config.get_genai_client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 
 
 class OptimizedGmailPrompts(BaseModel):

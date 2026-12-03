@@ -266,14 +266,14 @@ def _detect_available_buffer_services() -> dict[str, set[str]]:
     for key, tok in token_map.items():
         if not tok:
             continue
-        nb.BUFFER_API_TOKEN = tok
-        try:
-            for ch in nb.get_buffer_channels():
-                svc = str(ch.get("service", "")).lower()
-                if svc in ("tiktok", "instagram"):
-                    out[key].add(svc)
-        except Exception as exc:
-            print(f"⚠️ Buffer canali ({key}) non leggibili: {exc}")
+        with nb.use_buffer_token(tok):
+            try:
+                for ch in nb.get_buffer_channels():
+                    svc = str(ch.get("service", "")).lower()
+                    if svc in ("tiktok", "instagram"):
+                        out[key].add(svc)
+            except Exception as exc:
+                print(f"⚠️ Buffer canali ({key}) non leggibili: {exc}")
     return out
 
 
