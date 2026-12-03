@@ -58,11 +58,16 @@ def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
     repo_slug = os.environ.get("GITHUB_REPOSITORY", "imerioSp/MusicCreation").strip()
     return f"https://raw.githubusercontent.com/{repo_slug}/main/tmp_media/promo_cards/{safe_name}"
 
-def build_relaunch_copies(release: dict) -> dict[str, str]:
-    """Genera copy SEO dedicati per il lancio Spotify su Instagram e Threads."""
+def build_relaunch_copies(release: dict, *, smart_link_base: str | None = None) -> dict[str, str]:
+    """Genera copy SEO dedicati per il lancio Spotify su Instagram e Threads (usa /go/<slug> se SMART_LINK_BASE_URL è attivo)."""
     title = release.get("title", "New Track").strip()
     artist = release.get("artist", "spim ai project").strip()
-    spotify_url = release.get("spotify_url", "").strip()
+    raw_spotify_url = release.get("spotify_url", "").strip()
+    base_smart = (
+        smart_link_base if smart_link_base is not None else os.environ.get("SMART_LINK_BASE_URL", "")
+    ).strip().rstrip("/")
+    slug = re.sub(r"[\s-]+", "_", re.sub(r"[^a-zA-Z0-9\s_-]", "", title)).strip("_").lower()[:64]
+    spotify_url = f"{base_smart}/go/{slug}" if (base_smart and slug) else raw_spotify_url
     track_count = int(release.get("track_count") or 1)
     pack_note = f" ({track_count} tracce / pack completo)" if track_count > 1 else ""
     is_itphonk = "itphonk" in artist.lower()
