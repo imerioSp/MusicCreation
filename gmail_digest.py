@@ -24,6 +24,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ai.retry import call_with_retry
+from ai.safety import wrap_untrusted_text
 from gmail.parsing import (
     build_gmail_url,
     collect_unsubscribe_candidates,
@@ -71,14 +72,21 @@ def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
     )
 
 
-def load_prompt_guidelines(section, subkey=None):
+def _load_guideline_items(section, subkey=None) -> list[str]:
     data = load_json(GMAIL_PROMPTS_FILE, {})
     node = data.get(section, [])
     if subkey and isinstance(node, dict):
         node = node.get(subkey, [])
-    if not node:
+    if not isinstance(node, list):
+        return []
+    return [str(r).strip() for r in node if str(r).strip()]
+
+
+def load_prompt_guidelines(section, subkey=None):
+    items = _load_guideline_items(section, subkey=subkey)
+    if not items:
         return ""
-    return "\nLINEE GUIDA APPRESE (applica rigorosamente):\n" + "\n".join(f"- {r}" for r in node) + "\n"
+    return "\nLINEE GUIDA APPRESE (applica rigorosamente):\n" + "\n".join(f"- {r}" for r in items) + "\n"
 
 
 def get_gmail_service(refresh_token):
@@ -305,18 +313,22 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
         }
         for c in unsub_candidates
     ]
-    digest_rules = load_prompt_guidelines("digest_guidelines")
-    unsub_rules = load_prompt_guidelines("unsubscribe_guidelines")
+    digest_rule_items = _load_guideline_items("digest_guidelines")
+    unsub_rule_items = _load_guideline_items("unsubscribe_guidelines")
     today_iso = datetime.date.today().isoformat()
+    emails_block = wrap_untrusted_text(
+        "untrusted_emails",
+        json.dumps(compact, ensure_ascii=False, separators=(",", ":")),
+    )
 
     prompt = f"""
 Sei un assistente esecutivo. Data odierna: {today_iso}.
 Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
-{json.dumps(compact, ensure_ascii=False, separators=(",", ":"))}
+{emails_block}
 
 Candidati con header List-Unsubscribe rilevati oggi:
 {json.dumps(compact_unsub, ensure_ascii=False, separators=(",", ":"))}
-{digest_rules}{unsub_rules}
+
 REGOLE DI OUTPUT:
 1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano.
    - Formattazione: usa SOLO tag HTML supportati da Telegram (<b>, <i>, <code>, <a href="URL">testo</a>). VIETATO usare Markdown (**, *, [testo](url)) o altri tag HTML (<br>, <ul>, <li>, <p>).
@@ -331,7 +343,7 @@ REGOLE DI OUTPUT:
         variables={"today_iso": today_iso},
         model_id=MODEL,
         include_learned=False,
-        extra_rules=[r for r in (digest_rules.strip(), unsub_rules.strip()) if r],
+        extra_rules=digest_rule_items + unsub_rule_items,
     )
 
     def _call():
@@ -499,7 +511,14 @@ Per ogni voce segui esattamente questo schema:
 def run_subprompt_3_curators(release, excluded_emails):
     promo_name = release["promo_card"]["filename"] if release["promo_card"] else "Nessuna Promo Card allegata"
     channel_key = "itphonk" if release["artist"] == "ItPhonk" else "spim"
-    curator_rules = load_prompt_guidelines("curator_guidelines", channel_key)
+    curator_rule_items = _load_guideline_items("curator_guidelines", channel_key)
+    sys_curators = prompt_registry.compose_system_prompt(
+        "gmail_digest.curators",
+        variables={"artist": release["artist"], "channel_key": channel_key},
+        model_id=MODEL,
+        include_learned=False,
+        extra_rules=curator_rule_items,
+    )
 
     prompt = f"""
 È stata pubblicata una nuova uscita su Spotify via DistroKid:
@@ -510,7 +529,7 @@ def run_subprompt_3_curators(release, excluded_emails):
 - Formato: {'EP / Pack da ' + str(release.get('track_count', 1)) + ' tracce' if int(release.get('track_count') or 1) > 1 else 'Singolo (1 traccia)'}
 - Store rilevati: {', '.join(release.get('stores') or ['spotify'])}
 - Promo Card da allegare: {promo_name}
-{curator_rules}
+
 BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
 {json.dumps(excluded_emails, ensure_ascii=False, separators=(",", ":"))}
 
@@ -530,7 +549,7 @@ Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi
         resp = ai_config.smart_generate_content(client, 
             model=MODEL,
             contents=prompt,
-            config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
+            config=ai_config.build_genai_config(system_instruction=sys_curators, tools=[{"google_search": {}}]),
         )
         _USAGE.record_response(ai_config.resolve_used_model(resp, MODEL), resp, extra_kind="text", search_grounded=True)
         return parse_json_text(resp.text, expect_array=True)

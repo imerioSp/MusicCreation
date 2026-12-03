@@ -19,7 +19,7 @@ import imageio_ffmpeg
 from moviepy import AudioFileClip, VideoClip
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 import audio_video_variants as avv
 from core_utils import atomic_write_json, load_json_safe
@@ -109,6 +109,9 @@ class SongPackage(BaseModel):
     hashtags: list[str]
     thumbnail_hook: str
     cover_art_prompt: str = ""
+    best_youtube_title_index: int = 0
+    youtube_title_rationale: str = ""
+    hook_variants: list[str] = Field(default_factory=list)
 
 
 def _load_learned_block(section, channel_key=None):
@@ -145,8 +148,28 @@ def _get_prompt_version():
 
 _IS_TRANSLATION = any(k in USER_PROMPT_INPUT.lower() for k in ("traduz", "versione", "translate", "translation", "cover"))
 _CHANNEL_KEY = "itphonk" if "itphonk" in ARTIST_NAME.lower() else ("traduzioni" if _IS_TRANSLATION else "spim")
+def _load_learned_rule_items(section, channel_key=None) -> list[str]:
+    if not os.path.exists(PROMPTS_FILE):
+        return []
+    try:
+        with open(PROMPTS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        node = data.get(section, {})
+        if channel_key:
+            node = node.get(channel_key, {})
+        rules = [str(r).strip() for r in (node.get("learned_guidelines") or []) if str(r).strip()]
+        examples = [str(e).strip() for e in (node.get("top_examples") or []) if str(e).strip()]
+        if examples:
+            rules.append(f"Top performing benchmarks: {', '.join(examples[:4])}")
+        return rules
+    except Exception:
+        return []
+
+
 _LEARNED_SONGWRITING = _load_learned_block("songwriting", _CHANNEL_KEY)
 _LEARNED_COVER = _load_learned_block("cover_art")
+_LEARNED_SONGWRITING_ITEMS = _load_learned_rule_items("songwriting", _CHANNEL_KEY)
+_LEARNED_COVER_ITEMS = _load_learned_rule_items("cover_art")
 
 # ============================================================
 # SYSTEM PROMPTS
@@ -154,14 +177,14 @@ _LEARNED_COVER = _load_learned_block("cover_art")
 SYSTEM_PROMPT_SONGWRITER = prompt_registry.compose_system_prompt(
     "main.songwriting",
     variables={"market": MARKET, "channel_key": _CHANNEL_KEY},
-    extra_rules=[r for r in (_LEARNED_SONGWRITING.strip(), _LEARNED_COVER.strip()) if r],
+    extra_rules=_LEARNED_SONGWRITING_ITEMS + _LEARNED_COVER_ITEMS,
     model_id=TEXT_MODEL,
     include_learned=False,
 )
 
 SYSTEM_PROMPT_COVER_ART = prompt_registry.compose_system_prompt(
     "main.cover_art",
-    extra_rules=[_LEARNED_COVER.strip()] if _LEARNED_COVER.strip() else None,
+    extra_rules=_LEARNED_COVER_ITEMS or None,
     model_id=TEXT_MODEL,
     include_learned=False,
 )
@@ -172,7 +195,13 @@ SYSTEM_PROMPT_COVER_ART = prompt_registry.compose_system_prompt(
 # ============================================================
 def phase_1_generate_song(theme, genre, destination_folder):
     print("\n=== PHASE 1: Songwriting, Struttura Audio & Social Pack ===")
-    prompt = f"Write a full viral song package based on the following theme. Musical style: {genre}.\n\nTheme: {theme}"
+    prompt = (
+        f"Write a full viral song package based on the following theme. Musical style: {genre}.\n"
+        "Provide 3 distinct youtube_titles angles (0=Curiosity Gap, 1=Meme/Punchline, 2=Genre/Mood SEO), "
+        "select the strongest via best_youtube_title_index (0..2) with a brief youtube_title_rationale, "
+        "and provide 3 punchy thumbnail hook_variants (<=3 words each).\n\n"
+        f"Theme: {theme}"
+    )
 
     def _gen_song():
         r = ai_config.smart_generate_content(client, 
@@ -228,7 +257,13 @@ def phase_1_generate_song(theme, genre, destination_folder):
         "bpm": pkg.bpm,
         "style": genre,
         "lyrics": full_composition,
-        "youtube_title": pkg.youtube_titles[0] if pkg.youtube_titles else pkg.title.strip(),
+        "youtube_title": (
+            pkg.youtube_titles[max(0, min(int(pkg.best_youtube_title_index or 0), len(pkg.youtube_titles) - 1))]
+            if pkg.youtube_titles
+            else pkg.title.strip()
+        ),
+        "youtube_title_rationale": str(pkg.youtube_title_rationale or "").strip(),
+        "hook_variants": [str(h).strip().upper() for h in (pkg.hook_variants or []) if str(h).strip()][:3],
         "youtube_description": pkg.youtube_description,
         "hashtags": [t.lstrip("#").replace(" ", "") for t in pkg.hashtags],
         "thumbnail_hook": pkg.thumbnail_hook.strip().upper(),
