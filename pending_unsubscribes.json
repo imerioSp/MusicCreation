@@ -1535,15 +1535,15 @@
   },
   {
     "id": "u_1796326720_4",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796326720,
     "account": "imerio91@gmail.com",
     "sender_name": "SOStariffe",
     "sender_email": "news@news.sostariffe.it",
     "sample_subject": "📢 Le bollette cambiano, la tua tariffa è ancora conveniente?",
     "reason": "Promo confronto bollette non operativa.",
-    "unsubscribe_url": "https://t.news.sostariffe.it/unsubscription_form/sostariffe/default/2566083/01a23bd7-5027-7752-8a42-375148007e2f/2790815579",
-    "unsubscribe_mailto": "mailto:m4-sostariffe-2566083-3730524806@news.sostariffe.it?subject=https://t.news.sostariffe.it/unsubscription_form/sostari ffe/default/2566083/01a23bd7-5027-7752-8a42-375148007e2f/2790815579&body=https://t.news.sostariffe.it/unsubscription_form/sostariffe/default/2566083/01a23bd7-5027-7752-8a42-375148007e2f/2790815579",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
