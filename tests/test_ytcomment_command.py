@@ -39,6 +39,21 @@ class TestYtCommentCommand(unittest.TestCase):
         self.assertEqual(cu.normalize_command("/commenti"), "ytcomment")
         self.assertEqual(cu.normalize_command("/ytcomments"), "ytcomment")
 
+    def test_comments_workflow_filename_kept_for_dispatch_stability(self):
+        # Decisione: il workflow resta `comments_monitor_cron.yml` (solo
+        # dispatch on-demand) per preservare i riferimenti del bot Telegram e
+        # dei test senza rischi di regressioni di dispatch.
+        wf_dir = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        wf_path = wf_dir / "comments_monitor_cron.yml"
+        self.assertTrue(wf_path.is_file(), "comments_monitor_cron.yml deve restare presente")
+        variants = [p.name for p in wf_dir.glob("comments_monitor*.yml")]
+        self.assertEqual(variants, ["comments_monitor_cron.yml"], "nessun duplicato/rinominato del workflow commenti ammesso")
+        # Il dispatch del bot deve puntare esattamente al file esistente.
+        from api import extra_commands as ec
+
+        src = Path(ec.__file__).read_text(encoding="utf-8")
+        self.assertIn('"comments_monitor_cron.yml"', src)
+
     def test_comments_workflow_is_on_demand_without_cron_schedule(self):
         wf_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "comments_monitor_cron.yml"
         lines = wf_path.read_text(encoding="utf-8").splitlines()
