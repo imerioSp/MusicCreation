@@ -2,8 +2,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import yaml
-
 from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 
 install_test_env()
@@ -43,13 +41,27 @@ class TestYtCommentCommand(unittest.TestCase):
 
     def test_comments_workflow_is_on_demand_without_cron_schedule(self):
         wf_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "comments_monitor_cron.yml"
-        data = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
-        # PyYAML 1.1 puo' interpretare la chiave `on` come booleano True
-        on_cfg = data.get("on") if "on" in data else data.get(True)
-        self.assertIsInstance(on_cfg, dict)
-        self.assertIn("workflow_dispatch", on_cfg)
-        self.assertNotIn("schedule", on_cfg)
-        self.assertIn("notify_if_empty", (on_cfg.get("workflow_dispatch") or {}).get("inputs", {}))
+        lines = wf_path.read_text(encoding="utf-8").splitlines()
+        # Blocco YAML di primo livello `on:` (evita dipendenza da PyYAML, che
+        # inoltre interpreta la chiave `on` come booleano True in YAML 1.1)
+        on_block = []
+        in_on = False
+        for line in lines:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if not line[0].isspace():
+                in_on = line.rstrip(":").strip() == "on"
+                if in_on:
+                    continue
+            if in_on:
+                if line[0].isspace():
+                    on_block.append(line)
+                else:
+                    in_on = False
+        self.assertTrue(on_block, "manca la sezione `on:` nel workflow")
+        self.assertTrue(any(l.lstrip() == "workflow_dispatch:" for l in on_block))
+        self.assertFalse(any(l.lstrip().startswith("schedule:") for l in on_block))
+        self.assertTrue(any(l.lstrip() == "notify_if_empty:" for l in on_block))
 
 
 if __name__ == "__main__":
