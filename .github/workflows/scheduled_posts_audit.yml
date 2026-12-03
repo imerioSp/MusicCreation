@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-      - run: pip install google-api-python-client google-auth requests
+      - run: pip install --disable-pip-version-check -r requirements-core.txt
 
       - name: Scan Scheduled Posts & Send Telegram Cards
         env:

@@ -227,6 +227,28 @@ class AnalyticsDashboard:
         return "\n".join(lines)
 
 
+    def format_telegram_summary(self, ai_logs: Optional[List[Dict[str, Any]]] = None) -> str:
+        """Restituisce una riga sintetica HTML per Weekly Pulse / Telegram sui token aggregati."""
+        rows = ai_logs if ai_logs is not None else (self.load_json(os.path.join(self.data_dir, "ai_usage_log.json")) or [])
+        if not isinstance(rows, list) or not rows:
+            return ""
+        normalized = []
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            ts = str(r.get("timestamp") or "")[:10]
+            normalized.append({
+                "total_tokens_used": r.get("total_tokens", r.get("total_tokens_used", 0)),
+                "period_start": r.get("period_start") or ts,
+                "period_end": r.get("period_end") or ts,
+            })
+        agg = self.aggregate_token_usage(normalized)
+        if not agg.get("total_tokens_used"):
+            return ""
+        period = f" ({agg['period_start']} → {agg['period_end']})" if agg.get("period_start") else ""
+        return f"• Totale storico log: <b>{agg['total_tokens_used']:,}</b> token{period}"
+
+
 def main() -> None:
     """CLI entry point."""
     import sys

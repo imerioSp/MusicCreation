@@ -6,6 +6,7 @@ import time
 from datetime import datetime, timezone
 import requests
 from requests.adapters import HTTPAdapter
+from api import kv_store
 
 _HTTP_SESSION = requests.Session()
 _HTTP_ADAPTER = HTTPAdapter(pool_connections=8, pool_maxsize=8)
@@ -127,11 +128,22 @@ def _read_usage_with_sha(owner: str, repo: str, gh_headers: dict) -> tuple[dict,
     return _sanitize_usage(json.loads(raw)), payload.get("sha")
 
 
+def _kv_usage_key(owner: str, repo: str) -> str:
+    return f"mc:{owner}:{repo}:bot_command_usage"
+
+
 def get_usage_stats(owner: str, repo: str, gh_headers: dict, force_refresh: bool = False) -> dict:
     now = time.monotonic()
     cached = _USAGE_CACHE.get("data")
     if not force_refresh and isinstance(cached, dict) and (now - float(_USAGE_CACHE.get("ts") or 0.0)) < _CACHE_TTL_SEC:
         return cached
+    if kv_store.is_kv_configured():
+        kv_raw = kv_store.kv_get_json(_kv_usage_key(owner, repo), default=None)
+        if isinstance(kv_raw, dict):
+            data = _sanitize_usage(kv_raw)
+            _USAGE_CACHE["ts"] = now
+            _USAGE_CACHE["data"] = data
+            return data
     if not _remote_tracking_enabled(gh_headers):
         return cached if isinstance(cached, dict) else _empty_usage()
     try:
@@ -139,7 +151,8 @@ def get_usage_stats(owner: str, repo: str, gh_headers: dict, force_refresh: bool
         _USAGE_CACHE["ts"] = now
         _USAGE_CACHE["data"] = data
         return data
-    except Exception:
+    except Exception as exc:
+        print(f"[warn][command_usage] lettura GitHub usage fallita: {type(exc).__name__}: {str(exc)[:120]}")
         return cached if isinstance(cached, dict) else _empty_usage()
 
 
@@ -212,6 +225,21 @@ def record_command_usage(raw_cmd: str, owner: str, repo: str, gh_headers: dict, 
     cached["updated_at"] = now_iso
     _USAGE_CACHE["ts"] = time.monotonic()
     _USAGE_CACHE["data"] = cached
+
+    if kv_store.is_kv_configured():
+        kv_key = _kv_usage_key(owner, repo)
+        remote_kv = _sanitize_usage(kv_store.kv_get_json(kv_key, default=None))
+        prev_kv_top = [it["cmd"] for it, _ in get_top_commands(remote_kv, limit=5)]
+        remote_kv["counts"][cmd] = int(remote_kv["counts"].get(cmd, 0)) + 1
+        remote_kv["last_used"][cmd] = now_iso
+        remote_kv["updated_at"] = now_iso
+        if kv_store.kv_set_json(kv_key, remote_kv):
+            _USAGE_CACHE["ts"] = time.monotonic()
+            _USAGE_CACHE["data"] = remote_kv
+            new_top = [it["cmd"] for it, _ in get_top_commands(remote_kv, limit=5)]
+            if tg_post_fn and new_top != (prev_kv_top or prev_top):
+                sync_telegram_commands(remote_kv, tg_post_fn)
+            return remote_kv
 
     if not _remote_tracking_enabled(gh_headers):
         return cached

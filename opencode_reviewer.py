@@ -358,8 +358,8 @@ def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
         ) or rel_posix in ("vercel.json", "opencode.json") or rel_posix.startswith("scripts/"):
             try:
                 workflow_texts.append(path.read_text(encoding="utf-8", errors="ignore"))
-            except OSError:
-                pass
+            except OSError as exc:
+                print(f"[warn][opencode_reviewer] {type(exc).__name__}: {str(exc)[:120]}")
 
         if low_name.endswith(_STRAY_SUFFIXES):
             stray_files.append(rel_posix)
@@ -367,8 +367,8 @@ def analyze_repo_structure(root_dir: str | Path = ".") -> dict:
             try:
                 if path.stat().st_size == 0 and path.name not in ("__init__.py", ".gitkeep"):
                     stray_files.append(f"{rel_posix} (vuoto)")
-            except OSError:
-                pass
+            except OSError as exc:
+                print(f"[warn][opencode_reviewer] {type(exc).__name__}: {str(exc)[:120]}")
 
         if low_name.endswith(".py"):
             py_files.append(path)
@@ -906,8 +906,8 @@ def run_opencode_with_fallback(
         if os.path.exists(REPORT_FILE):
             try:
                 os.remove(REPORT_FILE)
-            except OSError:
-                pass
+            except OSError as exc:
+                print(f"[warn][opencode_reviewer] {type(exc).__name__}: {str(exc)[:120]}")
         t0 = time.monotonic()
         try:
             proc = _run_cmd(

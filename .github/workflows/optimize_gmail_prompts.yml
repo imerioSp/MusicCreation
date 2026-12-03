@@ -27,7 +27,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install google-genai pydantic requests
+        run: pip install --disable-pip-version-check -r requirements-core.txt
 
       - name: Run Gmail Prompt Optimizer
         env:
