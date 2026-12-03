@@ -1318,5 +1318,21 @@
     "views_before": 0,
     "views_per_day_before": 0.0,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1796316181_dw1YO6SMzMM",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "dw1YO6SMzMM",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config",
+      "Copertina"
+    ],
+    "prompt_version": 13,
+    "applied_at": "2026-12-03T16:46:15.264726+00:00",
+    "views_before": 0,
+    "views_per_day_before": 0.0,
+    "evaluated": false
   }
 ]
