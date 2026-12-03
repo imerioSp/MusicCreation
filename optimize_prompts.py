@@ -11,6 +11,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
 import ai_config
+from ai.retry import call_with_retry
 import ai_quality_tracker
 from core_utils import load_json, save_json, send_telegram_resilient
 from state_paths import state_path
@@ -38,15 +39,12 @@ class OptimizedPrompts(BaseModel):
 
 
 def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
-    last_err = None
-    for attempt in range(retries):
-        try:
-            return fn()
-        except Exception as e:
-            last_err = e
-            if attempt < retries - 1:
-                time.sleep(delays[min(attempt, len(delays) - 1)])
-    raise RuntimeError(f"Chiamata API fallita dopo {retries} tentativi: {last_err}") from last_err
+    return call_with_retry(
+        fn,
+        retries=retries,
+        delays=delays,
+        error_message="Chiamata API fallita dopo {retries} tentativi: {error}",
+    )
 
 
 def _infer_provider_from_model(model_id: str) -> str:

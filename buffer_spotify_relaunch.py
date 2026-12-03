@@ -22,8 +22,8 @@ def _cleanup_old_promo_cards(promo_dir: Path, max_age_sec: int = 7 * 86400) -> N
         try:
             if (now - f.stat().st_mtime) > max_age_sec:
                 f.unlink()
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[warn][buffer_spotify_relaunch] cleanup promo card: {type(exc).__name__}: {str(exc)[:120]}")
 
 
 def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
@@ -49,8 +49,8 @@ def upload_promo_card_to_drive(image_bytes: bytes, filename: str) -> str:
             if item.get("Name") == safe_name and item.get("ID"):
                 try:
                     repo_file.unlink(missing_ok=True)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    print(f"[warn][buffer_spotify_relaunch] rimozione file locale promo card: {type(exc).__name__}: {str(exc)[:120]}")
                 return f"https://drive.google.com/uc?export=download&id={item['ID']}"
     except Exception as e:
         print(f"[!] Upload Drive promo card non riuscito ({e}), uso fallback raw GitHub.")

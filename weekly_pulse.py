@@ -3,6 +3,7 @@ import json
 import os
 from datetime import datetime, timezone
 
+from analytics.dashboard import AnalyticsDashboard
 import subscriptions_tracker
 from core_utils import send_telegram_resilient
 from state_paths import state_path
@@ -161,9 +162,11 @@ def build_weekly_pulse_html() -> str:
             except (TypeError, ValueError):
                 continue
         if runs_7 > 0:
+            dash_line = AnalyticsDashboard(data_dir=None).format_telegram_summary(ai_logs)
+            extra_dash = f"\n{dash_line}" if dash_line else ""
             lines.append(
                 f"\n<b>🤖 Consumi AI (7gg)</b>\n"
-                f"• Run: <b>{runs_7}</b> | Token: <b>{tok_7:,}</b> | Stima: <b>~€{eur_7:.4f}</b> (${usd_7:.4f})"
+                f"• Run: <b>{runs_7}</b> | Token: <b>{tok_7:,}</b> | Stima: <b>~€{eur_7:.4f}</b> (${usd_7:.4f}){extra_dash}"
             )
 
     out = []
