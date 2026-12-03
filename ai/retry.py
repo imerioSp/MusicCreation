@@ -12,7 +12,7 @@ Comportamento:
   riusato l'ultimo ritardo disponibile (backoff progressivo e limitato, per non
   sovraccaricare le API esterne);
 * ``on_error(attempt, retries, exc)`` viene invocato a ogni eccezione;
-* ``on_retry(attempt, retries, wait, exc)`` viene invocato solo se seguira'
+* ``on_retry(attempt, retries, wait, exc)`` viene invocato solo se seguirà
   un altro tentativo;
 * esauriti i tentativi viene sollevata una ``RuntimeError`` con il messaggio
   costruito da ``error_message`` (stringa formattabile con ``{retries}`` e
