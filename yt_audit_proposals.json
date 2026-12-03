@@ -14663,5 +14663,111 @@
     },
     "saved_at": "2026-12-03T16:45:25.802670+00:00",
     "applied_at": "2026-12-03T16:46:15.264707+00:00"
+  },
+  {
+    "id": "exp48h_1796316586_qYUOawBihfk",
+    "batch_id": "exp1796316586",
+    "source": "express_check",
+    "channel": "spim",
+    "video_id": "qYUOawBihfk",
+    "status": "pending",
+    "prompt_version": 13,
+    "created_at": "2026-12-03T16:49:46.602956+00:00",
+    "preview_thumb_path": null,
+    "express_check": {
+      "stage": "48h",
+      "label": "48H",
+      "icon": "🚨",
+      "focus": "CTR & Hook iniziale (Titolo + Cover)",
+      "age_hours": 36.3,
+      "views": 3,
+      "video_vpd": 1.98,
+      "median_vpd": 3.91,
+      "ratio_pct": 51,
+      "reasons": [
+        "Views/gg sotto mediana (1.98 vs 3.91/gg, 51%)"
+      ]
+    },
+    "current": {
+      "channel": "spim",
+      "video_id": "qYUOawBihfk",
+      "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+      "description": "The ultimate 90s Eurodance meme dance anthem for Buldak Carbonara addicts! Turn up the 145 BPM bass and boil the spicy noodles.\n\n👉 Ascolta il brano completo (16:9): https://youtu.be/NpGsBP3FRso\n🎵 Altre tracce e versioni su spim ai project — iscriviti e lascia un commento!\n\n#BuldakCarbonara #Eurodance #Shorts #MemeMusic",
+      "tags": [
+        "90s eurodance",
+        "buldak carbonara",
+        "buldak carbonara song",
+        "buldak noodles",
+        "eurodance",
+        "hard dance",
+        "meme dance",
+        "ramen song",
+        "rave music",
+        "spicy noodles dance",
+        "spim",
+        "spim ai project",
+        "tiktok dance"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2026-12-02T04:30:10Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/qYUOawBihfk/maxresdefault.jpg",
+      "duration_s": 19,
+      "is_short": true,
+      "views": 3,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 1.98,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": [
+        "express_48h_underperforming"
+      ],
+      "express_stage": "48h"
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza lingua/subgenre preciso -> basso CTR; aggiunta lingua e subgenre ibrido migliora SEO e click. Descrizione priva di keyword primarie nei primi 150 caratteri -> scarsa indicizzazione; ristrutturazione con keyword e link preservati alza visibilità.",
+      "new_title": "Buldak Carbonara (English Eurodance Meme Dance) – spim #Shorts",
+      "new_description": "Buldak Carbonara Eurodance Meme Dance anthem at 145 BPM for spicy noodle fans. Turn up the bass and boil the noodles with this viral 90s‑style track.\n\n👉 Full track (16:9): https://youtu.be/NpGsBP3FRso\n🎵 More tracks & versions on spim ai project — subscribe & comment!\n\n#BuldakCarbonara #Eurodance #MemeDance #Shorts #spimAI",
+      "new_tags": [
+        "buldak carbonara",
+        "buldak carbonara song",
+        "eurodance meme dance",
+        "90s eurodance",
+        "hard dance",
+        "meme music",
+        "spicy noodles dance",
+        "spim ai project",
+        "spim",
+        "shorts music",
+        "viral dance",
+        "tiktok dance",
+        "ramen song",
+        "rave music",
+        "english eurodance"
+      ],
+      "new_hashtags": [
+        "BuldakCarbonara",
+        "Eurodance",
+        "MemeDance",
+        "Shorts",
+        "spimAI"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Which spicy noodle flavor should get the next Eurodance remix?"
+    }
   }
 ]

@@ -482,5 +482,20 @@
         "ratio_pct": 141
       }
     }
+  },
+  "qYUOawBihfk": {
+    "channel": "spim",
+    "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-03T16:49:46.602956+00:00",
+        "verdict": "underperforming",
+        "views": 3,
+        "vpd": 1.98,
+        "median_vpd": 3.91,
+        "ratio_pct": 51,
+        "proposal_id": "exp48h_1796316586_qYUOawBihfk"
+      }
+    }
   }
 }
