@@ -1123,5 +1123,55 @@
     "selected_option": "A",
     "selected_label": "Confermare struttura attuale",
     "applied_at": "2026-12-03T03:26:44.555068+00:00"
+  },
+  {
+    "id": "oc_1796299247_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-03T12:00:47.303272+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Riorganizzazione moduli di supporto workflow in sottopackage dedicati",
+    "context": "55 file Python in root aumentano il debito tecnico e il disordine visivo; molte coppie di script condividono domini specifici (pr_*, drive_*, scheduled_*).",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package 'automation/' con alias root",
+        "description": "Sposta script CI/CD in automation/ lasciando wrapper stub in root per preservare i path dei workflow GitHub senza modifiche breaking."
+      },
+      {
+        "key": "B",
+        "label": "Mantenimento root flat",
+        "description": "Mantiene i file nella root directory evitando modifiche strutturali ai workflow, rinunciando alla pulizia architetturale."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package 'automation/' con alias root",
+    "applied_at": "2026-12-03T12:04:03.639577+00:00"
+  },
+  {
+    "id": "oc_1796299247_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-03T12:00:47.303272+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Dismissione moduli orfani analytics/dashboard e rules_validator",
+    "context": "analytics/dashboard.py e rules_validator.py non sono richiamati da Vercel, workflow né main; generano manutenzione fittizia nei test.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Deprecazione e rimozione sicura",
+        "description": "Rimuove i moduli orfani e i test collegati ripulendo oltre 350 righe di codice non utilizzato e riducendo il tempo di CI."
+      },
+      {
+        "key": "B",
+        "label": "Mantenimento come utility opzionali",
+        "description": "Conserva i moduli confinandoli in una cartella scripts/tools/ senza rimuovere i test correnti."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Deprecazione e rimozione sicura",
+    "applied_at": "2026-12-03T12:07:24.572386+00:00"
   }
 ]
