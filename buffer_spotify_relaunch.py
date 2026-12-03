@@ -280,79 +280,79 @@ def relaunch_releases_on_buffer(releases, already_processed_urls, get_gmail_serv
                 except Exception as e:
                     print(f"[!] Errore upload Promo Card su Drive per {rel.get('title')}: {e}")
 
-        nb.BUFFER_API_TOKEN = active_token
-        if active_token in channels_cache:
-            channels = channels_cache[active_token]
-        else:
-            try:
-                channels = nb.get_buffer_channels()
-                channels_cache[active_token] = channels
-            except Exception as e:
-                print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
-                continue
+        with nb.use_buffer_token(active_token):
+            if active_token in channels_cache:
+                channels = channels_cache[active_token]
+            else:
+                try:
+                    channels = nb.get_buffer_channels()
+                    channels_cache[active_token] = channels
+                except Exception as e:
+                    print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
+                    continue
 
-        copies = build_relaunch_copies(rel)
-        outcomes = []
+            copies = build_relaunch_copies(rel)
+            outcomes = []
 
-        target_svcs = set(allowed_services) if allowed_services else {"instagram", "threads"}
-        for ch in channels:
-            svc = str(ch.get("service", "")).lower()
-            if svc not in target_svcs or svc not in copies:
-                continue
-            booked_ch = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch["id"])
-            due_utc, due_lbl = smart_scheduler.compute_best_schedule(
-                svc, artist=artist, market="Italian", min_lead_hours=1.0, booked_datetimes_utc=booked_ch
-            )
-            vid_url = find_release_video_url_on_drive(rel.get("title", "")) if svc in ("instagram", "tiktok") else ""
-            if svc == "tiktok":
-                if not vid_url:
+            target_svcs = set(allowed_services) if allowed_services else {"instagram", "threads"}
+            for ch in channels:
+                svc = str(ch.get("service", "")).lower()
+                if svc not in target_svcs or svc not in copies:
+                    continue
+                booked_ch = nb.get_buffer_scheduled_datetimes(ch.get("organizationId", ""), ch["id"])
+                due_utc, due_lbl = smart_scheduler.compute_best_schedule(
+                    svc, artist=artist, market="Italian", min_lead_hours=1.0, booked_datetimes_utc=booked_ch
+                )
+                vid_url = find_release_video_url_on_drive(rel.get("title", "")) if svc in ("instagram", "tiktok") else ""
+                if svc == "tiktok":
+                    if not vid_url:
+                        continue
+                    try:
+                        res = _create_reel_video_post(ch["id"], "tiktok", copies["tiktok"], vid_url, due_at=due_utc)
+                        if not res.get("message"):
+                            outcomes.append(f"✅ tiktok (video, {due_lbl})")
+                            posted_count += 1
+                            if isinstance(service_results, dict):
+                                service_results.setdefault(spotify_url, {})[svc] = True
+                    except Exception as tt_err:
+                        print(f"[!] Buffer Relaunch (tiktok video): {tt_err}")
+                    continue
+                if svc == "instagram" and vid_url:
+                    ig_match = nb.find_confident_instagram_audio(ch["id"], rel.get("title", ""), artist)
+                    ig_aid = str(ig_match.get("id") or "") if ig_match else ""
+                    try:
+                        res = _create_reel_video_post(ch["id"], "instagram", copies["instagram"], vid_url, due_at=due_utc, audio_id=ig_aid)
+                        if not res.get("message"):
+                            outcomes.append(f"✅ instagram (Reel{'+audio' if ig_aid else ''}, {due_lbl})")
+                            posted_count += 1
+                            if isinstance(service_results, dict):
+                                service_results.setdefault(spotify_url, {})[svc] = True
+                            continue
+                    except Exception as ig_v_err:
+                        print(f"[!] Instagram Reel fallback a Promo Card: {ig_v_err}")
+                if svc == "instagram" and not image_url:
+                    outcomes.append("⚠️ instagram (no Promo Card)")
                     continue
                 try:
-                    res = _create_reel_video_post(ch["id"], "tiktok", copies["tiktok"], vid_url, due_at=due_utc)
-                    if not res.get("message"):
-                        outcomes.append(f"✅ tiktok (video, {due_lbl})")
-                        posted_count += 1
-                        if isinstance(service_results, dict):
-                            service_results.setdefault(spotify_url, {})[svc] = True
-                except Exception as tt_err:
-                    print(f"[!] Buffer Relaunch (tiktok video): {tt_err}")
-                continue
-            if svc == "instagram" and vid_url:
-                ig_match = nb.find_confident_instagram_audio(ch["id"], rel.get("title", ""), artist)
-                ig_aid = str(ig_match.get("id") or "") if ig_match else ""
-                try:
-                    res = _create_reel_video_post(ch["id"], "instagram", copies["instagram"], vid_url, due_at=due_utc, audio_id=ig_aid)
-                    if not res.get("message"):
-                        outcomes.append(f"✅ instagram (Reel{'+audio' if ig_aid else ''}, {due_lbl})")
-                        posted_count += 1
-                        if isinstance(service_results, dict):
-                            service_results.setdefault(spotify_url, {})[svc] = True
-                        continue
-                except Exception as ig_v_err:
-                    print(f"[!] Instagram Reel fallback a Promo Card: {ig_v_err}")
-            if svc == "instagram" and not image_url:
-                outcomes.append("⚠️ instagram (no Promo Card)")
-                continue
-            try:
-                res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
-            except Exception as ch_err:
-                outcomes.append(f"❌ {svc}")
-                print(f"[!] Buffer Relaunch ({svc}): {ch_err}")
-                continue
-            if res.get("message"):
-                outcomes.append(f"❌ {svc}")
-                print(f"[!] Buffer Relaunch ({svc}): {res['message']}")
-            else:
-                outcomes.append(f"✅ {svc} ({due_lbl})")
-                posted_count += 1
-                if isinstance(service_results, dict):
-                    service_results.setdefault(spotify_url, {})[svc] = True
+                    res = _create_image_or_text_post(ch["id"], svc, copies[svc], image_url=image_url, due_at=due_utc)
+                except Exception as ch_err:
+                    outcomes.append(f"❌ {svc}")
+                    print(f"[!] Buffer Relaunch ({svc}): {ch_err}")
+                    continue
+                if res.get("message"):
+                    outcomes.append(f"❌ {svc}")
+                    print(f"[!] Buffer Relaunch ({svc}): {res['message']}")
+                else:
+                    outcomes.append(f"✅ {svc} ({due_lbl})")
+                    posted_count += 1
+                    if isinstance(service_results, dict):
+                        service_results.setdefault(spotify_url, {})[svc] = True
 
-        if outcomes and send_telegram_fn:
-            send_telegram_fn(
-                f"📣 <b>Rilancio Spotify su Buffer ({html.escape(str(artist))})</b>\n"
-                f"🎵 <b>Brano:</b> {html.escape(str(rel.get('title', '')))}\n"
-                f"📡 {' | '.join(outcomes)}"
-            )
+            if outcomes and send_telegram_fn:
+                send_telegram_fn(
+                    f"📣 <b>Rilancio Spotify su Buffer ({html.escape(str(artist))})</b>\n"
+                    f"🎵 <b>Brano:</b> {html.escape(str(rel.get('title', '')))}\n"
+                    f"📡 {' | '.join(outcomes)}"
+                )
 
     return posted_count

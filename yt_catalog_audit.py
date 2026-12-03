@@ -61,9 +61,9 @@ from youtube.audit_text import (
 )
 from youtube.text import format_channel_keywords as _format_channel_keywords, strip_parenthetical_cues
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 TEXT_MODEL = ai_config.TEXT_MODEL
 IMAGE_MODEL = "gemini-3.1-flash-lite-image"
@@ -77,7 +77,7 @@ EVAL_WINDOW_DAYS = int(os.environ.get("AUDIT_EVAL_DAYS", "14"))
 PENDING_EXPIRE_DAYS = int(os.environ.get("AUDIT_PENDING_EXPIRE_DAYS", "14"))
 COMPACT_AGE_DAYS = int(os.environ.get("AUDIT_COMPACT_DAYS", "30"))
 
-client = genai.Client(api_key=GOOGLE_API_KEY, http_options={"api_version": "v1beta"})
+client = ai_config.get_genai_client(api_version="v1beta", api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 _UT = RunUsageTracker("yt_catalog_audit.py")
 
 

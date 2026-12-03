@@ -27,40 +27,40 @@ def reschedule_buffer_post(channel_key: str, post_id: str, new_due_iso: str) -> 
     if not token:
         return False, f"Token Buffer mancante per {channel_key}"
 
-    nb.BUFFER_API_TOKEN = token
-    last_err = "risposta updatePost vuota"
-    for input_type, field in (("EditPostInput", "editPost"), ("UpdatePostInput", "updatePost")):
-        mutation = f"""
-        mutation ReschedulePost($input: {input_type}!) {{
-          {field}(input: $input) {{
-            ... on PostActionSuccess {{
-              post {{
-                id
-                dueAt
+    with nb.use_buffer_token(token):
+        last_err = "risposta updatePost vuota"
+        for input_type, field in (("EditPostInput", "editPost"), ("UpdatePostInput", "updatePost")):
+            mutation = f"""
+            mutation ReschedulePost($input: {input_type}!) {{
+              {field}(input: $input) {{
+                ... on PostActionSuccess {{
+                  post {{
+                    id
+                    dueAt
+                  }}
+                }}
+                ... on MutationError {{
+                  message
+                }}
               }}
             }}
-            ... on MutationError {{
-              message
-            }}
-          }}
-        }}
-        """
-        try:
-            res = nb.buffer_graphql(
-                mutation,
-                {"input": {"id": post_id, "dueAt": new_due_iso}},
-                retries=2,
-            )
-        except Exception as exc:
-            last_err = str(exc)[:160]
-            continue
-        upd = res.get(field) or {}
-        if upd.get("message"):
-            last_err = str(upd["message"])[:160]
-            continue
-        if upd.get("post"):
-            return True, new_due_iso
-    return False, last_err
+            """
+            try:
+                res = nb.buffer_graphql(
+                    mutation,
+                    {"input": {"id": post_id, "dueAt": new_due_iso}},
+                    retries=2,
+                )
+            except Exception as exc:
+                last_err = str(exc)[:160]
+                continue
+            upd = res.get(field) or {}
+            if upd.get("message"):
+                last_err = str(upd["message"])[:160]
+                continue
+            if upd.get("post"):
+                return True, new_due_iso
+        return False, last_err
 
 
 def reschedule_youtube_video(channel_key: str, video_id: str, new_publish_iso: str) -> tuple[bool, str]:
