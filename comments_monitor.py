@@ -13,14 +13,15 @@ import requests
 import ai_config
 import prompt_registry
 from ai.retry import call_with_retry
+from ai.safety import sanitize_untrusted_draft_reply, wrap_untrusted_text
 import notify_buffer as nb
 from state_paths import state_path
 from usage_tracker import RunUsageTracker
 import yt_audit_common as yac
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 SEEN_COMMENTS_FILE = state_path("seen_comments.json")
 PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
@@ -29,7 +30,7 @@ MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
 
 SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = ai_config.get_genai_client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 _ut = RunUsageTracker("comments_monitor.py")
 
 
@@ -295,10 +296,14 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
         variables={"artist": artist, "platform": platform.upper(), "vibe_guide": vibe_guide},
         model_id=ai_config.LITE_MODEL,
     )
-    user_payload = json.dumps(
-        {"author": comment.get("author", "Utente"), "text": comment.get("text", "")},
-        ensure_ascii=False,
-        separators=(",", ":"),
+    user_payload = wrap_untrusted_text(
+        "untrusted_comment",
+        json.dumps(
+            {"author": comment.get("author", "Utente"), "text": comment.get("text", "")},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ),
+        max_chars=900,
     )
     cfg = ai_config.build_genai_config(
         system_instruction=sys_inst,
@@ -319,7 +324,18 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
             reason_it="Risposta modello non disponibile",
             reply_text="",
         )
-    return resp.parsed
+    decision = resp.parsed
+    if decision.should_reply and decision.reply_text:
+        clean_reply, safety_flags = sanitize_untrusted_draft_reply(decision.reply_text, allowed_urls=())
+        if safety_flags:
+            return CommentReplyDecision(
+                should_reply=False,
+                category="spam_bot",
+                reason_it=f"Bozza bloccata da guardrail anti-injection ({', '.join(safety_flags[:2])})",
+                reply_text="",
+            )
+        decision = decision.model_copy(update={"reply_text": clean_reply})
+    return decision
 
 
 def send_telegram_html(text: str, reply_markup: dict | None = None):

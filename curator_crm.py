@@ -6,6 +6,7 @@ from typing import Literal
 import ai_config
 import prompt_registry
 from ai.retry import call_with_retry
+from ai.safety import sanitize_untrusted_draft_reply, wrap_untrusted_text
 from core_utils import atomic_write_json
 from pydantic import BaseModel
 from state_paths import state_path
@@ -141,9 +142,7 @@ CONTESTO PITCH ORIGINALE:
 - Brano: {title} ({artist})
 
 EMAIL RICEVUTA DAL CURATORE:
-Oggetto: {e.get('subject', '')}
-Testo:
-{e.get('body', e.get('snippet', ''))[:1500]}
+{wrap_untrusted_text("untrusted_email", f"Oggetto: {e.get('subject', '')}\nTesto:\n{e.get('body', e.get('snippet', ''))}", max_chars=1700)}
 
 Compito:
 1. Classifica "outcome" con UNO di questi valori esatti:
@@ -171,6 +170,11 @@ Compito:
         analysis: CuratorReplyAnalysis = resp.parsed
         if not analysis:
             continue
+        allowed_urls = [orig_pitch.get("spotify_url", ""), curator_rec.get("spotify_url", "")]
+        safe_body, body_flags = sanitize_untrusted_draft_reply(analysis.reply_body, allowed_urls=allowed_urls)
+        if body_flags:
+            print(f"[CRM Safety] Rimossi elementi non fidati dalla bozza per {sender}: {body_flags}")
+            analysis = analysis.model_copy(update={"reply_body": safe_body})
 
         # Aggiorna l'esito reale in curators_history.json per il Meta-Optimizer
         curator_rec["reply_outcome"] = analysis.outcome
