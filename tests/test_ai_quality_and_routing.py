@@ -32,12 +32,12 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
                 with patch("free_ai_router.discover_openrouter_free_models", return_value=["qwen/qwen3-coder:free"]):
                     with patch("free_ai_router._http_post_json", side_effect=fake_post):
                         resp, used = far.generate_with_free_cascade(
-                            lambda: (MagicMock(text="gemini-code-fallback"), "gemini-2.5-flash"),
+                            lambda: (MagicMock(text="gemini-code-fallback"), "gemini-3.8-flash"),
                             model="gemini-3.8-flash",
                             contents="Ottimizza questo modulo",
                             task_kind="code_optimization",
                         )
-        self.assertEqual(used, "gemini-2.5-flash")
+        self.assertEqual(used, "gemini-3.8-flash")
         self.assertEqual(resp.text, "gemini-code-fallback")
         self.assertTrue(called[0].startswith("https://opencode.ai/zen/v1/"))
         self.assertTrue(called[1].startswith("https://openrouter.ai/api/v1/"))

@@ -41,7 +41,7 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         def fake_gemini():
             nonlocal gemini_called
             gemini_called = True
-            return MagicMock(text="gemini"), "gemini-2.5-flash"
+            return MagicMock(text="gemini"), "gemini-3.8-flash"
 
         or_reply = {
             "choices": [{"message": {"content": '```json\n{"title": "Phonk Hit", "score": 95}\n```'}}],
