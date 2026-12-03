@@ -262,7 +262,8 @@
     "sent_at": 1795606103,
     "gmail_message_id": "1a21276c562e5cc3",
     "gmail_thread_id": "1a21276c562e5cc3",
-    "rfc_message_id": "<179560610214.2172.5718910416777286509@gmail.com>"
+    "rfc_message_id": "<179560610214.2172.5718910416777286509@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605469_3",
@@ -287,7 +288,8 @@
     "sent_at": 1795606105,
     "gmail_message_id": "1a21276ce9927d9a",
     "gmail_thread_id": "1a21276ce9927d9a",
-    "rfc_message_id": "<179560610472.2215.16073685405645480406@gmail.com>"
+    "rfc_message_id": "<179560610472.2215.16073685405645480406@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605567_1",
@@ -312,7 +314,8 @@
     "sent_at": 1795606111,
     "gmail_message_id": "1a21276e5c9dcb1f",
     "gmail_thread_id": "1a21276e5c9dcb1f",
-    "rfc_message_id": "<179560611044.2115.4270378562790242263@gmail.com>"
+    "rfc_message_id": "<179560611044.2115.4270378562790242263@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605567_2",
@@ -882,6 +885,63 @@
     "body": "Hi Twisco, just checking in on the track below.\nhttps://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4\nThanks for your time! – Imerio (ItPhonk)",
     "gmail_thread_id": "1a21276bb84e49cd",
     "in_reply_to": "<179560609964.2114.13729408056155492381@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796326723_1",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796326723,
+    "parent_mail_id": "m_1795605469_2",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Cowboy Boots (808s Honky Tonk Drift)",
+    "curator_name": "LD Music",
+    "playlist_name": "Музыка в машину l Car Bass Phonk Drive Music",
+    "to_email": "playlists.ldmusic@gmail.com",
+    "subject": "Re: Музыка в машину l Car Bass Phonk Drive Music - ItPhonk - Cowboy Boots (808s Honky Tonk Drift)",
+    "body": "Hi LD Music,\nJust checking in — here’s the track link: https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4\nThanks for your time!\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a21276c562e5cc3",
+    "in_reply_to": "<179560610214.2172.5718910416777286509@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796326723_2",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796326723,
+    "parent_mail_id": "m_1795605469_3",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Cowboy Boots (808s Honky Tonk Drift)",
+    "curator_name": "ONLY STOP AT FAILURE",
+    "playlist_name": "LIFT TO RAGE",
+    "to_email": "forevergoldrecords@gmail.com",
+    "subject": "Re: LIFT TO RAGE - ItPhonk - Cowboy Boots (808s Honky Tonk Drift)",
+    "body": "Hi, just checking in on the track below – thanks for your time.\nhttps://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4\nBest, Imerio (ItPhonk)",
+    "gmail_thread_id": "1a21276ce9927d9a",
+    "in_reply_to": "<179560610472.2215.16073685405645480406@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796326723_3",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796326723,
+    "parent_mail_id": "m_1795605567_1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Tiki Taka",
+    "curator_name": "stateofbass",
+    "playlist_name": "PHONK ROCKET LEAGUE",
+    "to_email": "demostateofbass@gmail.com",
+    "subject": "Re: Music Submission: PHONK ROCKET LEAGUE - ItPhonk - Tiki Taka",
+    "body": "Hi stateofbass, just checking in on the track “Tiki Taka” – here’s the link: https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu\nThanks for your time!\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a21276e5c9dcb1f",
+    "in_reply_to": "<179560611044.2115.4270378562790242263@gmail.com>",
     "promo_card": null
   }
 ]
