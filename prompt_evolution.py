@@ -81,7 +81,7 @@ def _days_since_update(raw_ts: str) -> float:
 
 
 def _rule_tokens(text: str) -> set[str]:
-    return {t for t in re.findall(r"[a-z0-9àèéìòù]{3,}", str(text or "").lower())}
+    return {t for t in re.findall(r"\d+|[a-z0-9àèéìòù]{3,}", str(text or "").lower())}
 
 
 def clean_rule_list(rules, max_items: int = 5, max_len: int = 135) -> List[str]:
