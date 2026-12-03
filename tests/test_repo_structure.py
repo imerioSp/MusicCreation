@@ -215,5 +215,36 @@ class TestRootStructurePreserved(unittest.TestCase):
                     )
 
 
+DOMAIN_PACKAGES = ("ai", "gmail", "youtube", "review", "scripts")
+
+
+class TestDomainPackagesCoexistWithRoot(unittest.TestCase):
+    """Decisione A: i package di dominio affiancano la root senza spostare moduli."""
+
+    def test_domain_packages_are_real_packages(self):
+        for package in DOMAIN_PACKAGES:
+            with self.subTest(package=package):
+                self.assertTrue(
+                    (REPO_ROOT / package / "__init__.py").is_file(),
+                    f"Il package di dominio '{package}/' deve avere un __init__.py",
+                )
+
+    def test_domain_packages_do_not_shadow_root_modules(self):
+        for package in DOMAIN_PACKAGES:
+            package_dir = REPO_ROOT / package
+            for module_name in ROOT_ENTRYPOINT_MODULES:
+                with self.subTest(package=package, module=module_name):
+                    self.assertFalse(
+                        (package_dir / f"{module_name}.py").exists(),
+                        f"'{package}/{module_name}.py' duplicherebbe il modulo root omonimo: "
+                        "la decisione A vieta gli spostamenti",
+                    )
+                    self.assertFalse(
+                        (package_dir / module_name / "__init__.py").exists(),
+                        f"'{package}/{module_name}/' duplicherebbe il modulo root omonimo: "
+                        "la decisione A vieta gli spostamenti",
+                    )
+
+
 if __name__ == "__main__":
     unittest.main()
