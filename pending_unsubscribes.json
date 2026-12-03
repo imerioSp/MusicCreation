@@ -1457,14 +1457,14 @@
   },
   {
     "id": "u_1796287705_3",
-    "status": "approved",
+    "status": "manual_link_sent",
     "timestamp": 1796287705,
     "account": "imerio91@gmail.com",
     "sender_name": "Etsy Sellers",
     "sender_email": "email@seller.etsy.com",
     "sample_subject": "Invoglia i clienti a tornare nel nuovo anno",
     "reason": "Promo Cyber Week retail per venditori Etsy.",
-    "unsubscribe_url": "https://www.etsy.com/marketing/preference-center/email-unsubscribe",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
