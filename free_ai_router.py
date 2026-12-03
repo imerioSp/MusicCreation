@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import os
+import random
 import re
 import time
 import uuid
@@ -79,6 +80,46 @@ OPENCODE_ZEN_FALLBACK_MODELS = [
     "nemotron-3.5-lightning-free",
     "big-pickle",
 ]
+
+TRIAGE_TASK_KINDS = {
+    "triage",
+    "classification",
+    "extraction",
+    "comments_triage",
+    "crm_triage",
+    "gmail_triage",
+}
+
+CREATIVE_SEO_TASK_KINDS = {
+    "song_lyrics",
+    "creative",
+    "ideas",
+    "seo_audit",
+    "yt_audit",
+}
+
+_FAST_TRIAGE_MODEL_TOKENS = (
+    ("deepseek-v4.1-flash", 32),
+    ("glm-5.3-flash", 30),
+    ("nemotron-3.5-lightning", 26),
+    ("ernie-5.5-flash", 24),
+    ("gemma-4-26b", 20),
+    ("flash", 14),
+    ("deepseek", 12),
+    ("glm", 10),
+)
+
+_CREATIVE_SEO_MODEL_TOKENS = (
+    ("nemotron-3-ultra", 32),
+    ("deepseek-v4", 28),
+    ("qwen3", 26),
+    ("ernie-5.5", 25),
+    ("glm-5", 24),
+    ("gemma-4-31b", 23),
+    ("llama-3.3-70b", 20),
+    ("deepseek", 18),
+    ("qwen", 16),
+)
 
 CODE_REVIEW_TASK_KINDS = {
     "code_review",
@@ -368,9 +409,19 @@ def _score_free_model(
     low = str(model_id or "").lower()
     if any(tok in low for tok in _EXCLUDE_MODEL_TOKENS):
         return -100.0
+    if wants_json and ai_quality_tracker.is_model_schema_banned(provider, model_id, task_kind):
+        return -100.0
     score = 50.0
-    is_code = str(task_kind or "").strip().lower() in CODE_REVIEW_TASK_KINDS
-    token_weights = _CODE_MODEL_TOKENS if is_code else _GENERAL_MODEL_TOKENS
+    norm_tk = str(task_kind or "text").strip().lower()
+    is_code = norm_tk in CODE_REVIEW_TASK_KINDS
+    if is_code:
+        token_weights = _CODE_MODEL_TOKENS
+    elif norm_tk in TRIAGE_TASK_KINDS:
+        token_weights = _FAST_TRIAGE_MODEL_TOKENS
+    elif norm_tk in CREATIVE_SEO_TASK_KINDS:
+        token_weights = _CREATIVE_SEO_MODEL_TOKENS
+    else:
+        token_weights = _GENERAL_MODEL_TOKENS
     for tok, bonus in token_weights:
         if tok in low:
             score += bonus
@@ -499,6 +550,65 @@ def _fetch_opencode_free_catalog(force_refresh: bool = False) -> list[dict]:
     return catalog
 
 
+def _apply_exploit_explore_ordering(
+    ranked: list[tuple[float, str]],
+    *,
+    provider: str,
+    task_kind: str,
+    max_models: int,
+    explore_prob: float | None = None,
+    rng=None,
+    history_file=None,
+) -> list[str]:
+    """
+    Strategia 85/15 (Exploitation/Exploration):
+    - 85%: privilegia il miglior modello :free con storico avg_quality >= 80 (runs >= 2).
+    - 15%: promuove in testa un candidato nuovo/poco testato (runs < 2) per esplorazione.
+    """
+    if not ranked:
+        return []
+    ordered_ids = [m for _, m in ranked]
+    if explore_prob is None:
+        env_p = os.environ.get("FREE_AI_EXPLORE_PROB", "").strip()
+        if env_p:
+            try:
+                eff_prob = max(0.0, min(1.0, float(env_p)))
+            except ValueError:
+                eff_prob = 0.15
+        else:
+            eff_prob = 0.0 if os.environ.get("TESTING", "").strip() == "1" else 0.15
+    else:
+        eff_prob = max(0.0, min(1.0, float(explore_prob)))
+
+    proven_top: list[tuple[float, float, str]] = []
+    untested: list[tuple[float, str]] = []
+
+    for sc, mid in ranked:
+        st = ai_quality_tracker.get_model_quality_stats(provider, mid, task_kind, history_file=history_file)
+        runs = int((st or {}).get("runs") or 0)
+        avg_q = float((st or {}).get("avg_quality") or 0.0) if st else 0.0
+        if runs >= 2 and avg_q >= 80.0:
+            proven_top.append((avg_q, sc, mid))
+        elif runs < 2:
+            untested.append((sc, mid))
+
+    roll = (rng.random() if rng is not None else random.random())
+    if eff_prob > 0.0 and untested and roll < eff_prob:
+        # 15% Exploration: promuove il miglior candidato non ancora consolidato
+        explorer = untested[0][1]
+        picked = [explorer] + [m for m in ordered_ids if m != explorer]
+        return picked[:max_models]
+
+    if proven_top:
+        # 85% Exploitation: miglior modello con avg_quality >= 80 in testa
+        proven_top.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        champ = proven_top[0][2]
+        picked = [champ] + [m for m in ordered_ids if m != champ]
+        return picked[:max_models]
+
+    return ordered_ids[:max_models]
+
+
 def discover_openrouter_free_models(
     max_models: int = 3,
     *,
@@ -528,7 +638,9 @@ def discover_openrouter_free_models(
             ranked.append((sc, mid))
     ranked.sort(key=lambda x: x[0], reverse=True)
 
-    picked = [m for _, m in ranked[:max_models]]
+    picked = _apply_exploit_explore_ordering(
+        ranked, provider="openrouter_free", task_kind=task_kind, max_models=max_models
+    )
     if "openrouter/free" not in picked:
         picked.append("openrouter/free")
 
@@ -620,7 +732,9 @@ def discover_opencode_free_models(
             ranked.append((sc, mid))
     ranked.sort(key=lambda x: x[0], reverse=True)
 
-    picked = [m for _, m in ranked[:max_models]]
+    picked = _apply_exploit_explore_ordering(
+        ranked, provider="opencode_free", task_kind=task_kind, max_models=max_models
+    )
     if override:
         clean_ov = override.split("/", 1)[1] if override.startswith("opencode/") else override
         return [clean_ov] + [m for m in picked if m != clean_ov]
