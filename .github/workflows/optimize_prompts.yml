@@ -46,4 +46,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add prompts.json history.json
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          [ -f ai_quality_history.json ] && git add ai_quality_history.json
           bash scripts/git_safe_push.sh "Auto-optimize prompts from YouTube & Telegram feedback"

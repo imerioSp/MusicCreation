@@ -57,6 +57,7 @@ jobs:
           GMAIL_REFRESH_ITPHONK: ${{ secrets.GMAIL_REFRESH_ITPHONK }}
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
           BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          SMART_LINK_BASE_URL: "https://music-creation-psi.vercel.app"
         run: python gmail_digest.py
 
       - name: Commit updated state files

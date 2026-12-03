@@ -1,3 +1,4 @@
+from pathlib import Path
 import time
 import html
 import json
@@ -10,6 +11,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from pydantic import BaseModel, Field
 import ai_config
+import ai_quality_tracker
 from core_utils import load_json, save_json, send_telegram_resilient
 from state_paths import state_path
 import yt_analytics_client as ytac
@@ -45,6 +47,45 @@ def _call_with_retry(fn, retries=3, delays=(5, 15, 30)):
             if attempt < retries - 1:
                 time.sleep(delays[min(attempt, len(delays) - 1)])
     raise RuntimeError(f"Chiamata API fallita dopo {retries} tentativi: {last_err}") from last_err
+
+
+def _infer_provider_from_model(model_id: str) -> str:
+    low = str(model_id or "").strip().lower()
+    if low.startswith("openrouter/"):
+        return "openrouter_free"
+    if low.startswith("opencode/"):
+        return "opencode_free"
+    if low.startswith("opencode-go/"):
+        return "opencode_go"
+    return "gemini"
+
+
+def sync_domain_feedback_to_quality_tracker(
+    history: list[dict],
+    *,
+    history_file: str | Path | None = None,
+) -> int:
+    """Invia a ai_quality_tracker i voti reali Telegram (top/low) non ancora sincronizzati (idempotente)."""
+    synced = 0
+    for item in history or []:
+        if not isinstance(item, dict) or item.get("ai_feedback_synced"):
+            continue
+        rating = str(item.get("quality_rating") or "").strip().lower()
+        if rating not in ("top", "low"):
+            continue
+        model_id = str(item.get("text_model_used") or TEXT_MODEL).strip() or TEXT_MODEL
+        provider = _infer_provider_from_model(model_id)
+        ai_quality_tracker.record_domain_feedback(
+            task_kind="song_lyrics",
+            provider=provider,
+            model_id=model_id,
+            positive=(rating == "top"),
+            reason=f"telegram_rate_{rating}",
+            history_file=history_file,
+        )
+        item["ai_feedback_synced"] = True
+        synced += 1
+    return synced
 
 
 def compact_history(history: list[dict], max_age_days: int = 45) -> int:
@@ -442,6 +483,9 @@ def main():
     except Exception as e:
         print(f"⚠️ Impossibile aggiornare stats YouTube (proseguo con feedback Telegram): {e}")
         updated_yt = 0
+    synced_fb = sync_domain_feedback_to_quality_tracker(history)
+    if synced_fb:
+        print(f"🎯 Sincronizzati {synced_fb} voti reali Telegram in ai_quality_history.json.")
     compacted = compact_history(history)
     if compacted:
         print(f"🧹 Compattati {compacted} record rejected obsoleti in history.json.")
