@@ -916,6 +916,24 @@ def handle_extra_command(text, chat_id, ctx):
     if cmd in ("/review", "/opencode"):
         return handle_review_command(arg, chat_id, ctx)
 
+    if cmd in ("/ytcomment", "/ytcomments", "/commenti"):
+        ok, code = _gh_dispatch(
+            owner,
+            repo,
+            "comments_monitor_cron.yml",
+            gh_headers,
+            inputs={"notify_if_empty": "true"},
+        )
+        if ok:
+            msg = (
+                "💬 <b>Controllo Commenti (YouTube, IG, TikTok) avviato!</b>\n"
+                "Sto cercando nuovi commenti per proporre risposte SMM e richieste fan su Telegram."
+            )
+        else:
+            msg = f"❌ Errore avvio /ytcomment (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
     if cmd == "/ytcheck":
         ok, code = _gh_dispatch(owner, repo, "yt_launch_express_check.yml", gh_headers)
         if ok:

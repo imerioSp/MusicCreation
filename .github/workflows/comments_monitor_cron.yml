@@ -2,9 +2,12 @@ name: Monitor Comments (YouTube, IG, TikTok)
 
 on:
   workflow_dispatch:
-  schedule:
-    # Ogni 8 ore (00:00, 08:00, 16:00 UTC)
-    - cron: '0 */8 * * *'
+    inputs:
+      notify_if_empty:
+        description: "Invia conferma su Telegram anche se non ci sono nuovi commenti (true/false)"
+        required: false
+        default: "true"
+        type: string
 
 permissions:
   contents: write
@@ -38,6 +41,7 @@ jobs:
           YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
           BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || 'true' }}
         run: python -u comments_monitor.py
 
       - name: Commit updated comment state
