@@ -468,5 +468,19 @@
         "ratio_pct": 176
       }
     }
+  },
+  "FxbkRw-x2kE": {
+    "channel": "itphonk",
+    "title": "VUOI CHE MUORO 💀 Brazilian Phonk (Bass Boosted Gym Workout)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-03T10:55:05.734706+00:00",
+        "verdict": "on_track",
+        "views": 17,
+        "vpd": 9.97,
+        "median_vpd": 7.08,
+        "ratio_pct": 141
+      }
+    }
   }
 }
