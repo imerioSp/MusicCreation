@@ -688,7 +688,7 @@
   {
     "id": "f_1796284986_3",
     "kind": "followup",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796284986,
     "parent_mail_id": "m_1795605364_3",
     "sender_account": "itphonk0@gmail.com",
@@ -702,7 +702,10 @@
     "body": "Hi Ryan, just checking in on the track “10 Lei Barosănel pe Bord” – here’s the link: https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx\nThanks for your time, no rush at all.\nImerio (ItPhonk)",
     "gmail_thread_id": "1a21276874e8641d",
     "in_reply_to": "<179560608579.2230.16678761056789684688@gmail.com>",
-    "promo_card": null
+    "promo_card": null,
+    "sent_at": 1796287522,
+    "gmail_message_id": "1a23b1467e309099",
+    "rfc_message_id": "<179628752234.2466.6673290449653966507@gmail.com>"
   },
   {
     "id": "m_1796285181_1",
