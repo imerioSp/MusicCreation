@@ -8,6 +8,7 @@ import smart_scheduler
 
 from googleapiclient.http import MediaFileUpload
 
+from youtube.text import format_mm_ss as _format_mm_ss, strip_parenthetical_cues
 from yt_audit_common import (
     HISTORY_FILE,
     PROPOSALS_FILE,
@@ -51,37 +52,6 @@ def _maybe_post_pinned_comment(yt, video_id: str, comment_text: str):
     except Exception as e:
         print(f"[!] Impossibile pubblicare commento su {video_id}: {e}")
         return False
-
-
-def _format_mm_ss(seconds: float) -> str:
-    sec = max(0, int(round(seconds)))
-    mins, rem = divmod(sec, 60)
-    hrs, mins = divmod(mins, 60)
-    if hrs > 0:
-        return f"{hrs}:{mins:02d}:{rem:02d}"
-    return f"{mins}:{rem:02d}"
-
-
-def strip_parenthetical_cues(text: str) -> str:
-    """Rimuove le indicazioni tra parentesi (...) dai testi/lyrics preservando linee vuote e tag [sezione]."""
-    raw = str(text or "")
-    if "(" not in raw:
-        return raw.strip()
-    out_lines = []
-    for line in raw.splitlines():
-        cleaned = re.sub(r"\([^()]*\)", "", line)
-        # Ripassa eventuali parentesi rimaste annidate
-        for _ in range(3):
-            prev = cleaned
-            cleaned = re.sub(r"\([^()]*\)", "", cleaned)
-            if cleaned == prev:
-                break
-        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
-        if cleaned or not line.strip():
-            out_lines.append(cleaned)
-    text_out = "\n".join(out_lines)
-    text_out = re.sub(r"\n{3,}", "\n\n", text_out)
-    return text_out.strip()
 
 
 def _recover_lyrics_and_sections(video_id: str, existing_desc: str, duration_s: float = 0.0) -> str:
