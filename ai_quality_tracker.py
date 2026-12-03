@@ -401,3 +401,35 @@ def get_prompt_tuning_hints(
 
     hints["extra_directives"] = directives
     return hints
+
+
+def record_domain_feedback(
+    *,
+    task_kind: str,
+    provider: str,
+    model_id: str,
+    positive: bool,
+    score_override: float | None = None,
+    reason: str = "",
+    history_file: str | Path | None = None,
+) -> dict[str, Any] | None:
+    """
+    Aggiorna `ai_quality_history.json` con un segnale di qualità reale di dominio
+    (es. approvazione/scarto su Telegram, rating Audio/Cover Top/Low, delta CTR/retention YouTube).
+    """
+    if _is_testing_without_override(history_file):
+        return None
+    q_score = float(score_override) if score_override is not None else (92.0 if positive else 28.0)
+    q_score = round(max(0.0, min(100.0, q_score)), 1)
+    issues = [] if positive else [str(reason or "domain_negative_feedback")[:60]]
+    return record_run(
+        task_kind=task_kind,
+        provider=provider,
+        model_id=model_id,
+        prompt_profile="domain_feedback",
+        ok=positive,
+        quality_score=q_score,
+        latency_s=0.0,
+        issues=issues,
+        history_file=history_file,
+    )

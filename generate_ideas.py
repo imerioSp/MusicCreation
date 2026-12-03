@@ -38,13 +38,31 @@ def save_history(history):
 
 
 def parse_json_response(text):
-    cleaned = text.strip()
-    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
-    cleaned = re.sub(r"\s*```$", "", cleaned)
-    match = re.search(r"\[.*\]", cleaned, re.DOTALL)
-    if match:
-        cleaned = match.group(0)
-    return json.loads(cleaned)
+    """Estrae in modo deterministico il primo array JSON valido (immune a parentesi [1]/[Chorus] esterne)."""
+    raw = str(text or "").strip()
+    fenced = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", raw, re.IGNORECASE)
+    candidates = [fenced.group(1).strip(), raw] if fenced else [raw]
+
+    decoder = json.JSONDecoder()
+    for cand in candidates:
+        if not cand:
+            continue
+        try:
+            parsed = json.loads(cand)
+            if isinstance(parsed, list):
+                return parsed
+            if isinstance(parsed, dict) and isinstance(parsed.get("ideas"), list):
+                return parsed["ideas"]
+        except Exception:
+            pass
+        for m in re.finditer(r"\[", cand):
+            try:
+                obj, _end = decoder.raw_decode(cand[m.start():])
+                if isinstance(obj, list) and (not obj or all(isinstance(x, dict) for x in obj)):
+                    return obj
+            except Exception:
+                continue
+    return json.loads(raw)
 
 
 def _call_with_retry(fn, retries=3, delays=(2, 5, 10)):
@@ -58,17 +76,24 @@ def _call_with_retry(fn, retries=3, delays=(2, 5, 10)):
 
 
 
-def load_learned_idea_rules():
+def _load_learned_idea_rule_items() -> list[str]:
     if not os.path.exists(PROMPTS_FILE):
-        return ""
+        return []
     try:
         with open(PROMPTS_FILE, "r", encoding="utf-8") as f:
             rules = json.load(f).get("ideas", {}).get("learned_guidelines", [])
-        if not rules:
-            return ""
-        return "\nLINEE GUIDA APPRESE DALLE PERFORMANCE PASSATE:\n" + "\n".join(f"- {r}" for r in rules) + "\n"
+        if not isinstance(rules, list):
+            return []
+        return [str(r).strip() for r in rules if str(r).strip()]
     except Exception:
+        return []
+
+
+def load_learned_idea_rules():
+    rules = _load_learned_idea_rule_items()
+    if not rules:
         return ""
+    return "\nLINEE GUIDA APPRESE DALLE PERFORMANCE PASSATE:\n" + "\n".join(f"- {r}" for r in rules) + "\n"
 
 def build_7day_research_addendum(
     days: int | None = None,
@@ -165,7 +190,6 @@ Fai un'analisi di mercato dei trend più cercati su YouTube, TikTok, Spotify e A
    - Individua canzoni virali e hit emergenti (soprattutto pop/dance/TikTok hit non anglofone o con ritornelli immediati) da tradurre e adattare con AI in italiano (IT), ceco (CS), spagnolo (ES), inglese (EN), tedesco (DE) e francese (FR).
    - Valuta la saturazione per ciascuna lingua dando massima priorità a italiano e ceco e segnalando eventuali mercati europei bonus a bassissima concorrenza (es. albanese, greco, polacco). Proponi titolo SEO multilingua e abbinamento Short + video completo.
 
-{load_learned_idea_rules()}
 MEMORIA STORICA (rispettala rigorosamente):
 - Titoli/temi già usati (NON RIPETERLI): {json.dumps(all_titles, ensure_ascii=False, separators=(",", ":"))}
 - Idee APPROVATE dall'utente (segui questo stile/vibe): {json.dumps(approved, ensure_ascii=False, separators=(",", ":"))}
@@ -191,6 +215,7 @@ Ogni oggetto deve avere queste chiavi esatte:
             "generate_ideas.daily_trends",
             model_id=ai_config.TEXT_MODEL,
             include_learned=False,
+            extra_rules=_load_learned_idea_rule_items(),
         )
         resp = ai_config.smart_generate_content(
             client,

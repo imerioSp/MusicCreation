@@ -265,6 +265,39 @@ def _build_compact_signals(domain: str) -> dict:
     return signals
 
 
+def _collect_rollback_scores(domain: str) -> Dict[int, List[float]]:
+    """Raccoglie metriche di business per versione prompt (yt_audit, music, social) per rollback automatico."""
+    scores_by_ver: Dict[int, List[float]] = {}
+    if domain == "yt_audit":
+        for h in load_json(state_path("yt_audit_history.json"), []):
+            if isinstance(h, dict) and h.get("evaluated") and "delta_vpd_pct" in h:
+                v_num = int(h.get("prompt_version") or 1)
+                scores_by_ver.setdefault(v_num, []).append(float(h["delta_vpd_pct"]))
+    elif domain == "music":
+        for h in load_json(state_path("history.json"), []):
+            if not isinstance(h, dict):
+                continue
+            v_raw = h.get("prompt_version")
+            if not v_raw:
+                continue
+            v_num = int(v_raw)
+            yt_stats = h.get("yt_stats") if isinstance(h.get("yt_stats"), dict) else {}
+            if "score" in yt_stats and yt_stats.get("score") is not None:
+                scores_by_ver.setdefault(v_num, []).append(float(yt_stats["score"]))
+            elif h.get("quality_rating") == "top":
+                scores_by_ver.setdefault(v_num, []).append(90.0)
+            elif h.get("quality_rating") == "low":
+                scores_by_ver.setdefault(v_num, []).append(25.0)
+    elif domain == "social":
+        for p in load_json(state_path("social_audit_proposals.json"), []):
+            if not isinstance(p, dict) or p.get("status") != "applied":
+                continue
+            if "seo_delta" in p and p.get("prompt_version"):
+                v_num = int(p["prompt_version"])
+                scores_by_ver.setdefault(v_num, []).append(float(p["seo_delta"]))
+    return scores_by_ver
+
+
 def evolve_prompt_file(
     domain: str,
     prompt_path: str,
@@ -283,12 +316,7 @@ def evolve_prompt_file(
 
     signals = _build_compact_signals(domain)
 
-    scores_by_ver: Dict[int, List[float]] = {}
-    if domain == "yt_audit":
-        for h in load_json(state_path("yt_audit_history.json"), []):
-            if isinstance(h, dict) and h.get("evaluated") and "delta_vpd_pct" in h:
-                v_num = int(h.get("prompt_version") or 1)
-                scores_by_ver.setdefault(v_num, []).append(float(h["delta_vpd_pct"]))
+    scores_by_ver = _collect_rollback_scores(domain)
     rb_msg = check_and_apply_rollback(cfg, scores_by_ver)
     if rb_msg:
         save_json(prompt_path, cfg)
