@@ -47,16 +47,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add history.json
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Update ideas history"
-            pushed=0
-            for i in 1 2 3 4 5 6; do
-              git fetch origin main || { sleep $((i * 2)); continue; }
-              if git rebase origin/main; then
-                if git push origin HEAD:main; then
-                  pushed=1
-                  break
-                fi
+          bash scripts/git_safe_push.sh "Update ideas history"
               else
                 conflicts=$(git diff --name-only --diff-filter=U || true)
                 for cf in $conflicts; do

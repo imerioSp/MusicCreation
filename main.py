@@ -63,9 +63,13 @@ HISTORY_FILE = state_path("history.json")
 # ============================================================
 # UTILITY: RETRY AUTOMATICO API
 # ============================================================
-def _run_ffmpeg(cmd, label):
+def _run_ffmpeg(cmd, label, timeout: int | None = None):
+    eff_timeout = timeout if timeout is not None else max(30, int(os.environ.get("FFMPEG_TIMEOUT_SEC", "300")))
     try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
+        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=eff_timeout)
+    except subprocess.TimeoutExpired:
+        print(f"[!] Timeout FFmpeg ({label}) dopo {eff_timeout}s.")
+        raise
     except subprocess.CalledProcessError as e:
         print(f"[!] Errore FFmpeg ({label}):\n{e.stderr}")
         raise

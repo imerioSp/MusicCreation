@@ -102,37 +102,37 @@ def collect_buffer_scheduled_items(now_utc: datetime) -> list[dict[str, Any]]:
     for ch_key, artist, token in accounts:
         if not token:
             continue
-        nb.BUFFER_API_TOKEN = token
-        try:
-            channels = nb.get_buffer_channels()
-        except Exception as exc:
-            print(f"[ScheduledAudit] Canali Buffer non leggibili per {artist}: {exc}")
-            continue
-
-        for ch in channels:
-            plat = str(ch.get("service", "")).lower()
-            if plat not in ("instagram", "tiktok"):
+        with nb.use_buffer_token(token):
+            try:
+                channels = nb.get_buffer_channels()
+            except Exception as exc:
+                print(f"[ScheduledAudit] Canali Buffer non leggibili per {artist}: {exc}")
                 continue
-            org_id = str(ch.get("organizationId") or "")
-            buf_ch_id = str(ch.get("id") or "")
-            posts = _fetch_buffer_scheduled_for_channel(org_id, buf_ch_id, limit=30)
-            for p in posts:
-                dt_u = smart_scheduler.parse_utc_iso(p["due_at"])
-                if not dt_u or dt_u <= now_utc:
+
+            for ch in channels:
+                plat = str(ch.get("service", "")).lower()
+                if plat not in ("instagram", "tiktok"):
                     continue
-                first_line = (p["text"].splitlines()[0] if p["text"] else "").strip() or "(Post senza testo)"
-                items.append({
-                    "platform": plat,
-                    "channel": ch_key,
-                    "artist": artist,
-                    "target_id": p["post_id"],
-                    "buffer_channel_id": buf_ch_id,
-                    "title": clip_text(first_line, 90),
-                    "url": "",
-                    "current_at": dt_u.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "best_hour": None,
-                    "best_weekdays": None,
-                })
+                org_id = str(ch.get("organizationId") or "")
+                buf_ch_id = str(ch.get("id") or "")
+                posts = _fetch_buffer_scheduled_for_channel(org_id, buf_ch_id, limit=30)
+                for p in posts:
+                    dt_u = smart_scheduler.parse_utc_iso(p["due_at"])
+                    if not dt_u or dt_u <= now_utc:
+                        continue
+                    first_line = (p["text"].splitlines()[0] if p["text"] else "").strip() or "(Post senza testo)"
+                    items.append({
+                        "platform": plat,
+                        "channel": ch_key,
+                        "artist": artist,
+                        "target_id": p["post_id"],
+                        "buffer_channel_id": buf_ch_id,
+                        "title": clip_text(first_line, 90),
+                        "url": "",
+                        "current_at": dt_u.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "best_hour": None,
+                        "best_weekdays": None,
+                    })
     return items
 
 

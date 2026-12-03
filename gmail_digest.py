@@ -34,11 +34,11 @@ from gmail.parsing import (
 )
 from gmail.telegram import sanitize_telegram_html, split_telegram_chunks
 
-GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
-CLIENT_ID = os.environ["GMAIL_CLIENT_ID"]
-CLIENT_SECRET = os.environ["GMAIL_CLIENT_SECRET"]
+GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+CLIENT_ID = os.environ.get("GMAIL_CLIENT_ID", "").strip()
+CLIENT_SECRET = os.environ.get("GMAIL_CLIENT_SECRET", "").strip()
 
 ACCOUNTS = [
     ("imerio91@gmail.com", os.environ.get("GMAIL_REFRESH_IMERIO91", "")),
@@ -56,7 +56,7 @@ HISTORY_FILE = state_path("history.json")
 DISTROKID_PROCESSED_FILE = state_path("distrokid_processed.json")
 MODEL = ai_config.TEXT_MODEL
 
-client = genai.Client(api_key=GOOGLE_API_KEY)
+client = ai_config.get_genai_client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
 
 
 _USAGE = RunUsageTracker("gmail_digest.py")
