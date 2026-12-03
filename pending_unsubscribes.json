@@ -1522,15 +1522,15 @@
   },
   {
     "id": "u_1796326720_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796326720,
     "account": "imerio91@gmail.com",
     "sender_name": "Vogue",
     "sender_email": "news@newsletter.vogue.it",
     "sample_subject": "La sfilata di Chanel a Roma, bere caffè appena svegli e il nostro Wrapped 2026",
     "reason": "Newsletter moda/retail promozionale.",
-    "unsubscribe_url": "https://www.vogue.it/consent/unsubscribe/?email=imerio91%40gmail.com&sig=f8afde8836b99a4377983618645999defd39f2ff&id=8786&cndid=",
-    "unsubscribe_mailto": "mailto:unsubscribe+570847+940611@unsubscribe.eu.iterable.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
