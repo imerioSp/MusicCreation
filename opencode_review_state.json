@@ -16,12 +16,12 @@
       "last_error_at": ""
     },
     "opencode/big-pickle": {
-      "runs": 11,
-      "successes": 10,
+      "runs": 12,
+      "successes": 11,
       "failures": 1,
-      "tests_passed": 10,
+      "tests_passed": 11,
       "avg_duration_s": 149.0,
-      "last_used_at": "2026-12-03T03:26:44.536026+00:00",
+      "last_used_at": "2026-12-03T06:23:58.243727+00:00",
       "last_error_at": "2026-11-28T14:29:36.680457+00:00",
       "last_error": "timeout dopo 240s su opencode/flint-40b-free"
     },
@@ -36,13 +36,13 @@
       "last_error": "timeout dopo 240s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/glm-5.3-flash-free": {
-      "runs": 1,
+      "runs": 2,
       "successes": 0,
-      "failures": 1,
+      "failures": 2,
       "tests_passed": 0,
-      "avg_duration_s": 2.4,
-      "last_used_at": "2026-11-28T14:10:11.228714+00:00",
-      "last_error_at": "2026-11-28T14:10:11.228714+00:00",
+      "avg_duration_s": 2.1,
+      "last_used_at": "2026-12-03T06:20:59.612376+00:00",
+      "last_error_at": "2026-12-03T06:20:59.612376+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
@@ -87,5 +87,5 @@
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 82.2 (storico 2/2 ok)",
-  "last_conflict_check_at": "2026-12-01T01:13:31.694887+00:00"
+  "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00"
 }
