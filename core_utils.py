@@ -116,6 +116,53 @@ def clip_text(text, limit: int) -> str:
     return s[: limit - 1] + "…"
 
 
+def send_telegram_resilient(
+    text,
+    reply_markup: dict | None = None,
+    *,
+    token: str | None = None,
+    chat_id: str | None = None,
+    max_chars: int | None = 3900,
+    timeout: int = 15,
+    log_prefix: str = "Telegram",
+) -> bool:
+    """Invia un messaggio Telegram con fallback automatico senza ``parse_mode``.
+
+    Legge ``TELEGRAM_TOKEN``/``TELEGRAM_CHAT_ID`` dall'ambiente quando non forniti.
+    Restituisce ``True`` se il messaggio è stato inviato, ``False`` se le credenziali
+    mancano o l'invio fallisce (senza propagare eccezioni ai chiamanti).
+    """
+    tok = (token if token is not None else os.environ.get("TELEGRAM_TOKEN", "")).strip()
+    chat = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+    if not tok or not chat:
+        return False
+
+    payload: dict = {
+        "chat_id": chat,
+        "text": str(text or ""),
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if max_chars is not None and int(max_chars) > 0:
+        payload["text"] = payload["text"][: int(max_chars)]
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+
+    import requests
+
+    url = f"https://api.telegram.org/bot{tok}/sendMessage"
+    try:
+        resp = requests.post(url, json=payload, timeout=timeout)
+        if getattr(resp, "ok", True):
+            return True
+        fallback = {k: v for k, v in payload.items() if k != "parse_mode"}
+        retry = requests.post(url, json=fallback, timeout=timeout)
+        return bool(getattr(retry, "ok", True))
+    except Exception as exc:
+        print(f"[{log_prefix}] Errore invio Telegram: {exc}")
+        return False
+
+
 def _canonicalize_bcp47(low: str) -> str:
     """Applica il casing canonico BCP-47: lingua minuscola, script Titlecase, regione MAIUSCOLA."""
     parts = low.split("-")

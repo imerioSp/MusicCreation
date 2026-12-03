@@ -14,30 +14,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import requests
-
 import notify_buffer as nb
 import smart_scheduler
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
 from state_paths import state_path
 
 PROPOSALS_FILE = state_path("drive_social_proposals.json")
 HISTORY_FILE = state_path("drive_social_history.json")
-
-
-def _send_telegram(text: str) -> None:
-    tok = os.environ.get("TELEGRAM_TOKEN", "").strip()
-    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not tok or not chat:
-        return
-    try:
-        requests.post(
-            f"https://api.telegram.org/bot{tok}/sendMessage",
-            json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
-            timeout=15,
-        )
-    except Exception as exc:
-        print(f"⚠️ Errore invio Telegram (drive_social_apply): {exc}")
 
 
 def _ensure_public_drive_url(remote_path: str, drive_id: str) -> str:
@@ -165,7 +148,10 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
     if mode == "skip":
         prop["status"] = "skipped"
         atomic_write_json(PROPOSALS_FILE, proposals)
-        _send_telegram(f"⏭️ <b>Saltato contenuto Drive:</b> {html.escape(prop['title'])}")
+        send_telegram_resilient(
+            f"⏭️ <b>Saltato contenuto Drive:</b> {html.escape(prop['title'])}",
+            log_prefix="DriveSocialApply",
+        )
         return {"id": target_id, "status": "skipped"}
 
     eligible = set(prop.get("eligible_platforms") or [])
@@ -212,7 +198,7 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
     for plat, res_txt in outcomes.items():
         icon = "✅" if res_txt.startswith("OK") else "❌"
         lines.append(f"{icon} <b>{html.escape(plat)}:</b> {html.escape(res_txt)}")
-    _send_telegram("\n".join(lines))
+    send_telegram_resilient("\n".join(lines), log_prefix="DriveSocialApply")
     return {"id": target_id, "status": prop["status"], "outcomes": outcomes}
 
 

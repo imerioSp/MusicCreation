@@ -1,24 +1,14 @@
 import html
 import os
 from datetime import datetime, timezone
-import requests
 
 import notify_buffer as nb
+from core_utils import send_telegram_resilient
 from state_paths import state_path
 import yt_audit_common as yac
 
 REPLY_ID = os.environ.get("REPLY_ID", "").strip()
-TELEGRAM_TOKEN = os.environ["TELEGRAM_TOKEN"]
-TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
-
-
-def notify_tg(text: str):
-    requests.post(
-        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-        json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
-        timeout=15,
-    )
 
 
 def send_reply_to_platform(rec: dict) -> str:
@@ -96,10 +86,11 @@ def main():
     target["sent_at"] = datetime.now(timezone.utc).isoformat()
     yac.save_json(PENDING_REPLIES_FILE, items)
 
-    notify_tg(
+    send_telegram_resilient(
         f"✅ <b>Risposta inviata su {html.escape(dest)}!</b>\n"
         f"👤 <b>A:</b> {html.escape(target.get('author', ''))}\n"
-        f"💬 <code>{html.escape(target.get('reply_text', ''))}</code>"
+        f"💬 <code>{html.escape(target.get('reply_text', ''))}</code>",
+        log_prefix="CommentReply",
     )
 
 
@@ -107,5 +98,8 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        notify_tg(f"❌ <b>Errore invio risposta ({html.escape(REPLY_ID)}):</b>\n<code>{html.escape(str(e)[:280])}</code>")
+        send_telegram_resilient(
+            f"❌ <b>Errore invio risposta ({html.escape(REPLY_ID)}):</b>\n<code>{html.escape(str(e)[:280])}</code>",
+            log_prefix="CommentReply",
+        )
         raise

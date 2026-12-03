@@ -39,7 +39,11 @@ def buffer_graphql(query: str, variables: dict | None = None, retries: int = 3) 
         try:
             r = requests.post(BUFFER_API_URL, json=payload, headers=headers, timeout=25)
             r.raise_for_status()
-            data = r.json()
+            try:
+                data = r.json()
+            except json.JSONDecodeError as exc:
+                # Risposta non JSON (es. pagina HTML 502/Cloudflare): errore transitorio, va ritentato.
+                raise RuntimeError(f"Risposta Buffer non JSON: {exc}") from exc
             if data.get("errors"):
                 err_msg = f"Buffer GraphQL errors: {data['errors']}"
                 if any(k in err_msg.lower() for k in ("got invalid value", "cannot query field", "unknown argument")):

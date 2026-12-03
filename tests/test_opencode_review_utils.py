@@ -64,6 +64,28 @@ class TestReviewReportParsing(unittest.TestCase):
         self.assertEqual(utils.normalize_review_report(None), utils.default_review_report())
         self.assertEqual(utils.normalize_review_report("x"), utils.default_review_report())
 
+    def test_normalize_tolerates_non_list_fields(self):
+        raw = {
+            "summary_it": "ok",
+            "applied_fixes": {"non": "lista"},
+            "structure_findings": "stringa",
+            "decision_proposals": {"title": "non una lista"},
+        }
+        parsed = utils.normalize_review_report(raw)
+        self.assertEqual(parsed["summary_it"], "ok")
+        self.assertEqual(parsed["applied_fixes"], [])
+        self.assertEqual(parsed["structure_findings"], [])
+        self.assertEqual(parsed["decision_proposals"], [])
+
+    def test_normalize_tolerates_non_list_proposal_options(self):
+        raw = {
+            "summary_it": "ok",
+            "decision_proposals": [
+                {"title": "Titolo", "context": "ctx", "options": {"A": "non lista"}},
+            ],
+        }
+        self.assertEqual(utils.normalize_review_report(raw)["decision_proposals"], [])
+
     def test_normalize_sanitizes_proposals_and_lengths(self):
         raw = {
             "summary_it": "S" * 700,

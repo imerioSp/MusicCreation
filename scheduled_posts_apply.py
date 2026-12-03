@@ -10,40 +10,12 @@ import os
 from datetime import datetime, timezone
 from typing import Any
 
-import requests
-
 import notify_buffer as nb
 import yt_audit_common as yac
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
 from state_paths import state_path
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 QUEUE_FILE = state_path("scheduled_posts_queue.json")
-
-
-def _send_telegram(text: str) -> None:
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        return
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-            json={
-                "chat_id": TELEGRAM_CHAT_ID,
-                "text": text[:3900],
-                "parse_mode": "HTML",
-                "disable_web_page_preview": True,
-            },
-            timeout=15,
-        )
-        if not r.ok:
-            requests.post(
-                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                json={"chat_id": TELEGRAM_CHAT_ID, "text": text[:3900], "disable_web_page_preview": True},
-                timeout=15,
-            )
-    except Exception as exc:
-        print(f"[ScheduledApply] Errore invio Telegram: {exc}")
 
 
 def reschedule_buffer_post(channel_key: str, post_id: str, new_due_iso: str) -> tuple[bool, str]:
@@ -174,7 +146,7 @@ def apply_reschedule(item_id: str, queue_file: str = QUEUE_FILE) -> dict[str, An
         )
 
     atomic_write_json(queue_file, queue)
-    _send_telegram(msg)
+    send_telegram_resilient(msg, log_prefix="ScheduledApply")
     return {"id": item_id, "ok": ok, "detail": detail}
 
 

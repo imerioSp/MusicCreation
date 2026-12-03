@@ -4,7 +4,7 @@
   "last_review_at": "2026-12-03T03:23:19.588155+00:00",
   "last_mode": "all",
   "model_used": "opencode/big-pickle",
-  "total_reviews": 17,
+  "total_reviews": 18,
   "model_stats": {
     "opencode/beam-free": {
       "runs": 1,
@@ -16,11 +16,11 @@
       "last_error_at": ""
     },
     "opencode/big-pickle": {
-      "runs": 8,
-      "successes": 7,
+      "runs": 11,
+      "successes": 10,
       "failures": 1,
-      "tests_passed": 7,
-      "avg_duration_s": 145.3,
+      "tests_passed": 10,
+      "avg_duration_s": 149.0,
       "last_used_at": "2026-12-03T03:26:44.536026+00:00",
       "last_error_at": "2026-11-28T14:29:36.680457+00:00",
       "last_error": "timeout dopo 240s su opencode/flint-40b-free"
@@ -76,9 +76,9 @@
       "last_error": "timeout dopo 240s su opencode/nemotron-3.5-lightning-free"
     },
     "opencode/nemotron-3.5-super-vl-free": {
-      "runs": 3,
+      "runs": 4,
       "successes": 2,
-      "failures": 1,
+      "failures": 2,
       "tests_passed": 2,
       "avg_duration_s": 154.8,
       "last_used_at": "2026-12-03T03:19:19.800987+00:00",

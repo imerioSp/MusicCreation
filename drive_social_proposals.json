@@ -508,92 +508,6 @@
     }
   },
   {
-    "id": "dsb4901d96b0",
-    "dedup_key": "suno_viral_agent_gata_only_adattamento_italiano_dance_gata_only_",
-    "root": "Suno_Viral_Agent",
-    "folder": "Gata Only (Adattamento Italiano Dance)",
-    "title": "Gata Only (Adattamento Italiano Dance)",
-    "artist": "spim ai project",
-    "video_name": "gata_only_it_short_18s_9x16.mp4",
-    "video_remote_path": "gdrive:Suno_Viral_Agent/Gata Only (Adattamento Italiano Dance)/gata_only_it_short_18s_9x16.mp4",
-    "video_drive_id": "1xXgH-kRrbSB6Ot2qvRhbANIES2cX9kzk",
-    "cover_remote_path": "gdrive:Suno_Viral_Agent/Gata Only (Adattamento Italiano Dance)/gata_only_it_cover.jpg",
-    "has_existing_yt_short": false,
-    "copies": {
-      "tiktok": "🔥 Gata Only (Adattamento Italiano Dance) — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
-      "instagram": "🔥 Gata Only (Adattamento Italiano Dance) — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
-      "yt_title": "Gata Only (Testo Italiano Dance)",
-      "yt_description": "Gata Only (Adattamento Italiano Dance) — spim ai project. Musica generata con AI.\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo"
-    },
-    "status": "pending",
-    "eligible_platforms": [
-      "youtube_short"
-    ],
-    "suggested_social_at": "2026-11-30T19:00:00Z",
-    "suggested_social_label": "Lun 30/11 20:00 CET",
-    "suggested_yt_at": "2026-11-30T19:30:00Z",
-    "suggested_yt_label": "Lun 30/11 20:30 CET",
-    "created_at": "2026-11-30T16:28:50.177052+00:00"
-  },
-  {
-    "id": "ds1d38249992",
-    "dedup_key": "suno_viral_agent_dubai_chocolat_dubai_chocolate_crispy_crunchy_r",
-    "root": "Suno_Viral_Agent",
-    "folder": "Dubai chocolat",
-    "title": "Dubai Chocolat",
-    "artist": "spim ai project",
-    "video_name": "dubai_chocolate_crispy_crunchy_rave_tiktok_9x16.mp4",
-    "video_remote_path": "gdrive:Suno_Viral_Agent/Dubai chocolat/dubai_chocolate_crispy_crunchy_rave_tiktok_9x16.mp4",
-    "video_drive_id": "1XpQcIfYRAKidxgKbVUcULlZ6i67OzKoF",
-    "cover_remote_path": "gdrive:Suno_Viral_Agent/Dubai chocolat/dubai_chocolate_crispy_crunchy_rave_cover.jpg",
-    "has_existing_yt_short": false,
-    "copies": {
-      "tiktok": "🔥 Dubai Chocolat — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
-      "instagram": "🔥 Dubai Chocolat — spim ai project! Salvala e dimmi cosa ne pensi nei commenti!\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo",
-      "yt_title": "Dubai Chocolat",
-      "yt_description": "Dubai Chocolat — spim ai project. Musica generata con AI.\n\n#aimusic #newmusic #spimaiproject #dance #musicvideo"
-    },
-    "status": "pending",
-    "eligible_platforms": [
-      "tiktok",
-      "instagram",
-      "youtube_short"
-    ],
-    "suggested_social_at": "2026-11-30T19:00:00Z",
-    "suggested_social_label": "Lun 30/11 20:00 CET",
-    "suggested_yt_at": "2026-11-30T19:30:00Z",
-    "suggested_yt_label": "Lun 30/11 20:30 CET",
-    "created_at": "2026-11-30T16:28:51.658273+00:00"
-  },
-  {
-    "id": "dsa8566fc2b9",
-    "dedup_key": "suno_viral_agent_capra_montagem_capra_furia_phonk_tiktok_9x16_mp",
-    "root": "Suno_Viral_Agent",
-    "folder": "Capra",
-    "title": "Capra",
-    "artist": "ItPhonk",
-    "video_name": "montagem_capra_furia_phonk_tiktok_9x16.mp4",
-    "video_remote_path": "gdrive:Suno_Viral_Agent/Capra/montagem_capra_furia_phonk_tiktok_9x16.mp4",
-    "video_drive_id": "1nXHv7BWR23oBcDGanIRUytdSga9i-f28",
-    "cover_remote_path": "gdrive:Suno_Viral_Agent/Capra/montagem_capra_furia_phonk_cover.jpg",
-    "has_existing_yt_short": false,
-    "copies": {
-      "tiktok": "🔥 Capra — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
-      "instagram": "🔥 Capra — ItPhonk! Salvala e dimmi cosa ne pensi nei commenti!\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio",
-      "yt_title": "Capra",
-      "yt_description": "Capra — ItPhonk. Musica generata con AI.\n\n#italianphonk #brazilianfunk #phonk #itphonk #editaudio"
-    },
-    "status": "pending",
-    "eligible_platforms": [
-      "youtube_short"
-    ],
-    "suggested_social_at": "2026-12-02T11:30:00Z",
-    "suggested_social_label": "Mer 02/12 12:30 CET",
-    "suggested_yt_at": "2026-12-01T18:00:00Z",
-    "suggested_yt_label": "Mar 01/12 19:00 CET",
-    "created_at": "2026-11-30T16:28:53.110983+00:00"
-  },
-  {
     "id": "ds0d10b1b498",
     "dedup_key": "suno_viral_agent_bonito_bonito_fr_bonito_bonito_en_francais_shor",
     "root": "Suno_Viral_Agent",
@@ -734,51 +648,6 @@
     }
   },
   {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
-    "text": "⏭️ Salta",
-    "callback_data": "drvpub:ds123:skip",
-    "status": "pending"
-  },
-  {
     "id": "ds123",
     "dedup_key": "root/folder/clip",
     "root": "root",
@@ -795,6 +664,6 @@
     "suggested_social_label": "Lun 30/11 18:00 CET",
     "suggested_yt_at": "2026-12-01T17:00:00Z",
     "suggested_yt_label": "Mar 01/12 18:00 CET",
-    "created_at": "2026-12-03T03:28:04.405764+00:00"
+    "created_at": "2026-12-03T06:23:53.838875+00:00"
   }
 ]

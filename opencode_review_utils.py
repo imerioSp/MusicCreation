@@ -91,6 +91,15 @@ def extract_report_json(stdout_text: str = "") -> dict | None:
     return None
 
 
+def _as_list(value: object) -> list:
+    """Restituisce ``value`` solo se è già una lista, altrimenti lista vuota.
+
+    I report generati da LLM possono contenere dict/stringhe al posto di liste:
+    senza questo guard lo slicing (`[:4]`) andrebbe in TypeError rompendo la review.
+    """
+    return value if isinstance(value, list) else []
+
+
 def normalize_review_report(raw_data: object, default: dict | None = None) -> dict:
     """Normalizza il report grezzo (file o stdout) con limiti di lunghezza e opzioni valide."""
     base = copy.deepcopy(default) if isinstance(default, dict) else default_review_report()
@@ -98,13 +107,13 @@ def normalize_review_report(raw_data: object, default: dict | None = None) -> di
         return base
 
     proposals_clean = []
-    for item in (raw_data.get("decision_proposals") or [])[:4]:
+    for item in _as_list(raw_data.get("decision_proposals"))[:4]:
         if not isinstance(item, dict):
             continue
         title = str(item.get("title") or "").strip()[:90]
         context = str(item.get("context") or "").strip()[:300]
         opts = []
-        for idx, option in enumerate(item.get("options") or []):
+        for idx, option in enumerate(_as_list(item.get("options"))):
             if not isinstance(option, dict):
                 continue
             key = str(option.get("key") or chr(65 + idx)).strip().upper()[:2]
@@ -128,10 +137,10 @@ def normalize_review_report(raw_data: object, default: dict | None = None) -> di
     return {
         "summary_it": str(raw_data.get("summary_it") or base["summary_it"]).strip()[:600],
         "applied_fixes": [
-            str(x).strip()[:200] for x in (raw_data.get("applied_fixes") or []) if str(x).strip()
+            str(x).strip()[:200] for x in _as_list(raw_data.get("applied_fixes")) if str(x).strip()
         ][:12],
         "structure_findings": [
-            str(x).strip()[:220] for x in (raw_data.get("structure_findings") or []) if str(x).strip()
+            str(x).strip()[:220] for x in _as_list(raw_data.get("structure_findings")) if str(x).strip()
         ][:10],
         "tests_reviewed": str(raw_data.get("tests_reviewed") or "").strip()[:300],
         "decision_proposals": proposals_clean,
