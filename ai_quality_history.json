@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T21:12:47.818579+00:00",
+  "updated_at": "2026-12-03T21:23:04.081917+00:00",
   "model_quality": {
     "code_review|opencode_free|opencode/beam-free": {
       "task_kind": "code_review",
@@ -70,14 +70,14 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/hy4-flash-free",
-      "runs": 13,
+      "runs": 15,
       "ok_runs": 0,
       "schema_failures": 0,
-      "quality_rejections": 13,
+      "quality_rejections": 15,
       "avg_quality": 0.0,
-      "avg_latency_s": 60.89,
-      "last_used_at": "2026-12-03T21:11:30.389660+00:00",
-      "last_error_at": "2026-12-03T21:11:30.389660+00:00",
+      "avg_latency_s": 60.43,
+      "last_used_at": "2026-12-03T21:21:51.861617+00:00",
+      "last_error_at": "2026-12-03T21:21:51.861617+00:00",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
     },
@@ -124,14 +124,14 @@
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/mimo-v2.6-flash-free",
-      "runs": 12,
+      "runs": 14,
       "ok_runs": 0,
       "schema_failures": 0,
-      "quality_rejections": 12,
+      "quality_rejections": 14,
       "avg_quality": 0.0,
-      "avg_latency_s": 62.58,
-      "last_used_at": "2026-12-03T21:10:30.317666+00:00",
-      "last_error_at": "2026-12-03T21:10:30.317666+00:00",
+      "avg_latency_s": 61.16,
+      "last_used_at": "2026-12-03T21:20:51.748393+00:00",
+      "last_error_at": "2026-12-03T21:20:51.748393+00:00",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
     },
@@ -243,13 +243,13 @@
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 25,
-      "ok_runs": 25,
+      "runs": 27,
+      "ok_runs": 27,
       "schema_failures": 0,
       "quality_rejections": 0,
       "avg_quality": 96.0,
-      "avg_latency_s": 12.81,
-      "last_used_at": "2026-12-03T21:12:47.818579+00:00",
+      "avg_latency_s": 12.14,
+      "last_used_at": "2026-12-03T21:23:04.081917+00:00",
       "last_error_at": "",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
@@ -258,14 +258,14 @@
       "task_kind": "code_review",
       "provider": "opencode_go",
       "model_id": "opencode-go/glm-5.3-flash",
-      "runs": 13,
+      "runs": 14,
       "ok_runs": 0,
       "schema_failures": 0,
-      "quality_rejections": 13,
+      "quality_rejections": 14,
       "avg_quality": 0.0,
       "avg_latency_s": 60.09,
-      "last_used_at": "2026-12-03T21:12:30.466693+00:00",
-      "last_error_at": "2026-12-03T21:12:30.466693+00:00",
+      "last_used_at": "2026-12-03T21:22:51.969575+00:00",
+      "last_error_at": "2026-12-03T21:22:51.969575+00:00",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
     },
@@ -286,16 +286,16 @@
       "task_kind": "code_review",
       "provider": "openrouter_free",
       "model_id": "openrouter/cohere/north-mini-code:free",
-      "runs": 1,
+      "runs": 2,
       "ok_runs": 0,
       "schema_failures": 0,
       "consecutive_schema_failures": 0,
       "schema_banned_until": "",
-      "quality_rejections": 1,
+      "quality_rejections": 2,
       "avg_quality": 0.0,
       "avg_latency_s": 1.8,
-      "last_used_at": "2026-12-03T17:45:22.034240+00:00",
-      "last_error_at": "2026-12-03T17:45:22.034240+00:00"
+      "last_used_at": "2026-12-03T21:19:23.575178+00:00",
+      "last_error_at": "2026-12-03T21:19:23.575178+00:00"
     },
     "code_review|openrouter_free|openrouter/particle-ai/particle-1:free": {
       "task_kind": "code_review",
@@ -327,10 +327,10 @@
       "last_used_at": "2026-12-03T20:29:30.184134+00:00",
       "last_error_at": "2026-12-03T20:29:30.184134+00:00"
     },
-    "code_review|openrouter_free|openrouter/google/lyria-3-clip-preview": {
+    "code_review|openrouter_free|openrouter/inclusionai/ling-3.2-flash:free": {
       "task_kind": "code_review",
       "provider": "openrouter_free",
-      "model_id": "openrouter/google/lyria-3-clip-preview",
+      "model_id": "openrouter/inclusionai/ling-3.2-flash:free",
       "runs": 1,
       "ok_runs": 0,
       "schema_failures": 0,
@@ -338,9 +338,9 @@
       "schema_banned_until": "",
       "quality_rejections": 1,
       "avg_quality": 0.0,
-      "avg_latency_s": 1.7,
-      "last_used_at": "2026-12-03T21:09:08.266163+00:00",
-      "last_error_at": "2026-12-03T21:09:08.266163+00:00"
+      "avg_latency_s": 1.6,
+      "last_used_at": "2026-12-03T20:59:02.749206+00:00",
+      "last_error_at": "2026-12-03T20:59:02.749206+00:00"
     }
   },
   "prompt_quality": {
@@ -423,13 +423,13 @@
       "task_kind": "code_review",
       "prompt_profile": "deepseek_glm_flash",
       "model_id": "opencode/hy4-flash-free",
-      "runs": 13,
+      "runs": 15,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 13,
+      "low_quality_runs": 15,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T21:11:30.389660+00:00",
+      "last_used_at": "2026-12-03T21:21:51.861617+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -438,13 +438,13 @@
       "task_kind": "code_review",
       "prompt_profile": "deepseek_glm_flash",
       "model_id": "opencode/mimo-v2.6-flash-free",
-      "runs": 12,
+      "runs": 14,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 12,
+      "low_quality_runs": 14,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T21:10:30.317666+00:00",
+      "last_used_at": "2026-12-03T21:20:51.748393+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -612,26 +612,26 @@
       "task_kind": "code_review",
       "prompt_profile": "gemini_native",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 25,
+      "runs": 27,
       "avg_quality": 96.0,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T21:12:47.818579+00:00",
+      "last_used_at": "2026-12-03T21:23:04.081917+00:00",
       "last_issues": []
     },
     "code_review|deepseek_glm_flash|opencode-go/glm-5.3-flash": {
       "task_kind": "code_review",
       "prompt_profile": "deepseek_glm_flash",
       "model_id": "opencode-go/glm-5.3-flash",
-      "runs": 13,
+      "runs": 14,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 13,
+      "low_quality_runs": 14,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T21:12:30.466693+00:00",
+      "last_used_at": "2026-12-03T21:22:51.969575+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -655,13 +655,13 @@
       "task_kind": "code_review",
       "prompt_profile": "compact_stealth",
       "model_id": "openrouter/cohere/north-mini-code:free",
-      "runs": 1,
+      "runs": 2,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 1,
+      "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T18:08:21.007868+00:00",
+      "last_used_at": "2026-12-03T21:19:23.575178+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -696,149 +696,23 @@
         "opencode_failed"
       ]
     },
-    "code_review|openrouter_media|openrouter/google/lyria-3-clip-preview": {
+    "code_review|deepseek_glm_flash|openrouter/inclusionai/ling-3.2-flash:free": {
       "task_kind": "code_review",
-      "prompt_profile": "openrouter_media",
-      "model_id": "openrouter/google/lyria-3-clip-preview",
+      "prompt_profile": "deepseek_glm_flash",
+      "model_id": "openrouter/inclusionai/ling-3.2-flash:free",
       "runs": 1,
       "avg_quality": 0.0,
       "schema_failures": 0,
       "low_quality_runs": 1,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-03T21:09:08.266163+00:00",
+      "last_used_at": "2026-12-03T20:59:02.749206+00:00",
       "last_issues": [
         "opencode_failed"
       ]
     }
   },
   "recent_runs": [
-    {
-      "timestamp": "2026-12-02T22:36:31.701797+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/deepseek-v4.1-flash-free",
-      "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 240.1,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T22:40:31.763788+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-lightning-free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 240.1,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T22:43:19.244682+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 161.6,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T22:44:28.307071+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 62.8,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T22:45:37.190772+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 96.0,
-      "latency_s": 57.1,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T23:04:43.012323+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/nemotron-3.5-super-vl-free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 240.1,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T23:07:35.660495+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/big-pickle",
-      "prompt_profile": "compact_stealth",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 167.8,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-02T23:09:49.510242+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/big-pickle",
-      "prompt_profile": "compact_stealth",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 88.0,
-      "latency_s": 129.1,
-      "issues": [],
-      "fallback_from": ""
-    },
     {
       "timestamp": "2026-12-02T23:12:42.453162+00:00",
       "task_kind": "code_review",
@@ -2540,7 +2414,7 @@
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:08:06.537687+00:00",
+      "timestamp": "2026-12-03T20:58:01.098939+00:00",
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/mimo-v2.6-flash-free",
@@ -2550,14 +2424,14 @@
       "prompt_trimmed": false,
       "ok": false,
       "quality_score": 0.0,
-      "latency_s": 60.1,
+      "latency_s": 60.0,
       "issues": [
         "opencode_failed"
       ],
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:09:06.586643+00:00",
+      "timestamp": "2026-12-03T20:59:01.152073+00:00",
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/hy4-flash-free",
@@ -2574,24 +2448,24 @@
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:09:08.266163+00:00",
+      "timestamp": "2026-12-03T20:59:02.749206+00:00",
       "task_kind": "code_review",
       "provider": "openrouter_free",
-      "model_id": "openrouter/google/lyria-3-clip-preview",
-      "prompt_profile": "openrouter_media",
+      "model_id": "openrouter/inclusionai/ling-3.2-flash:free",
+      "prompt_profile": "deepseek_glm_flash",
       "prompt_hash": "da39a3ee5e6b",
       "prompt_chars": 0,
       "prompt_trimmed": false,
       "ok": false,
       "quality_score": 0.0,
-      "latency_s": 1.7,
+      "latency_s": 1.6,
       "issues": [
         "opencode_failed"
       ],
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:09:29.165541+00:00",
+      "timestamp": "2026-12-03T21:03:46.859653+00:00",
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
@@ -2601,12 +2475,12 @@
       "prompt_trimmed": false,
       "ok": true,
       "quality_score": 96.0,
-      "latency_s": 15.7,
+      "latency_s": 20.1,
       "issues": [],
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:10:30.317666+00:00",
+      "timestamp": "2026-12-03T21:04:48.506129+00:00",
       "task_kind": "code_review",
       "provider": "opencode_free",
       "model_id": "opencode/mimo-v2.6-flash-free",
@@ -2616,7 +2490,7 @@
       "prompt_trimmed": false,
       "ok": false,
       "quality_score": 0.0,
-      "latency_s": 60.1,
+      "latency_s": 60.2,
       "issues": [
         "opencode_failed"
       ],
@@ -2640,7 +2514,7 @@
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:12:30.466693+00:00",
+      "timestamp": "2026-12-03T21:06:48.776893+00:00",
       "task_kind": "code_review",
       "provider": "opencode_go",
       "model_id": "opencode-go/glm-5.3-flash",
@@ -2657,7 +2531,7 @@
       "fallback_from": ""
     },
     {
-      "timestamp": "2026-12-03T21:12:47.818579+00:00",
+      "timestamp": "2026-12-03T21:07:08.949085+00:00",
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
@@ -2667,7 +2541,139 @@
       "prompt_trimmed": false,
       "ok": true,
       "quality_score": 96.0,
-      "latency_s": 11.9,
+      "latency_s": 13.7,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:18:21.598421+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/mimo-v2.6-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:19:21.721417+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/hy4-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:19:23.575178+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/cohere/north-mini-code:free",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 1.8,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:19:50.432482+00:00",
+      "task_kind": "code_review",
+      "provider": "gemini",
+      "model_id": "gemini-api/gemini-3.8-flash",
+      "prompt_profile": "gemini_native",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 18.7,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:20:51.748393+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/mimo-v2.6-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:21:51.861617+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_free",
+      "model_id": "opencode/hy4-flash-free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:22:51.969575+00:00",
+      "task_kind": "code_review",
+      "provider": "opencode_go",
+      "model_id": "opencode-go/glm-5.3-flash",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-03T21:23:04.081917+00:00",
+      "task_kind": "code_review",
+      "provider": "gemini",
+      "model_id": "gemini-api/gemini-3.8-flash",
+      "prompt_profile": "gemini_native",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 5.1,
       "issues": [],
       "fallback_from": ""
     }

@@ -29,6 +29,7 @@ PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
 HISTORY_FILE = state_path("history.json")
 MODEL = ai_config.TEXT_MODEL
 MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
+NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
 
 SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
 
@@ -561,6 +562,8 @@ def main():
         print("Nessun nuovo commento da valutare.")
         seen_map["ids"] = seen_order[-1000:]
         yac.save_json(SEEN_COMMENTS_FILE, seen_map)
+        if NOTIFY_IF_EMPTY:
+            send_telegram_html("💬 <b>Controllo Commenti completato:</b> nessun nuovo commento da valutare su YouTube, Instagram o TikTok.")
         return
 
     ts = int(time.time())
@@ -652,6 +655,10 @@ def main():
         pending = pending[-100:]
     yac.save_json(PENDING_REPLIES_FILE, pending)
     _ut.log_and_persist()
+    if proposed_count == 0 and NOTIFY_IF_EMPTY:
+        send_telegram_html(
+            f"💬 <b>Controllo Commenti completato:</b> valutati {len(incoming)} commenti, nessuna risposta SMM necessaria."
+        )
     print(f"Valutati {len(incoming)} nuovi commenti, proposte {proposed_count} risposte su Telegram.")
 
 
