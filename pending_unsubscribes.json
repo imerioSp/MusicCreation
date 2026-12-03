@@ -1548,14 +1548,14 @@
   },
   {
     "id": "u_1796326720_5",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796326720,
     "account": "imerio91@gmail.com",
     "sender_name": "Deliveroo",
     "sender_email": "hello@updates.deliveroo.com",
     "sample_subject": "Ultima occasione: lo sconto di ⁦8 €⁩ scade presto ⏳",
     "reason": "Promo sconto food/retail.",
-    "unsubscribe_url": "https://unsubscribe.deliveroo.com/email/unsubscribe/ZTYzNzdhYWUtZmUzOC00ZmI2LTk1OTItNWFhZjI3YzlmNWY1Ojk5Njg4NTljLWNhMjktNDMzZi1hYzQzLTNlMjgzYjc3MTRlNA%3D%3D",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
