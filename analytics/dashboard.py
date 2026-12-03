@@ -123,11 +123,21 @@ class AnalyticsDashboard:
                 "period_end": "",
             }
 
-        total_tokens = sum(m.get("total_tokens_used", 0) for m in raw_data)
+        def _token_value(metric: TokenUsageMetric) -> int:
+            for key in ("total_tokens_used", "token_count", "token_usage"):
+                value = metric.get(key)
+                if value is None:
+                    continue
+                try:
+                    return int(value)
+                except (TypeError, ValueError):
+                    continue
+            return 0
 
-        # Determine period from all entries
-        all_starts = [m.get("period_start", "") for m in raw_data]
-        all_ends = [m.get("period_end", "") for m in raw_data]
+        total_tokens = sum(_token_value(m) for m in raw_data)
+
+        all_starts = [str(m.get("period_start")) for m in raw_data if m.get("period_start")]
+        all_ends = [str(m.get("period_end")) for m in raw_data if m.get("period_end")]
 
         period_start = min(all_starts) if all_starts else ""
         period_end = max(all_ends) if all_ends else ""
