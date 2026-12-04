@@ -1365,6 +1365,28 @@ def run_creative_agent(theme, genre):
 
     phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private", audio_path=audio_path)
 
+    if bonus_pack and avv.ENABLE_BONUS_VARIANTS:
+        try:
+            bonus_result = avv.upload_bonus_assets_to_youtube(
+                bonus_pack,
+                song_data,
+                genre,
+                MARKET,
+                OUTPUT_DIR,
+                get_youtube_service_fn=lambda _genre: _get_youtube_service(
+                    ARTIST_NAME.strip().lower() == "itphonk"
+                ),
+                upload_single_video_fn=_upload_single_video,
+                add_to_playlist_fn=_add_video_to_best_playlist,
+                resolve_lang_code_fn=_resolve_lang_code,
+                format_tags_fn=_format_yt_tags_500,
+                media_upload_cls=MediaFileUpload,
+            )
+            if bonus_result.get("video_ids"):
+                print(f"-> Bonus pack: {len(bonus_result['video_ids'])} video programmati su YouTube.")
+        except Exception as bonus_err:
+            print(f"[!] Errore upload Bonus Variants Pack (non bloccante): {bonus_err}")
+
     _USAGE.log_and_persist()
     print("\n✨ [COMPLETATO] Tutto salvato in output/!")
 
