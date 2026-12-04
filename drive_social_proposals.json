@@ -821,7 +821,7 @@
       "yt_title": "Sei Tu Il Grande Fratello Funk",
       "yt_description": "Sei Tu Il Grande Fratello Funk — ItPhonk. Musica generata con AI.\n\n#brazilianphonk #itphonk #italianphonk #gymmusic"
     },
-    "status": "error",
+    "status": "applied",
     "eligible_platforms": [
       "tiktok",
       "instagram"
@@ -832,9 +832,10 @@
     "suggested_yt_label": "Ven 04/12 19:00 CET",
     "created_at": "2026-12-04T08:59:38.752152+00:00",
     "last_outcomes": {
-      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
-      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed."
-    }
+      "instagram": "OK (Lun 14/12 19:00 CET)",
+      "tiktok": "OK (Dom 13/12 20:30 CET)"
+    },
+    "applied_at": "2026-12-04T20:50:30.545518+00:00"
   },
   {
     "id": "ds13f6cca3f0",
@@ -854,7 +855,7 @@
       "yt_title": "Freeze Dried Candy (Crunch Drop) - Eurodance Meme Song",
       "yt_description": "Freeze Dried Candy - crunch it, love it! The hook hits in the first 3 seconds and the SUGAR RUSH DROP lands before you can blink.\nA 140 BPM Eurodance meme dance track built on a 909 kick, bouncy offbeat bass and real freeze-dried candy ASMR crunch layered over the whole mix. Made for snack transitions, POV kitchen raids and 11pm cravings.\n\nUse it for: candy ASMR videos, mukbang crunch tests, transition edits, POV snack skits, and dance challenges.\n\n#FreezeDriedCandy #CrunchASMR #Eurodance #MemeDance #SnackTok\n\n#freezeDriedCandy #crunchASMR #eurodance #memeDance #candyASMR #snackTrend #crunchDrop #freezedriedsnacks #danceChallenge #viralSong"
     },
-    "status": "error",
+    "status": "applied",
     "eligible_platforms": [
       "tiktok",
       "instagram"
@@ -865,9 +866,10 @@
     "suggested_yt_label": "Sab 05/12 15:00 CET",
     "created_at": "2026-12-04T08:59:45.365406+00:00",
     "last_outcomes": {
-      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
-      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed."
-    }
+      "tiktok": "OK (Dom 13/12 15:30 CET)",
+      "instagram": "OK (Dom 13/12 15:00 CET)"
+    },
+    "applied_at": "2026-12-04T20:50:36.519269+00:00"
   },
   {
     "id": "dsa5e471e8ba",
@@ -937,5 +939,238 @@
       "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
       "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed."
     }
+  },
+  {
+    "id": "dsa78e8e9bb9",
+    "dedup_key": "suno_viral_agent_2026_12_03_1114_huss_huss_huss_huss_huss_huss_s",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-03_1114_huss_huss_huss",
+    "title": "Huss Huss Huss",
+    "artist": "ItPhonk",
+    "video_name": "huss_huss_huss_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-03_1114_huss_huss_huss/huss_huss_huss_short_18s_9x16.mp4",
+    "video_drive_id": "1AXjmShbcgHtu7RUAe7hBmcpBdP79HxSj",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-03_1114_huss_huss_huss/huss_huss_huss_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "Huss Huss Huss Brazilian phonk funk - 'in this town everybody goes out partying except me' aggressive meme funk drill for transition edits, gym clips and POV skits. Break at 1:40 is your cut point. Comment HUSS if this is your Friday night and save it for the next edit.\n\n#brazilianphonk #memefunk #phonkedit #montagem #transitionedit",
+      "instagram": "Everybody goes out partying except me - huss, huss, huss.\nAggressive Brazilian phonk meme funk at 145 BPM, distorted 808 and montagem claps, cold open with zero intro.\nDark tuned cowbell hook, syncopated snare rolls and a 2-bar break built for Reels transitions and gym edits.\nSend this to the friend who always cancels last minute.\n\n#brazilianphonk #memefunk #phonkreels #montagem #reelsedit",
+      "yt_title": "Huss Huss Huss: In This Town Everybody Goes Out Partying",
+      "yt_description": "In this town everybody goes out partying except me - huss, huss, huss.\nThe most aggressive Brazilian phonk meme funk drop of the year, cold open at 0:00, no intro, no warning.\n\n145 BPM dark phonk in F Minor: distorted 808 sub bass, punchy montagem claps, syncopated snare rolls and a tuned cowbell hook built for transitions, gym edits and late-night FOMO. The 2-bar break at 1:40 is your clean cut point.\n\nUse it for: transition edits, gym and PR clips, POV skits, car audio tests, late-night 'everybody is out except me' memes.\n\n0:00 Huss huss huss\n0:26 Verse 1\n0:48 Pre-chorus build\n0:57 Drop\n1:40 Break\n1:50 Final drop\n\n#brazilianphonk #memefunk #phonk #montagem #funk\n\n#brazilianphonk #memefunk #husshuss #phonk #montagem #aggressivephonk #darkphonk #phonkedit #funkbpm145 #transitionedit"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T11:00:00Z",
+    "suggested_social_label": "Sab 05/12 12:00 CET",
+    "suggested_yt_at": "2026-12-05T15:00:00Z",
+    "suggested_yt_label": "Sab 05/12 16:00 CET",
+    "created_at": "2026-12-04T20:42:34.993923+00:00"
+  },
+  {
+    "id": "ds0fa335252e",
+    "dedup_key": "suno_viral_agent_2026_12_02_0648_sei_tu_il_grande_fratello_funk_",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-02_0648_sei_tu_il_grande_fratello_funk",
+    "title": "Sei Tu Il Grande Fratello Funk",
+    "artist": "ItPhonk",
+    "video_name": "sei_tu_il_grande_fratello_funk_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-02_0648_sei_tu_il_grande_fratello_funk/sei_tu_il_grande_fratello_funk_short_18s_9x16.mp4",
+    "video_drive_id": "1hfDnhQgDU7-v_rqy1LMMFCHpnJ80Mxv2",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-02_0648_sei_tu_il_grande_fratello_funk/sei_tu_il_grande_fratello_funk_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "Sei tu Il Grande Fratello Funk | phonk meme per POV e reazioni. Salvalo per il prossimo video e commenta chi è il Grande Fratello.\n\n#phonkmeme #grandefratellofunk #povitaliano #funkbrasiliano",
+      "instagram": "Sei tu Il Grande Fratello Funk: il phonk meme per chi si sente spiato.\n808 distorti, cowbell e ritornello da citare per POV, reazioni e video di gruppo.\nPer chi ha il gruppo che non dorme mai e le stories sempre aperte.\nInvia questo reel a chi ti mette like alle stories.\n\n#phonkmeme #grandefratellofunk #funkbrasiliano #povitaliano #memeitaliani",
+      "yt_title": "Sei tu Il Grande Fratello Funk | Brano da salvare",
+      "yt_description": "Sei tu! Il Grande Fratello sei tu! Phonk brasiliano aggressivo, 808 distorti e cowbell per video POV, reazioni e meme.\nSe qualcuno ti spia le stories o risponde troppo in fretta, salva questo brano e usa il drop per il prossimo reel.\n\nAscolta il brano, commenta chi è il tuo Grande Fratello e condividilo con chi è sempre online.\n\n#PhonkMeme #GrandeFratelloFunk #FunkBrasiliano #MemeItaliani #POVItaliano\n\n#grandefratellofunk #phonkmeme #funkbrasiliano #phonkitaliano #memeitaliani #povitaliano #808distorti #cowbell #videovirali #suonoreels"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T11:00:00Z",
+    "suggested_social_label": "Sab 05/12 12:00 CET",
+    "suggested_yt_at": "2026-12-05T15:00:00Z",
+    "suggested_yt_label": "Sab 05/12 16:00 CET",
+    "created_at": "2026-12-04T20:42:49.413350+00:00"
+  },
+  {
+    "id": "ds13f6cca3f0",
+    "dedup_key": "suno_viral_agent_2026_12_02_0645_freeze_dried_candy_freeze_dried",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-02_0645_freeze_dried_candy",
+    "title": "Freeze Dried Candy",
+    "artist": "spim ai project",
+    "video_name": "freeze_dried_candy_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-02_0645_freeze_dried_candy/freeze_dried_candy_short_18s_9x16.mp4",
+    "video_drive_id": "17Y-0AI6uF7eNIvmQ7Z8K3jytU_b3d5v5",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-02_0645_freeze_dried_candy/freeze_dried_candy_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "Freeze Dried Candy crunch song - Eurodance meme dance track for snack ASMR transitions. Comment CRUNCH if you hear the drop, save it for your next edit.\n\n#FreezeDriedCandy #CrunchASMR #Eurodance #MemeDance #SnackTok",
+      "instagram": "This candy crunches so loud the drop found it before I did.\nFreeze Dried Candy in 140 BPM Eurodance form, with real ASMR crunch under a 909 kick.\nPerfect audio for candy ASMR reels, POV snack skits and hard-cut transitions.\nSend this to the friend who hides the good bags from you.\n\n#FreezeDriedCandy #CrunchASMR #Eurodance #MemeDance #SnackTok",
+      "yt_title": "Freeze Dried Candy (Crunch Drop) - Eurodance Meme Song",
+      "yt_description": "Freeze Dried Candy - crunch it, love it! The hook hits in the first 3 seconds and the SUGAR RUSH DROP lands before you can blink.\nA 140 BPM Eurodance meme dance track built on a 909 kick, bouncy offbeat bass and real freeze-dried candy ASMR crunch layered over the whole mix. Made for snack transitions, POV kitchen raids and 11pm cravings.\n\nUse it for: candy ASMR videos, mukbang crunch tests, transition edits, POV snack skits, and dance challenges.\n\n#FreezeDriedCandy #CrunchASMR #Eurodance #MemeDance #SnackTok\n\n#freezeDriedCandy #crunchASMR #eurodance #memeDance #candyASMR #snackTrend #crunchDrop #freezedriedsnacks #danceChallenge #viralSong"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T14:00:00Z",
+    "suggested_social_label": "Sab 05/12 15:00 CET",
+    "suggested_yt_at": "2026-12-05T14:00:00Z",
+    "suggested_yt_label": "Sab 05/12 15:00 CET",
+    "created_at": "2026-12-04T20:42:56.805484+00:00"
+  },
+  {
+    "id": "dse29410797e",
+    "dedup_key": "suno_viral_agent_2026_12_01_2215_a_a_funk_a_a_funk_short_18s_9x1",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-01_2215_a_a_funk",
+    "title": "A A Funk",
+    "artist": "ItPhonk",
+    "video_name": "a_a_funk_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-01_2215_a_a_funk/a_a_funk_short_18s_9x16.mp4",
+    "video_drive_id": "1hD55ZrvWYmQHN6Nf2F9AEX2MvUEu0gKc",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-01_2215_a_a_funk/a_a_funk_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "Aò Aò Funk | citazione cult phonk italiano per video club e transizioni. Salva per il drop e commenta AÒ.\n\n#PhonkItaliano #AòAòFunk #Memecult #ClubPhonk",
+      "instagram": "Questo drop è illegale: Aò Aò Funk ti apre il cervello.\nPhonk italiano, citazione cult, 808 distorti e groove funk carioca per Reels club.\nSend this to chi deve sentire il drop più assurdo del feed.\n\n#PhonkItaliano #AòAòFunk #Memecult #ClubPhonk #808Distorti",
+      "yt_title": "Aò Aò Funk: Phonk Club Italiano Per La Notte Ora",
+      "yt_description": "Aò Aò Funk trasforma una citazione cult in un drop phonk italiano da club.\n138 BPM, 808 distorti e cowbell Memphis: premi play e fai esplodere la pista.\n\nBrano aggressivo Brazilian phonk e funk carioca con voce meme italiana, clappe punchy e kick sidechainato. Perfetto per Reels, TikTok e video di transizioni ad alta energia. Iscriviti e attiva la campanella per altri drop cult.\n\n#PhonkItaliano #AòAòFunk #Memecult #ClubPhonk #808Distorti\n\n#PhonkItaliano #AòAòFunk #Memecult #ClubPhonk #FunkCarioca #808Distorti #CowbellMemphis #FestivalPhonk #CitazioneCult #DropAssurdo"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T11:00:00Z",
+    "suggested_social_label": "Sab 05/12 12:00 CET",
+    "suggested_yt_at": "2026-12-05T15:00:00Z",
+    "suggested_yt_label": "Sab 05/12 16:00 CET",
+    "created_at": "2026-12-04T20:43:34.822513+00:00"
+  },
+  {
+    "id": "ds6e918a1b24",
+    "dedup_key": "suno_viral_agent_2026_12_01_2212_trad_sexo_nama_ai_cs_version_se",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-01_2212_trad_sexo_nama_ai_cs_version",
+    "title": "Trad Sexo Nama Ai Cs Version",
+    "artist": "spim ai project",
+    "video_name": "sexo_nama_ai_cs_version_tiktok_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-01_2212_trad_sexo_nama_ai_cs_version/sexo_nama_ai_cs_version_tiktok_9x16.mp4",
+    "video_drive_id": "1Mgus-K58wLpYo2DlPUIgxCW_Ib58dFNx",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-01_2212_trad_sexo_nama_ai_cs_version/sexo_nama_ai_cs_version_cover.jpg",
+    "has_existing_yt_short": false,
+    "copies": {
+      "tiktok": "Quando Trad Sexo Nama Ai Cs Version ti resta in testa tutto il giorno 😂🚀\nQuale lingua o meme vuoi dopo? 👇\n\n#aimusic #eurodance #mememusic #spimaiproject",
+      "instagram": "🚀 Trad Sexo Nama Ai Cs Version — spim ai project!\n💾 Salva questo audio e ascolta il brano completo dal link in bio (/go/spim)!\n\n#aimusic #eurodance #spimaiproject #dancemusic",
+      "yt_title": "Trad Sexo Nama Ai Cs Version",
+      "yt_description": "Trad Sexo Nama Ai Cs Version — spim ai project. Musica generata con AI.\n\n#aimusic #eurodance #spimaiproject #dancemusic"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram",
+      "youtube_short"
+    ],
+    "suggested_social_at": "2026-12-05T14:00:00Z",
+    "suggested_social_label": "Sab 05/12 15:00 CET",
+    "suggested_yt_at": "2026-12-05T14:00:00Z",
+    "suggested_yt_label": "Sab 05/12 15:00 CET",
+    "created_at": "2026-12-04T20:43:35.945189+00:00"
+  },
+  {
+    "id": "ds79ed0aedd6",
+    "dedup_key": "suno_viral_agent_2026_12_01_2210_crumbl_crumbl_short_18s_9x16_mp",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-01_2210_crumbl",
+    "title": "Crumbl",
+    "artist": "spim ai project",
+    "video_name": "crumbl_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-01_2210_crumbl/crumbl_short_18s_9x16.mp4",
+    "video_drive_id": "1DQttjt5YBzubyR8mYo7WsyRFB2RmWlWR",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-01_2210_crumbl/crumbl_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "CRUMBL meme dance song, 150 BPM Eurodance gym rave with a crunch intro - use it for cookie run POVs, PR reveals or transition edits (drop hits at 0:07). Comment CRUNCH if the hook stuck, save it for your next gym edit.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "instagram": "POV: the crunch at 0:00 gave you a full sugar rush before your first set.\n\nCRUMBL is a 150 BPM Eurodance meme dance track: hard techno kick, bouncy supersaw lead, pitched chant, and a break-and-drop built for Reels transitions. Perfect for gym edits, cookie runs and snack hauls.\n\nSend this to the friend who smuggles dessert into the gym.\n\n#crumblcookie #memedance #eurodance #gymrave #sugarrushdrop",
+      "yt_title": "CRUMBL SUGAR RUSH DROP (150 BPM Gym Rave Meme Dance)",
+      "yt_description": "CRUMBL at 0:00 - that crunch is the whole hook. Wait for the SUGAR RUSH DROP.\n\nA 150 BPM Eurodance meme dance track built for the gym: punchy hard techno kick, bouncy supersaw lead, and a pitched-up CRUMBL chant that will not leave your head. Cookie crunch foley on the intro, full break-and-drop at 0:45 for transitions, 15-second loop-ready chorus for Shorts.\n\nUse it for: gym PR edits, cookie run POVs, transition reveals, snack hauls, dance challenges.\n\n00:00 Crunch intro / 00:07 Chorus / 00:37 Hoover build / 00:45 Break + Drop / 01:17 Half-time bridge\n\n#Crumbl #Eurodance #MemeDance #GymRave #SugarRushDrop\n\n#crumbl #crumblcookie #sugarrushdrop #eurodance #memedance #gymrave #hardtechno #crunchdrop #cookiememe #dancechallenge"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T14:00:00Z",
+    "suggested_social_label": "Sab 05/12 15:00 CET",
+    "suggested_yt_at": "2026-12-05T14:00:00Z",
+    "suggested_yt_label": "Sab 05/12 15:00 CET",
+    "created_at": "2026-12-04T20:43:42.190007+00:00"
+  },
+  {
+    "id": "dscc61e97295",
+    "dedup_key": "suno_viral_agent_2026_12_01_0700_sour_patch_kids_sour_patch_kids",
+    "root": "suno_viral_agent",
+    "folder": "2026-12-01_0700_sour_patch_kids",
+    "title": "Sour Patch Kids",
+    "artist": "spim ai project",
+    "video_name": "sour_patch_kids_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-12-01_0700_sour_patch_kids/sour_patch_kids_short_18s_9x16.mp4",
+    "video_drive_id": "1dZBPGjp9_DKpLDbzl7d9Ia1lZRbuyriL",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-12-01_0700_sour_patch_kids/sour_patch_kids_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "Sour Patch Kids Eurodance meme dance - the perfect sour-then-sweet transition sound for your candy rave edit. Save this so your next snack video hits different, and drop a 🍬 if the drop got you.\n\n#SourPatchKids #Eurodance #CandyRave #MemeDance #CrunchDrop",
+      "instagram": "Sour then sweet - this candy rave hook lives in your head rent-free 🍬\n142 BPM Eurodance meme drop made for your next snack transition.\nCandy-wrapper crackle, arcade blips, pure sugar-rush energy.\nSend this to the friend who needs a Sour Patch Kids dance.\n\n#SourPatchKids #Eurodance #CandyRave #MemeDance #HardTechno",
+      "yt_title": "Sour Patch Kids CRUNCH DROP (Eurodance Meme Track)",
+      "yt_description": "Sour Patch Kids CRUNCH DROP hits in 3 seconds - the loudest candy-rave Eurodance meme drop of the year.\n142 BPM of sour-then-sweet chaos built for TikTok transitions and candy edits.\n\nThis track loops a hypnotic 8-second 'Sour Patch Kids' chant over hard techno kicks, offbeat saw leads, arcade blips and real candy-wrapper crackle. Perfect for dance challenges, snack edits, and sour-then-sweet transformation transitions. Turn it up, hit record, and let the sugar rush take over.\n\n#SourPatchKids #Eurodance #MemeDance #HardTechno #CandyRave\n\n#SourPatchKids #Eurodance #CandyRave #HardTechno #MemeDance #CrunchDrop #SourThenSweet #TikTokDance #CandyCrunch #RaveEdit"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T14:00:00Z",
+    "suggested_social_label": "Sab 05/12 15:00 CET",
+    "suggested_yt_at": "2026-12-05T14:00:00Z",
+    "suggested_yt_label": "Sab 05/12 15:00 CET",
+    "created_at": "2026-12-04T20:43:50.421090+00:00"
+  },
+  {
+    "id": "ds3450735e47",
+    "dedup_key": "suno_viral_agent_2026_11_24_2049_vuoi_che_muoro_funk_vuoi_che_mu",
+    "root": "suno_viral_agent",
+    "folder": "2026-11-24_2049_vuoi_che_muoro_funk",
+    "title": "Vuoi Che Muoro Funk",
+    "artist": "ItPhonk",
+    "video_name": "vuoi_che_muoro_funk_short_18s_9x16.mp4",
+    "video_remote_path": "gdrive:suno_viral_agent/2026-11-24_2049_vuoi_che_muoro_funk/vuoi_che_muoro_funk_short_18s_9x16.mp4",
+    "video_drive_id": "1ou44EdmHyJ6QgdQjsWaQJf9kyXzFede5",
+    "cover_remote_path": "gdrive:suno_viral_agent/2026-11-24_2049_vuoi_che_muoro_funk/vuoi_che_muoro_funk_cover.jpg",
+    "has_existing_yt_short": true,
+    "copies": {
+      "tiktok": "VUOI CHE MUORO FUNK Brazilian Phonk per la tua ultima serie di panca piana. Salva il suono per il prossimo PR!\n\n#brazilianphonk #gymphonk #italianphonk #gymtokitalia #workoutphonk",
+      "instagram": "Quando sei all'ultima rep di panca e lo spotter si distrae sul telefono.\nVUOI CHE MUORO FUNK: il workout drop Brazilian Phonk che ti salva dal bilanciere sul collo.\nCondividi questo reel col tuo gym bro prima del prossimo leg day!\n\n#brazilianphonk #gymphonk #phonkworkout #gymtokitalia #palestraitalia",
+      "yt_title": "VUOI CHE MUORO FUNK (Brazilian Phonk Gym Motivation)",
+      "yt_description": "La traccia Brazilian Phonk definitiva per distruggere ogni tuo massimale in palestra. Quando sei all'ultima serie di panca e lo spotter ti urla: VUOI CHE MUORO?!\n\nBassi 808 distorti, percussioni montagem di Rio de Janeiro e il cowbell phonk più aggressivo del web. Aggiungila alla tua playlist gym e allenati fino al cedimento.\n\n#brazilianphonk #gymphonk #vuoichemuoro #phonkworkout #brazilianfunk\n\n#brazilianphonk #brazilianfunk #gymphonk #vuoichemuoro #italianphonk #phonkworkout #gymtokitalia #montagemfunk #driftphonk #phonkremix"
+    },
+    "status": "pending",
+    "eligible_platforms": [
+      "tiktok",
+      "instagram"
+    ],
+    "suggested_social_at": "2026-12-05T11:00:00Z",
+    "suggested_social_label": "Sab 05/12 12:00 CET",
+    "suggested_yt_at": "2026-12-05T15:00:00Z",
+    "suggested_yt_label": "Sab 05/12 16:00 CET",
+    "created_at": "2026-12-04T20:46:18.517128+00:00"
   }
 ]
