@@ -840,7 +840,7 @@
       "yt_title": "Freeze Dried Candy (Crunch Drop) - Eurodance Meme Song",
       "yt_description": "Freeze Dried Candy - crunch it, love it! The hook hits in the first 3 seconds and the SUGAR RUSH DROP lands before you can blink.\nA 140 BPM Eurodance meme dance track built on a 909 kick, bouncy offbeat bass and real freeze-dried candy ASMR crunch layered over the whole mix. Made for snack transitions, POV kitchen raids and 11pm cravings.\n\nUse it for: candy ASMR videos, mukbang crunch tests, transition edits, POV snack skits, and dance challenges.\n\n#FreezeDriedCandy #CrunchASMR #Eurodance #MemeDance #SnackTok\n\n#freezeDriedCandy #crunchASMR #eurodance #memeDance #candyASMR #snackTrend #crunchDrop #freezedriedsnacks #danceChallenge #viralSong"
     },
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram"
@@ -849,7 +849,11 @@
     "suggested_social_label": "Sab 05/12 15:00 CET",
     "suggested_yt_at": "2026-12-05T14:00:00Z",
     "suggested_yt_label": "Sab 05/12 15:00 CET",
-    "created_at": "2026-12-04T08:59:45.365406+00:00"
+    "created_at": "2026-12-04T08:59:45.365406+00:00",
+    "last_outcomes": {
+      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed."
+    }
   },
   {
     "id": "dsa5e471e8ba",
