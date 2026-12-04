@@ -129,6 +129,94 @@ class TestShortsRetentionEngineBlock3(unittest.TestCase):
             self.assertFalse(res_fb["fx_applied"])
             self.assertEqual(mock_ff.call_count, 2)
 
+    def test_analyze_short_retention_returns_metrics_and_score(self):
+        metadata = {
+            "duration_sec": 18.0,
+            "transition_count": 6,
+            "visualizer_style": "beat_pulse_zoompan",
+            "historical_retention_rate": 0.72,
+        }
+        res = sre.analyze_short_retention(metadata)
+        self.assertIsInstance(res, dict)
+        self.assertIn("predicted_score", res)
+        self.assertIn("strengths", res)
+        self.assertIn("weaknesses", res)
+        self.assertIn("suggestions", res)
+        self.assertIsInstance(res["predicted_score"], float)
+        self.assertGreaterEqual(res["predicted_score"], 0.0)
+        self.assertLessEqual(res["predicted_score"], 1.0)
+        # Determinismo: stesso input -> stesso output
+        res2 = sre.analyze_short_retention(metadata)
+        self.assertEqual(res, res2)
+
+    def test_analyze_short_retention_flags_short_duration_and_low_retention(self):
+        res = sre.analyze_short_retention(
+            {
+                "duration_sec": 5.0,
+                "transition_count": 0,
+                "visualizer_style": "static",
+                "historical_retention_rate": 0.25,
+            }
+        )
+        self.assertTrue(any("durata" in w.lower() for w in res["weaknesses"]))
+        self.assertTrue(res["suggestions"])
+
+    def test_short_retention_metrics_dataclass_contract(self):
+        m = sre.ShortRetentionMetrics(
+            duration_sec=18.0,
+            transition_count=6,
+            visualizer_style="beat_pulse_zoompan",
+            historical_retention_rate=0.72,
+        )
+        self.assertEqual(m.duration_sec, 18.0)
+        self.assertEqual(m.transition_count, 6)
+        self.assertEqual(m.visualizer_style, "beat_pulse_zoompan")
+        self.assertEqual(m.historical_retention_rate, 0.72)
+
+    def test_video_variant_proposal_dataclass_contract(self):
+        p = sre.VideoVariantProposal(
+            variant_id="v1", target_duration=15.0, style_preset="neon_cover", predicted_score=0.81
+        )
+        self.assertEqual(p.variant_id, "v1")
+        self.assertEqual(p.target_duration, 15.0)
+        self.assertEqual(p.style_preset, "neon_cover")
+        self.assertEqual(p.predicted_score, 0.81)
+
+    @patch("shorts_retention_engine._run_ffmpeg")
+    def test_generate_video_variants_creates_vertical_outputs_without_network(self, mock_ff):
+        mock_ff.return_value = None
+        variants_config = [
+            {"variant_id": "v1", "target_duration": 15.0, "style_preset": "neon_cover"},
+            {"variant_id": "v2", "target_duration": 30.0, "style_preset": "minimal_cover"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "in.mp4")
+            with open(src, "wb") as f:
+                f.write(b"\x00\x00\x00 ftypisom")
+            outs = sre.generate_video_variants(src, variants_config)
+            self.assertEqual(len(outs), 2)
+            for p in outs:
+                self.assertIsInstance(p, str)
+                self.assertTrue(p.endswith(".mp4"))
+            # Nessuna chiamata di rete reale: solo ffmpeg mockato
+            self.assertEqual(mock_ff.call_count, 2)
+            for call in mock_ff.call_args_list:
+                cmd = call.args[0]
+                self.assertIn("-vf", cmd)
+                vf = cmd[cmd.index("-vf") + 1]
+                # Formato verticale standard 1080x1920
+                self.assertIn("1080:1920", vf.replace("scale=", "").replace(":", ":")) or self.assertIn("1080", vf)
+                self.assertIn("-t", cmd)
+
+    @patch("shorts_retention_engine._run_ffmpeg")
+    def test_generate_video_variants_empty_config_returns_empty_list(self, mock_ff):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "in.mp4")
+            with open(src, "wb") as f:
+                f.write(b"x")
+            self.assertEqual(sre.generate_video_variants(src, []), [])
+            mock_ff.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
