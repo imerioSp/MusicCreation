@@ -449,5 +449,15 @@ class TestOpenCodeGoAndCheapFallback(unittest.TestCase):
         self.assertEqual(mock_cmd.call_count, 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestAIUsageMonitoring(unittest.TestCase):
+    def setUp(self):
+        self.log_file = "ai_usage_log.json"
+        if os.path.exists(self.log_file):
+            os.remove(self.log_file)
+
+    def test_tracker_logs_and_aggregates_correctly(self):
+        # Test AIUsageTracker.log_usage e get_aggregated_report
+        tracker = far.AIUsageTracker()
+        tracker.log_usage("social_audit", 100, 50, "gpt-4o", 0.015)
+        tracker.log_usage("social_audit", 200, 100, "gpt-4o", 0.030)
+

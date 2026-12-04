@@ -1037,6 +1037,13 @@
         "cost_eur": 0.01899
       }
     }
+  }
+]ds": [
+          "image"
+        ],
+        "cost_eur": 0.01899
+      }
+    }
   },
   {
     "script": "generate_ideas.py",

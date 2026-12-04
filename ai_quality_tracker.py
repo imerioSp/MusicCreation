@@ -15,6 +15,8 @@ from core_utils import atomic_write_json, load_json_safe
 from state_paths import state_path
 
 QUALITY_HISTORY_FILE = state_path("ai_quality_history.json")
+USAGE_LOG_FILE = state_path("ai_usage_log.json")
+BUDGET_CONFIG_FILE = state_path("ai_budget_config.json")
 MAX_RECENT_RUNS = 120
 
 _REFUSAL_RE = re.compile(
@@ -498,3 +500,140 @@ def is_model_schema_banned(
         return now_dt < until_dt
     except Exception:
         return False
+
+
+class AIUsageTracker:
+    @staticmethod
+    def log_usage(
+        module_name: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        model_name: str,
+        cost: float,
+        log_file: str | Path | None = None,
+    ) -> None:
+        path = Path(log_file) if log_file is not None else Path(USAGE_LOG_FILE)
+        data = load_json_safe(str(path), [])
+        if not isinstance(data, list):
+            data = []
+        entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "module_name": str(module_name or "default"),
+            "model_name": str(model_name or "unknown"),
+            "prompt_tokens": int(prompt_tokens or 0),
+            "completion_tokens": int(completion_tokens or 0),
+            "estimated_cost": float(cost or 0.0),
+        }
+        data.append(entry)
+        try:
+            atomic_write_json(str(path), data[-2000:])
+        except Exception as exc:
+            print(f"[AIUsageTracker] Salvataggio log fallito: {exc}")
+
+    @staticmethod
+    def get_aggregated_report(period: str = "daily", log_file: str | Path | None = None) -> dict[str, Any]:
+        path = Path(log_file) if log_file is not None else Path(USAGE_LOG_FILE)
+        data = load_json_safe(str(path), [])
+        if not isinstance(data, list):
+            return {"period": period, "total_cost": 0.0, "total_tokens": 0, "modules": {}}
+        
+        now = datetime.now(timezone.utc)
+        filtered = []
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            ts_str = item.get("timestamp")
+            if not ts_str:
+                continue
+            try:
+                dt = datetime.fromisoformat(str(ts_str).replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                if period == "daily" and (now - dt).total_days() > 1 and dt.date() != now.date():
+                    continue
+                if period == "monthly" and (dt.year != now.year or dt.month != now.month):
+                    continue
+                filtered.append(item)
+            except Exception:
+                continue
+
+        total_cost = 0.0
+        total_tokens = 0
+        modules: dict[str, dict[str, Any]] = {}
+        for item in filtered:
+            mod = str(item.get("module_name") or "unknown")
+            p_tok = int(item.get("prompt_tokens") or 0)
+            c_tok = int(item.get("completion_tokens") or 0)
+            cost = float(item.get("estimated_cost") or 0.0)
+            toks = p_tok + c_tok
+            total_cost += cost
+            total_tokens += toks
+            
+            m_rec = modules.setdefault(mod, {"total_cost": 0.0, "total_tokens": 0, "prompt_tokens": 0, "completion_tokens": 0, "calls": 0})
+            m_rec["total_cost"] += cost
+            m_rec["total_tokens"] += toks
+            m_rec["prompt_tokens"] += p_tok
+            m_rec["completion_tokens"] += c_tok
+            m_rec["calls"] += 1
+
+        return {
+            "period": period,
+            "total_cost": round(total_cost, 4),
+            "total_tokens": total_tokens,
+            "modules": modules,
+        }
+
+
+class AIUsageRouter:
+    @staticmethod
+    def check_and_route(module_name: str, estimated_tokens: int = 0, config_file: str | Path | None = None, log_file: str | Path | None = None) -> dict[str, Any]:
+        cfg_path = Path(config_file) if config_file is not None else Path(BUDGET_CONFIG_FILE)
+        default_cfg = {
+            "daily_token_limit": 100000,
+            "monthly_token_limit": 2000000,
+            "fallback_to_free_router": True,
+            "pause_non_critical_crons": True,
+        }
+        cfg = load_json_safe(str(cfg_path), default_cfg)
+        if not isinstance(cfg, dict):
+            cfg = default_cfg
+
+        daily_limit = int(cfg.get("daily_token_limit") or 100000)
+        monthly_limit = int(cfg.get("monthly_token_limit") or 2000000)
+        fallback = bool(cfg.get("fallback_to_free_router", True))
+        pause_crons = bool(cfg.get("pause_non_critical_crons", True))
+
+        daily_rep = AIUsageTracker.get_aggregated_report("daily", log_file=log_file)
+        monthly_rep = AIUsageTracker.get_aggregated_report("monthly", log_file=log_file)
+
+        current_daily_tokens = int(daily_rep.get("total_tokens") or 0)
+        current_monthly_tokens = int(monthly_rep.get("total_tokens") or 0)
+
+        exceeded = False
+        reason = ""
+        if current_daily_tokens + int(estimated_tokens or 0) > daily_limit:
+            exceeded = True
+            reason = f"Daily token limit exceeded ({current_daily_tokens}/{daily_limit})"
+        elif current_monthly_tokens + int(estimated_tokens or 0) > monthly_limit:
+            exceeded = True
+            reason = f"Monthly token limit exceeded ({current_monthly_tokens}/{monthly_limit})"
+
+        if exceeded:
+            if pause_crons and str(module_name).lower() in ["cron", "social_audit", "batch_sync"]:
+                raise RuntimeError(f"[AIBudgetExceeded] Cron non critico in pausa per superamento budget: {reason}")
+            if fallback:
+                return {
+                    "routed_model": "free_router/default",
+                    "forced_free": True,
+                    "exceeded": True,
+                    "reason": reason,
+                }
+            else:
+                raise RuntimeError(f"[AIBudgetExceeded] Limite budget AI superato e fallback disabilitato: {reason}")
+
+        return {
+            "routed_model": "standard",
+            "forced_free": False,
+            "exceeded": False,
+            "reason": "Within budget limits",
+        }
