@@ -1600,15 +1600,15 @@
   },
   {
     "id": "u_1796372619_1",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796372619,
     "account": "imerio91@gmail.com",
     "sender_name": "Fondazione Luigi Rovati",
     "sender_email": "info@fondazioneluigirovati.org",
     "sample_subject": "Dicembre alla Fondazione Luigi Rovati",
     "reason": "Newsletter eventi/marketing mostre, non operativa.",
-    "unsubscribe_url": "https://grvt-zcmp.maillist-manage.eu/ua/optout?od=3zc60a0384b5d85efcc5a2a7d9227b9ab3&rd=1dc959dd74c105e&sd=1dc959dd74c0d5d&n=11699e4bfeb18f2",
-    "unsubscribe_mailto": "mailto:leave_20073277014+1dc959dd74c105e_1dc959dd74c0d5d@eu.zcsend.net",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
