@@ -718,7 +718,7 @@
       "yt_title": "Trad Roulette Russe Ai Multilingual",
       "yt_description": "Trad Roulette Russe Ai Multilingual — spim ai project. Musica generata con AI.\n\n#aimusic #eurodance #spimaiproject #dancemusic"
     },
-    "status": "pending",
+    "status": "applied",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -728,7 +728,13 @@
     "suggested_social_label": "Sab 05/12 15:00 CET",
     "suggested_yt_at": "2026-12-05T14:00:00Z",
     "suggested_yt_label": "Sab 05/12 15:00 CET",
-    "created_at": "2026-12-04T08:58:42.195876+00:00"
+    "created_at": "2026-12-04T08:58:42.195876+00:00",
+    "applied_at": "2026-12-04T09:06:40.700643+00:00",
+    "last_outcomes": {
+      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "youtube_short": "OK (https://youtube.com/shorts/meXGrCfMznQ • Sab 12/12 18:30 CET)"
+    }
   },
   {
     "id": "dsa78e8e9bb9",
