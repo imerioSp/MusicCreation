@@ -705,7 +705,7 @@
   },
   {
     "id": "sp_1796374158_35",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-04T08:49:18.709580+00:00",
     "platform": "tiktok",
     "channel": "spim",
@@ -714,11 +714,13 @@
     "buffer_channel_id": "6b05e2048541f09ecb8f5575",
     "title": "Peel It Peelerz eurodance candy song for your food transition videos — peel it right now!…",
     "url": "",
-    "current_at": "2026-12-14T20:30:00Z",
+    "current_at": "2026-12-13T14:30:00Z",
     "current_label": "Lun 14/12 21:30 CET",
     "proposed_at": "2026-12-13T14:30:00Z",
     "proposed_label": "Dom 13/12 15:30 CET",
     "proposed_btn_label": "Dom 13/12 15:30",
-    "has_gap_conflict": false
+    "has_gap_conflict": false,
+    "previous_at": "2026-12-14T20:30:00Z",
+    "applied_at": "2026-12-04T08:51:29.745590+00:00"
   }
 ]
