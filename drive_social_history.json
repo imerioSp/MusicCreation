@@ -196,7 +196,16 @@
   },
   "suno_viral_agent_2026_12_02_0648_sei_tu_il_grande_fratello_funk_": {
     "title": "Sei Tu Il Grande Fratello Funk",
-    "published": {}
+    "published": {
+      "instagram": {
+        "at": "2026-12-04T20:50:30.544196+00:00",
+        "detail": "OK (Lun 14/12 19:00 CET)"
+      },
+      "tiktok": {
+        "at": "2026-12-04T20:50:30.544205+00:00",
+        "detail": "OK (Dom 13/12 20:30 CET)"
+      }
+    }
   },
   "suno_viral_agent_2026_12_03_1114_huss_huss_huss_huss_huss_huss_s": {
     "title": "Huss Huss Huss",
