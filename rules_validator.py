@@ -71,6 +71,23 @@ def validate_repository(repo_root: str | Path = ".") -> list[str]:
                 if not isinstance(entry, dict) or not str(entry.get("system_template") or "").strip():
                     violations.append(f"system_prompts.json: prompt obbligatorio mancante o vuoto '{pid}'.")
 
+    # 2b) Verifica user_prompts.json (secondo file centralizzato prompt)
+    up_file = root / "user_prompts.json"
+    if not up_file.is_file():
+        violations.append("user_prompts.json mancante nella root del repository.")
+    else:
+        try:
+            up_data = json.loads(up_file.read_text(encoding="utf-8"))
+        except Exception as exc:
+            violations.append(f"user_prompts.json non valido: {exc}")
+            up_data = {}
+        if isinstance(up_data, dict):
+            u_prompts = up_data.get("prompts") or {}
+            for pid in REQUIRED_PROMPT_IDS:
+                entry = u_prompts.get(pid)
+                if not isinstance(entry, dict) or not str(entry.get("user_template") or "").strip():
+                    violations.append(f"user_prompts.json: template utente mancante o vuoto '{pid}'.")
+
     # 3) Verifica sintassi Python di tutti i moduli root
     for py_file in sorted(root.glob("*.py")):
         try:
