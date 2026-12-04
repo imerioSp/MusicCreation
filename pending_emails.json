@@ -1066,7 +1066,7 @@
   },
   {
     "id": "m_1796372816_2",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796372816,
     "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
     "sender_account": "itphonk0@gmail.com",
@@ -1083,7 +1083,11 @@
       "message_id": "1a23fdb57c2307d5",
       "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
       "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
-    }
+    },
+    "sent_at": 1796373519,
+    "gmail_message_id": "1a240349b4f4e8c7",
+    "gmail_thread_id": "1a240349b4f4e8c7",
+    "rfc_message_id": "<179637351760.2244.3551472783838092808@gmail.com>"
   },
   {
     "id": "m_1796372816_3",
