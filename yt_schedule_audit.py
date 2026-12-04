@@ -382,8 +382,7 @@ def main():
                 props_now = []
             for item in props_now:
                 if isinstance(item, dict) and item.get("status") == "pending" and item.get("id"):
-                    os.environ["PROPOSAL_ID"] = str(item["id"])
-                    yt_schedule_apply.main()
+                    yt_schedule_apply.main(proposal_id=str(item["id"]))
         except Exception as exc:
             print(f"⚠️ Errore applicazione forzata yt_schedule: {exc}")
 

@@ -57,20 +57,21 @@ def apply_schedule_proposal(proposal: dict) -> dict:
     return {"scheduled": scheduled, "skipped": skipped, "errors": errors}
 
 
-def main():
-    if not PROPOSAL_ID:
+def main(proposal_id: str | None = None):
+    pid = (proposal_id or PROPOSAL_ID or "").strip()
+    if not pid:
         raise ValueError("PROPOSAL_ID mancante.")
 
     proposals = yac.load_json(SCHEDULE_PROPOSALS_FILE, [])
-    target = next((p for p in proposals if isinstance(p, dict) and p.get("id") == PROPOSAL_ID), None)
+    target = next((p for p in proposals if isinstance(p, dict) and p.get("id") == pid), None)
     if not target:
-        raise ValueError(f"Proposta programmazione {PROPOSAL_ID} non trovata.")
+        raise ValueError(f"Proposta programmazione {pid} non trovata.")
 
     if target.get("status") in ("applied", "applied_with_errors"):
-        print(f"Proposta {PROPOSAL_ID} già applicata.")
+        print(f"Proposta {pid} già applicata.")
         return
     if target.get("status") in ("ignored", "rejected", "superseded", "expired"):
-        raise ValueError(f"Proposta {PROPOSAL_ID} chiusa ({target.get('status')}), applicazione annullata.")
+        raise ValueError(f"Proposta {pid} chiusa ({target.get('status')}), applicazione annullata.")
 
     res = apply_schedule_proposal(target)
     target["status"] = "applied" if not res["errors"] else "applied_with_errors"
