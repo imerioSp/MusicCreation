@@ -2763,5 +2763,55 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "yt_launch_express_check.py",
+    "timestamp": "2026-12-04T10:31:39.925228+00:00",
+    "calls": 3,
+    "input_tokens": 3485,
+    "output_tokens": 7609,
+    "cached_tokens": 0,
+    "total_tokens": 11094,
+    "cost_usd": 0.02065,
+    "cost_eur": 0.019,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "opencode/deepseek-v4.1-flash": {
+        "calls": 1,
+        "in_tokens": 667,
+        "out_tokens": 430,
+        "cached_tokens": 0,
+        "total_tokens": 1097,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 1,
+        "in_tokens": 2582,
+        "out_tokens": 5614,
+        "cached_tokens": 0,
+        "total_tokens": 8196,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 1,
+        "in_tokens": 236,
+        "out_tokens": 1565,
+        "cached_tokens": 0,
+        "total_tokens": 1801,
+        "cost_usd": 0.02065,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.019
+      }
+    }
   }
 ]
