@@ -1225,6 +1225,56 @@
     "applied_at": "2026-12-03T16:58:42.863813+00:00"
   },
   {
+    "id": "oc_1796336980_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-03T22:29:40.836490+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Accorpamento micro-helper yt_description in main.py",
+    "context": "yt_description.py ha sole 18 righe ed è consumato unicamente da main.py. Mantenere un modulo separato aumenta l'overhead di navigazione in root.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Inlining + re-export retrocompatibile",
+        "description": "Sposta la logica in main.py e mantiene un alias re-export in yt_description.py per evitare rotture di test/import esterni."
+      },
+      {
+        "key": "B",
+        "label": "Eliminazione immediata del file",
+        "description": "Rimuove yt_description.py e aggiorna direttamente test e import di main.py; rischio di conflitti su branch aperti."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Inlining + re-export retrocompatibile",
+    "applied_at": "2026-12-03T22:33:02.799596+00:00"
+  },
+  {
+    "id": "oc_1796336980_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-03T22:29:40.836490+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Riorganizzazione cluster di root in sottopackage",
+    "context": "58 file Python risiedono nella root repository; molti appartengono a coppie tematiche stabili (notify_*, pr_*, prompt_*, drive_*).",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package graduali con stub root",
+        "description": "Crea package (es. core/automation/) lasciando stub snelli per gli entrypoint GitHub Actions preservando compatibilità Vercel e CI."
+      },
+      {
+        "key": "B",
+        "label": "Mantenimento flat con convenzioni",
+        "description": "Lascia i moduli in root per preservare la mappatura 1:1 dei workflow YAML, migliorando solo typing e documentazione interna."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package graduali con stub root",
+    "applied_at": "2026-12-03T22:36:23.996005+00:00"
+  },
+  {
     "id": "oc_1796360145_1",
     "status": "auto_applied",
     "created_at": "2026-12-04T04:55:45.572883+00:00",
