@@ -75,16 +75,24 @@ class TestYtSchedule(unittest.TestCase):
         self.assertEqual(plan["kept_items"][0]["video_id"], "v_good")
         self.assertEqual(len(plan["items"]), 3)
 
-        all_times = [latest_pub]
+        by_fmt: dict[str, list] = {"youtube": [latest_pub], "youtube_short": []}
+        short_ids = {p["video_id"] for p in privs if p.get("is_short")}
         for k in plan["kept_items"]:
-            all_times.append(smart_scheduler.parse_utc_iso(k["publish_at"]))
+            fk = "youtube_short" if k["video_id"] in short_ids else "youtube"
+            by_fmt[fk].append(smart_scheduler.parse_utc_iso(k["publish_at"]))
         for it in plan["items"]:
-            all_times.append(smart_scheduler.parse_utc_iso(it["proposed_publish_at"]))
+            fk = "youtube_short" if it.get("is_short") else "youtube"
+            by_fmt[fk].append(smart_scheduler.parse_utc_iso(it["proposed_publish_at"]))
 
-        all_times.sort()
-        for a, b in zip(all_times, all_times[1:]):
-            gap_h = (b - a).total_seconds() / 3600.0
-            self.assertGreaterEqual(gap_h, 24.0, f"Gap < 24h rilevato tra {a} e {b}: {gap_h:.2f}h")
+        for fk, times in by_fmt.items():
+            ordered = sorted(t for t in times if t is not None)
+            for a, b in zip(ordered, ordered[1:]):
+                gap_h = (b - a).total_seconds() / 3600.0
+                self.assertGreaterEqual(
+                    gap_h,
+                    24.0,
+                    f"Gap < 24h rilevato su formato {fk} tra {a} e {b}: {gap_h:.2f}h",
+                )
 
     @patch("yt_schedule_apply.yac.get_youtube_service")
     def test_apply_schedule_updates_private_and_skips_public(self, mock_get_yt):
