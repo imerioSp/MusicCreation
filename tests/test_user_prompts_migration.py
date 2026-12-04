@@ -59,15 +59,11 @@ class TestUserPromptsMigration(unittest.TestCase):
         self.assertIn("Bellissima!", cm_p)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestRemainingUserPrompts100Pct(unittest.TestCase):
     def setUp(self):
         prompt_registry.clear_registry_cache()
 
-    def test_all_nine_modules_have_non_empty_user_templates(self):
+    def test_all_user_prompt_modules_have_non_empty_user_templates(self):
         reg = prompt_registry.load_user_prompts()
         prompts = reg.get("prompts") or {}
         expected_ids = (
@@ -83,6 +79,7 @@ class TestRemainingUserPrompts100Pct(unittest.TestCase):
             "comments_monitor.smm_reply",
             "social_audit.analyze",
             "yt_catalog_audit.optimize",
+            "yt_catalog_audit.channel_meta",
             "yt_playlist_audit.plan",
             "translate_song.adapt",
             "opencode_reviewer.review",
