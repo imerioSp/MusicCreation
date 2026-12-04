@@ -209,13 +209,14 @@ class TestShortsRetentionEngineBlock3(unittest.TestCase):
                 self.assertIn("-t", cmd)
 
     @patch("shorts_retention_engine._run_ffmpeg")
-    def test_generate_video_variants_empty_config_returns_empty_list(self, mock_ff):
+    def test_generate_video_variants_empty_config_uses_default_durations(self, mock_ff):
         with tempfile.TemporaryDirectory() as tmp:
             src = os.path.join(tmp, "in.mp4")
             with open(src, "wb") as f:
                 f.write(b"x")
-            self.assertEqual(sre.generate_video_variants(src, []), [])
-            mock_ff.assert_not_called()
+            outs = sre.generate_video_variants(src, [])
+            self.assertEqual(len(outs), 3)
+            self.assertEqual(mock_ff.call_count, 3)
 
 
 if __name__ == "__main__":
