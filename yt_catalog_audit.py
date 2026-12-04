@@ -490,12 +490,13 @@ def is_existing_thumbnail_already_optimized(v: dict) -> tuple[bool, str]:
         if avg_v < 35 and avg_s < 40:
             return False, "Immagine troppo scura e poco satura"
 
-        prompt = (
-            "Valuta questa miniatura YouTube 16:9 esistente per un canale musicale. "
-            f"Titolo video: {v.get('title', '')} | Canale: {v.get('channel', '')} | Views: {v.get('views', 0)}. "
-            "Rispondi already_optimized=True SOLO se e' gia' visivamente forte, leggibile e ben curata "
-            "(buon contrasto, soggetto/grafica chiara, niente scritte tagliate o generiche). "
-            "Se sembra una bozza, e' spenta, confusa o migliorabile per aumentare il CTR, rispondi already_optimized=False."
+        prompt = prompt_registry.render_user_prompt(
+            "yt_catalog_audit.optimize",
+            variables={
+                "v0": v.get('title', ''),
+                "v1": v.get('channel', ''),
+                "v2": v.get('views', 0),
+            },
         )
 
         buf_v = io.BytesIO()
@@ -543,42 +544,28 @@ def generate_proposal_for_video(v, prompts_cfg):
     ch_rules = prompts_cfg["guidelines"].get(v["channel"], [])
     thumb_rules = prompts_cfg["guidelines"].get("thumbnails", [])
 
-    prompt = f"""
-Sei un YouTube Growth Strategist specializzato nei canali musicali AI "spim ai project" (traduzioni multilingua AI, dance/meme) e "ItPhonk" (Brazilian Funk, Italian Phonk, Drift Phonk).
-
-LINEE GUIDA APPRESE PER QUESTO CANALE:
-{json.dumps(ch_rules, ensure_ascii=False, separators=(",", ":"))}
-
-{("" if v["is_short"] else "LINEE GUIDA COPERTINE: " + json.dumps(thumb_rules, ensure_ascii=False, separators=(",", ":")))}
-
-DATI ATTUALI DEL VIDEO:
-- Canale: {v['channel']}
-- Tipo: {'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false, mantieni #Shorts)' if v['is_short'] else 'Video 16:9 standard'}
-- Titolo attuale: {v['title']}
-- Descrizione attuale: {v['description'][:1000]}
-- Tag attuali: {v['tags']}
-- Categoria: {v['category_id']} | Lingua titolo: {v['default_language']} | Lingua audio: {v['default_audio_language']}
-- Views: {v['views']} ({v['views_per_day']}/giorno) | Like: {v['likes']} | Engagement: {v['engagement_rate']}{f" | Retention: {v['avg_view_pct']}% | Iscritti netti: {v.get('net_subscribers', 0):+d}" if v.get('avg_view_pct') else ''}
-- Diagnosi automatica: {', '.join(v.get('diagnostic_flags') or []) or 'nessuna anomalia critica'} (se sleeping_gem: spingi CTR titolo/cover; se lang_mismatch: allinea default_language/default_audio_language; se cannibalization: differenzia angolo/subgenre/hook dal video gemello)
-
-APPLICA LE TECNICHE YOUTUBE SEO & CTR PIU AGGIORNATE:
-1. TITOLO (CTR + Mobile SEO):
-   - Keyword principale nei primi 35-45 caratteri; lunghezza ideale 45-70 caratteri (evita troncamenti su smartphone).
-   - Rispecchia esattamente la query di ricerca reale su YouTube/TikTok/Spotify senza clickbait fuorviante.
-   - Se e uno Short, mantieni #Shorts in coda.
-2. DESCRIZIONE (SEO Semantica & Above-the-Fold):
-   - Prime 150 caratteri: 1-2 frasi naturali con keyword primaria e secondaria (e la porzione piu indicizzata e visibile nello snippet).
-   - Inserisci/preserva subito dopo i link (Spotify, playlist, altre lingue, crediti) senza mai rimuovere URL gia presenti.
-   - RIMUOVI SEMPRE dai testi/lyrics qualsiasi indicazione o nota tra parentesi tonde (...), includendo solo i versi cantati.
-   - Chiudi con ESATTAMENTE 3-5 hashtag mirati: metti i 3 piu importanti per primi (YouTube mostra sopra al titolo solo i primi 3).
-3. TAG (Disambiguazione & Long-Tail):
-   - 10-15 tag puliti (totale <480 char): query esatte, varianti senza accenti/errori comuni, titolo originale in lingua nativa se cover/traduzione, sottogenere e contesto d'uso.
-4. CONFIGURAZIONI:
-   - category_id="10" (Music) e codici ISO coerenti per default_language e default_audio_language.
-{("5. MINIATURA: Video Short -> imposta suggest_new_thumbnail=false e lascia vuoti tutti i campi thumbnail_*." if v["is_short"] else "5. MINIATURA 16:9: scrivi `thumbnail_prompt` in inglese (soggetto focale enorme a destra, 35mm f/1.8 bokeh, dramatic rim light, palette dual-tone ad alto contrasto, terzo sinistro scuro/sgombro per testo, angolo basso-destro libero, ZERO testo). Compila `thumbnail_title_text` (2-4 parole MAIUSCOLE dal titolo), `thumbnail_hook` (2-3 parole CTR) e `thumbnail_badge` (1-2 parole).")}
-6. PINNED COMMENT:
-   - Proponi una breve domanda nella lingua del video da fissare nei commenti per spingere le interazioni.
-"""
+    prompt = prompt_registry.render_user_prompt(
+        "yt_catalog_audit.channel_meta",
+        variables={
+            "v0": json.dumps(ch_rules, ensure_ascii=False, separators=(',', ':')),
+            "v1": '' if v['is_short'] else 'LINEE GUIDA COPERTINE: ' + json.dumps(thumb_rules, ensure_ascii=False, separators=(',', ':')),
+            "v2": v['channel'],
+            "v3": 'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false, mantieni #Shorts)' if v['is_short'] else 'Video 16:9 standard',
+            "v4": v['title'],
+            "v5": v['description'][:1000],
+            "v6": v['tags'],
+            "v7": v['category_id'],
+            "v8": v['default_language'],
+            "v9": v['default_audio_language'],
+            "v10": v['views'],
+            "v11": v['views_per_day'],
+            "v12": v['likes'],
+            "v13": v['engagement_rate'],
+            "v14": f" | Retention: {v['avg_view_pct']}% | Iscritti netti: {v.get('net_subscribers', 0):+d}" if v.get('avg_view_pct') else '',
+            "v15": ', '.join(v.get('diagnostic_flags') or []) or 'nessuna anomalia critica',
+            "v16": '5. MINIATURA: Video Short -> imposta suggest_new_thumbnail=false e lascia vuoti tutti i campi thumbnail_*.' if v['is_short'] else '5. MINIATURA 16:9: scrivi `thumbnail_prompt` in inglese (soggetto focale enorme a destra, 35mm f/1.8 bokeh, dramatic rim light, palette dual-tone ad alto contrasto, terzo sinistro scuro/sgombro per testo, angolo basso-destro libero, ZERO testo). Compila `thumbnail_title_text` (2-4 parole MAIUSCOLE dal titolo), `thumbnail_hook` (2-3 parole CTR) e `thumbnail_badge` (1-2 parole).',
+        },
+    )
 
     fewshot_seo = build_fewshot_block(channel_key=v["channel"])
     if fewshot_seo:

@@ -385,16 +385,15 @@ def generate_caption_proposal(
 ) -> SocialCaptionProposal:
     rules = ((prompts_cfg.get("guidelines") or {}).get(channel_key) or {}).get(platform, [])
 
-    prompt = (
-        f'SMM & SEO Specialist per "{artist}" su {platform.upper()}.\n'
-        f'Post programmato in coda da aggiornare automaticamente su Buffer.\n'
-        f'REGOLE CANALE/PIATTAFORMA:{json.dumps(rules, ensure_ascii=False, separators=(",", ":"))}\n'
-        f'CAPTION ATTUALE:"{str(post.get("text") or "")[:1000]}"\n'
-        f'PROBLEMI:{json.dumps(issues, ensure_ascii=False, separators=(",", ":"))}\n'
-        'VINCOLI: 1) Mantieni lingua originale. 2) Hook <90 char (IG) / <100 char (TT) con keyword esatta. '
-        '3) CTA concreta (commento/salvataggio su TT; DM/salvataggio su IG). '
-        '4) 3-5 hashtag di nicchia in fondo (ZERO #fyp/#foryou/#viral/#trending/#reels/#explorepage). '
-        '5) Zero parentesi di regia AI o Markdown (**). 6) Preserva eventuali URL.'
+    prompt = prompt_registry.render_user_prompt(
+        "social_audit.analyze",
+        variables={
+            "v0": artist,
+            "v1": platform.upper(),
+            "v2": json.dumps(rules, ensure_ascii=False, separators=(',', ':')),
+            "v3": str(post.get('text') or '')[:1000],
+            "v4": json.dumps(issues, ensure_ascii=False, separators=(',', ':')),
+        },
     )
 
     sys_soc = prompt_registry.compose_system_prompt(
