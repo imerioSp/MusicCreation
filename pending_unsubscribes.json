@@ -1626,15 +1626,15 @@
   },
   {
     "id": "u_1796372619_3",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796372619,
     "account": "imerio91@gmail.com",
     "sender_name": "KINTO Italia",
     "sender_email": "info@crm.kinto-mobility.it",
     "sample_subject": "Informazioni sull’utilizzo dei tracking pixel nelle comunicazioni di KINTO",
     "reason": "Comunicazione marketing mobilità (KINTO) con tracking pixel.",
-    "unsubscribe_url": "https://crm.kinto-mobility.it/oneclickunsubscribe?gid=4200201048&uid=42241141509&mid=4202605226&sig=HBBGBGFCBBFHKDEK",
-    "unsubscribe_mailto": "mailto:listunsubscribe-4200201048-4202605226-42241141509@crm.kinto-mobility.it",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
