@@ -57,26 +57,43 @@ def apply_schedule_proposal(proposal: dict) -> dict:
     return {"scheduled": scheduled, "skipped": skipped, "errors": errors}
 
 
-def main():
-    if not PROPOSAL_ID:
+def apply_proposal_by_id(proposal_id: str) -> dict | None:
+    """Applica la proposta di programmazione con l'id indicato.
+
+    API Python esplicita: non legge (né muta) ``os.environ['PROPOSAL_ID']``.
+    Ritorna il risultato dell'applicazione, o ``None`` se la proposta era
+    già stata applicata in precedenza.
+    """
+    pid = str(proposal_id or "").strip()
+    if not pid:
         raise ValueError("PROPOSAL_ID mancante.")
 
     proposals = yac.load_json(SCHEDULE_PROPOSALS_FILE, [])
-    target = next((p for p in proposals if isinstance(p, dict) and p.get("id") == PROPOSAL_ID), None)
+    target = next((p for p in proposals if isinstance(p, dict) and p.get("id") == pid), None)
     if not target:
-        raise ValueError(f"Proposta programmazione {PROPOSAL_ID} non trovata.")
+        raise ValueError(f"Proposta programmazione {pid} non trovata.")
 
     if target.get("status") in ("applied", "applied_with_errors"):
-        print(f"Proposta {PROPOSAL_ID} già applicata.")
-        return
+        print(f"Proposta {pid} già applicata.")
+        return None
     if target.get("status") in ("ignored", "rejected", "superseded", "expired"):
-        raise ValueError(f"Proposta {PROPOSAL_ID} chiusa ({target.get('status')}), applicazione annullata.")
+        raise ValueError(f"Proposta {pid} chiusa ({target.get('status')}), applicazione annullata.")
 
     res = apply_schedule_proposal(target)
     target["status"] = "applied" if not res["errors"] else "applied_with_errors"
     target["applied_at"] = datetime.now(timezone.utc).isoformat()
     yac.save_json(SCHEDULE_PROPOSALS_FILE, proposals)
 
+    _notify_schedule_result(target, res)
+    return res
+
+
+def main(proposal_id: str | None = None):
+    """Entrypoint CLI/workflow: risolve l'id da argomento o da ``PROPOSAL_ID``."""
+    apply_proposal_by_id(proposal_id or PROPOSAL_ID)
+
+
+def _notify_schedule_result(target: dict, res: dict):
     artist = target.get("artist") or ("ItPhonk" if target.get("channel") == "itphonk" else "spim ai project")
     lines = [
         f"✅ <b>Programmazione YouTube applicata ({html.escape(artist)})</b>",
