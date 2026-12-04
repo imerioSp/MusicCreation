@@ -28,11 +28,11 @@ class TestAiOptimizationBlock1(unittest.TestCase):
         fake_client = MagicMock()
         fake_ok = SimpleNamespace(text='{"ok": true}')
         fake_client.models.generate_content.side_effect = [
-            RuntimeError("404 NOT_FOUND: model gemini-2.5-flash-lite not found"),
+            RuntimeError("404 NOT_FOUND: model gemini-3.5-flash-lite not found"),
             fake_ok,
         ]
         resp, used = ai_config.generate_with_fallback(
-            fake_client, "gemini-2.5-flash-lite", "hello", fallback_model="gemini-3.8-flash"
+            fake_client, "gemini-3.5-flash-lite", "hello", fallback_model="gemini-3.8-flash"
         )
         self.assertIs(resp, fake_ok)
         self.assertEqual(used, "gemini-3.8-flash")
@@ -55,7 +55,7 @@ class TestAiOptimizationBlock1(unittest.TestCase):
             )
         )
         t_lite = ut.RunUsageTracker("lite_test")
-        t_lite.record_response("gemini-2.5-flash-lite", fake_resp)
+        t_lite.record_response("gemini-3.5-flash-lite", fake_resp)
         t_main = ut.RunUsageTracker("main_test")
         t_main.record_response("gemini-3.8-flash", fake_resp)
         self.assertLess(t_lite.summary()["cost_usd"], t_main.summary()["cost_usd"])

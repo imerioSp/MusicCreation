@@ -11,10 +11,9 @@ USAGE_LOG_FILE = state_path("ai_usage_log.json")
 # Tariffe indicative per 1 milione di token (USD), sovrascrivibili via env
 DEFAULT_RATES_PER_1M = {
     "gemini-3.8-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
-    "gemini-2.5-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
-    "gemini-2.5-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
+    "gemini-3.5-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
+    "gemini-3.5-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
     "gemini-3.1-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
-    "gemini-2.5-pro": {"in": 1.25, "out": 10.00, "cached": 0.3125},
     "gemini-3.1-flash-lite-image": {"in": 0.10, "out": 0.40, "cached": 0.025},
     "lyria-3.5": {"in": 0.0, "out": 0.0, "cached": 0.0},
 }

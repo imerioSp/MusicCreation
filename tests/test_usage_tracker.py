@@ -34,6 +34,29 @@ class TestUsageTracker(unittest.TestCase):
                 saved = json.loads(open(log_file, encoding="utf-8").read())
                 self.assertEqual(len(saved), 1)
 
+    def test_rates_only_active_models_and_safe_fallback(self):
+        self.assertFalse(any("gemini-2.5" in k for k in ut.DEFAULT_RATES_PER_1M))
+        self.assertIn("gemini-3.8-flash", ut.DEFAULT_RATES_PER_1M)
+        self.assertIn("gemini-3.5-flash-lite", ut.DEFAULT_RATES_PER_1M)
+
+        fake_resp = SimpleNamespace(
+            model_used="modello-ritirato-x",
+            usage_metadata=SimpleNamespace(
+                prompt_token_count=1_000_000,
+                cached_content_token_count=0,
+                candidates_token_count=0,
+                thoughts_token_count=0,
+                total_token_count=1_000_000,
+            ),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {"GEMINI_INPUT_PER_1M": "", "AI_USAGE_TELEGRAM_NOTIFY": "0"}):
+                tracker = ut.RunUsageTracker("fallback_check.py")
+                tracker.record_response("modello-ritirato-x", fake_resp, extra_kind="text")
+                entry = tracker.calls[0]
+                self.assertEqual(entry["in_tokens"], 1_000_000)
+                self.assertAlmostEqual(entry["cost_usd"], 0.15, places=4)
+
     def test_zero_calls_does_not_pollute_log_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             log_file = os.path.join(tmp, "ai_usage_log.json")
