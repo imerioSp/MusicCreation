@@ -134,28 +134,19 @@ def process_curator_replies(
             "itphonk0@gmail.com" if "itphonk" in artist.lower() else "spimaiproject@gmail.com"
         )
 
-        prompt = f"""
-Sei il manager discografico di {artist}. Un curatore Spotify a cui avevamo inviato un pitch ha risposto via email.
-
-CONTESTO PITCH ORIGINALE:
-- Curatore: {curator_rec.get('curator_name', sender)} ({sender})
-- Playlist: {curator_rec.get('playlist_name', '')}
-- Brano: {title} ({artist})
-
-EMAIL RICEVUTA DAL CURATORE:
-{wrap_untrusted_text("untrusted_email", f"Oggetto: {e.get('subject', '')}\nTesto:\n{e.get('body', e.get('snippet', ''))}", max_chars=1700)}
-
-Compito:
-1. Classifica "outcome" con UNO di questi valori esatti:
-   - "positive_added": brano accettato, aggiunto in playlist o interesse concreto gratuito
-   - "needs_assets": chiede WAV, link, bio o informazioni aggiuntive
-   - "paid_pitch_scam": chiede soldi per placement garantiti / pacchetti promo a pagamento (payola/rischio bot)
-   - "rejected": rifiuto cortese o non adatto alla playlist
-   - "other": risposta automatica o altro
-2. Scrivi "summary_it" (1-2 frasi chiare in italiano su cosa ha scritto).
-3. Imposta "should_reply": true se conviene rispondere (positive_added, needs_assets), false se è pay-to-play/auto-reply/rifiuto definitivo.
-4. Scrivi comunque una bozza "reply_body" breve e professionale in inglese firmata "Imerio ({artist})" (se paid_pitch_scam, un rifiuto educato di 2 righe; se positive_added, un ringraziamento breve).
-"""
+        prompt = prompt_registry.render_user_prompt(
+            "curator_crm.reply_analysis",
+            variables={
+                "v0": artist,
+                "v1": curator_rec.get('curator_name', sender),
+                "v2": sender,
+                "v3": curator_rec.get('playlist_name', ''),
+                "v4": title,
+                "v5": artist,
+                "v6": wrap_untrusted_text('untrusted_email', f"Oggetto: {e.get('subject', '')}\nTesto:\n{e.get('body', e.get('snippet', ''))}", max_chars=1700),
+                "v7": artist,
+            },
+        )
         triage_model = ai_config.LITE_MODEL
         resp = _call_with_retry(lambda: ai_config.smart_generate_content(genai_client, 
             model=triage_model,
@@ -298,17 +289,18 @@ def propose_7day_followups(
             changed = True
             continue
 
-        prompt = f"""
-Scrivi un follow-up educato e brevissimo (max 4 righe in inglese) per un curatore Spotify che non ha ancora risposto al pitch inviato 7 giorni fa.
-- Curatore: {item.get('curator_name', '')}
-- Playlist: {item.get('playlist_name', '')}
-- Artista: {item.get('artist', '')}
-- Brano: {item.get('title', '')}
-- Link Spotify: {item.get('spotify_url', '')}
-- Oggetto originale: {item.get('subject', '')}
-
-Tono leggero, zero pressione, NON reincollare il pitch originale (includi solo il link Spotify), firma "Imerio ({item.get('artist', '')})".
-"""
+        prompt = prompt_registry.render_user_prompt(
+            "curator_crm.followup",
+            variables={
+                "v0": item.get('curator_name', ''),
+                "v1": item.get('playlist_name', ''),
+                "v2": item.get('artist', ''),
+                "v3": item.get('title', ''),
+                "v4": item.get('spotify_url', ''),
+                "v5": item.get('subject', ''),
+                "v6": item.get('artist', ''),
+            },
+        )
         resp = _call_with_retry(lambda: ai_config.smart_generate_content(genai_client, 
             model=model_name,
             contents=prompt,

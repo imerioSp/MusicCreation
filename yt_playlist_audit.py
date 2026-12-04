@@ -318,14 +318,13 @@ def generate_playlist_plan(channel_key: str, videos: list[dict], playlists: list
         else "spim ai project: traduzioni/AI cover multilingua (IT, DE, CS, EN, RO...), remix Phonk/Dance e meme song."
     )
 
-    prompt = (
-        f"YouTube Channel Manager SEO per {channel_focus}\n"
-        f"VIDEO(id,t=titolo,v=views):{json.dumps(compact_videos, ensure_ascii=False, separators=(',', ':'))}\n"
-        f"PLAYLIST(id,t=titolo,n=tot_video,vids=id_visibili_gia_presenti):{json.dumps(compact_playlists, ensure_ascii=False, separators=(',', ':'))}\n"
-        "COMPITO: 1) add_to_existing: aggiungi video pertinenti mancanti (SOLO id da VIDEO, motivo <=100 char). "
-        "2) remove_from_existing: rimuovi SOLO video chiaramente fuori tema. "
-        "3) new_playlists: 0-2 nuove playlist SEO SOLO se >=3 video affini non raggruppati (titolo ricercabile, desc 2 righe). "
-        "4) rationale: sintesi strategica in 2 frasi in italiano. Max 15-18 operazioni totali."
+    prompt = prompt_registry.render_user_prompt(
+        "yt_playlist_audit.plan",
+        variables={
+            "v0": channel_focus,
+            "v1": json.dumps(compact_videos, ensure_ascii=False, separators=(',', ':')),
+            "v2": json.dumps(compact_playlists, ensure_ascii=False, separators=(',', ':')),
+        },
     )
 
     def _call():
