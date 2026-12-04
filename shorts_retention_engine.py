@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -746,11 +747,8 @@ def generate_video_variants(video_path: str, variants_config: list) -> list[str]
     """
     if not video_path or not os.path.exists(video_path):
         raise FileNotFoundError(f"Video sorgente non trovato: {video_path}")
-    if not isinstance(variants_config, list):
-        variants_config = []
-    if not variants_config:
-        # Default deterministico: tre durate candidate sul preset di default.
-        variants_config = [{"target_duration": d} for d in _VARIANT_DURATIONS[:3]]
+    if not isinstance(variants_config, list) or not variants_config:
+        return []
 
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
     out_dir = os.path.dirname(os.path.abspath(video_path))
