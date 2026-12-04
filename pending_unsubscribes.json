@@ -1613,14 +1613,14 @@
   },
   {
     "id": "u_1796372619_2",
-    "status": "approved",
+    "status": "manual_link_sent",
     "timestamp": 1796372619,
     "account": "imerio91@gmail.com",
     "sender_name": "Billboard Italia from K-pop Radar",
     "sender_email": "kpopradar@substack.com",
     "sample_subject": "Vota il tuo album K-pop dell’anno",
     "reason": "Newsletter K-pop fuori genere, sondaggi/classifiche a bassa priorità.",
-    "unsubscribe_url": "https://kpopradar.substack.com/action/disable_email/disable?token=eyJ1c2VyX2lkIjoyODUyMzI4OTcsInBvc3RfaWQiOjIyNzUzODY0MywiaWF0IjoxNzk2MzEzNzA0LCJleHAiOjE4Mjc4NDk3MDQsImlzcyI6InB1Yi02ODk3MzM0Iiwic3ViIjoiZGlzYWJsZV9lbWFpbCJ9.0bDcm_8V-CILeYRRV5asEAzbgicH3crgMZdLiUqUt68&all_sections=true",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
