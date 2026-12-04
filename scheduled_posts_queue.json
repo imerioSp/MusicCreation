@@ -257,7 +257,7 @@
   },
   {
     "id": "sp_1796375662_03",
-    "status": "pending",
+    "status": "rescheduled",
     "created_at": "2026-12-04T09:14:22.270824+00:00",
     "platform": "instagram",
     "channel": "spim",
@@ -266,12 +266,14 @@
     "buffer_channel_id": "6b05e1eb8541f09ecb8f53dd",
     "title": "POV: you opened the honey butter chips and now the whole room is dancing.",
     "url": "",
-    "current_at": "2026-12-04T20:00:00Z",
+    "current_at": "2026-12-13T14:00:00Z",
     "current_label": "Ven 04/12 21:00 CET",
     "proposed_at": "2026-12-13T14:00:00Z",
     "proposed_label": "Dom 13/12 15:00 CET",
     "proposed_btn_label": "Dom 13/12 15:00",
-    "has_gap_conflict": false
+    "has_gap_conflict": false,
+    "previous_at": "2026-12-04T20:00:00Z",
+    "applied_at": "2026-12-04T09:15:15.308629+00:00"
   },
   {
     "id": "sp_1796375662_04",
