@@ -292,32 +292,17 @@ def phase_1_adapt_song_translation(
         model_id=TEXT_MODEL,
         include_learned=False,
     )
-    prompt = f"""
-Crea il pacchetto completo per la traduzione/adattamento autonomo di questa canzone virale:
-- Titolo SEO target: {title}
-- Lingua/Mercato target: {market}
-- Genere/Stile di riferimento: {genre}
-- Contesto/Note originali: {summary}
-- Prompt musicale originale: {original_prompt}
-{hints_block}
-Requisiti obbligatori:
-1. Mantieni fedelmente lo STILE MUSICALE dell'originale (BPM, groove, timbro vocale, drop/ritornello, strumentazione).
-2. Scrivi un testo cantabile in lingua `{market}` (20-28 versi brevi, <= 42 caratteri per riga per ottima leggibilita' nel music visualizer) strutturato con tag [Intro], [Verse 1], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro].
-3. Crea un `cover_art_prompt` in inglese per una copertina 1:1 3000x3000px ISPIRATA all'estetica, palette colori e vibe della canzone originale, ultra-moderna, ad alto contrasto, con "no text inside the image, 3000x3000px resolution".
-4. Crea metadati YouTube SEO (`yt_title`, `yt_description`, `yt_tags`).
-
-Restituisci SOLO JSON con queste chiavi esatte:
-{{
-  "display_title": "Titolo pulito mostrato sul video (max 48 char)",
-  "original_style_notes": "Analisi sintetica dello stile, BPM, vocal e palette dell'originale",
-  "music_specifications": "Descrizione musicale dettagliata in inglese per Lyria Audio (BPM, strumenti, voce, arrangiamento fedele all'originale)",
-  "lyrics_arrangement": "Testo completo cantabile in {market} con sezioni [Intro], [Verse 1], [Chorus], ...",
-  "cover_art_prompt": "Prompt dettagliato in inglese ispirato alla canzone originale, no text inside the image, 3000x3000px resolution",
-  "yt_title": "Titolo SEO YouTube max 95 char",
-  "yt_description": "Descrizione YouTube in {market} con disclosure AI",
-  "yt_tags": ["tag1", "tag2", "tag3"]
-}}
-"""
+    prompt = prompt_registry.render_user_prompt(
+        "translate_song.adapt",
+        variables={
+            "title": title,
+            "market": market,
+            "genre": genre,
+            "summary": summary,
+            "original_prompt": original_prompt,
+            "hints_block": hints_block,
+        },
+    )
     resp, used_model = _generate_text_with_policy(
         client, prompt=prompt, system_instruction=system_instr, wants_json=True
     )

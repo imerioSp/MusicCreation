@@ -18,8 +18,8 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
         far._RUNTIME_HEALTH.clear()
 
     def test_code_review_cascade_opencode_then_openrouter_then_gemini(self):
-        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "openrouter_free"])
-        self.assertEqual(far.get_provider_priority("code_optimization"), ["opencode_free", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "opencode_cheap", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("code_optimization"), ["opencode_free", "opencode_cheap", "openrouter_free"])
 
         called = []
 
@@ -40,7 +40,8 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
         self.assertEqual(used, "gemini-3.8-flash")
         self.assertEqual(resp.text, "gemini-code-fallback")
         self.assertTrue(called[0].startswith("https://opencode.ai/zen/v1/"))
-        self.assertTrue(called[1].startswith("https://openrouter.ai/api/v1/"))
+        self.assertTrue(called[1].startswith("https://opencode.ai/zen/"))
+        self.assertTrue(any(u.startswith("https://openrouter.ai/api/v1/") for u in called[2:]))
 
     def test_opencode_cli_falls_back_to_gemini_only_after_all_free_fail(self):
         import json
@@ -124,7 +125,7 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
             self.assertTrue(os.path.exists(report_path))
 
     def test_text_logic_priority_openrouter_then_opencode_then_gemini(self):
-        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])
+        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free", "opencode_cheap"])
         called = []
 
         def fake_post(url, **kwargs):

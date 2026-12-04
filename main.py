@@ -199,12 +199,10 @@ def phase_1_generate_song(theme, genre, destination_folder):
     print("\n=== PHASE 1: Songwriting, Struttura Audio & Social Pack ===")
     fewshot_ctx = build_fewshot_block(channel_key=_CHANNEL_KEY, history_path=HISTORY_FILE)
     fewshot_section = f"\n\n{fewshot_ctx}" if fewshot_ctx else ""
-    prompt = (
-        f"Write a full viral song package based on the following theme. Musical style: {genre}.\n"
-        "Provide 3 distinct youtube_titles angles (0=Curiosity Gap, 1=Meme/Punchline, 2=Genre/Mood SEO), "
-        "select the strongest via best_youtube_title_index (0..2) with a brief youtube_title_rationale, "
-        "and provide 3 punchy thumbnail hook_variants (<=3 words each).\n\n"
-        f"Theme: {theme}{fewshot_section}"
+    prompt = prompt_registry.render_user_prompt(
+        "main.songwriting",
+        variables={"genre": genre, "theme": theme, "fewshot_section": fewshot_section},
+        fallback_text=f"Write a full viral song package. Style: {genre}. Theme: {theme}{fewshot_section}",
     )
 
     def _gen_song():
@@ -287,10 +285,14 @@ def phase_2_cover_art_prompt(song_data, destination_folder):
     if len(image_prompt) >= 40:
         print("-> Riutilizzato cover_art_prompt generato in Fase 1 (0 token extra).")
     else:
-        prompt = (
-            f"Create the best possible image-generation prompt for a 1:1 square album cover "
-            f"(target 3000x3000px). Genre: {song_data['style']}. Title: {song_data['display_title']}\n"
-            f"Lyrics:\n{song_data['lyrics'][:1200]}"
+        prompt = prompt_registry.render_user_prompt(
+            "main.cover_art",
+            variables={
+                "genre": song_data["style"],
+                "title": song_data["display_title"],
+                "lyrics_excerpt": song_data["lyrics"][:1200],
+            },
+            fallback_text=f"Album cover 3000x3000px for {song_data['display_title']} ({song_data['style']})",
         )
 
         def _gen_cover_prompt():

@@ -144,10 +144,10 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
 
 
     def test_provider_priority_opencode_for_code_review_and_openrouter_for_general(self):
-        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "openrouter_free"])
-        self.assertEqual(far.get_provider_priority("pr_review"), ["opencode_free", "openrouter_free"])
-        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])
-        self.assertEqual(far.get_provider_priority("song_lyrics"), ["openrouter_free", "opencode_free"])
+        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "opencode_cheap", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("pr_review"), ["opencode_free", "opencode_cheap", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free", "opencode_cheap"])
+        self.assertEqual(far.get_provider_priority("song_lyrics"), ["openrouter_free", "opencode_free", "opencode_cheap"])
 
     def test_code_review_task_uses_opencode_free_before_openrouter(self):
         oc_reply = {
