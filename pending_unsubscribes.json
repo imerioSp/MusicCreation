@@ -1639,14 +1639,14 @@
   },
   {
     "id": "u_1796372619_4",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796372619,
     "account": "imerio91@gmail.com",
     "sender_name": "Miki from Zernio",
     "sender_email": "miki@updates.zernio.com",
     "sample_subject": "New: Conversion tracking is live on Zernio",
     "reason": "Product update marketing SaaS (Zernio) non operativo.",
-    "unsubscribe_url": "https://zernio.com/api/unsubscribe?t=eyJlIjoiaW1lcmlvOTFAZ21haWwuY29tIiwiYiI6IjZiMTEzNTViOTI0ZDEyMTg4YTBjODgzOSJ9.N9F8swYeQOwDkn1Z3RMNGg",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
