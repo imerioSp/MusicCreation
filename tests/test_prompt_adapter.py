@@ -132,7 +132,7 @@ class TestRuntimePromptAdapter(unittest.TestCase):
         with patch.dict(os.environ, {"PROMPT_ADAPTATION_ENABLED": "1"}):
             resp, used = ai_config._gemini_generate_with_fallback(
                 mock_client,
-                "gemini-2.5-flash-lite",
+                "gemini-3.5-flash-lite",
                 "Ciao",
                 config={"system_instruction": "Base"},
                 fallback_model="gemini-3.8-flash",

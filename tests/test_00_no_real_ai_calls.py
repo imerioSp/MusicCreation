@@ -27,7 +27,7 @@ class TestNoRealAICalls(unittest.TestCase):
             self.skipTest("google-genai non installato in questo ambiente")
         client = genai.Client(api_key="test-key-no-ai-calls")
         with self.assertRaises(RuntimeError) as ctx:
-            client.models.generate_content(model="gemini-2.5-flash", contents="ping")
+            client.models.generate_content(model="gemini-3.8-flash", contents="ping")
         self.assertIn("BLOCCATO", str(ctx.exception))
 
 
