@@ -706,59 +706,6 @@ def discover_openrouter_free_image_models(
     return [{"id": m, "endpoint": "chat"} for m in models]
 
 
-class AIUsageRouter:
-    @staticmethod
-    def check_and_route(module_name: str, estimated_tokens: int) -> dict:
-        """Controlla le soglie di consumo e applica politiche di fallback o solleva eccezioni."""
-        import json
-        import os
-        
-        config_path = "ai_budget_config.json"
-        config = {
-            "daily_token_limit": 100000,
-            "monthly_token_limit": 2000000,
-            "fallback_to_free_router": True,
-            "pause_non_critical_crons": False
-        }
-        if os.path.exists(config_path):
-            try:
-                with open(config_path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    config.update(data)
-            except Exception:
-                pass
-                
-        log_path = "ai_usage_log.json"
-        total_today = 0
-        total_month = 0
-        if os.path.exists(log_path):
-            try:
-                with open(log_path, "r", encoding="utf-8") as f:
-                    entries = json.load(f)
-                    if isinstance(entries, list):
-                        for entry in entries:
-                            if isinstance(entry, dict):
-                                toks = int(entry.get("prompt_tokens", 0)) + int(entry.get("completion_tokens", 0))
-                                total_today += toks
-                                total_month += toks
-            except Exception:
-                pass
-                
-        if total_today + estimated_tokens > config["daily_token_limit"]:
-            if config.get("fallback_to_free_router", True):
-                return {"status": "routed_to_free", "model": "openrouter/free", "reason": "daily_limit_exceeded"}
-            else:
-                raise RuntimeError(f"Budget giornaliero esaurito per il modulo {module_name}")
-                
-        if total_month + estimated_tokens > config["monthly_token_limit"]:
-            if config.get("fallback_to_free_router", True):
-                return {"status": "routed_to_free", "model": "openrouter/free", "reason": "monthly_limit_exceeded"}
-            else:
-                raise RuntimeError(f"Budget mensile esaurito per il modulo {module_name}")
-                
-        return {"status": "allowed", "model": "default"}
-
-
 def discover_opencode_free_models(
     max_models: int = 3,
     *,
