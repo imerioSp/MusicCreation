@@ -305,7 +305,7 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
         ],
         model_id=ai_config.LITE_MODEL,
     )
-    user_payload = wrap_untrusted_text(
+    untrusted_comment_block = wrap_untrusted_text(
         "untrusted_comment",
         json.dumps(
             {"author": comment.get("author", "Utente"), "text": comment.get("text", "")},
@@ -313,6 +313,15 @@ def evaluate_comment_with_smm(comment: dict) -> CommentReplyDecision:
             separators=(",", ":"),
         ),
         max_chars=900,
+    )
+    user_payload = prompt_registry.render_user_prompt(
+        "comments_monitor.smm_reply",
+        variables={
+            "platform": platform.upper(),
+            "artist": artist,
+            "untrusted_comment_block": untrusted_comment_block,
+        },
+        fallback_text=untrusted_comment_block,
     )
     cfg = ai_config.build_genai_config(
         system_instruction=sys_inst,

@@ -321,23 +321,14 @@ def run_subprompt_1_digest(all_emails, unsub_candidates):
         json.dumps(compact, ensure_ascii=False, separators=(",", ":")),
     )
 
-    prompt = f"""
-Sei un assistente esecutivo. Data odierna: {today_iso}.
-Analizza le email non lette delle ultime 24 ore provenienti dalle 4 caselle Gmail dell'utente:
-{emails_block}
-
-Candidati con header List-Unsubscribe rilevati oggi:
-{json.dumps(compact_unsub, ensure_ascii=False, separators=(",", ":"))}
-
-REGOLE DI OUTPUT:
-1. "digest_html": resoconto DETTAGLIATO, ordinato e operativo in italiano.
-   - Formattazione: usa SOLO tag HTML supportati da Telegram (<b>, <i>, <code>, <a href="URL">testo</a>). VIETATO usare Markdown (**, *, [testo](url)) o altri tag HTML (<br>, <ul>, <li>, <p>).
-   - Suddividi per singolo indirizzo email e per categoria (Avvisi tecnici/Account, Musica/DistroKid, Finanza/Abbonamenti, Lavoro, Promo). Per gli account con 0 email scrivi "Nessuna nuova email".
-   - Per OGNI email importante o operativa: mittente, oggetto, riassunto concreto di 2-3 righe (importi, date/scadenze, errori esatti, azioni richieste) e link cliccabile <a href="__G1__">🔗 Apri mail</a> usando ESATTAMENTE il token nel campo "u" (es. __G1__).
-   - Per le email promozionali/newsletter di bassa priorità: raggruppale in modo compatto (1 riga per voce).
-2. "billing_items": estrai ogni abbonamento, bolletta, fattura, ricevuta d'ordine o rinnovo rilevato. Calcola "next_renewal_date" in formato YYYY-MM-DD usando la data odierna ({today_iso}) se c'è una scadenza relativa; se l'importo non compare nel testo imposta amount_eur=0.0 e segnalalo in "notes". Imposta is_recurring=false per estratti conto carta (es. Amex) o notifiche di addebito bancario generiche senza nome abbonamento/utenza.
-3. "recommended_unsubscribes": seleziona SOLO dai candidati sopra le newsletter promozionali/inutili da cui conviene disiscriversi (max 8/giorno). Escludi sempre servizi transazionali o essenziali.
-"""
+    prompt = prompt_registry.render_user_prompt(
+        "gmail_digest.triage",
+        variables={
+            "today_iso": today_iso,
+            "emails_block": emails_block,
+            "unsub_json": json.dumps(compact_unsub, ensure_ascii=False, separators=(",", ":")),
+        },
+    )
     sys_digest = prompt_registry.compose_system_prompt(
         "gmail_digest.triage",
         variables={"today_iso": today_iso},
@@ -383,16 +374,10 @@ class PdfBillingExtract(BaseModel):
 
 def extract_billing_from_pdf(pdf_bytes, item):
     today_iso = datetime.date.today().isoformat()
-    prompt = f"""
-Analizza questo documento PDF (bolletta, fattura o ricevuta) relativo al servizio "{item.get('service', '')}".
-Data odierna: {today_iso}.
-Estrai con precisione:
-- "amount_eur": totale da pagare in Euro come numero decimale (0.0 se non trovato).
-- "next_renewal_date": data di scadenza pagamento o prossimo rinnovo in formato YYYY-MM-DD ("" se non presente).
-- "billing_period": periodo di riferimento (es. "Novembre 2026").
-- "customer_code": eventuale codice cliente / numero fattura sintetico.
-- "notes": breve nota utile in 1 riga (max 100 caratteri).
-"""
+    prompt = prompt_registry.render_user_prompt(
+        "gmail_digest.pdf_billing",
+        variables={"service": item.get("service", ""), "today_iso": today_iso},
+    )
     def _call():
         cfg = ai_config.build_genai_config(
             system_instruction=prompt_registry.compose_system_prompt("gmail_digest.pdf_billing", model_id=ai_config.LITE_MODEL),
@@ -527,31 +512,24 @@ def run_subprompt_3_curators(release, excluded_emails):
         extra_rules=curator_rule_items,
     )
 
-    prompt = f"""
-È stata pubblicata una nuova uscita su Spotify via DistroKid:
-- Artista: {release['artist']}
-- Titolo: {release['title']}
-- Link Spotify: {release['spotify_url']}
-- Genere: {release['genre']}
-- Formato: {'EP / Pack da ' + str(release.get('track_count', 1)) + ' tracce' if int(release.get('track_count') or 1) > 1 else 'Singolo (1 traccia)'}
-- Store rilevati: {', '.join(release.get('stores') or ['spotify'])}
-- Promo Card da allegare: {promo_name}
-
-BLACKLIST CURATORI GIÀ CONSIGLIATI NEGLI ULTIMI 30 GIORNI (VIETATO PROPORLI):
-{json.dumps(excluded_emails, ensure_ascii=False, separators=(",", ":"))}
-
-Compito:
-1. Usa Google Search per trovare 2 o 3 curatori di playlist Spotify attive e pertinenti per questo genere con indirizzo email pubblico verificato di submission e nome esatto della playlist.
-   - SCARTA rigorosamente qualsiasi email presente nella blacklist.
-   - SCARTA piattaforme/servizi a pagamento o payola (es. SubmitHub, Groover, PlaylistPush, agenzie che vendono placement garantiti) ed email generiche non legate a submission (noreply@, support@).
-2. Per ciascun curatore prepara un'email individuale in inglese naturale e diretto (90-120 parole max):
-   - Oggetto: cita il nome esatto della playlist + artista e titolo.
-   - Corpo: 1 frase di aggancio sul mood/energia del brano coerente con la playlist, link Spotify in evidenza e (se la Promo Card è presente) breve cenno che è allegata.
-   - Firma: "Imerio ({release['artist']})".
-
-Restituisci ESCLUSIVAMENTE un array JSON valido di 2-3 oggetti con queste chiavi esatte:
-"curator_name", "playlist_name", "to_email", "subject", "body".
-"""
+    format_label = (
+        f"EP / Pack da {release.get('track_count', 1)} tracce"
+        if int(release.get("track_count") or 1) > 1
+        else "Singolo (1 traccia)"
+    )
+    prompt = prompt_registry.render_user_prompt(
+        "gmail_digest.curators",
+        variables={
+            "artist": release["artist"],
+            "title": release["title"],
+            "spotify_url": release["spotify_url"],
+            "genre": release["genre"],
+            "format_label": format_label,
+            "stores_label": ", ".join(release.get("stores") or ["spotify"]),
+            "promo_name": promo_name,
+            "excluded_emails_json": json.dumps(excluded_emails, ensure_ascii=False, separators=(",", ":")),
+        },
+    )
     def _call():
         resp = ai_config.smart_generate_content(client, 
             model=MODEL,
