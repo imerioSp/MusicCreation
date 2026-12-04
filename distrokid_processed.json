@@ -259,5 +259,51 @@
       "buffer_threads": true,
       "curators_proposed": true
     }
+  },
+  "spim::flytte_til_sveits_lugano_drift": {
+    "title": "FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "artist": "spim ai project",
+    "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
+    "track_count": 1,
+    "stores": [
+      "spotify",
+      "amazon"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2400e3aa14bc4d",
+      "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
+      "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
+    },
+    "detected_at": 1796372630,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": false,
+      "buffer_threads": false,
+      "curators_proposed": true
+    }
+  },
+  "itphonk::giri_giri_shachiku": {
+    "title": "Giri Giri Shachiku",
+    "artist": "ItPhonk",
+    "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
+    "track_count": 1,
+    "stores": [
+      "spotify",
+      "amazon"
+    ],
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a23fdb57c2307d5",
+      "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
+      "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
+    },
+    "detected_at": 1796372630,
+    "steps": {
+      "youtube_synced": false,
+      "buffer_instagram": true,
+      "buffer_threads": false,
+      "curators_proposed": true
+    }
   }
 }

@@ -1597,5 +1597,70 @@
     "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
+  },
+  {
+    "id": "u_1796372619_1",
+    "status": "pending",
+    "timestamp": 1796372619,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Fondazione Luigi Rovati",
+    "sender_email": "info@fondazioneluigirovati.org",
+    "sample_subject": "Dicembre alla Fondazione Luigi Rovati",
+    "reason": "Newsletter eventi/marketing mostre, non operativa.",
+    "unsubscribe_url": "https://grvt-zcmp.maillist-manage.eu/ua/optout?od=3zc60a0384b5d85efcc5a2a7d9227b9ab3&rd=1dc959dd74c105e&sd=1dc959dd74c0d5d&n=11699e4bfeb18f2",
+    "unsubscribe_mailto": "mailto:leave_20073277014+1dc959dd74c105e_1dc959dd74c0d5d@eu.zcsend.net",
+    "one_click": true
+  },
+  {
+    "id": "u_1796372619_2",
+    "status": "pending",
+    "timestamp": 1796372619,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Billboard Italia from K-pop Radar",
+    "sender_email": "kpopradar@substack.com",
+    "sample_subject": "Vota il tuo album K-pop dell’anno",
+    "reason": "Newsletter K-pop fuori genere, sondaggi/classifiche a bassa priorità.",
+    "unsubscribe_url": "https://kpopradar.substack.com/action/disable_email/disable?token=eyJ1c2VyX2lkIjoyODUyMzI4OTcsInBvc3RfaWQiOjIyNzUzODY0MywiaWF0IjoxNzk2MzEzNzA0LCJleHAiOjE4Mjc4NDk3MDQsImlzcyI6InB1Yi02ODk3MzM0Iiwic3ViIjoiZGlzYWJsZV9lbWFpbCJ9.0bDcm_8V-CILeYRRV5asEAzbgicH3crgMZdLiUqUt68&all_sections=true",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1796372619_3",
+    "status": "pending",
+    "timestamp": 1796372619,
+    "account": "imerio91@gmail.com",
+    "sender_name": "KINTO Italia",
+    "sender_email": "info@crm.kinto-mobility.it",
+    "sample_subject": "Informazioni sull’utilizzo dei tracking pixel nelle comunicazioni di KINTO",
+    "reason": "Comunicazione marketing mobilità (KINTO) con tracking pixel.",
+    "unsubscribe_url": "https://crm.kinto-mobility.it/oneclickunsubscribe?gid=4200201048&uid=42241141509&mid=4202605226&sig=HBBGBGFCBBFHKDEK",
+    "unsubscribe_mailto": "mailto:listunsubscribe-4200201048-4202605226-42241141509@crm.kinto-mobility.it",
+    "one_click": true
+  },
+  {
+    "id": "u_1796372619_4",
+    "status": "pending",
+    "timestamp": 1796372619,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Miki from Zernio",
+    "sender_email": "miki@updates.zernio.com",
+    "sample_subject": "New: Conversion tracking is live on Zernio",
+    "reason": "Product update marketing SaaS (Zernio) non operativo.",
+    "unsubscribe_url": "https://zernio.com/api/unsubscribe?t=eyJlIjoiaW1lcmlvOTFAZ21haWwuY29tIiwiYiI6IjZiMTEzNTViOTI0ZDEyMTg4YTBjODgzOSJ9.N9F8swYeQOwDkn1Z3RMNGg",
+    "unsubscribe_mailto": "",
+    "one_click": true
+  },
+  {
+    "id": "u_1796372619_5",
+    "status": "pending",
+    "timestamp": 1796372619,
+    "account": "imerio91@gmail.com",
+    "sender_name": "Octopus Energy",
+    "sender_email": "ciao@octopusenergy.it",
+    "sample_subject": "AZIONE - Energia gratis sabato 5 dicembre!",
+    "reason": "Email marketing evento promozionale (Energia gratis), non transazionale.",
+    "unsubscribe_url": "https://u26184111.ct.sendgrid.net/u/1/26184111.wJPXHCA0LmC_D3LUnurwXZdO-N8qDW0McAmwhLj2MlJoMDAwdTAwMGM159WBTypQFsnwYvId5TzBe9Vhjqhy4RfWYC-dovuTYu4F7pxMkxeHqxrnlfYwjq3ss0ZsEWjiDBRqZJbNtOC89YJmjnCqNv0dVRvC5979ps7rhja0di7epqWob0XoGqTQ22aXivvrr6tor70bdq6LMyP2U08VpTazhs4Jaxo8BqWCwkyBYRXZmoglGjxMtshos9o0BohUuWVYlvf2RAji9_5hGaysFP7C5YtevFvcPJsPlKpJkEHCY-1EBWOuC7EKBqJQ4MriaCPSWRJumbw=.d9YjqpzIrgKCAs344VEGAMcSx-n34QWiN-JBt_569mVoMDAwdTAwMPK3zFWDIr8JLb-IiAMpsusEDBhWkHLBHrcrzzdSonc9-qSgBOR2C-Xf_AjgKy3RVBsGP5SgGloexiGszONsA_Xmft7Q6SG3WlxHFFhuKFxcRHcqnge2EUi8lhOIfpq9jsPy7pNAYciV3eP5fu3zbIuuUJyn6JBYbcKx_YyOuMmwdJ9i-MsxcGScfWPptNcJaj9f0ncJMLAzFAo3_VQ0dseoFjx7seKED159jxodCNY7fZbMR0KqH1LnPNOsav3_ETib0D7bEhad9sgIbe6tNUY=",
+    "unsubscribe_mailto": "mailto:unsubscribe@mail2.octopusenergy.it?subject=26184111.TJ7WUQHki6iqVNYML1nDNKqcl287p-aTRw28mda74SJoMDAwdTAwMLfdTlJltdjsnannIABeV7cf4f-OQSQSRtEGRjfHIr4VXfJflDL2V_hYMIG_-yG5RZWJ_ZOmH25u9G3ztwau3ATEBVQOJnzVRzajxcl5SS7_9Rp-mvQNVCj8uxR1YHolhQ==.-LwDwsGFKpnrrOzHdHgIDaS_0nq4AuSvPtZvvg45setoMDAwdTAwMHSyu2uedQbcik9P4iylQFfxN8l_h3kDrS6n3vqaJAEXWeoHRBcrAnHJZoLMyrIdfD_2sawM2h-llu6neLloH6KnKZMEH98y0va0YVGtfURfnD9Y2C-Fbgd-1TMovptKoPxLWn7q48d-k2_zCegFF-xMZPC8COkH6EiWq1pqhgbiNv8QRz7tVnr7zL0JkVSYSruXxioIuw8F5Z0fdFP_38uCapwuNd-QGwjMy7DVBJhB54GwFBz-Wa2btjFPFrNUS2hXRZH-j3EIoQywf98AUxMFVlvoWJIjeuBzOqLjlnc1_gb3L6sYnmiy2LKgimkQNWWcrto8zLohMTcSImsxKyXNqY8llbE1op3fE4iBwdi3",
+    "one_click": true
   }
 ]

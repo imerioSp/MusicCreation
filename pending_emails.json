@@ -340,7 +340,8 @@
     "sent_at": 1795606115,
     "gmail_message_id": "1a21276f22bc5e33",
     "gmail_thread_id": "1a21276f22bc5e33",
-    "rfc_message_id": "<179560611382.2174.14110239299807005748@gmail.com>"
+    "rfc_message_id": "<179560611382.2174.14110239299807005748@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795605567_3",
@@ -943,5 +944,150 @@
     "gmail_thread_id": "1a21276e5c9dcb1f",
     "in_reply_to": "<179560611044.2115.4270378562790242263@gmail.com>",
     "promo_card": null
+  },
+  {
+    "id": "f_1796372621_1",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796372621,
+    "parent_mail_id": "m_1795605567_2",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Tiki Taka",
+    "curator_name": "Prabhav",
+    "playlist_name": "Aura +99999999999999",
+    "to_email": "singhprabahav47@gmail.com",
+    "subject": "Re: Track Submission: Aura +99999999999999 - ItPhonk - Tiki Taka",
+    "body": "Hi Prabhav, just a gentle nudge on ItPhonk's \"Tiki Taka\" for Aura +99999999999999.\nIf it's not a fit, no worries at all—thanks for your time.\nhttps://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a21276f22bc5e33",
+    "in_reply_to": "<179560611382.2174.14110239299807005748@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "m_1796372766_1",
+    "status": "pending",
+    "timestamp": 1796372766,
+    "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "curator_name": "Kaur Piirsalu",
+    "playlist_name": "Pop Techno | Viral Techno 2026",
+    "to_email": "kaur.piirsalu21@gmail.com",
+    "subject": "Music Submission: Pop Techno | Viral Techno 2026 - spim ai project - FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "body": "Hi Kaur,\n\nI hope you are doing well. I follow your playlist Pop Techno | Viral Techno 2026 and really appreciate your forward-thinking electronic selection.\n\nI would love to pitch my new release, \"FLYTTE TIL SVEITS (LUGANO DRIFT)\" by spim ai project. The track merges punchy hard techno kicks, driving Eurodance melodies, and hyperactive glitchcore dynamics, making it a great match for the high-octane mood of your curation.\n\nYou can stream the track on Spotify here:\nhttps://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe\n\nI have also attached the official promo card for reference. Thank you for your time and consideration!\n\nBest regards,\nImerio (spim ai project)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2400e3aa14bc4d",
+      "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
+      "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
+    }
+  },
+  {
+    "id": "m_1796372766_2",
+    "status": "pending",
+    "timestamp": 1796372766,
+    "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "curator_name": "Techno Addict Global",
+    "playlist_name": "Techno Rave",
+    "to_email": "ourwaymusic2@gmail.com",
+    "subject": "Music Submission: Techno Rave - spim ai project - FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "body": "Hi,\n\nI hope everything is going well. I have been following your Techno Rave playlist and really respect your commitment to relentless underground energy.\n\nI would like to submit my new single, \"FLYTTE TIL SVEITS (LUGANO DRIFT)\" by spim ai project. Driven by pounding kicks, aggressive synth riffs, and an intense fusion of hard techno and fast rave grooves, it was built specifically to energize peak-time dancefloors.\n\nYou can listen to the track here:\nhttps://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe\n\nI have attached the official promo card as well. Thank you for listening and considering it for the playlist!\n\nBest regards,\nImerio (spim ai project)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2400e3aa14bc4d",
+      "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
+      "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
+    }
+  },
+  {
+    "id": "m_1796372766_3",
+    "status": "pending",
+    "timestamp": 1796372766,
+    "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "curator_name": "Bella P.",
+    "playlist_name": "Bass Nation",
+    "to_email": "poarchb123@gmail.com",
+    "subject": "Music Submission: Bass Nation - spim ai project - FLYTTE TIL SVEITS (LUGANO DRIFT)",
+    "body": "Hi Bella,\n\nI hope you are having a great week. I really enjoy the heavy basslines and rave-ready anthems curated on Bass Nation.\n\nI'd love to pitch my new single, \"FLYTTE TIL SVEITS (LUGANO DRIFT)\" by spim ai project. Combining explosive EDM tempo, hard dance momentum, and energetic Eurodance hooklines, the track delivers the electrifying liftoff feel that fits right into your tracklist.\n\nHere is the Spotify link to check it out:\nhttps://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe\n\nI have also attached the DistroKid promo card to this email. Thanks so much for your time and ears!\n\nBest regards,\nImerio (spim ai project)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2400e3aa14bc4d",
+      "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
+      "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
+    }
+  },
+  {
+    "id": "m_1796372816_1",
+    "status": "pending",
+    "timestamp": 1796372816,
+    "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Giri Giri Shachiku",
+    "curator_name": "Akuma Records",
+    "playlist_name": "AURA = ♾️| FUNK MUSIC PLAYLIST 2026",
+    "to_email": "contact.akumarecords@gmail.com",
+    "subject": "AURA = ♾️| FUNK MUSIC PLAYLIST 2026 - ItPhonk - Giri Giri Shachiku",
+    "body": "Hey Akuma Records team,\n\nI hope you're having a productive week. I've been following your playlist 'AURA = ♾️| FUNK MUSIC PLAYLIST 2026' and really appreciate how consistently you curate hard-hitting, dark Brazilian funk and phonk cuts.\n\nI would love to pitch my brand new single, 'Giri Giri Shachiku', for placement consideration. The track merges aggressive drift phonk drive with punchy Brazilian funk percussion and heavy, distorted 808 basslines, designed specifically to match the high-octane aura and late-night drift mood of your tracklist.\n\nStream on Spotify:\nhttps://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1\n\nI've attached the official release promo card as well. Thank you very much for your time and ears!\n\nBest,\nImerio (ItPhonk)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a23fdb57c2307d5",
+      "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
+      "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
+    }
+  },
+  {
+    "id": "m_1796372816_2",
+    "status": "pending",
+    "timestamp": 1796372816,
+    "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Giri Giri Shachiku",
+    "curator_name": "Lithuanian Phonk",
+    "playlist_name": "PHONK/DRIFT/STANCE",
+    "to_email": "lithuanianphonkmgmt@gmail.com",
+    "subject": "PHONK/DRIFT/STANCE - ItPhonk - Giri Giri Shachiku",
+    "body": "Hey Lithuanian Phonk team,\n\nHope all is well with you. I’m a big fan of your 'PHONK/DRIFT/STANCE' playlist and the dark, driving soundscapes you highlight for the drift community.\n\nI wanted to submit my latest release, 'Giri Giri Shachiku', which I believe would be a great fit for your rotation. The song delivers an aggressive, adrenaline-fueled punch, combining relentless drift phonk synth lines with gritty Brazilian funk grooves and thunderous low end built for high-speed night drives.\n\nListen on Spotify:\nhttps://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1\n\nI've attached the official DistroKid promo card for easy reference. Thanks a lot for taking the time to listen!\n\nBest,\nImerio (ItPhonk)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a23fdb57c2307d5",
+      "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
+      "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
+    }
+  },
+  {
+    "id": "m_1796372816_3",
+    "status": "pending",
+    "timestamp": 1796372816,
+    "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Giri Giri Shachiku",
+    "curator_name": "SXLVXRMANE",
+    "playlist_name": "Aura Songs // Brazilian Phonk",
+    "to_email": "sxlvxr17@gmail.com",
+    "subject": "Aura Songs // Brazilian Phonk - ItPhonk - Giri Giri Shachiku",
+    "body": "Hey SXLVXRMANE,\n\nHope you're doing great. I've been checking out your 'Aura Songs // Brazilian Phonk' playlist and love the heavy rhythm and underground sonic direction you’ve put together.\n\nI would love to pitch my new single, 'Giri Giri Shachiku', for your consideration. It combines raw Brazilian phonk bounce with relentless drift basslines and distorted vocal chops, bringing the kind of high-energy aura and aggressive bounce that fits right into your current vibe.\n\nStream on Spotify:\nhttps://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1\n\nI’ve also attached the DistroKid promo card to this email for any social or promotional use. Thank you for your time and support!\n\nBest,\nImerio (ItPhonk)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a23fdb57c2307d5",
+      "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
+      "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
+    }
   }
 ]
