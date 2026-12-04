@@ -108,6 +108,10 @@ def _format_booked_key(is_short: bool) -> str:
     return "youtube_short" if bool(is_short) else "youtube"
 
 
+def _fmt_key(v: dict) -> str:
+    return "youtube_short" if bool((v or {}).get("is_short")) else "youtube"
+
+
 def plan_channel_private_schedule(
     channel_key: str,
     private_videos: list[dict],
