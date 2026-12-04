@@ -4,8 +4,27 @@
   "last_review_at": "2026-12-04T04:55:45.555463+00:00",
   "last_mode": "all",
   "model_used": "gemini-api/gemini-3.8-flash",
-  "total_reviews": 21,
+  "total_reviews": 22,
   "model_stats": {
+    "gemini-api/gemini-3.8-flash": {
+      "runs": 12,
+      "successes": 12,
+      "failures": 0,
+      "tests_passed": 12,
+      "avg_duration_s": 14.2,
+      "last_used_at": "2026-12-04T05:02:28.118459+00:00",
+      "last_error_at": ""
+    },
+    "opencode-go/glm-5.3-flash": {
+      "runs": 8,
+      "successes": 0,
+      "failures": 8,
+      "tests_passed": 0,
+      "avg_duration_s": 60.1,
+      "last_used_at": "2026-12-04T05:02:06.286935+00:00",
+      "last_error_at": "2026-12-04T05:02:06.286935+00:00",
+      "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
+    },
     "opencode/beam-free": {
       "runs": 2,
       "successes": 1,
@@ -31,10 +50,20 @@
       "successes": 39,
       "failures": 6,
       "tests_passed": 39,
-      "avg_duration_s": 116.1,
+      "avg_duration_s": 119.8,
       "last_used_at": "2026-12-04T05:00:06.043329+00:00",
       "last_error_at": "2026-12-04T05:00:06.043329+00:00",
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
+    },
+    "opencode/flint-40b-free": {
+      "runs": 3,
+      "successes": 0,
+      "failures": 3,
+      "tests_passed": 0,
+      "avg_duration_s": 60.0,
+      "last_used_at": "2026-12-03T16:57:23.085655+00:00",
+      "last_error_at": "2026-12-03T16:57:23.085655+00:00",
+      "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
       "runs": 2,
@@ -47,44 +76,14 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
-      "runs": 1,
+      "runs": 4,
       "successes": 0,
-      "failures": 1,
+      "failures": 4,
       "tests_passed": 0,
-      "avg_duration_s": 240.1,
-      "last_used_at": "2026-11-28T14:21:36.579411+00:00",
-      "last_error_at": "2026-11-28T14:21:36.579411+00:00",
-      "last_error": "timeout dopo 240s su opencode/hy4-flash-free"
-    },
-    "opencode/mimo-v2.6-flash-free": {
-      "runs": 1,
-      "successes": 0,
-      "failures": 1,
-      "tests_passed": 0,
-      "avg_duration_s": 240.0,
-      "last_used_at": "2026-11-28T14:25:36.635649+00:00",
-      "last_error_at": "2026-11-28T14:25:36.635649+00:00",
-      "last_error": "timeout dopo 240s su opencode/mimo-v2.6-flash-free"
-    },
-    "opencode/nemotron-3.5-lightning-free": {
-      "runs": 3,
-      "successes": 0,
-      "failures": 3,
-      "tests_passed": 0,
-      "avg_duration_s": 180.1,
-      "last_used_at": "2026-12-04T04:55:21.776256+00:00",
-      "last_error_at": "2026-12-04T04:55:21.776256+00:00",
-      "last_error": "timeout dopo 60s su opencode/nemotron-3.5-lightning-free"
-    },
-    "opencode/nemotron-3.5-super-vl-free": {
-      "runs": 7,
-      "successes": 2,
-      "failures": 5,
-      "tests_passed": 2,
-      "avg_duration_s": 114.2,
-      "last_used_at": "2026-12-04T05:01:06.166216+00:00",
-      "last_error_at": "2026-12-04T05:01:06.166216+00:00",
-      "last_error": "timeout dopo 60s su opencode/nemotron-3.5-super-vl-free"
+      "avg_duration_s": 105.1,
+      "last_used_at": "2026-12-03T22:35:03.142606+00:00",
+      "last_error_at": "2026-12-03T22:35:03.142606+00:00",
+      "last_error": "timeout dopo 60s su opencode/hy4-flash-free"
     },
     "opencode/iceman-free": {
       "runs": 3,
@@ -95,35 +94,6 @@
       "last_used_at": "2026-12-03T12:06:03.907617+00:00",
       "last_error_at": "2026-12-03T12:06:03.907617+00:00",
       "last_error": "timeout dopo 60s su opencode/iceman-free"
-    },
-    "gemini-api/gemini-3.8-flash": {
-      "runs": 9,
-      "successes": 9,
-      "failures": 0,
-      "tests_passed": 9,
-      "avg_duration_s": 14.4,
-      "last_used_at": "2026-12-04T05:02:28.118459+00:00",
-      "last_error_at": ""
-    },
-    "opencode-go/glm-5.3-flash": {
-      "runs": 6,
-      "successes": 0,
-      "failures": 6,
-      "tests_passed": 0,
-      "avg_duration_s": 60.1,
-      "last_used_at": "2026-12-04T05:02:06.286935+00:00",
-      "last_error_at": "2026-12-04T05:02:06.286935+00:00",
-      "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
-    },
-    "opencode/flint-40b-free": {
-      "runs": 3,
-      "successes": 0,
-      "failures": 3,
-      "tests_passed": 0,
-      "avg_duration_s": 60.0,
-      "last_used_at": "2026-12-03T16:57:23.085655+00:00",
-      "last_error_at": "2026-12-03T16:57:23.085655+00:00",
-      "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/inkling-2-small-free": {
       "runs": 3,
@@ -144,6 +114,46 @@
       "last_used_at": "2026-12-03T16:53:34.757287+00:00",
       "last_error_at": "2026-12-03T16:53:34.757287+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
+    },
+    "opencode/mimo-v2.6-flash-free": {
+      "runs": 4,
+      "successes": 0,
+      "failures": 4,
+      "tests_passed": 0,
+      "avg_duration_s": 105.1,
+      "last_used_at": "2026-12-03T22:34:02.936899+00:00",
+      "last_error_at": "2026-12-03T22:34:02.936899+00:00",
+      "last_error": "timeout dopo 60s su opencode/mimo-v2.6-flash-free"
+    },
+    "opencode/nemotron-3.5-lightning-free": {
+      "runs": 3,
+      "successes": 0,
+      "failures": 3,
+      "tests_passed": 0,
+      "avg_duration_s": 220.1,
+      "last_used_at": "2026-12-04T04:55:21.776256+00:00",
+      "last_error_at": "2026-12-04T04:55:21.776256+00:00",
+      "last_error": "timeout dopo 60s su opencode/nemotron-3.5-lightning-free"
+    },
+    "opencode/nemotron-3.5-super-vl-free": {
+      "runs": 7,
+      "successes": 2,
+      "failures": 5,
+      "tests_passed": 2,
+      "avg_duration_s": 137.4,
+      "last_used_at": "2026-12-04T05:01:06.166216+00:00",
+      "last_error_at": "2026-12-04T05:01:06.166216+00:00",
+      "last_error": "timeout dopo 60s su opencode/nemotron-3.5-super-vl-free"
+    },
+    "openrouter/google/lyria-3-clip-preview": {
+      "runs": 1,
+      "successes": 0,
+      "failures": 1,
+      "tests_passed": 0,
+      "avg_duration_s": 1.9,
+      "last_used_at": "2026-12-03T22:29:22.033841+00:00",
+      "last_error_at": "2026-12-03T22:29:22.033841+00:00",
+      "last_error": "\u001b[0m\n> build · google/lyria-3-clip-preview\n\u001b[0m\n\u001b[91m\u001b[1mError: \u001b[0mNo endpoints found that support tool use. Try disabling \"bash\". To learn"
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 114.63 (storico 39/42 ok)",
