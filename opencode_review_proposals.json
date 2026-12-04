@@ -1273,5 +1273,55 @@
     "selected_option": "A",
     "selected_label": "Package graduali con stub root",
     "applied_at": "2026-12-03T22:36:23.996005+00:00"
+  },
+  {
+    "id": "oc_1796360145_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-04T04:55:45.572883+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Riorganizzazione modulare cartella root in subpackage di dominio",
+    "context": "Attualmente 58 file Python risiedono in root, inclusi moduli correlati (pr_*, drive_*, scheduled_*). Gli entrypoint di GitHub Actions dipendono però dai percorsi root correnti.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Wrapper leggeri in root e package dedica",
+        "description": "Sposta logiche in cartelle di dominio (drive/, notify/, scheduler/) mantenendo file shim in root per non rompere workflow esistenti."
+      },
+      {
+        "key": "B",
+        "label": "Migrazione atomica e update workflow",
+        "description": "Sposta tutti i moduli e aggiorna contestualmente i 20 file workflow yml; pulizia completa ma rischio conflitti su PR attive."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Wrapper leggeri in root e package dedica",
+    "applied_at": "2026-12-04T04:59:05.942696+00:00"
+  },
+  {
+    "id": "oc_1796360145_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-04T04:55:45.572883+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Accorpamento micro-moduli yt_description e gmail/telegram",
+    "context": "yt_description.py ha solo 18 righe ed è richiamato unicamente da main.py; gmail/telegram.py ha 36 righe e funge da semplice pass-through.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Consolidamento con re-export compatibile",
+        "description": "Sposta il codice nei moduli principali mantenendo alias temporanei per sicurezza. Riduce la complessità senza breaking changes."
+      },
+      {
+        "key": "B",
+        "label": "Mantenimento status quo",
+        "description": "Mantiene i micro-file separati per isolamento SRP, tollerando l'elevato numero di piccoli file in root."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Consolidamento con re-export compatibile",
+    "applied_at": "2026-12-04T05:02:28.136907+00:00"
   }
 ]
