@@ -1250,13 +1250,13 @@ def collect_channel_booked_datetimes(
 def propose_schedule_for_private_video(
     v: dict,
     channel_key: str,
-    booked_datetimes_utc: list[datetime],
+    booked_datetimes_utc: list[datetime] | dict[str, list[datetime]],
     best_hour: int | None = None,
     best_weekdays: list[int] | None = None,
     now_utc: datetime | None = None,
     min_gap_hours: float = 24.0,
 ) -> tuple[str | None, str | None]:
-    """Calcola e riserva uno slot di pubblicazione per un video privato non ancora programmato (>=24h da ogni altro)."""
+    """Calcola e riserva uno slot per video privato (>=24h tra due 16:9 o tra due Shorts, non tra 16:9 e Short)."""
     now_utc = now_utc or datetime.now(timezone.utc)
     if str(v.get("privacy_status") or "").lower() != "private":
         return None, None
@@ -1269,6 +1269,11 @@ def propose_schedule_for_private_video(
     plat = "youtube_short" if v.get("is_short") else "youtube"
     market_hint = v.get("default_audio_language") or v.get("default_language") or "Italian"
 
+    if isinstance(booked_datetimes_utc, dict):
+        same_format_booked = booked_datetimes_utc.setdefault(plat, [])
+    else:
+        same_format_booked = booked_datetimes_utc
+
     sched_utc, sched_lbl = smart_scheduler.compute_best_schedule(
         plat,
         artist=artist_label,
@@ -1277,14 +1282,14 @@ def propose_schedule_for_private_video(
         min_lead_hours=2.0,
         preferred_local_hour=best_hour,
         preferred_weekdays=best_weekdays,
-        booked_datetimes_utc=booked_datetimes_utc,
+        booked_datetimes_utc=same_format_booked,
         min_gap_hours=min_gap_hours,
         search_days=60,
     )
     sched_dt = smart_scheduler.parse_utc_iso(sched_utc)
     if sched_dt:
-        booked_datetimes_utc.append(sched_dt)
-        booked_datetimes_utc.sort()
+        same_format_booked.append(sched_dt)
+        same_format_booked.sort()
     return sched_utc, sched_lbl
 
 

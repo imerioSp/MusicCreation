@@ -104,6 +104,10 @@ def fetch_channel_schedule_snapshot(youtube) -> tuple[list[dict], datetime | Non
     return private_videos, latest_public_dt
 
 
+def _format_booked_key(is_short: bool) -> str:
+    return "youtube_short" if bool(is_short) else "youtube"
+
+
 def plan_channel_private_schedule(
     channel_key: str,
     private_videos: list[dict],
@@ -125,9 +129,12 @@ def plan_channel_private_schedule(
     best_hour = yt_sched_info.get("best_hour")
     best_days = yt_sched_info.get("best_weekdays")
 
-    anchor_booked: list[datetime] = []
+    anchor_booked_by_fmt: dict[str, list[datetime]] = {
+        "youtube": [],
+        "youtube_short": [],
+    }
     if latest_public_dt is not None:
-        anchor_booked.append(latest_public_dt.astimezone(timezone.utc))
+        anchor_booked_by_fmt["youtube"].append(latest_public_dt.astimezone(timezone.utc))
 
     scheduled_future = []
     unscheduled = []
@@ -145,9 +152,11 @@ def plan_channel_private_schedule(
     to_schedule: list[tuple[dict, str]] = []
 
     for p_dt, v in scheduled_future:
-        has_conflict = any(abs((p_dt - b).total_seconds()) < min_gap_sec for b in anchor_booked)
+        fk = _format_booked_key(bool(v.get("is_short")))
+        fmt_booked = anchor_booked_by_fmt.setdefault(fk, [])
+        has_conflict = any(abs((p_dt - b).total_seconds()) < min_gap_sec for b in fmt_booked)
         if not has_conflict:
-            anchor_booked.append(p_dt)
+            fmt_booked.append(p_dt)
             kept_items.append({
                 "video_id": v["video_id"],
                 "title": v.get("title", v["video_id"]),
@@ -161,10 +170,13 @@ def plan_channel_private_schedule(
         to_schedule.append((v, "Privato senza programmazione"))
 
     proposed_items = []
-    search_days = max(45, (len(to_schedule) + len(anchor_booked)) * 3 + 14)
+    total_booked_init = sum(len(v) for v in anchor_booked_by_fmt.values())
+    search_days = max(45, (len(to_schedule) + total_booked_init) * 3 + 14)
 
     for v, reason in to_schedule:
-        plat = "youtube_short" if v.get("is_short") else "youtube"
+        fk = _format_booked_key(bool(v.get("is_short")))
+        plat = fk
+        fmt_booked = anchor_booked_by_fmt.setdefault(fk, [])
         market_hint = v.get("default_audio_language") or v.get("default_language") or "Italian"
         slot_tz = smart_scheduler.resolve_timezone(market_hint)
 
@@ -176,13 +188,13 @@ def plan_channel_private_schedule(
             min_lead_hours=2.0,
             preferred_local_hour=best_hour,
             preferred_weekdays=best_days,
-            booked_datetimes_utc=anchor_booked,
+            booked_datetimes_utc=fmt_booked,
             min_gap_hours=min_gap_hours,
             search_days=search_days,
         )
         raw_dt = smart_scheduler.parse_utc_iso(raw_iso) or (now_utc + timedelta(hours=2))
-        safe_dt, safe_iso, safe_lbl = _ensure_min_gap(raw_dt, anchor_booked, slot_tz, min_gap_hours=min_gap_hours)
-        anchor_booked.append(safe_dt)
+        safe_dt, safe_iso, safe_lbl = _ensure_min_gap(raw_dt, fmt_booked, slot_tz, min_gap_hours=min_gap_hours)
+        fmt_booked.append(safe_dt)
 
         cur_dt = smart_scheduler.parse_utc_iso(v.get("publish_at", ""))
         proposed_items.append({
