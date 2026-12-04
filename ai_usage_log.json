@@ -2737,5 +2737,31 @@
         "cost_eur": 0.00819
       }
     }
+  },
+  {
+    "script": "comments_monitor.py",
+    "timestamp": "2026-12-04T08:53:10.674181+00:00",
+    "calls": 1,
+    "input_tokens": 741,
+    "output_tokens": 1703,
+    "cached_tokens": 0,
+    "total_tokens": 2444,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3.5-lightning:free": {
+        "calls": 1,
+        "in_tokens": 741,
+        "out_tokens": 1703,
+        "cached_tokens": 0,
+        "total_tokens": 2444,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]
