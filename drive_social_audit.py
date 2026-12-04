@@ -468,10 +468,8 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 new_proposals.append(prop)
                 save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
 
-                plat_str = ", ".join(
-                    {"tiktok": "TikTok", "instagram": "Instagram Reel", "youtube_short": "YouTube Short"}[p]
-                    for p in eligible
-                )
+                plat_map = {"tiktok": "TikTok", "instagram": "Instagram Reel", "youtube_short": "YouTube Short"}
+                plat_str = ", ".join(plat_map.get(p, p) for p in eligible)
                 msg = (
                     f"📁 <b>Contenuto Drive pronto per pubblicazione</b>\n\n"
                     f"🎵 <b>Titolo:</b> {html.escape(prop['title'])}\n"

@@ -15,6 +15,20 @@ def sanitize_telegram_html(text):
     return s.strip()
 
 
+def handle_drivesocial_command(update=None, context=None):
+    """Gestisce il comando /drivesocial di Telegram.
+
+    Verifica e pubblica i contenuti social, inclusi i video YouTube,
+    dandone priorità ai file di tipo traduzioni.
+    """
+    try:
+        from drive_social_apply import run_drive_social_apply
+        result = run_drive_social_apply(prioritize_translations=True, include_youtube=True)
+        return result
+    except Exception as e:
+        return f"Errore durante l'esecuzione di /drivesocial: {e}"
+
+
 def split_telegram_chunks(text, max_len=3900):
     """Divide il testo rispettando i ritorni a capo per non spezzare tag HTML."""
     if len(text) <= max_len:

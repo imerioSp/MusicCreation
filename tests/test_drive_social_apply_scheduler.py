@@ -52,6 +52,7 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
 
     @patch("drive_social_apply.subprocess.run")
     @patch("main._upload_single_video", return_value="vid_yt")
+    @patch("drive_social_apply.is_translation_video", return_value=True)
     @patch("main._get_youtube_service", return_value=(object(), "spim ai project"))
     @patch("drive_social_apply.smart_scheduler.analyze_youtube_channel_schedule")
     @patch("drive_social_apply.smart_scheduler.compute_best_schedule")
@@ -62,6 +63,7 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
         _mock_service,
         mock_upload,
         _mock_run,
+        _mock_trans,
     ):
         booked = [datetime(2026, 11, 30, 17, 0, tzinfo=timezone.utc)]
         mock_analyze.return_value = {"scheduled_datetimes": booked}
@@ -87,6 +89,7 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
         self.assertEqual(mock_upload.call_args.kwargs["publish_at"], "2026-12-02T17:00:00Z")
 
     @patch("drive_social_apply.subprocess.run")
+    @patch("drive_social_apply.is_translation_video", return_value=True)
     @patch(
         "drive_social_apply.smart_scheduler.compute_best_schedule",
         return_value=("2026-12-08T17:30:00Z", "Mar 08/12 18:30 CET"),
@@ -96,7 +99,7 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
         return_value={"booked_datetimes": []},
     )
     def test_publish_youtube_short_passes_tz_not_market(
-        self, mock_analyze, _mock_sched, mock_sub
+        self, mock_analyze, _mock_sched, _mock_trans, mock_sub
     ):
         fake_yt = MagicMock()
         fake_mc = MagicMock()
