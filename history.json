@@ -801,5 +801,69 @@
     "id": "1796295697_3",
     "status": "approved",
     "quality_rating": "top"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "He Wanna Pay Full Price Funk / Phonk",
+    "summary": "Adattamento del clamoroso tormentone generato dallo sketch SNL 'Bubu Mobile' con Druski e Marcello Hernández in una traccia Brazilian Phonk ad altissima dinamica, con il celebre grido ritmico piazzato nei primi 3 secondi prima di una bassline 808 travolgente.",
+    "prompt": "Aggressive Brazilian phonk, 138 BPM, heavy distorted 808 sub-bass slides, metallic Brazilian phonk cowbells, syncopated baile funk percussion, explosive vocal hook in first 3 seconds shouting 'HE WANNA PAY FULL PRICE! PAPI!', raw energy, punchy snare roll, high-octane workout drift vibes.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "USA / Europa",
+    "trend_window": "2026-11-27..2026-12-04",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "L'audio dello sketch 'Bubu Mobile' di SNL con Druski ha superato 137 milioni di visualizzazioni su TikTok con picco 100 su Google Trends USA, trainato dal trend virale e dalle esultanze nei match NFL del weekend del Ringraziamento.",
+    "id": "1796406823_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Fruit Roll-Ups",
+    "summary": "Brano Eurodance ad alta velocità basato sul celebre snack gommato virale su TikTok, caratterizzato da effetti sonori ASMR di rottura ghiacciata (trend fruit roll-up ice cream crunch) e hook vocale zuccherino ripetuto a ritmo serrato.",
+    "prompt": "Energetic 90s Eurodance, 145 BPM, euphoric bouncy synth leads, driving four-on-the-floor kick, crunchy ASMR candy bite sound effects in the intro, catchy repetitive pitched female vocal hook 'Fruit Roll-Ups, freeze it, crunch it, roll it up!', euphoric sugar-rush synth drop, festival rave energy.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA / Europa",
+    "trend_window": "2026-11-27..2026-12-04",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Forte impennata su TikTok Shop e food-review Shorts per il trend ASMR 'frozen Fruit Roll-Ups crunch' con milioni di interazioni complessive registrate nella settimana.",
+    "id": "1796406823_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "365 (Adattamento Italiano Dance)",
+    "summary": "Adattamento dance monolingua in italiano della hit europea numero 1 '365' di Sampagne, traducendo il ritornello melodico ed emotivo in una versione club Slap House/Eurodance per intercettare il pubblico di TikTok e Spotify Italia.",
+    "prompt": "Emotional modern dance-pop, 130 BPM, slap house bassline, atmospheric vocal chop reverb, catchy romantic male vocals in Italian singing the translated hook '365 giorni ci sarò per te, ma tu mi dai solo bugie', energetic club drop, driving melodic synths, radio-ready production.",
+    "genre": "Pop / Dance",
+    "market": "Europa / Italia",
+    "trend_window": "2026-11-27..2026-12-04",
+    "platforms": [
+      "Spotify",
+      "Apple Music",
+      "TikTok"
+    ],
+    "regions": [
+      "Europa",
+      "Italia"
+    ],
+    "evidence": "'365' di Sampagne ha raggiunto la posizione #1 giornaliera su Spotify Germania e la top tier di Apple Music Europa, esplodendo in contemporanea su TikTok con il virale '365 Elevator Trend'.",
+    "id": "1796406823_3",
+    "status": "proposed"
   }
 ]
