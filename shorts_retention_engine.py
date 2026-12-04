@@ -589,3 +589,211 @@ def render_retention_short_clip(
         "lyric_cues": 0,
         "fx_applied": False,
     }
+
+
+# ---------------------------------------------------------------------------
+# Motore Predittivo di Retention e Ottimizzazione per i Video Short
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ShortRetentionMetrics:
+    """Metadati strutturali di un short verticale + retention storica osservata."""
+
+    duration_sec: float
+    transition_count: int
+    visualizer_style: str
+    historical_retention_rate: float
+
+
+@dataclass(frozen=True)
+class VideoVariantProposal:
+    """Variante video proposta (durata/stile) con punteggio di retention stimato."""
+
+    variant_id: str
+    target_duration: float
+    style_preset: str
+    predicted_score: float
+
+
+# Formati verticali standard (9:16) ammessi per le varianti generate.
+_VERTICAL_PRESETS: dict[str, tuple[int, int]] = {
+    "shorts": (1080, 1920),
+    "reels": (1080, 1920),
+    "tiktok": (1080, 1920),
+}
+
+# Durate candidate (secondi) per il test A/B dell'engagement.
+_VARIANT_DURATIONS: tuple[float, ...] = (12.0, 18.0, 25.0, 35.0)
+
+# Preset di stile visualizer disponibili per le varianti.
+_STYLE_PRESETS: tuple[str, ...] = ("beat_pulse", "static", "waveform", "hybrid")
+
+
+def _clamp(value: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, float(value)))
+
+
+def _score_retention(metrics: ShortRetentionMetrics) -> float:
+    """Calcolo deterministico del punteggio di retention stimato in [0, 1].
+
+    Pesi: durata ideale ~18-25s, transizioni moderate (2-6), stile con bonus
+    noto dallo storico, retention storica come ancora principale.
+    """
+    dur = _clamp(metrics.duration_sec, 0.0, 120.0)
+    # Campana gaussiana centrata su 20s (sigma 12s): penalizza troppo corto/troppo lungo.
+    dur_score = math.exp(-((dur - 20.0) ** 2) / (2.0 * 12.0 ** 2))
+
+    trans = int(metrics.transition_count)
+    if trans <= 0:
+        trans_score = 0.45
+    elif trans <= 6:
+        trans_score = 0.6 + 0.4 * (trans / 6.0)
+    else:
+        trans_score = max(0.3, 1.0 - 0.08 * (trans - 6))
+
+    style_bonus = {
+        "beat_pulse": 0.10,
+        "hybrid": 0.08,
+        "waveform": 0.05,
+        "static": 0.0,
+    }.get(str(metrics.visualizer_style or "").strip().lower(), 0.02)
+
+    hist = _clamp(metrics.historical_retention_rate, 0.0, 1.0)
+    return round(_clamp(0.45 * hist + 0.30 * dur_score + 0.20 * trans_score + style_bonus, 0.0, 1.0), 4)
+
+
+def analyze_short_retention(metadata: dict) -> dict:
+    """Analizza i metadati di uno short e restituisce diagnosi + suggerimenti.
+
+    Contratto: analyze_short_retention(metadata: dict) -> dict
+    Nessuna I/O di rete: operazione puramente deterministica sui dati in input.
+    """
+    if not isinstance(metadata, dict):
+        metadata = {}
+
+    metrics = ShortRetentionMetrics(
+        duration_sec=_clamp(float(metadata.get("duration_sec") or 0.0), 0.0, 600.0),
+        transition_count=max(0, int(metadata.get("transition_count") or 0)),
+        visualizer_style=str(metadata.get("visualizer_style") or "unknown"),
+        historical_retention_rate=_clamp(float(metadata.get("historical_retention_rate") or 0.0), 0.0, 1.0),
+    )
+
+    score = _score_retention(metrics)
+    strengths: list[str] = []
+    weaknesses: list[str] = []
+    suggestions: list[str] = []
+
+    dur = metrics.duration_sec
+    if 15.0 <= dur <= 25.0:
+        strengths.append(f"Durata {dur:.1f}s nella finestra ideale 15-25s per gli short verticali.")
+    elif dur < 15.0:
+        weaknesses.append(f"Durata {dur:.1f}s troppo breve: rischio di hook insufficiente.")
+        suggestions.append("Valuta una variante da 18s con loop agganciato al downbeat.")
+    else:
+        weaknesses.append(f"Durata {dur:.1f}s oltre il picco di retention (~20s).")
+        suggestions.append("Prova una variante piu corta (es. 25s o 18s) per ridurre il drop-off.")
+
+    trans = metrics.transition_count
+    if 2 <= trans <= 6:
+        strengths.append(f"{trans} transizioni: ritmo visivo adeguato senza affaticamento.")
+    elif trans < 2:
+        weaknesses.append("Poche transizioni: visualizer potenzialmente monotono.")
+        suggestions.append("Aggiungi 2-4 transizioni sincronizzate al beat (preset 'beat_pulse').")
+    else:
+        weaknesses.append(f"{trans} transizioni eccessive: possibile affaticamento visivo.")
+        suggestions.append("Riduci le transizioni sotto le 6 mantenendo solo i drop principali.")
+
+    style = metrics.visualizer_style.strip().lower()
+    if style in ("beat_pulse", "hybrid"):
+        strengths.append(f"Stile visualizer '{style}' storicamente ad alta retention.")
+    elif style == "static":
+        weaknesses.append("Visualizer statico: engagement tipicamente inferiore.")
+        suggestions.append("Migra al preset 'beat_pulse' con micro-zoom sincronizzato al BPM.")
+
+    hist = metrics.historical_retention_rate
+    if hist >= 0.6:
+        strengths.append(f"Retention storica {hist:.0%} sopra la soglia di riferimento (60%).")
+    elif hist < 0.4:
+        weaknesses.append(f"Retention storica {hist:.0%} sotto la soglia critica (40%).")
+        suggestions.append("Rinforza l'hook nei primi 2.4s con banner testuale ad alto contrasto.")
+
+    return {
+        "metrics": {
+            "duration_sec": metrics.duration_sec,
+            "transition_count": metrics.transition_count,
+            "visualizer_style": metrics.visualizer_style,
+            "historical_retention_rate": metrics.historical_retention_rate,
+        },
+        "predicted_score": score,
+        "verdict": "ok" if score >= 0.6 else ("review" if score >= 0.4 else "weak"),
+        "strengths": strengths,
+        "weaknesses": weaknesses,
+        "suggestions": suggestions,
+    }
+
+
+def generate_video_variants(video_path: str, variants_config: list) -> list[str]:
+    """Genera varianti verticali 9:16 del video sorgente secondo la configurazione.
+
+    Contratto: generate_video_variants(video_path: str, variants_config: list) -> list[str]
+    Ogni elemento di variants_config e un dict opzionale con chiavi:
+      - target_duration (float, default 18.0)
+      - style_preset (str, uno di _STYLE_PRESETS, default 'beat_pulse')
+      - format (str, uno di _VERTICAL_PRESETS, default 'shorts')
+      - start_sec (float, default 0.0)
+    Restituisce la lista dei percorsi dei file generati. Nessuna chiamata di rete.
+    """
+    if not video_path or not os.path.exists(video_path):
+        raise FileNotFoundError(f"Video sorgente non trovato: {video_path}")
+    if not isinstance(variants_config, list):
+        variants_config = []
+    if not variants_config:
+        # Default deterministico: tre durate candidate sul preset di default.
+        variants_config = [{"target_duration": d} for d in _VARIANT_DURATIONS[:3]]
+
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    out_dir = os.path.dirname(os.path.abspath(video_path))
+    base_name = Path(video_path).stem
+    generated: list[str] = []
+
+    for idx, cfg in enumerate(variants_config):
+        cfg = cfg if isinstance(cfg, dict) else {}
+        target_dur = _clamp(float(cfg.get("target_duration") or 18.0), 3.0, 60.0)
+        style_preset = str(cfg.get("style_preset") or "beat_pulse").strip().lower()
+        if style_preset not in _STYLE_PRESETS:
+            style_preset = "beat_pulse"
+        fmt = str(cfg.get("format") or "shorts").strip().lower()
+        width, height = _VERTICAL_PRESETS.get(fmt, _VERTICAL_PRESETS["shorts"])
+        start_sec = max(0.0, float(cfg.get("start_sec") or 0.0))
+
+        out_path = os.path.join(
+            out_dir, f"{base_name}_variant_{idx:02d}_{style_preset}_{int(target_dur)}s.mp4"
+        )
+
+        vf = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1"
+        if style_preset == "beat_pulse":
+            vf += ",eq=brightness=0.02:saturation=1.08"
+        elif style_preset == "waveform":
+            vf += ",eq=contrast=1.06"
+
+        cmd = [
+            ffmpeg_exe, "-y",
+            "-ss", f"{start_sec:.3f}",
+            "-t", f"{target_dur:.3f}",
+            "-i", video_path,
+            "-vf", vf,
+            "-af", f"afade=t=out:st={max(0.05, target_dur - 0.05):.3f}:d=0.05",
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "18",
+            "-pix_fmt", "yuv420p",
+            "-c:a", "aac",
+            "-b:a", "320k",
+            "-movflags", "+faststart",
+            out_path,
+        ]
+        _run_ffmpeg(cmd, label=f"Variante {idx} ({style_preset}, {target_dur:.0f}s)")
+        generated.append(out_path)
+
+    return generated
