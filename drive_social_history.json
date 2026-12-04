@@ -145,5 +145,18 @@
   "suno_viral_agent_rech_zame_en_rechazame_english_short_mp4": {
     "title": "Recházame En",
     "published": {}
+  },
+  "suno_viral_agent_2026_12_03_1116_peel_it_peelerz_peel_it_peelerz": {
+    "title": "Peel It Peelerz",
+    "published": {
+      "tiktok": {
+        "at": "2026-12-04T09:05:49.711802+00:00",
+        "detail": "OK (Ven 11/12 15:30 CET)"
+      },
+      "instagram": {
+        "at": "2026-12-04T09:05:49.711821+00:00",
+        "detail": "OK (Lun 14/12 15:00 CET)"
+      }
+    }
   }
 }
