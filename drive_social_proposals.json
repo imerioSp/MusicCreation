@@ -777,7 +777,7 @@
       "yt_title": "Allegria! Funk TV: il drop tamborzao che ti alza",
       "yt_description": "Allegria! Il conduttore TV più iconico entra in un drop Brazilian Funk.\nAllegria! Loop da 8 secondi, tamborzao, 808 distorti e nostalgia TV anni 80.\n\nBrazilian Phonk / Funk a 132 BPM in tonalità di La minore: chitarra funk pulita, cowbell, clappe secche, 808 profondo e reazioni del pubblico. Hook vocale cortissimo e ripetitivo, perfetto per Shorts, TikTok e Reels. Nessuna strofa lunga: solo Allegria! e ad-lib ritmici.\n\n#AllegriaFunk #BrazilianPhonk #ItalianPhonk #TikTokLoop #FunkTV\n\n#AllegriaFunk #BrazilianPhonk #ItalianPhonk #Tamborzao #TikTokLoop #FunkTV #8SecondLoop #NostalgiaTV #ItalianFunk #PhonkItalia"
     },
-    "status": "pending",
+    "status": "applied",
     "eligible_platforms": [
       "tiktok",
       "instagram"
@@ -786,7 +786,12 @@
     "suggested_social_label": "Ven 04/12 12:30 CET",
     "suggested_yt_at": "2026-12-04T18:00:00Z",
     "suggested_yt_label": "Ven 04/12 19:00 CET",
-    "created_at": "2026-12-04T08:58:53.780007+00:00"
+    "created_at": "2026-12-04T08:58:53.780007+00:00",
+    "applied_at": "2026-12-04T09:06:33.017446+00:00",
+    "last_outcomes": {
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "tiktok": "OK (Mer 09/12 19:30 CET)"
+    }
   },
   {
     "id": "ds0fa335252e",
