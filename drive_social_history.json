@@ -174,7 +174,16 @@
   },
   "suno_viral_agent_2026_12_02_0645_freeze_dried_candy_freeze_dried": {
     "title": "Freeze Dried Candy",
-    "published": {}
+    "published": {
+      "tiktok": {
+        "at": "2026-12-04T20:50:36.517712+00:00",
+        "detail": "OK (Dom 13/12 15:30 CET)"
+      },
+      "instagram": {
+        "at": "2026-12-04T20:50:36.517731+00:00",
+        "detail": "OK (Dom 13/12 15:00 CET)"
+      }
+    }
   },
   "suno_viral_agent_2026_12_03_1114_trad_roulette_russe_ai_multilin": {
     "title": "Trad Roulette Russe Ai Multilingual",
