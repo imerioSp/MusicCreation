@@ -1,8 +1,7 @@
 """Test per la pubblicazione YouTube in drive_social_apply con priorità traduzioni."""
 
 import unittest
-from unittest.mock import patch, MagicMock, PropertyMock
-from datetime import datetime, timezone
+from unittest.mock import MagicMock, patch
 
 
 class TestDriveSocialApplyYouTube(unittest.TestCase):
@@ -54,7 +53,7 @@ class TestDriveSocialApplyYouTube(unittest.TestCase):
         mock_upload.return_value = "video_id_123"
 
         from drive_social_apply import run_drive_social_apply
-        result = run_drivesocial_apply(prioritize_translations=True, include_youtube=True)
+        run_drive_social_apply(prioritize_translations=True, include_youtube=True)
 
         # Verifica che is_translation_video sia stato chiamato per entrambe
         self.assertEqual(mock_is_translation.call_count, 2)
@@ -100,7 +99,7 @@ class TestDriveSocialApplyYouTube(unittest.TestCase):
         mock_is_translation.return_value = False
 
         from drive_social_apply import run_drive_social_apply
-        result = run_drive_social_apply(prioritize_translations=True, include_youtube=False)
+        run_drive_social_apply(prioritize_translations=True, include_youtube=False)
 
         # YouTube non deve essere processato
         mock_upload.assert_not_called()
@@ -144,7 +143,7 @@ class TestDriveSocialApplyYouTube(unittest.TestCase):
         mock_upload.return_value = "short_id_456"
 
         from drive_social_apply import run_drive_social_apply
-        result = run_drive_social_apply(prioritize_translations=True, include_youtube=True)
+        run_drive_social_apply(prioritize_translations=True, include_youtube=True)
 
         mock_upload.assert_called_once()
         call_kwargs = mock_upload.call_args.kwargs
