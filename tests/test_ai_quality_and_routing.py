@@ -18,7 +18,7 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
         far._RUNTIME_HEALTH.clear()
 
     def test_code_review_cascade_opencode_then_openrouter_then_gemini(self):
-        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "openrouter_free"])
+        self.assertEqual(far.get_provider_priority("code_review"), ["opencode_free", "opencode_cheap", "openrouter_free"])
         self.assertEqual(far.get_provider_priority("code_optimization"), ["opencode_free", "openrouter_free"])
 
         called = []
@@ -124,7 +124,7 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
             self.assertTrue(os.path.exists(report_path))
 
     def test_text_logic_priority_openrouter_then_opencode_then_gemini(self):
-        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free"])
+        self.assertEqual(far.get_provider_priority("text"), ["openrouter_free", "opencode_free", "opencode_cheap"])
         called = []
 
         def fake_post(url, **kwargs):

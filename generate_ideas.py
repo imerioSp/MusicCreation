@@ -114,7 +114,7 @@ def build_7day_research_addendum(
         '- "regions": lista delle aree geografiche interessate (scegli tra "Italia", "Europa", "USA")\n'
         '- "evidence": 1 frase concisa con il segnale concreto degli ultimi 7 giorni '
         "(es. posizione chart, suono TikTok in salita, meme/clip virale della settimana)\n"
-        "Verifica tramite Google Search che ogni idea sia realmente in trend negli ultimi 7 giorni "
+        "Verifica tramite Google Search e Google Trends (ultimi 7 giorni, now 7-d, solo trend IN CRESCITA / Rising / Breakout) che ogni idea sia realmente in crescita negli ultimi 7 giorni "
         "su YouTube, TikTok, Spotify o Apple Music in Italia, Europa o USA.\n"
     )
     return addendum, bundle
@@ -173,39 +173,15 @@ def generate_new_ideas(history):
     ][-12:]
     all_titles = list(dict.fromkeys(str(h.get("title", "")).strip() for h in entries if h.get("title")))[-60:]
 
-    prompt = f"""
-Data odierna: {datetime.date.today().isoformat()}.
-Fai un'analisi di mercato dei trend più cercati su YouTube, TikTok, Spotify e Apple Music (Italia, Europa, USA) nelle sole ultime 7 giornate, calibrata sui formati più performanti dei progetti AI "spim ai project" e "ItPhonk", strutturata in 3 blocchi operativi:
-
-1) SPOTIFY & YOUTUBE — ITPHONK (Canale Phonk/Funk) — Benchmark vincente: "Ciao sono Enrico Papi Funk":
-   - PRIORITÀ MASSIMA: tormentoni TV italiani, frasi cult, clip virali e meme italiani trasformabili in tracce Brazilian Funk / Italian Phonk con hook vocale riconoscibile nei primi 3 secondi e forte conversione da TikTok/Shorts a Spotify.
-   - SECONDO FILONE: slang e meme globali Gen-Z/TikTok adatti a Funk/Phonk (es. trend vocali brevi e ripetitivi).
-   - TERZO FILONE: Drift Phonk / Brazilian Phonk strumentale (~140-150 BPM) legato a lanci gaming, auto, anime e cinema.
-   Indica il gancio vocale/concept, BPM/stile (Funk vs Drift Phonk), titolo SEO esatto (es. "[Nome Meme] Funk / Phonk") e priorità.
-
-2) SPOTIFY — SPIM AI PROJECT (Canale Generalista Meme & Trends) — Benchmark vincente: "Chicken Potato":
-   - PRIORITÀ MASSIMA: meme assurdi, tormentoni food/nonsense/brainrot e catchphrase virali semplicissime e ripetitive (internazionali o italiane) trasformabili in brani brevi, ultra-orecchiabili (Dance/EDM/Hard Techno/Glitchcore/Eurodance) con titolo identico alla query cercata dagli utenti su TikTok e Spotify.
-   - Evita trend già coperti nel catalogo, segnala la finestra temporale residua e il potenziale di superare rapidamente i 1.000 ascolti organici.
-
-3) YOUTUBE — TRADUZIONI MULTILINGUA (spim ai project) — Benchmark vincente: "Sigma Boy" in IT e CS:
-   - Individua canzoni virali e hit emergenti (soprattutto pop/dance/TikTok hit non anglofone o con ritornelli immediati) da tradurre e adattare con AI in italiano (IT), ceco (CS), spagnolo (ES), inglese (EN), tedesco (DE) e francese (FR).
-   - Valuta la saturazione per ciascuna lingua dando massima priorità a italiano e ceco e segnalando eventuali mercati europei bonus a bassissima concorrenza (es. albanese, greco, polacco). Proponi titolo SEO multilingua e abbinamento Short + video completo.
-
-MEMORIA STORICA (rispettala rigorosamente):
-- Titoli/temi già usati (NON RIPETERLI): {json.dumps(all_titles, ensure_ascii=False, separators=(",", ":"))}
-- Idee APPROVATE dall'utente (segui questo stile/vibe): {json.dumps(approved, ensure_ascii=False, separators=(",", ":"))}
-- Idee SCARTATE dall'utente (evita questo stile): {json.dumps(rejected, ensure_ascii=False, separators=(",", ":"))}
-
-Restituisci ESCLUSIVAMENTE un array JSON valido con ESATTAMENTE 3 oggetti (uno per blocco: 1 per ItPhonk, 1 per spim ai project, 1 per Traduzioni Multilingua).
-Ogni oggetto deve avere queste chiavi esatte:
-- "channel": "ItPhonk" oppure "spim ai project" oppure "spim ai project (Traduzioni)"
-- "priority": "ALTA" | "MEDIA" | "BASSA"
-- "title": titolo SEO esatto proposto
-- "summary": analisi sintetica in italiano (gancio vocale/concept, BPM, finestra temporale o saturazione lingue/mercati bonus e strategia Short+video)
-- "prompt": prompt musicale dettagliato in inglese pronto per la generazione della traccia
-- "genre": genere musicale (per ItPhonk includi sempre la parola "Phonk", es. "Brazilian Phonk / Funk"; per spim ai project es. "Eurodance / Meme Dance" o "Pop / Dance")
-- "market": lingua o dialetto/mercato principale (es. "Italian", "Czech", "English")
-"""
+    prompt = prompt_registry.render_user_prompt(
+        "generate_ideas.daily_trends",
+        variables={
+            "today_iso": datetime.date.today().isoformat(),
+            "all_titles_json": json.dumps(all_titles, ensure_ascii=False, separators=(",", ":")),
+            "approved_json": json.dumps(approved, ensure_ascii=False, separators=(",", ":")),
+            "rejected_json": json.dumps(rejected, ensure_ascii=False, separators=(",", ":")),
+        },
+    )
     _hist_titles = [str(h.get('title', '')) for h in (history or []) if isinstance(h, dict)]
     _addendum_7d, _bundle_7d = build_7day_research_addendum(exclude_titles=_hist_titles)
     _fewshot_ideas = build_fewshot_block(history_items=entries)

@@ -261,24 +261,107 @@ def _fetch_one_apple_market(
     return []
 
 
+_GT_NS = {"ht": "https://trends.google.com/trending/rss"}
+
+
+def _parse_gtrends_traffic(raw_traffic: str) -> int:
+    """Converte stringhe Google Trends (es. '200K+', '50,000+', '2M+') in intero comparabile."""
+    s = str(raw_traffic or "").strip().upper().replace(",", "").replace("+", "").replace(" ", "")
+    if not s:
+        return 0
+    mult = 1
+    if s.endswith("M"):
+        mult = 1_000_000
+        s = s[:-1]
+    elif s.endswith("K"):
+        mult = 1_000
+        s = s[:-1]
+    try:
+        return int(float(s) * mult)
+    except ValueError:
+        return 0
+
+
+def parse_google_trends_rising_7d(
+    xml_text: str,
+    *,
+    region: str,
+    country_label: str,
+    now_utc: datetime | None = None,
+    days: int = DEFAULT_WINDOW_DAYS,
+    min_traffic: int = 1000,
+    limit: int = 8,
+) -> list[dict[str, str]]:
+    """Estrae da Google Trends RSS solo i trend in crescita degli ultimi N giorni ordinati per slancio."""
+    if not xml_text or not xml_text.strip():
+        return []
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+
+    scored: list[tuple[int, dict[str, str]]] = []
+    seen: set[str] = set()
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        pub_raw = (item.findtext("pubDate") or "").strip()
+        if not title:
+            continue
+        if pub_raw and not is_within_last_n_days(pub_raw, now_utc=now_utc, days=days):
+            continue
+        traffic_raw = (item.findtext("ht:approx_traffic", namespaces=_GT_NS) or "").strip()
+        traffic_val = _parse_gtrends_traffic(traffic_raw)
+        if traffic_raw and traffic_val < min_traffic:
+            continue
+        norm_k = title.lower()
+        if norm_k in seen:
+            continue
+        seen.add(norm_k)
+        dt = parse_rss_pubdate(pub_raw)
+        label_traffic = f"📈 {traffic_raw}" if traffic_raw else "📈 Rising"
+        scored.append(
+            (
+                traffic_val,
+                {
+                    "platform": "Google Trends (Rising 7d)",
+                    "region": region,
+                    "country": country_label,
+                    "title": f"{title[:100]} ({label_traffic})",
+                    "date": dt.strftime("%Y-%m-%d") if dt else "",
+                    "trend_status": "rising",
+                    "traffic": traffic_raw or "rising",
+                },
+            )
+        )
+
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [row for _, row in scored[:limit]]
+
+
 def _fetch_one_google_trend(
     geo: str, region: str, now_utc: datetime | None, days: int, limit: int, http_get
 ) -> list[dict[str, str]]:
-    url = f"https://trends.google.com/trending/rss?geo={geo}"
-    try:
-        r = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
-        if r.status_code == 200:
-            return parse_rss_items_last_n_days(
-                r.text,
-                platform="Google Trends",
-                region=region,
-                country_label=geo,
-                now_utc=now_utc,
-                days=days,
-                limit=limit,
-            )
-    except Exception:
-        pass
+    hours = max(24, min(168, int(days) * 24))
+    urls = (
+        f"https://trends.google.com/trending/rss?geo={geo}&hours={hours}",
+        f"https://trends.google.com/trending/rss?geo={geo}",
+    )
+    for url in urls:
+        try:
+            r = http_get(url, headers={"User-Agent": USER_AGENT}, timeout=HTTP_TIMEOUT_S)
+            if r.status_code == 200 and r.text:
+                parsed = parse_google_trends_rising_7d(
+                    r.text,
+                    region=region,
+                    country_label=geo,
+                    now_utc=now_utc,
+                    days=days,
+                    limit=limit,
+                )
+                if parsed:
+                    return parsed
+        except Exception:
+            continue
     return []
 
 
@@ -529,7 +612,7 @@ def format_trends_dossier(
         f"dal {start_str} al {end_str} (UTC).",
         "PIATTAFORME TARGET: YouTube, TikTok, Spotify, Apple Music.",
         "AREE GEOGRAFICHE TARGET: Italia, Europa (DE, FR, ES, UK, CZ, PL), USA.",
-        "REGOLA DI FRESCHEZZA OBBLIGATORIA: proponi SOLO trend, meme, suoni TikTok o hit musicali "
+        "REGOLA GOOGLE TRENDS (ULTIMI 7 GIORNI — SOLO IN CRESCITA / RISING): sfrutta prioritariamente Google Trends filtrato sugli ultimi 7 giorni (now 7-d / hours=168) selezionando ESCLUSIVAMENTE trend e meme IN CRESCITA (Rising / Breakout). Proponi SOLO trend, meme, suoni TikTok o hit musicali "
         f"emersi o con picco di ricerca documentato tra il {start_str} e il {end_str}. "
         "SCARTA meme o canzoni vecchie di settimane/mesi se non hanno avuto un nuovo picco negli ultimi 7 giorni.",
     ]
@@ -557,7 +640,7 @@ def format_trends_dossier(
         bucket.append(f"{it.get('title', '')}{meta}")
 
     for region in ("Italia", "Europa", "USA"):
-        for platform in ("Apple Music", "TikTok", "Spotify", "YouTube", "Google Trends"):
+        for platform in ("Google Trends (Rising 7d)", "Google Trends", "Apple Music", "TikTok", "Spotify", "YouTube"):
             entries = grouped.get((region, platform))
             if entries:
                 lines.append(f"- {region} | {platform}: " + " ; ".join(entries))
