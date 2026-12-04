@@ -645,4 +645,33 @@ class AIUsageRouter:
 
         exceeded = False
         reason = ""
+        if current_daily_tokens + est_tokens > daily_limit:
+            exceeded = True
+            reason = f"Daily token limit exceeded ({current_daily_tokens}/{daily_limit})"
+        elif current_monthly_tokens + est_tokens > monthly_limit:
+            exceeded = True
+            reason = f"Monthly token limit exceeded ({current_monthly_tokens}/{monthly_limit})"
+
+        if exceeded:
+            if pause_crons and str(module_name).strip().lower() in {"cron", "social_audit", "batch_sync"}:
+                raise AIBudgetExceeded(
+                    f"Cron non critico in pausa per superamento budget: {reason}"
+                )
+            if fallback:
+                return {
+                    "routed_model": "free_router/default",
+                    "forced_free": True,
+                    "exceeded": True,
+                    "reason": reason,
+                }
+            raise AIBudgetExceeded(
+                f"Limite budget AI superato e fallback disabilitato: {reason}"
+            )
+
+        return {
+            "routed_model": "standard",
+            "forced_free": False,
+            "exceeded": False,
+            "reason": "Within budget limits",
+        }
 
