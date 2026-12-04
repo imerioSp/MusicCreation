@@ -313,7 +313,7 @@
   },
   "13tVE9InYD8": {
     "channel": "spim",
-    "title": "Crumbl Cookie Sugar Rush (Eurodance Anthem) – spim",
+    "title": "Crumbl Cookie Sugar Rush (English Eurodance Hands-Up) – spim",
     "stages": {
       "48h": {
         "checked_at": "2026-11-29T17:22:56.287064+00:00",
@@ -323,6 +323,15 @@
         "median_vpd": 28.67,
         "ratio_pct": 7,
         "proposal_id": "exp48h_1795972976_13tVE9InYD8"
+      },
+      "7d": {
+        "checked_at": "2026-12-04T10:30:23.818316+00:00",
+        "verdict": "underperforming",
+        "views": 6,
+        "vpd": 0.91,
+        "median_vpd": 25.89,
+        "ratio_pct": 4,
+        "proposal_id": "exp7d_1796380223_13tVE9InYD8"
       }
     }
   },
@@ -495,6 +504,20 @@
         "median_vpd": 3.91,
         "ratio_pct": 51,
         "proposal_id": "exp48h_1796316586_qYUOawBihfk"
+      }
+    }
+  },
+  "qC12N5Rna_c": {
+    "channel": "itphonk",
+    "title": "SALUTA ANTONIO! 🔊 Italian Phonk Meme #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-04T10:30:23.818316+00:00",
+        "verdict": "on_track",
+        "views": 54,
+        "vpd": 32.4,
+        "median_vpd": 13.64,
+        "ratio_pct": 238
       }
     }
   }
