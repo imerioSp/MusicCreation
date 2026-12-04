@@ -1016,7 +1016,7 @@
   },
   {
     "id": "m_1796372766_3",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796372766,
     "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
     "sender_account": "spimaiproject@gmail.com",
@@ -1033,7 +1033,11 @@
       "message_id": "1a2400e3aa14bc4d",
       "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
       "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
-    }
+    },
+    "sent_at": 1796373509,
+    "gmail_message_id": "1a2403474a8f564d",
+    "gmail_thread_id": "1a2403474a8f564d",
+    "rfc_message_id": "<179637350785.2248.17754977412451538758@gmail.com>"
   },
   {
     "id": "m_1796372816_1",
