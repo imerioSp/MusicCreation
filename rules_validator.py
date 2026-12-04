@@ -88,6 +88,23 @@ def validate_repository(repo_root: str | Path = ".") -> list[str]:
                 if not isinstance(entry, dict) or not str(entry.get("user_template") or "").strip():
                     violations.append(f"user_prompts.json: template utente mancante o vuoto '{pid}'.")
 
+    # 2c) Verifica anti-regressione: i moduli migrati devono usare render_user_prompt(...)
+    MIGRATED_USER_PROMPT_MODULES = (
+        "main.py",
+        "generate_ideas.py",
+        "translate_song_autonomous.py",
+        "gmail_digest.py",
+        "comments_monitor.py",
+    )
+    for mod_name in MIGRATED_USER_PROMPT_MODULES:
+        mp = root / mod_name
+        if mp.is_file():
+            mtxt = mp.read_text(encoding="utf-8", errors="ignore")
+            if "render_user_prompt(" not in mtxt:
+                violations.append(
+                    f"{mod_name}: deve richiamare prompt_registry.render_user_prompt(...) per i prompt utente centralizzati."
+                )
+
     # 3) Verifica sintassi Python di tutti i moduli root
     for py_file in sorted(root.glob("*.py")):
         try:
