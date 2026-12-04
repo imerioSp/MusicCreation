@@ -387,7 +387,8 @@
     "sent_at": 1795769071,
     "gmail_message_id": "1a21c2d7773fcd1c",
     "gmail_thread_id": "1a21c2d7773fcd1c",
-    "rfc_message_id": "<179576906965.2200.5911354613856076897@gmail.com>"
+    "rfc_message_id": "<179576906965.2200.5911354613856076897@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795768234_2",
@@ -412,7 +413,8 @@
     "sent_at": 1795769069,
     "gmail_message_id": "1a21c2d6f69bdfe9",
     "gmail_thread_id": "1a21c2d6f69bdfe9",
-    "rfc_message_id": "<179576906813.2344.10297204465993768770@gmail.com>"
+    "rfc_message_id": "<179576906813.2344.10297204465993768770@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795768234_3",
@@ -437,7 +439,8 @@
     "sent_at": 1795769075,
     "gmail_message_id": "1a21c2d8641c7a26",
     "gmail_thread_id": "1a21c2d8641c7a26",
-    "rfc_message_id": "<179576907408.2110.8098971130448898978@gmail.com>"
+    "rfc_message_id": "<179576907408.2110.8098971130448898978@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1795777589_1",
@@ -1113,5 +1116,62 @@
     "gmail_message_id": "1a24034b56ec5745",
     "gmail_thread_id": "1a24034b56ec5745",
     "rfc_message_id": "<179637352422.2473.14531162261142528736@gmail.com>"
+  },
+  {
+    "id": "f_1796398989_1",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796398989,
+    "parent_mail_id": "m_1795768234_1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Just a chill guy",
+    "curator_name": "9OITO",
+    "playlist_name": "BRAZILIAN PHONK",
+    "to_email": "djmatheuslazaretti@gmail.com",
+    "subject": "Re: BRAZILIAN PHONK - ItPhonk - Just a chill guy",
+    "body": "Hi 9OITO, just checking in on my earlier note—no rush at all.\nIf BRAZILIAN PHONK ever feels like a fit, here’s the track:\nhttps://open.spotify.com/album/5RCE2ZjRWXVtIiMUJbt5vF\nBest, Imerio (ItPhonk)",
+    "gmail_thread_id": "1a21c2d7773fcd1c",
+    "in_reply_to": "<179576906965.2200.5911354613856076897@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796398989_2",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796398989,
+    "parent_mail_id": "m_1795768234_2",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Just a chill guy",
+    "curator_name": "speedHub",
+    "playlist_name": "Fighter's motivational playlist (brazilian phonk)",
+    "to_email": "worldwidemusicenterr@gmail.com",
+    "subject": "Re: Fighter's motivational playlist (brazilian phonk) - ItPhonk - Just a chill guy",
+    "body": "Hi speedHub, just a quick follow-up on my submission—no pressure at all.\nHere’s the track whenever you have a moment:\nhttps://open.spotify.com/album/5RCE2ZjRWXVtIiMUJbt5vF\nThanks, Imerio (ItPhonk)",
+    "gmail_thread_id": "1a21c2d6f69bdfe9",
+    "in_reply_to": "<179576906813.2344.10297204465993768770@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796398989_3",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796398989,
+    "parent_mail_id": "m_1795768234_3",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "Just a chill guy",
+    "curator_name": "509 KARTEL",
+    "playlist_name": "BRAZILIAN FUNK/PHONK //",
+    "to_email": "509kartel@gmail.com",
+    "subject": "Re: BRAZILIAN FUNK/PHONK // - ItPhonk - Just a chill guy",
+    "body": "Hi 509 KARTEL, just checking in on my submission for BRAZILIAN FUNK/PHONK //. No rush at all—here’s the link again if useful:\nhttps://open.spotify.com/album/5RCE2ZjRWXVtIiMUJbt5vF\nThanks for your time,\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a21c2d8641c7a26",
+    "in_reply_to": "<179576907408.2110.8098971130448898978@gmail.com>",
+    "promo_card": null
   }
 ]
