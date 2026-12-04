@@ -1,6 +1,7 @@
 import math
 import os
 import re
+from dataclasses import dataclass
 import subprocess
 import tempfile
 from pathlib import Path
