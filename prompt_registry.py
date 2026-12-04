@@ -20,6 +20,7 @@ from core_utils import load_json_safe
 from state_paths import state_path
 
 DEFAULT_REGISTRY_FILE = Path(__file__).resolve().parent / "system_prompts.json"
+DEFAULT_USER_PROMPTS_FILE = Path(__file__).resolve().parent / "user_prompts.json"
 
 
 class _SafeFormatMap(dict):
@@ -45,6 +46,7 @@ def load_prompt_registry(path: str | None = None) -> dict[str, Any]:
 
 def clear_registry_cache() -> None:
     load_prompt_registry.cache_clear()
+    load_user_prompts.cache_clear()
 
 
 def _extract_guidelines_from_source(source_spec: dict[str, Any] | None, variables: dict[str, Any]) -> tuple[list[str], list[str]]:
@@ -186,3 +188,27 @@ def list_registered_prompts(registry_path: str | None = None) -> list[str]:
     reg = load_prompt_registry(registry_path)
     prompts_map = reg.get("prompts") if isinstance(reg.get("prompts"), dict) else {}
     return sorted(str(k) for k in prompts_map.keys())
+
+
+@lru_cache(maxsize=8)
+def load_user_prompts(path: str | None = None) -> dict[str, Any]:
+    target = Path(path) if path is not None else Path(os.environ.get("USER_PROMPTS_FILE", "").strip() or DEFAULT_USER_PROMPTS_FILE)
+    data = load_json_safe(str(target), {})
+    return data if isinstance(data, dict) else {}
+
+
+def render_user_prompt(
+    prompt_id: str,
+    *,
+    variables: dict[str, Any] | None = None,
+    user_prompts_path: str | None = None,
+    fallback_text: str = "",
+) -> str:
+    """Renderizza il template utente centralizzato da `user_prompts.json`."""
+    reg = load_user_prompts(user_prompts_path)
+    prompts_map = reg.get("prompts") if isinstance(reg.get("prompts"), dict) else {}
+    spec = prompts_map.get(prompt_id) if isinstance(prompts_map.get(prompt_id), dict) else {}
+    raw = str(spec.get("user_template") or fallback_text or "").strip()
+    if not raw:
+        return ""
+    return raw.format_map(_SafeFormatMap(dict(variables or {}))).strip()
