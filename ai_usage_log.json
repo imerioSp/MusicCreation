@@ -2699,5 +2699,43 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "gmail_digest.py",
+    "timestamp": "2026-12-04T08:26:58.002769+00:00",
+    "calls": 5,
+    "input_tokens": 20010,
+    "output_tokens": 23869,
+    "cached_tokens": 3050,
+    "total_tokens": 43879,
+    "cost_usd": 0.0089,
+    "cost_eur": 0.00819,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/baidu/ernie-5.5-flash-preview:free": {
+        "calls": 2,
+        "in_tokens": 14035,
+        "out_tokens": 9961,
+        "cached_tokens": 0,
+        "total_tokens": 23996,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.8-flash": {
+        "calls": 3,
+        "in_tokens": 5975,
+        "out_tokens": 13908,
+        "cached_tokens": 3050,
+        "total_tokens": 19883,
+        "cost_usd": 0.0089,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.00819
+      }
+    }
   }
 ]
