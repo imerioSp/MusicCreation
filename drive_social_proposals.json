@@ -754,7 +754,7 @@
       "yt_title": "Huss Huss Huss: In This Town Everybody Goes Out Partying",
       "yt_description": "In this town everybody goes out partying except me - huss, huss, huss.\nThe most aggressive Brazilian phonk meme funk drop of the year, cold open at 0:00, no intro, no warning.\n\n145 BPM dark phonk in F Minor: distorted 808 sub bass, punchy montagem claps, syncopated snare rolls and a tuned cowbell hook built for transitions, gym edits and late-night FOMO. The 2-bar break at 1:40 is your clean cut point.\n\nUse it for: transition edits, gym and PR clips, POV skits, car audio tests, late-night 'everybody is out except me' memes.\n\n0:00 Huss huss huss\n0:26 Verse 1\n0:48 Pre-chorus build\n0:57 Drop\n1:40 Break\n1:50 Final drop\n\n#brazilianphonk #memefunk #phonk #montagem #funk\n\n#brazilianphonk #memefunk #husshuss #phonk #montagem #aggressivephonk #darkphonk #phonkedit #funkbpm145 #transitionedit"
     },
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram"
@@ -763,7 +763,11 @@
     "suggested_social_label": "Ven 04/12 12:30 CET",
     "suggested_yt_at": "2026-12-04T18:00:00Z",
     "suggested_yt_label": "Ven 04/12 19:00 CET",
-    "created_at": "2026-12-04T08:58:47.836340+00:00"
+    "created_at": "2026-12-04T08:58:47.836340+00:00",
+    "last_outcomes": {
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed."
+    }
   },
   {
     "id": "dsb54ef9121e",
