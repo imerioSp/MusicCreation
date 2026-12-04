@@ -206,7 +206,12 @@ def collect_youtube_scheduled_items(now_utc: datetime, tz) -> list[dict[str, Any
 
 def _group_key(item: dict[str, Any]) -> tuple[str, str]:
     plat = str(item.get("platform") or "").lower()
-    norm_plat = "youtube" if plat.startswith("youtube") else plat
+    if plat in ("youtube_short", "shorts", "short"):
+        norm_plat = "youtube_short"
+    elif plat.startswith("youtube"):
+        norm_plat = "youtube"
+    else:
+        norm_plat = plat
     return (str(item.get("channel") or ""), norm_plat)
 
 

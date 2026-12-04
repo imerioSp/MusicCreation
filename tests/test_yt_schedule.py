@@ -9,6 +9,7 @@ from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 install_test_env()
 ensure_vercel_bot_on_path()
 
+import scheduled_posts_audit as spa
 import smart_scheduler
 import yt_schedule_audit as ysa
 import yt_schedule_apply as ysap
@@ -75,16 +76,24 @@ class TestYtSchedule(unittest.TestCase):
         self.assertEqual(plan["kept_items"][0]["video_id"], "v_good")
         self.assertEqual(len(plan["items"]), 3)
 
-        all_times = [latest_pub]
+        by_fmt: dict[str, list] = {"youtube": [latest_pub], "youtube_short": []}
+        short_ids = {p["video_id"] for p in privs if p.get("is_short")}
         for k in plan["kept_items"]:
-            all_times.append(smart_scheduler.parse_utc_iso(k["publish_at"]))
+            fk = "youtube_short" if k["video_id"] in short_ids else "youtube"
+            by_fmt[fk].append(smart_scheduler.parse_utc_iso(k["publish_at"]))
         for it in plan["items"]:
-            all_times.append(smart_scheduler.parse_utc_iso(it["proposed_publish_at"]))
+            fk = "youtube_short" if it.get("is_short") else "youtube"
+            by_fmt[fk].append(smart_scheduler.parse_utc_iso(it["proposed_publish_at"]))
 
-        all_times.sort()
-        for a, b in zip(all_times, all_times[1:]):
-            gap_h = (b - a).total_seconds() / 3600.0
-            self.assertGreaterEqual(gap_h, 24.0, f"Gap < 24h rilevato tra {a} e {b}: {gap_h:.2f}h")
+        for fk, times in by_fmt.items():
+            ordered = sorted(t for t in times if t is not None)
+            for a, b in zip(ordered, ordered[1:]):
+                gap_h = (b - a).total_seconds() / 3600.0
+                self.assertGreaterEqual(
+                    gap_h,
+                    24.0,
+                    f"Gap < 24h rilevato su formato {fk} tra {a} e {b}: {gap_h:.2f}h",
+                )
 
     @patch("yt_schedule_apply.yac.get_youtube_service")
     def test_apply_schedule_updates_private_and_skips_public(self, mock_get_yt):
@@ -147,6 +156,64 @@ class TestYtSchedule(unittest.TestCase):
         mock_put.assert_called_once()
         mock_post.assert_called_once()
         self.assertEqual(mock_post.call_args.kwargs["json"]["inputs"], {"proposal_id": "sch_1_itphonk"})
+
+    def test_video_and_short_can_be_within_24h_while_same_format_requires_24h(self):
+        now = datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)
+        latest_pub = datetime(2026, 12, 4, 8, 0, tzinfo=timezone.utc)  # 16:9 pubblicato 2h fa
+        privs = [
+            {
+                "video_id": "v_long_1",
+                "title": "Video 16:9 Uno",
+                "is_short": False,
+                "uploaded_at": "2026-12-03T10:00:00Z",
+                "publish_at": "",
+                "default_language": "it",
+                "default_audio_language": "it",
+            },
+            {
+                "video_id": "v_short_1",
+                "title": "Short Uno #Shorts",
+                "is_short": True,
+                "uploaded_at": "2026-12-03T11:00:00Z",
+                "publish_at": "",
+                "default_language": "it",
+                "default_audio_language": "it",
+            },
+            {
+                "video_id": "v_short_2",
+                "title": "Short Due #Shorts",
+                "is_short": True,
+                "uploaded_at": "2026-12-03T12:00:00Z",
+                "publish_at": "",
+                "default_language": "it",
+                "default_audio_language": "it",
+            },
+        ]
+        plan = ysa.plan_channel_private_schedule(
+            "itphonk",
+            privs,
+            latest_public_dt=latest_pub,
+            now_utc=now,
+            min_gap_hours=24.0,
+        )
+        by_id = {
+            it["video_id"]: datetime.fromisoformat(it["proposed_publish_at"].replace("Z", "+00:00"))
+            for it in plan["items"]
+        }
+        self.assertGreaterEqual((by_id["v_long_1"] - latest_pub).total_seconds(), 24 * 3600)
+        self.assertGreaterEqual((by_id["v_short_2"] - by_id["v_short_1"]).total_seconds(), 24 * 3600)
+        # Tra lo Short e il video 16:9 non è richiesto il blocco delle 24h
+        self.assertLess(abs((by_id["v_short_1"] - by_id["v_long_1"]).total_seconds()), 24 * 3600)
+
+    def test_reschedule_groups_youtube_and_youtube_short_independently(self):
+        self.assertEqual(
+            spa._group_key({"channel": "itphonk", "platform": "youtube"}),
+            ("itphonk", "youtube"),
+        )
+        self.assertEqual(
+            spa._group_key({"channel": "itphonk", "platform": "youtube_short"}),
+            ("itphonk", "youtube_short"),
+        )
 
 
 if __name__ == "__main__":
