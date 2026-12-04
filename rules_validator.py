@@ -35,6 +35,19 @@ REQUIRED_PROMPT_IDS = (
     "yt_catalog_audit.optimize",
 )
 
+# Elenco statico ed esplicito dei moduli migrati ai prompt utente centralizzati
+# (user_prompts.json via prompt_registry.render_user_prompt).
+# Politica scelta (opzione A): nessuna auto-discovery; ogni nuovo modulo migrato
+# va aggiunto manualmente qui, così il validatore verifica solo moduli
+# esplicitamente approvati.
+MIGRATED_USER_PROMPT_MODULES = (
+    "main.py",
+    "generate_ideas.py",
+    "translate_song_autonomous.py",
+    "gmail_digest.py",
+    "comments_monitor.py",
+)
+
 
 def validate_repository(repo_root: str | Path = ".") -> list[str]:
     root = Path(repo_root)
@@ -89,13 +102,6 @@ def validate_repository(repo_root: str | Path = ".") -> list[str]:
                     violations.append(f"user_prompts.json: template utente mancante o vuoto '{pid}'.")
 
     # 2c) Verifica anti-regressione: i moduli migrati devono usare render_user_prompt(...)
-    MIGRATED_USER_PROMPT_MODULES = (
-        "main.py",
-        "generate_ideas.py",
-        "translate_song_autonomous.py",
-        "gmail_digest.py",
-        "comments_monitor.py",
-    )
     for mod_name in MIGRATED_USER_PROMPT_MODULES:
         mp = root / mod_name
         if mp.is_file():
