@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from typing import Iterable
+from urllib.parse import urlparse
 
 _URL_RE = re.compile(
     r"""(?i)\b(?:https?://|www\.|t\.me/|wa\.me/|bit\.ly/|tinyurl\.com/)[^\s<>"'\)\]]+"""
@@ -33,6 +34,24 @@ def _normalize_url(u: str) -> str:
     return str(u or "").strip().rstrip(".,;:!?)").lower()
 
 
+def _url_host(u: str) -> str:
+    s = str(u or "").strip()
+    if not s:
+        return ""
+    if "://" not in s:
+        s = "https://" + s
+    try:
+        return (urlparse(s).hostname or "").lower().rstrip(".")
+    except Exception:
+        return ""
+
+
+def _host_allowed(host: str, allowed_hosts: set[str]) -> bool:
+    if not host:
+        return False
+    return any(host == a or host.endswith("." + a) for a in allowed_hosts)
+
+
 def sanitize_untrusted_draft_reply(
     reply_text: str,
     *,
@@ -50,12 +69,14 @@ def sanitize_untrusted_draft_reply(
         return "", []
 
     allowed_norm = {_normalize_url(u) for u in (allowed_urls or ()) if str(u or "").strip()}
+    allowed_hosts = {_url_host(u) for u in (allowed_urls or ()) if _url_host(u)}
     violations: list[str] = []
 
     def _replace_url(match: re.Match) -> str:
         found = match.group(0)
         norm = _normalize_url(found)
-        if any(norm == a or norm.startswith(a) for a in allowed_norm):
+        host = _url_host(found)
+        if norm in allowed_norm or _host_allowed(host, allowed_hosts):
             return found
         violations.append(f"untrusted_url:{found[:80]}")
         return ""

@@ -29,6 +29,10 @@ AUTO_MERGEABLE_STATE_FILES = {
     "pending_comment_replies.json",
     "curators_history.json",
     "curator_blacklist.json",
+    "subscriptions.json",
+    "distrokid_processed.json",
+    "yt_audit_history.json",
+    "scheduled_posts_queue.json",
 }
 
 

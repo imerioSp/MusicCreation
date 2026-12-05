@@ -615,12 +615,13 @@ def main():
                             },
                             "proposed": prop.model_dump(),
                         }
-                        send_telegram_card(rec)
                         proposals.append(rec)
                         created.append(rec)
                         existing_post_ids.add(post["post_id"])
                         ch_created += 1
+                        # Salva stato prima della notifica per evitare perdite su errore rete.
                         save_json(PROPOSALS_FILE, proposals)
+                        send_telegram_card(rec)
                     except Exception as e:
                         print(f"[!] Errore proposta scheduled {post['post_id']}: {e}")
     save_json(PROPOSALS_FILE, proposals)

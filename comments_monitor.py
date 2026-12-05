@@ -624,6 +624,9 @@ def main():
         }
         pending.append(record)
         proposed_count += 1
+        # Salva stato prima della notifica per evitare duplicati se Telegram fallisce.
+        yac.save_json(PENDING_REPLIES_FILE, pending[-100:] if len(pending) > 100 else pending)
+        yac.save_json(SEEN_COMMENTS_FILE, seen_map)
 
         plat_icon = {"youtube": "▶️ YouTube", "instagram": "📸 Instagram", "tiktok": "🎵 TikTok"}.get(c["platform"], c["platform"])
         link_line = f'🔗 <a href="{html.escape(c["url"], quote=True)}">Apri commento</a>\n' if c.get("url") else ""
@@ -651,12 +654,12 @@ def main():
             history_items.append(fan_idea)
             existing_fan_cids.add(fan_idea["source_comment_id"])
             fan_ideas_added += 1
+            yac.save_json(HISTORY_FILE, history_items)
             f_msg, f_kb = build_fan_idea_telegram_card(fan_idea)
             send_telegram_html(f_msg, reply_markup=f_kb)
 
     if fan_ideas_added > 0:
-        yac.save_json(HISTORY_FILE, history_items)
-        print(f"💡 Aggiunte {fan_ideas_added} richieste fan come nuove idee in {HISTORY_FILE}.")
+        print(f"Aggiunte {fan_ideas_added} richieste fan come nuove idee in {HISTORY_FILE}.")
 
     seen_map["ids"] = seen_order[-1000:]
     yac.save_json(SEEN_COMMENTS_FILE, seen_map)
