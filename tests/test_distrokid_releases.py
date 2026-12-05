@@ -34,7 +34,7 @@ class TestDistroKidReleases(unittest.TestCase):
         releases = dr.aggregate_distrokid_releases(emails)
         self.assertEqual(len(releases), 1)
         rel = releases[0]
-        self.assertEqual(rel["release_key"], "itphonk::tiki_taka")
+        self.assertEqual(rel["release_key"], "spotify:album:1cmEUAJJ5hXDFWGVifTzbu")
         self.assertEqual(rel["track_count"], 4)
         self.assertTrue(rel["is_multi_track"])
         self.assertEqual(rel["spotify_url"], "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu")
