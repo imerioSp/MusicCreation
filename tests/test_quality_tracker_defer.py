@@ -1,4 +1,4 @@
-﻿import unittest, tempfile, json, os
+import unittest, tempfile, json, os
 from pathlib import Path
 
 from tests.support._test_env import install_test_env
