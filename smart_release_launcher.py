@@ -1,4 +1,4 @@
-"""
+﻿"""
 Smart Release Launcher 1-Tap (0 token AI):
 Programma in un colpo solo YouTube 16:9 + YouTube Short + Buffer (IG Reels / TikTok / Threads)
 usando gli slot sincronizzati cross-platform di `smart_scheduler.compute_release_day_sync_schedule()`.
@@ -135,7 +135,7 @@ def _schedule_buffer_channels(
         else os.environ.get("BUFFER_API_TOKEN", "").strip()
     )
     if not token:
-        return [f"⚠️ Buffer: token mancante per {artist}"]
+        return [f"âš ï¸ Buffer: token mancante per {artist}"]
 
     folder_name = str(track.get("drive_folder") or "").strip()
     files = nb.get_drive_files(folder_name) if folder_name else []
@@ -160,7 +160,7 @@ def _schedule_buffer_channels(
         try:
             channels = nb.get_buffer_channels()
         except Exception as exc:
-            return [f"❌ Buffer canali non leggibili: {str(exc)[:120]}"]
+            return [f"âŒ Buffer canali non leggibili: {str(exc)[:120]}"]
 
         for ch in channels:
             svc = str(ch.get("service") or "").lower()
@@ -171,7 +171,7 @@ def _schedule_buffer_channels(
                 outcomes.append(f"?? {svc.upper()}: slot mancante nel piano")
                 continue
             if svc in ("instagram", "tiktok") and not video_url:
-                outcomes.append(f"⏭️ {svc.upper()}: video 9:16 non trovato su Drive")
+                outcomes.append(f"â­ï¸ {svc.upper()}: video 9:16 non trovato su Drive")
                 continue
             try:
                 audio_id = ""
@@ -189,12 +189,12 @@ def _schedule_buffer_channels(
                     due_at=slot["iso_utc"],
                 )
                 if res.get("message"):
-                    outcomes.append(f"❌ {svc.upper()}: {str(res['message'])[:100]}")
+                    outcomes.append(f"âŒ {svc.upper()}: {str(res['message'])[:100]}")
                 else:
-                    outcomes.append(f"✅ {svc.upper()}: {slot['label']}")
+                    outcomes.append(f"âœ… {svc.upper()}: {slot['label']}")
             except Exception as exc:
-                outcomes.append(f"❌ {svc.upper()}: {str(exc)[:100]}")
-    return outcomes or ["⚠️ Buffer: nessun canale IG/TikTok/Threads attivo"]
+                outcomes.append(f"âŒ {svc.upper()}: {str(exc)[:100]}")
+    return outcomes or ["âš ï¸ Buffer: nessun canale IG/TikTok/Threads attivo"]
 
 
 def launch_smart_release(
@@ -216,7 +216,7 @@ def launch_smart_release(
             "ok": True,
             "already_launched": True,
             "title": str(track.get("title") or target_id),
-            "outcomes": [f"ℹ️ Release già lanciata il {track['release_launched_at']}."],
+            "outcomes": [f"â„¹ï¸ Release giÃ  lanciata il {track['release_launched_at']}."],
         }
 
     artist = str(track.get("channel") or track.get("artist") or "spim ai project").strip()
@@ -269,7 +269,7 @@ def launch_smart_release(
         "?? Le uscite sono state programmate garantendo una distanza di almeno 24h dai brani precedenti (Buffer gestisce il proprio backlog automaticamente).",
         "?? Inviami il link Spotify quando ? fuori e sincronizzer? automaticamente i link e le statistiche.",
     ]
-    send_telegram("\n".join(msg_lines))
+    send_telegram_resilient("\n".join(msg_lines), log_prefix="SmartRelease")
 
     return {
         "ok": any_success,
@@ -283,7 +283,7 @@ def main() -> int:
     if not TARGET_ID:
         raise ValueError("TARGET_ID mancante.")
     res = launch_smart_release(TARGET_ID, force_reschedule=FORCE_RESCHEDULE)
-    print(f"✅ Smart Release Launcher: {res['title']} -> {len(res['outcomes'])} azioni.")
+    print(f"âœ… Smart Release Launcher: {res['title']} -> {len(res['outcomes'])} azioni.")
     return 0
 
 
@@ -292,7 +292,7 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as err:
         send_telegram_resilient(
-            f"❌ <b>Errore Smart Release Launcher ({html.escape(TARGET_ID)}):</b>\n<code>{html.escape(str(err)[:240])}</code>",
+            f"âŒ <b>Errore Smart Release Launcher ({html.escape(TARGET_ID)}):</b>\n<code>{html.escape(str(err)[:240])}</code>",
             log_prefix="SmartRelease",
         )
         raise
