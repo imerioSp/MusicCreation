@@ -1,309 +1,415 @@
 {
-  "spim::vaduz_vault": {
-    "title": "VADUZ VAULT",
-    "artist": "spim ai project",
-    "spotify_url": "https://open.spotify.com/album/6DfLLl57z0CcE0uDEDc2Ce",
-    "track_count": 1,
-    "stores": [
-      "spotify",
-      "itunes",
-      "apple_music",
-      "amazon"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a21151e4744f3e5",
-      "filename": "distrokid_promocard_VADUZ_VAULT.jpg",
-      "attachment_id": "ANGjdJ9mslFOXdqmZGnrrQqmq0CL55D_3a6DffoGULlq8SZF638KfatWt9etxJpiqA9Zz04YU2aIxNb-Bwd439nM-yntxtPHL_YmDIex84G6zRsvN2A4sw3n_ahOyY9yIpGKv8CzXbWmVkEBnLPCMULMY3uMrzw84IqKghAWzkAjeDK1QITZCjckwklr_CVLi6OI_TWTQww_t3kMUFUNpeM0Aq2tlDWackTzR7oyQCn-cETnre9rS734tfO8OA2jOXtuw4OsfM-Fbym_ikAAhpZ20trNPaUIMXXNCCW8XjEqTDlU3g0Zh7yXgwvr7ChQRZhghANf3B8wyJup-JQ5w9GJMLnLFrdGplTc5IPgV7BiYP3m3vv8TWP2AaXW15O5QIMT1tiquuoasg9Ajojn"
+  "releases": {
+    "spotify:album:6DfLLl57z0CcE0uDEDc2Ce": {
+      "title": "VADUZ VAULT",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/6DfLLl57z0CcE0uDEDc2Ce",
+      "track_count": 1,
+      "stores": [
+        "spotify",
+        "itunes",
+        "apple_music",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a21151e4744f3e5",
+        "filename": "distrokid_promocard_VADUZ_VAULT.jpg",
+        "attachment_id": "ANGjdJ9mslFOXdqmZGnrrQqmq0CL55D_3a6DffoGULlq8SZF638KfatWt9etxJpiqA9Zz04YU2aIxNb-Bwd439nM-yntxtPHL_YmDIex84G6zRsvN2A4sw3n_ahOyY9yIpGKv8CzXbWmVkEBnLPCMULMY3uMrzw84IqKghAWzkAjeDK1QITZCjckwklr_CVLi6OI_TWTQww_t3kMUFUNpeM0Aq2tlDWackTzR7oyQCn-cETnre9rS734tfO8OA2jOXtuw4OsfM-Fbym_ikAAhpZ20trNPaUIMXXNCCW8XjEqTDlU3g0Zh7yXgwvr7ChQRZhghANf3B8wyJup-JQ5w9GJMLnLFrdGplTc5IPgV7BiYP3m3vv8TWP2AaXW15O5QIMT1tiquuoasg9Ajojn",
+        "promo_card_id": "1a21151e4744f3e5:ANGjdJ9mslFOXdqmZGnrrQqmq0CL55D_3a6DffoGULlq8SZF638KfatWt9etxJpiqA9Zz04YU2aIxNb-Bwd439nM-yntxtPHL_YmDIex84G6zRsvN2A4sw3n_ahOyY9yIpGKv8CzXbWmVkEBnLPCMULMY3uMrzw84IqKghAWzkAjeDK1QITZCjckwklr_CVLi6OI_TWTQww_t3kMUFUNpeM0Aq2tlDWackTzR7oyQCn-cETnre9rS734tfO8OA2jOXtuw4OsfM-Fbym_ikAAhpZ20trNPaUIMXXNCCW8XjEqTDlU3g0Zh7yXgwvr7ChQRZhghANf3B8wyJup-JQ5w9GJMLnLFrdGplTc5IPgV7BiYP3m3vv8TWP2AaXW15O5QIMT1tiquuoasg9Ajojn"
+      },
+      "detected_at": 1795605173,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": true,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "spim::vaduz_vault"
+      ],
+      "release_key": "spotify:album:6DfLLl57z0CcE0uDEDc2Ce",
+      "promo_card_id": "1a21151e4744f3e5:ANGjdJ9mslFOXdqmZGnrrQqmq0CL55D_3a6DffoGULlq8SZF638KfatWt9etxJpiqA9Zz04YU2aIxNb-Bwd439nM-yntxtPHL_YmDIex84G6zRsvN2A4sw3n_ahOyY9yIpGKv8CzXbWmVkEBnLPCMULMY3uMrzw84IqKghAWzkAjeDK1QITZCjckwklr_CVLi6OI_TWTQww_t3kMUFUNpeM0Aq2tlDWackTzR7oyQCn-cETnre9rS734tfO8OA2jOXtuw4OsfM-Fbym_ikAAhpZ20trNPaUIMXXNCCW8XjEqTDlU3g0Zh7yXgwvr7ChQRZhghANf3B8wyJup-JQ5w9GJMLnLFrdGplTc5IPgV7BiYP3m3vv8TWP2AaXW15O5QIMT1tiquuoasg9Ajojn"
     },
-    "detected_at": 1795605173,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": true,
-      "curators_proposed": true
+    "spotify:album:4LC95s5ShgOCIeN8Uzxrhx": {
+      "title": "10 Lei Barosănel pe Bord",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx",
+      "track_count": 1,
+      "stores": [
+        "apple_music",
+        "itunes",
+        "spotify",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a201e8332c84e49",
+        "filename": "distrokid_promocard_10_Lei_Baros%C4%83nel_pe_Bord.jpg",
+        "attachment_id": "ANGjdJ8zT9BoZaoD-KAEGZhleBoXrLqgr0Vx5TS_N9jL2A-w9oGEVhEpwoRFfJw8Gdoc9LuE31aQI93fNZNvQj9VOKQGRYY-8cRZhUNnSwqSviLZWT0tEvl7-2C7lnVuQKcdQqnGeDfxlzDpGEaHm_kVI_3q8sf1G7JxXJALpOe2BTj5H-0YkegDpfMQEKKfz33VLxm9vif4zPwnMTVnNvAc1Lq7cg20XpBtRKzNDQ5DuQN6hoLb-MLlIyXAHtl6fz8n5F0yxkjrU82siZM2ywRK_qaBUYCKIQWdUuP4_LWf3lLPLD6s0VbtNK3MI3TTVaFIschmEams99HC71hSrbdOFGapignBlG4lopFLOuirODoPvadySnS7l20vAFTHJNDXjLWt3sp-PH8puUL9",
+        "promo_card_id": "1a201e8332c84e49:ANGjdJ8zT9BoZaoD-KAEGZhleBoXrLqgr0Vx5TS_N9jL2A-w9oGEVhEpwoRFfJw8Gdoc9LuE31aQI93fNZNvQj9VOKQGRYY-8cRZhUNnSwqSviLZWT0tEvl7-2C7lnVuQKcdQqnGeDfxlzDpGEaHm_kVI_3q8sf1G7JxXJALpOe2BTj5H-0YkegDpfMQEKKfz33VLxm9vif4zPwnMTVnNvAc1Lq7cg20XpBtRKzNDQ5DuQN6hoLb-MLlIyXAHtl6fz8n5F0yxkjrU82siZM2ywRK_qaBUYCKIQWdUuP4_LWf3lLPLD6s0VbtNK3MI3TTVaFIschmEams99HC71hSrbdOFGapignBlG4lopFLOuirODoPvadySnS7l20vAFTHJNDXjLWt3sp-PH8puUL9"
+      },
+      "detected_at": 1795605173,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "itphonk::10_lei_barosanel_pe_bord"
+      ],
+      "release_key": "spotify:album:4LC95s5ShgOCIeN8Uzxrhx",
+      "promo_card_id": "1a201e8332c84e49:ANGjdJ8zT9BoZaoD-KAEGZhleBoXrLqgr0Vx5TS_N9jL2A-w9oGEVhEpwoRFfJw8Gdoc9LuE31aQI93fNZNvQj9VOKQGRYY-8cRZhUNnSwqSviLZWT0tEvl7-2C7lnVuQKcdQqnGeDfxlzDpGEaHm_kVI_3q8sf1G7JxXJALpOe2BTj5H-0YkegDpfMQEKKfz33VLxm9vif4zPwnMTVnNvAc1Lq7cg20XpBtRKzNDQ5DuQN6hoLb-MLlIyXAHtl6fz8n5F0yxkjrU82siZM2ywRK_qaBUYCKIQWdUuP4_LWf3lLPLD6s0VbtNK3MI3TTVaFIschmEams99HC71hSrbdOFGapignBlG4lopFLOuirODoPvadySnS7l20vAFTHJNDXjLWt3sp-PH8puUL9"
+    },
+    "spim::meme_fever::aa7cb6d98d": {
+      "title": "Meme Fever",
+      "artist": "spim ai project",
+      "spotify_url": "",
+      "track_count": 4,
+      "stores": [
+        "amazon"
+      ],
+      "promo_card": null,
+      "detected_at": 1795626067,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": false
+      },
+      "alias_keys": [
+        "spim::meme_fever"
+      ],
+      "release_key": "spim::meme_fever::aa7cb6d98d"
+    },
+    "spotify:album:0bEy5qsvCdk1hSk4EUWuY5": {
+      "title": "Mamadou Mama-doux",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5",
+      "track_count": 3,
+      "stores": [
+        "amazon",
+        "itunes",
+        "spotify"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a1f9414a4c23568",
+        "filename": "distrokid_promocard_Mamadou_Mama-doux.jpg",
+        "attachment_id": "ANGjdJ8NzoOzxUaXUVnVWvP8vjlBCDHu7lp76djCY66I-bIOq-EfJAydMPuGMpWn_iZ2s0kn6ByMEuDAryM1L-_E7GzUf-En5htd5tnKxKqwi5UZgvA4YGVj-qoFNPr5c6uGpMQCY3TRkju_YqNeD-Pg4xOjhc34ZL_CRIvOCOFXe8MBAdLB_2LcuTb_k8MXWCTojf9Lo7vNx1akHzw9GZ9-mjPRSjPop_Ea-inrPRuWghFuU2bAesHCdvtwnF7qkx9Act1UwO2c7tUc-xK3JayyW93e2gbMSE6FlJnNkYJBppUIYGFxQdyeycJu-J_qY3pZJAUDOntWyDXXNSKoqJmYdHycFCG9gxJMBlbYEU8dfByKFfHpB-yt0xPDWeD03KW-woxlxpA4QL0t8WUU",
+        "promo_card_id": "1a1f9414a4c23568:ANGjdJ8NzoOzxUaXUVnVWvP8vjlBCDHu7lp76djCY66I-bIOq-EfJAydMPuGMpWn_iZ2s0kn6ByMEuDAryM1L-_E7GzUf-En5htd5tnKxKqwi5UZgvA4YGVj-qoFNPr5c6uGpMQCY3TRkju_YqNeD-Pg4xOjhc34ZL_CRIvOCOFXe8MBAdLB_2LcuTb_k8MXWCTojf9Lo7vNx1akHzw9GZ9-mjPRSjPop_Ea-inrPRuWghFuU2bAesHCdvtwnF7qkx9Act1UwO2c7tUc-xK3JayyW93e2gbMSE6FlJnNkYJBppUIYGFxQdyeycJu-J_qY3pZJAUDOntWyDXXNSKoqJmYdHycFCG9gxJMBlbYEU8dfByKFfHpB-yt0xPDWeD03KW-woxlxpA4QL0t8WUU"
+      },
+      "detected_at": 1795605173,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "spim::mamadou_mama_doux"
+      ],
+      "release_key": "spotify:album:0bEy5qsvCdk1hSk4EUWuY5",
+      "promo_card_id": "1a1f9414a4c23568:ANGjdJ8NzoOzxUaXUVnVWvP8vjlBCDHu7lp76djCY66I-bIOq-EfJAydMPuGMpWn_iZ2s0kn6ByMEuDAryM1L-_E7GzUf-En5htd5tnKxKqwi5UZgvA4YGVj-qoFNPr5c6uGpMQCY3TRkju_YqNeD-Pg4xOjhc34ZL_CRIvOCOFXe8MBAdLB_2LcuTb_k8MXWCTojf9Lo7vNx1akHzw9GZ9-mjPRSjPop_Ea-inrPRuWghFuU2bAesHCdvtwnF7qkx9Act1UwO2c7tUc-xK3JayyW93e2gbMSE6FlJnNkYJBppUIYGFxQdyeycJu-J_qY3pZJAUDOntWyDXXNSKoqJmYdHycFCG9gxJMBlbYEU8dfByKFfHpB-yt0xPDWeD03KW-woxlxpA4QL0t8WUU"
+    },
+    "spotify:album:5TLZ7R7NmiJRgkTLt5woa4": {
+      "title": "Cowboy Boots (808s Honky Tonk Drift)",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4",
+      "track_count": 1,
+      "stores": [
+        "apple_music",
+        "spotify"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a1f851e85e5d204",
+        "filename": "distrokid_promocard_Cowboy_Boots_%28808s_Honky_Tonk_Drift%29.jpg",
+        "attachment_id": "ANGjdJ-j6F2-2m3G8OCk9Hb0x9wbggAz-ngvp9srizwW9IYroNoHSi5hOiblmDTx2qwztCSAYvTdXsCRk6OrqcSEUD0mvRQO8lHsk_H6950xHFErUiq71btSM6Iv5cHLci7BKuHaU0ro7Ds7nqZeJ9xnuEahfdo5R9RUc9nDWFFp-4x-KQbMachJm_L0Srnqx1k5p3mXu2HaLLIll2ULpqh5Il_UySZ46YdsblrmRJPvBn9K17vHkZYvJ2U4LyaIQRatWESa6HorcStmbTZYBFUePvYLOQyFTJkTYlG3fz5a32Gaaolw5_2ZvEk6b4wcPKiGsXDE2rj9lMAHhfDLdiT9AptDIbOaZ3V0HBhBEpeoLAhBdwaBtrl1PEbZzW9Ml4avdxvKRQ9n2SmNV-ll",
+        "promo_card_id": "1a1f851e85e5d204:ANGjdJ-j6F2-2m3G8OCk9Hb0x9wbggAz-ngvp9srizwW9IYroNoHSi5hOiblmDTx2qwztCSAYvTdXsCRk6OrqcSEUD0mvRQO8lHsk_H6950xHFErUiq71btSM6Iv5cHLci7BKuHaU0ro7Ds7nqZeJ9xnuEahfdo5R9RUc9nDWFFp-4x-KQbMachJm_L0Srnqx1k5p3mXu2HaLLIll2ULpqh5Il_UySZ46YdsblrmRJPvBn9K17vHkZYvJ2U4LyaIQRatWESa6HorcStmbTZYBFUePvYLOQyFTJkTYlG3fz5a32Gaaolw5_2ZvEk6b4wcPKiGsXDE2rj9lMAHhfDLdiT9AptDIbOaZ3V0HBhBEpeoLAhBdwaBtrl1PEbZzW9Ml4avdxvKRQ9n2SmNV-ll"
+      },
+      "detected_at": 1795605173,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "itphonk::cowboy_boots_808s_honky_tonk_drift"
+      ],
+      "release_key": "spotify:album:5TLZ7R7NmiJRgkTLt5woa4",
+      "promo_card_id": "1a1f851e85e5d204:ANGjdJ-j6F2-2m3G8OCk9Hb0x9wbggAz-ngvp9srizwW9IYroNoHSi5hOiblmDTx2qwztCSAYvTdXsCRk6OrqcSEUD0mvRQO8lHsk_H6950xHFErUiq71btSM6Iv5cHLci7BKuHaU0ro7Ds7nqZeJ9xnuEahfdo5R9RUc9nDWFFp-4x-KQbMachJm_L0Srnqx1k5p3mXu2HaLLIll2ULpqh5Il_UySZ46YdsblrmRJPvBn9K17vHkZYvJ2U4LyaIQRatWESa6HorcStmbTZYBFUePvYLOQyFTJkTYlG3fz5a32Gaaolw5_2ZvEk6b4wcPKiGsXDE2rj9lMAHhfDLdiT9AptDIbOaZ3V0HBhBEpeoLAhBdwaBtrl1PEbZzW9Ml4avdxvKRQ9n2SmNV-ll"
+    },
+    "spotify:album:1cmEUAJJ5hXDFWGVifTzbu": {
+      "title": "Tiki Taka",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu",
+      "track_count": 4,
+      "stores": [
+        "apple_music",
+        "itunes",
+        "spotify"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a1f80f2acf07e23",
+        "filename": "distrokid_promocard_Tiki_Taka.jpg",
+        "attachment_id": "ANGjdJ_x74s-dCxj0bH7hE8R8CMAgPgl-w4ErsbTlnqJXDGqapY9-PmP_SbHWLHGS-9ffkDjqFqB8acxsYYtj1XHHk6cuLABKTcOdoHvZcBBMH3FNXgnshhixPEIFGK6BGfRJ2_I7JDK6CETNLeUm6uFxNqDlh6jP9lIqLFaUvEee38aFCyuPipHVavzPSsS6Le-PjWbclDqASo3s3d7LxJP0cE6mqf-jVTVC57N4Si0Tey2KuEOSLgF2U6dnMOBCIO8nDBxWgZkGnfUcGk_Do0Q0y44BW4JebzrRReswmdiIhkVpcqyOgaakxmKJ5T00Ep1rGHCuanvJG9q6b0mIsxM5Vn6irM1h1tol8boAmLqCqyhOKsEHQSoCHg2NgBMyIUjN3QguETn9ooBd7YS",
+        "promo_card_id": "1a1f80f2acf07e23:ANGjdJ_x74s-dCxj0bH7hE8R8CMAgPgl-w4ErsbTlnqJXDGqapY9-PmP_SbHWLHGS-9ffkDjqFqB8acxsYYtj1XHHk6cuLABKTcOdoHvZcBBMH3FNXgnshhixPEIFGK6BGfRJ2_I7JDK6CETNLeUm6uFxNqDlh6jP9lIqLFaUvEee38aFCyuPipHVavzPSsS6Le-PjWbclDqASo3s3d7LxJP0cE6mqf-jVTVC57N4Si0Tey2KuEOSLgF2U6dnMOBCIO8nDBxWgZkGnfUcGk_Do0Q0y44BW4JebzrRReswmdiIhkVpcqyOgaakxmKJ5T00Ep1rGHCuanvJG9q6b0mIsxM5Vn6irM1h1tol8boAmLqCqyhOKsEHQSoCHg2NgBMyIUjN3QguETn9ooBd7YS"
+      },
+      "detected_at": 1795605173,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "itphonk::tiki_taka"
+      ],
+      "release_key": "spotify:album:1cmEUAJJ5hXDFWGVifTzbu",
+      "promo_card_id": "1a1f80f2acf07e23:ANGjdJ_x74s-dCxj0bH7hE8R8CMAgPgl-w4ErsbTlnqJXDGqapY9-PmP_SbHWLHGS-9ffkDjqFqB8acxsYYtj1XHHk6cuLABKTcOdoHvZcBBMH3FNXgnshhixPEIFGK6BGfRJ2_I7JDK6CETNLeUm6uFxNqDlh6jP9lIqLFaUvEee38aFCyuPipHVavzPSsS6Le-PjWbclDqASo3s3d7LxJP0cE6mqf-jVTVC57N4Si0Tey2KuEOSLgF2U6dnMOBCIO8nDBxWgZkGnfUcGk_Do0Q0y44BW4JebzrRReswmdiIhkVpcqyOgaakxmKJ5T00Ep1rGHCuanvJG9q6b0mIsxM5Vn6irM1h1tol8boAmLqCqyhOKsEHQSoCHg2NgBMyIUjN3QguETn9ooBd7YS"
+    },
+    "spotify:album:6GmjVTdGkNCnyP1ziQaVfS": {
+      "title": "BORSELLO FAKE",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/6GmjVTdGkNCnyP1ziQaVfS",
+      "track_count": 2,
+      "stores": [
+        "amazon",
+        "spotify",
+        "apple_music"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a21caae3590b9aa",
+        "filename": "distrokid_promocard_BORSELLO_FAKE.jpg",
+        "attachment_id": "ANGjdJ9Y7zvIr_PVPvZszoiAT-CjRppIXmLdJ60PQPteO5-a84RHk-vF0mfQV7c09bcKdpmtBqGAZ_sO2SoVS9e0gkjUF-Qj-gjBR_2--K2v_oAN5P2Q0b1K6DUxGxthIuMghFSA-1U33SHawFtBL5WIQ-ASXlW2Exre-qSnw_SbYK4nynB4XZfm33HQJetMZzSRKXQKZvyPlIzrO_fxS445YwJHYVL59Zuvc8LL2m0Qb_X_QRrr1_MntS0DubKzLElQX6fxVOlPskTucwG_0nZs92KC0P1PxAHmgcVN8aLhVauo3_uuzFb3LguJl4JBh_BT5BR5A8IE_ltxgKVa_P23OD-GA3FdhmxEuXcpId7dQT9dj_Sc04Pk8NERwHrxScaQMTarmUvb-Cx9Ec5x",
+        "promo_card_id": "1a21caae3590b9aa:ANGjdJ9Y7zvIr_PVPvZszoiAT-CjRppIXmLdJ60PQPteO5-a84RHk-vF0mfQV7c09bcKdpmtBqGAZ_sO2SoVS9e0gkjUF-Qj-gjBR_2--K2v_oAN5P2Q0b1K6DUxGxthIuMghFSA-1U33SHawFtBL5WIQ-ASXlW2Exre-qSnw_SbYK4nynB4XZfm33HQJetMZzSRKXQKZvyPlIzrO_fxS445YwJHYVL59Zuvc8LL2m0Qb_X_QRrr1_MntS0DubKzLElQX6fxVOlPskTucwG_0nZs92KC0P1PxAHmgcVN8aLhVauo3_uuzFb3LguJl4JBh_BT5BR5A8IE_ltxgKVa_P23OD-GA3FdhmxEuXcpId7dQT9dj_Sc04Pk8NERwHrxScaQMTarmUvb-Cx9Ec5x"
+      },
+      "detected_at": 1795758965,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": true,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "spim::borsello_fake"
+      ],
+      "release_key": "spotify:album:6GmjVTdGkNCnyP1ziQaVfS",
+      "promo_card_id": "1a21caae3590b9aa:ANGjdJ9Y7zvIr_PVPvZszoiAT-CjRppIXmLdJ60PQPteO5-a84RHk-vF0mfQV7c09bcKdpmtBqGAZ_sO2SoVS9e0gkjUF-Qj-gjBR_2--K2v_oAN5P2Q0b1K6DUxGxthIuMghFSA-1U33SHawFtBL5WIQ-ASXlW2Exre-qSnw_SbYK4nynB4XZfm33HQJetMZzSRKXQKZvyPlIzrO_fxS445YwJHYVL59Zuvc8LL2m0Qb_X_QRrr1_MntS0DubKzLElQX6fxVOlPskTucwG_0nZs92KC0P1PxAHmgcVN8aLhVauo3_uuzFb3LguJl4JBh_BT5BR5A8IE_ltxgKVa_P23OD-GA3FdhmxEuXcpId7dQT9dj_Sc04Pk8NERwHrxScaQMTarmUvb-Cx9Ec5x"
+    },
+    "spotify:album:5RCE2ZjRWXVtIiMUJbt5vF": {
+      "title": "Just a chill guy",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/5RCE2ZjRWXVtIiMUJbt5vF",
+      "track_count": 1,
+      "stores": [
+        "amazon",
+        "spotify",
+        "apple_music"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a21beb86c0cb5a3",
+        "filename": "distrokid_promocard_Just_a_chill_guy.jpg",
+        "attachment_id": "ANGjdJ8SWwkG_oKrUx3QjzNKFN3VbOaRf02G4YLlV59GfTJ2zmSOpvFNRo8-UQpAl_AdgsHsjovADw82-ryVukLYCLHunqvHLKNR7PHhQGFyvJxMNAfrs1vovm5rTQ6HlHvOs8xuetYlQVpBiwz8JLsNW9yMFs3L47wBtCkk7eTYAanas2bB4E_581wLdQzNdcawT9RznbFeZPbZuyBEGjDA2DnonANlMfdk_tXvVoISehk0uEqQUzGMOj0qQkN1HAkseb1Ff0z7Hx8YMhzQAYKxMC00mjtDOfvMw-ZfciUT74fqJm-ZBIkTIrIxxNU0Wq5AD7hlLcx8RPLbi60ClsDSFuIiTNQP_Ic3Mu4xW0IcqH196jOx_H8ySEYsx7g9LFlftUnKqvEziL2f78Fi",
+        "promo_card_id": "1a21beb86c0cb5a3:ANGjdJ8SWwkG_oKrUx3QjzNKFN3VbOaRf02G4YLlV59GfTJ2zmSOpvFNRo8-UQpAl_AdgsHsjovADw82-ryVukLYCLHunqvHLKNR7PHhQGFyvJxMNAfrs1vovm5rTQ6HlHvOs8xuetYlQVpBiwz8JLsNW9yMFs3L47wBtCkk7eTYAanas2bB4E_581wLdQzNdcawT9RznbFeZPbZuyBEGjDA2DnonANlMfdk_tXvVoISehk0uEqQUzGMOj0qQkN1HAkseb1Ff0z7Hx8YMhzQAYKxMC00mjtDOfvMw-ZfciUT74fqJm-ZBIkTIrIxxNU0Wq5AD7hlLcx8RPLbi60ClsDSFuIiTNQP_Ic3Mu4xW0IcqH196jOx_H8ySEYsx7g9LFlftUnKqvEziL2f78Fi"
+      },
+      "detected_at": 1795758965,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "itphonk::just_a_chill_guy"
+      ],
+      "release_key": "spotify:album:5RCE2ZjRWXVtIiMUJbt5vF",
+      "promo_card_id": "1a21beb86c0cb5a3:ANGjdJ8SWwkG_oKrUx3QjzNKFN3VbOaRf02G4YLlV59GfTJ2zmSOpvFNRo8-UQpAl_AdgsHsjovADw82-ryVukLYCLHunqvHLKNR7PHhQGFyvJxMNAfrs1vovm5rTQ6HlHvOs8xuetYlQVpBiwz8JLsNW9yMFs3L47wBtCkk7eTYAanas2bB4E_581wLdQzNdcawT9RznbFeZPbZuyBEGjDA2DnonANlMfdk_tXvVoISehk0uEqQUzGMOj0qQkN1HAkseb1Ff0z7Hx8YMhzQAYKxMC00mjtDOfvMw-ZfciUT74fqJm-ZBIkTIrIxxNU0Wq5AD7hlLcx8RPLbi60ClsDSFuIiTNQP_Ic3Mu4xW0IcqH196jOx_H8ySEYsx7g9LFlftUnKqvEziL2f78Fi"
+    },
+    "spotify:album:6nwsA3ubVo4QJQ0c3fRnJi": {
+      "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/6nwsA3ubVo4QJQ0c3fRnJi",
+      "track_count": 1,
+      "stores": [
+        "spotify",
+        "itunes",
+        "apple_music",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a22b1c12ef8f1b7",
+        "filename": "distrokid_promocard_WE_ARE_BROTHERS_IN_A_PERFECT_WORLD_%28FUNK%29.jpg",
+        "attachment_id": "ANGjdJ-V2oOU0WgnbdGnvLYpxVkpcmvogGwWktvDAb16T8yRrhFzRxbJP-_Tt4ukoUKgPOhgroWzoXYh2WurDhAboJ3Wq34lKKSLJLe8IpcYImVzp3WIt2VFL1BL0haFysvzm1OV_qDg5SMwIys6Z9zx-E4gPtuUYd4pkuCRG236KBCEIBngT3WB4HKDJcSvisVKyNja10vBxinklIVUsUjr0UpZr1VwWMoR14vuma7R9SoP0ZD_LYWi0FOE-HfrYHb5MhWhyCFG2t42IidXMUrsmMwH7DroIxf8acqX7JqDrezDEiobybFPABVGCiwBL04qyBc-ZZ2v5UFjd8eAQZ9FyjpFGCOO022GK1FM-3eI8jNXpIVCFB_DblZ-GBP0g5DVD4-UofaE41ZbMPj2",
+        "promo_card_id": "1a22b1c12ef8f1b7:ANGjdJ-V2oOU0WgnbdGnvLYpxVkpcmvogGwWktvDAb16T8yRrhFzRxbJP-_Tt4ukoUKgPOhgroWzoXYh2WurDhAboJ3Wq34lKKSLJLe8IpcYImVzp3WIt2VFL1BL0haFysvzm1OV_qDg5SMwIys6Z9zx-E4gPtuUYd4pkuCRG236KBCEIBngT3WB4HKDJcSvisVKyNja10vBxinklIVUsUjr0UpZr1VwWMoR14vuma7R9SoP0ZD_LYWi0FOE-HfrYHb5MhWhyCFG2t42IidXMUrsmMwH7DroIxf8acqX7JqDrezDEiobybFPABVGCiwBL04qyBc-ZZ2v5UFjd8eAQZ9FyjpFGCOO022GK1FM-3eI8jNXpIVCFB_DblZ-GBP0g5DVD4-UofaE41ZbMPj2"
+      },
+      "detected_at": 1796068890,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "itphonk::we_are_brothers_in_a_perfect_world_funk"
+      ],
+      "release_key": "spotify:album:6nwsA3ubVo4QJQ0c3fRnJi",
+      "promo_card_id": "1a22b1c12ef8f1b7:ANGjdJ-V2oOU0WgnbdGnvLYpxVkpcmvogGwWktvDAb16T8yRrhFzRxbJP-_Tt4ukoUKgPOhgroWzoXYh2WurDhAboJ3Wq34lKKSLJLe8IpcYImVzp3WIt2VFL1BL0haFysvzm1OV_qDg5SMwIys6Z9zx-E4gPtuUYd4pkuCRG236KBCEIBngT3WB4HKDJcSvisVKyNja10vBxinklIVUsUjr0UpZr1VwWMoR14vuma7R9SoP0ZD_LYWi0FOE-HfrYHb5MhWhyCFG2t42IidXMUrsmMwH7DroIxf8acqX7JqDrezDEiobybFPABVGCiwBL04qyBc-ZZ2v5UFjd8eAQZ9FyjpFGCOO022GK1FM-3eI8jNXpIVCFB_DblZ-GBP0g5DVD4-UofaE41ZbMPj2"
+    },
+    "spotify:album:3JXAVNUfo40UJJScugX9lB": {
+      "title": "APPELSÍNUGUL (40 m&#47;s DROP)",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/3JXAVNUfo40UJJScugX9lB",
+      "track_count": 1,
+      "stores": [
+        "spotify",
+        "itunes",
+        "apple_music",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a230506a3418131",
+        "filename": "distrokid_promocard_APPELS%C3%8DNUGUL_%2840_m%26%2347%3Bs_DROP%29.jpg",
+        "attachment_id": "ANGjdJ-sRTzrceiShb43augbJ7h_QxbcD5WNa7mX3yYW48Uui5dNJUhIAYaDOYKdc1EbBL0bKdA3quuzjMZP0lUTCtaACDXIa11S35DLtUPujsb-bTQAVPO-HvTOKlj1sXP7uvSmytxmclGUB9dqd0dw7aA5WWE07JVi7RldQbgvZLJWL_WuVP9HMwEILQh2HPLa7lx6pHTWshPv8H-DeVACxllJIOoOBG6ibiRblYJ4HCDck8A-eeEId4NPCu7DsICGob3klR9JZ6s6ANY8Hk17hYADbJUk_4GFqjIhb-wOngePKl7zlePZDOy7hI2TyLFgbYqOxHoYgoSQ4-cP7Xd9V0_OOjNSaN5K-s1ZkVpHQi44wbIXmfXQDZ4UQ9A7PkD9iggd6jq2miVVBvp2",
+        "promo_card_id": "1a230506a3418131:ANGjdJ-sRTzrceiShb43augbJ7h_QxbcD5WNa7mX3yYW48Uui5dNJUhIAYaDOYKdc1EbBL0bKdA3quuzjMZP0lUTCtaACDXIa11S35DLtUPujsb-bTQAVPO-HvTOKlj1sXP7uvSmytxmclGUB9dqd0dw7aA5WWE07JVi7RldQbgvZLJWL_WuVP9HMwEILQh2HPLa7lx6pHTWshPv8H-DeVACxllJIOoOBG6ibiRblYJ4HCDck8A-eeEId4NPCu7DsICGob3klR9JZ6s6ANY8Hk17hYADbJUk_4GFqjIhb-wOngePKl7zlePZDOy7hI2TyLFgbYqOxHoYgoSQ4-cP7Xd9V0_OOjNSaN5K-s1ZkVpHQi44wbIXmfXQDZ4UQ9A7PkD9iggd6jq2miVVBvp2"
+      },
+      "detected_at": 1796156761,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": true,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "spim::appelsinugul_40_m_47_s_drop"
+      ],
+      "release_key": "spotify:album:3JXAVNUfo40UJJScugX9lB",
+      "promo_card_id": "1a230506a3418131:ANGjdJ-sRTzrceiShb43augbJ7h_QxbcD5WNa7mX3yYW48Uui5dNJUhIAYaDOYKdc1EbBL0bKdA3quuzjMZP0lUTCtaACDXIa11S35DLtUPujsb-bTQAVPO-HvTOKlj1sXP7uvSmytxmclGUB9dqd0dw7aA5WWE07JVi7RldQbgvZLJWL_WuVP9HMwEILQh2HPLa7lx6pHTWshPv8H-DeVACxllJIOoOBG6ibiRblYJ4HCDck8A-eeEId4NPCu7DsICGob3klR9JZ6s6ANY8Hk17hYADbJUk_4GFqjIhb-wOngePKl7zlePZDOy7hI2TyLFgbYqOxHoYgoSQ4-cP7Xd9V0_OOjNSaN5K-s1ZkVpHQi44wbIXmfXQDZ4UQ9A7PkD9iggd6jq2miVVBvp2"
+    },
+    "spotify:album:0skEIw1ig1OlImBsuzSRto": {
+      "title": "Palm Coast Drift",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/0skEIw1ig1OlImBsuzSRto",
+      "track_count": 1,
+      "stores": [
+        "amazon",
+        "spotify",
+        "itunes",
+        "apple_music"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a2357e1701319a5",
+        "filename": "distrokid_promocard_Palm_Coast_Drift.jpg",
+        "attachment_id": "ANGjdJ9XhnlrmTOv-Gh2thOGNcG5UeMmQXXwXsNYYoxszk8K5Of-K2Nxnm2aBLiZBCJbdTZ8aD948I5zbvqLyqW7GWkKLJuuNrz2RWsnfoZc_vmb3PMQcYrzBYNR8t7wTDVG5IbeBGKsUyKeJG0AcpaIT9IvJmx4-wqHJNU_YlCDpO8Lj3O3QiHyWHyTurVyM8yacoStzjFVSZd8ij_PW84GFCMEWDJQRracfIvU1Twl_2VVSuuY_V98WWwyodV7vL7OauxkMdYi_CxQouQJS-w8Yxi9SrrJHUViU4o0lSbnyNE4Cp5lmxZFTWKkk2YufTGwDGf6wx5H1HF4RUSY5lNffigsqjg9TJ3_ONm_L3Vz6t17Rv4pNuu1mCBSanbN6aKmKYYNsZvidItG1kcg",
+        "promo_card_id": "1a2357e1701319a5:ANGjdJ9XhnlrmTOv-Gh2thOGNcG5UeMmQXXwXsNYYoxszk8K5Of-K2Nxnm2aBLiZBCJbdTZ8aD948I5zbvqLyqW7GWkKLJuuNrz2RWsnfoZc_vmb3PMQcYrzBYNR8t7wTDVG5IbeBGKsUyKeJG0AcpaIT9IvJmx4-wqHJNU_YlCDpO8Lj3O3QiHyWHyTurVyM8yacoStzjFVSZd8ij_PW84GFCMEWDJQRracfIvU1Twl_2VVSuuY_V98WWwyodV7vL7OauxkMdYi_CxQouQJS-w8Yxi9SrrJHUViU4o0lSbnyNE4Cp5lmxZFTWKkk2YufTGwDGf6wx5H1HF4RUSY5lNffigsqjg9TJ3_ONm_L3Vz6t17Rv4pNuu1mCBSanbN6aKmKYYNsZvidItG1kcg"
+      },
+      "detected_at": 1796184607,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": true,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "spim::palm_coast_drift"
+      ],
+      "release_key": "spotify:album:0skEIw1ig1OlImBsuzSRto",
+      "promo_card_id": "1a2357e1701319a5:ANGjdJ9XhnlrmTOv-Gh2thOGNcG5UeMmQXXwXsNYYoxszk8K5Of-K2Nxnm2aBLiZBCJbdTZ8aD948I5zbvqLyqW7GWkKLJuuNrz2RWsnfoZc_vmb3PMQcYrzBYNR8t7wTDVG5IbeBGKsUyKeJG0AcpaIT9IvJmx4-wqHJNU_YlCDpO8Lj3O3QiHyWHyTurVyM8yacoStzjFVSZd8ij_PW84GFCMEWDJQRracfIvU1Twl_2VVSuuY_V98WWwyodV7vL7OauxkMdYi_CxQouQJS-w8Yxi9SrrJHUViU4o0lSbnyNE4Cp5lmxZFTWKkk2YufTGwDGf6wx5H1HF4RUSY5lNffigsqjg9TJ3_ONm_L3Vz6t17Rv4pNuu1mCBSanbN6aKmKYYNsZvidItG1kcg"
+    },
+    "spotify:album:2qZjzePaptaLwhPNR5AOGe": {
+      "title": "FLYTTE TIL SVEITS (LUGANO DRIFT)",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
+      "track_count": 1,
+      "stores": [
+        "spotify",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a2400e3aa14bc4d",
+        "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
+        "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3",
+        "promo_card_id": "1a2400e3aa14bc4d:ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
+      },
+      "detected_at": 1796372630,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "spim::flytte_til_sveits_lugano_drift"
+      ],
+      "release_key": "spotify:album:2qZjzePaptaLwhPNR5AOGe",
+      "promo_card_id": "1a2400e3aa14bc4d:ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
+    },
+    "spotify:album:3tPwywqNS1iOnmrBBjdGa1": {
+      "title": "Giri Giri Shachiku",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
+      "track_count": 1,
+      "stores": [
+        "spotify",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a23fdb57c2307d5",
+        "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
+        "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT",
+        "promo_card_id": "1a23fdb57c2307d5:ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
+      },
+      "detected_at": 1796372630,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": false,
+        "curators_proposed": true
+      },
+      "alias_keys": [
+        "itphonk::giri_giri_shachiku"
+      ],
+      "release_key": "spotify:album:3tPwywqNS1iOnmrBBjdGa1",
+      "promo_card_id": "1a23fdb57c2307d5:ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
     }
   },
-  "itphonk::10_lei_barosanel_pe_bord": {
-    "title": "10 Lei Barosănel pe Bord",
-    "artist": "ItPhonk",
-    "spotify_url": "https://open.spotify.com/album/4LC95s5ShgOCIeN8Uzxrhx",
-    "track_count": 1,
-    "stores": [
-      "apple_music",
-      "itunes",
-      "spotify",
-      "amazon"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a201e8332c84e49",
-      "filename": "distrokid_promocard_10_Lei_Baros%C4%83nel_pe_Bord.jpg",
-      "attachment_id": "ANGjdJ8zT9BoZaoD-KAEGZhleBoXrLqgr0Vx5TS_N9jL2A-w9oGEVhEpwoRFfJw8Gdoc9LuE31aQI93fNZNvQj9VOKQGRYY-8cRZhUNnSwqSviLZWT0tEvl7-2C7lnVuQKcdQqnGeDfxlzDpGEaHm_kVI_3q8sf1G7JxXJALpOe2BTj5H-0YkegDpfMQEKKfz33VLxm9vif4zPwnMTVnNvAc1Lq7cg20XpBtRKzNDQ5DuQN6hoLb-MLlIyXAHtl6fz8n5F0yxkjrU82siZM2ywRK_qaBUYCKIQWdUuP4_LWf3lLPLD6s0VbtNK3MI3TTVaFIschmEams99HC71hSrbdOFGapignBlG4lopFLOuirODoPvadySnS7l20vAFTHJNDXjLWt3sp-PH8puUL9"
-    },
-    "detected_at": 1795605173,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "spim::meme_fever": {
-    "title": "Meme Fever",
-    "artist": "spim ai project",
-    "spotify_url": "",
-    "track_count": 4,
-    "stores": [
-      "amazon"
-    ],
-    "promo_card": null,
-    "detected_at": 1795626067,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": false
-    }
-  },
-  "spim::mamadou_mama_doux": {
-    "title": "Mamadou Mama-doux",
-    "artist": "spim ai project",
-    "spotify_url": "https://open.spotify.com/album/0bEy5qsvCdk1hSk4EUWuY5",
-    "track_count": 3,
-    "stores": [
-      "amazon",
-      "itunes",
-      "spotify"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a1f9414a4c23568",
-      "filename": "distrokid_promocard_Mamadou_Mama-doux.jpg",
-      "attachment_id": "ANGjdJ8NzoOzxUaXUVnVWvP8vjlBCDHu7lp76djCY66I-bIOq-EfJAydMPuGMpWn_iZ2s0kn6ByMEuDAryM1L-_E7GzUf-En5htd5tnKxKqwi5UZgvA4YGVj-qoFNPr5c6uGpMQCY3TRkju_YqNeD-Pg4xOjhc34ZL_CRIvOCOFXe8MBAdLB_2LcuTb_k8MXWCTojf9Lo7vNx1akHzw9GZ9-mjPRSjPop_Ea-inrPRuWghFuU2bAesHCdvtwnF7qkx9Act1UwO2c7tUc-xK3JayyW93e2gbMSE6FlJnNkYJBppUIYGFxQdyeycJu-J_qY3pZJAUDOntWyDXXNSKoqJmYdHycFCG9gxJMBlbYEU8dfByKFfHpB-yt0xPDWeD03KW-woxlxpA4QL0t8WUU"
-    },
-    "detected_at": 1795605173,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "itphonk::cowboy_boots_808s_honky_tonk_drift": {
-    "title": "Cowboy Boots (808s Honky Tonk Drift)",
-    "artist": "ItPhonk",
-    "spotify_url": "https://open.spotify.com/album/5TLZ7R7NmiJRgkTLt5woa4",
-    "track_count": 1,
-    "stores": [
-      "apple_music",
-      "spotify"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a1f851e85e5d204",
-      "filename": "distrokid_promocard_Cowboy_Boots_%28808s_Honky_Tonk_Drift%29.jpg",
-      "attachment_id": "ANGjdJ-j6F2-2m3G8OCk9Hb0x9wbggAz-ngvp9srizwW9IYroNoHSi5hOiblmDTx2qwztCSAYvTdXsCRk6OrqcSEUD0mvRQO8lHsk_H6950xHFErUiq71btSM6Iv5cHLci7BKuHaU0ro7Ds7nqZeJ9xnuEahfdo5R9RUc9nDWFFp-4x-KQbMachJm_L0Srnqx1k5p3mXu2HaLLIll2ULpqh5Il_UySZ46YdsblrmRJPvBn9K17vHkZYvJ2U4LyaIQRatWESa6HorcStmbTZYBFUePvYLOQyFTJkTYlG3fz5a32Gaaolw5_2ZvEk6b4wcPKiGsXDE2rj9lMAHhfDLdiT9AptDIbOaZ3V0HBhBEpeoLAhBdwaBtrl1PEbZzW9Ml4avdxvKRQ9n2SmNV-ll"
-    },
-    "detected_at": 1795605173,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "itphonk::tiki_taka": {
-    "title": "Tiki Taka",
-    "artist": "ItPhonk",
-    "spotify_url": "https://open.spotify.com/album/1cmEUAJJ5hXDFWGVifTzbu",
-    "track_count": 4,
-    "stores": [
-      "apple_music",
-      "itunes",
-      "spotify"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a1f80f2acf07e23",
-      "filename": "distrokid_promocard_Tiki_Taka.jpg",
-      "attachment_id": "ANGjdJ_x74s-dCxj0bH7hE8R8CMAgPgl-w4ErsbTlnqJXDGqapY9-PmP_SbHWLHGS-9ffkDjqFqB8acxsYYtj1XHHk6cuLABKTcOdoHvZcBBMH3FNXgnshhixPEIFGK6BGfRJ2_I7JDK6CETNLeUm6uFxNqDlh6jP9lIqLFaUvEee38aFCyuPipHVavzPSsS6Le-PjWbclDqASo3s3d7LxJP0cE6mqf-jVTVC57N4Si0Tey2KuEOSLgF2U6dnMOBCIO8nDBxWgZkGnfUcGk_Do0Q0y44BW4JebzrRReswmdiIhkVpcqyOgaakxmKJ5T00Ep1rGHCuanvJG9q6b0mIsxM5Vn6irM1h1tol8boAmLqCqyhOKsEHQSoCHg2NgBMyIUjN3QguETn9ooBd7YS"
-    },
-    "detected_at": 1795605173,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "spim::borsello_fake": {
-    "title": "BORSELLO FAKE",
-    "artist": "spim ai project",
-    "spotify_url": "https://open.spotify.com/album/6GmjVTdGkNCnyP1ziQaVfS",
-    "track_count": 2,
-    "stores": [
-      "amazon",
-      "spotify",
-      "apple_music"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a21caae3590b9aa",
-      "filename": "distrokid_promocard_BORSELLO_FAKE.jpg",
-      "attachment_id": "ANGjdJ9Y7zvIr_PVPvZszoiAT-CjRppIXmLdJ60PQPteO5-a84RHk-vF0mfQV7c09bcKdpmtBqGAZ_sO2SoVS9e0gkjUF-Qj-gjBR_2--K2v_oAN5P2Q0b1K6DUxGxthIuMghFSA-1U33SHawFtBL5WIQ-ASXlW2Exre-qSnw_SbYK4nynB4XZfm33HQJetMZzSRKXQKZvyPlIzrO_fxS445YwJHYVL59Zuvc8LL2m0Qb_X_QRrr1_MntS0DubKzLElQX6fxVOlPskTucwG_0nZs92KC0P1PxAHmgcVN8aLhVauo3_uuzFb3LguJl4JBh_BT5BR5A8IE_ltxgKVa_P23OD-GA3FdhmxEuXcpId7dQT9dj_Sc04Pk8NERwHrxScaQMTarmUvb-Cx9Ec5x"
-    },
-    "detected_at": 1795758965,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": true,
-      "curators_proposed": true
-    }
-  },
-  "itphonk::just_a_chill_guy": {
-    "title": "Just a chill guy",
-    "artist": "ItPhonk",
-    "spotify_url": "https://open.spotify.com/album/5RCE2ZjRWXVtIiMUJbt5vF",
-    "track_count": 1,
-    "stores": [
-      "amazon",
-      "spotify",
-      "apple_music"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a21beb86c0cb5a3",
-      "filename": "distrokid_promocard_Just_a_chill_guy.jpg",
-      "attachment_id": "ANGjdJ8SWwkG_oKrUx3QjzNKFN3VbOaRf02G4YLlV59GfTJ2zmSOpvFNRo8-UQpAl_AdgsHsjovADw82-ryVukLYCLHunqvHLKNR7PHhQGFyvJxMNAfrs1vovm5rTQ6HlHvOs8xuetYlQVpBiwz8JLsNW9yMFs3L47wBtCkk7eTYAanas2bB4E_581wLdQzNdcawT9RznbFeZPbZuyBEGjDA2DnonANlMfdk_tXvVoISehk0uEqQUzGMOj0qQkN1HAkseb1Ff0z7Hx8YMhzQAYKxMC00mjtDOfvMw-ZfciUT74fqJm-ZBIkTIrIxxNU0Wq5AD7hlLcx8RPLbi60ClsDSFuIiTNQP_Ic3Mu4xW0IcqH196jOx_H8ySEYsx7g9LFlftUnKqvEziL2f78Fi"
-    },
-    "detected_at": 1795758965,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "itphonk::we_are_brothers_in_a_perfect_world_funk": {
-    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
-    "artist": "ItPhonk",
-    "spotify_url": "https://open.spotify.com/album/6nwsA3ubVo4QJQ0c3fRnJi",
-    "track_count": 1,
-    "stores": [
-      "spotify",
-      "itunes",
-      "apple_music",
-      "amazon"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a22b1c12ef8f1b7",
-      "filename": "distrokid_promocard_WE_ARE_BROTHERS_IN_A_PERFECT_WORLD_%28FUNK%29.jpg",
-      "attachment_id": "ANGjdJ-V2oOU0WgnbdGnvLYpxVkpcmvogGwWktvDAb16T8yRrhFzRxbJP-_Tt4ukoUKgPOhgroWzoXYh2WurDhAboJ3Wq34lKKSLJLe8IpcYImVzp3WIt2VFL1BL0haFysvzm1OV_qDg5SMwIys6Z9zx-E4gPtuUYd4pkuCRG236KBCEIBngT3WB4HKDJcSvisVKyNja10vBxinklIVUsUjr0UpZr1VwWMoR14vuma7R9SoP0ZD_LYWi0FOE-HfrYHb5MhWhyCFG2t42IidXMUrsmMwH7DroIxf8acqX7JqDrezDEiobybFPABVGCiwBL04qyBc-ZZ2v5UFjd8eAQZ9FyjpFGCOO022GK1FM-3eI8jNXpIVCFB_DblZ-GBP0g5DVD4-UofaE41ZbMPj2"
-    },
-    "detected_at": 1796068890,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "spim::appelsinugul_40_m_47_s_drop": {
-    "title": "APPELSÍNUGUL (40 m&#47;s DROP)",
-    "artist": "spim ai project",
-    "spotify_url": "https://open.spotify.com/album/3JXAVNUfo40UJJScugX9lB",
-    "track_count": 1,
-    "stores": [
-      "spotify",
-      "itunes",
-      "apple_music",
-      "amazon"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a230506a3418131",
-      "filename": "distrokid_promocard_APPELS%C3%8DNUGUL_%2840_m%26%2347%3Bs_DROP%29.jpg",
-      "attachment_id": "ANGjdJ-sRTzrceiShb43augbJ7h_QxbcD5WNa7mX3yYW48Uui5dNJUhIAYaDOYKdc1EbBL0bKdA3quuzjMZP0lUTCtaACDXIa11S35DLtUPujsb-bTQAVPO-HvTOKlj1sXP7uvSmytxmclGUB9dqd0dw7aA5WWE07JVi7RldQbgvZLJWL_WuVP9HMwEILQh2HPLa7lx6pHTWshPv8H-DeVACxllJIOoOBG6ibiRblYJ4HCDck8A-eeEId4NPCu7DsICGob3klR9JZ6s6ANY8Hk17hYADbJUk_4GFqjIhb-wOngePKl7zlePZDOy7hI2TyLFgbYqOxHoYgoSQ4-cP7Xd9V0_OOjNSaN5K-s1ZkVpHQi44wbIXmfXQDZ4UQ9A7PkD9iggd6jq2miVVBvp2"
-    },
-    "detected_at": 1796156761,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": true,
-      "curators_proposed": true
-    }
-  },
-  "spim::palm_coast_drift": {
-    "title": "Palm Coast Drift",
-    "artist": "spim ai project",
-    "spotify_url": "https://open.spotify.com/album/0skEIw1ig1OlImBsuzSRto",
-    "track_count": 1,
-    "stores": [
-      "amazon",
-      "spotify",
-      "itunes",
-      "apple_music"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a2357e1701319a5",
-      "filename": "distrokid_promocard_Palm_Coast_Drift.jpg",
-      "attachment_id": "ANGjdJ9XhnlrmTOv-Gh2thOGNcG5UeMmQXXwXsNYYoxszk8K5Of-K2Nxnm2aBLiZBCJbdTZ8aD948I5zbvqLyqW7GWkKLJuuNrz2RWsnfoZc_vmb3PMQcYrzBYNR8t7wTDVG5IbeBGKsUyKeJG0AcpaIT9IvJmx4-wqHJNU_YlCDpO8Lj3O3QiHyWHyTurVyM8yacoStzjFVSZd8ij_PW84GFCMEWDJQRracfIvU1Twl_2VVSuuY_V98WWwyodV7vL7OauxkMdYi_CxQouQJS-w8Yxi9SrrJHUViU4o0lSbnyNE4Cp5lmxZFTWKkk2YufTGwDGf6wx5H1HF4RUSY5lNffigsqjg9TJ3_ONm_L3Vz6t17Rv4pNuu1mCBSanbN6aKmKYYNsZvidItG1kcg"
-    },
-    "detected_at": 1796184607,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": true,
-      "curators_proposed": true
-    }
-  },
-  "spim::flytte_til_sveits_lugano_drift": {
-    "title": "FLYTTE TIL SVEITS (LUGANO DRIFT)",
-    "artist": "spim ai project",
-    "spotify_url": "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe",
-    "track_count": 1,
-    "stores": [
-      "spotify",
-      "amazon"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a2400e3aa14bc4d",
-      "filename": "distrokid_promocard_FLYTTE_TIL_SVEITS_%28LUGANO_DRIFT%29.jpg",
-      "attachment_id": "ANGjdJ-cMKal7zmDdfNzPPG_dvdHOqcELAuyRYnJggWbzluBq8UVqMu2cnVSs4dtZO1_xvjc5wSuq2_35kj8CP-rswqcoSkebopL9aJxkzg6gNAVuTR4mwYdpO_gw5JHSiY4ATfrVbMZoM-z_gh2d4rSMjDO4Oycm-WybPZrQ3ayNtWiMmtyWWJ9lxnjAAEp1AcgLNEJfDrT-sAofmNeIsTH0NUIQcOrW_SiQjT4_Iw3RbV50bPd6VAM8JI7VhO7OucCejcIccEw995Irwo965V3-PLSMl0UqvcSToFrOnASAmigkC7i70EYwgFyWRVOw1ytoTb_19mR0LesTGuyEXnSNGo0XlSs4aeRgAJmljd_C2e7p8UXh0gifv_qRwYlwl26T8wxeWItzT7xwxo3"
-    },
-    "detected_at": 1796372630,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": false,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
-  },
-  "itphonk::giri_giri_shachiku": {
-    "title": "Giri Giri Shachiku",
-    "artist": "ItPhonk",
-    "spotify_url": "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1",
-    "track_count": 1,
-    "stores": [
-      "spotify",
-      "amazon"
-    ],
-    "promo_card": {
-      "account": "imerio91@gmail.com",
-      "message_id": "1a23fdb57c2307d5",
-      "filename": "distrokid_promocard_Giri_Giri_Shachiku.jpg",
-      "attachment_id": "ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
-    },
-    "detected_at": 1796372630,
-    "steps": {
-      "youtube_synced": false,
-      "buffer_instagram": true,
-      "buffer_threads": false,
-      "curators_proposed": true
-    }
+  "aliases": {
+    "spim::vaduz_vault": "spotify:album:6DfLLl57z0CcE0uDEDc2Ce",
+    "spim::vaduz_vault::6a64aaaf32": "spotify:album:6DfLLl57z0CcE0uDEDc2Ce",
+    "itphonk::10_lei_barosanel_pe_bord": "spotify:album:4LC95s5ShgOCIeN8Uzxrhx",
+    "itphonk::10_lei_barosanel_pe_bord::7396a2d744": "spotify:album:4LC95s5ShgOCIeN8Uzxrhx",
+    "spim::meme_fever": "spim::meme_fever::aa7cb6d98d",
+    "spim::meme_fever::aa7cb6d98d": "spim::meme_fever::aa7cb6d98d",
+    "spim::mamadou_mama_doux": "spotify:album:0bEy5qsvCdk1hSk4EUWuY5",
+    "spim::mamadou_mama_doux::77e7c421e3": "spotify:album:0bEy5qsvCdk1hSk4EUWuY5",
+    "itphonk::cowboy_boots_808s_honky_tonk_drift": "spotify:album:5TLZ7R7NmiJRgkTLt5woa4",
+    "itphonk::cowboy_boots_808s_honky_tonk_drift::be62b23b0a": "spotify:album:5TLZ7R7NmiJRgkTLt5woa4",
+    "itphonk::tiki_taka": "spotify:album:1cmEUAJJ5hXDFWGVifTzbu",
+    "itphonk::tiki_taka::2d002bf3c8": "spotify:album:1cmEUAJJ5hXDFWGVifTzbu",
+    "spim::borsello_fake": "spotify:album:6GmjVTdGkNCnyP1ziQaVfS",
+    "spim::borsello_fake::772fffff09": "spotify:album:6GmjVTdGkNCnyP1ziQaVfS",
+    "itphonk::just_a_chill_guy": "spotify:album:5RCE2ZjRWXVtIiMUJbt5vF",
+    "itphonk::just_a_chill_guy::c8881500ee": "spotify:album:5RCE2ZjRWXVtIiMUJbt5vF",
+    "itphonk::we_are_brothers_in_a_perfect_world_funk": "spotify:album:6nwsA3ubVo4QJQ0c3fRnJi",
+    "itphonk::we_are_brothers_in_a_perfect_world_funk::5bd51de419": "spotify:album:6nwsA3ubVo4QJQ0c3fRnJi",
+    "spim::appelsinugul_40_m_47_s_drop": "spotify:album:3JXAVNUfo40UJJScugX9lB",
+    "spim::appelsinugul_40_m_47_s_drop::94118f794a": "spotify:album:3JXAVNUfo40UJJScugX9lB",
+    "spim::palm_coast_drift": "spotify:album:0skEIw1ig1OlImBsuzSRto",
+    "spim::palm_coast_drift::198e74d56a": "spotify:album:0skEIw1ig1OlImBsuzSRto",
+    "spim::flytte_til_sveits_lugano_drift": "spotify:album:2qZjzePaptaLwhPNR5AOGe",
+    "spim::flytte_til_sveits_lugano_drift::59cc7391c4": "spotify:album:2qZjzePaptaLwhPNR5AOGe",
+    "itphonk::giri_giri_shachiku": "spotify:album:3tPwywqNS1iOnmrBBjdGa1",
+    "itphonk::giri_giri_shachiku::48e8cb5010": "spotify:album:3tPwywqNS1iOnmrBBjdGa1"
   }
 }
