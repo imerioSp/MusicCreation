@@ -59,3 +59,16 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
 - Gap YouTube: `YT_MIN_GAP_HOURS=6`, `YT_MAX_PER_DAY=3` (costante unica in `smart_scheduler.py`).
 - Auto-merge: solo `pr_merge_watcher.yml`.
 - Report: indicare esito, conteggi, "proposto" vs "applicato" e prossimo passo.
+
+## 9. Prompt inline (P1.11) - eccezioni documentate
+Registro canonico: `system_prompts.json` (system) + `user_prompts.json` (user) via `prompt_registry.py`. I prompt "di regola" devono stare nel registro. Eccezioni residue (verificate):
+
+| File | Prompt | Motivo eccezione |
+|---|---|---|
+| `optimize_prompts.py` | meta-prompt di ottimizzazione `prompts.json` (blocco regole+JSON dinamico) | Prompt di manutenzione offline con payload dati/JSON costruito a runtime; migrazione a registro richiede refactor dedicato del flusso di ottimizzazione. System/uso resta limitato a questo job. |
+| `optimize_gmail_prompts.py` | meta-prompt di ottimizzazione `gmail_prompts.json` | Come sopra: job offline con dati dinamici (decisioni utente/CRM) e contratto JSON; refactor dedicato. |
+| `yt_catalog_audit.py` | `meta_prompt` / prompt canale (payload dinamico) | User-payload dinamico (metriche/proposte reali). La system instruction e' gia' nel registro (`yt_catalog_audit.meta_optimize` / `yt_catalog_audit.channel_optimize`). |
+| `gmail_digest.py` | prompt confronto prezzi (payload dinamico) | User-payload dinamico con dati billing estratti. La system instruction e' gia' nel registro (`gmail_digest.billing_compare`). |
+| `free_ai_router.py` | `system_instruction` assemblata da parti runtime | Istruzione tecnica di routing costruita in base a provider/tool disponibili; non e' una regola di contenuto editoriale statica. |
+
+Verifica: nessun altro prompt "di regola" statico fuori registro senza eccezione (scan su `system_instruction=` e prompt inline). I payload dinamici sopra hanno system instruction a registro o natura tecnica documentata.
