@@ -1025,17 +1025,26 @@ def handle_extra_command(text, chat_id, ctx):
         return True
 
 
-    # Drive Social Audit: verifica file su Drive per TikTok / IG Reels / YT Short
+    # Drive Social: audit delle cartelle Drive; con "publish" pubblica le proposte in attesa.
     if cmd in ("/drivesocial", "/socialdrive"):
-        ok, code = _gh_dispatch(owner, repo, "drive_social_audit.yml", gh_headers)
-        if ok:
+        wants_publish = arg.strip().lower() in ("publish", "pub", "go")
+        workflow_file = "drive_social_publish.yml" if wants_publish else "drive_social_audit.yml"
+        ok, code = _gh_dispatch(owner, repo, workflow_file, gh_headers)
+        if ok and wants_publish:
+            msg = (
+                "📣 <b>Pubblicazione Drive avviata!</b>\n"
+                "Pubblico le proposte in attesa, dando priorità ai video di traduzione "
+                "(TikTok, Instagram Reels, YouTube e YouTube Short)."
+            )
+        elif ok:
             msg = (
                 "📁 <b>Verifica Social da Drive avviata!</b>\n"
                 "Sto scansionando <code>suno_viral_agent</code> e <code>Suno_Viral_Agent</code> "
-                "per proporre i video pubblicabili su TikTok, Instagram Reels e YouTube Shorts."
+                "per proporre i video pubblicabili su TikTok, Instagram Reels, YouTube e YouTube Shorts."
+                "\n\nPer pubblicare le proposte in attesa: <code>/drivesocial publish</code>"
             )
         else:
-            msg = f"❌ Errore avvio <code>drive_social_audit.yml</code> (HTTP {code})."
+            msg = f"❌ Errore avvio <code>{workflow_file}</code> (HTTP {code})."
         tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return True
 

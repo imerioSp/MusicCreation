@@ -1,77 +1,60 @@
-"""Test per il mapping piattaforme in drive_social_audit."""
+"""Test per l'inclusione dei video YouTube e la priorità alle traduzioni nell'audit."""
 
 import unittest
-from unittest.mock import patch, MagicMock
+
+import drive_social_audit as dsa
+import notify_buffer as nb
 
 
-class TestDriveSocialAuditPlatformMap(unittest.TestCase):
-    """Test per la formattazione delle piattaforme nel messaggio di audit."""
+class TestDriveSocialAuditYouTube(unittest.TestCase):
+    def test_full_youtube_video_is_eligible_only_as_youtube(self):
+        candidate = {
+            "dedup_key": "k",
+            "artist": "spim ai project",
+            "video_kind": "youtube_full",
+            "youtube_video_remote_path": "gdrive:root/folder/video_16x9.mp4",
+        }
+        eligible = dsa.check_platform_availability(candidate, {}, {"spim": set()}, {"spim"})
+        self.assertEqual(eligible, ["youtube"])
 
-    @patch("drive_social_audit.load_drive_proposals")
-    @patch("drive_social_audit.save_drive_proposal_incremental")
-    @patch("drive_social_audit._get_drive_service")
-    @patch("drive_social_audit._list_drive_files")
-    def test_platform_map_includes_youtube_short(
-        self,
-        mock_list_files,
-        mock_get_service,
-        mock_save,
-        mock_load,
-    ):
-        """Verifica che youtube_short sia mappato correttamente nel messaggio."""
-        from drive_social_audit import run_audit
+    def test_vertical_short_is_eligible_as_youtube_short(self):
+        candidate = {
+            "dedup_key": "k",
+            "artist": "spim ai project",
+            "video_kind": "short",
+            "has_existing_yt_short": False,
+        }
+        eligible = dsa.check_platform_availability(candidate, {}, {"spim": set()}, {"spim"})
+        self.assertEqual(eligible, ["youtube_short"])
 
-        mock_get_service.return_value = MagicMock()
-        mock_list_files.return_value = [
-            {
-                "id": "file_1",
-                "name": "Test Video.mp4",
-                "mimeType": "video/mp4",
-                "parents": ["folder_id"],
-            }
+    def test_translation_folder_marks_candidate_and_prefers_full_video(self):
+        files = [
+            {"Name": "2026-12-01_traduzione_16x9.mp4", "ID": "file_full"},
         ]
-        mock_load.return_value = []
+        candidates = dsa.extract_candidates_from_folder(
+            "suno_viral_agent",
+            "spim ai project (Traduzioni)",
+            files,
+            read_text_fn=None,
+        )
 
-        # Mock per _analyze_video_for_platforms che restituisce youtube_short
-        with patch("drive_social_audit._analyze_video_for_platforms", return_value=["youtube_short"]):
-            proposals = run_audit(max_proposals=1)
+        self.assertEqual(len(candidates), 1)
+        candidate = candidates[0]
+        self.assertTrue(candidate["is_translation"])
+        self.assertEqual(candidate["video_kind"], "youtube_full")
+        self.assertEqual(candidate["youtube_video_name"], "2026-12-01_traduzione_16x9.mp4")
+        self.assertTrue(candidate["youtube_video_remote_path"].endswith("2026-12-01_traduzione_16x9.mp4"))
 
-        self.assertEqual(len(proposals), 1)
-        prop = proposals[0]
-        self.assertIn("YouTube Short", prop.get("platforms_str", ""))
-        self.assertEqual(prop["platforms"], ["youtube_short"])
-
-    @patch("drive_social_audit.load_drive_proposals")
-    @patch("drive_social_audit.save_drive_proposal_incremental")
-    @patch("drive_social_audit._get_drive_service")
-    @patch("drive_social_audit._list_drive_files")
-    def test_platform_map_fallback_unknown_platform(
-        self,
-        mock_list_files,
-        mock_get_service,
-        mock_save,
-        mock_load,
-    ):
-        """Verifica che piattaforme sconosciute usino il nome originale come fallback."""
-        from drive_social_audit import run_audit
-
-        mock_get_service.return_value = MagicMock()
-        mock_list_files.return_value = [
-            {
-                "id": "file_2",
-                "name": "Test Video.mp4",
-                "mimeType": "video/mp4",
-                "parents": ["folder_id"],
-            }
-        ]
-        mock_load.return_value = []
-
-        with patch("drive_social_audit._analyze_video_for_platforms", return_value=["unknown_platform"]):
-            proposals = run_audit(max_proposals=1)
-
-        self.assertEqual(len(proposals), 1)
-        prop = proposals[0]
-        self.assertIn("unknown_platform", prop.get("platforms_str", ""))
+    def test_find_drive_file_does_not_fall_back_to_full_video_as_short(self):
+        files = [{"Name": "brano_16x9.mp4", "ID": "file"}]
+        self.assertIsNone(
+            nb.find_drive_file(
+                files,
+                ("short_18s", "tiktok", "9x16", "short_clipb"),
+                (".mp4", ".mov"),
+                allow_fallback=False,
+            )
+        )
 
 
 if __name__ == "__main__":
