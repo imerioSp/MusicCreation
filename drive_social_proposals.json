@@ -530,7 +530,7 @@
     "youtube_video_remote_path": "gdrive:suno_viral_agent/2026-11-22_1655_stacca_stacca/stacca_stacca_youtube_16x9.mp4",
     "youtube_video_drive_id": "1BEgEDuvYO-YS32kTlHBVYUfXftnLU7CR",
     "is_translation": false,
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -541,7 +541,13 @@
     "suggested_social_label": "Lun 07/12 15:00 CET",
     "suggested_yt_at": "2026-12-07T14:00:00Z",
     "suggested_yt_label": "Lun 07/12 15:00 CET",
-    "created_at": "2026-12-05T21:17:32.291672+00:00"
+    "created_at": "2026-12-05T21:17:32.291672+00:00",
+    "last_outcomes": {
+      "instagram": "errore: link Drive non verificato (link Drive mancante)",
+      "tiktok": "errore: link Drive non verificato (link Drive mancante)",
+      "youtube": "errore: link Drive non verificato (link Drive mancante)",
+      "youtube_short": "errore: link Drive non verificato (link Drive mancante)"
+    }
   },
   {
     "id": "dsb4901d96b0",
