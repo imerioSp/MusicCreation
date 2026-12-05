@@ -1,0 +1,106 @@
+import io
+import os
+import unittest
+from contextlib import redirect_stdout
+from unittest.mock import MagicMock, patch
+
+from tests.support._test_env import install_test_env
+
+install_test_env()
+
+import youtube_auth
+
+
+class TestYoutubeAuth(unittest.TestCase):
+    def test_get_env_or_prompt_reads_env(self):
+        with patch.dict(os.environ, {"YT_CLIENT_ID": "cid"}, clear=False):
+            self.assertEqual(youtube_auth._get_env_or_prompt("YT_CLIENT_ID"), "cid")
+
+    def test_get_env_or_prompt_prompts_when_missing(self):
+        with patch.dict(os.environ, {"YT_CLIENT_ID": ""}, clear=False):
+            with patch("builtins.input", return_value="typed-id") as inp:
+                self.assertEqual(youtube_auth._get_env_or_prompt("YT_CLIENT_ID", secret=False), "typed-id")
+                inp.assert_called_once()
+
+    def test_get_env_or_prompt_uses_getpass_for_secret(self):
+        with patch.dict(os.environ, {"YT_CLIENT_SECRET": ""}, clear=False):
+            with patch("getpass.getpass", return_value="secret") as gp:
+                self.assertEqual(youtube_auth._get_env_or_prompt("YT_CLIENT_SECRET", secret=True), "secret")
+                gp.assert_called_once()
+
+    def test_build_client_config_desktop(self):
+        cfg = youtube_auth.build_client_config("id123", "sec456")
+        self.assertIn("installed", cfg)
+        installed = cfg["installed"]
+        self.assertEqual(installed["client_id"], "id123")
+        self.assertEqual(installed["client_secret"], "sec456")
+        self.assertEqual(installed["auth_uri"], "https://accounts.google.com/o/oauth2/auth")
+        self.assertEqual(installed["token_uri"], "https://oauth2.googleapis.com/token")
+        self.assertEqual(installed["redirect_uris"], ["http://localhost"])
+
+    def test_run_oauth_flow_returns_refresh_token(self):
+        fake_creds = MagicMock()
+        fake_creds.refresh_token = "rtok_abc"
+        fake_flow = MagicMock()
+        fake_flow.run_local_server.return_value = fake_creds
+
+        fake_flow_cls = MagicMock()
+        fake_flow_cls.from_client_config.return_value = fake_flow
+
+        fake_module = MagicMock()
+        fake_module.InstalledAppFlow = fake_flow_cls
+
+        fake_pkg = MagicMock()
+        with patch.dict("sys.modules", {"google_auth_oauthlib": fake_pkg, "google_auth_oauthlib.flow": fake_module}):
+            token = youtube_auth.run_oauth_flow("id123", "sec456")
+
+        self.assertEqual(token, "rtok_abc")
+        fake_flow_cls.from_client_config.assert_called_once()
+        args, kwargs = fake_flow_cls.from_client_config.call_args
+        self.assertEqual(args[0]["installed"]["client_id"], "id123")
+        self.assertEqual(args[0]["installed"]["client_secret"], "sec456")
+        passed_scopes = kwargs.get("scopes", args[1] if len(args) > 1 else None)
+        self.assertEqual(passed_scopes, youtube_auth.SCOPES)
+        fake_flow.run_local_server.assert_called_once_with(port=0, open_browser=False, prompt="consent")
+
+    def test_main_default_channel_itphonk(self):
+        buf = io.StringIO()
+        env = {"YT_CLIENT_ID": "id", "YT_CLIENT_SECRET": "sec"}
+        with patch.dict(os.environ, env, clear=False):
+            with patch.object(youtube_auth, "run_oauth_flow", return_value="tok123") as run:
+                with redirect_stdout(buf):
+                    rc = youtube_auth.main([])
+        self.assertEqual(rc, 0)
+        run.assert_called_once_with("id", "sec")
+        out = buf.getvalue()
+        self.assertIn("=== NUOVO REFRESH TOKEN ITPHONK ===", out)
+        self.assertIn("tok123", out)
+        self.assertNotIn("sec", out.replace("YT_CLIENT_SECRET", ""))
+
+    def test_main_channel_spim(self):
+        buf = io.StringIO()
+        env = {"YT_CLIENT_ID": "id", "YT_CLIENT_SECRET": "sec"}
+        with patch.dict(os.environ, env, clear=False):
+            with patch.object(youtube_auth, "run_oauth_flow", return_value="tok456") as run:
+                with redirect_stdout(buf):
+                    rc = youtube_auth.main(["--channel", "spim"])
+        self.assertEqual(rc, 0)
+        run.assert_called_once_with("id", "sec")
+        out = buf.getvalue()
+        self.assertIn("=== NUOVO REFRESH TOKEN SPIM ===", out)
+        self.assertIn("tok456", out)
+
+    def test_main_missing_creds_exits(self):
+        with patch.dict(os.environ, {"YT_CLIENT_ID": "", "YT_CLIENT_SECRET": ""}, clear=False):
+            with patch("builtins.input", return_value=""):
+                with patch("getpass.getpass", return_value=""):
+                    with self.assertRaises(SystemExit):
+                        youtube_auth.main([])
+
+    def test_scope_is_youtube_upload(self):
+        self.assertEqual(youtube_auth.SCOPES, ["https://www.googleapis.com/auth/youtube.upload"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
