@@ -135,6 +135,119 @@ def _publish_youtube_short(proposal: dict[str, Any]) -> str:
     return f"OK (https://youtube.com/shorts/{vid_id} • {publish_lbl})"
 
 
+def _publish_youtube_full(proposal: dict[str, Any]) -> str:
+    """Pubblica un video YouTube completo (16:9), senza tag Shorts."""
+    import main as mc_main
+
+    remote_path = str(
+        proposal.get("youtube_video_remote_path") or proposal.get("video_remote_path") or ""
+    )
+    video_name = str(proposal.get("youtube_video_name") or proposal.get("video_name") or "")
+    if not remote_path or not video_name:
+        return "errore: video YouTube non disponibile"
+
+    is_itphonk = "itphonk" in str(proposal.get("artist", "")).lower()
+    youtube, channel_label = mc_main._get_youtube_service(is_itphonk)
+    if youtube is None:
+        return f"credenziali YouTube mancanti ({channel_label})"
+
+    tz = smart_scheduler.resolve_timezone("Italian")
+    sched_analysis = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
+    existing_dt = sched_analysis.get("booked_datetimes") or sched_analysis.get("scheduled_datetimes") or []
+    publish_at, publish_lbl = smart_scheduler.compute_best_schedule(
+        platform="youtube",
+        artist=proposal.get("artist", "spim ai project"),
+        market="Italian",
+        booked_datetimes_utc=existing_dt,
+        min_gap_hours=24.0,
+    )
+    copies = proposal.get("copies") or {}
+    yt_title = str(copies.get("yt_title") or proposal["title"])[:95]
+    yt_desc = str(copies.get("yt_description") or f"{proposal['title']} — {proposal.get('artist', '')}")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        local_mp4 = Path(tmpdir) / Path(video_name).name
+        subprocess.run(
+            ["rclone", "copyto", remote_path, str(local_mp4)],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        vid_id = mc_main._upload_single_video(
+            youtube,
+            str(local_mp4),
+            yt_title,
+            yt_desc,
+            [proposal.get("artist", "spim ai project"), proposal["title"]],
+            privacy="private",
+            publish_at=publish_at,
+            contains_ai=True,
+            lang_code="it",
+            notify_subscribers=False,
+            enable_monetization=True,
+        )
+    return f"OK (https://youtube.com/watch?v={vid_id} • {publish_lbl})"
+
+
+def is_translation_video(proposal: dict[str, Any]) -> bool:
+    """True se la proposta e' un video di traduzione/adattamento."""
+    if proposal.get("is_translation"):
+        return True
+    blob = " ".join(
+        str(proposal.get(k) or "")
+        for k in ("folder", "title", "artist", "video_name", "youtube_video_name")
+    ).lower()
+    return any(marker in blob for marker in ("traduz", "translat", "adattamento"))
+
+
+def run_drive_social_apply(
+    *,
+    prioritize_translations: bool = True,
+    include_youtube: bool = True,
+) -> str:
+    """Pubblica le proposte Drive in attesa, con le traduzioni in testa."""
+    proposals = load_json_safe(PROPOSALS_FILE, [])
+    if not isinstance(proposals, list):
+        raise RuntimeError("drive_social_proposals.json non valido.")
+
+    pending = [
+        p for p in proposals if isinstance(p, dict) and str(p.get("status") or "") == "pending"
+    ]
+    if prioritize_translations:
+        pending.sort(key=lambda p: not is_translation_video(p))
+
+    published = 0
+    skipped = 0
+    errors: list[str] = []
+    for prop in pending:
+        eligible = set(prop.get("eligible_platforms") or [])
+        if not include_youtube:
+            eligible -= {"youtube", "youtube_short"}
+            if not eligible:
+                skipped += 1
+                continue
+            mode = "social"
+        else:
+            mode = "all"
+        try:
+            result = apply_proposal(str(prop["id"]), mode=mode)
+            if result.get("status") == "applied":
+                published += 1
+            else:
+                errors.append(str(prop.get("id")))
+        except Exception as exc:
+            errors.append(f"{prop.get('id')}: {exc}")
+
+    msg = (
+        f"📣 <b>Pubblicazione Drive completata:</b> {published} pubblicati"
+        f" • {skipped} saltati • {len(errors)} errori."
+    )
+    if errors:
+        msg += "\n" + "\n".join(f"❌ <code>{html.escape(e[:160])}</code>" for e in errors[:5])
+    return msg
+
+
 def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
     proposals = load_json_safe(PROPOSALS_FILE, [])
     if not isinstance(proposals, list):
@@ -158,6 +271,8 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
         chosen = eligible & {"tiktok", "instagram"}
     elif mode == "ytshort":
         chosen = eligible & {"youtube_short"}
+    elif mode == "youtube":
+        chosen = eligible & {"youtube"}
     else:
         chosen = set(eligible)
 
@@ -165,6 +280,11 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
     buf_targets = chosen & {"tiktok", "instagram"}
     if buf_targets:
         outcomes.update(_publish_on_buffer(prop, buf_targets))
+    if "youtube" in chosen:
+        try:
+            outcomes["youtube"] = _publish_youtube_full(prop)
+        except Exception as exc:
+            outcomes["youtube"] = f"errore: {str(exc)[:140]}"
     if "youtube_short" in chosen:
         try:
             outcomes["youtube_short"] = _publish_youtube_short(prop)

@@ -20,6 +20,7 @@ from typing import Any
 import notify_buffer as nb
 import smart_scheduler
 from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
+from drive_social_apply import is_translation_video
 from state_paths import state_path
 
 PROPOSALS_FILE = state_path("drive_social_proposals.json")
@@ -187,55 +188,79 @@ def extract_candidates_from_folder(
             artist = _detect_artist(folder_name, cname)
             key = _norm_key(f"{root_name}/{folder_name}/{cname}")
             copies = _parse_captions_from_pack("", title, artist)
-            out.append(
-                {
-                    "id": _short_id(key),
-                    "dedup_key": key,
-                    "root": root_name,
-                    "folder": folder_name,
-                    "title": title,
-                    "artist": artist,
-                    "video_name": cname,
-                    "video_remote_path": f"gdrive:{root_name}/{folder_name}/{cname}",
-                    "video_drive_id": str(clip.get("ID") or ""),
-                    "cover_remote_path": "",
-                    "has_existing_yt_short": False,
-                    "copies": copies,
-                }
-            )
+            candidate = {
+                "id": _short_id(key),
+                "dedup_key": key,
+                "root": root_name,
+                "folder": folder_name,
+                "title": title,
+                "artist": artist,
+                "video_name": cname,
+                "video_remote_path": f"gdrive:{root_name}/{folder_name}/{cname}",
+                "video_drive_id": str(clip.get("ID") or ""),
+                "cover_remote_path": "",
+                "has_existing_yt_short": False,
+                "copies": copies,
+                "video_kind": "short",
+                "youtube_video_name": "",
+                "youtube_video_remote_path": "",
+                "youtube_video_drive_id": "",
+            }
+            candidate["is_translation"] = is_translation_video(candidate)
+            out.append(candidate)
         return out
 
-    # Cartella brano singola: preferisce video verticale 9:16
-    short_vid = nb.find_drive_file(mp4s, ("short_18s", "tiktok", "9x16", "short_clipb"), (".mp4", ".mov"))
-    if not short_vid:
+    # Cartella brano singola: preferisce il video verticale 9:16, con fallback al 16:9 YouTube.
+    short_vid = nb.find_drive_file(
+        mp4s,
+        ("short_18s", "tiktok", "9x16", "short_clipb"),
+        (".mp4", ".mov"),
+        allow_fallback=False,
+    )
+    youtube_vid = nb.find_drive_file(
+        mp4s,
+        ("16x9", "youtube", "1920x1080", "lyric_video"),
+        (".mp4", ".mov"),
+        allow_fallback=False,
+    )
+    if not short_vid and not youtube_vid and len(mp4s) == 1:
+        youtube_vid = mp4s[0]
+    if not short_vid and not youtube_vid:
         return []
 
+    primary_vid = short_vid or youtube_vid
     title = _human_title(folder_name)
     artist = str(sched_info.get("artist") or "").strip() or _detect_artist(
-        folder_name, str(short_vid.get("Name", "")), pack_txt
+        folder_name, str(primary_vid.get("Name", "")), pack_txt
     )
     has_yt_short = "youtube.com/shorts/" in yt_links_txt.lower()
     copies = _parse_captions_from_pack(pack_txt, title, artist)
-    key = _norm_key(f"{root_name}/{folder_name}/{short_vid.get('Name', '')}")
+    key = _norm_key(f"{root_name}/{folder_name}/{primary_vid.get('Name', '')}")
 
-    return [
-        {
-            "id": _short_id(key),
-            "dedup_key": key,
-            "root": root_name,
-            "folder": folder_name,
-            "title": title,
-            "artist": artist,
-            "video_name": str(short_vid.get("Name", "")),
-            "video_remote_path": f"gdrive:{root_name}/{folder_name}/{short_vid.get('Name', '')}",
-            "video_drive_id": str(short_vid.get("ID") or ""),
-            "cover_remote_path": (
-                f"gdrive:{root_name}/{folder_name}/{cover_file['Name']}" if cover_file else ""
-            ),
-            "has_existing_yt_short": has_yt_short,
-            "copies": copies,
-        }
-    ]
+    candidate = {
+        "id": _short_id(key),
+        "dedup_key": key,
+        "root": root_name,
+        "folder": folder_name,
+        "title": title,
+        "artist": artist,
+        "video_name": str(primary_vid.get("Name", "")),
+        "video_remote_path": f"gdrive:{root_name}/{folder_name}/{primary_vid.get('Name', '')}",
+        "video_drive_id": str(primary_vid.get("ID") or ""),
+        "cover_remote_path": (
+            f"gdrive:{root_name}/{folder_name}/{cover_file['Name']}" if cover_file else ""
+        ),
+        "has_existing_yt_short": has_yt_short,
+        "copies": copies,
+        "video_kind": "short" if short_vid else "youtube_full",
+        "youtube_video_name": str(youtube_vid.get("Name", "")) if youtube_vid else "",
+        "youtube_video_remote_path": (
+            f"gdrive:{root_name}/{folder_name}/{youtube_vid.get('Name', '')}" if youtube_vid else ""
+        ),
+        "youtube_video_drive_id": str(youtube_vid.get("ID") or "") if youtube_vid else "",
+    }
+    candidate["is_translation"] = is_translation_video(candidate)
+    return [candidate]
 
 
 def check_platform_availability(
@@ -256,7 +281,18 @@ def check_platform_availability(
         eligible.append("tiktok")
     if "instagram" in buf_svcs and not done.get("instagram"):
         eligible.append("instagram")
-    if artist_key in yt_channels_ready and not candidate.get("has_existing_yt_short") and not done.get("youtube_short"):
+    if (
+        artist_key in yt_channels_ready
+        and candidate.get("youtube_video_remote_path")
+        and not done.get("youtube")
+    ):
+        eligible.append("youtube")
+    if (
+        artist_key in yt_channels_ready
+        and not candidate.get("has_existing_yt_short")
+        and not done.get("youtube_short")
+        and candidate.get("video_kind", "short") == "short"
+    ):
         eligible.append("youtube_short")
     return eligible
 
@@ -305,6 +341,8 @@ def build_proposal_keyboard(proposal_id: str, eligible: list[str]) -> dict:
         )
         row1.append({"text": lbl, "callback_data": f"drvpub:{proposal_id}:social"})
     row2: list[dict] = []
+    if "youtube" in eligible:
+        row2.append({"text": "▶️ Solo YouTube", "callback_data": f"drvpub:{proposal_id}:youtube"})
     if "youtube_short" in eligible:
         row2.append({"text": "📱 Solo YT Short", "callback_data": f"drvpub:{proposal_id}:ytshort"})
     row2.append({"text": "⏭️ Salta", "callback_data": f"drvpub:{proposal_id}:skip"})
@@ -432,6 +470,12 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
             continue
 
         subdirs.sort(key=lambda d: str(d.get("ModTime") or d.get("Name") or ""), reverse=True)
+        # Le cartelle di traduzioni/adattamenti hanno priorita' sulle altre.
+        subdirs.sort(
+            key=lambda d: 0
+            if is_translation_video({"folder": str(d.get("Name") or "")})
+            else 1
+        )
         for sd in subdirs[:25]:
             if len(new_proposals) >= max_proposals:
                 break
@@ -468,10 +512,13 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 new_proposals.append(prop)
                 save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
 
-                plat_str = ", ".join(
-                    {"tiktok": "TikTok", "instagram": "Instagram Reel", "youtube_short": "YouTube Short"}[p]
-                    for p in eligible
-                )
+                plat_map = {
+                    "tiktok": "TikTok",
+                    "instagram": "Instagram Reel",
+                    "youtube": "YouTube",
+                    "youtube_short": "YouTube Short",
+                }
+                plat_str = ", ".join(plat_map.get(p, p) for p in eligible)
                 msg = (
                     f"📁 <b>Contenuto Drive pronto per pubblicazione</b>\n\n"
                     f"🎵 <b>Titolo:</b> {html.escape(prop['title'])}\n"
