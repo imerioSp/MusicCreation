@@ -13,7 +13,9 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "1").strip().lower() not in ("0", "false", "no")
 SCHEDULE_PROPOSALS_FILE = state_path("yt_schedule_proposals.json")
-MIN_GAP_HOURS = float(os.environ.get("YT_SCHEDULE_MIN_GAP_HOURS", "24"))
+# Policy condivisa: max 3 uscite/giorno per piattaforma, distanza >= 6 ore.
+MIN_GAP_HOURS = float(smart_scheduler.YT_MIN_GAP_HOURS)
+MAX_PER_DAY = int(smart_scheduler.YT_MAX_PER_DAY)
 
 
 def _format_local_label(dt_utc: datetime, tz) -> str:
@@ -27,15 +29,24 @@ def _ensure_min_gap(
     booked_utc: list[datetime],
     tz,
     min_gap_hours: float = MIN_GAP_HOURS,
+    max_per_day: int = MAX_PER_DAY,
 ) -> tuple[datetime, str, str]:
-    """Garantisce matematicamente >= min_gap_hours di distanza da tutti gli slot gia prenotati."""
+    """Garantisce gap minimo e max uscite/giorno (policy condivisa)."""
     min_gap_sec = float(min_gap_hours) * 3600.0
     dt = cand_utc.astimezone(timezone.utc)
-    for _ in range(200):
+    for _ in range(400):
         blocking = [b for b in booked_utc if abs((dt - b).total_seconds()) < min_gap_sec]
-        if not blocking:
-            break
-        dt = max(blocking) + timedelta(hours=min_gap_hours)
+        if blocking:
+            dt = max(blocking) + timedelta(hours=min_gap_hours)
+            continue
+        day = dt.astimezone(tz).date()
+        day_count = sum(1 for b in booked_utc if b.astimezone(tz).date() == day)
+        if day_count >= max(1, int(max_per_day)):
+            # passa al giorno dopo alla stessa ora locale
+            local = dt.astimezone(tz)
+            dt = (local + timedelta(days=1)).astimezone(timezone.utc)
+            continue
+        break
     iso_utc = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     return dt, iso_utc, _format_local_label(dt, tz)
 

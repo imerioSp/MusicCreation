@@ -646,7 +646,10 @@ def main():
                 {"text": "🗑️ Ignora", "callback_data": f"reply_trash:{rep_id}"},
             ]]
         }
-        send_telegram_html(msg, reply_markup=kb)
+        try:
+            send_telegram_html(msg, reply_markup=kb)
+        except Exception as e:
+            print(f"[!] Errore notifica Telegram commento {rep_id}: {e}")
 
         # Fan Request -> Idea Pipeline automatica
         fan_idea = build_fan_request_idea(c, decision, ts, idx)
@@ -656,7 +659,10 @@ def main():
             fan_ideas_added += 1
             yac.save_json(HISTORY_FILE, history_items)
             f_msg, f_kb = build_fan_idea_telegram_card(fan_idea)
-            send_telegram_html(f_msg, reply_markup=f_kb)
+            try:
+                send_telegram_html(f_msg, reply_markup=f_kb)
+            except Exception as e:
+                print(f"[!] Errore notifica Telegram fan idea {rep_id}: {e}")
 
     if fan_ideas_added > 0:
         print(f"Aggiunte {fan_ideas_added} richieste fan come nuove idee in {HISTORY_FILE}.")

@@ -51,3 +51,11 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
 ## 8. GitHub Actions e CI/CD
 1. **Azioni aggiornate:** `actions/checkout@v5` e `actions/setup-python@v7` con `cache: 'pip'`.
 2. **Push concorrente sicuro:** usare `scripts/git_safe_push.sh` per il commit di file di stato su `main`.
+
+
+## Policy operativa (allineamento)
+- Fallback Gemini: consentito solo come fallback quando i provider free primari falliscono; loggare il fallback.
+- Profili modello: usare i modelli configurati da env/config; non hardcodare modelli non documentati nei flussi.
+- Gap YouTube: `YT_MIN_GAP_HOURS=6`, `YT_MAX_PER_DAY=3` (costante unica in `smart_scheduler.py`).
+- Auto-merge: solo `pr_merge_watcher.yml`.
+- Report: indicare esito, conteggi, "proposto" vs "applicato" e prossimo passo.
