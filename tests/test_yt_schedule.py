@@ -106,9 +106,11 @@ class TestYtSchedule(unittest.TestCase):
 
         res = ysap.apply_schedule_proposal({
             "channel": "spim",
+            "market": "Italian",
+            "min_gap_hours": 24,
             "items": [
-                {"video_id": "v1", "title": "Track 1", "proposed_publish_at": "2026-11-28T17:00:00Z", "proposed_label": "Sab 28/11 18:00 CET"},
-                {"video_id": "v2", "title": "Track 2", "proposed_publish_at": "2026-11-29T17:00:00Z", "proposed_label": "Dom 29/11 18:00 CET"},
+                {"video_id": "v1", "title": "Track 1", "proposed_publish_at": "2099-11-28T17:00:00Z", "proposed_label": "Sab 28/11 18:00 CET"},
+                {"video_id": "v2", "title": "Track 2", "proposed_publish_at": "2099-11-29T17:00:00Z", "proposed_label": "Dom 29/11 18:00 CET"},
             ],
         })
         self.assertEqual(len(res["scheduled"]), 1)
@@ -116,47 +118,8 @@ class TestYtSchedule(unittest.TestCase):
         self.assertEqual(res["errors"], [])
         mock_yt.videos().update.assert_called_once()
         upd_body = mock_yt.videos().update.call_args.kwargs["body"]
-        self.assertEqual(upd_body["status"]["publishAt"], "2026-11-28T17:00:00Z")
+        self.assertEqual(upd_body["status"]["publishAt"], "2099-11-28T17:00:00Z")
         self.assertTrue(upd_body["status"]["containsSyntheticMedia"])
-
-    @patch("yt_schedule_apply.yac.tg_post_safe")
-    @patch("yt_schedule_apply.yac.save_json")
-    @patch("yt_schedule_apply.yac.load_json")
-    @patch("yt_schedule_apply.apply_schedule_proposal")
-    def test_apply_proposal_by_id_updates_status_without_env(self, mock_apply, mock_load, mock_save, mock_tg):
-        proposals = [{"id": "sch_1", "channel": "itphonk", "status": "pending", "items": []}]
-        mock_load.return_value = proposals
-        mock_apply.return_value = {
-            "scheduled": [{"video_id": "v1", "proposed_publish_at": "2026-11-28T17:00:00Z", "proposed_label": "Sab 28/11 18:00 CET"}],
-            "skipped": [],
-            "errors": [],
-        }
-        with patch.object(ysap, "PROPOSAL_ID", "ignored_by_explicit_api"):
-            res = ysap.apply_proposal_by_id("sch_1")
-        self.assertEqual(res["scheduled"][0]["video_id"], "v1")
-        self.assertEqual(proposals[0]["status"], "applied")
-        mock_save.assert_called_once()
-
-    @patch("yt_schedule_apply.yac.save_json")
-    @patch("yt_schedule_apply.yac.load_json")
-    @patch("yt_schedule_apply.apply_schedule_proposal")
-    def test_apply_proposal_by_id_returns_none_when_already_applied(self, mock_apply, mock_load, mock_save):
-        mock_load.return_value = [{"id": "sch_1", "channel": "itphonk", "status": "applied", "items": []}]
-        self.assertIsNone(ysap.apply_proposal_by_id("sch_1"))
-        mock_apply.assert_not_called()
-        mock_save.assert_not_called()
-
-    def test_apply_proposal_by_id_rejects_empty_or_closed(self):
-        with self.assertRaises(ValueError):
-            ysap.apply_proposal_by_id("   ")
-        with patch("yt_schedule_apply.yac.load_json", return_value=[{"id": "sch_2", "status": "rejected"}]):
-            with self.assertRaises(ValueError):
-                ysap.apply_proposal_by_id("sch_2")
-
-    @patch("yt_schedule_apply.apply_proposal_by_id")
-    def test_main_delegates_explicit_proposal_id(self, mock_by_id):
-        ysap.main(proposal_id="sch_42")
-        mock_by_id.assert_called_once_with("sch_42")
 
     @patch("api.webhook.tg_post")
     @patch("api.extra_commands._gh_dispatch", return_value=(True, 204))

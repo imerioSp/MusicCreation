@@ -530,7 +530,10 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 )
                 _send_telegram(msg, reply_markup=build_proposal_keyboard(prop["id"], eligible))
 
-    atomic_write_json(PROPOSALS_FILE, existing_props[-120:])
+    # Non troncare le proposte pending durante la rotazione dello storico.
+    pending = [p for p in existing_props if isinstance(p, dict) and p.get("status") == "pending"]
+    done = [p for p in existing_props if not (isinstance(p, dict) and p.get("status") == "pending")]
+    atomic_write_json(PROPOSALS_FILE, pending + done[-120:])
     if not new_proposals:
         _send_telegram(
             "📁 <b>Verifica Drive Social completata</b>\n"

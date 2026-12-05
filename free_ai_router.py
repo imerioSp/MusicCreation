@@ -143,11 +143,9 @@ _EXCLUDE_MODEL_TOKENS = (
     "recraft",
     "imagen",
     "flux",
-    "1b",
-    "1.7b",
-    "3b",
-    "4b",
 )
+# Esclude modelli piccoli per numero parametri, senza falsi positivi tipo "a4b".
+_EXCLUDE_SIZE_RE = re.compile(r"(?<![a-z0-9])(?:1\.7b|1b|3b|4b)(?![a-z0-9])", re.I)
 
 _IMAGE_QUALITY_TOKENS = (
     ("flux-2", 26),
@@ -407,7 +405,7 @@ def _score_free_model(
     wants_json: bool = False,
 ) -> float:
     low = str(model_id or "").lower()
-    if any(tok in low for tok in _EXCLUDE_MODEL_TOKENS):
+    if any(tok in low for tok in _EXCLUDE_MODEL_TOKENS) or _EXCLUDE_SIZE_RE.search(low):
         return -100.0
     if wants_json and ai_quality_tracker.is_model_schema_banned(provider, model_id, task_kind):
         return -100.0

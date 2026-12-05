@@ -302,6 +302,28 @@ def attempt_opencode_problem_fix(
     }
 
 
+def _update_branch_if_behind(pr_num: str) -> tuple[bool, str]:
+    """Aggiorna il branch della PR se e dietro la base (usa GitHub API)."""
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+    repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
+    if not token or not repo:
+        return False, "GITHUB_TOKEN/GITHUB_REPOSITORY mancanti per update-branch"
+    try:
+        import requests as _req
+        url = f"https://api.github.com/repos/{repo}/pulls/{pr_num}/update-branch"
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+        r = _req.put(url, headers=headers, timeout=30)
+        if r.status_code in (200, 201, 202):
+            return True, "branch aggiornato"
+        return False, f"update-branch HTTP {r.status_code}: {(r.text or '')[:180]}"
+    except Exception as e:
+        return False, f"update-branch errore: {e}"
+
+
 def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: list[str]) -> dict:
     """Valuta una singola PR aperta: merge se pronta, risolve conflitti se in conflitto, oppure tenta fix/guida."""
     pr_num = str(pr.get("number") or "")
@@ -358,6 +380,35 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
         )
 
     if not ci_failed and m_state in ("CLEAN", "HAS_HOOKS", "BEHIND", "UNSPECIFIED", ""):
+        # Se il branch e dietro la base, aggiornarlo prima del merge.
+        if m_state == "BEHIND":
+            upd_ok, upd_msg = _update_branch_if_behind(pr_num)
+            if not upd_ok:
+                return {
+                    "pr_number": pr_num,
+                    "url": pr_url,
+                    "action": "behind_update_failed",
+                    "merged": False,
+                    "model": "",
+                    "detail": f"Branch dietro la base: update-branch fallito ({upd_msg})",
+                    "manual_steps": build_default_manual_guide(pr, f"BEHIND: {upd_msg}"),
+                }
+            time.sleep(10)
+            refreshed = ocr.get_single_pr_details(pr_num)
+            if refreshed:
+                m_state = str(refreshed.get("mergeStateStatus") or m_state).upper()
+                mergeable = str(refreshed.get("mergeable") or mergeable).upper()
+                pr = refreshed
+            if m_state == "BEHIND":
+                return {
+                    "pr_number": pr_num,
+                    "url": pr_url,
+                    "action": "behind_updating",
+                    "merged": False,
+                    "model": "",
+                    "detail": "Branch aggiornato, in attesa che GitHub ricalcoli merge/check.",
+                    "manual_steps": [],
+                }
         ocr.approve_pull_request(pr_num, "PR pronta: approvazione automatica PR Watcher.")
         merged, m_msg = ocr.merge_pull_request(pr_num)
         if merged:

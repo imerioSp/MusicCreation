@@ -64,6 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add tmp_media/promo_cards curators_history.json curator_blacklist.json pending_emails.json pending_unsubscribes.json subscriptions.json history.json distrokid_processed.json
+          if [ -d tmp_media/promo_cards ]; then git add tmp_media/promo_cards; fi
+          git add curators_history.json curator_blacklist.json pending_emails.json pending_unsubscribes.json subscriptions.json history.json distrokid_processed.json
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
           bash scripts/git_safe_push.sh "Update Gmail digest state files"
