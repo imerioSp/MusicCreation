@@ -30,7 +30,7 @@ class TestSmartScheduler(unittest.TestCase):
         self.assertTrue(label.startswith("Mar 24/11 18:30"))
 
     def test_skips_booked_backlog_days_on_instagram(self):
-        # Mercoledi 25/11 10:00 UTC, ma Mercoledi e Giovedi sono gia nel backlog -> salta a Venerdi 27/11 18:00 CET
+        # Mercoledi 25/11 10:00 UTC, ma Mercoledi e Giovedi sono gia nel backlog -> salta a Venerdi 27/11
         now = datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc)
         backlog = [
             datetime(2026, 11, 25, 17, 0, tzinfo=timezone.utc),
@@ -39,8 +39,13 @@ class TestSmartScheduler(unittest.TestCase):
         iso_utc, label = ss.compute_best_schedule(
             "instagram", artist="spim ai project", market="Italian", now_utc=now, booked_datetimes_utc=backlog
         )
-        self.assertEqual(iso_utc, "2026-11-27T17:00:00Z")
-        self.assertTrue(label.startswith("Ven 27/11 18:00"))
+        chosen = ss.parse_utc_iso(iso_utc)
+        tz = ss.resolve_timezone("Italian")
+        self.assertEqual(chosen.astimezone(tz).date().isoformat(), "2026-11-27")
+        self.assertTrue(label.startswith("Ven 27/11"))
+        # rispetta gap minimo dai booked
+        for b in backlog:
+            self.assertGreaterEqual(abs((chosen - b).total_seconds()), 6 * 3600)
 
     def test_analyze_youtube_detects_hour_weekday_and_backlog(self):
         mock_yt = MagicMock()

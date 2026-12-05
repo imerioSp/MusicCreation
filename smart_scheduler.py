@@ -4,6 +4,11 @@ import math
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+# Policy YouTube condivisa (decisione vincolante): max 3 uscite/giorno per piattaforma, distanza >= 6 ore.
+YT_MIN_GAP_HOURS = 6.0
+YT_MAX_PER_DAY = 3
+
+
 from core_utils import atomic_write_json, load_json_safe
 from state_paths import state_path
 
@@ -126,11 +131,11 @@ def compute_release_day_sync_schedule(
     market: str = "Italian",
     now_utc: datetime | None = None,
     booked_by_platform: dict[str, list[datetime]] | None = None,
-    min_gap_hours: float = 24.0,
+    min_gap_hours: float = YT_MIN_GAP_HOURS,
 ) -> dict[str, dict[str, str]]:
     """
     Sincronia cross-platform nel giorno di release:
-    - Mantiene gap >= 24h da altri brani gia programmati sullo stesso canale.
+    - Mantiene gap >= 6h e max 3 uscite/giorno da altri brani gia programmati sullo stesso canale.
     - Concentra YT 16:9, YT Short, TikTok, Instagram Reel e Threads dello STESSO brano
       nella stessa giornata di uscita per massimizzare il picco di ricerche su Spotify.
     - Calcola anche gli slot Content Waterfall a Giorno +3 e Giorno +7.
@@ -163,9 +168,12 @@ def compute_release_day_sync_schedule(
             "label": f"{day_names[loc.weekday()]} {loc.strftime('%d/%m %H:%M %Z')}",
         }
 
+    # YouTube: stesso giorno ma >= 6h di distanza (policy vincolante).
+    yt_short_dt = anchor_dt + timedelta(hours=6)
+    # Se lo short finisce nel giorno dopo, mantienilo comunque a +6h (gap rispettato).
     return {
         "youtube": {"iso_utc": anchor_iso, "label": anchor_lbl},
-        "youtube_short": _fmt(anchor_dt + timedelta(minutes=15)),
+        "youtube_short": _fmt(yt_short_dt),
         "tiktok": _fmt(anchor_dt + timedelta(minutes=30)),
         "instagram": _fmt(anchor_dt + timedelta(minutes=45)),
         "threads": _fmt(anchor_dt + timedelta(minutes=60)),
@@ -471,18 +479,24 @@ def detect_best_youtube_hour(youtube_service, tz, min_videos: int = 6) -> int | 
 def has_schedule_conflict(
     candidate_utc: datetime,
     booked_datetimes_utc: list[datetime] | None,
-    min_gap_hours: float = 24.0,
+    min_gap_hours: float = YT_MIN_GAP_HOURS,
+    tz: ZoneInfo | None = None,
+    max_per_day: int | None = None,
 ) -> bool:
-    """Restituisce True se candidate_utc dista meno di min_gap_hours da almeno uno slot gia prenotato."""
-    if not candidate_utc or not booked_datetimes_utc:
+    """Restituisce True se lo slot viola gap minimo o cap giornaliero per piattaforma."""
+    if not candidate_utc:
         return False
+    booked = [b for b in (booked_datetimes_utc or []) if b]
     cand_u = candidate_utc.astimezone(timezone.utc)
     min_gap_sec = max(0.0, float(min_gap_hours) * 3600.0)
-    for b in booked_datetimes_utc:
-        if not b:
-            continue
+    for b in booked:
         b_u = b.astimezone(timezone.utc)
         if abs((cand_u - b_u).total_seconds()) < min_gap_sec:
+            return True
+    if tz is not None and max_per_day is not None:
+        day = candidate_utc.astimezone(tz).date()
+        count = sum(1 for b in booked if b.astimezone(tz).date() == day)
+        if count >= max(1, int(max_per_day)):
             return True
     return False
 
@@ -497,7 +511,7 @@ def compute_best_schedule(
     preferred_local_hour: int | None = None,
     preferred_weekdays: list[int] | None = None,
     booked_datetimes_utc: list[datetime] | None = None,
-    min_gap_hours: float = 20.0,
+    min_gap_hours: float = YT_MIN_GAP_HOURS,
     search_days: int = 14,
     use_learned_profile: bool = True,
     profile_path: str  = None,
@@ -539,11 +553,15 @@ def compute_best_schedule(
         best_days = list(default_days)
 
     booked_utc = [b.astimezone(timezone.utc) for b in (booked_datetimes_utc or []) if b]
-    booked_local_dates = {b.astimezone(tz).date() for b in booked_utc}
     min_gap_sec = max(0.0, float(min_gap_hours) * 3600.0)
+    max_per_day = YT_MAX_PER_DAY if plat_key in ("youtube", "youtube_short") else 1
+
+    def _count_day(cand_local: datetime) -> int:
+        d = cand_local.date()
+        return sum(1 for b in booked_utc if b.astimezone(tz).date() == d)
 
     def _is_free(cand_local: datetime) -> bool:
-        if cand_local.date() in booked_local_dates:
+        if _count_day(cand_local) >= max_per_day:
             return False
         cand_u = cand_local.astimezone(timezone.utc)
         for b in booked_utc:
@@ -598,7 +616,7 @@ def compute_best_schedule(
             latest_booked = max(booked_utc)
             min_after = max(earliest_utc, latest_booked + timedelta(seconds=min_gap_sec))
             chosen_local = min_after.astimezone(tz).replace(second=0, microsecond=0)
-            while has_schedule_conflict(chosen_local.astimezone(timezone.utc), booked_utc, min_gap_hours=min_gap_hours):
+            while has_schedule_conflict(chosen_local.astimezone(timezone.utc), booked_utc, min_gap_hours=min_gap_hours, tz=tz, max_per_day=max_per_day):
                 chosen_local += timedelta(hours=1)
 
     chosen_utc = chosen_local.astimezone(timezone.utc)

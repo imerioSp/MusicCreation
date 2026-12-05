@@ -74,7 +74,7 @@ jobs:
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
           PR_NUMBER: ${{ github.event.inputs.pr_number || '' }}
           NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || '0' }}
-          AUTO_MERGE_AFTER_RESOLVE: ${{ github.event.inputs.auto_merge || '1' }}
+          AUTO_MERGE_AFTER_RESOLVE: ${{ github.event.inputs.auto_merge || '0' }}
         run: |
           export PATH="$HOME/.opencode/bin:$PATH"
           python -u pr_conflict_resolver.py
