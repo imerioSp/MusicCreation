@@ -1323,5 +1323,55 @@
     "selected_option": "A",
     "selected_label": "Consolidamento con re-export compatibile",
     "applied_at": "2026-12-04T05:02:28.136907+00:00"
+  },
+  {
+    "id": "oc_1796474793_1",
+    "status": "auto_applied",
+    "created_at": "2026-12-05T12:46:33.998326+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Riorganizzazione moduli root in sottopackage dedicati",
+    "context": "La presenza di oltre 50 moduli Python in root riduce la modularità. File di dominio affini (drive_*, pr_*, notify_*) possono essere raggruppati.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package dedicati con stub root",
+        "description": "Sposta i moduli in cartelle di dominio mantenendo wrapper stub in root per retrocompatibilità con i workflow GitHub."
+      },
+      {
+        "key": "B",
+        "label": "Mantenimento struttura flat",
+        "description": "Conserva la struttura flat attuale per azzerare qualsiasi impatto o attrito sugli import runtime di Vercel e workflow."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package dedicati con stub root",
+    "applied_at": "2026-12-05T12:48:53.652933+00:00"
+  },
+  {
+    "id": "oc_1796474793_2",
+    "status": "auto_applied",
+    "created_at": "2026-12-05T12:46:33.998326+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Consolidamento micro-moduli isolati",
+    "context": "File come yt_description.py (18 righe) e gmail/telegram.py (36 righe) creano frammentazione senza garantire riutilizzo multi-caller.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Accorpamento nei consumer",
+        "description": "Integra le funzioni direttamente nei rispettivi moduli d'uso (main.py, gmail_digest.py) semplificando l'albero file."
+      },
+      {
+        "key": "B",
+        "label": "Isolamento in micro-helper",
+        "description": "Mantiene i file separati preservando l'isolamento mono-funzione a scapito del volume di file aperti."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Accorpamento nei consumer",
+    "applied_at": "2026-12-05T12:51:15.067879+00:00"
   }
 ]
