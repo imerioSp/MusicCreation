@@ -328,7 +328,20 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
 
     outcomes: dict[str, str] = dict(prev_outcomes)
     if to_publish:
-        drive_link = str(prop.get("drive_direct_url") or _normalize_drive_download_url(prop.get("drive_id", "")) or "").strip()
+        drive_id_raw = (
+            prop.get("video_drive_id")
+            or prop.get("drive_id")
+            or ""
+        )
+        yt_drive_id_raw = prop.get("youtube_video_drive_id") or ""
+        # per target solo YouTube/YTShort preferisci l'id video YouTube dedicato se presente
+        if to_publish.issubset({"youtube", "youtube_short"}) and yt_drive_id_raw:
+            drive_id_raw = yt_drive_id_raw or drive_id_raw
+        drive_link = str(
+            prop.get("drive_direct_url")
+            or _normalize_drive_download_url(drive_id_raw)
+            or ""
+        ).strip()
         ok_link, link_info = _verify_drive_link(drive_link) if drive_link else (False, "link Drive mancante")
         if not ok_link:
             for plat in sorted(to_publish):
