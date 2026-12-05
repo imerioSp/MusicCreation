@@ -1335,9 +1335,6 @@ def webhook():
     elif is_prod or is_preview:
         # Fail-closed su ambienti Vercel (prod/preview): il secret ? obbligatorio.
         return "Forbidden", 403
-    elif os.environ.get("ALLOW_INSECURE_TELEGRAM_WEBHOOK", "").strip() != "1":
-        # Dev locale: consenti solo se esplicitamente abilitato.
-        return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}
     if "message" in update and handle_opencode_reply_message(update["message"], OWNER, REPO, _gh_headers(), tg_post, ALLOWED_USER_ID):
