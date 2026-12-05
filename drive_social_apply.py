@@ -38,6 +38,23 @@ def _normalize_drive_download_url(drive_id_or_url: str) -> str:
         v = m2.group(1)
     if _re.fullmatch(r"[A-Za-z0-9_-]{10,}", v):
         return f"https://drive.usercontent.google.com/download?id={v}&export=download&confirm=t"
+
+
+def _verify_drive_link(url: str, timeout_s: int = 20) -> tuple[bool, str]:
+    """Verifica che il link Drive sia raggiungibile (HEAD, fallback GET stream)."""
+    import requests
+    try:
+        r = requests.head(url, allow_redirects=True, timeout=timeout_s)
+        if r.status_code >= 400:
+            r = requests.get(url, allow_redirects=True, timeout=timeout_s, stream=True)
+        ok = r.status_code < 400
+        try:
+            r.close()
+        except Exception:
+            pass
+        return ok, f"HTTP {r.status_code}"
+    except Exception as e:
+        return False, str(e)[:120]
     if str(drive_id_or_url or "").startswith("http"):
         return str(drive_id_or_url).strip()
     return ""
@@ -239,7 +256,8 @@ def run_drive_social_apply(
         raise RuntimeError("drive_social_proposals.json non valido.")
 
     pending = [
-        p for p in proposals if isinstance(p, dict) and str(p.get("status") or "") == "pending"
+        p for p in proposals
+        if isinstance(p, dict) and str(p.get("status") or "") in ("pending", "partial")
     ]
     if prioritize_translations:
         pending.sort(key=lambda p: not is_translation_video(p))
@@ -303,20 +321,32 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
     else:
         chosen = set(eligible)
 
-    outcomes: dict[str, str] = {}
-    buf_targets = chosen & {"tiktok", "instagram"}
-    if buf_targets:
-        outcomes.update(_publish_on_buffer(prop, buf_targets))
-    if "youtube" in chosen:
-        try:
-            outcomes["youtube"] = _publish_youtube_full(prop)
-        except Exception as exc:
-            outcomes["youtube"] = f"errore: {str(exc)[:140]}"
-    if "youtube_short" in chosen:
-        try:
-            outcomes["youtube_short"] = _publish_youtube_short(prop)
-        except Exception as exc:
-            outcomes["youtube_short"] = f"errore: {str(exc)[:140]}"
+    # Su retry parziale, salta le piattaforme gia pubblicate con successo.
+    prev_outcomes = prop.get("last_outcomes") if isinstance(prop.get("last_outcomes"), dict) else {}
+    already_ok = {k for k, v in prev_outcomes.items() if str(v).startswith("OK")}
+    to_publish = {p for p in chosen if p not in already_ok}
+
+    outcomes: dict[str, str] = dict(prev_outcomes)
+    if to_publish:
+        drive_link = str(prop.get("drive_direct_url") or _normalize_drive_download_url(prop.get("drive_id", "")) or "").strip()
+        ok_link, link_info = _verify_drive_link(drive_link) if drive_link else (False, "link Drive mancante")
+        if not ok_link:
+            for plat in sorted(to_publish):
+                outcomes[plat] = f"errore: link Drive non verificato ({link_info})"
+        else:
+            buf_targets = to_publish & {"tiktok", "instagram"}
+            if buf_targets:
+                outcomes.update(_publish_on_buffer(prop, buf_targets))
+            if "youtube" in to_publish:
+                try:
+                    outcomes["youtube"] = _publish_youtube_full(prop)
+                except Exception as exc:
+                    outcomes["youtube"] = f"errore: {str(exc)[:140]}"
+            if "youtube_short" in to_publish:
+                try:
+                    outcomes["youtube_short"] = _publish_youtube_short(prop)
+                except Exception as exc:
+                    outcomes["youtube_short"] = f"errore: {str(exc)[:140]}"
 
     history = load_json_safe(HISTORY_FILE, {})
     if not isinstance(history, dict):
@@ -330,8 +360,15 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
             }
     atomic_write_json(HISTORY_FILE, history)
 
-    any_ok = any(v.startswith("OK") for v in outcomes.values())
-    prop["status"] = "applied" if any_ok else "error"
+    chosen_outcomes = {k: v for k, v in outcomes.items() if k in chosen}
+    any_ok = any(str(v).startswith("OK") for v in chosen_outcomes.values())
+    any_fail = any(not str(v).startswith("OK") for v in chosen_outcomes.values())
+    if any_ok and any_fail:
+        prop["status"] = "partial"
+    elif any_ok:
+        prop["status"] = "applied"
+    else:
+        prop["status"] = "error"
     if any_ok:
         prop["applied_at"] = datetime.now(timezone.utc).isoformat()
     prop["last_outcomes"] = outcomes

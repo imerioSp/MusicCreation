@@ -1,12 +1,6 @@
 ﻿name: OpenCode PR Review & Analytical Audit
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
-  schedule:
-    # Audit analitico periodico su tutto il repository (ogni giorno alle 04:00 UTC)
-    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -56,14 +50,14 @@ jobs:
     steps:
       - name: Checkout PR branch (on pull_request)
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
 
       - name: Checkout main (on schedule / workflow_dispatch)
         if: github.event_name != 'pull_request'
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           fetch-depth: 0
@@ -85,7 +79,7 @@ jobs:
         run: git fetch origin "${{ github.event.pull_request.base.ref }}"
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
           cache: 'pip'

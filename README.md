@@ -1,2 +1,30 @@
 # MusicCreation
-Generate music and cover with gemini starting from first prompt and genre
+
+Automazione per il canale/progetto MusicCreation: generazione contenuti, pubblicazione e audit (YouTube, social/Drive, Gmail, Telegram) con workflow GitHub Actions.
+
+## Cosa fa
+- Genera idee/brani e asset media (audio/video/cover) e aggiorna lo storico (`history.json`).
+- Pubblica/programmazione YouTube e social (Buffer/Drive) con controlli di scheduling.
+- Audit catalogo/schedule/commenti e proposte di fix (flusso proposta -> apply).
+- Digest/automazioni Gmail e notifiche Telegram.
+
+## Struttura rapida
+- `main.py`: entrypoint generazione/pubblicazione.
+- `yt_*.py`, `smart_release_launcher.py`, `youtube_spotify_sync.py`: YouTube/scheduling/release.
+- `drive_social_*.py`, `social_audit*.py`: social/Drive.
+- `gmail_*.py`, `comments_monitor.py`: Gmail e commenti.
+- `.github/workflows/`: automazioni CI/cron/apply (azioni pinnate per SHA).
+- `scripts/`: utility (es. `git_safe_push.sh`, `merge_state_json.py`).
+
+## Esecuzione locale (sviluppo/test)
+```bash
+python -m venv .venv
+.venv\Scripts\activate  # Windows
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+## Note operative
+- I segreti (API key/token) vanno in variabili d'ambiente/Secrets GitHub, mai in chat o nel repo.
+- Gli stati runtime sono JSON nel repo: i workflow usano `scripts/git_safe_push.sh` e `scripts/merge_state_json.py` per ridurre conflitti.
+- La review PR automatica OpenCode ? disattivata: la review va richiesta all'agente CodeReviewBot (workflow `opencode_review.yml` solo manuale).

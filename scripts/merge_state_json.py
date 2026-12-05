@@ -33,6 +33,14 @@ AUTO_MERGEABLE_STATE_FILES = {
     "distrokid_processed.json",
     "yt_audit_history.json",
     "scheduled_posts_queue.json",
+    "prompts.json",
+    "social_audit_prompts.json",
+    "yt_audit_prompts.json",
+    "gmail_prompts.json",
+    "scheduler_profile.json",
+    "system_prompts.json",
+    "yt_launch_checks.json",
+    "bot_command_usage.json",
 }
 
 

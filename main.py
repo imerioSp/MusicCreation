@@ -49,8 +49,8 @@ from youtube.text import (
 API_KEY = os.environ.get("GOOGLE_API_KEY")
 client = genai.Client(api_key=API_KEY, http_options={"api_version": "v1beta"}) if API_KEY else None
 TEXT_MODEL = ai_config.TEXT_MODEL
-IMAGE_MODEL = "gemini-3.1-flash-lite-image"
-MUSIC_MODEL = "lyria-3.5"
+IMAGE_MODEL = os.environ.get("IMAGE_MODEL_OVERRIDE", "gemini-3.1-flash-lite-image").strip() or "gemini-3.1-flash-lite-image"
+MUSIC_MODEL = os.environ.get("MUSIC_MODEL_OVERRIDE", "lyria-3.5").strip() or "lyria-3.5"
 
 USER_PROMPT_INPUT = os.environ.get("USER_PROMPT_INPUT", "").strip()
 USER_GENRE_INPUT = os.environ.get("USER_GENRE_INPUT", "Phonk").strip()

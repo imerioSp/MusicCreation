@@ -18,6 +18,57 @@ PROMPTS_FILE = state_path("yt_audit_prompts.json")
 PREVIEWS_DIR = "yt_audit_previews"
 
 
+def parse_iso8601_duration_seconds(duration_iso: str) -> int | None:
+    """Converte una durata ISO8601 YouTube (PT#H#M#S) in secondi."""
+    import re as _re
+    m = _re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", str(duration_iso or "").strip())
+    if not m:
+        return None
+    total = int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
+    return total if total > 0 else 0
+
+
+def is_youtube_short(
+    *,
+    duration_seconds: int | float | None = None,
+    duration_iso: str = "",
+    width: int | None = None,
+    height: int | None = None,
+    title: str = "",
+    description: str = "",
+) -> bool:
+    """Euristica unificata: Short se durata <= 180s e (aspect verticale o non noto) oppure marker #shorts."""
+    dur = duration_seconds
+    if dur is None and duration_iso:
+        dur = parse_iso8601_duration_seconds(duration_iso)
+    try:
+        dur = int(dur) if dur is not None else None
+    except Exception:
+        dur = None
+
+    aspect_vertical = None
+    try:
+        if width and height:
+            aspect_vertical = int(height) > int(width)
+    except Exception:
+        aspect_vertical = None
+
+    title_l = str(title or "").lower()
+    desc_l = str(description or "").lower()
+    has_marker = "#shorts" in title_l or "#shorts" in desc_l or "#short" in title_l
+
+    if dur is not None and dur > 0:
+        if dur <= 180:
+            if aspect_vertical is True:
+                return True
+            if aspect_vertical is False:
+                return False
+            return True
+        return False
+
+    return has_marker
+
+
 def days_since(iso_str):
     if not iso_str:
         return 30.0

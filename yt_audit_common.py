@@ -17,6 +17,8 @@ from yt_audit.common import (  # noqa: F401
     build_schedule_proposal_html,
     build_schedule_result_html,
     days_since,
+    is_youtube_short,
+    parse_iso8601_duration_seconds,
     get_youtube_service,
     load_json,
     sanitize_description,
