@@ -1,4 +1,4 @@
-name: OpenCode PR Review & Analytical Audit
+﻿name: OpenCode PR Review & Analytical Audit
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Modalità: all | pr | apply | custom"
+        description: "ModalitÃ : all | pr | apply | custom"
         required: false
         default: "all"
         type: string
@@ -123,7 +123,7 @@ jobs:
           SELECTED_OPTION: ${{ github.event.inputs.selected_option || '' }}
           CUSTOM_INSTRUCTION: ${{ github.event.inputs.custom_instruction || '' }}
           NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || '0' }}
-          AUTO_MERGE_PR: "1"
+          AUTO_MERGE_PR: "0"
           AUTO_APPLY_RECOMMENDED: "1"
         run: |
           export PATH="$HOME/.opencode/bin:$PATH"

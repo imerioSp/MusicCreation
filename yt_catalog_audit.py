@@ -1432,7 +1432,7 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
         for attempt in range(1, 4):
             f_res = _run(["git", "fetch", "origin", "main"], timeout=30)
             r_res = _run(["git", "rebase", "--autostash", "origin/main"], timeout=30) if f_res.returncode == 0 else f_res
-            p_res = _run(["git", "push", "origin", "HEAD:main"], timeout=30) if r_res.returncode == 0 else r_res
+            p_res = _run(["bash", "scripts/git_safe_push.sh", "main", "origin"], timeout=30) if r_res.returncode == 0 else r_res
             if p_res.returncode == 0:
                 print(f"[Incremental Push] Salvata e pushata su main: {commit_message}")
                 return True

@@ -476,6 +476,7 @@ def _fetch_openrouter_free_catalog(force_refresh: bool = False) -> list[dict]:
         return list(cached[1])
 
     catalog: list[dict] = []
+    fetched_ok = False
     try:
         data = _http_get_json(f"{OPENROUTER_BASE_URL}/models", timeout=8)
         for item in data.get("data") or []:
@@ -493,7 +494,10 @@ def _fetch_openrouter_free_catalog(force_refresh: bool = False) -> list[dict]:
                 "context_length": int(item.get("context_length") or 0),
                 "output_modalities": out_mods,
             })
-    except Exception:
+        if catalog:
+            fetched_ok = True
+    except Exception as e:
+        print(f"[free_ai_router] fetch OpenRouter fallito: {e}")
         catalog = []
 
     if not catalog:
@@ -503,7 +507,9 @@ def _fetch_openrouter_free_catalog(force_refresh: bool = False) -> list[dict]:
             if m != "openrouter/free"
         ]
 
-    _MODEL_CATALOG_CACHE["openrouter"] = (now, catalog)
+    # Non cachare il fallback quando il fetch fallisce: riprova al prossimo giro.
+    if fetched_ok:
+        _MODEL_CATALOG_CACHE["openrouter"] = (now, catalog)
     return catalog
 
 

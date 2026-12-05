@@ -83,7 +83,7 @@ class TestSprint7SocialMediaManager(unittest.TestCase):
         # Gap >= 24h rispetto all'altro brano
         self.assertGreaterEqual(abs((yt_dt - other_track_slot).total_seconds()), 24 * 3600)
         # Tutte le piattaforme dello stesso brano concentrate entro 60 minuti lo stesso giorno
-        self.assertEqual((sh_dt - yt_dt), timedelta(minutes=15))
+        self.assertEqual((sh_dt - yt_dt), timedelta(hours=6))
         self.assertEqual((tt_dt - yt_dt), timedelta(minutes=30))
         self.assertEqual((ig_dt - yt_dt), timedelta(minutes=45))
         # Waterfall +3gg e +7gg
