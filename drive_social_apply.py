@@ -23,41 +23,93 @@ PROPOSALS_FILE = state_path("drive_social_proposals.json")
 HISTORY_FILE = state_path("drive_social_history.json")
 
 
+ALLOWED_DRIVE_HOSTS = {"drive.google.com", "drive.usercontent.google.com"}
+
+
 def _normalize_drive_download_url(drive_id_or_url: str) -> str:
     import re as _re
+    from urllib.parse import urlparse, parse_qs
+
     v = str(drive_id_or_url or "").strip()
     if not v:
         return ""
-    if "drive.usercontent.google.com/download" in v:
-        return v
-    m = _re.search(r"[?&]id=([A-Za-z0-9_-]+)", v)
-    if m:
-        v = m.group(1)
-    m2 = _re.search(r"/file/d/([A-Za-z0-9_-]+)", str(drive_id_or_url or ""))
-    if m2:
-        v = m2.group(1)
-    if _re.fullmatch(r"[A-Za-z0-9_-]{10,}", v):
-        return f"https://drive.usercontent.google.com/download?id={v}&export=download&confirm=t"
+
+    # URL: accetta solo host Drive allowlist
+    if v.startswith("http://") or v.startswith("https://"):
+        try:
+            parsed = urlparse(v)
+        except Exception:
+            return ""
+        host = (parsed.hostname or "").lower()
+        if host not in ALLOWED_DRIVE_HOSTS:
+            return ""
+        # /file/d/<id>
+        m2 = _re.search(r"/file/d/([A-Za-z0-9_-]+)", parsed.path or "")
+        if m2:
+            v = m2.group(1)
+        else:
+            qid = (parse_qs(parsed.query or "").get("id") or [""])[0]
+            if qid:
+                v = qid
+            else:
+                return ""
+    else:
+        # ID grezzo
+        m = _re.fullmatch(r"[A-Za-z0-9_-]{10,}", v)
+        if not m:
+            return ""
+
+    if not _re.fullmatch(r"[A-Za-z0-9_-]{10,}", v):
+        return ""
+    return f"https://drive.usercontent.google.com/download?id={v}&export=download&confirm=t"
+
+
+def _is_allowed_drive_url(url: str) -> bool:
+    from urllib.parse import urlparse
+    try:
+        parsed = urlparse(str(url or ""))
+    except Exception:
+        return False
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_DRIVE_HOSTS
 
 
 def _verify_drive_link(url: str, timeout_s: int = 20) -> tuple[bool, str]:
-    """Verifica che il link Drive sia raggiungibile (HEAD, fallback GET stream)."""
+    """Verifica che il link Drive sia raggiungibile senza seguire redirect fuori allowlist."""
     import requests
+    if not _is_allowed_drive_url(url):
+        return False, "host Drive non consentito"
     try:
-        r = requests.head(url, allow_redirects=True, timeout=timeout_s)
+        r = requests.head(url, allow_redirects=False, timeout=timeout_s)
+        # consenti solo redirect verso host Drive allowlist (se presenti)
+        if 300 <= r.status_code < 400:
+            loc = str(r.headers.get("Location") or "")
+            try:
+                r.close()
+            except Exception:
+                pass
+            if not loc:
+                return False, f"HTTP {r.status_code} redirect senza Location"
+            # normalizza/valida redirect target
+            if loc.startswith("/"):
+                loc = "https://drive.usercontent.google.com" + loc
+            if not _is_allowed_drive_url(loc):
+                return False, "redirect fuori allowlist"
+            r = requests.get(loc, allow_redirects=False, timeout=timeout_s, stream=True)
         if r.status_code >= 400:
-            r = requests.get(url, allow_redirects=True, timeout=timeout_s, stream=True)
+            try:
+                r.close()
+            except Exception:
+                pass
+            r = requests.get(url, allow_redirects=False, timeout=timeout_s, stream=True)
         ok = r.status_code < 400
+        status = r.status_code
         try:
             r.close()
         except Exception:
             pass
-        return ok, f"HTTP {r.status_code}"
+        return ok, f"HTTP {status}"
     except Exception as e:
         return False, str(e)[:120]
-    if str(drive_id_or_url or "").startswith("http"):
-        return str(drive_id_or_url).strip()
-    return ""
 
 
 def _ensure_public_drive_url(remote_path: str, drive_id: str) -> str:

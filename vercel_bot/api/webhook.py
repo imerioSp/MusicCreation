@@ -1325,13 +1325,15 @@ def webhook():
     if request.method == "GET":
         return "Bot webhook attivo!", 200
 
-    is_prod = os.environ.get("VERCEL_ENV") == "production"
+    vercel_env = str(os.environ.get("VERCEL_ENV", "")).strip().lower()
+    is_prod = vercel_env == "production"
+    is_preview = vercel_env == "preview"
     if TELEGRAM_WEBHOOK_SECRET:
         got = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "").encode("utf-8")
         if not hmac.compare_digest(got, TELEGRAM_WEBHOOK_SECRET.encode("utf-8")):
             return "Forbidden", 403
-    elif is_prod:
-        # Fail-closed in produzione: il secret ? obbligatorio.
+    elif is_prod or is_preview:
+        # Fail-closed su ambienti Vercel (prod/preview): il secret ? obbligatorio.
         return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}
