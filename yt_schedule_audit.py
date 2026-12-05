@@ -99,9 +99,7 @@ def fetch_channel_schedule_snapshot(youtube) -> tuple[list[dict], datetime | Non
             title = str(snip.get("title") or "")
             desc = str(snip.get("description") or "")
             dur = str((v.get("contentDetails") or {}).get("duration") or "")
-            is_short = "#shorts" in title.lower() or "#shorts" in desc.lower() or (
-                dur.startswith("PT") and "H" not in dur and "M" not in dur
-            )
+            is_short = yac.is_youtube_short(duration_iso=dur, title=title, description=desc)
             private_videos.append({
                 "video_id": v["id"],
                 "title": title,

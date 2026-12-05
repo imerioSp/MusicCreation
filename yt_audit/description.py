@@ -12,7 +12,7 @@ riutilizzate sia dal flusso di upload (main.py) sia dagli script di audit/apply.
 
 import re
 
-MAX_DESCRIPTION_CHARS = 5000
+MAX_DESCRIPTION_CHARS = 4800  # prudente: margine sotto il limite YouTube (5000)
 
 AI_DISCLOSURE_NOTE = (
     "⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI)."

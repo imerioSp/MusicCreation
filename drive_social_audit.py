@@ -444,7 +444,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
     pending_keys = {
         p.get("dedup_key")
         for p in existing_props
-        if isinstance(p, dict) and p.get("status") == "pending"
+        if isinstance(p, dict) and p.get("status") in ("pending", "partial")
     }
     recently_modified_keys = (
         audit_cooldown.extract_modified_ids(
@@ -531,7 +531,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                 _send_telegram(msg, reply_markup=build_proposal_keyboard(prop["id"], eligible))
 
     # Non troncare le proposte pending durante la rotazione dello storico.
-    pending = [p for p in existing_props if isinstance(p, dict) and p.get("status") == "pending"]
+    pending = [p for p in existing_props if isinstance(p, dict) and p.get("status") in ("pending", "partial")]
     done = [p for p in existing_props if not (isinstance(p, dict) and p.get("status") == "pending")]
     atomic_write_json(PROPOSALS_FILE, pending + done[-120:])
     if not new_proposals:

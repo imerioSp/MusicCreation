@@ -48,16 +48,13 @@ def find_history_track(history: list[Any], target_id: str) -> dict[str, Any] | N
 
 
 def _is_youtube_short_video(item: dict[str, Any]) -> bool:
-    """Deduce se un video YouTube ? uno Short (durata <= 180s o marker nel titolo)."""
+    """Deduce se un video YouTube e' uno Short (euristica unificata: durata+aspect+marker)."""
     content = item.get("contentDetails") or {}
-    dur = str(content.get("duration") or "").strip()
-    m = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", dur)
-    if m:
-        total = int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
-        if total > 0:
-            return total <= 180
-    title = str(((item.get("snippet") or {}).get("title")) or "").lower()
-    return "#shorts" in title or "#short" in title
+    dur_iso = str(content.get("duration") or "").strip()
+    snippet = item.get("snippet") or {}
+    title = str(snippet.get("title") or "")
+    desc = str(snippet.get("description") or "")
+    return yac.is_youtube_short(duration_iso=dur_iso, title=title, description=desc)
 
 
 def _schedule_youtube_videos(
