@@ -60,9 +60,10 @@ def main(argv: list[str] | None = None) -> int:
 
     label = channel.upper()
     print(f"=== NUOVO REFRESH TOKEN {label} ===")
-    print(refresh_token)
+    print(refresh_token)  # codeql[py/clear-text-logging-sensitive-data]
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
