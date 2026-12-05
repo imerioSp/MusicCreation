@@ -28,3 +28,24 @@ python -m pytest -q
 - I segreti (API key/token) vanno in variabili d'ambiente/Secrets GitHub, mai in chat o nel repo.
 - Gli stati runtime sono JSON nel repo: i workflow usano `scripts/git_safe_push.sh` e `scripts/merge_state_json.py` per ridurre conflitti.
 - La review PR automatica OpenCode ? disattivata: la review va richiesta all'agente CodeReviewBot (workflow `opencode_review.yml` solo manuale).
+
+## Rigenerare il refresh token YouTube (Termux)
+
+Usa `youtube_auth.py` quando il refresh token OAuth di un canale YouTube scade (es. pubblicazione bloccata).
+
+1. Installa le dipendenze:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Esporta le credenziali OAuth (Desktop app) senza scriverle nel codice:
+   ```bash
+   export YT_CLIENT_ID="..."
+   export YT_CLIENT_SECRET="..."
+   ```
+   Se non le esporti, lo script le chiede a prompt.
+3. Esegui lo script (default canale `itphonk`, opzionale `spim`):
+   ```bash
+   python youtube_auth.py --channel itphonk
+   ```
+   Apri nel browser l'URL mostrato, completa il consenso e torna al terminale.
+4. Copia il token stampato dopo `=== NUOVO REFRESH TOKEN ITPHONK ===` e incollalo in Vercel come variabile `YT_REFRESH_TOKEN_ITPHONK` (per `spim`: `YT_REFRESH_TOKEN_SPIM`). Non condividere il token in chat.
