@@ -865,5 +865,69 @@
     "evidence": "'365' di Sampagne ha raggiunto la posizione #1 giornaliera su Spotify Germania e la top tier di Apple Music Europa, esplodendo in contemporanea su TikTok con il virale '365 Elevator Trend'.",
     "id": "1796406823_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Succederà Questa Notte Funk / Phonk",
+    "summary": "Traccia Brazilian Phonk ad alto impatto a 140 BPM costruita attorno al breakout cinematografico italiano del momento, con hook vocale immediato nei primi 3 secondi ('Succederà questa notte... vai col basso!'), 808 distorto e cowbell syncopati tipici del phonk italo-brasiliano.",
+    "prompt": "Aggressive Brazilian Phonk at 140 BPM, heavily distorted 808 bass, punchy rhythm cowbells, iconic Italian cinematic spoken voice hook in the first 0-3 seconds shouting 'Succederà questa notte!', gritty syncopated funk drums, dark drift aesthetic, high bass overdrive and reverb transitions.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-11-28..2026-12-05",
+    "platforms": [
+      "YouTube",
+      "TikTok"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Breakout immediato su Google Trends Italia (+5000% il 5 dicembre 2026) trainato dal lancio cinematografico nelle sale e dai reel di reazione virali su TikTok e Shorts.",
+    "id": "1796493201_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Milk Rice Crackers",
+    "summary": "Brano Eurodance / Meme Dance a 142 BPM calibrato sull'esplosione organica dello snack coreano 'Milk Rice Crackers', virale sui canali food di TikTok per la texture solubile e le degustazioni compulsive, con hook vocale ritmato a 0-3 secondi.",
+    "prompt": "High-energy Eurodance and Meme Dance at 142 BPM, energetic 90s saw leads, bouncy rolling synth bassline, rapid vocal stutter repeating 'Milk Rice Crackers, crunch, melt away!' right at 0-3 seconds, explosive festival drop, crisp four-on-the-floor kick and humorous sample cuts.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA, Europa",
+    "trend_window": "2026-11-28..2026-12-05",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Impennata di video recensioni e test tasting su TikTok Shop e food community tra fine novembre e inizio dicembre 2026 con decine di migliaia di interazioni sul termine esatto.",
+    "id": "1796493201_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "REDRED (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua ad alto dinamismo (focus prioritario IT e CS per dominare nicchie ad alta conversione su YouTube Shorts) della traccia globale dei CORTIS, consacrata nei report ufficiali di inizio dicembre 2026 tra i vertici musicali di TikTok.",
+    "prompt": "Modern Pop / Dance track at 128 BPM, vibrant electro-pop synthesizer layers, crisp brass hits, groovy drum machine groove, dynamic vocal flow seamlessly adapted into Italian and Czech keeping the infectious cadence of the original hook within the first 3 seconds, radio-ready master.",
+    "genre": "Pop / Dance",
+    "market": "Italia, Europa, USA",
+    "trend_window": "2026-11-28..2026-12-05",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "Europa",
+      "USA",
+      "Italia"
+    ],
+    "evidence": "CORTIS proclamati #1 Top Global Artists e 'REDRED' al #9 mondiale nella classifica 'Year on TikTok 2026' pubblicata il 4 dicembre 2026, scatenando un'ondata di trend dance Shorts.",
+    "id": "1796493201_3",
+    "status": "proposed"
   }
 ]
