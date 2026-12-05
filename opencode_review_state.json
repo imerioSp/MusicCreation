@@ -1,28 +1,28 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "f51af887f4ef40d9f37b923ace132039aec86ad1",
-  "last_review_at": "2026-12-04T04:55:45.555463+00:00",
+  "last_reviewed_sha": "fddcf4d0c258ad6e4c95de66ad4ebd320449fc1f",
+  "last_review_at": "2026-12-05T12:46:33.980138+00:00",
   "last_mode": "all",
   "model_used": "gemini-api/gemini-3.8-flash",
-  "total_reviews": 22,
+  "total_reviews": 23,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 12,
-      "successes": 12,
+      "runs": 15,
+      "successes": 15,
       "failures": 0,
-      "tests_passed": 12,
-      "avg_duration_s": 14.2,
-      "last_used_at": "2026-12-04T05:02:28.118459+00:00",
+      "tests_passed": 15,
+      "avg_duration_s": 14.1,
+      "last_used_at": "2026-12-05T12:51:15.048542+00:00",
       "last_error_at": ""
     },
     "opencode-go/glm-5.3-flash": {
-      "runs": 8,
+      "runs": 10,
       "successes": 0,
-      "failures": 8,
+      "failures": 10,
       "tests_passed": 0,
       "avg_duration_s": 60.1,
-      "last_used_at": "2026-12-04T05:02:06.286935+00:00",
-      "last_error_at": "2026-12-04T05:02:06.286935+00:00",
+      "last_used_at": "2026-12-05T12:50:55.491297+00:00",
+      "last_error_at": "2026-12-05T12:50:55.491297+00:00",
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
     },
     "opencode/beam-free": {
@@ -36,23 +36,23 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/big-pickle": {
-      "runs": 15,
+      "runs": 16,
       "successes": 11,
-      "failures": 4,
+      "failures": 5,
       "tests_passed": 11,
-      "avg_duration_s": 131.2,
-      "last_used_at": "2026-12-03T12:05:03.751671+00:00",
-      "last_error_at": "2026-12-03T12:05:03.751671+00:00",
+      "avg_duration_s": 126.7,
+      "last_used_at": "2026-12-05T12:46:10.254693+00:00",
+      "last_error_at": "2026-12-05T12:46:10.254693+00:00",
       "last_error": "timeout dopo 60s su opencode/big-pickle"
     },
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 45,
+      "runs": 48,
       "successes": 39,
-      "failures": 6,
+      "failures": 9,
       "tests_passed": 39,
-      "avg_duration_s": 119.8,
-      "last_used_at": "2026-12-04T05:00:06.043329+00:00",
-      "last_error_at": "2026-12-04T05:00:06.043329+00:00",
+      "avg_duration_s": 116.1,
+      "last_used_at": "2026-12-05T12:49:53.736306+00:00",
+      "last_error_at": "2026-12-05T12:49:53.736306+00:00",
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/flint-40b-free": {
@@ -66,13 +66,13 @@
       "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
-      "runs": 2,
+      "runs": 5,
       "successes": 0,
-      "failures": 2,
+      "failures": 5,
       "tests_passed": 0,
-      "avg_duration_s": 2.1,
-      "last_used_at": "2026-12-03T06:20:59.612376+00:00",
-      "last_error_at": "2026-12-03T06:20:59.612376+00:00",
+      "avg_duration_s": 1.8,
+      "last_used_at": "2026-12-05T12:49:55.381136+00:00",
+      "last_error_at": "2026-12-05T12:49:55.381136+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
@@ -156,6 +156,6 @@
       "last_error": "\u001b[0m\n> build · google/lyria-3-clip-preview\n\u001b[0m\n\u001b[91m\u001b[1mError: \u001b[0mNo endpoints found that support tool use. Try disabling \"bash\". To learn"
     }
   },
-  "last_selection_reason": "priorità OpenCode free | score 114.63 (storico 39/42 ok)",
+  "last_selection_reason": "priorità OpenCode free | score 90.22 (storico 39/45 ok)",
   "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00"
 }
