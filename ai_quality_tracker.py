@@ -19,6 +19,33 @@ USAGE_LOG_FILE = state_path("ai_usage_log.json")
 BUDGET_CONFIG_FILE = state_path("ai_budget_config.json")
 MAX_RECENT_RUNS = 120
 
+_DEFER_WRITES = False
+_DIRTY_PATHS: set[str] = set()
+_MEM_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def set_defer_writes(enabled: bool = True) -> None:
+    """Abilita/disabilita scrittura differita (accumulo in memoria)."""
+    global _DEFER_WRITES
+    _DEFER_WRITES = bool(enabled)
+
+
+def flush_quality_history(history_file: str | Path | None = None) -> None:
+    """Scrive su disco una sola volta i dati accumulati (se dirty)."""
+    if history_file is not None:
+        paths = [str(_resolve_path(history_file))]
+    else:
+        paths = list(_DIRTY_PATHS)
+    for p in paths:
+        data = _MEM_CACHE.get(p)
+        if not data or p not in _DIRTY_PATHS:
+            continue
+        try:
+            atomic_write_json(p, data)
+            _DIRTY_PATHS.discard(p)
+        except Exception as exc:
+            print(f"[AI Quality Tracker] Flush saltato: {exc}")
+
 _REFUSAL_RE = re.compile(
     r"(?i)\b(?:as an ai language model|i cannot fulfill|i'm sorry, i can't|non posso soddisfare questa richiesta)\b"
 )
@@ -218,7 +245,11 @@ def record_run(
         return entry
 
     path = _resolve_path(history_file)
-    data = load_quality_history(path)
+    pkey = str(path)
+    if _DEFER_WRITES and pkey in _MEM_CACHE:
+        data = _MEM_CACHE[pkey]
+    else:
+        data = load_quality_history(path)
     model_q = data.setdefault("model_quality", {})
     prompt_q = data.setdefault("prompt_quality", {})
     recent = data.setdefault("recent_runs", [])
@@ -299,10 +330,15 @@ def record_run(
     recent.append(entry)
     data["recent_runs"] = recent[-MAX_RECENT_RUNS:]
     data["updated_at"] = now_iso
-    try:
-        atomic_write_json(str(path), data)
-    except Exception as exc:
-        print(f"[AI Quality Tracker] Salvataggio saltato: {exc}")
+    pkey = str(path)
+    if _DEFER_WRITES:
+        _MEM_CACHE[pkey] = data
+        _DIRTY_PATHS.add(pkey)
+    else:
+        try:
+            atomic_write_json(pkey, data)
+        except Exception as exc:
+            print(f"[AI Quality Tracker] Salvataggio saltato: {exc}")
     return entry
 
 
