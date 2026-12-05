@@ -108,7 +108,7 @@ class TestSocialAudit(unittest.TestCase):
         self.assertTrue(target["published_verified"])
         self.assertFalse(target["post_check_due"])
 
-    def test_verify_marks_old_unconfirmed_post_as_verified(self):
+    def test_verify_marks_old_unconfirmed_post_as_not_verified(self):
         old = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
         target = {
             "id": "sa_old",
@@ -122,9 +122,10 @@ class TestSocialAudit(unittest.TestCase):
         verified = sa.verify_applied_social_posts(
             [target], "itphonk", "instagram", sent_ids=set(), scheduled_ids=set()
         )
-        self.assertEqual(verified, 1)
-        self.assertTrue(target["published_verified"])
+        self.assertEqual(verified, 0)
+        self.assertFalse(target["published_verified"])
         self.assertFalse(target["post_check_due"])
+        self.assertEqual(target.get("verification_status"), "unconfirmed_timeout")
 
     def test_load_json_is_resilient_to_corrupt_state_file(self):
         import tempfile
