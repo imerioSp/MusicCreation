@@ -120,6 +120,9 @@ class TestExtraCommands(unittest.TestCase):
             self.assertTrue(ec.handle_extra_command("/drivesocial", 123, ctx))
             m_disp.assert_called_with("imerioSp", "MusicCreation", "drive_social_audit.yml", {})
 
+            self.assertTrue(ec.handle_extra_command("/drivesocial publish", 123, ctx))
+            m_disp.assert_called_with("imerioSp", "MusicCreation", "drive_social_publish.yml", {})
+
             self.assertTrue(ec.handle_extra_command("/ytschedule force", 123, ctx))
             m_disp.assert_called_with(
                 "imerioSp",

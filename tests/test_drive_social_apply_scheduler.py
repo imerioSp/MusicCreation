@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -22,7 +22,7 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
         _mock_audio,
         mock_create,
     ):
-        booked = [datetime(2026, 11, 30, 17, 0, tzinfo=timezone.utc)]
+        booked = [datetime(2026, 11, 30, 17, 0, tzinfo=UTC)]
         mock_booked.return_value = booked
         mock_channels.return_value = [
             {"id": "ch_ig_1", "service": "instagram", "organizationId": "org_1"}
@@ -63,7 +63,7 @@ class TestDriveSocialApplyScheduler(unittest.TestCase):
         mock_upload,
         _mock_run,
     ):
-        booked = [datetime(2026, 11, 30, 17, 0, tzinfo=timezone.utc)]
+        booked = [datetime(2026, 11, 30, 17, 0, tzinfo=UTC)]
         mock_analyze.return_value = {"scheduled_datetimes": booked}
         mock_sched.return_value = ("2026-12-02T17:00:00Z", "Mer 02/12 18:00 CET")
 

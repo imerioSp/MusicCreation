@@ -1,0 +1,51 @@
+name: Publish Drive Social (pending proposals)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drive-social-publish
+  cancel-in-progress: false
+
+jobs:
+  publish_pending:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install rclone & Python deps
+        run: |
+          command -v rclone >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rclone)
+          pip install --disable-pip-version-check -r requirements.txt
+      - name: Publish pending Drive proposals (translations first)
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          python -u -c "from drive_social_apply import run_drive_social_apply; print(run_drive_social_apply(prioritize_translations=True, include_youtube=True))"
+      - name: Persist Drive social state
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in drive_social_proposals.json drive_social_history.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          bash scripts/git_safe_push.sh "chore(social): persist drive_social_publish state [skip ci]"
