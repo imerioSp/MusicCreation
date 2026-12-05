@@ -275,6 +275,41 @@ def prune_and_compact_proposals_for_size(proposals: list, max_bytes: int = 650_0
     return {"compacted": compacted, "pruned": pruned, "bytes_after": _size_bytes(proposals)}
 
 
+def dedupe_proposals(proposals: list) -> dict:
+    """Rimuove duplicati (stesso channel+video_id+kind, stato attivo) mantenendo il piu recente."""
+    if not isinstance(proposals, list):
+        return {"duplicates_removed": 0}
+    seen: dict[tuple, int] = {}
+    drop: set[int] = set()
+    for i, p in enumerate(proposals):
+        if not isinstance(p, dict):
+            continue
+        status = str(p.get("status") or "").strip().lower()
+        if status not in ACTIVE_PROPOSAL_STATUSES:
+            continue
+        key = (
+            str(p.get("channel") or "").strip().lower(),
+            str(p.get("video_id") or "").strip(),
+            str(p.get("kind") or "video").strip().lower(),
+        )
+        if not key[1]:
+            continue
+        prev = seen.get(key)
+        if prev is None:
+            seen[key] = i
+            continue
+        prev_ts = str((proposals[prev] or {}).get("created_at") or (proposals[prev] or {}).get("saved_at") or "")
+        cur_ts = str(p.get("created_at") or p.get("saved_at") or "")
+        if cur_ts >= prev_ts:
+            drop.add(prev)
+            seen[key] = i
+        else:
+            drop.add(i)
+    if drop:
+        proposals[:] = [p for i, p in enumerate(proposals) if i not in drop]
+    return {"duplicates_removed": len(drop)}
+
+
 def cleanup_proposals_and_previews(proposals, previews_dir=PREVIEWS_DIR):
     """Scade proposte vecchie, compatta campi pesanti (>30gg) e rimuove anteprime .jpg orfane."""
     active_thumbs = set()
@@ -1453,8 +1488,11 @@ def main():
     history = load_json(HISTORY_FILE, [])
     prompts_cfg = load_json(PROMPTS_FILE, {"version": 1, "guidelines": {}})
 
+    dedup_stats = dedupe_proposals(proposals)
     gc_stats = cleanup_proposals_and_previews(proposals)
     _size_gc = prune_and_compact_proposals_for_size(proposals)
+    if dedup_stats.get("duplicates_removed"):
+        print(f"[GC Dedup] Duplicati rimossi: {dedup_stats['duplicates_removed']}")
     if _size_gc.get('compacted') or _size_gc.get('pruned'):
         print(f"[GC Size] Compattazione anti-1MB: {_size_gc}")
     if any(gc_stats.values()):
@@ -1537,12 +1575,11 @@ def main():
     _audit_start_mono = time.monotonic()
     _audit_budget_s = AUDIT_BUDGET_SECONDS
     _audit_max_props = AUDIT_MAX_PROPOSALS
-    _audit_saved_count = 0
 
     for ch, v in selected_videos:
         _audit_elapsed_s = time.monotonic() - _audit_start_mono
-        if _audit_budget_reached(_audit_elapsed_s, _audit_saved_count, _audit_budget_s, _audit_max_props):
-            print(f"[Audit Budget] Limite raggiunto ({_audit_saved_count}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
+        if _audit_budget_reached(_audit_elapsed_s, _audit_state["saved"], _audit_budget_s, _audit_max_props):
+            print(f"[Audit Budget] Limite raggiunto ({_audit_state['saved']}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
             break
         try:
             _t_vid = time.monotonic()
