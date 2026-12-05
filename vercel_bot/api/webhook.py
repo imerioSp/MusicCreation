@@ -5,6 +5,25 @@ import json
 import os
 import time
 import requests
+import sys as _sys
+
+# Alias module name to avoid dual-import identity issues (api.webhook vs vercel_bot.api.webhook)
+_this = _sys.modules[__name__]
+for _alias in ("api.webhook", "vercel_bot.api.webhook"):
+    _other = _sys.modules.get(_alias)
+    if _other is not None and _other is not _this:
+        # sync our public attrs into the already-imported module object so patches apply
+        _other.__dict__.update({k: v for k, v in _this.__dict__.items() if not k.startswith("__")})
+        _sys.modules[_alias] = _other
+    else:
+        _sys.modules[_alias] = _this
+# if both existed as different objects, make them the same
+_a = _sys.modules.get("api.webhook")
+_b = _sys.modules.get("vercel_bot.api.webhook")
+if _a is not None and _b is not None and _a is not _b:
+    # prefer the one that was imported first (likely the one tests hold)
+    _b.__dict__.update(_a.__dict__)
+    _sys.modules["api.webhook"] = _b
 from concurrent.futures import ThreadPoolExecutor
 
 from api import webhook_transport as _webhook_transport
