@@ -728,14 +728,23 @@ def _run_main():
         except Exception as e:
             print(f"[!] Errore ricerca DistroKid su {acc}: {e}")
 
-    all_dk_releases = distrokid_releases.aggregate_distrokid_releases(distrokid_pool)
-    if not all_dk_releases:
-        print("Nessuna uscita DistroKid rilevata negli ultimi 7 giorni.")
-        return
-
     dk_state = load_json(DISTROKID_PROCESSED_FILE, {})
     if not isinstance(dk_state, dict):
         dk_state = {}
+    dk_state = distrokid_releases.ensure_state_shape(dk_state)
+    used_promo_ids = set()
+    for _rec in (dk_state.get("releases") or {}).values():
+        if isinstance(_rec, dict):
+            pid = str(_rec.get("promo_card_id") or "")
+            if not pid and isinstance(_rec.get("promo_card"), dict):
+                pid = distrokid_releases.promo_card_id(_rec.get("promo_card"))
+            if pid:
+                used_promo_ids.add(pid)
+
+    all_dk_releases = distrokid_releases.aggregate_distrokid_releases(distrokid_pool, used_promo_card_ids=used_promo_ids)
+    if not all_dk_releases:
+        print("Nessuna uscita DistroKid rilevata negli ultimi 7 giorni.")
+        return
     dk_state_changed = False
 
     legacy_processed_urls = {
