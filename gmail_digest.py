@@ -257,7 +257,12 @@ def send_telegram_html(text, reply_markup=None):
             _post_telegram_resilient("sendMessage", payload)
         except requests.exceptions.HTTPError:
             payload.pop("parse_mode", None)
-            _post_telegram_resilient("sendMessage", payload)
+            try:
+                _post_telegram_resilient("sendMessage", payload)
+            except requests.exceptions.RequestException as e:
+                print(f"[!] Errore invio Telegram (fallback): {e}")
+        except requests.exceptions.RequestException as e:
+            print(f"[!] Errore invio Telegram: {e}")
 
 
 
@@ -517,16 +522,25 @@ def run_subprompt_3_curators(release, excluded_emails):
         if int(release.get("track_count") or 1) > 1
         else "Singolo (1 traccia)"
     )
+    # Metadati derivati da email DistroKid (non fidati).
+    safe_release = {
+        "artist": wrap_untrusted_text("distrokid_artist", str(release.get("artist", "")), max_chars=120),
+        "title": wrap_untrusted_text("distrokid_title", str(release.get("title", "")), max_chars=200),
+        "spotify_url": str(release.get("spotify_url", "")),
+        "genre": wrap_untrusted_text("distrokid_genre", str(release.get("genre", "")), max_chars=120),
+        "stores": wrap_untrusted_text("distrokid_stores", ", ".join(release.get("stores") or ["spotify"]), max_chars=200),
+        "promo_name": wrap_untrusted_text("distrokid_promo", str(promo_name), max_chars=200),
+    }
     prompt = prompt_registry.render_user_prompt(
         "gmail_digest.curators",
         variables={
-            "artist": release["artist"],
-            "title": release["title"],
-            "spotify_url": release["spotify_url"],
-            "genre": release["genre"],
+            "artist": safe_release["artist"],
+            "title": safe_release["title"],
+            "spotify_url": safe_release["spotify_url"],
+            "genre": safe_release["genre"],
             "format_label": format_label,
-            "stores_label": ", ".join(release.get("stores") or ["spotify"]),
-            "promo_name": promo_name,
+            "stores_label": safe_release["stores"],
+            "promo_name": safe_release["promo_name"],
             "excluded_emails_json": json.dumps(excluded_emails, ensure_ascii=False, separators=(",", ":")),
         },
     )
@@ -549,16 +563,7 @@ def main():
 
 
 def _run_main():
-    auto_read_total = 0
-    auto_read_perm_missing = False
-    for acc, token in ACCOUNTS:
-        marked_n, perm_err = auto_mark_old_unread_as_read(acc, token, days=AUTO_READ_OLDER_THAN_DAYS)
-        auto_read_total += marked_n
-        if perm_err:
-            auto_read_perm_missing = True
-        if marked_n:
-            print(f"[{acc}] Auto-segnate come lette {marked_n} email piu vecchie di {AUTO_READ_OLDER_THAN_DAYS} giorni.")
-
+    # Leggi prima le email delle ultime 24h, poi marca le vecchie come lette.
     all_emails = []
     for acc, token in ACCOUNTS:
         try:
@@ -567,6 +572,20 @@ def _run_main():
             print(f"[{acc}] Trovate {len(emails)} email non lette (24h).")
         except Exception as e:
             print(f"[!] Errore lettura {acc}: {e}")
+
+    auto_read_total = 0
+    auto_read_perm_missing = False
+    for acc, token in ACCOUNTS:
+        try:
+            marked_n, perm_err = auto_mark_old_unread_as_read(acc, token, days=AUTO_READ_OLDER_THAN_DAYS)
+        except Exception as e:
+            print(f"[!] Errore auto-mark read {acc}: {e}")
+            marked_n, perm_err = 0, False
+        auto_read_total += marked_n
+        if perm_err:
+            auto_read_perm_missing = True
+        if marked_n:
+            print(f"[{acc}] Auto-segnate come lette {marked_n} email piu vecchie di {AUTO_READ_OLDER_THAN_DAYS} giorni.")
 
     pending_unsubs = load_json(PENDING_UNSUBS_FILE, [])
     unsub_candidates = collect_unsubscribe_candidates(all_emails, pending_unsubs)

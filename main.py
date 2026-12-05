@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from pydantic import BaseModel, Field
 
 import audio_video_variants as avv
-from core_utils import atomic_write_json, load_json_safe
+from core_utils import atomic_write_json, load_json_safe, YouTubeQuotaGuard
 import shorts_retention_engine as sre
 import smart_scheduler
 from state_paths import state_path
@@ -168,8 +168,6 @@ def _load_learned_rule_items(section, channel_key=None) -> list[str]:
         return []
 
 
-_LEARNED_SONGWRITING = _load_learned_block("songwriting", _CHANNEL_KEY)
-_LEARNED_COVER = _load_learned_block("cover_art")
 _LEARNED_SONGWRITING_ITEMS = _load_learned_rule_items("songwriting", _CHANNEL_KEY)
 _LEARNED_COVER_ITEMS = _load_learned_rule_items("cover_art")
 
@@ -1231,6 +1229,14 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     uploaded_links = []
     uploaded_video_ids = []
     uploaded_entries = []
+    quota_guard = YouTubeQuotaGuard()
+
+    def _quota_ok(cost: int, label: str) -> bool:
+        if not quota_guard.can_afford(cost):
+            print(f"[!] Quota YouTube insufficiente per {label}: serve {cost}, resta {quota_guard.remaining()} su {quota_guard.max_units}.")
+            return False
+        quota_guard.consume(cost, label)
+        return True
 
     for video_path in created_videos:
         is_short = "9x16" in video_path
@@ -1250,6 +1256,8 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             sched_utc, sched_lbl = yt_long_utc, yt_long_lbl
 
         try:
+            if not _quota_ok(1600, f"upload:{os.path.basename(video_path)}"):
+                continue
             video_id = _upload_single_video(
                 youtube, video_path, title, desc, tags,
                 privacy=privacy, publish_at=sched_utc, contains_ai=True,
@@ -1258,24 +1266,31 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                 enable_monetization=True,
             )
             uploaded_video_ids.append(video_id)
-            pl_assigned = _add_video_to_best_playlist(youtube, video_id, song_data, channel_label)
-            pl_suffix = f" | 📂 {pl_assigned}" if pl_assigned else ""
+            pl_assigned = None
+            if _quota_ok(60, f"playlist:{video_id}"):
+                pl_assigned = _add_video_to_best_playlist(youtube, video_id, song_data, channel_label)
+            else:
+                print(f"[!] Playlist saltata per {video_id} per quota YouTube.")
+            pl_suffix = f" | {pl_assigned}" if pl_assigned else ""
             if is_short:
                 url_watch = f"https://youtube.com/shorts/{video_id}"
-                uploaded_links.append(f"📱 Short ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): {url_watch}")
+                uploaded_links.append(f"Short ({channel_label} -> {sched_lbl}{pl_suffix}): {url_watch}")
             else:
                 url_watch = f"https://youtu.be/{video_id}"
                 if thumbnails and thumbnails.get("16x9") and os.path.exists(thumbnails["16x9"]):
-                    try:
-                        youtube.thumbnails().set(
-                            videoId=video_id,
-                            media_body=MediaFileUpload(thumbnails["16x9"], mimetype="image/jpeg"),
-                        ).execute()
-                        print(f"-> Miniatura 16:9 caricata su YouTube per {video_id}")
-                    except Exception as te:
-                        print(f"[!] Miniatura non caricata (verifica telefonica canale richiesta): {te}")
+                    if _quota_ok(50, f"thumbnail:{video_id}"):
+                        try:
+                            youtube.thumbnails().set(
+                                videoId=video_id,
+                                media_body=MediaFileUpload(thumbnails["16x9"], mimetype="image/jpeg"),
+                            ).execute()
+                            print(f"-> Miniatura 16:9 caricata su YouTube per {video_id}")
+                        except Exception as te:
+                            print(f"[!] Miniatura non caricata (verifica telefonica canale richiesta): {te}")
+                    else:
+                        print(f"[!] Miniatura saltata per {video_id} per quota YouTube.")
 
-                uploaded_links.append(f"📺 Video ({channel_label} • ⏰ {sched_lbl}{pl_suffix}): {url_watch}")
+                uploaded_links.append(f"Video ({channel_label} -> {sched_lbl}{pl_suffix}): {url_watch}")
             uploaded_entries.append({
                 "video_id": video_id,
                 "is_short": is_short,
@@ -1298,6 +1313,9 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             for entry, peer_url in pairs:
                 cta_block = _build_end_cta_block(song_data, channel_label, entry["is_short"], related_url=peer_url)
                 updated_desc = _ensure_ai_disclosure_in_description(f"{entry['description']}\n\n{cta_block}")
+                if not _quota_ok(50, f"crosslink:{entry['video_id']}"):
+                    print(f"[!] Cross-link saltato per {entry['video_id']} per quota YouTube.")
+                    continue
                 try:
                     youtube.videos().update(
                         part="snippet",
@@ -1323,6 +1341,9 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
             other = next((e for e in uploaded_entries if e["video_id"] != entry["video_id"]), None)
             if other:
                 peer_url = other["url"]
+        if not _quota_ok(50, f"comment:{entry['video_id']}"):
+            print(f"[!] Commento pinnato saltato per {entry['video_id']} per quota YouTube.")
+            continue
         _post_pinned_style_comment(youtube, entry["video_id"], song_data, entry["is_short"], related_url=peer_url)
 
     if uploaded_links:
@@ -1337,58 +1358,36 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
 # ============================================================
 def run_creative_agent(theme, genre):
     if not theme:
-        raise ValueError("USER_PROMPT_INPUT è vuoto.")
+        raise ValueError("USER_PROMPT_INPUT ? vuoto.")
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    try:
+        song_data = phase_1_generate_song(theme, genre, OUTPUT_DIR)
+        image_prompt = phase_2_cover_art_prompt(song_data, OUTPUT_DIR)
+        image_path = phase_3_generate_cover(image_prompt, song_data["slug"], OUTPUT_DIR)
+        audio_path = phase_4_generate_music_lyria(song_data, OUTPUT_DIR)
 
-    song_data = phase_1_generate_song(theme, genre, OUTPUT_DIR)
-    image_prompt = phase_2_cover_art_prompt(song_data, OUTPUT_DIR)
-    image_path = phase_3_generate_cover(image_prompt, song_data["slug"], OUTPUT_DIR)
-    audio_path = phase_4_generate_music_lyria(song_data, OUTPUT_DIR)
+        genre_low = genre.lower()
+        if "phonk" in genre_low:
+            phase_4b_create_phonk_variants(audio_path, song_data["slug"], OUTPUT_DIR)
+        elif any(k in genre_low for k in ("techno", "dance", "edm", "eurodance", "glitchcore", "hardstyle")):
+            phase_4b_create_dance_variants(audio_path, song_data["slug"], OUTPUT_DIR)
 
-    genre_low = genre.lower()
-    if "phonk" in genre_low:
-        phase_4b_create_phonk_variants(audio_path, song_data["slug"], OUTPUT_DIR)
-    elif any(k in genre_low for k in ("techno", "dance", "edm", "eurodance", "glitchcore", "hardstyle")):
-        phase_4b_create_dance_variants(audio_path, song_data["slug"], OUTPUT_DIR)
+        created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
+        thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)
+        if audio_path and avv.ENABLE_BONUS_VARIANTS:
+            try:
+                avv.generate_bonus_video_pack(
+                    audio_path, image_path, thumbnails, song_data, genre, OUTPUT_DIR
+                )
+            except Exception as bp_err:
+                print(f"[!] Errore generazione Bonus Variants Pack (non bloccante): {bp_err}")
 
-    created_videos = phase_5_create_promo_videos(image_path, audio_path, song_data, OUTPUT_DIR)
-    thumbnails = phase_5b_create_thumbnails(image_path, song_data, OUTPUT_DIR)
-    bonus_pack = {}
-    if audio_path and avv.ENABLE_BONUS_VARIANTS:
-        try:
-            bonus_pack = avv.generate_bonus_video_pack(
-                audio_path, image_path, thumbnails, song_data, genre, OUTPUT_DIR
-            )
-        except Exception as bp_err:
-            print(f"[!] Errore generazione Bonus Variants Pack (non bloccante): {bp_err}")
+        phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private", audio_path=audio_path)
 
-    phase_6_upload_youtube(created_videos, song_data, thumbnails=thumbnails, privacy="private", audio_path=audio_path)
-
-    if bonus_pack and avv.ENABLE_BONUS_VARIANTS:
-        try:
-            bonus_result = avv.upload_bonus_assets_to_youtube(
-                bonus_pack,
-                song_data,
-                genre,
-                MARKET,
-                OUTPUT_DIR,
-                get_youtube_service_fn=lambda _genre: _get_youtube_service(
-                    ARTIST_NAME.strip().lower() == "itphonk"
-                ),
-                upload_single_video_fn=_upload_single_video,
-                add_to_playlist_fn=_add_video_to_best_playlist,
-                resolve_lang_code_fn=_resolve_lang_code,
-                format_tags_fn=_format_yt_tags_500,
-                media_upload_cls=MediaFileUpload,
-            )
-            if bonus_result.get("video_ids"):
-                print(f"-> Bonus pack: {len(bonus_result['video_ids'])} video programmati su YouTube.")
-        except Exception as bonus_err:
-            print(f"[!] Errore upload Bonus Variants Pack (non bloccante): {bonus_err}")
-
-    _USAGE.log_and_persist()
-    print("\n✨ [COMPLETATO] Tutto salvato in output/!")
+        print("\n[COMPLETATO] Tutto salvato in output/!")
+    finally:
+        _USAGE.log_and_persist()
 
 
 if __name__ == "__main__":

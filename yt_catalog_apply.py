@@ -316,12 +316,12 @@ def apply_single(p, mode):
 
         update_snippet = _build_clean_update_snippet(snippet, new, include_lang=True, max_tag_chars=450)
 
-        status_body = {
-            "privacyStatus": status.get("privacyStatus", "public"),
-            "selfDeclaredMadeForKids": False,
-            "embeddable": True,
-            "containsSyntheticMedia": True,
-        }
+        # Preserva i campi status esistenti (es. madeForKids/syntheticMedia) e modifica solo privacyStatus/publishAt.
+        status_body = dict(status or {})
+        for _k in ("uploadStatus", "failureReason", "rejectionReason"):
+            status_body.pop(_k, None)
+        status_body.setdefault("privacyStatus", status.get("privacyStatus", "public"))
+
         scheduled_label_applied = ""
         existing_pub_dt = smart_scheduler.parse_utc_iso(status.get("publishAt", ""))
         now_utc = datetime.now(timezone.utc)

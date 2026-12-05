@@ -23,14 +23,41 @@ PROPOSALS_FILE = state_path("drive_social_proposals.json")
 HISTORY_FILE = state_path("drive_social_history.json")
 
 
-def _ensure_public_drive_url(remote_path: str, drive_id: str) -> str:
-    try:
-        subprocess.run(["rclone", "link", remote_path], check=False, capture_output=True, text=True, timeout=20)
-    except Exception as exc:
-        print(f"⚠️ Errore rclone link (drive_social_apply): {exc}")
-    if drive_id:
-        return f"https://drive.google.com/uc?export=download&id={drive_id}"
+def _normalize_drive_download_url(drive_id_or_url: str) -> str:
+    import re as _re
+    v = str(drive_id_or_url or "").strip()
+    if not v:
+        return ""
+    if "drive.usercontent.google.com/download" in v:
+        return v
+    m = _re.search(r"[?&]id=([A-Za-z0-9_-]+)", v)
+    if m:
+        v = m.group(1)
+    m2 = _re.search(r"/file/d/([A-Za-z0-9_-]+)", str(drive_id_or_url or ""))
+    if m2:
+        v = m2.group(1)
+    if _re.fullmatch(r"[A-Za-z0-9_-]{10,}", v):
+        return f"https://drive.usercontent.google.com/download?id={v}&export=download&confirm=t"
+    if str(drive_id_or_url or "").startswith("http"):
+        return str(drive_id_or_url).strip()
     return ""
+
+
+def _ensure_public_drive_url(remote_path: str, drive_id: str) -> str:
+    # 1) Se abbiamo gi? un id/link diretto, normalizzalo.
+    direct = _normalize_drive_download_url(drive_id)
+    if direct:
+        return direct
+    # 2) Prova a ottenere un link da rclone e normalizzalo.
+    try:
+        res = subprocess.run(["rclone", "link", remote_path], check=False, capture_output=True, text=True, timeout=20)
+        candidate = (res.stdout or "").strip().splitlines()[-1].strip() if (res.stdout or "").strip() else ""
+        direct = _normalize_drive_download_url(candidate)
+        if direct:
+            return direct
+    except Exception as exc:
+        print(f"?? Errore rclone link (drive_social_apply): {exc}")
+    return _normalize_drive_download_url(drive_id)
 
 
 def _publish_on_buffer(proposal: dict[str, Any], target_services: set[str]) -> dict[str, str]:

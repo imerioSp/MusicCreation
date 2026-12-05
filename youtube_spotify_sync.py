@@ -180,7 +180,7 @@ def sync_releases_to_youtube(releases, history, send_telegram_fn=None):
                 errors.append(f"{vid}: {e}")
                 print(f"[!] Errore aggiornamento YouTube {vid}: {e}")
 
-        if updated_ids or (skipped_ids and not errors):
+        if (updated_ids or skipped_ids) and not errors:
             item["spotify_url"] = spotify_url
             item["yt_spotify_synced"] = True
             history_changed = True

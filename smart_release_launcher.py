@@ -47,6 +47,19 @@ def find_history_track(history: list[Any], target_id: str) -> dict[str, Any] | N
     return None
 
 
+def _is_youtube_short_video(item: dict[str, Any]) -> bool:
+    """Deduce se un video YouTube ? uno Short (durata <= 180s o marker nel titolo)."""
+    content = item.get("contentDetails") or {}
+    dur = str(content.get("duration") or "").strip()
+    m = re.match(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", dur)
+    if m:
+        total = int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
+        if total > 0:
+            return total <= 180
+    title = str(((item.get("snippet") or {}).get("title")) or "").lower()
+    return "#shorts" in title or "#short" in title
+
+
 def _schedule_youtube_videos(
     track: dict[str, Any],
     channel_key: str,
@@ -57,33 +70,42 @@ def _schedule_youtube_videos(
 ) -> list[str]:
     vids = [str(v).strip() for v in (track.get("youtube_video_ids") or []) if str(v).strip()]
     if not vids:
-        return ["⚠️ YouTube: nessun video_id salvato in history.json"]
+        return ["?? YouTube: nessun video_id salvato in history.json"]
 
     yt = yac.get_youtube_service(channel_key)
     if not yt:
-        return [f"⚠️ YouTube: credenziali mancanti per {channel_key}"]
+        return [f"?? YouTube: credenziali mancanti per {channel_key}"]
 
     now = now_utc or datetime.now(timezone.utc)
     outcomes: list[str] = []
-    for idx, vid in enumerate(vids[:2]):
-        slot_key = "youtube" if idx == 0 else "youtube_short"
-        slot = plan[slot_key]
-        kind_lbl = "YT 16:9" if idx == 0 else "YT Short"
+    used_slots: set[str] = set()
+    for vid in vids[:2]:
         try:
-            resp = yt.videos().list(part="status", id=vid).execute()
+            resp = yt.videos().list(part="status,contentDetails,snippet", id=vid).execute()
             items = resp.get("items") or []
             if not items:
-                outcomes.append(f"⚠️ {kind_lbl} ({vid}): non trovato")
+                outcomes.append(f"?? YT ({vid}): non trovato")
                 continue
-            cur_status = items[0].get("status") or {}
+            item = items[0]
+            is_short = _is_youtube_short_video(item)
+            slot_key = "youtube_short" if is_short else "youtube"
+            # Evita di assegnare due video allo stesso slot.
+            if slot_key in used_slots:
+                slot_key = "youtube" if slot_key == "youtube_short" else "youtube_short"
+                is_short = slot_key == "youtube_short"
+            used_slots.add(slot_key)
+            slot = plan[slot_key]
+            kind_lbl = "YT Short" if is_short else "YT 16:9"
+
+            cur_status = item.get("status") or {}
             privacy = str(cur_status.get("privacyStatus") or "").lower()
             existing_pub = smart_scheduler.parse_utc_iso(cur_status.get("publishAt", ""))
 
             if privacy != "private":
-                outcomes.append(f"ℹ️ {kind_lbl} ({vid}): già {privacy}")
+                outcomes.append(f"?? {kind_lbl} ({vid}): gi? {privacy}")
                 continue
             if existing_pub and existing_pub > now and not force_reschedule:
-                outcomes.append(f"✅ {kind_lbl} ({vid}): già programmato ({cur_status.get('publishAt')})")
+                outcomes.append(f"? {kind_lbl} ({vid}): gi? programmato ({cur_status.get('publishAt')})")
                 continue
 
             new_status: dict[str, Any] = {
@@ -95,9 +117,9 @@ def _schedule_youtube_videos(
             if "containsSyntheticMedia" in cur_status:
                 new_status["containsSyntheticMedia"] = bool(cur_status["containsSyntheticMedia"])
             yt.videos().update(part="status", body={"id": vid, "status": new_status}).execute()
-            outcomes.append(f"✅ {kind_lbl} ({vid}): {slot['label']}")
+            outcomes.append(f"? {kind_lbl} ({vid}): {slot['label']}")
         except Exception as exc:
-            outcomes.append(f"❌ {kind_lbl} ({vid}): {str(exc)[:110]}")
+            outcomes.append(f"? YT ({vid}): {str(exc)[:110]}")
     return outcomes
 
 
@@ -144,7 +166,10 @@ def _schedule_buffer_channels(
             svc = str(ch.get("service") or "").lower()
             if svc not in ("instagram", "tiktok", "threads"):
                 continue
-            slot = plan[svc]
+            slot = plan.get(svc)
+            if not slot:
+                outcomes.append(f"?? {svc.upper()}: slot mancante nel piano")
+                continue
             if svc in ("instagram", "tiktok") and not video_url:
                 outcomes.append(f"⏭️ {svc.upper()}: video 9:16 non trovato su Drive")
                 continue
@@ -223,23 +248,35 @@ def launch_smart_release(
     buf_outcomes = _schedule_buffer_channels(track, channel_key, artist, plan)
     all_outcomes = yt_outcomes + buf_outcomes
 
-    track["release_launched_at"] = now.isoformat()
+    # Considera successo se almeno un'azione ? andata a buon fine o era gi? a posto.
+    success_markers = ("?", "??")
+    any_success = any(str(o).startswith(success_markers) for o in all_outcomes)
+    if any_success:
+        track["release_launched_at"] = now.isoformat()
     track["release_schedule_plan"] = {
         k: v["iso_utc"] for k, v in plan.items()
     }
     atomic_write_json(history_path, history)
 
     title = str(track.get("title") or target_id)
+    status_line = "?? <b>Smart Release Launcher Completato!</b>" if any_success else "?? <b>Smart Release Launcher: nessuna azione riuscita</b>"
     msg_lines = [
-        f"🚀 <b>Smart Release Launcher Completato!</b>",
-        f"🎵 <b>{html.escape(title)}</b> (<i>{html.escape(artist)}</i> • {html.escape(market)})",
+        status_line,
+        f"?? <b>{html.escape(title)}</b> (<i>{html.escape(artist)}</i> ? {html.escape(market)})",
         "",
         *[html.escape(line) for line in all_outcomes],
         "",
-        f"🌊 <i>Content Waterfall pronto:</i> Giorno +3 ({html.escape(plan['waterfall_day3']['label'])}) • Giorno +7 ({html.escape(plan['waterfall_day7']['label'])})",
+        "?? Le uscite sono state programmate garantendo una distanza di almeno 24h dai brani precedenti (Buffer gestisce il proprio backlog automaticamente).",
+        "?? Inviami il link Spotify quando ? fuori e sincronizzer? automaticamente i link e le statistiche.",
     ]
-    send_telegram_resilient("\n".join(msg_lines), log_prefix="SmartRelease")
-    return {"ok": True, "already_launched": False, "title": title, "plan": plan, "outcomes": all_outcomes}
+    send_telegram("\n".join(msg_lines))
+
+    return {
+        "ok": any_success,
+        "title": title,
+        "plan": {k: v["iso_utc"] for k, v in plan.items()},
+        "outcomes": all_outcomes,
+    }
 
 
 def main() -> int:
