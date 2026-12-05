@@ -644,7 +644,7 @@
     "youtube_video_remote_path": "",
     "youtube_video_drive_id": "",
     "is_translation": false,
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -654,7 +654,12 @@
     "suggested_social_label": "Dom 06/12 12:00 CET",
     "suggested_yt_at": "2026-12-06T15:00:00Z",
     "suggested_yt_label": "Dom 06/12 16:00 CET",
-    "created_at": "2026-12-05T21:17:38.958618+00:00"
+    "created_at": "2026-12-05T21:17:38.958618+00:00",
+    "last_outcomes": {
+      "instagram": "errore: link Drive non verificato (link Drive mancante)",
+      "tiktok": "errore: link Drive non verificato (link Drive mancante)",
+      "youtube_short": "errore: link Drive non verificato (link Drive mancante)"
+    }
   },
   {
     "id": "ds7ef6f1fbf8",
