@@ -1,4 +1,4 @@
-﻿"""
+"""
 Smart Release Launcher 1-Tap (0 token AI):
 Programma in un colpo solo YouTube 16:9 + YouTube Short + Buffer (IG Reels / TikTok / Threads)
 usando gli slot sincronizzati cross-platform di `smart_scheduler.compute_release_day_sync_schedule()`.
@@ -273,6 +273,7 @@ def launch_smart_release(
 
     return {
         "ok": any_success,
+        "already_launched": False,
         "title": title,
         "plan": {k: v["iso_utc"] for k, v in plan.items()},
         "outcomes": all_outcomes,
