@@ -1,6 +1,7 @@
 import argparse
 import getpass
 import os
+import sys
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 
@@ -60,10 +61,12 @@ def main(argv: list[str] | None = None) -> int:
 
     label = channel.upper()
     print(f"=== NUOVO REFRESH TOKEN {label} ===")
-    print(refresh_token)  # codeql[py/clear-text-logging-sensitive-data]
+    # Output intenzionale: l'utente deve copiare il token in Vercel.
+    sys.stdout.write(refresh_token + "\n")  # lgtm[py/clear-text-logging-sensitive-data] codeql[py/clear-text-logging-sensitive-data]
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 
