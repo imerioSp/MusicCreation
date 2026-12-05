@@ -327,6 +327,11 @@ def aggregate_distrokid_releases(all_emails: list[dict], used_promo_card_ids: se
     return releases
 
 
+def detect_spotify_releases(all_emails: list[dict]) -> list[dict]:
+    """Restituisce solo i rilasci aggregati che hanno gi? un link Spotify attivo."""
+    return [r for r in aggregate_distrokid_releases(all_emails) if r.get("spotify_url")]
+
+
 def _is_new_state_format(dk_state: dict) -> bool:
     return isinstance(dk_state, dict) and isinstance(dk_state.get("releases"), dict) and isinstance(dk_state.get("aliases"), dict)
 
@@ -565,9 +570,10 @@ def merge_release_into_state(dk_state: dict, release: dict, legacy_processed_url
     changed = False
 
     # Migrazione eventuale vecchia voce indicizzata per spotify_url (compat)
+    legacy_rec = None
     if rel_key not in releases and surl and surl in releases:
-        # handled above, but keep safe
-        pass
+        legacy_rec = releases.pop(surl)
+        aliases[surl] = rel_key
 
     # if we found an existing record under different key but same spotify url, merge into canonical
     if rel_key in releases and surl:
@@ -589,28 +595,33 @@ def merge_release_into_state(dk_state: dict, release: dict, legacy_processed_url
     if rel_key not in releases:
         # create
         was_legacy = bool(surl and surl in legacy_processed_urls)
+        base = legacy_rec if isinstance(legacy_rec, dict) else {}
         releases[rel_key] = {
             "release_key": rel_key,
-            "title": release.get("title", ""),
-            "artist": release.get("artist", ""),
-            "spotify_url": surl,
-            "track_count": int(release.get("track_count") or 1),
-            "stores": list(release.get("stores") or []),
-            "promo_card": release.get("promo_card"),
-            "promo_card_id": promo_card_id(release.get("promo_card")),
-            "detected_at": int(release.get("detected_at") or time.time()),
+            "title": release.get("title", "") or base.get("title", ""),
+            "artist": release.get("artist", "") or base.get("artist", ""),
+            "spotify_url": surl or canonicalize_spotify_url(base.get("spotify_url", "")),
+            "track_count": max(int(release.get("track_count") or 1), int(base.get("track_count") or 1)),
+            "stores": list(dict.fromkeys((base.get("stores") or []) + (release.get("stores") or []))),
+            "promo_card": release.get("promo_card") or base.get("promo_card"),
+            "promo_card_id": promo_card_id(release.get("promo_card")) or _record_promo_id(base),
+            "detected_at": int(base.get("detected_at") or release.get("detected_at") or time.time()),
             "alias_keys": [title_key] if title_key != rel_key else [],
             "steps": {
-                "youtube_synced": False,
-                "buffer_instagram": was_legacy,
-                "buffer_threads": was_legacy,
-                "curators_proposed": was_legacy,
+                "youtube_synced": bool((base.get("steps") or {}).get("youtube_synced") or base.get("youtube_synced")),
+                "buffer_instagram": bool((base.get("steps") or {}).get("buffer_instagram") or base.get("buffer_relaunched") or was_legacy),
+                "buffer_threads": bool((base.get("steps") or {}).get("buffer_threads") or base.get("buffer_relaunched") or was_legacy),
+                "curators_proposed": bool((base.get("steps") or {}).get("curators_proposed") or base.get("curators_proposed") or was_legacy),
             },
         }
         aliases[title_key] = rel_key
         if surl:
             aliases[surl] = rel_key
         changed = True
+    elif legacy_rec:
+        # merge legacy record into existing
+        if _merge_record(releases[rel_key], legacy_rec):
+            changed = True
 
     entry = releases[rel_key]
     steps = entry.setdefault("steps", {
@@ -619,9 +630,22 @@ def merge_release_into_state(dk_state: dict, release: dict, legacy_processed_url
         "buffer_threads": False,
         "curators_proposed": False,
     })
-    # normalize steps booleans
+    # normalize steps booleans + migrate legacy top-level flags
     for k in ("youtube_synced", "buffer_instagram", "buffer_threads", "curators_proposed"):
         steps.setdefault(k, False)
+    if entry.get("youtube_synced") and not steps.get("youtube_synced"):
+        steps["youtube_synced"] = True
+        changed = True
+    if entry.get("buffer_relaunched"):
+        if not steps.get("buffer_instagram"):
+            steps["buffer_instagram"] = True
+            changed = True
+        if not steps.get("buffer_threads"):
+            steps["buffer_threads"] = True
+            changed = True
+    if entry.get("curators_proposed") and not steps.get("curators_proposed"):
+        steps["curators_proposed"] = True
+        changed = True
 
     # alias mapping
     if title_key:
