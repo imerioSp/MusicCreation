@@ -525,7 +525,7 @@
     "youtube_video_remote_path": "gdrive:Suno_Viral_Agent/Capra/montagem_capra_furia_phonk_youtube_16x9.mp4",
     "youtube_video_drive_id": "1nlcrpihGcMEmITEzCK-Q4mgv9eHtu8GP",
     "is_translation": false,
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "youtube",
       "youtube_short"
@@ -534,7 +534,11 @@
     "suggested_social_label": "Dom 06/12 18:30 CET",
     "suggested_yt_at": "2026-12-06T15:00:00Z",
     "suggested_yt_label": "Dom 06/12 16:00 CET",
-    "created_at": "2026-12-06T11:02:34.506784+00:00"
+    "created_at": "2026-12-06T11:02:34.506784+00:00",
+    "last_outcomes": {
+      "youtube": "errore: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})",
+      "youtube_short": "errore: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+    }
   },
   {
     "id": "ds1c9c27c832",
