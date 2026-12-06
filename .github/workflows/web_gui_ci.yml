@@ -1,0 +1,52 @@
+name: Web GUI CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web_gui_ci.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web_gui_ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  web-gui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      DATABASE_URL: postgresql://user:pass@localhost:5432/musiccreation?schema=public
+      GUI_SESSION_SECRET: test-session-secret-test-session-secret
+      GUI_ADMIN_PASSWORD_HASH: $2a$10$7EqJtq98hPqEX7fNZaFWoOa6r8Yv6dF1Y8lF1m3Qnq0eYw7nq7W2a
+      BOT_API_BASE_URL: https://example.invalid
+      INTERNAL_API_SECRET: test-internal-secret
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Prisma generate
+        run: npx prisma generate
+      - name: Unit tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: E2E smoke
+        run: |
+          npm run start &
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+            if curl -sf http://localhost:3000/login > /dev/null; then echo ready; break; fi
+            sleep 2
+          done
+          npm run test:e2e
