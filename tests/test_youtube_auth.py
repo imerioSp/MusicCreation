@@ -6,11 +6,12 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import MagicMock, patch
 
-from tests.support._test_env import install_test_env
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 
 install_test_env()
+ensure_vercel_bot_on_path()
 
-import youtube_auth
+from api import youtube_auth
 
 
 class TestYoutubeAuth(unittest.TestCase):
