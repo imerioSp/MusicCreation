@@ -5,25 +5,7 @@ import json
 import os
 import time
 import requests
-import sys as _sys
 
-# Alias module name to avoid dual-import identity issues (api.webhook vs vercel_bot.api.webhook)
-_this = _sys.modules[__name__]
-for _alias in ("api.webhook", "vercel_bot.api.webhook"):
-    _other = _sys.modules.get(_alias)
-    if _other is not None and _other is not _this:
-        # sync our public attrs into the already-imported module object so patches apply
-        _other.__dict__.update({k: v for k, v in _this.__dict__.items() if not k.startswith("__")})
-        _sys.modules[_alias] = _other
-    else:
-        _sys.modules[_alias] = _this
-# if both existed as different objects, make them the same
-_a = _sys.modules.get("api.webhook")
-_b = _sys.modules.get("vercel_bot.api.webhook")
-if _a is not None and _b is not None and _a is not _b:
-    # prefer the one that was imported first (likely the one tests hold)
-    _b.__dict__.update(_a.__dict__)
-    _sys.modules["api.webhook"] = _b
 from concurrent.futures import ThreadPoolExecutor
 
 from api import webhook_transport as _webhook_transport
@@ -170,15 +152,13 @@ def webhook():
     if request.method == "GET":
         return "Bot webhook attivo!", 200
 
-    vercel_env = str(os.environ.get("VERCEL_ENV", "")).strip().lower()
-    is_prod = vercel_env == "production"
-    is_preview = vercel_env == "preview"
     if TELEGRAM_WEBHOOK_SECRET:
         got = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "").encode("utf-8")
         if not hmac.compare_digest(got, TELEGRAM_WEBHOOK_SECRET.encode("utf-8")):
             return "Forbidden", 403
-    elif is_prod or is_preview:
-        # Fail-closed su ambienti Vercel (prod/preview): il secret ? obbligatorio.
+    elif os.environ.get("ALLOW_INSECURE_WEBHOOK", "").strip() != "1":
+        # Fail-closed: senza secret il webhook rifiuta sempre. L'unica eccezione
+        # e' l'opt-out esplicito ALLOW_INSECURE_WEBHOOK=1, riservato ai test.
         return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}

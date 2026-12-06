@@ -2,8 +2,9 @@ import os
 import unittest
 from unittest.mock import patch
 
-from tests.support._test_env import install_test_env
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 install_test_env()
+ensure_vercel_bot_on_path()
 
 import vercel_bot.api.opencode_commands as oc
 import drive_social_apply as dsa
@@ -37,11 +38,12 @@ class TestSecurityFixes(unittest.TestCase):
 
     def test_webhook_preview_without_secret_is_forbidden(self):
         # import fresh module state
-        import vercel_bot.api.webhook as wh
+        from api import webhook as wh
         wh.TELEGRAM_WEBHOOK_SECRET = ""
         wh.ALLOWED_USER_ID = "42"
         client = wh.app.test_client()
-        with patch.dict(os.environ, {"VERCEL_ENV": "preview"}, clear=False):
+        # Secret assente e opt-out non attivo: fail-closed a prescindere dall'ambiente.
+        with patch.dict(os.environ, {"VERCEL_ENV": "preview", "ALLOW_INSECURE_WEBHOOK": "0"}, clear=False):
             resp = client.post("/api/webhook", json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/status"}})
         self.assertEqual(resp.status_code, 403)
 

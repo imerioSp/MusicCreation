@@ -47,5 +47,5 @@ Usa `youtube_auth.py` quando il refresh token OAuth di un canale YouTube scade (
    ```bash
    python youtube_auth.py --channel itphonk
    ```
-   Apri nel browser l'URL mostrato, completa il consenso e torna al terminale.
-4. Copia il token stampato dopo `=== NUOVO REFRESH TOKEN ITPHONK ===` e incollalo in Vercel come variabile `YT_REFRESH_TOKEN_ITPHONK` (per `spim`: `YT_REFRESH_TOKEN_SPIM`). Non condividere il token in chat.
+   Apri nel browser l'URL mostrato, completa il consenso e torna al terminale. Lo script mostra il canale autorizzato (titolo e id): verifica che sia quello giusto prima di proseguire.
+4. Il token non viene stampato a schermo: viene scritto nel file `yt_refresh_token_<canale>.txt` (permessi 0600, oppure il path passato con `--out`). Copia il contenuto in Vercel come variabile `YT_REFRESH_TOKEN_ITPHONK` (per `spim`: `YT_REFRESH_TOKEN_SPIM`) e poi elimina il file. Non condividere il token in chat, issue o documenti.

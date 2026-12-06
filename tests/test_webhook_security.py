@@ -47,6 +47,18 @@ class TestWebhookFailClosed(unittest.TestCase):
             {"callback_query_id": "cb1", "text": "Non autorizzato."},
         )
 
+    def test_missing_secret_rejected_without_optout(self):
+        with patch.object(wh, "TELEGRAM_WEBHOOK_SECRET", ""):
+            with patch.dict("os.environ", {"ALLOW_INSECURE_WEBHOOK": "0"}, clear=False):
+                resp = self.client.post("/api/webhook", json={})
+        self.assertEqual(resp.status_code, 403)
+
+    def test_missing_secret_allowed_with_explicit_optout(self):
+        with patch.object(wh, "TELEGRAM_WEBHOOK_SECRET", ""):
+            with patch.dict("os.environ", {"ALLOW_INSECURE_WEBHOOK": "1"}, clear=False):
+                resp = self.client.post("/api/webhook", json={})
+        self.assertEqual(resp.status_code, 200)
+
     def test_wrong_webhook_secret_rejected(self):
         with patch.object(wh, "TELEGRAM_WEBHOOK_SECRET", "s3cr3t-test"):
             resp = self.client.post(
