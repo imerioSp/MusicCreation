@@ -752,7 +752,7 @@
     "youtube_video_remote_path": "",
     "youtube_video_drive_id": "",
     "is_translation": false,
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -762,7 +762,12 @@
     "suggested_social_label": "Dom 06/12 18:30 CET",
     "suggested_yt_at": "2026-12-06T15:00:00Z",
     "suggested_yt_label": "Dom 06/12 16:00 CET",
-    "created_at": "2026-12-06T11:02:38.279250+00:00"
+    "created_at": "2026-12-06T11:02:38.279250+00:00",
+    "last_outcomes": {
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "youtube_short": "errore: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+    }
   },
   {
     "id": "dsf7889461bb",
