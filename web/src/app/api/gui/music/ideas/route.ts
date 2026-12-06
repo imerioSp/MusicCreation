@@ -6,5 +6,7 @@ export async function GET(req: NextRequest) {
   const s = await requireAdmin(); if (!s) return err('unauthorized', 401)
   const sp = req.nextUrl.searchParams; const qs = new URLSearchParams()
   for (const k of ['status','q','limit','cursor']) { const v = sp.get(k); if (v) qs.set(k, v) }
-  const r = await internalGet(`/api/internal/music/ideas?${qs.toString()}`); if (!r.ok) return err(r.error || 'upstream_error', 502); return ok(r.data)
+  const r = await internalGet('/api/internal/music/ideas?' + qs.toString())
+  if (!r.ok) return err(r.error || 'upstream_error', 502)
+  return ok(r.data)
 }
