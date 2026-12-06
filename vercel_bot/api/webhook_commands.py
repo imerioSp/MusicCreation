@@ -15,14 +15,14 @@ from api.command_usage import (
     sync_telegram_commands,
 )
 from api.webhook_constants import *
-from api.webhook_github_state import _normalize_sub_frequency, _subscription_monthly_cost
-from api.webhook_transport import _is_mock_fn
 from api.webhook_utils import (
     gh_get_json_content as _gh_get_json_content_impl,
     is_translation_idea as _is_translation_idea_impl,
     mutate_github_json_with_retry as _mutate_github_json_with_retry_impl,
     resolve_artist_name as _resolve_artist_name_impl,
 )
+from api.webhook_github_state import _normalize_sub_frequency, _subscription_monthly_cost
+from api.webhook_transport import _is_mock_fn
 
 def _wh():
     from api import webhook
@@ -170,7 +170,6 @@ def handle_status_command(chat_id):
         _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /status: {str(e)[:150]}"})
 
 
-
 def handle_ideas_command(chat_id):
     try:
         r = _wh()._http_post(_wh().IDEAS_DISPATCH_URL, headers=_wh()._gh_headers(), json={"ref": "main"}, timeout=10)
@@ -288,4 +287,6 @@ def handle_syncmenu_command(chat_id):
         msg = "❌ Errore aggiornamento menu Telegram (<code>setMyCommands</code>)."
     _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
 
-
+def handle_refreshtoken_command(chat_id, text, user_id):
+    from api.webhook_youtube_auth import handle_refreshtoken_command as _impl
+    return _impl(chat_id, text, user_id)
