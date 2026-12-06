@@ -565,17 +565,42 @@ def main():
 def _run_main():
     # Leggi prima le email delle ultime 24h, poi marca le vecchie come lette.
     all_emails = []
+    fetch_status = []  # (acc, status, detail)
     for acc, token in ACCOUNTS:
+        if not (token or "").strip():
+            print(f"[!] Token mancante per {acc}: variabile refresh non impostata, casella non verificata.")
+            fetch_status.append((acc, "missing_token", "token mancante/non impostato"))
+            continue
         try:
             emails = fetch_unread_last_24h(acc, token)
             all_emails.extend(emails)
             print(f"[{acc}] Trovate {len(emails)} email non lette (24h).")
+            fetch_status.append((acc, "ok" if emails else "empty_ok", f"{len(emails)} non lette (24h)"))
         except Exception as e:
+            err_short = str(e).splitlines()[0][:120] if str(e) else type(e).__name__
             print(f"[!] Errore lettura {acc}: {e}")
+            fetch_status.append((acc, "error", f"errore API/lettura: {err_short}"))
+
+    verified = [a for a, st, _ in fetch_status if st in ("ok", "empty_ok")]
+    unverified = [(a, st, d) for a, st, d in fetch_status if st not in ("ok", "empty_ok")]
+
+    if not verified:
+        lines = ["📬 <b>Resoconto Gmail — impossibile verificare le caselle</b>", ""]
+        lines.append("Nessuna casella Gmail è stata verificata correttamente (tutte in errore o token mancante).")
+        lines.append("")
+        for acc, st, d in fetch_status:
+            label = {"missing_token": "token mancante", "error": "errore lettura"}.get(st, st)
+            lines.append(f"• <code>{html.escape(acc)}</code>: {html.escape(label)} — {html.escape(d)}")
+        lines.append("")
+        lines.append("⚠️ Il digest non dichiara uno stato vuoto affidabile finché non si correggono token/accessi e si rilancia il job.")
+        send_telegram_html("\n".join(lines))
+        raise SystemExit(1)
 
     auto_read_total = 0
     auto_read_perm_missing = False
     for acc, token in ACCOUNTS:
+        if not (token or "").strip():
+            continue
         try:
             marked_n, perm_err = auto_mark_old_unread_as_read(acc, token, days=AUTO_READ_OLDER_THAN_DAYS)
         except Exception as e:
@@ -590,12 +615,27 @@ def _run_main():
     pending_unsubs = load_json(PENDING_UNSUBS_FILE, [])
     unsub_candidates = collect_unsubscribe_candidates(all_emails, pending_unsubs)
 
-    # 1. Resoconto principale + selezione disiscrizioni (0 token se nessuna email non letta)
+    # 1. Resoconto principale + selezione disiscrizioni
     if all_emails:
         digest_data = run_subprompt_1_digest(all_emails, unsub_candidates)
     else:
+        verified_labels = ", ".join(html.escape(a) for a, _st, _d in fetch_status if _st in ("ok", "empty_ok"))
+        unverified_parts = []
+        for a, st, d in fetch_status:
+            if st not in ("ok", "empty_ok"):
+                label = {"missing_token": "token mancante", "error": "errore lettura"}.get(st, st)
+                unverified_parts.append(f"{html.escape(a)} ({label}: {html.escape(d)})")
+        base_msg = (
+            f"Nessuna nuova email non letta nelle ultime 24 ore sulle caselle verificate "
+            f"({verified_labels})."
+        )
+        if unverified_parts:
+            base_msg += (
+                "\n\n⚠️ <b>Caselle NON verificate</b> (il conteggio non include questi account):\n• "
+                + "\n• ".join(unverified_parts)
+            )
         digest_data = {
-            "digest_html": "Nessuna nuova email non letta nelle ultime 24 ore su tutte e 4 le caselle.",
+            "digest_html": base_msg,
             "billing_items": [],
             "recommended_unsubscribes": [],
         }
@@ -605,7 +645,14 @@ def _run_main():
         auto_note = f"\n\n🧹 <i>Auto-segnate come lette (&gt;{AUTO_READ_OLDER_THAN_DAYS}gg):</i> <b>{auto_read_total}</b> email"
     elif auto_read_perm_missing:
         auto_note = "\n\n⚠️ <i>Auto-read &gt;7gg saltato: rigenera i token Gmail con scope <code>gmail.modify</code>.</i>"
-    send_telegram_html(f"📬 <b>Resoconto Gmail — {today_str}</b>\n\n{digest_data.get('digest_html', 'Nessun dato.')}{auto_note}")
+    verify_note = ""
+    if unverified:
+        verify_note = f"\n\n⚠️ <i>Non verificate ({len(unverified)}/4):</i> " + ", ".join(
+            html.escape(a) for a, _st, _d in unverified
+        )
+    send_telegram_html(
+        f"📬 <b>Resoconto Gmail — {today_str}</b>\n\n{digest_data.get('digest_html', 'Nessun dato.')}{auto_note}{verify_note}"
+    )
     if all_emails:
         send_mark_read_buttons(all_emails)
 
