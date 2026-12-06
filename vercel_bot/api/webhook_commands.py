@@ -1,8 +1,11 @@
 """Command handlers for webhook (split step 5)."""
 import base64
+import html
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
 
 from api.command_usage import (
@@ -18,6 +21,8 @@ from api.webhook_utils import (
     mutate_github_json_with_retry as _mutate_github_json_with_retry_impl,
     resolve_artist_name as _resolve_artist_name_impl,
 )
+from api.webhook_github_state import _normalize_sub_frequency, _subscription_monthly_cost
+from api.webhook_transport import _is_mock_fn
 
 def _wh():
     from api import webhook
