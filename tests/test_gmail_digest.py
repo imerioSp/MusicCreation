@@ -137,7 +137,12 @@ class TestGmailDigest(unittest.TestCase):
             dk_path = os.path.join(tmp, "distrokid_processed.json")
             with open(dk_path, "w", encoding="utf-8") as f:
                 json.dump({}, f)
-            with patch.object(gd, "CURATORS_HISTORY_FILE", hist_path), \
+            with patch.object(gd, "ACCOUNTS", [
+                ("imerio91@gmail.com", "t1"),
+                ("imerio.spagnuolo@gmail.com", "t2"),
+                ("spimaiproject@gmail.com", "t3"),
+                ("itphonk0@gmail.com", "t4"),
+            ]), patch.object(gd, "CURATORS_HISTORY_FILE", hist_path), \
                  patch.object(gd, "PENDING_EMAILS_FILE", pend_path), \
                  patch.object(gd, "PENDING_UNSUBS_FILE", unsub_path), \
                  patch.object(gd, "SUBSCRIPTIONS_FILE", subs_path), \
