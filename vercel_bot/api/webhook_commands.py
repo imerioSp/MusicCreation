@@ -5,6 +5,12 @@ import os
 import time
 import requests
 
+from api.command_usage import (
+    build_menu_message,
+    get_top_commands,
+    get_usage_stats,
+    sync_telegram_commands,
+)
 from api.webhook_constants import *
 from api.webhook_utils import (
     gh_get_json_content as _gh_get_json_content_impl,
