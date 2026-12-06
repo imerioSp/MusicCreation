@@ -39,7 +39,7 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
       - name: Prisma generate
-        run: npx prisma generate
+        run: npx prisma generate --schema=prisma/schema.prisma
       - name: Unit tests
         run: npm run test
       - name: Build
