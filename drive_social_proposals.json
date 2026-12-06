@@ -567,7 +567,7 @@
     "youtube_video_remote_path": "",
     "youtube_video_drive_id": "",
     "is_translation": false,
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "tiktok",
       "instagram",
@@ -577,7 +577,12 @@
     "suggested_social_label": "Dom 06/12 18:30 CET",
     "suggested_yt_at": "2026-12-06T15:00:00Z",
     "suggested_yt_label": "Dom 06/12 16:00 CET",
-    "created_at": "2026-12-06T11:02:35.824249+00:00"
+    "created_at": "2026-12-06T11:02:35.824249+00:00",
+    "last_outcomes": {
+      "instagram": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "tiktok": "errore: Scheduled posts limit reached. You have 10 scheduled posts out of 10 allowed.",
+      "youtube_short": "errore: Command '['rclone', 'copyto', 'gdrive:Suno_Viral_Agent/ItPhonk TikTok lancio 21-11_04-12/01_2026-11-21_10000_daura.mp4', '/tmp/tmpyoy180jz/0"
+    }
   },
   {
     "id": "ds7ef6f1fbf8",
