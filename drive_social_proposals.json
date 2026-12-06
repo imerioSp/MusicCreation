@@ -491,7 +491,7 @@
     "youtube_video_remote_path": "gdrive:Suno_Viral_Agent/Gata Only (Adattamento Italiano Dance)/gata_only_it_lyric_video_1920x1080.mp4",
     "youtube_video_drive_id": "1x_El0sUOUqSWDWRqNdMrbPkEMmtE0V7r",
     "is_translation": true,
-    "status": "pending",
+    "status": "error",
     "eligible_platforms": [
       "youtube",
       "youtube_short"
@@ -500,7 +500,11 @@
     "suggested_social_label": "Lun 07/12 15:00 CET",
     "suggested_yt_at": "2026-12-07T14:00:00Z",
     "suggested_yt_label": "Lun 07/12 15:00 CET",
-    "created_at": "2026-12-06T11:02:32.336803+00:00"
+    "created_at": "2026-12-06T11:02:32.336803+00:00",
+    "last_outcomes": {
+      "youtube": "errore: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})",
+      "youtube_short": "errore: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+    }
   },
   {
     "id": "dsa8566fc2b9",
