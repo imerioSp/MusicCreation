@@ -45,6 +45,19 @@ class TestYoutubeAuthState(unittest.TestCase):
         with self.assertRaises(ValueError):
             yta.sign_state("bad", "42", secret="sec", now=1000)
 
+    def test_sign_and_verify_state_roundtrip_with_code_verifier(self):
+        token = yta.sign_state("itphonk", "42", secret="sec", now=1000, ttl=600, code_verifier="cv_test_123")
+        payload = yta.verify_state(token, secret="sec", now=1200)
+        self.assertEqual(payload["c"], "itphonk")
+        self.assertEqual(payload["u"], "42")
+        self.assertEqual(payload["cv"], "cv_test_123")
+
+    def test_sign_state_omits_empty_code_verifier(self):
+        token = yta.sign_state("itphonk", "42", secret="sec", now=1000, ttl=600, code_verifier="")
+        payload = yta.verify_state(token, secret="sec", now=1200)
+        self.assertNotIn("cv", payload)
+
+
 
 class TestRefreshtokenCommand(unittest.TestCase):
     def setUp(self):
@@ -235,6 +248,26 @@ class TestYtAuthCallback(unittest.TestCase):
 
         # fetch_token called once with full callback URL (contains code) - internal only
         fake_flow.fetch_token.assert_called_once()
+
+
+    @patch("api.webhook.tg_post")
+    def test_callback_restores_pkce_code_verifier_from_state(self, mock_tg):
+        token_state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600, code_verifier="cv_secret_verifier")
+        fake_creds = MagicMock()
+        fake_creds.refresh_token = "NEW_REFRESH_TOKEN_VALUE"
+        fake_flow = MagicMock()
+        fake_flow.credentials = fake_creds
+        fake_flow.fetch_token.return_value = None
+        fake_flow.code_verifier = None
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow):
+                with patch("api.webhook_youtube_auth.verify_channel_identity", return_value={"id": "UC123", "title": "ItPhonk"}):
+                    resp = self.client.get(f"/yt-auth/callback?state={token_state}&code=authcode123")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(fake_flow.code_verifier, "cv_secret_verifier")
+        body = resp.get_data(as_text=True)
+        self.assertNotIn("cv_secret_verifier", body)
+        mock_tg.assert_not_called()
 
     @patch("api.webhook.tg_post")
     def test_success_still_shows_token_when_channel_verification_fails(self, mock_tg):
