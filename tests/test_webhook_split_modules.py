@@ -183,12 +183,12 @@ class TestWebhookSecretEnforcement(unittest.TestCase):
 
     def test_prod_without_secret_rejected(self):
         with patch.object(wh, "TELEGRAM_WEBHOOK_SECRET", ""):
-            with patch.dict(os.environ, {"VERCEL_ENV": "production"}, clear=False):
+            with patch.dict(os.environ, {"VERCEL_ENV": "production", "ALLOW_INSECURE_WEBHOOK": ""}, clear=False):
                 self.assertEqual(self._post().status_code, 403)
 
     def test_preview_without_secret_rejected(self):
         with patch.object(wh, "TELEGRAM_WEBHOOK_SECRET", ""):
-            with patch.dict(os.environ, {"VERCEL_ENV": "preview"}, clear=False):
+            with patch.dict(os.environ, {"VERCEL_ENV": "preview", "ALLOW_INSECURE_WEBHOOK": ""}, clear=False):
                 self.assertEqual(self._post().status_code, 403)
 
     def test_without_secret_rejected_when_not_explicitly_allowed(self):
