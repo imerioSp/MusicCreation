@@ -1,8 +1,11 @@
 """Command handlers for webhook (split step 5)."""
 import base64
+import html
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
 
 from api.command_usage import (
@@ -12,6 +15,8 @@ from api.command_usage import (
     sync_telegram_commands,
 )
 from api.webhook_constants import *
+from api.webhook_github_state import _normalize_sub_frequency, _subscription_monthly_cost
+from api.webhook_transport import _is_mock_fn
 from api.webhook_utils import (
     gh_get_json_content as _gh_get_json_content_impl,
     is_translation_idea as _is_translation_idea_impl,

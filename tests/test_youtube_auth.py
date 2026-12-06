@@ -101,6 +101,69 @@ class TestYoutubeAuth(unittest.TestCase):
         self.assertEqual(youtube_auth.SCOPES, ["https://www.googleapis.com/auth/youtube.upload"])
 
 
+class TestYoutubeAuthEdgeCases(unittest.TestCase):
+    @staticmethod
+    def _patched_flow(creds):
+        fake_flow = MagicMock()
+        fake_flow.run_local_server.return_value = creds
+
+        fake_flow_cls = MagicMock()
+        fake_flow_cls.from_client_config.return_value = fake_flow
+
+        fake_module = MagicMock()
+        fake_module.InstalledAppFlow = fake_flow_cls
+
+        fake_pkg = MagicMock()
+        modules = {"google_auth_oauthlib": fake_pkg, "google_auth_oauthlib.flow": fake_module}
+        return patch.dict("sys.modules", modules), fake_flow_cls, fake_flow
+
+    def test_empty_refresh_token_raises(self):
+        creds = MagicMock()
+        creds.refresh_token = "   "
+        patcher, _, _ = self._patched_flow(creds)
+        with patcher:
+            with self.assertRaisesRegex(RuntimeError, "refresh token"):
+                youtube_auth.run_oauth_flow("id", "sec")
+
+    def test_none_refresh_token_raises(self):
+        creds = MagicMock()
+        creds.refresh_token = None
+        patcher, _, _ = self._patched_flow(creds)
+        with patcher:
+            with self.assertRaises(RuntimeError):
+                youtube_auth.run_oauth_flow("id", "sec")
+
+    def test_custom_scopes_are_forwarded(self):
+        creds = MagicMock()
+        creds.refresh_token = "rtok_custom"
+        patcher, fake_flow_cls, _ = self._patched_flow(creds)
+        custom = ["https://www.googleapis.com/auth/youtube.readonly"]
+        with patcher:
+            token = youtube_auth.run_oauth_flow("id", "sec", scopes=custom)
+        self.assertEqual(token, "rtok_custom")
+        _, kwargs = fake_flow_cls.from_client_config.call_args
+        self.assertEqual(kwargs["scopes"], custom)
+
+    def test_refresh_token_is_stripped(self):
+        creds = MagicMock()
+        creds.refresh_token = "  rtok_padded \n"
+        patcher, _, _ = self._patched_flow(creds)
+        with patcher:
+            token = youtube_auth.run_oauth_flow("id", "sec")
+        self.assertEqual(token, "rtok_padded")
+
+    def test_env_value_is_trimmed(self):
+        with patch.dict(os.environ, {"YT_CLIENT_ID": "  cid  "}, clear=False):
+            self.assertEqual(youtube_auth._get_env_or_prompt("YT_CLIENT_ID"), "cid")
+
+    def test_main_missing_creds_message(self):
+        with patch.dict(os.environ, {"YT_CLIENT_ID": "  ", "YT_CLIENT_SECRET": "  "}, clear=False):
+            with patch("builtins.input", return_value="  "):
+                with patch("getpass.getpass", return_value="  "):
+                    with self.assertRaises(SystemExit) as ctx:
+                        youtube_auth.main([])
+        self.assertIn("obbligatori", str(ctx.exception))
+
 if __name__ == "__main__":
     unittest.main()
 
