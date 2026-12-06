@@ -266,7 +266,8 @@ def yt_auth_start():
             include_granted_scopes="true",
             prompt="consent",
         )
-    except Exception:
+    except Exception as e:
+        print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} msg={str(e)[:200]}")
         return _html_page("Errore OAuth", "<p class=\"warn\">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>", status=500)
 
     # Redirect to Google consent.
@@ -329,7 +330,8 @@ def yt_auth_callback():
         refresh_token = ((flow.credentials.refresh_token or "").strip())
         if not refresh_token:
             raise RuntimeError("missing refresh token")
-    except Exception:
+    except Exception as e:
+        print(f"[yt_auth_callback] token_exchange_error type={type(e).__name__} msg={str(e)[:200]}")
         return _html_page(
             "Scambio token fallito",
             "<p class=\"warn\">Impossibile completare lo scambio OAuth. Richiedi un nuovo /refreshtoken e riprova.</p>",
