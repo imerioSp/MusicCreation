@@ -170,6 +170,7 @@ def handle_status_command(chat_id):
         _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /status: {str(e)[:150]}"})
 
 
+
 def handle_ideas_command(chat_id):
     try:
         r = _wh()._http_post(_wh().IDEAS_DISPATCH_URL, headers=_wh()._gh_headers(), json={"ref": "main"}, timeout=10)
