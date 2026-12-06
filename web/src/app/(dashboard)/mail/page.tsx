@@ -1,0 +1,11 @@
+'use client'
+import { useEffect, useState } from 'react'
+import { Shell } from '@/components/Shell'
+export default function MailPage() {
+  const [data,setData]=useState<any>(null); const [err,setErr]=useState('')
+  async function load(){ const j=await fetch('/api/gui/mail/pending').then(r=>r.json()).catch(e=>({ok:false,error:String(e)})); if(j.ok) setData(j.data); else setErr(j.error||'Errore') }
+  useEffect(()=>{ load() }, [])
+  async function act(kind:string,id:string,action:string){ const j=await fetch(`/api/gui/mail/${kind}/${encodeURIComponent(id)}/${action}`,{method:'POST'}).then(r=>r.json()); if(j.ok) load(); else setErr(j.error||'Errore') }
+  const Section = ({title,kind,items}:{title:string;kind:string;items:any[]}) => (<div className="card"><h2 className="font-medium mb-3">{title}</h2><div className="space-y-2">{(items||[]).filter((x:any)=> (x.status||'pending')==='pending').map((it:any)=>(<div key={it.id} className="flex items-center justify-between gap-3 border-b border-slate-800 pb-2 text-sm"><div><div className="font-medium">{it.subject || it.service || it.id}</div><div className="text-slate-400">{it.from || it.account || ''}</div></div><div className="flex gap-2"><button className="btn" onClick={()=>act(kind,it.id,'approve')}>Approva</button><button className="btn-secondary" onClick={()=>act(kind,it.id,'discard')}>Rifiuta</button></div></div>))}{(items||[]).filter((x:any)=> (x.status||'pending')==='pending').length===0 && <div className="text-slate-400">Nessun elemento pending.</div>}</div></div>)
+  return <Shell title="Mail / Pending">{err && <div className="text-rose-400 mb-3">{err}</div>}<div className="space-y-4"><Section title="Mail pending" kind="mail" items={data?.mails||[]} /><Section title="Unsubscribe pending" kind="unsub" items={data?.unsubs||[]} /><div className="card"><h2 className="font-medium mb-3">Reply pending (solo lettura)</h2><div className="space-y-2 text-sm">{(data?.replies||[]).slice(0,50).map((r:any)=>(<div key={r.id} className="border-b border-slate-800 pb-2"><div className="font-medium">{r.id}</div><div className="text-slate-400">{r.status||'pending'}</div></div>))}{(data?.replies||[]).length===0 && <div className="text-slate-400">Nessuna reply pending.</div>}</div></div></div></Shell>
+}

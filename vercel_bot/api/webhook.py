@@ -249,3 +249,8 @@ from api import webhook_youtube_auth as _webhook_youtube_auth
 
 app.add_url_rule("/yt-auth/start", "yt_auth_start", _webhook_youtube_auth.yt_auth_start, methods=["GET"])
 app.add_url_rule("/yt-auth/callback", "yt_auth_callback", _webhook_youtube_auth.yt_auth_callback, methods=["GET"])
+
+
+# --- internal API for GUI (server-to-server, fail-closed) ---
+from api import internal_api as _internal_api
+_internal_api.register_internal_routes(app)
