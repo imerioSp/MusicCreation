@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCESS
+  FAILED
+  UNKNOWN
+}
+
+model User {
+  id             String    @id @default(cuid())
+  telegramUserId String?   @unique
+  role           Role      @default(ADMIN)
+  displayName    String?
+  createdAt      DateTime  @default(now())
+  sessions       Session[]
+  auditLogs      AuditLog[]
+  jobRuns        JobRun[]
+  oauthEvents    OAuthRefreshEvent[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  ipHash    String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorUserId String?
+  action     String
+  entityType String
+  entityId   String?
+  channel    String?
+  metaJson   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  @@index([createdAt])
+  @@index([action, createdAt])
+}
+
+model JobRun {
+  id          String    @id @default(cuid())
+  kind        String
+  workflow    String?
+  githubRunId String?
+  ref         String?
+  status      JobStatus @default(UNKNOWN)
+  requestedBy String?
+  requestedAt DateTime  @default(now())
+  payloadJson Json?
+  resultJson  Json?
+  actor       User?     @relation(fields: [requestedBy], references: [id], onDelete: SetNull)
+  @@index([status, requestedAt])
+}
+
+model CachedSnapshot {
+  id        String   @id @default(cuid())
+  source    String   @unique
+  etag      String?
+  sha       String?
+  fetchedAt DateTime @default(now())
+  payloadJson Json?
+  @@index([fetchedAt])
+}
+
+model OAuthRefreshEvent {
+  id          String   @id @default(cuid())
+  channel     String
+  actorUserId String?
+  status      String
+  createdAt   DateTime @default(now())
+  note        String?
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  @@index([channel, createdAt])
+}
