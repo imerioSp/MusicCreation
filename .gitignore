@@ -16,6 +16,8 @@ rclone.conf
 *.p12
 .env.*
 .venv/
+# Refresh token YouTube generato da youtube_auth.py (mai in repo)
+yt_refresh_token_*.txt
 .pytest_cache/
 .opencode_review_report.json
 .cache/

@@ -18,6 +18,8 @@ _DEFAULT_TEST_ENV = {
     "GOOGLE_API_KEY": "test-key",
     "TELEGRAM_TOKEN": "123456:TESTTOKEN",
     "TELEGRAM_CHAT_ID": "999999",
+    # I test chiamano /api/webhook senza secret: opt-out esplicito, solo test.
+    "ALLOW_INSECURE_WEBHOOK": "1",
     "GMAIL_CLIENT_ID": "test-cid",
     "GMAIL_CLIENT_SECRET": "test-csec",
     "MAIL_ID": "m_test_1",
