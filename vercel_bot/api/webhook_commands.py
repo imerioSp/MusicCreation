@@ -288,4 +288,6 @@ def handle_syncmenu_command(chat_id):
         msg = "❌ Errore aggiornamento menu Telegram (<code>setMyCommands</code>)."
     _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
 
-
+def handle_refreshtoken_command(chat_id, text, user_id):
+    from api.webhook_youtube_auth import handle_refreshtoken_command as _impl
+    return _impl(chat_id, text, user_id)

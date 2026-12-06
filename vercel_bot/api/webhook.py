@@ -136,6 +136,7 @@ from api.webhook_commands import (
     handle_help_command,
     handle_menu_command,
     handle_syncmenu_command,
+    handle_refreshtoken_command,
 )
 
 # --- callback handlers (split step 6, proxy via module) ---
@@ -226,6 +227,8 @@ def webhook():
             elif cmd == "/pulse":
                 handle_pulse_command(chat_id)
                 tracked_cmd = cmd
+            elif cmd == "/refreshtoken":
+                handle_refreshtoken_command(chat_id, text, uid)
             elif cmd == "/syncmenu":
                 handle_syncmenu_command(chat_id)
             elif cmd in ("/menu", "/help", "/start"):
@@ -240,3 +243,9 @@ from api import webhook_go_routes as _webhook_go_routes
 
 app.add_url_rule("/go", "smart_links_catalog", _webhook_go_routes.smart_links_catalog, methods=["GET"])
 app.add_url_rule("/go/<slug>", "smart_links_track", _webhook_go_routes.smart_links_track, methods=["GET"])
+
+# --- youtube oauth refresh-token routes (IME-6 / #111) ---
+from api import webhook_youtube_auth as _webhook_youtube_auth
+
+app.add_url_rule("/yt-auth/start", "yt_auth_start", _webhook_youtube_auth.yt_auth_start, methods=["GET"])
+app.add_url_rule("/yt-auth/callback", "yt_auth_callback", _webhook_youtube_auth.yt_auth_callback, methods=["GET"])
