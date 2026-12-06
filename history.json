@@ -932,5 +932,69 @@
     "evidence": "CORTIS proclamati #1 Top Global Artists e 'REDRED' al #9 mondiale nella classifica 'Year on TikTok 2026' pubblicata il 4 dicembre 2026, scatenando un'ondata di trend dance Shorts.",
     "id": "1796493201_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Le Parole Sono Importanti Funk / Phonk",
+    "summary": "Celebre invettiva cult di Nanni Moretti tornata prepotentemente virale sui social a ridosso dell'uscita nelle sale del suo nuovo film (3 dicembre 2026). La frase iconica viene tagliata nei primi 3 secondi e montata su un Brazilian Phonk aggressivo con drop cowbell distorta e 808 sub-bass sincopato.",
+    "prompt": "Aggressive Brazilian phonk meets Italian cult speech sample, 140 BPM, vocal intro hook within 0-3s shouting 'Le parole sono importanti!', distorted cowbell lead melody, heavy 808 sub-bass glides, syncopated Rio baile funk percussion, dark drift phonk aesthetic, energetic drop, club-ready punchy master.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-11-29..2026-12-06",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Impennata breakout su Google Trends Italia (+2000%) il 6 dicembre 2026 per Nanni Moretti in concomitanza con la promozione e il debutto nei cinema di 'Succederà questa notte', con diffusione massiccia di clip e citazioni storiche su TikTok ",
+    "id": "1796579214_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Candy Salad",
+    "summary": "Mega tormentone food/candy di TikTok (oltre 125M di views) incentrato sulla preparazione di insalate giganti di caramelle gommose e sour powder. Trasformato in una traccia Eurodance / Meme Dance a 145 BPM con hook vocale immediato a 0-3 secondi e synth zuccherosi iper-ritmati.",
+    "prompt": "Euphoric 90s-inspired Eurodance and hyper-pop meme dance, 145 BPM, bubbly sugary synthesizer stabs, punchy four-on-the-floor kick, bouncy offbeat bassline, instant vocal hook repeating 'Candy Salad' in the first 3 seconds, playful female chants, high-octane festival rave drop.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA, Europa",
+    "trend_window": "2026-11-29..2026-12-06",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Trend snack #CandySalad in forte espansione su TikTok e YouTube Shorts nella prima settimana di dicembre 2026, culminato nell'assegnazione dei premi all'innovazione dolciaria e nei kit dedicati nei negozi.",
+    "id": "1796579214_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Cochita Consentida (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Hit virale latina di Nico Salas esplosa capillarmente su TikTok a inizio dicembre 2026 (top 3 su Tokchart con oltre 1M di creazioni). Viene strutturata per l'adattamento dance-pop multilingua concentrandosi con priorità organica su Italia e Repubblica Ceca (CS).",
+    "prompt": "Upbeat Latin Pop Dance adaptation, 126 BPM, driving four-on-the-floor dance groove, bright acoustic guitar strums combined with euphoric modern dance synth plucks, melodic and tender vocal chorus hook 'Cochita Consentida', warm bassline, radio-friendly multilingual polish.",
+    "genre": "Pop / Dance",
+    "market": "Europa, USA, Italia",
+    "trend_window": "2026-11-29..2026-12-06",
+    "platforms": [
+      "TikTok",
+      "Spotify",
+      "YouTube"
+    ],
+    "regions": [
+      "Europa",
+      "USA",
+      "Italia"
+    ],
+    "evidence": "Top 3 mondiale tra i brani in più rapida ascesa su TikTok (Tokchart, 6 dicembre 2026) con oltre 1 milione di video generati e forte trazione organica su YouTube e streaming.",
+    "id": "1796579214_3",
+    "status": "proposed"
   }
 ]
