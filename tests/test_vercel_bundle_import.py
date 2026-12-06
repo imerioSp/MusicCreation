@@ -53,3 +53,26 @@ class TestVercelBundleImport(unittest.TestCase):
                 if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
                     sys.modules.pop(mod_name, None)
             sys.modules.update(removed)
+
+    def test_api_webhook_importable_with_vercel_bot_root(self):
+        """Regressione: import api.webhook non deve sollevare ModuleNotFoundError (simula root=vercel_bot)."""
+        saved = list(sys.path)
+        removed = {}
+        try:
+            sys.path = [p for p in sys.path if Path(p or ".").resolve() != REPO_ROOT]
+            if str(VERCEL_BOT_DIR) not in [str(Path(p).resolve()) for p in sys.path if p]:
+                sys.path.insert(0, str(VERCEL_BOT_DIR))
+            # Rimuovi solo i moduli coinvolti nella catena rotta, per forzare re-import reale.
+            for mod_name in list(sys.modules):
+                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
+                    removed[mod_name] = sys.modules.pop(mod_name)
+            try:
+                importlib.import_module("api.webhook")
+            except ModuleNotFoundError as e:
+                self.fail(f"import api.webhook fallito con root=vercel_bot: {e}")
+        finally:
+            sys.path[:] = saved
+            for mod_name in list(sys.modules):
+                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
+                    sys.modules.pop(mod_name, None)
+            sys.modules.update(removed)
