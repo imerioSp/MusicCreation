@@ -647,7 +647,7 @@ def _run_main():
         auto_note = "\n\n⚠️ <i>Auto-read &gt;7gg saltato: rigenera i token Gmail con scope <code>gmail.modify</code>.</i>"
     verify_note = ""
     if unverified:
-        verify_note = f"\n\n⚠️ <i>Non verificate ({len(unverified)}/4):</i> " + ", ".join(
+        verify_note = f"\n\n⚠️ <i>Non verificate ({len(unverified)}/{len(fetch_status)}):</i> " + ", ".join(
             html.escape(a) for a, _st, _d in unverified
         )
     send_telegram_html(
