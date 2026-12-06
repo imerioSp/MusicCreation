@@ -81,7 +81,7 @@ def _get_client_creds() -> tuple[str, str]:
     return "", ""
 
 
-def sign_state(channel: str, user_id: str, *, secret: str, now: int | None = None, ttl: int = YT_STATE_TTL_SECONDS) -> str:
+def sign_state(channel: str, user_id: str, *, secret: str, now: int | None = None, ttl: int = YT_STATE_TTL_SECONDS, code_verifier: str | None = None) -> str:
     if not secret:
         raise ValueError("Missing state secret")
     ch = str(channel or "").strip().lower()
@@ -95,6 +95,9 @@ def sign_state(channel: str, user_id: str, *, secret: str, now: int | None = Non
         "exp": ts + int(ttl),
         "n": secrets.token_urlsafe(12),
     }
+    cv = str(code_verifier or "").strip()
+    if cv:
+        payload["cv"] = cv
     payload_b64 = _b64url_encode(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8"))
     sig = hmac.new(secret.encode("utf-8"), payload_b64.encode("ascii"), hashlib.sha256).digest()
     return payload_b64 + "." + _b64url_encode(sig)
@@ -266,6 +269,16 @@ def yt_auth_start():
             include_granted_scopes="true",
             prompt="consent",
         )
+        code_verifier = str(getattr(flow, "code_verifier", None) or "").strip()
+        if code_verifier:
+            # PKCE: persist verifier inside signed state (serverless-safe), then re-bind URL state.
+            state_with_cv = sign_state(channel, state_uid, secret=secret, code_verifier=code_verifier)
+            auth_url, _ = flow.authorization_url(
+                access_type="offline",
+                include_granted_scopes="true",
+                prompt="consent",
+                state=state_with_cv,
+            )
     except Exception as e:
         print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} msg={str(e)[:200]}")
         return _html_page("Errore OAuth", "<p class=\"warn\">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>", status=500)
@@ -324,8 +337,11 @@ def yt_auth_callback():
     redirect_uri = _get_redirect_uri()
     authorization_response = request.url
     try:
-        # Exchange code -> tokens once. Do NOT log authorization_response or tokens.
+        # Exchange code -> tokens once. Do NOT log authorization_response, tokens, or code_verifier.
         flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=SCOPES)
+        code_verifier = str(payload.get("cv") or "").strip()
+        if code_verifier:
+            flow.code_verifier = code_verifier
         flow.fetch_token(authorization_response=authorization_response)
         refresh_token = ((flow.credentials.refresh_token or "").strip())
         if not refresh_token:
