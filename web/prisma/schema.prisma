@@ -7,8 +7,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role { ADMIN }
-enum JobStatus { QUEUED RUNNING SUCCESS FAILED UNKNOWN }
+enum Role {
+  ADMIN
+}
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCESS
+  FAILED
+  UNKNOWN
+}
 
 model User {
   id             String    @id @default(cuid())
