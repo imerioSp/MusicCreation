@@ -21,30 +21,14 @@ from urllib.parse import urlencode
 
 from flask import Response, request
 
-try:
-    from youtube_auth import (
-        ALLOWED_YT_CHANNELS,
-        SCOPES,
-        build_google_oauth_flow,
-        env_name_for_channel_refresh_token,
-        is_allowed_channel,
-        verify_channel_identity,
-    )
-except ModuleNotFoundError:
-    import sys as _sys
-    from pathlib import Path as _Path
-
-    _root = str(_Path(__file__).resolve().parents[2])
-    if _root not in _sys.path:
-        _sys.path.insert(0, _root)
-    from youtube_auth import (
-        ALLOWED_YT_CHANNELS,
-        SCOPES,
-        build_google_oauth_flow,
-        env_name_for_channel_refresh_token,
-        is_allowed_channel,
-        verify_channel_identity,
-    )
+from api.youtube_auth import (
+    ALLOWED_YT_CHANNELS,
+    SCOPES,
+    build_google_oauth_flow,
+    env_name_for_channel_refresh_token,
+    is_allowed_channel,
+    verify_channel_identity,
+)
 
 YT_STATE_TTL_SECONDS = 10 * 60
 YT_REDIRECT_URI_DEFAULT = "https://music-creation-psi.vercel.app/yt-auth/callback"
