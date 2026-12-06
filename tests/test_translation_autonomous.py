@@ -41,7 +41,7 @@ class TestAutonomousTranslationAndVisualizer(unittest.TestCase):
         self.assertNotIn("approve_auto:101_1", std_cbs)
 
     def test_webhook_routes_approve_grok_and_approve_auto_separately(self):
-        from vercel_bot.api import webhook as wh
+        from api import webhook as wh
 
         tr_idea = {
             "id": "500_3",
