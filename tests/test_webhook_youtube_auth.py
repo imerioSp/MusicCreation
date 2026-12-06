@@ -275,3 +275,40 @@ class TestYtAuthCallback(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_valid_state_redirects_to_google_consent(self):
+        # Regression: missing OAuth deps caused build_google_oauth_flow to fail and
+        # yt_auth_start returned a generic 500. With deps present/mocked, it must redirect.
+        state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        fake_flow = MagicMock()
+        fake_flow.authorization_url.return_value = ("https://accounts.google.com/o/oauth2/auth?x=1", "state-ignored")
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow) as mock_build:
+                resp = self.client.get(f"/yt-auth/start?channel=itphonk&state={state}")
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("accounts.google.com", resp.headers.get("Location", ""))
+        mock_build.assert_called_once()
+        # ensure no secret leaked in redirect target
+        self.assertNotIn("csec", resp.headers.get("Location", ""))
+
+    def test_flow_build_failure_returns_generic_500_without_leaking_secret(self):
+        state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", side_effect=ImportError("No module named google_auth_oauthlib")):
+                resp = self.client.get(f"/yt-auth/start?channel=itphonk&state={state}")
+        self.assertEqual(resp.status_code, 500)
+        body = resp.get_data(as_text=True)
+        self.assertIn("Impossibile avviare il flusso OAuth", body)
+        self.assertNotIn("csec", body)
+        self.assertNotIn("test-state-secret", body)
+
+
+class TestVercelBotOauthDeps(unittest.TestCase):
+    def test_pyproject_declares_google_oauth_deps(self):
+        # Regression: Vercel bot deploy reads vercel_bot/pyproject.toml; OAuth flow needs Google libs.
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        pyproject = (root / "vercel_bot" / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn("google-auth-oauthlib", pyproject)
+        self.assertIn("google-api-python-client", pyproject)
+        self.assertIn("google-auth", pyproject)
