@@ -3,6 +3,9 @@ import getpass
 import os
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+YT_UPLOAD_SCOPE = SCOPES[0]
+YT_OAUTH_REDIRECT_URI_DEFAULT = "https://music-creation-psi.vercel.app/yt-auth/callback"
+ALLOWED_YT_CHANNELS = ("itphonk", "spim")
 
 
 def _get_env_or_prompt(name: str, secret: bool = False) -> str:
@@ -24,6 +27,66 @@ def build_client_config(client_id: str, client_secret: str) -> dict:
             "redirect_uris": ["http://localhost"],
         }
     }
+
+
+def build_web_client_config(client_id: str, client_secret: str, redirect_uri: str) -> dict:
+    return {
+        "web": {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "redirect_uris": [redirect_uri],
+        }
+    }
+
+
+def _normalize_channel(value: str) -> str:
+    return str(value or "").strip().lower()
+
+
+def is_allowed_channel(channel: str) -> bool:
+    return _normalize_channel(channel) in ALLOWED_YT_CHANNELS
+
+
+def env_name_for_channel_refresh_token(channel: str) -> str:
+    ch = _normalize_channel(channel)
+    if ch not in ALLOWED_YT_CHANNELS:
+        raise ValueError(f"Canale non supportato: {channel!r}")
+    return f"YT_REFRESH_TOKEN_{ch.upper()}"
+
+
+def build_google_oauth_flow(client_id: str, client_secret: str, redirect_uri: str, *, state: str | None = None, scopes: list[str] | None = None):
+    from google_auth_oauthlib.flow import Flow
+
+    flow = Flow.from_client_config(
+        build_web_client_config(client_id, client_secret, redirect_uri),
+        scopes=scopes or SCOPES,
+        state=state,
+    )
+    flow.redirect_uri = redirect_uri
+    return flow
+
+
+def extract_refresh_token_from_code(
+    client_id: str,
+    client_secret: str,
+    redirect_uri: str,
+    *,
+    state: str,
+    authorization_response: str,
+    scopes: list[str] | None = None,
+) -> str:
+    flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=scopes)
+    flow.fetch_token(authorization_response=authorization_response)
+    refresh_token = ((flow.credentials.refresh_token or "").strip())
+    if not refresh_token:
+        raise RuntimeError("Nessun refresh token ricevuto. Riprova e conferma il consenso.")
+    return refresh_token
+
+
+def verify_channel_identity(creds) -> dict | None:
+    return _channel_identity(creds)
 
 
 def _channel_identity(creds) -> dict | None:

@@ -49,3 +49,14 @@ Usa `youtube_auth.py` quando il refresh token OAuth di un canale YouTube scade (
    ```
    Apri nel browser l'URL mostrato, completa il consenso e torna al terminale. Lo script mostra il canale autorizzato (titolo e id): verifica che sia quello giusto prima di proseguire.
 4. Il token non viene stampato a schermo: viene scritto nel file `yt_refresh_token_<canale>.txt` (permessi 0600, oppure il path passato con `--out`). Copia il contenuto in Vercel come variabile `YT_REFRESH_TOKEN_ITPHONK` (per `spim`: `YT_REFRESH_TOKEN_SPIM`) e poi elimina il file. Non condividere il token in chat, issue o documenti.
+
+## Rigenerare il refresh token YouTube da Telegram (flusso web)
+
+Alternativa semi-automatica (consenso Google sempre manuale nel browser):
+
+1. In Telegram (solo admin) invia `/refreshtoken itphonk` oppure `/refreshtoken spim`.
+2. Apri il link monouso ricevuto (valido 10 minuti) e completa il consenso Google.
+3. La pagina callback mostra il refresh token **una sola volta**: copialo in Vercel come `YT_REFRESH_TOKEN_ITPHONK` o `YT_REFRESH_TOKEN_SPIM`, poi chiudi la pagina.
+4. Il token non viene inviato su Telegram, non viene salvato lato server e non va incollato in chat/issue.
+
+Configurazione richiesta (una tantum, senza secret in repo): `YT_OAUTH_STATE_SECRET` su Vercel e redirect URI OAuth `https://music-creation-psi.vercel.app/yt-auth/callback` nel client Google.
