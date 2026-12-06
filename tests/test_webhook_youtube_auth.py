@@ -45,6 +45,19 @@ class TestYoutubeAuthState(unittest.TestCase):
         with self.assertRaises(ValueError):
             yta.sign_state("bad", "42", secret="sec", now=1000)
 
+    def test_sign_and_verify_state_roundtrip_with_code_verifier(self):
+        token = yta.sign_state("itphonk", "42", secret="sec", now=1000, ttl=600, code_verifier="cv_test_123")
+        payload = yta.verify_state(token, secret="sec", now=1200)
+        self.assertEqual(payload["c"], "itphonk")
+        self.assertEqual(payload["u"], "42")
+        self.assertEqual(payload["cv"], "cv_test_123")
+
+    def test_sign_state_omits_empty_code_verifier(self):
+        token = yta.sign_state("itphonk", "42", secret="sec", now=1000, ttl=600, code_verifier="")
+        payload = yta.verify_state(token, secret="sec", now=1200)
+        self.assertNotIn("cv", payload)
+
+
 
 class TestRefreshtokenCommand(unittest.TestCase):
     def setUp(self):
@@ -236,6 +249,26 @@ class TestYtAuthCallback(unittest.TestCase):
         # fetch_token called once with full callback URL (contains code) - internal only
         fake_flow.fetch_token.assert_called_once()
 
+
+    @patch("api.webhook.tg_post")
+    def test_callback_restores_pkce_code_verifier_from_state(self, mock_tg):
+        token_state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600, code_verifier="cv_secret_verifier")
+        fake_creds = MagicMock()
+        fake_creds.refresh_token = "NEW_REFRESH_TOKEN_VALUE"
+        fake_flow = MagicMock()
+        fake_flow.credentials = fake_creds
+        fake_flow.fetch_token.return_value = None
+        fake_flow.code_verifier = None
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow):
+                with patch("api.webhook_youtube_auth.verify_channel_identity", return_value={"id": "UC123", "title": "ItPhonk"}):
+                    resp = self.client.get(f"/yt-auth/callback?state={token_state}&code=authcode123")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(fake_flow.code_verifier, "cv_secret_verifier")
+        body = resp.get_data(as_text=True)
+        self.assertNotIn("cv_secret_verifier", body)
+        mock_tg.assert_not_called()
+
     @patch("api.webhook.tg_post")
     def test_success_still_shows_token_when_channel_verification_fails(self, mock_tg):
         token_state = yta.sign_state("spim", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
@@ -275,3 +308,40 @@ class TestYtAuthCallback(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_valid_state_redirects_to_google_consent(self):
+        # Regression: missing OAuth deps caused build_google_oauth_flow to fail and
+        # yt_auth_start returned a generic 500. With deps present/mocked, it must redirect.
+        state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        fake_flow = MagicMock()
+        fake_flow.authorization_url.return_value = ("https://accounts.google.com/o/oauth2/auth?x=1", "state-ignored")
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow) as mock_build:
+                resp = self.client.get(f"/yt-auth/start?channel=itphonk&state={state}")
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("accounts.google.com", resp.headers.get("Location", ""))
+        mock_build.assert_called_once()
+        # ensure no secret leaked in redirect target
+        self.assertNotIn("csec", resp.headers.get("Location", ""))
+
+    def test_flow_build_failure_returns_generic_500_without_leaking_secret(self):
+        state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", side_effect=ImportError("No module named google_auth_oauthlib")):
+                resp = self.client.get(f"/yt-auth/start?channel=itphonk&state={state}")
+        self.assertEqual(resp.status_code, 500)
+        body = resp.get_data(as_text=True)
+        self.assertIn("Impossibile avviare il flusso OAuth", body)
+        self.assertNotIn("csec", body)
+        self.assertNotIn("test-state-secret", body)
+
+
+class TestVercelBotOauthDeps(unittest.TestCase):
+    def test_pyproject_declares_google_oauth_deps(self):
+        # Regression: Vercel bot deploy reads vercel_bot/pyproject.toml; OAuth flow needs Google libs.
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        pyproject = (root / "vercel_bot" / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn("google-auth-oauthlib", pyproject)
+        self.assertIn("google-api-python-client", pyproject)
+        self.assertIn("google-auth", pyproject)

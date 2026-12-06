@@ -7,12 +7,12 @@
   "total_reviews": 23,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 17,
-      "successes": 17,
+      "runs": 18,
+      "successes": 18,
       "failures": 0,
-      "tests_passed": 16,
+      "tests_passed": 17,
       "avg_duration_s": 14.1,
-      "last_used_at": "2026-12-06T02:16:41.306816+00:00",
+      "last_used_at": "2026-12-06T11:35:50.050552+00:00",
       "last_error_at": "2026-12-06T02:11:07.051223+00:00",
       "last_error": "conflict markers in ['tests/test_youtube_auth.py', 'youtube_auth.py']"
     },
@@ -87,13 +87,13 @@
       "last_error": "timeout dopo 60s su opencode/hy4-flash-free"
     },
     "opencode/iceman-free": {
-      "runs": 3,
+      "runs": 4,
       "successes": 0,
-      "failures": 3,
+      "failures": 4,
       "tests_passed": 0,
       "avg_duration_s": 60.1,
-      "last_used_at": "2026-12-03T12:06:03.907617+00:00",
-      "last_error_at": "2026-12-03T12:06:03.907617+00:00",
+      "last_used_at": "2026-12-06T11:34:30.291128+00:00",
+      "last_error_at": "2026-12-06T11:34:30.291128+00:00",
       "last_error": "timeout dopo 60s su opencode/iceman-free"
     },
     "opencode/inkling-2-small-free": {
@@ -117,13 +117,13 @@
       "last_error": "\u001b[0m\n> build · longcat-2.5-free\n\u001b[0m\n\u001b[91m\u001b[1mError: \u001b[0mModel longcat-2.5-free has been deprecated."
     },
     "opencode/mimo-v2.6-flash-free": {
-      "runs": 4,
+      "runs": 5,
       "successes": 0,
-      "failures": 4,
+      "failures": 5,
       "tests_passed": 0,
-      "avg_duration_s": 105.1,
-      "last_used_at": "2026-12-03T22:34:02.936899+00:00",
-      "last_error_at": "2026-12-03T22:34:02.936899+00:00",
+      "avg_duration_s": 103.3,
+      "last_used_at": "2026-12-06T11:33:30.170360+00:00",
+      "last_error_at": "2026-12-06T11:33:30.170360+00:00",
       "last_error": "timeout dopo 60s su opencode/mimo-v2.6-flash-free"
     },
     "opencode/nemotron-3.5-lightning-free": {
@@ -137,13 +137,13 @@
       "last_error": "timeout dopo 60s su opencode/nemotron-3.5-lightning-free"
     },
     "opencode/nemotron-3.5-super-vl-free": {
-      "runs": 7,
+      "runs": 8,
       "successes": 2,
-      "failures": 5,
+      "failures": 6,
       "tests_passed": 2,
-      "avg_duration_s": 137.4,
-      "last_used_at": "2026-12-04T05:01:06.166216+00:00",
-      "last_error_at": "2026-12-04T05:01:06.166216+00:00",
+      "avg_duration_s": 136.2,
+      "last_used_at": "2026-12-06T11:35:30.545572+00:00",
+      "last_error_at": "2026-12-06T11:35:30.545572+00:00",
       "last_error": "timeout dopo 60s su opencode/nemotron-3.5-super-vl-free"
     },
     "openrouter/google/lyria-3-clip-preview": {
@@ -159,5 +159,5 @@
   },
   "last_selection_reason": "priorità OpenCode free | score 90.22 (storico 39/45 ok)",
   "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00",
-  "last_pr_watch_at": "2026-12-06T02:18:05.329694+00:00"
+  "last_pr_watch_at": "2026-12-06T11:36:04.853139+00:00"
 }
