@@ -7,12 +7,12 @@
   "total_reviews": 23,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 20,
-      "successes": 20,
+      "runs": 21,
+      "successes": 21,
       "failures": 0,
-      "tests_passed": 19,
+      "tests_passed": 20,
       "avg_duration_s": 14.1,
-      "last_used_at": "2026-12-07T02:22:02.045933+00:00",
+      "last_used_at": "2026-12-07T07:14:41.902273+00:00",
       "last_error_at": "2026-12-06T02:11:07.051223+00:00",
       "last_error": "conflict markers in ['tests/test_youtube_auth.py', 'youtube_auth.py']"
     },
@@ -57,13 +57,13 @@
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/flint-40b-free": {
-      "runs": 4,
+      "runs": 5,
       "successes": 0,
-      "failures": 4,
+      "failures": 5,
       "tests_passed": 0,
       "avg_duration_s": 60.0,
-      "last_used_at": "2026-12-06T02:12:07.489436+00:00",
-      "last_error_at": "2026-12-06T02:12:07.489436+00:00",
+      "last_used_at": "2026-12-07T07:13:23.426517+00:00",
+      "last_error_at": "2026-12-07T07:13:23.426517+00:00",
       "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
@@ -97,13 +97,13 @@
       "last_error": "timeout dopo 60s su opencode/iceman-free"
     },
     "opencode/inkling-2-small-free": {
-      "runs": 4,
+      "runs": 5,
       "successes": 0,
-      "failures": 4,
+      "failures": 5,
       "tests_passed": 0,
       "avg_duration_s": 1.2,
-      "last_used_at": "2026-12-06T02:13:08.663329+00:00",
-      "last_error_at": "2026-12-06T02:13:08.663329+00:00",
+      "last_used_at": "2026-12-07T07:13:24.752772+00:00",
+      "last_error_at": "2026-12-07T07:13:24.752772+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/longcat-2.5-free": {
@@ -127,13 +127,13 @@
       "last_error": "timeout dopo 60s su opencode/mimo-v2.6-flash-free"
     },
     "opencode/nemotron-3.5-lightning-free": {
-      "runs": 4,
+      "runs": 5,
       "successes": 0,
-      "failures": 4,
+      "failures": 5,
       "tests_passed": 0,
-      "avg_duration_s": 210.1,
-      "last_used_at": "2026-12-06T02:13:07.591455+00:00",
-      "last_error_at": "2026-12-06T02:13:07.591455+00:00",
+      "avg_duration_s": 204.1,
+      "last_used_at": "2026-12-07T07:14:24.792316+00:00",
+      "last_error_at": "2026-12-07T07:14:24.792316+00:00",
       "last_error": "timeout dopo 60s su opencode/nemotron-3.5-lightning-free"
     },
     "opencode/nemotron-3.5-super-vl-free": {
@@ -158,6 +158,6 @@
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 90.22 (storico 39/45 ok)",
-  "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00",
+  "last_conflict_check_at": "2026-12-07T07:14:44.488681+00:00",
   "last_pr_watch_at": "2026-12-07T02:23:30.659044+00:00"
 }
