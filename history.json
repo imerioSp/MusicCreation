@@ -1013,5 +1013,68 @@
     "evidence": "Top 3 mondiale tra i brani in più rapida ascesa su TikTok (Tokchart, 6 dicembre 2026) con oltre 1 milione di video generati e forte trazione organica su YouTube e streaming.",
     "id": "1796579214_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Delicatissimo Funk / Phonk",
+    "summary": "Rielaborazione Brazilian Phonk / Italian Phonk dell'iconico tormentone comico di Christian De Sica 'Delicatissimo!', tornato prepotentemente virale nei trend di TikTok e YouTube nella prima settimana di dicembre grazie al risveglio ciclico degli spezzoni e audio Cinepanettoni.",
+    "prompt": "Brazilian Phonk, Italian Phonk, 142 BPM, aggressive distorted 808 sub bass, authentic Rio funk syncopated beat, dark phased cowbell melody, punchy transients. Explosive vocal sample shout 'Delicatissimo!' at 0:01 with rapid pitch-bend and stutter filter, dropping directly into a devastating heavy bassline, high-octane club energy, gritty drift aesthetic.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-11-30..2026-12-07",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Forte impennata di audio e video virali su TikTok e YouTube Shorts tra il 30 novembre e il 7 dicembre con spezzoni dei cinepanettoni e la catchphrase cult 'Delicatissimo!' in concomitanza con l'inizio del mese natalizio.",
+    "id": "1796683409_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Dubai Chocolate",
+    "summary": "Traccia Eurodance / Meme Dance esplosiva intitolata con l'esatta query di ricerca dello snack virale a base di crema di pistacchio e pasta kataifi croccante, al centro di un rinnovato picco di trend per la corsa ai regali gastronomici e degustazioni social festive.",
+    "prompt": "Eurodance, Meme Dance, 145 BPM, euphoric bright synthesizer leads, driving 90s four-on-the-floor kick, rolling energetic bassline, crisp hi-hats with crunchy ASMR texture drops. Pitch-shifted female vocal chant shouting 'Du-Du-Dubai Chocolate! Pistachio crunch!' within the first 2 seconds, high-tempo sugar rush vibe, repetitive and hypnotic dancefloor anthem.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA / Europa",
+    "trend_window": "2026-11-30..2026-12-07",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Picco di condivisioni e video ricetta/degustazione su TikTok e YouTube Shorts negli ultimi 7 giorni come snack-regalo di tendenza per l'inizio del periodo natalizio.",
+    "id": "1796683409_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Pistácie (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua AI in tracce rigorosamente monolingua (focus principale su italiano e ceco per mercati ad alta conversione) della hit 'Pistácie' di Calin, saldamente al 2° posto nelle classifiche streaming dell'Europa Centrale e trainata da un trend di ballo su TikTok.",
+    "prompt": "Commercial Pop / Dance, 126 BPM, infectious bouncy dance-pop groove, warm electronic sub bass, vibrant synth melodies, crisp modern radio mix. Localized monolingual vocal adaptation featuring an irresistible melodic chorus hook starting at 0:02, pristine autotune textures, feel-good club-ready energy.",
+    "genre": "Pop / Dance",
+    "market": "Europa (CZ, IT, DE, FR, ES)",
+    "trend_window": "2026-11-30..2026-12-07",
+    "platforms": [
+      "Apple Music",
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Europa"
+    ],
+    "evidence": "Brano stabilmente al 2° posto nella Top Songs di Apple Music Czechia e spinto da un flusso continuo di dance video e remix su TikTok in Europa Centrale registrati negli ultimi 7 giorni.",
+    "id": "1796683409_3",
+    "status": "proposed"
   }
 ]
