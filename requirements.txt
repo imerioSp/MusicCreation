@@ -13,4 +13,4 @@ requests>=2.31.0
 Babel>=2.14.0
 # Database fusi orari IANA: su Windows zoneinfo non lo trova da solo e i calendari
 # ricadrebbero su un offset fisso (bug DST).
-tzdata>=2024.1
+tzdata>=2026.6
