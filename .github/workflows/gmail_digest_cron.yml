@@ -2,8 +2,10 @@ name: Daily Gmail Digest & Curator Pitch
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 7 * * *'
+  # schedule sospeso su richiesta: il digest non parte automaticamente.
+  # Per riattivarlo ripristinare:
+  # schedule:
+  #   - cron: '0 7 * * *'
 
 permissions:
   contents: write
