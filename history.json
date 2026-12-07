@@ -172,7 +172,8 @@
       "likes": 0,
       "comments": 0,
       "score": 3.0
-    }
+    },
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -202,7 +203,8 @@
     "prompt_version": 2,
     "bpm": 138,
     "thumbnail_hook": "LIMONI ASSURDI",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project",
@@ -221,7 +223,8 @@
     "prompt_version": 2,
     "bpm": 145,
     "thumbnail_hook": "SPICY CREAMY",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -285,7 +288,8 @@
     "bpm": 136,
     "thumbnail_hook": "BASSI ILLEGALI",
     "yt_published_at": "2026-11-29T15:00:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project",
@@ -305,7 +309,8 @@
     "bpm": 150,
     "thumbnail_hook": "MAXIMUM CRUNCH",
     "yt_published_at": "2026-11-29T22:00:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -361,7 +366,8 @@
     "market": "English / Italian meme audience",
     "id": "1795886606_1",
     "status": "approved",
-    "quality_rating": "low"
+    "quality_rating": "low",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project",
@@ -381,7 +387,8 @@
     "bpm": 128,
     "thumbnail_hook": "CHOPPED CHIN",
     "yt_published_at": "2026-12-05T22:00:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -423,7 +430,8 @@
     "bpm": 128,
     "thumbnail_hook": "CRUNCH DROP",
     "yt_published_at": "2026-12-04T01:30:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -520,7 +528,8 @@
     "bpm": 132,
     "thumbnail_hook": "ALLEGRA! TROPPO FUNK",
     "yt_published_at": "2026-12-08T18:00:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project",
@@ -604,7 +613,8 @@
     "evidence": "Picco massimo di ricerche su Google Trends Italia il 01/12/2026 per Pierluigi Diaco a seguito delle recenti vicende televisive e dei remix meme virali su TikTok.",
     "id": "1796162643_1",
     "status": "approved",
-    "quality_rating": "low"
+    "quality_rating": "low",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project",
@@ -635,7 +645,8 @@
     "bpm": 150,
     "thumbnail_hook": "MAXIMUM CRUNCH",
     "yt_published_at": "2026-12-09T01:30:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -657,7 +668,8 @@
     "evidence": "Debutto in classifica Apple Music Spagna il 26/11/2026 e superamento di 4,3 milioni di visualizzazioni su YouTube tra il 26/11 e il 01/12/2026.",
     "id": "1796162643_3",
     "status": "approved",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "ItPhonk",
@@ -700,7 +712,8 @@
     "evidence": "Il trend 'Freeze-Dried Candy' ha registrato un nuovo picco di engagement su TikTok negli ultimi 7 giorni guidato dal lancio stagionale di dolciumi invernali e tasting video virali.",
     "id": "1796193340_2",
     "status": "approved",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -723,7 +736,8 @@
     "evidence": "'Neblina' di Anuel AA & Ovy On The Drums, uscita il 26 novembre 2026, si è imposta tra i brani più ascoltati su Apple Music Europa e nelle playlist virali di TikTok degli ultimi giorni.",
     "id": "1796193340_3",
     "status": "approved",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "ItPhonk",
@@ -755,7 +769,8 @@
     "bpm": 145,
     "thumbnail_hook": "HUSS HUSS HUSS",
     "yt_published_at": "2026-12-10T18:00:00Z",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project",
@@ -777,7 +792,8 @@
     "market": "English",
     "id": "1796295697_2",
     "status": "approved",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "spim ai project (Traduzioni)",
@@ -800,7 +816,8 @@
     "market": "French",
     "id": "1796295697_3",
     "status": "approved",
-    "quality_rating": "top"
+    "quality_rating": "top",
+    "ai_feedback_synced": true
   },
   {
     "channel": "ItPhonk",
