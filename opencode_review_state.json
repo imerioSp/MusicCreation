@@ -7,12 +7,12 @@
   "total_reviews": 23,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 19,
-      "successes": 19,
+      "runs": 20,
+      "successes": 20,
       "failures": 0,
-      "tests_passed": 18,
+      "tests_passed": 19,
       "avg_duration_s": 14.1,
-      "last_used_at": "2026-12-06T20:04:58.088042+00:00",
+      "last_used_at": "2026-12-07T02:22:02.045933+00:00",
       "last_error_at": "2026-12-06T02:11:07.051223+00:00",
       "last_error": "conflict markers in ['tests/test_youtube_auth.py', 'youtube_auth.py']"
     },
@@ -27,14 +27,14 @@
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
     },
     "opencode/beam-free": {
-      "runs": 3,
+      "runs": 4,
       "successes": 1,
-      "failures": 2,
+      "failures": 3,
       "tests_passed": 1,
-      "avg_duration_s": 62.9,
-      "last_used_at": "2026-12-06T02:09:59.854147+00:00",
-      "last_error_at": "2026-12-06T02:09:59.854147+00:00",
-      "last_error": "\u001b[0m\n> build · beam-free\n\u001b[0m\n\u001b[91m\u001b[1mError: \u001b[0mModel beam-free has been deprecated."
+      "avg_duration_s": 59.0,
+      "last_used_at": "2026-12-07T02:20:42.771121+00:00",
+      "last_error_at": "2026-12-07T02:20:42.771121+00:00",
+      "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/big-pickle": {
       "runs": 17,
@@ -77,13 +77,13 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
-      "runs": 5,
+      "runs": 6,
       "successes": 0,
-      "failures": 5,
+      "failures": 6,
       "tests_passed": 0,
-      "avg_duration_s": 103.3,
-      "last_used_at": "2026-12-06T02:11:01.674453+00:00",
-      "last_error_at": "2026-12-06T02:11:01.674453+00:00",
+      "avg_duration_s": 102.1,
+      "last_used_at": "2026-12-07T02:21:44.001206+00:00",
+      "last_error_at": "2026-12-07T02:21:44.001206+00:00",
       "last_error": "timeout dopo 60s su opencode/hy4-flash-free"
     },
     "opencode/iceman-free": {
@@ -107,14 +107,14 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/longcat-2.5-free": {
-      "runs": 2,
+      "runs": 3,
       "successes": 0,
-      "failures": 2,
+      "failures": 3,
       "tests_passed": 0,
       "avg_duration_s": 1.3,
-      "last_used_at": "2026-12-06T02:10:01.582478+00:00",
-      "last_error_at": "2026-12-06T02:10:01.582478+00:00",
-      "last_error": "\u001b[0m\n> build · longcat-2.5-free\n\u001b[0m\n\u001b[91m\u001b[1mError: \u001b[0mModel longcat-2.5-free has been deprecated."
+      "last_used_at": "2026-12-07T02:20:43.952035+00:00",
+      "last_error_at": "2026-12-07T02:20:43.952035+00:00",
+      "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/mimo-v2.6-flash-free": {
       "runs": 5,
@@ -159,5 +159,5 @@
   },
   "last_selection_reason": "priorità OpenCode free | score 90.22 (storico 39/45 ok)",
   "last_conflict_check_at": "2026-12-03T06:25:25.765222+00:00",
-  "last_pr_watch_at": "2026-12-06T20:05:44.392815+00:00"
+  "last_pr_watch_at": "2026-12-07T02:23:30.659044+00:00"
 }
