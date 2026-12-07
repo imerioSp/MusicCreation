@@ -1334,8 +1334,8 @@
     "sender_email": "info@milanosamplesale.com",
     "sample_subject": "Milano: Private Sale Uomo & Donna fino al -80%",
     "reason": "Retail promo (private sale -80%), non operativo",
-    "unsubscribe_url": "https://r.newsletter.milanosamplesale.it/mk/un/li/sh/7nVTPdbLJ2bPauGs6yCmm4VrY7P4yiB/QfbP1tJrrmtF",
-    "unsubscribe_mailto": "mailto:unsubscribe@newsletter.milanosamplesale.it?subject=unsub-egl5mw6lpqlyfj&body=egl5mw6lpqlyfj",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1373,8 +1373,8 @@
     "sender_email": "newsletter@ski.it",
     "sample_subject": "Dicembre in SkiArea: il tuo inverno in 4 mosse! 🎿",
     "reason": "Sci/promo stagionale, non essenziale",
-    "unsubscribe_url": "https://news.ski.it/box.php?nl=3&c=970&m=861&s=0667838c79b1f6134b83ce563f95bf57&funcml=unsub2&luha=1",
-    "unsubscribe_mailto": "mailto:unsubscribe-c2371617f5efc6593fd8ea30a1c52fae-970-0667838c79b1f6134b83ce563f95bf57@mail31.euc1.acems2.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1399,8 +1399,8 @@
     "sender_email": "info-it@electripglobal.com",
     "sample_subject": "Nuove stazioni sulla mappa Electrip: arriva Fastned ⚡",
     "reason": "Mobility/EV charging promo (nuove stazioni), non essenziale",
-    "unsubscribe_url": "https://electripglobal.activehosted.com/box.php?nl=339&c=507&m=1141&s=9b8aa6f5f5b87cebf4d5c4fa389857d1&funcml=unsub2&luha=1",
-    "unsubscribe_mailto": "mailto:unsubscribe-d8263212cb28da3491d1da07815d70b8-507-9b8aa6f5f5b87cebf4d5c4fa389857d1@mail174.euc1.acems1.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1413,7 +1413,7 @@
     "sample_subject": "Early access: puoi essere tra i primi a provare la prossima novità di TechCompenso",
     "reason": "Recruiting generico non richiesto (early access TechCompenso)",
     "unsubscribe_url": "",
-    "unsubscribe_mailto": "mailto:fabrizio@techcompenso.com?subject=cancellami",
+    "unsubscribe_mailto": "",
     "one_click": false
   },
   {
@@ -1438,8 +1438,8 @@
     "sender_email": "noreply@scraperapi.com",
     "sample_subject": "Let's begin your web scraping journey with ScraperAPI!",
     "reason": "Email di onboarding/marketing per trial web scraping, non operativa.",
-    "unsubscribe_url": "https://hs-6840215.s.hubspotemail.net/subscription-preferences/v2/unsubscribe-all?data=aM2L-Qv5Dsd6W7CxC_B6qLvMhW27tmKp2Z9QVVW6kF-bt5Bh8-4W45Nq9l5pmlNVW7V8xK57FywjvW2NnRzh7cYyR9N4V7Wjxmf_VbVFCSn7113RjbW3LYT6y1YZWKvW51RW_j5-hXwxW3dPpK4568XYr0",
-    "unsubscribe_mailto": "mailto:1axdiz13uxdsmlo94zi266ihjiqxf0ngv0acaz-imerio91=gmail.com@bf03.hubspotemail.net?subject=unsubscribe",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1451,8 +1451,8 @@
     "sender_email": "team@mail.notion.so",
     "sample_subject": "A helpful teammate, built into Notion",
     "reason": "Promo prodotto Notion AI (\"A helpful teammate\"), newsletter non operativa.",
-    "unsubscribe_url": "https://e.customeriomail.com/unsubscribe/dgTv2AUBAKL-ppgBof6mmAEBojhsQNArx9Y-cwb7RuKm?sig=a1bec5763e920cfbb3da56d152e98a7e",
-    "unsubscribe_mailto": "mailto:1UG7MK5R6SIGPX36YAUAQBIX6U2MADIP6U2MACANCHBWEBUBLY7LD44YG7NDOFJQ@unsubscribe2.customer.io",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1503,8 +1503,8 @@
     "sender_email": "no-reply@virginactive.it",
     "sample_subject": "Scadenza programma fedeltà Virgin Active Rewards",
     "reason": "Programma fedeltà in scadenza, promo non operativa.",
-    "unsubscribe_url": "https://elinkeu.clickdimensions.com/list-unsub/uc/3/eyJhaSI6NTk0NDc1ODQsImUiOiJtZy1lbmM6RTJ3emJZaVNOZS9OeW5VQ1FPVlhzWlQ4VHlLdGtMclQiLCJyaSI6ImNvbnRhY3QtNzIwZDI2YjBlM2EyZTcxMTgxMjUzODYzYmIzNGVkMTAtNGM3MWM3YTc4YzliNGM0MTg2ODFjNDEyYjA4NTZiNmIiLCJycSI6InAxLWIyNjMzNy1kNDc2OWFmMzc1ZTc0Mjk0YjFjYjg3OTExNWM3MTM2NCIsIm0iOmZhbHNlfQ/7BKno9VVN4Zp_Vbyob5lVw",
-    "unsubscribe_mailto": "mailto:unsub-3594475840000223331p1-b26337-d4769af375e74294b1cb879115c71364@cd.virginactive.it",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1516,7 +1516,7 @@
     "sender_email": "googleaistudio-noreply@google.com",
     "sample_subject": "🔥Introducing Gemini 4 Neon",
     "reason": "Newsletter AI promozionale non operativa.",
-    "unsubscribe_url": "https://myaccount.google.com/communication-preferences/auto/unsubscribe/gt/AGSJxQyiqnXwn6nMZheieQPVREbMPYa5HYOZ2MISm1ftm1NvKCVwPP4ETK6NFn98WpZozuXItFLF0A_JHv9TACU4pKNwaPVKw0yP2PTTizSXVGZx1qRgyKyv5B-rWQYaHvLabCCONKc-2E0NHOOD2OZULyW0n2IvRJ_Kc7LSvRJ-Fj4yd-8Qt3yJvKJoqGqYasQ3KmVxdy5iPSCIauyF7evp-MsxbCkiCs3wi-3SbISuhGqa?utm_source=gm_header&utm_medium=email",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
