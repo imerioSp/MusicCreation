@@ -1,4 +1,4 @@
-﻿name: OpenCode PR Review & Analytical Audit
+name: OpenCode PR Review & Analytical Audit
 
 on:
   workflow_dispatch:
@@ -50,14 +50,14 @@ jobs:
     steps:
       - name: Checkout PR branch (on pull_request)
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
 
       - name: Checkout main (on schedule / workflow_dispatch)
         if: github.event_name != 'pull_request'
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
