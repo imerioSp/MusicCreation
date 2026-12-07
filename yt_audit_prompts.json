@@ -1,58 +1,56 @@
 {
-  "version": 13,
-  "last_updated": "2026-11-27T08:03:46.602839+00:00",
+  "version": 14,
+  "last_updated": "2026-12-07 02:18 UTC",
   "previous_snapshot": {
-    "version": 12,
+    "version": 13,
     "guidelines": {
       "itphonk": [
         "Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook ALL CAPS/Title Case).",
         "Long/Track: [Hook/Nome] [Emoji] Brazilian Phonk ([Contesto: es. Bass Boosted Gym Workout]).",
-        "Primi 40 caratteri dedicati all'hook/citazione meme per massimizzare il CTR nello shelf Shorts.",
-        "Prime 2 righe descrizione: scenario virale d'uso (gym, car edit, TikTok trend) e link Spotify.",
-        "Hashtag mirati (3-5): #phonk, #italianphonk, #shorts, #viral senza disperdere il rank.",
-        "Tag video: query esatta del meme virale, varianti slang, italian phonk e brazilian phonk."
+        "Primi 40 caratteri per hook meme ed emoji per massimizzare il CTR nello shelf Shorts mobile.",
+        "Prime 2 righe descrizione: scenario virale d'uso (gym, car edit, trend TikTok) e link streaming.",
+        "Hashtag mirati (3-5): #phonk, #italianphonk, #brazilianphonk, #shorts senza disperdere rank.",
+        "Tag video: query esatta del meme, varianti slang virali, italian phonk e brazilian phonk."
       ],
       "spim": [
         "Titolo: [TRACCIA] ([Lingua / Subgenre]) – Artista ([Franchise] AI Cover se presente).",
-        "Vietato eliminare franchise o lore (es. K-Pop Demon Hunters): mai ridurre a solo '(AI Cover)'.",
-        "Bandito 'Style Remix': specificare sempre subgenre reale (es. Italo Dance, Hard Techno 150 BPM).",
-        "Lingue native approvate: 'Versione Italiana', 'Versiunea în Română', 'Në Shqip', 'magyarul', 'Versión en Español'.",
-        "Evitare adattamenti 'in English' deboli e Shorts generici privi di trazione consolidata.",
-        "Shorts: inserire #Shorts a chiusura preservando formula completa con artista e subgenre.",
-        "Tag & prime righe descrizione: lingua target, subgenre esatto, artista originale e lore franchise."
+        "Vietato 'in English' generico: definire sempre il subgenre ibrido (es. English Bachata).",
+        "Mai cancellare franchise o lore (es. K-Pop Demon Hunters): non ridurre a solo '(AI Cover)'.",
+        "Bandito '[Nome] Style Remix': indicare sempre il subgenre reale (es. Italo Dance Remix).",
+        "Lingue approvate: 'Versione Italiana', 'Versiunea în Română', 'Në Shqip', 'magyarul', 'Versión en Español'.",
+        "Shorts: preservare formula con artista originale e subgenre esatto chiudendo con #Shorts.",
+        "Tag e prime righe descrizione: lingua target, subgenre specifico, artista e lore franchise."
       ],
       "thumbnails": [
         "Soggetto focale nel terzo destro con rim light netto; safe zone timestamp libera in basso a destra.",
         "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
-        "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, font solidi no artefatti.",
-        "Color grading tematico: contrasti neon/dark per Phonk; toni saturi e vivaci per multilingua e dance."
+        "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, font solidi.",
+        "Color grading tematico: contrasti neon/dark per Phonk; toni saturi e vivaci per dance e pop.",
+        "Visual coerente con il lore/franchise e il mood musicale senza elementi grafici generici."
       ]
     }
   },
   "guidelines": {
     "itphonk": [
-      "Shorts: [Hook Meme] [Emoji] Italian Phonk Meme #Shorts (45-65 car., hook ALL CAPS/Title Case).",
-      "Long/Track: [Hook/Nome] [Emoji] Brazilian Phonk ([Contesto: es. Bass Boosted Gym Workout]).",
-      "Primi 40 caratteri per hook meme ed emoji per massimizzare il CTR nello shelf Shorts mobile.",
+      "Shorts: Hook Meme ALL CAPS + emoji, genere reale (es. Brazilian Phonk), #Shorts; 45-65 car.",
+      "Long/Track: Hook o nome + emoji + Brazilian Phonk e contesto virale (es. Everybody Goes Out).",
+      "Primi 40 caratteri: hook meme chiaro + emoji per CTR nello shelf Shorts mobile.",
       "Prime 2 righe descrizione: scenario virale d'uso (gym, car edit, trend TikTok) e link streaming.",
-      "Hashtag mirati (3-5): #phonk, #italianphonk, #brazilianphonk, #shorts senza disperdere rank.",
-      "Tag video: query esatta del meme, varianti slang virali, italian phonk e brazilian phonk."
+      "Hashtag 3-5 mirati: #phonk #italianphonk #brazilianphonk #shorts, senza disperdere il rank."
     ],
     "spim": [
-      "Titolo: [TRACCIA] ([Lingua / Subgenre]) – Artista ([Franchise] AI Cover se presente).",
-      "Vietato 'in English' generico: definire sempre il subgenre ibrido (es. English Bachata).",
-      "Mai cancellare franchise o lore (es. K-Pop Demon Hunters): non ridurre a solo '(AI Cover)'.",
-      "Bandito '[Nome] Style Remix': indicare sempre il subgenre reale (es. Italo Dance Remix).",
-      "Lingue approvate: 'Versione Italiana', 'Versiunea în Română', 'Në Shqip', 'magyarul', 'Versión en Español'.",
-      "Shorts: preservare formula con artista originale e subgenre esatto chiudendo con #Shorts.",
-      "Tag e prime righe descrizione: lingua target, subgenre specifico, artista e lore franchise."
+      "Titolo non troncato: [TRACCIA] (English [Subgenre reale]) – [Artista/Franchise AI Cover] – spim se pertinente.",
+      "Sostituisci 'in English' con ibrido reale: English Eurodance Hands-Up, English Eurodance Meme Dance.",
+      "Conserva franchise e lore (es. HUNTR/X, K-Pop Demon Hunters) con AI Cover esplicita.",
+      "Indica il subgenre reale (es. Italo Dance Remix) per i remix.",
+      "Lingue approvate complete: 'Versione Italiana', 'Versiunea în Română', 'Në Shqip', 'magyarul', 'Versión en Español'."
     ],
     "thumbnails": [
-      "Soggetto focale nel terzo destro con rim light netto; safe zone timestamp libera in basso a destra.",
-      "Terzo sinistro pulito ad alto contrasto per overlay testuale promozionale d'impatto.",
-      "Testo overlay sintetico (2-4 parole chiave) ad altissima leggibilità mobile, font solidi.",
-      "Color grading tematico: contrasti neon/dark per Phonk; toni saturi e vivaci per dance e pop.",
-      "Visual coerente con il lore/franchise e il mood musicale senza elementi grafici generici."
+      "Soggetto nel terzo destro con rim light netto; timestamp in safe zone bassa destra.",
+      "Terzo sinistro pulito e ad alto contrasto per overlay promozionale d'impatto.",
+      "Overlay testuale: 2-4 keyword sintetiche, altissima leggibilità mobile, font solidi.",
+      "Color grading tematico: neon/dark per Phonk; saturi e vivaci per dance e pop.",
+      "Visual coerente con lore/franchise e mood musicale, con elementi grafici pertinenti."
     ]
   }
 }

@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updated_at": "2026-12-01 22:01 UTC",
+  "version": 3,
+  "updated_at": "2026-12-07 02:18 UTC",
   "global_rules": [
     "Rispetta rigorosamente il formato di output richiesto senza aggiungere preamboli o commenti fuori schema.",
     "Non inventare mai dati fattuali, URL, importi o indirizzi email non presenti nel contesto o nei risultati di ricerca.",
@@ -17,6 +17,9 @@
     "compact": "Mantieni ogni campo testuale conciso, concreto e ad alta densità informativa evitando ripetizioni."
   },
   "learned_runtime_rules": {
+    "code_review": [
+      "Evita risposte generiche o incomplete: fornisci dati specifici e azionabili."
+    ],
     "song_audio": [
       "Evita risposte generiche o incomplete: fornisci dati specifici e azionabili."
     ]
