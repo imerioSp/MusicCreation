@@ -3,5 +3,5 @@ google-api-python-client>=2.203.0
 google-auth>=2.63.1
 pydantic>=2.14.4
 requests>=2.31.0
-Babel>=2.14.0
+Babel>=2.19.0
 tzdata>=2026.6
