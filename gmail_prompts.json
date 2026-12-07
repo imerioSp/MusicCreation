@@ -1,47 +1,49 @@
 {
-  "version": 7,
-  "last_updated": "2026-12-02 22:28 UTC",
+  "version": 8,
+  "last_updated": "2026-12-07 01:58 UTC",
   "digest_guidelines": [
     "Metti in cima avvisi critici: deploy falliti, disconnessioni social, sicurezza, scadenze.",
     "Per email importanti: 2-3 righe con importi, date, errori e link Gmail <a href>.",
-    "Raggruppa offerte di lavoro e newsletter promo in righe compatte.",
-    "Evidenzia curatori approvati (ItPhonk/spim) con artista, playlist, contatto e link Gmail <a href>.",
-    "Priorità a curatori già approvati/inviati e a brand mantenuti dall'utente."
+    "Raggruppa offerte di lavoro e newsletter promo in righe compatte; mantieni alert LinkedIn pertinenti.",
+    "Evidenzia curatori approvati/inviati con artista, playlist, contatto e link Gmail <a href>.",
+    "Priorità a curatori approvati e brand mantenuti; declassa curatori cestinati e promo non operative.",
+    "Non riproporre email cestinate; segnala servizi essenziali senza proporre unsubscribe."
   ],
   "billing_guidelines": [
     "Confronta prezzi in Euro per IT/EU; evidenzia differenze web diretto vs store mobile.",
     "Inserisci link HTML <a href> verificati a pagine prezzi/alternative ufficiali.",
-    "Segnala costi nascosti, abbonamenti e condizioni con link <a href> diretti."
+    "Segnala costi nascosti, abbonamenti e condizioni con link <a href> diretti.",
+    "Non proporre unsubscribe per servizi transazionali/essenziali; mantieni brand graditi."
   ],
   "curator_guidelines": {
     "itphonk": [
       "ORAYTONES",
       "Victor Bendo Selections",
       "Ryan Park",
-      "Twisco Phonk",
-      "LD Music",
-      "ONLY STOP AT FAILURE",
-      "stateofbass"
+      "Akuma Records",
+      "SXLVXRMANE",
+      "Brazilian Funk",
+      "Drift Phonk"
     ],
     "spim": [
-      "Techno Addict Global",
-      "Timothy Tunes",
       "Kaur Piirsalu",
-      "Felicity Records"
+      "Felicity Records",
+      "Spooky Mysterious Stranger",
+      "Bella P."
     ]
   },
   "unsubscribe_guidelines": [
-    "Proponi unsubscribe per viaggi, hotel, autonoleggi, sci, retail, fedeltà, mobilità (Bolt) e promo Black Friday/Cyber Monday.",
-    "Includi piattaforme promo musicali (LISTN, Nova Wave, One Submit, SongTools) e sondaggi fintech non operativi.",
-    "Rimuovi eventi marketing (Cloudflare), badge engagement (DEV), AI newsletter non operative e ChatGPT promo.",
-    "Proponi unsubscribe per recruitment generico non richiesto; mantieni alert LinkedIn pertinenti e Premium.",
-    "Non proporre mai servizi transazionali/essenziali (DistroKid, GitHub, Vercel, banche, tracking ordini).",
-    "Non disiscrivere brand mantenuti: Colmar, Amazon, LinkedIn, Buffer, TikTok, AI Song Contest, Enilive, QC Spa, Pescaria, Caffitaly.",
-    "Evita promo non operative di streaming (Mediaset Infinity), fintech (Satispay/MutuiOnline), eventi e retail benessere."
+    "Proponi unsubscribe per servizi promozionali non operativi già cestinati, non per brand/categorie mantenute.",
+    "Non proporre AI/SaaS, loyalty, retail, viaggi, mobilità, eventi, recruiting o sci se simili ai mantenuti.",
+    "Proponi unsubscribe per fintech/mutui/assicurazioni/utility solo se promo non transazionali e non mantenute.",
+    "Proponi unsubscribe per newsletter fuori genere, sondaggi e promo Black Friday/Cyber Week non di brand graditi.",
+    "Non proporre mai unsubscribe per servizi transazionali/essenziali: DistroKid, GitHub, Vercel, banche, tracking ordini.",
+    "Mantieni brand graditi: Colmar, Amazon, LinkedIn, Buffer, TikTok, AI Song Contest, Enilive, QC Spa, Pescaria, Caffitaly.",
+    "Mantieni anche: Milano Sample Sale, SkiArea, Electrip, TechCompenso, ScraperAPI, Notion, Virgin Active, Google AI Studio."
   ],
   "previous_snapshot": {
-    "version": 6,
-    "last_updated": "2026-11-30 02:06 UTC",
+    "version": 7,
+    "last_updated": "2026-12-02 22:28 UTC",
     "digest_guidelines": [
       "Metti in cima avvisi critici: deploy falliti, disconnessioni social, sicurezza, scadenze.",
       "Per email importanti: 2-3 righe con importi, date, errori e link Gmail <a href>.",
@@ -66,16 +68,19 @@
       ],
       "spim": [
         "Techno Addict Global",
-        "Timothy Tunes"
+        "Timothy Tunes",
+        "Kaur Piirsalu",
+        "Felicity Records"
       ]
     },
     "unsubscribe_guidelines": [
-      "Proponi unsubscribe per viaggi, hotel, autonoleggi, sci, retail, fedeltà, mobilità (Bolt) e promo Black Friday.",
+      "Proponi unsubscribe per viaggi, hotel, autonoleggi, sci, retail, fedeltà, mobilità (Bolt) e promo Black Friday/Cyber Monday.",
       "Includi piattaforme promo musicali (LISTN, Nova Wave, One Submit, SongTools) e sondaggi fintech non operativi.",
       "Rimuovi eventi marketing (Cloudflare), badge engagement (DEV), AI newsletter non operative e ChatGPT promo.",
       "Proponi unsubscribe per recruitment generico non richiesto; mantieni alert LinkedIn pertinenti e Premium.",
       "Non proporre mai servizi transazionali/essenziali (DistroKid, GitHub, Vercel, banche, tracking ordini).",
-      "Non disiscrivere brand mantenuti: Colmar, Amazon, LinkedIn, Buffer, TikTok, Enilive, QC Spa, Pescaria, AI Song Contest."
+      "Non disiscrivere brand mantenuti: Colmar, Amazon, LinkedIn, Buffer, TikTok, AI Song Contest, Enilive, QC Spa, Pescaria, Caffitaly.",
+      "Evita promo non operative di streaming (Mediaset Infinity), fintech (Satispay/MutuiOnline), eventi e retail benessere."
     ]
   }
 }
