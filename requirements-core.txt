@@ -1,7 +1,7 @@
 google-genai>=1.0.0
-google-api-python-client>=2.202.0
+google-api-python-client>=2.203.0
 google-auth>=2.63.1
 pydantic>=2.14.4
-requests>=2.31.0
+requests>=2.34.2
 Babel>=2.14.0
-tzdata>=2024.1
+tzdata>=2026.6
