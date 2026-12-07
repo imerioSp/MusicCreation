@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-07T01:49:07.529611+00:00",
+  "updated_at": "2026-12-07T13:05:41.956841+00:00",
   "model_quality": {
     "code_review|gemini|gemini-api/gemini-3.8-flash": {
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 58,
-      "ok_runs": 57,
+      "runs": 59,
+      "ok_runs": 58,
       "schema_failures": 0,
       "quality_rejections": 1,
-      "avg_quality": 81.0,
-      "avg_latency_s": 16.3,
-      "last_used_at": "2026-12-06T02:16:41.306853+00:00",
+      "avg_quality": 86.2,
+      "avg_latency_s": 18.82,
+      "last_used_at": "2026-12-07T13:05:41.956841+00:00",
       "last_error_at": "2026-12-06T02:11:07.051245+00:00",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
@@ -439,16 +439,16 @@
       "task_kind": "code_review",
       "provider": "openrouter_free",
       "model_id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-      "runs": 1,
+      "runs": 2,
       "ok_runs": 0,
       "schema_failures": 0,
       "consecutive_schema_failures": 0,
       "schema_banned_until": "",
-      "quality_rejections": 1,
+      "quality_rejections": 2,
       "avg_quality": 0.0,
-      "avg_latency_s": 60.1,
-      "last_used_at": "2026-12-04T06:40:38.631697+00:00",
-      "last_error_at": "2026-12-04T06:40:38.631697+00:00"
+      "avg_latency_s": 60.05,
+      "last_used_at": "2026-12-07T13:03:07.661549+00:00",
+      "last_error_at": "2026-12-07T13:03:07.661549+00:00"
     },
     "code_review|openrouter_free|openrouter/nvidia/nemotron-3.5-lightning:free": {
       "task_kind": "code_review",
@@ -469,16 +469,16 @@
       "task_kind": "code_review",
       "provider": "openrouter_free",
       "model_id": "openrouter/scaledown/toolcall:free",
-      "runs": 1,
+      "runs": 2,
       "ok_runs": 0,
       "schema_failures": 0,
       "consecutive_schema_failures": 0,
       "schema_banned_until": "",
-      "quality_rejections": 1,
+      "quality_rejections": 2,
       "avg_quality": 0.0,
       "avg_latency_s": 60.1,
-      "last_used_at": "2026-12-04T06:58:34.878738+00:00",
-      "last_error_at": "2026-12-04T06:58:34.878738+00:00"
+      "last_used_at": "2026-12-07T13:04:07.723607+00:00",
+      "last_error_at": "2026-12-07T13:04:07.723607+00:00"
     },
     "code_review|openrouter_free|openrouter/google/gemma-4-31b-it:free": {
       "task_kind": "code_review",
@@ -499,16 +499,16 @@
       "task_kind": "code_review",
       "provider": "openrouter_free",
       "model_id": "openrouter/openrouter/free",
-      "runs": 1,
+      "runs": 2,
       "ok_runs": 0,
       "schema_failures": 0,
       "consecutive_schema_failures": 0,
       "schema_banned_until": "",
-      "quality_rejections": 1,
+      "quality_rejections": 2,
       "avg_quality": 0.0,
       "avg_latency_s": 60.1,
-      "last_used_at": "2026-12-04T07:11:16.691917+00:00",
-      "last_error_at": "2026-12-04T07:11:16.691917+00:00"
+      "last_used_at": "2026-12-07T13:05:07.814518+00:00",
+      "last_error_at": "2026-12-07T13:05:07.814518+00:00"
     },
     "song_lyrics|gemini|gemini-3.8-flash": {
       "task_kind": "song_lyrics",
@@ -711,13 +711,13 @@
       "task_kind": "code_review",
       "prompt_profile": "gemini_native",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 57,
-      "avg_quality": 81.0,
+      "runs": 58,
+      "avg_quality": 86.2,
       "schema_failures": 0,
       "low_quality_runs": 1,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-06T02:16:41.306853+00:00",
+      "last_used_at": "2026-12-07T13:05:41.956841+00:00",
       "last_issues": []
     },
     "code_review|open_weights_general|opencode/iceman-free": {
@@ -988,13 +988,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-      "runs": 1,
+      "runs": 2,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 1,
+      "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-04T06:40:38.631697+00:00",
+      "last_used_at": "2026-12-07T13:03:07.661549+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -1018,13 +1018,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "openrouter/scaledown/toolcall:free",
-      "runs": 1,
+      "runs": 2,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 1,
+      "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-04T06:58:34.878738+00:00",
+      "last_used_at": "2026-12-07T13:04:07.723607+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -1048,13 +1048,13 @@
       "task_kind": "code_review",
       "prompt_profile": "open_weights_general",
       "model_id": "openrouter/openrouter/free",
-      "runs": 1,
+      "runs": 2,
       "avg_quality": 0.0,
       "schema_failures": 0,
-      "low_quality_runs": 1,
+      "low_quality_runs": 2,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-04T07:11:16.691917+00:00",
+      "last_used_at": "2026-12-07T13:05:07.814518+00:00",
       "last_issues": [
         "opencode_failed"
       ]
@@ -1087,72 +1087,6 @@
     }
   },
   "recent_runs": [
-    {
-      "timestamp": "2026-12-04T06:23:42.620627+00:00",
-      "task_kind": "code_review",
-      "provider": "gemini",
-      "model_id": "gemini-api/gemini-3.8-flash",
-      "prompt_profile": "gemini_native",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 96.0,
-      "latency_s": 12.9,
-      "issues": [],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-04T06:23:45.951529+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_free",
-      "model_id": "opencode/glm-5.3-flash-free",
-      "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 1.4,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-04T06:23:47.456574+00:00",
-      "task_kind": "code_review",
-      "provider": "openrouter_free",
-      "model_id": "openrouter/~recursive/flint-latest:free",
-      "prompt_profile": "compact_stealth",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 1.5,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-04T06:24:47.551015+00:00",
-      "task_kind": "code_review",
-      "provider": "opencode_go",
-      "model_id": "opencode-go/glm-5.3-flash",
-      "prompt_profile": "deepseek_glm_flash",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 60.1,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
     {
       "timestamp": "2026-12-04T06:25:10.237575+00:00",
       "task_kind": "code_review",
@@ -3041,6 +2975,72 @@
       "ok": true,
       "quality_score": 96.0,
       "latency_s": 17.37,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-07T13:03:07.661549+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.0,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-07T13:04:07.723607+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/scaledown/toolcall:free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-07T13:05:07.814518+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/openrouter/free",
+      "prompt_profile": "open_weights_general",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.1,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-07T13:05:41.956841+00:00",
+      "task_kind": "code_review",
+      "provider": "gemini",
+      "model_id": "gemini-api/gemini-3.8-flash",
+      "prompt_profile": "gemini_native",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 23.5,
       "issues": [],
       "fallback_from": ""
     }
