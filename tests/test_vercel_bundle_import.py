@@ -12,30 +12,8 @@ VERCEL_BOT_DIR = REPO_ROOT / "vercel_bot"
 
 
 class TestVercelBundleImport(unittest.TestCase):
-    def test_youtube_auth_importable_with_vercel_bot_root(self):
-        """Regressione #111/#112: youtube_auth deve essere nel bundle vercel_bot."""
-        saved = list(sys.path)
-        removed = {}
-        try:
-            # Simula runtime Vercel: solo vercel_bot come root (niente root repo).
-            sys.path = [p for p in sys.path if Path(p or ".").resolve() != REPO_ROOT]
-            if str(VERCEL_BOT_DIR) not in [str(Path(p).resolve()) for p in sys.path if p]:
-                sys.path.insert(0, str(VERCEL_BOT_DIR))
-            for mod_name in list(sys.modules):
-                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth") or mod_name == "youtube_auth":
-                    removed[mod_name] = sys.modules.pop(mod_name)
-            mod = importlib.import_module("api.youtube_auth")
-            self.assertTrue(callable(getattr(mod, "build_google_oauth_flow", None)))
-            self.assertTrue(callable(getattr(mod, "is_allowed_channel", None)))
-        finally:
-            sys.path[:] = saved
-            for mod_name in list(sys.modules):
-                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
-                    sys.modules.pop(mod_name, None)
-            sys.modules.update(removed)
-
     def test_webhook_youtube_auth_importable_with_vercel_bot_root(self):
-        """Regressione: import api.webhook_youtube_auth non deve fallire senza root repo."""
+        """Regressione: import api.webhook_youtube_auth deve essere self-contained nel bundle vercel_bot."""
         saved = list(sys.path)
         removed = {}
         try:
@@ -43,14 +21,16 @@ class TestVercelBundleImport(unittest.TestCase):
             if str(VERCEL_BOT_DIR) not in [str(Path(p).resolve()) for p in sys.path if p]:
                 sys.path.insert(0, str(VERCEL_BOT_DIR))
             for mod_name in list(sys.modules):
-                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
+                if mod_name == "api.webhook_youtube_auth":
                     removed[mod_name] = sys.modules.pop(mod_name)
             mod = importlib.import_module("api.webhook_youtube_auth")
             self.assertTrue(callable(getattr(mod, "handle_refreshtoken_command", None)))
+            self.assertTrue(callable(getattr(mod, "build_google_oauth_flow", None)))
+            self.assertTrue(callable(getattr(mod, "sync_refresh_token_targets", None)))
         finally:
             sys.path[:] = saved
             for mod_name in list(sys.modules):
-                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
+                if mod_name == "api.webhook_youtube_auth":
                     sys.modules.pop(mod_name, None)
             sys.modules.update(removed)
 
@@ -62,9 +42,8 @@ class TestVercelBundleImport(unittest.TestCase):
             sys.path = [p for p in sys.path if Path(p or ".").resolve() != REPO_ROOT]
             if str(VERCEL_BOT_DIR) not in [str(Path(p).resolve()) for p in sys.path if p]:
                 sys.path.insert(0, str(VERCEL_BOT_DIR))
-            # Rimuovi solo i moduli coinvolti nella catena rotta, per forzare re-import reale.
             for mod_name in list(sys.modules):
-                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
+                if mod_name == "api.webhook_youtube_auth":
                     removed[mod_name] = sys.modules.pop(mod_name)
             try:
                 importlib.import_module("api.webhook")
@@ -73,6 +52,6 @@ class TestVercelBundleImport(unittest.TestCase):
         finally:
             sys.path[:] = saved
             for mod_name in list(sys.modules):
-                if mod_name in ("api.youtube_auth", "api.webhook_youtube_auth"):
+                if mod_name == "api.webhook_youtube_auth":
                     sys.modules.pop(mod_name, None)
             sys.modules.update(removed)
