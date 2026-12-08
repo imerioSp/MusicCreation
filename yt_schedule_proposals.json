@@ -1059,5 +1059,70 @@
         "reason": "Conflitto <24h con altro video"
       }
     ]
+  },
+  {
+    "id": "sch_1796755990_spim",
+    "status": "pending",
+    "created_at": "2026-12-08T18:53:14.226049+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 6.0,
+    "total_private": 7,
+    "latest_public_at": "2026-12-08T04:00:16Z",
+    "latest_public_label": "Mar 08/12 05:00 CET",
+    "kept_items": [
+      {
+        "video_id": "mmv7MDKQ44o",
+        "title": "CRUMBL SUGAR RUSH DROP (English Eurodance Gym Rave) – spim",
+        "publish_at": "2026-12-09T01:30:00Z",
+        "label": "Mer 09/12 02:30 CET"
+      },
+      {
+        "video_id": "33dYMC9M8FA",
+        "title": "Chopped Chin (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "publish_at": "2026-12-10T04:30:00Z",
+        "label": "Gio 10/12 05:30 CET"
+      },
+      {
+        "video_id": "Q6bWD-oajWo",
+        "title": "Freeze Dried Candy (Crunch Drop) (English Eurodance Meme) – spim",
+        "publish_at": "2026-12-11T17:00:00Z",
+        "label": "Ven 11/12 18:00 CET"
+      },
+      {
+        "video_id": "WJZecdLSYX4",
+        "title": "Trad Neblina It Ai Version #Shorts",
+        "publish_at": "2026-12-12T17:30:00Z",
+        "label": "Sab 12/12 18:30 CET"
+      },
+      {
+        "video_id": "meXGrCfMznQ",
+        "title": "Roulette Russe (English Eurodance Meme Dance) – AI Multilingual Cover – spim ai project #Shorts",
+        "publish_at": "2026-12-12T17:30:00Z",
+        "label": "Sab 12/12 18:30 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "2xty-xsWPHQ",
+        "title": "CRUMBL (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-09T02:00:00Z",
+        "current_label": "Mar 08/12 21:00 EST",
+        "proposed_publish_at": "2026-12-09T20:30:00Z",
+        "proposed_label": "Mer 09/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      },
+      {
+        "video_id": "8uhEOsoNyCk",
+        "title": "Freeze Dried Candy (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-11T17:30:00Z",
+        "current_label": "Ven 11/12 12:30 EST",
+        "proposed_publish_at": "2026-12-10T20:30:00Z",
+        "proposed_label": "Gio 10/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
   }
 ]
