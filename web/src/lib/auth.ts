@@ -20,13 +20,13 @@ export async function createSession(ip?: string) {
   let user = await prisma.user.findFirst({ where: { role: 'ADMIN' } })
   if (!user) user = await prisma.user.create({ data: { role: 'ADMIN', displayName: 'Admin' } })
   await prisma.session.create({ data: { userId: user.id, tokenHash, expiresAt, ipHash: ip ? hashToken(ip) : null } })
-  const jar = cookies()
+  const jar = await cookies()
   jar.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', expires: expiresAt })
   return { userId: user.id, expiresAt }
 }
 
 export async function getSession() {
-  const jar = cookies()
+  const jar = await cookies()
   const token = jar.get(COOKIE)?.value
   if (!token) return null
   const tokenHash = hashToken(token)
@@ -43,7 +43,7 @@ export async function requireAdmin() {
 }
 
 export async function destroySession() {
-  const jar = cookies()
+  const jar = await cookies()
   const token = jar.get(COOKIE)?.value
   if (token) { await prisma.session.delete({ where: { tokenHash: hashToken(token) } }).catch(() => {}) }
   jar.delete(COOKIE)

@@ -1,6 +1,7 @@
 """Internal API for GUI (server-to-server). Fail-closed on INTERNAL_API_SECRET."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hmac
 import json
 import os
@@ -101,16 +102,20 @@ def internal_health():
 def internal_dashboard():
     if not _authorized():
         return _deny()
-    try:
-        history = _load_json(wh.HISTORY_URL) or []
-    except Exception:
-        history = []
+
+    def _load_history():
+        try:
+            return _load_json(wh.HISTORY_URL) or []
+        except Exception:
+            return []
+
     def _count(url):
         try:
             items = _load_json(url) or []
             return sum(1 for x in items if isinstance(x, dict) and str(x.get("status") or "pending") == "pending")
         except Exception:
             return None
+
     def _count_runs():
         try:
             r = wh._http_get(WORKFLOW_RUNS_URL, headers=wh._gh_headers(), timeout=10)
@@ -119,18 +124,53 @@ def internal_dashboard():
             runs = (r.json() or {}).get("workflow_runs") or []
             out = []
             for run in runs[:8]:
-                out.append({"id": run.get("id"), "name": run.get("name"), "status": run.get("status"), "conclusion": run.get("conclusion"), "html_url": run.get("html_url"), "created_at": run.get("created_at"), "updated_at": run.get("updated_at")})
+                out.append({
+                    "id": run.get("id"),
+                    "name": run.get("name"),
+                    "status": run.get("status"),
+                    "conclusion": run.get("conclusion"),
+                    "html_url": run.get("html_url"),
+                    "created_at": run.get("created_at"),
+                    "updated_at": run.get("updated_at"),
+                })
             return out
         except Exception:
             return []
-    pending = {"mails": _count(PENDING_MAILS_URL), "replies": _count(PENDING_REPLIES_URL), "unsubs": _count(PENDING_UNSUBS_URL), "yt_proposals": _count(YT_PROPOSALS_URL), "yt_schedule": _count(YT_SCHEDULE_PROPOSALS_URL), "yt_playlist": _count(YT_PLAYLIST_PROPOSALS_URL), "social": _count(SOCIAL_PROPOSALS_URL)}
+
+    pending_urls = {
+        "mails": PENDING_MAILS_URL,
+        "replies": PENDING_REPLIES_URL,
+        "unsubs": PENDING_UNSUBS_URL,
+        "yt_proposals": YT_PROPOSALS_URL,
+        "yt_schedule": YT_SCHEDULE_PROPOSALS_URL,
+        "yt_playlist": YT_PLAYLIST_PROPOSALS_URL,
+        "social": SOCIAL_PROPOSALS_URL,
+    }
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        fut_history = pool.submit(_load_history)
+        fut_runs = pool.submit(_count_runs)
+        fut_pending = {k: pool.submit(_count, u) for k, u in pending_urls.items()}
+        history = fut_history.result()
+        runs = fut_runs.result()
+        pending = {k: fut.result() for k, fut in fut_pending.items()}
+
     recent = []
     for item in list(reversed(history))[:10]:
         if not isinstance(item, dict):
             continue
-        recent.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "genre": item.get("genre"), "channel": item.get("channel") or item.get("artist"), "created_at": item.get("created_at") or item.get("date")})
-    tokens = {"itphonk": {"configured": _safe_bool_env("YT_REFRESH_TOKEN_ITPHONK")}, "spim": {"configured": _safe_bool_env("YT_REFRESH_TOKEN_SPIM")}}
-    return _ok({"pending": pending, "recent": recent, "runs": _count_runs(), "tokens": tokens})
+        recent.append({
+            "id": item.get("id"),
+            "title": item.get("title"),
+            "status": item.get("status"),
+            "genre": item.get("genre"),
+            "channel": item.get("channel") or item.get("artist"),
+            "created_at": item.get("created_at") or item.get("date"),
+        })
+    tokens = {
+        "itphonk": {"configured": _safe_bool_env("YT_REFRESH_TOKEN_ITPHONK")},
+        "spim": {"configured": _safe_bool_env("YT_REFRESH_TOKEN_SPIM")},
+    }
+    return _ok({"pending": pending, "recent": recent, "runs": runs, "tokens": tokens})
 
 
 def internal_jobs():

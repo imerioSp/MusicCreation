@@ -1,10 +1,10 @@
-name: Check & Propose Private Video Schedule (24h Gap)
+name: Check & Propose Private Video Schedule (Gap Policy)
 
 on:
   workflow_dispatch:
     inputs:
       force_schedule:
-        description: "Forza subito la programmazione >=24h dei video privati (true/false)"
+        description: "Forza subito la programmazione dei video privati secondo la gap policy (true/false)"
         required: false
         default: "false"
         type: string
@@ -33,7 +33,7 @@ jobs:
           cache: 'pip'
       - run: pip install --disable-pip-version-check -r requirements-core.txt
 
-      - name: Check Private Videos & Propose 24h Schedule
+      - name: Check Private Videos & Propose Schedule
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
