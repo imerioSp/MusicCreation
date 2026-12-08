@@ -180,7 +180,14 @@ class TestYtAuthStart(unittest.TestCase):
         self.assertEqual(kwargs.get("state"), token)
         # ensure scope min youtube.upload
         called_scopes = kwargs.get("scopes")
-        self.assertEqual(called_scopes, ["https://www.googleapis.com/auth/youtube.upload"])
+        self.assertEqual(
+            called_scopes,
+            [
+                "https://www.googleapis.com/auth/youtube",
+                "https://www.googleapis.com/auth/youtube.force-ssl",
+                "https://www.googleapis.com/auth/yt-analytics.readonly",
+            ],
+        )
 
 
 class TestYtAuthCallback(unittest.TestCase):

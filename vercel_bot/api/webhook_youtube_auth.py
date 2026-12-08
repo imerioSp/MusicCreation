@@ -1,9 +1,11 @@
-"""YouTube OAuth refresh-token web flow for Telegram /refreshtoken (IME-6/#111).
+"""YouTube OAuth refresh-token web flow for Telegram /refreshtoken (Modalità B).
 
 Security:
 - state is HMAC-signed (YT_OAUTH_STATE_SECRET) with short TTL and channel bound.
 - /yt-auth/start and the Telegram command are admin-only; callback validates state.
-- Refresh token is shown once in HTML and is NEVER sent to Telegram nor logged.
+- On callback, automatically syncs the new refresh token to GitHub Actions Secrets
+  and Vercel Environment Variables; never logs or sends the token to Telegram.
+- Shows the raw token once ONLY as manual fallback if auto-sync is incomplete.
 """
 
 from __future__ import annotations
@@ -19,16 +21,18 @@ import time
 from typing import Any
 from urllib.parse import urlencode
 
+import requests
 from flask import Response, request
 
-from api.youtube_auth import (
-    ALLOWED_YT_CHANNELS,
-    SCOPES,
-    build_google_oauth_flow,
-    env_name_for_channel_refresh_token,
-    is_allowed_channel,
-    verify_channel_identity,
-)
+from api.webhook_constants import OWNER, REPO
+
+YT_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+]
+ALLOWED_YT_CHANNELS = ("itphonk", "spim")
 
 YT_STATE_TTL_SECONDS = 10 * 60
 YT_REDIRECT_URI_DEFAULT = "https://music-creation-psi.vercel.app/yt-auth/callback"
@@ -39,6 +43,69 @@ def _wh():
     from api import webhook
 
     return webhook
+
+
+def _normalize_channel(value: str) -> str:
+    return str(value or "").strip().lower()
+
+
+def is_allowed_channel(channel: str) -> bool:
+    return _normalize_channel(channel) in ALLOWED_YT_CHANNELS
+
+
+def env_name_for_channel_refresh_token(channel: str) -> str:
+    ch = _normalize_channel(channel)
+    if ch not in ALLOWED_YT_CHANNELS:
+        raise ValueError(f"Canale non supportato: {channel!r}")
+    return f"YT_REFRESH_TOKEN_{ch.upper()}"
+
+
+def build_web_client_config(client_id: str, client_secret: str, redirect_uri: str) -> dict:
+    return {
+        "web": {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "redirect_uris": [redirect_uri],
+        }
+    }
+
+
+def build_google_oauth_flow(
+    client_id: str,
+    client_secret: str,
+    redirect_uri: str,
+    *,
+    state: str | None = None,
+    scopes: list[str] | None = None,
+):
+    from google_auth_oauthlib.flow import Flow
+
+    flow = Flow.from_client_config(
+        build_web_client_config(client_id, client_secret, redirect_uri),
+        scopes=scopes or SCOPES,
+        state=state,
+    )
+    flow.redirect_uri = redirect_uri
+    return flow
+
+
+def verify_channel_identity(creds) -> dict | None:
+    """Restituisce id e titolo del canale YouTube dell'account autorizzato."""
+    from googleapiclient.discovery import build
+
+    service = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    response = service.channels().list(part="snippet", mine=True).execute()
+    items = response.get("items") or []
+    if not items:
+        return None
+    first = items[0]
+    snippet = first.get("snippet") or {}
+    return {
+        "id": str(first.get("id") or ""),
+        "title": str(snippet.get("title") or ""),
+    }
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -71,7 +138,6 @@ def _get_client_creds() -> tuple[str, str]:
         except Exception:
             data = None
         if isinstance(data, dict):
-            # Accept either {web:{...}} / {installed:{...}} or flat dict.
             block = data.get("web") or data.get("installed") or data
             if isinstance(block, dict):
                 cid = str(block.get("client_id") or "").strip()
@@ -81,14 +147,22 @@ def _get_client_creds() -> tuple[str, str]:
     return "", ""
 
 
-def sign_state(channel: str, user_id: str, *, secret: str, now: int | None = None, ttl: int = YT_STATE_TTL_SECONDS, code_verifier: str | None = None) -> str:
+def sign_state(
+    channel: str,
+    user_id: str,
+    *,
+    secret: str,
+    now: int | None = None,
+    ttl: int = YT_STATE_TTL_SECONDS,
+    code_verifier: str | None = None,
+) -> str:
     if not secret:
         raise ValueError("Missing state secret")
-    ch = str(channel or "").strip().lower()
+    ch = _normalize_channel(channel)
     if not is_allowed_channel(ch):
         raise ValueError("Invalid channel")
     ts = int(time.time() if now is None else now)
-    payload = {
+    payload: dict[str, Any] = {
         "c": ch,
         "u": str(user_id or ""),
         "iat": ts,
@@ -125,7 +199,7 @@ def verify_state(token: str, *, secret: str, now: int | None = None) -> dict[str
         raise ValueError("Malformed state payload") from exc
     if not isinstance(payload, dict):
         raise ValueError("Malformed state payload")
-    ch = str(payload.get("c") or "").strip().lower()
+    ch = _normalize_channel(payload.get("c") or "")
     if not is_allowed_channel(ch):
         raise ValueError("Invalid channel")
     exp = int(payload.get("exp") or 0)
@@ -133,7 +207,6 @@ def verify_state(token: str, *, secret: str, now: int | None = None) -> dict[str
     ts = int(time.time() if now is None else now)
     if exp <= ts:
         raise ValueError("State expired")
-    # Guard against absurd future iat/exp skew.
     if iat > ts + 60:
         raise ValueError("Invalid state time")
     if exp - iat > YT_STATE_TTL_SECONDS + 60:
@@ -142,12 +215,116 @@ def verify_state(token: str, *, secret: str, now: int | None = None) -> dict[str
     return payload
 
 
+def _encrypt_github_secret(public_key_b64: str, secret_value: str) -> str:
+    """Cifra un secret per GitHub Actions (libsodium SealedBox via PyNaCl)."""
+    from nacl import encoding, public
+
+    pk = public.PublicKey(public_key_b64.encode("utf-8"), encoding.Base64Encoder())
+    sealed = public.SealedBox(pk).encrypt(secret_value.encode("utf-8"))
+    return base64.b64encode(sealed).decode("ascii")
+
+
+def update_github_actions_secret(secret_name: str, secret_value: str) -> tuple[bool, str]:
+    """Aggiorna un GitHub Actions Secret sul repository MusicCreation."""
+    wh = _wh()
+    gh_token = str(
+        os.environ.get("GITHUB_SECRETS_TOKEN")
+        or os.environ.get("GITHUB_TOKEN")
+        or getattr(wh, "GITHUB_TOKEN", "")
+        or ""
+    ).strip()
+    if not gh_token or gh_token == "ghp_test":
+        return False, "GITHUB_SECRETS_TOKEN / GITHUB_TOKEN non configurato"
+
+    headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    base = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/secrets"
+    try:
+        r_pk = requests.get(f"{base}/public-key", headers=headers, timeout=10)
+        if r_pk.status_code != 200:
+            return False, f"GitHub public-key HTTP {r_pk.status_code}"
+        pk_data = r_pk.json() or {}
+        key_id = str(pk_data.get("key_id") or "").strip()
+        key_b64 = str(pk_data.get("key") or "").strip()
+        if not key_id or not key_b64:
+            return False, "Risposta public-key GitHub incompleta"
+
+        encrypted_val = _encrypt_github_secret(key_b64, secret_value)
+        r_put = requests.put(
+            f"{base}/{secret_name}",
+            headers=headers,
+            json={"encrypted_value": encrypted_val, "key_id": key_id},
+            timeout=10,
+        )
+        if r_put.status_code in (201, 204):
+            return True, "Aggiornato su GitHub Actions Secrets"
+        return False, f"GitHub PUT secret HTTP {r_put.status_code}"
+    except Exception as exc:
+        print(f"[yt_auth_sync] github_secret_error type={type(exc).__name__}")
+        return False, f"Errore GitHub Secrets ({type(exc).__name__})"
+
+
+def update_vercel_env_var(env_name: str, secret_value: str) -> tuple[bool, str]:
+    """Aggiorna (upsert) una Environment Variable encrypted su Vercel e opzionalmente lancia il redeploy."""
+    vercel_token = str(os.environ.get("VERCEL_TOKEN") or "").strip()
+    project_id = str(os.environ.get("VERCEL_PROJECT_ID") or "").strip()
+    team_id = str(os.environ.get("VERCEL_TEAM_ID") or "").strip()
+    deploy_hook = str(os.environ.get("VERCEL_DEPLOY_HOOK_URL") or "").strip()
+
+    if not vercel_token or not project_id:
+        return False, "VERCEL_TOKEN o VERCEL_PROJECT_ID non configurato"
+
+    params = {"upsert": "true"}
+    if team_id:
+        params["teamId"] = team_id
+    url = f"https://api.vercel.com/v10/projects/{project_id}/env?{urlencode(params)}"
+    headers = {
+        "Authorization": f"Bearer {vercel_token}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "key": env_name,
+        "value": secret_value,
+        "type": "encrypted",
+        "target": ["production", "preview"],
+    }
+    try:
+        r = requests.post(url, headers=headers, json=payload, timeout=10)
+        if r.status_code not in (200, 201):
+            return False, f"Vercel env HTTP {r.status_code}"
+
+        redeploy_note = ""
+        if deploy_hook.startswith("https://"):
+            try:
+                rh = requests.post(deploy_hook, timeout=8)
+                redeploy_note = " + redeploy avviato" if rh.status_code in (200, 201, 202) else f" (hook HTTP {rh.status_code})"
+            except Exception as exc:
+                redeploy_note = f" (hook fallito: {type(exc).__name__})"
+        return True, f"Aggiornato su Vercel{redeploy_note}"
+    except Exception as exc:
+        print(f"[yt_auth_sync] vercel_env_error type={type(exc).__name__}")
+        return False, f"Errore Vercel API ({type(exc).__name__})"
+
+
+def sync_refresh_token_targets(env_name: str, refresh_token: str) -> dict[str, dict[str, Any]]:
+    """Sincronizza automaticamente il refresh token su GitHub Actions Secrets e Vercel."""
+    gh_ok, gh_msg = update_github_actions_secret(env_name, refresh_token)
+    vc_ok, vc_msg = update_vercel_env_var(env_name, refresh_token)
+    return {
+        "github": {"ok": gh_ok, "detail": gh_msg},
+        "vercel": {"ok": vc_ok, "detail": vc_msg},
+    }
+
+
 def _html_page(title: str, body_html: str, *, status: int = 200) -> Response:
     doc = f"""<!doctype html>
-<html lang=\"it\">
+<html lang="it">
 <head>
-  <meta charset=\"utf-8\" />
-  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{html.escape(title)}</title>
   <style>
     body {{ font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; line-height: 1.45; color: #111; background: #f7f7f8; }}
@@ -160,13 +337,15 @@ def _html_page(title: str, body_html: str, *, status: int = 200) -> Response:
   </style>
 </head>
 <body>
-  <div class=\"card\">
+  <div class="card">
     <h1>{html.escape(title)}</h1>
     {body_html}
   </div>
 </body>
 </html>"""
-    return Response(doc, status=status, mimetype="text/html")
+    resp = Response(doc, status=status, mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 def build_start_url(base_url: str, channel: str, state: str) -> str:
@@ -176,11 +355,9 @@ def build_start_url(base_url: str, channel: str, state: str) -> str:
 
 
 def _external_base_url() -> str:
-    # Prefer explicit config; fall back to request host.
     configured = str(os.environ.get("YT_OAUTH_BASE_URL") or os.environ.get("PUBLIC_BASE_URL") or "").strip()
     if configured:
         return configured.rstrip("/")
-    # request.url_root includes trailing slash
     root = str(request.url_root or "").strip()
     return root.rstrip("/")
 
@@ -191,11 +368,11 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
     if len(parts) != 2 or not is_allowed_channel(parts[1]):
         wh.tg_post("sendMessage", {
             "chat_id": chat_id,
-            "text": "Uso: /refreshtoken <itphonk|spim>\nGenera un link OAuth monouso (solo admin) per rigenerare il refresh token YouTube.",
+            "text": "Uso: /refreshtoken <itphonk|spim>\nGenera un link OAuth (solo admin) per rigenerare e sincronizzare automaticamente il refresh token YouTube su GitHub Actions e Vercel.",
         })
         return
 
-    channel = parts[1].strip().lower()
+    channel = _normalize_channel(parts[1])
     secret = _get_state_secret()
     if not secret:
         wh.tg_post("sendMessage", {
@@ -225,10 +402,10 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
         "chat_id": chat_id,
         "text": (
             f"Rigenerazione refresh token YouTube per <b>{html.escape(channel)}</b>.\n"
-            f"1) Apri il link (valido 10 minuti, monouso a livello di state).\n"
-            f"2) Completa il consenso Google nel browser.\n"
-            f"3) Copia il token mostrato nella pagina e incollalo in Vercel come <code>{html.escape(env_name)}</code>.\n"
-            f"4) Chiudi la pagina. Il token non viene inviato in Telegram.\n\n"
+            f"1) Apri il link (valido 10 minuti).\n"
+            f"2) Completa il consenso Google nel browser scegliendo il canale <b>{html.escape(channel)}</b>.\n"
+            f"3) Il callback aggiornerà automaticamente <code>{html.escape(env_name)}</code> su GitHub Actions Secrets e Vercel (con fallback manuale solo se manca una configurazione).\n"
+            f"4) Il token non viene mai inviato su Telegram.\n\n"
             f"<a href=\"{html.escape(start_url, quote=True)}\">Apri consenso Google OAuth</a>"
         ),
         "parse_mode": "HTML",
@@ -238,28 +415,27 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
 
 def yt_auth_start():
     wh = _wh()
-    channel = str(request.args.get("channel") or "").strip().lower()
+    channel = _normalize_channel(request.args.get("channel") or "")
     state = str(request.args.get("state") or "").strip()
     secret = _get_state_secret()
     if not secret:
-        return _html_page("Configurazione mancante", "<p class=\"warn\">YT_OAUTH_STATE_SECRET non configurato.</p>", status=500)
+        return _html_page("Configurazione mancante", '<p class="warn">YT_OAUTH_STATE_SECRET non configurato.</p>', status=500)
 
     try:
         payload = verify_state(state, secret=secret)
     except Exception:
-        return _html_page("Link non valido", "<p class=\"warn\">State non valido o scaduto. Richiedi un nuovo /refreshtoken da Telegram.</p>", status=400)
+        return _html_page("Link non valido", '<p class="warn">State non valido o scaduto. Richiedi un nuovo /refreshtoken da Telegram.</p>', status=400)
 
-    # Admin check: only the configured admin can use the link (uid bound in state) and must be configured.
     state_uid = str(payload.get("u") or "")
     if not wh._is_authorized(state_uid):
-        return _html_page("Non autorizzato", "<p class=\"warn\">Utente non autorizzato.</p>", status=403)
+        return _html_page("Non autorizzato", '<p class="warn">Utente non autorizzato.</p>', status=403)
 
     if channel != payload.get("c"):
-        return _html_page("Richiesta non valida", "<p class=\"warn\">Canale non coerente con lo state.</p>", status=400)
+        return _html_page("Richiesta non valida", '<p class="warn">Canale non coerente con lo state.</p>', status=400)
 
     client_id, client_secret = _get_client_creds()
     if not client_id or not client_secret:
-        return _html_page("Configurazione mancante", "<p class=\"warn\">Credenziali OAuth YouTube mancanti.</p>", status=500)
+        return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth YouTube mancanti.</p>', status=500)
 
     redirect_uri = _get_redirect_uri()
     try:
@@ -271,7 +447,6 @@ def yt_auth_start():
         )
         code_verifier = str(getattr(flow, "code_verifier", None) or "").strip()
         if code_verifier:
-            # PKCE: persist verifier inside signed state (serverless-safe), then re-bind URL state.
             state_with_cv = sign_state(channel, state_uid, secret=secret, code_verifier=code_verifier)
             auth_url, _ = flow.authorization_url(
                 access_type="offline",
@@ -280,10 +455,9 @@ def yt_auth_start():
                 state=state_with_cv,
             )
     except Exception as e:
-        print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} msg={str(e)[:200]}")
-        return _html_page("Errore OAuth", "<p class=\"warn\">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>", status=500)
+        print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} code={getattr(e, 'error', '')}")
+        return _html_page("Errore OAuth", '<p class="warn">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>', status=500)
 
-    # Redirect to Google consent.
     resp = Response(status=302, mimetype="text/html")
     resp.headers["Location"] = auth_url
     resp.headers["Cache-Control"] = "no-store"
@@ -291,7 +465,6 @@ def yt_auth_start():
 
 
 def _mask_channel_title(title: str) -> str:
-    # Title is not secret, but keep output minimal.
     t = str(title or "").strip()
     return t if t else "(sconosciuto)"
 
@@ -301,87 +474,108 @@ def yt_auth_callback():
     state = str(request.args.get("state") or "").strip()
     secret = _get_state_secret()
     if not secret:
-        return _html_page("Configurazione mancante", "<p class=\"warn\">YT_OAUTH_STATE_SECRET non configurato.</p>", status=500)
+        return _html_page("Configurazione mancante", '<p class="warn">YT_OAUTH_STATE_SECRET non configurato.</p>', status=500)
 
     try:
         payload = verify_state(state, secret=secret)
     except Exception:
-        return _html_page("Link non valido", "<p class=\"warn\">State non valido o scaduto. Richiedi un nuovo /refreshtoken da Telegram.</p>", status=400)
+        return _html_page("Link non valido", '<p class="warn">State non valido o scaduto. Richiedi un nuovo /refreshtoken da Telegram.</p>', status=400)
 
     state_uid = str(payload.get("u") or "")
     if not wh._is_authorized(state_uid):
-        return _html_page("Non autorizzato", "<p class=\"warn\">Utente non autorizzato.</p>", status=403)
+        return _html_page("Non autorizzato", '<p class="warn">Utente non autorizzato.</p>', status=403)
 
-    channel = str(payload.get("c") or "").strip().lower()
+    channel = _normalize_channel(payload.get("c") or "")
     if not is_allowed_channel(channel):
-        return _html_page("Richiesta non valida", "<p class=\"warn\">Canale non valido.</p>", status=400)
+        return _html_page("Richiesta non valida", '<p class="warn">Canale non valido.</p>', status=400)
 
     err = str(request.args.get("error") or "").strip()
     if err:
         safe_err = html.escape(err[:80])
         return _html_page(
             "Consenso non completato",
-            f"<p class=\"warn\">Google ha restituito un errore: <code>{safe_err}</code>.</p>"
+            f'<p class="warn">Google ha restituito un errore: <code>{safe_err}</code>.</p>'
             "<p>Richiedi un nuovo /refreshtoken da Telegram e riprova.</p>",
             status=400,
         )
 
     code = str(request.args.get("code") or "").strip()
     if not code:
-        return _html_page("Richiesta non valida", "<p class=\"warn\">Parametro code mancante.</p>", status=400)
+        return _html_page("Richiesta non valida", '<p class="warn">Parametro code mancante.</p>', status=400)
 
     client_id, client_secret = _get_client_creds()
     if not client_id or not client_secret:
-        return _html_page("Configurazione mancante", "<p class=\"warn\">Credenziali OAuth YouTube mancanti.</p>", status=500)
+        return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth YouTube mancanti.</p>', status=500)
 
     redirect_uri = _get_redirect_uri()
     authorization_response = request.url
     try:
-        # Exchange code -> tokens once. Do NOT log authorization_response, tokens, or code_verifier.
         flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=SCOPES)
         code_verifier = str(payload.get("cv") or "").strip()
         if code_verifier:
             flow.code_verifier = code_verifier
         flow.fetch_token(authorization_response=authorization_response)
-        refresh_token = ((flow.credentials.refresh_token or "").strip())
+        refresh_token = (flow.credentials.refresh_token or "").strip()
         if not refresh_token:
             raise RuntimeError("missing refresh token")
     except Exception as e:
-        print(f"[yt_auth_callback] token_exchange_error type={type(e).__name__} msg={str(e)[:200]}")
+        print(f"[yt_auth_callback] token_exchange_error type={type(e).__name__} code={getattr(e, 'error', '')}")
         return _html_page(
             "Scambio token fallito",
-            "<p class=\"warn\">Impossibile completare lo scambio OAuth. Richiedi un nuovo /refreshtoken e riprova.</p>",
+            '<p class="warn">Impossibile completare lo scambio OAuth. Richiedi un nuovo /refreshtoken e riprova.</p>',
             status=400,
         )
 
-    # Verify channel identity (best-effort; uses credentials from the single exchange above).
     channel_info = None
     try:
         channel_info = verify_channel_identity(flow.credentials)
     except Exception:
-        # If verification fails (network/quota), still show token but warn.
         channel_info = None
 
     env_name = env_name_for_channel_refresh_token(channel)
-    verified_html = ""
+    sync_res = sync_refresh_token_targets(env_name, refresh_token)
+    gh_ok = bool(sync_res["github"]["ok"])
+    vc_ok = bool(sync_res["vercel"]["ok"])
+
     if isinstance(channel_info, dict) and (channel_info.get("title") or channel_info.get("id")):
         verified_html = (
-            f"<p class=\"ok\">Canale autorizzato: <b>{html.escape(_mask_channel_title(channel_info.get('title','')))}</b>"
-            f" <span class=\"muted\">(id {html.escape(str(channel_info.get('id') or ''))})</span></p>"
+            f'<p class="ok">Canale autorizzato: <b>{html.escape(_mask_channel_title(channel_info.get("title", "")))}</b>'
+            f' <span class="muted">(id {html.escape(str(channel_info.get("id") or ""))})</span></p>'
         )
     else:
         verified_html = (
-            "<p class=\"warn\">Verifica canale non disponibile (rete/quota). "
-            "Controlla di aver scelto l'account Google corretto prima di salvare il token.</p>"
+            '<p class="warn">Verifica canale non disponibile (rete/quota). '
+            "Controlla di aver scelto l'account Google corretto.</p>"
         )
 
-    # Show token once. Never store, never send to Telegram.
+    gh_cls = "ok" if gh_ok else "warn"
+    vc_cls = "ok" if vc_ok else "warn"
+    gh_icon = "✅" if gh_ok else "⚠️"
+    vc_icon = "✅" if vc_ok else "⚠️"
+
+    sync_html = f"""
+    <ul>
+      <li class="{gh_cls}">{gh_icon} <b>GitHub Actions Secrets</b> (<code>{html.escape(env_name)}</code>): {html.escape(str(sync_res["github"]["detail"]))}</li>
+      <li class="{vc_cls}">{vc_icon} <b>Vercel Environment Variables</b> (<code>{html.escape(env_name)}</code>): {html.escape(str(sync_res["vercel"]["detail"]))}</li>
+    </ul>
+    """
+
+    if gh_ok and vc_ok:
+        fallback_html = (
+            '<p class="ok">Sincronizzazione automatica completata su entrambi gli ambienti: '
+            "non è necessario copiare manualmente il token. Puoi chiudere questa pagina.</p>"
+        )
+    else:
+        fallback_html = f"""
+        <p class="warn">Fallback manuale: copia questo refresh token nei target non aggiornati automaticamente (GitHub Actions Secrets / Vercel) come <code>{html.escape(env_name)}</code>, poi chiudi la pagina.</p>
+        <p class="warn">Non incollare il token in chat, issue, log o documenti. Questa pagina lo mostra una sola volta.</p>
+        <pre>{html.escape(refresh_token)}</pre>
+        """
+
     body = f"""
     {verified_html}
     <p>Canale richiesto: <b>{html.escape(channel)}</b></p>
-    <p class=\"warn\">Copia subito questo refresh token in Vercel come <code>{html.escape(env_name)}</code>, poi chiudi questa pagina.</p>
-    <p class=\"warn\">Non incollare il token in chat, issue, log o documenti. Questa pagina lo mostra una sola volta.</p>
-    <pre>{html.escape(refresh_token)}</pre>
-    <p class=\"muted\">Dopo aver aggiornato la variabile su Vercel, puoi eliminare eventuali vecchie bozze/token locali.</p>
+    {sync_html}
+    {fallback_html}
     """
-    return _html_page("Refresh token YouTube generato", body, status=200)
+    return _html_page("Refresh token YouTube aggiornato", body, status=200)
