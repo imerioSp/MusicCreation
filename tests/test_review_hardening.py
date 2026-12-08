@@ -20,14 +20,13 @@ import smart_scheduler
 from api import internal_api
 from api import webhook as wh
 from api import webhook_youtube_auth as yta
-from api import youtube_auth
 
 
 class TestReviewHardening(unittest.TestCase):
     def test_youtube_auth_requests_full_operational_scopes(self):
-        self.assertIn("https://www.googleapis.com/auth/youtube", youtube_auth.SCOPES)
-        self.assertIn("https://www.googleapis.com/auth/youtube.force-ssl", youtube_auth.SCOPES)
-        self.assertIn("https://www.googleapis.com/auth/yt-analytics.readonly", youtube_auth.SCOPES)
+        self.assertIn("https://www.googleapis.com/auth/youtube", yta.SCOPES)
+        self.assertIn("https://www.googleapis.com/auth/youtube.force-ssl", yta.SCOPES)
+        self.assertIn("https://www.googleapis.com/auth/yt-analytics.readonly", yta.SCOPES)
 
     def test_callback_error_log_does_not_leak_auth_code_and_mentions_github_and_vercel(self):
         client = wh.app.test_client()

@@ -31,7 +31,8 @@ class TestUsageTracker(unittest.TestCase):
                 self.assertEqual(summary["calls"], 2)
                 self.assertEqual(summary["total_tokens"], 1600)
                 self.assertGreater(summary["cost_usd"], 0.05)
-                saved = json.loads(open(log_file, encoding="utf-8").read())
+                with open(log_file, encoding="utf-8") as fh:
+                    saved = json.loads(fh.read())
                 self.assertEqual(len(saved), 1)
 
     def test_rates_only_active_models_and_safe_fallback(self):

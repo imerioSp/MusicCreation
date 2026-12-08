@@ -420,7 +420,7 @@ def internal_tokens_refresh_link():
     channel = str(body.get("channel") or "").strip().lower()
     try:
         from api.webhook_youtube_auth import _get_client_creds, _get_state_secret, build_start_url, is_allowed_channel, sign_state
-        from api.youtube_auth import env_name_for_channel_refresh_token
+        from api.webhook_youtube_auth import env_name_for_channel_refresh_token
     except Exception as e:
         return _err(f"module_error:{e}", 500)
     if not is_allowed_channel(channel):
