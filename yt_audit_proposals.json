@@ -14247,5 +14247,79 @@
       "pinned_comment": "Quale parte ti fa tremare di più? 🎧"
     },
     "saved_at": "2026-12-08T17:06:41.701814+00:00"
+  },
+  {
+    "id": "b1796749438_meXGrCfMznQ",
+    "batch_id": "b1796749438",
+    "channel": "spim",
+    "video_id": "meXGrCfMznQ",
+    "status": "pending",
+    "prompt_version": 14,
+    "created_at": "2026-12-08T17:07:54.950754+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "spim",
+      "video_id": "meXGrCfMznQ",
+      "title": "Trad Roulette Russe Ai Multilingual #Shorts",
+      "description": "Trad Roulette Russe Ai Multilingual — spim ai project. Musica generata con AI.\n\n#aimusic #eurodance #spimaiproject #dancemusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "Shorts",
+        "Trad Roulette Russe Ai Multilingual",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-04T09:06:39Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-12T17:30:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/meXGrCfMznQ/maxresdefault.jpg?sqp=CJDv4NgG&rs=AOn4CLBfKC2Ff0cHObG2aAUQyU5gO9IxuA",
+      "duration_s": 182,
+      "is_short": true,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza subgenre né AI cover → basso CTR. Nuovo titolo include subgenre reale e AI Multilingual Cover per ricerca mirata.",
+      "new_title": "Roulette Russe (English Eurodance Meme Dance) – AI Multilingual Cover – spim ai project #Shorts",
+      "new_description": "Roulette Russe in English Eurodance Meme Dance, AI‑generated multilingual cover by spim ai project. Listen on Spotify & explore more languages.\n#Eurodance #MemeDance #spimaiProject #AIMusic #Multilingual",
+      "new_tags": [
+        "Roulette Russe",
+        "English Eurodance Meme Dance",
+        "AI multilingual cover",
+        "spim ai project",
+        "AI music",
+        "Eurodance",
+        "Meme Dance",
+        "multilingual",
+        "Shorts",
+        "AI cover"
+      ],
+      "new_hashtags": [
+        "Eurodance",
+        "MemeDance",
+        "spimaiProject",
+        "AIMusic",
+        "Multilingual"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quale lingua ti piace di più in questa versione?"
+    },
+    "saved_at": "2026-12-08T17:07:54.955271+00:00"
   }
 ]
