@@ -2,7 +2,8 @@ google-genai>=1.0.0
 google-api-python-client>=2.203.0
 google-auth>=2.63.1
 google-auth-oauthlib>=1.2.0
-pillow>=13.0.0
+# Pillow <12.0 richiesto da moviepy 2.2.1 (pillow>=9.2.0,<12.0).
+pillow>=10.0.0,<12.0
 # NumPy: solo lower bound per consentire aggiornamenti automatici Dependabot; la suite di test mitiga il rischio di breaking change futuri.
 numpy>=2.5.5
 moviepy>=2.2.1
