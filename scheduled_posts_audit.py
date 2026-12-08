@@ -35,6 +35,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 QUEUE_FILE = state_path("scheduled_posts_queue.json")
 MARKET = os.environ.get("SCHEDULE_MARKET", "Italian").strip() or "Italian"
 MIN_GAP_HOURS = float(os.environ.get("SCHEDULE_MIN_GAP_HOURS", "24.0"))
+YT_MIN_GAP_HOURS = float(os.environ.get("YT_SCHEDULE_MIN_GAP_HOURS", str(smart_scheduler.YT_MIN_GAP_HOURS)))
 
 _DAY_NAMES = ("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom")
 
@@ -215,18 +216,26 @@ def _group_key(item: dict[str, Any]) -> tuple[str, str]:
     return (str(item.get("channel") or ""), norm_plat)
 
 
+def _effective_gap_hours(platform: str, explicit_min_gap_hours: float | None = None) -> float:
+    if explicit_min_gap_hours is not None:
+        return max(1.0, float(explicit_min_gap_hours))
+    plat = str(platform or "").lower()
+    if plat.startswith("youtube"):
+        return max(1.0, float(YT_MIN_GAP_HOURS))
+    return max(1.0, float(MIN_GAP_HOURS))
+
+
 def compute_reschedule_proposals(
     items: list[dict[str, Any]],
     *,
     now_utc: datetime | None = None,
     market: str = MARKET,
-    min_gap_hours: float = MIN_GAP_HOURS,
+    min_gap_hours: float | None = None,
     skip_target_ids: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Arricchisce ogni post programmato con label locale, flag conflitto <24h e nuovo slot proposto."""
     now_utc = now_utc or datetime.now(timezone.utc)
     tz = smart_scheduler.resolve_timezone(market)
-    gap_sec = max(1.0, float(min_gap_hours)) * 3600.0
 
     # Raggruppa gli slot occupati per (canale, piattaforma)
     booked_by_group: dict[tuple[str, str], list[datetime]] = {}
@@ -253,6 +262,8 @@ def compute_reschedule_proposals(
         if cur_dt in other_dts:
             other_dts.remove(cur_dt)
 
+        eff_gap_h = _effective_gap_hours(it["platform"], min_gap_hours)
+        gap_sec = eff_gap_h * 3600.0
         has_conflict = any(abs((cur_dt - o).total_seconds()) < gap_sec for o in other_dts)
         avoid_dts = sorted(other_dts + [cur_dt])
 
@@ -265,7 +276,7 @@ def compute_reschedule_proposals(
             preferred_local_hour=it.get("best_hour"),
             preferred_weekdays=it.get("best_weekdays"),
             booked_datetimes_utc=avoid_dts,
-            min_gap_hours=min_gap_hours,
+            min_gap_hours=eff_gap_h,
             search_days=30,
         )
         prop_dt = smart_scheduler.parse_utc_iso(prop_iso)
@@ -307,6 +318,7 @@ def compute_reschedule_proposals(
             "proposed_label": prop_lbl,
             "proposed_btn_label": format_button_slot(prop_dt, tz),
             "has_gap_conflict": has_conflict,
+            "min_gap_hours": eff_gap_h,
         }
         out.append(rec)
 
@@ -332,7 +344,8 @@ def build_item_card(item: dict[str, Any]) -> tuple[str, dict]:
         lines.append(f"🔗 {html.escape(str(item['url']))}")
     lines.append(f"⏰ <b>Attuale:</b> <code>{html.escape(str(item['current_label']))}</code>")
     if item.get("has_gap_conflict"):
-        lines.append("⚠️ <i>Attenzione: dista meno di 24h da un altro post sullo stesso canale</i>")
+        gap_lbl = int(item.get("min_gap_hours") or _effective_gap_hours(item.get("platform", "")))
+        lines.append(f"⚠️ <i>Attenzione: dista meno di {gap_lbl}h da un altro post sullo stesso canale</i>")
     lines.append(f"🔄 <b>Proposta:</b> <code>{html.escape(str(item['proposed_label']))}</code>")
 
     btn_date = str(item.get("proposed_btn_label") or item.get("proposed_label") or "")[:24]
@@ -394,7 +407,7 @@ def run_audit() -> list[dict[str, Any]]:
         raw_items,
         now_utc=now_utc,
         market=MARKET,
-        min_gap_hours=MIN_GAP_HOURS,
+        min_gap_hours=None,
         skip_target_ids=recently_modified_ids,
     )
 
@@ -418,7 +431,7 @@ def run_audit() -> list[dict[str, Any]]:
     header = (
         f"📅 <b>Post &amp; Video Programmati ({len(proposals)} totali)</b>\n"
         f"📸 Instagram: <b>{n_ig}</b> | 🎵 TikTok: <b>{n_tt}</b> | ▶️ YouTube: <b>{n_yt}</b>"
-        + (f"\n⚠️ Conflitti &lt;24h rilevati: <b>{n_conf}</b>" if n_conf else "")
+        + (f"\n⚠️ Conflitti di spaziatura rilevati: <b>{n_conf}</b>" if n_conf else "")
         + "\n\n<i>Per ogni elemento tocca <b>Riprogramma</b> per spostarlo alla data proposta oppure <b>OK</b> per lasciarlo invariato.</i>"
     )
     _send_telegram(header)
