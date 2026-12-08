@@ -440,20 +440,14 @@ def yt_auth_start():
     redirect_uri = _get_redirect_uri()
     try:
         flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=SCOPES)
+        code_verifier = str(getattr(flow, "code_verifier", None) or "").strip() or secrets.token_urlsafe(48)
+        flow.code_verifier = code_verifier
+        state_with_cv = sign_state(channel, state_uid, secret=secret, code_verifier=code_verifier)
         auth_url, _ = flow.authorization_url(
             access_type="offline",
-            include_granted_scopes="true",
             prompt="consent",
+            state=state_with_cv,
         )
-        code_verifier = str(getattr(flow, "code_verifier", None) or "").strip()
-        if code_verifier:
-            state_with_cv = sign_state(channel, state_uid, secret=secret, code_verifier=code_verifier)
-            auth_url, _ = flow.authorization_url(
-                access_type="offline",
-                include_granted_scopes="true",
-                prompt="consent",
-                state=state_with_cv,
-            )
     except Exception as e:
         print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} code={getattr(e, 'error', '')}")
         return _html_page("Errore OAuth", '<p class="warn">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>', status=500)
@@ -508,21 +502,25 @@ def yt_auth_callback():
         return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth YouTube mancanti.</p>', status=500)
 
     redirect_uri = _get_redirect_uri()
-    authorization_response = request.url
     try:
+        os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"
         flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=SCOPES)
         code_verifier = str(payload.get("cv") or "").strip()
         if code_verifier:
             flow.code_verifier = code_verifier
-        flow.fetch_token(authorization_response=authorization_response)
+        flow.fetch_token(code=code)
         refresh_token = (flow.credentials.refresh_token or "").strip()
         if not refresh_token:
             raise RuntimeError("missing refresh token")
     except Exception as e:
-        print(f"[yt_auth_callback] token_exchange_error type={type(e).__name__} code={getattr(e, 'error', '')}")
+        err_type = type(e).__name__
+        err_code = str(getattr(e, "error", "") or "").strip()[:60]
+        print(f"[yt_auth_callback] token_exchange_error type={err_type} code={err_code}")
+        detail = f"{err_type} ({err_code})" if err_code else err_type
         return _html_page(
             "Scambio token fallito",
-            '<p class="warn">Impossibile completare lo scambio OAuth. Richiedi un nuovo /refreshtoken e riprova.</p>',
+            '<p class="warn">Impossibile completare lo scambio OAuth. Richiedi un nuovo /refreshtoken e riprova.</p>'
+            f'<p class="muted">Dettaglio tecnico: <code>{html.escape(detail)}</code></p>',
             status=400,
         )
 
