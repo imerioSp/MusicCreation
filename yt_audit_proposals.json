@@ -14508,7 +14508,7 @@
     "batch_id": "b1796749438",
     "channel": "spim",
     "video_id": "vS0vBa7mhk0",
-    "status": "pending",
+    "status": "approved_meta",
     "prompt_version": 14,
     "created_at": "2026-12-08T17:13:29.741425+00:00",
     "preview_thumb_path": null,
