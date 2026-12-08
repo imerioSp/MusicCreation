@@ -129,7 +129,15 @@ class TestYoutubeAuth(unittest.TestCase):
                         youtube_auth.main([])
 
     def test_scope_is_youtube_upload(self):
-        self.assertEqual(youtube_auth.SCOPES, ["https://www.googleapis.com/auth/youtube.upload"])
+        self.assertEqual(youtube_auth.YT_UPLOAD_SCOPE, "https://www.googleapis.com/auth/youtube.upload")
+        self.assertEqual(
+            youtube_auth.SCOPES,
+            [
+                "https://www.googleapis.com/auth/youtube",
+                "https://www.googleapis.com/auth/youtube.force-ssl",
+                "https://www.googleapis.com/auth/yt-analytics.readonly",
+            ],
+        )
 
 
 class TestYoutubeAuthEdgeCases(unittest.TestCase):

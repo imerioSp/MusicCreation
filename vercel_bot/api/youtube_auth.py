@@ -2,8 +2,12 @@ import argparse
 import getpass
 import os
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
-YT_UPLOAD_SCOPE = SCOPES[0]
+YT_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+]
 YT_OAUTH_REDIRECT_URI_DEFAULT = "https://music-creation-psi.vercel.app/yt-auth/callback"
 ALLOWED_YT_CHANNELS = ("itphonk", "spim")
 
@@ -189,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path = args.out.strip() or f"yt_refresh_token_{channel}.txt"
     written = write_token_file(out_path, refresh_token)
     print(f"=== NUOVO REFRESH TOKEN {label} scritto in {written} (permessi 0600) ===")
-    print(f"Copia il contenuto in Vercel come YT_REFRESH_TOKEN_{label} e poi elimina il file.")
+    print(f"Copia il contenuto nei GitHub Actions Secrets e in Vercel come YT_REFRESH_TOKEN_{label}, poi elimina il file.")
     print("Non incollare il token in chat, issue o documenti.")
     return 0
 

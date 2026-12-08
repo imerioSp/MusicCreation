@@ -227,7 +227,7 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
             f"Rigenerazione refresh token YouTube per <b>{html.escape(channel)}</b>.\n"
             f"1) Apri il link (valido 10 minuti, monouso a livello di state).\n"
             f"2) Completa il consenso Google nel browser.\n"
-            f"3) Copia il token mostrato nella pagina e incollalo in Vercel come <code>{html.escape(env_name)}</code>.\n"
+            f"3) Copia il token mostrato nella pagina e incollalo nei GitHub Actions Secrets e in Vercel come <code>{html.escape(env_name)}</code>.\n"
             f"4) Chiudi la pagina. Il token non viene inviato in Telegram.\n\n"
             f"<a href=\"{html.escape(start_url, quote=True)}\">Apri consenso Google OAuth</a>"
         ),
@@ -280,7 +280,7 @@ def yt_auth_start():
                 state=state_with_cv,
             )
     except Exception as e:
-        print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} msg={str(e)[:200]}")
+        print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} code={getattr(e, 'error', '')}")
         return _html_page("Errore OAuth", "<p class=\"warn\">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>", status=500)
 
     # Redirect to Google consent.
@@ -347,7 +347,7 @@ def yt_auth_callback():
         if not refresh_token:
             raise RuntimeError("missing refresh token")
     except Exception as e:
-        print(f"[yt_auth_callback] token_exchange_error type={type(e).__name__} msg={str(e)[:200]}")
+        print(f"[yt_auth_callback] token_exchange_error type={type(e).__name__} code={getattr(e, 'error', '')}")
         return _html_page(
             "Scambio token fallito",
             "<p class=\"warn\">Impossibile completare lo scambio OAuth. Richiedi un nuovo /refreshtoken e riprova.</p>",
@@ -379,7 +379,7 @@ def yt_auth_callback():
     body = f"""
     {verified_html}
     <p>Canale richiesto: <b>{html.escape(channel)}</b></p>
-    <p class=\"warn\">Copia subito questo refresh token in Vercel come <code>{html.escape(env_name)}</code>, poi chiudi questa pagina.</p>
+    <p class=\"warn\">Copia subito questo refresh token nei GitHub Actions Secrets e in Vercel come <code>{html.escape(env_name)}</code>, poi chiudi questa pagina.</p>
     <p class=\"warn\">Non incollare il token in chat, issue, log o documenti. Questa pagina lo mostra una sola volta.</p>
     <pre>{html.escape(refresh_token)}</pre>
     <p class=\"muted\">Dopo aver aggiornato la variabile su Vercel, puoi eliminare eventuali vecchie bozze/token locali.</p>
