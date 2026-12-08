@@ -433,6 +433,14 @@
         "vpd": 19.75,
         "median_vpd": 4.92,
         "ratio_pct": 401
+      },
+      "7d": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "on_track",
+        "views": 42,
+        "vpd": 5.17,
+        "median_vpd": 2.89,
+        "ratio_pct": 179
       }
     }
   },
@@ -461,6 +469,15 @@
         "vpd": 4.57,
         "median_vpd": 4.12,
         "ratio_pct": 111
+      },
+      "7d": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "underperforming",
+        "views": 14,
+        "vpd": 1.82,
+        "median_vpd": 3.63,
+        "ratio_pct": 50,
+        "proposal_id": "exp7d_1796763823_BZ7dingGLes"
       }
     }
   },
@@ -475,6 +492,14 @@
         "vpd": 22.14,
         "median_vpd": 12.55,
         "ratio_pct": 176
+      },
+      "7d": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "on_track",
+        "views": 57,
+        "vpd": 7.03,
+        "median_vpd": 4.59,
+        "ratio_pct": 153
       }
     }
   },
@@ -489,12 +514,20 @@
         "vpd": 9.97,
         "median_vpd": 7.08,
         "ratio_pct": 141
+      },
+      "7d": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "on_track",
+        "views": 19,
+        "vpd": 2.67,
+        "median_vpd": 2.89,
+        "ratio_pct": 92
       }
     }
   },
   "qYUOawBihfk": {
     "channel": "spim",
-    "title": "Buldak Carbonara (Eurodance Meme Dance) – spim #Shorts",
+    "title": "Buldak Carbonara (English Eurodance Meme Dance) – spim #Shorts",
     "stages": {
       "48h": {
         "checked_at": "2026-12-03T16:49:46.602956+00:00",
@@ -504,6 +537,15 @@
         "median_vpd": 3.91,
         "ratio_pct": 51,
         "proposal_id": "exp48h_1796316586_qYUOawBihfk"
+      },
+      "7d": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "underperforming",
+        "views": 7,
+        "vpd": 1.05,
+        "median_vpd": 3.63,
+        "ratio_pct": 29,
+        "proposal_id": "exp7d_1796763823_qYUOawBihfk"
       }
     }
   },
@@ -518,6 +560,71 @@
         "vpd": 32.4,
         "median_vpd": 13.64,
         "ratio_pct": 238
+      },
+      "7d": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "on_track",
+        "views": 58,
+        "vpd": 9.5,
+        "median_vpd": 4.59,
+        "ratio_pct": 207
+      }
+    }
+  },
+  "FHRle0nrWZU": {
+    "channel": "spim",
+    "title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "underperforming",
+        "views": 37,
+        "vpd": 12.5,
+        "median_vpd": 23.79,
+        "ratio_pct": 53,
+        "proposal_id": "exp48h_1796763823_FHRle0nrWZU"
+      }
+    }
+  },
+  "-jHoJIMRNBQ": {
+    "channel": "spim",
+    "title": "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "on_track",
+        "views": 6,
+        "vpd": 3.2,
+        "median_vpd": 3.63,
+        "ratio_pct": 88
+      }
+    }
+  },
+  "3cZ5bEiWeRE": {
+    "channel": "itphonk",
+    "title": "Sei tu Grande Fratello Funk 🎧 Brazilian Phonk (Bass Boosted Gym Workout)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "on_track",
+        "views": 12,
+        "vpd": 5.64,
+        "median_vpd": 2.89,
+        "ratio_pct": 195
+      }
+    }
+  },
+  "6NNFh-nbFMI": {
+    "channel": "itphonk",
+    "title": "TI SPIA LE STORIES 👁️ Italian Phonk Meme #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-08T21:03:43.887179+00:00",
+        "verdict": "breakout",
+        "views": 259,
+        "vpd": 122.95,
+        "median_vpd": 4.59,
+        "ratio_pct": 2679
       }
     }
   }
