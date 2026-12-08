@@ -1076,5 +1076,66 @@
     "evidence": "Brano stabilmente al 2° posto nella Top Songs di Apple Music Czechia e spinto da un flusso continuo di dance video e remix su TikTok in Europa Centrale registrati negli ultimi 7 giorni.",
     "id": "1796683409_3",
     "status": "rejected"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Capra Capra Capra Funk / Phonk",
+    "summary": "Traccia Brazilian Phonk / Italian Funk a 140 BPM costruita attorno all'iconico urlo cult 'Capra! Capra! Capra!' campionato nei primissimi 3 secondi, seguito da uno stacco netto e un drop serrato di cowbell melodici, rullanti sincopati funk carioca e 808 distorti in glissando.",
+    "prompt": "140 BPM, Brazilian Phonk, aggressive Italian Funk, unmistakable vocal shout hook 'Capra! Capra! Capra!' in the first 3 seconds, instant transition into a brutal bass drop, heavy distorted sliding 808s, rapid cowbell melodies, favela syncopated rhythm, sharp hi-hats, dark underground drift phonk vibe.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-12-01..2026-12-08",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Ritorno virale del celebre soundbite cult su TikTok Italia nella prima settimana di dicembre 2026, impiegato diffusamente come audio reattivo per format meme e POV.",
+    "id": "1796764648_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Spicy Bowl",
+    "summary": "Traccia Eurodance / Meme Dance a 144 BPM incentrata sull'esplosivo food trend TikTok 'Spicy Bowl', caratterizzata da un hook vocale nei primi 3 secondi ('Spicy bowl, extra hot, shake it up!'), lead supersaw anni '90 carichi di euforia e cassa dritta incalzante.",
+    "prompt": "144 BPM, Eurodance, high-energy Meme Dance, energetic vocal hook screaming 'Spicy bowl! Extra hot, shake it up!' within 0-3 seconds, driving four-on-the-floor kick, bouncy offbeat synth bass, euphoric 90s supersaw brass lead, fast risers, humorous and catchy food anthem drop.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA",
+    "trend_window": "2026-12-01..2026-12-08",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA"
+    ],
+    "evidence": "Trend gastronomico virale esploso a inizio dicembre 2026 su TikTok con milioni di visualizzazioni su ricette e file fisiche documentate l'8 dicembre per lo snack 'spicy bowl'.",
+    "id": "1796764648_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Gandhi (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamenti dance monolingua separati (focus strategico su ceco e italiano, con versioni dedicate per spagnolo, inglese, tedesco e francese) della nuova hit francese di Mous-K e Lagui, riarrangiata in chiave Pop / Dance a 126 BPM con cassa pulsante e hook vocale memorabile.",
+    "prompt": "126 BPM, Pop / Dance, driving modern electronic groove, melodic plucks, punchy radio-ready kick, deep bouncy synth bassline, faithful translated monolingual vocal top-line adapted from the French hit chorus, energetic festival-pop build-up and drop.",
+    "genre": "Pop / Dance",
+    "market": "Europa",
+    "trend_window": "2026-12-01..2026-12-08",
+    "platforms": [
+      "Apple Music",
+      "Spotify",
+      "TikTok"
+    ],
+    "regions": [
+      "Europa"
+    ],
+    "evidence": "Nuova uscita di Mous-K e Lagui pubblicata il 4 dicembre 2026, balzata al #2 su Apple Music France e #23 su Spotify France con trend virali in ascesa su TikTok.",
+    "id": "1796764648_3",
+    "status": "proposed"
   }
 ]
