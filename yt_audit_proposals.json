@@ -15205,7 +15205,7 @@
     "source": "express_check",
     "channel": "spim",
     "video_id": "BZ7dingGLes",
-    "status": "pending",
+    "status": "approved_meta",
     "prompt_version": 14,
     "created_at": "2026-12-08T21:03:43.887179+00:00",
     "preview_thumb_path": null,
