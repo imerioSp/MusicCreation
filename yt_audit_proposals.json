@@ -14697,7 +14697,7 @@
     "batch_id": "b1796749438",
     "channel": "spim",
     "video_id": "JkWGNuWLf9I",
-    "status": "approved_meta",
+    "status": "applied_meta",
     "prompt_version": 14,
     "created_at": "2026-12-08T17:16:34.287973+00:00",
     "preview_thumb_path": null,
@@ -14785,7 +14785,9 @@
       "thumbnail_hook": "",
       "thumbnail_badge": "",
       "pinned_comment": "Яка версія Sigma Boy вам подобається більше? Пишіть у коментарях!"
-    }
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/JkWGNuWLf9I/monetization",
+    "applied_at": "2026-12-08T17:29:47.272716+00:00"
   },
   {
     "id": "b1796749438_OMf3uUxvEdo",
