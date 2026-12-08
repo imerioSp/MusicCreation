@@ -7,12 +7,12 @@
   "total_reviews": 23,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 25,
-      "successes": 25,
+      "runs": 26,
+      "successes": 26,
       "failures": 0,
-      "tests_passed": 24,
+      "tests_passed": 25,
       "avg_duration_s": 14.1,
-      "last_used_at": "2026-12-07T13:05:41.956805+00:00",
+      "last_used_at": "2026-12-08T16:42:22.833591+00:00",
       "last_error_at": "2026-12-06T02:11:07.051223+00:00",
       "last_error": "conflict markers in ['tests/test_youtube_auth.py', 'youtube_auth.py']"
     },
@@ -37,23 +37,23 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/big-pickle": {
-      "runs": 17,
+      "runs": 18,
       "successes": 11,
-      "failures": 6,
+      "failures": 7,
       "tests_passed": 11,
-      "avg_duration_s": 126.5,
-      "last_used_at": "2026-12-06T20:04:35.288417+00:00",
-      "last_error_at": "2026-12-06T20:04:35.288417+00:00",
+      "avg_duration_s": 126.3,
+      "last_used_at": "2026-12-08T16:40:02.582596+00:00",
+      "last_error_at": "2026-12-08T16:40:02.582596+00:00",
       "last_error": "timeout dopo 60s su opencode/big-pickle"
     },
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 49,
+      "runs": 51,
       "successes": 39,
-      "failures": 10,
+      "failures": 12,
       "tests_passed": 39,
-      "avg_duration_s": 116.1,
-      "last_used_at": "2026-12-06T20:03:35.035389+00:00",
-      "last_error_at": "2026-12-06T20:03:35.035389+00:00",
+      "avg_duration_s": 116.0,
+      "last_used_at": "2026-12-08T16:41:19.249588+00:00",
+      "last_error_at": "2026-12-08T16:41:19.249588+00:00",
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/flint-40b-free": {
@@ -67,13 +67,13 @@
       "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
-      "runs": 6,
+      "runs": 8,
       "successes": 0,
-      "failures": 6,
+      "failures": 8,
       "tests_passed": 0,
       "avg_duration_s": 1.8,
-      "last_used_at": "2026-12-06T20:04:36.963027+00:00",
-      "last_error_at": "2026-12-06T20:04:36.963027+00:00",
+      "last_used_at": "2026-12-08T16:41:20.477712+00:00",
+      "last_error_at": "2026-12-08T16:41:20.477712+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
@@ -248,6 +248,6 @@
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 90.22 (storico 39/45 ok)",
-  "last_conflict_check_at": "2026-12-07T07:14:44.488681+00:00",
+  "last_conflict_check_at": "2026-12-08T16:43:21.020362+00:00",
   "last_pr_watch_at": "2026-12-07T13:07:51.505502+00:00"
 }
