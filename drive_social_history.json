@@ -246,7 +246,20 @@
   },
   "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_04_2026_11_24": {
     "title": "Corro A Mangiare Al Mc",
-    "published": {}
+    "published": {
+      "instagram": {
+        "at": "2026-12-09T12:42:57.777998+00:00",
+        "detail": "OK (Gio 17/12 12:30 CET)"
+      },
+      "tiktok": {
+        "at": "2026-12-09T12:42:57.778012+00:00",
+        "detail": "OK (Mer 16/12 19:30 CET)"
+      },
+      "youtube_short": {
+        "at": "2026-12-09T12:42:57.778016+00:00",
+        "detail": "OK (https://youtube.com/shorts/kV7BXgQc-xw • Ven 11/12 21:00 CET)"
+      }
+    }
   },
   "suno_viral_agent_itphonk_tiktok_lancio_21_11_04_12_06_2026_11_26": {
     "title": "Cowboy Boots",
