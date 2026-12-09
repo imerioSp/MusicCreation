@@ -1373,5 +1373,53 @@
     "selected_option": "A",
     "selected_label": "Accorpamento nei consumer",
     "applied_at": "2026-12-05T12:51:15.067879+00:00"
+  },
+  {
+    "id": "oc_1796800466_1",
+    "status": "error",
+    "created_at": "2026-12-09T07:14:26.920884+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Accorpamento micro-moduli Vercel webhook",
+    "context": "webhook_auth.py (15 righe) e webhook_go_routes.py (35 righe) sono micro-file usati unicamente da webhook.py, introducendo dispersione inutile.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Inlining in webhook.py",
+        "description": "Accorpa logica auth e route in webhook.py esponendo alias retrocompatibili; riduce i micro-moduli senza toccare Vercel."
+      },
+      {
+        "key": "B",
+        "label": "Mantenimento micro-moduli",
+        "description": "Preserva i file separati; nessun refactor sugli import ma persistenza della frammentazione nella directory api/."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Inlining in webhook.py"
+  },
+  {
+    "id": "oc_1796800466_2",
+    "status": "error",
+    "created_at": "2026-12-09T07:14:26.920884+00:00",
+    "mode": "auto_recommended",
+    "model_used": "gemini-api/gemini-3.8-flash",
+    "title": "Riorganizzazione moduli root per domini",
+    "context": "58 file Python in root rendono difficoltosa la navigazione. Moduli come drive_*, notify_*, scheduled_* e prompt_* formano cluster distinti.",
+    "options": [
+      {
+        "key": "A",
+        "label": "Package tematici + wrapper root",
+        "description": "Crea sottopackage preservando re-export in root per garantire totale compatibilita con i workflow GitHub Actions."
+      },
+      {
+        "key": "B",
+        "label": "Architettura flat invariata",
+        "description": "Mantiene tutti i moduli in root; zero rischi di path di esecuzione ma persiste debito architetturale."
+      }
+    ],
+    "recommended": "A",
+    "selected_option": "A",
+    "selected_label": "Package tematici + wrapper root"
   }
 ]
