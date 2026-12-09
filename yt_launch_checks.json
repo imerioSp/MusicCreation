@@ -627,5 +627,112 @@
         "ratio_pct": 2679
       }
     }
+  },
+  "dQZVmaB-htw": {
+    "channel": "spim",
+    "title": "Honey Butter Chips - Eurodance Meme Dance Loop",
+    "stages": {}
+  },
+  "iZ5o7JxcDao": {
+    "channel": "itphonk",
+    "title": "AÒ AÒ FUNK 🔥 Italian Phonk Meme Italiano #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "underperforming",
+        "views": 3,
+        "vpd": 1.35,
+        "median_vpd": 3.34,
+        "ratio_pct": 40,
+        "proposal_id": "exp48h_1796860242_iZ5o7JxcDao"
+      }
+    }
+  },
+  "mCcFSkgImT0": {
+    "channel": "itphonk",
+    "title": "Aò Aò Funk 🎧 Italian Phonk (Bass Boosted Club Mix)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "on_track",
+        "views": 56,
+        "vpd": 24.97,
+        "median_vpd": 3.21,
+        "ratio_pct": 778
+      }
+    }
+  },
+  "--O9dydIrus": {
+    "channel": "spim",
+    "title": "Gata Only (Versione Italiana Slap House) – FloyyMenor & Cris MJ (AI Cover)",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "underperforming",
+        "views": 16,
+        "vpd": 2.44,
+        "median_vpd": 23.75,
+        "ratio_pct": 10,
+        "proposal_id": "exp7d_1796860242_--O9dydIrus"
+      }
+    }
+  },
+  "c-RunfVKrr4": {
+    "channel": "itphonk",
+    "title": "NON È DEL MESTIERE 🔨 Italian Phonk Meme #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "underperforming",
+        "views": 4,
+        "vpd": 0.64,
+        "median_vpd": 3.34,
+        "ratio_pct": 19,
+        "proposal_id": "exp7d_1796860242_c-RunfVKrr4"
+      }
+    }
+  },
+  "zxldfeF-ecU": {
+    "channel": "spim",
+    "title": "Chamoy Pickle (Eurodance Rave) – spim ai project #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "underperforming",
+        "views": 13,
+        "vpd": 1.91,
+        "median_vpd": 3.66,
+        "ratio_pct": 52,
+        "proposal_id": "exp7d_1796860242_zxldfeF-ecU"
+      }
+    }
+  },
+  "FOYYd_rqvKE": {
+    "channel": "spim",
+    "title": "BONITO BONITO (Versione Italiana) – Thiago Navarro (AI Cover)",
+    "stages": {
+      "30d": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "breakout",
+        "views": 9992,
+        "vpd": 353.26,
+        "median_vpd": 23.75,
+        "ratio_pct": 1487
+      }
+    }
+  },
+  "Dg5Px38X-EE": {
+    "channel": "spim",
+    "title": "Mamadou Funk (Brazilian Phonk) – Mama-doux #Shorts",
+    "stages": {
+      "30d": {
+        "checked_at": "2026-12-09T23:50:42.507521+00:00",
+        "verdict": "breakout",
+        "views": 16711,
+        "vpd": 574.82,
+        "median_vpd": 3.66,
+        "ratio_pct": 15705
+      }
+    }
   }
 }
