@@ -1678,14 +1678,14 @@
   },
   {
     "id": "u_1796816880_2",
-    "status": "approved",
+    "status": "unsubscribed",
     "timestamp": 1796816880,
     "account": "imerio91@gmail.com",
     "sender_name": "Google Play",
     "sender_email": "googleplay-noreply@google.com",
     "sample_subject": "Fare regali su Google Play è semplice",
     "reason": "Promo carte regalo Google Play non transazionale, bassa priorità operativa",
-    "unsubscribe_url": "https://myaccount.google.com/communication-preferences/auto/unsubscribe/gt/AGSJxQx8ebWejODtM8OcW5pTQnmXJNZxQNssaedr8amMU5vmz4m0OHDpjYlJzLeFApJRIK7cpAOT9hXwZJpugiXRqYz0LvU3rRrXWHF8eW7EJwIMb6qlj_LdzeKnC8GmyVOX5Oo2u2mEajDlD7Lh35VwPaDLmFY0vz_I2Nv6dOtkeYCU67ha74Q_UFDdX0m42N-BwyPhVI9SrAhN6kj9zjy02905BEMbwNM-FhYtA3uWES6Zk0xLyQ?utm_source=gm_header&utm_medium=email",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   },
