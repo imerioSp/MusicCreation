@@ -416,6 +416,27 @@ def sync_oauth_client_secrets_to_github(client_id: str, client_secret: str) -> d
     }
 
 
+def sync_vercel_token_secrets_to_github() -> dict[str, dict[str, Any]]:
+    """Allinea VERCEL_TOKEN (e opzionalmente VERCEL_TEAM_ID) da Vercel verso GitHub Actions Secrets."""
+    vercel_token = str(os.environ.get("VERCEL_TOKEN") or "").strip()
+    team_id = str(os.environ.get("VERCEL_TEAM_ID") or "").strip()
+    if not vercel_token:
+        return {
+            "vercel_token": {"ok": False, "detail": "VERCEL_TOKEN non configurato su Vercel"},
+            "vercel_team_id": {"ok": False, "skipped": True, "detail": "non eseguito"},
+        }
+    tok_ok, tok_msg = update_github_actions_secret("VERCEL_TOKEN", vercel_token)
+    if team_id:
+        tm_ok, tm_msg = update_github_actions_secret("VERCEL_TEAM_ID", team_id)
+        team_res: dict[str, Any] = {"ok": tm_ok, "skipped": False, "detail": tm_msg}
+    else:
+        team_res = {"ok": True, "skipped": True, "detail": "non impostato su Vercel (account personale)"}
+    return {
+        "vercel_token": {"ok": tok_ok, "detail": tok_msg},
+        "vercel_team_id": team_res,
+    }
+
+
 def sync_refresh_token_targets(env_name: str, refresh_token: str) -> dict[str, dict[str, Any]]:
     """Sincronizza automaticamente il refresh token YouTube su GitHub Actions Secrets e Vercel."""
     gh_ok, gh_msg = update_github_actions_secret(env_name, refresh_token)
@@ -474,7 +495,7 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
     parts = str(text or "").strip().split()
     arg = _normalize_channel(parts[1]) if len(parts) == 2 else ""
 
-    if len(parts) != 2 or (arg not in ("gmail", "sync", "check", "test") and not is_allowed_oauth_target(arg)):
+    if len(parts) != 2 or (arg not in ("gmail", "sync", "check", "test", "vercel", "syncvercel") and not is_allowed_oauth_target(arg)):
         wh.tg_post("sendMessage", {
             "chat_id": chat_id,
             "text": (
@@ -483,6 +504,7 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
                 "• Gmail (tutte e 4): /refreshtoken gmail\n"
                 "• Gmail singola: /refreshtoken <i1|i2|sp|ip>\n"
                 "• Allinea Client OAuth (Vercel → GitHub): /refreshtoken sync\n"
+                "• Copia VERCEL_TOKEN (Vercel → GitHub): /refreshtoken vercel\n"
                 "• Verifica collegamenti YT & Gmail: /refreshtoken check (oppure /checktokens)\n"
                 "  (i1=imerio91, i2=imerio.spagnuolo, sp=spimaiproject, ip=itphonk0)\n\n"
                 "Genera link OAuth sicuri (solo admin, validi 10 min) con auto-sync su GitHub Actions Secrets (e Vercel per YouTube)."
@@ -507,6 +529,31 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
         wh.tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return
 
+    if arg in ("vercel", "syncvercel"):
+        vres = sync_vercel_token_secrets_to_github()
+        tok_ok = bool(vres["vercel_token"]["ok"])
+        tm_res = vres["vercel_team_id"]
+        tok_icon = "✅" if tok_ok else "⚠️"
+        lines = [
+            "🔄 <b>Sync Vercel Token (Vercel → GitHub Actions)</b>",
+            f"• {tok_icon} <code>VERCEL_TOKEN</code>: {html.escape(str(vres['vercel_token']['detail']))}",
+        ]
+        if not tm_res.get("skipped"):
+            tm_icon = "✅" if tm_res.get("ok") else "⚠️"
+            lines.append(f"• {tm_icon} <code>VERCEL_TEAM_ID</code>: {html.escape(str(tm_res['detail']))}")
+        else:
+            lines.append(f"• ℹ️ <code>VERCEL_TEAM_ID</code>: {html.escape(str(tm_res['detail']))}")
+        if tok_ok:
+            lines.append("\nIl workflow di pulizia deploy Vercel (&gt;3gg) ora è pronto su GitHub Actions (nessun segreto esposto).")
+        else:
+            lines.append("\nVerifica che <code>VERCEL_TOKEN</code> e <code>GITHUB_SECRETS_TOKEN</code>/<code>GITHUB_TOKEN</code> siano configurati su Vercel.")
+        wh.tg_post("sendMessage", {
+            "chat_id": chat_id,
+            "text": "\n".join(lines),
+            "parse_mode": "HTML",
+        })
+        return
+
     if arg == "sync":
         client_id, client_secret = _get_client_creds("gmail_i1")
         if not client_id or not client_secret:
@@ -529,13 +576,21 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
             footer = "\n\nOra rilancia /digest per verificare le 4 caselle Gmail (nessun segreto esposto)."
         else:
             footer = "\n\nVerifica che GITHUB_SECRETS_TOKEN o GITHUB_TOKEN su Vercel abbia permesso Secrets: Read & write."
+        vercel_lines = ""
+        if str(os.environ.get("VERCEL_TOKEN") or "").strip():
+            vres = sync_vercel_token_secrets_to_github()
+            v_icon = "✅" if vres["vercel_token"]["ok"] else "⚠️"
+            vercel_lines = f"\n• {v_icon} <code>VERCEL_TOKEN</code>: {html.escape(str(vres['vercel_token']['detail']))}"
+            if not vres["vercel_team_id"].get("skipped"):
+                t_icon = "✅" if vres["vercel_team_id"]["ok"] else "⚠️"
+                vercel_lines += f"\n• {t_icon} <code>VERCEL_TEAM_ID</code>: {html.escape(str(vres['vercel_team_id']['detail']))}"
         wh.tg_post("sendMessage", {
             "chat_id": chat_id,
             "text": (
-                "🔄 <b>Sync Client OAuth (Vercel → GitHub Actions)</b>\n"
+                "🔄 <b>Sync Credenziali (Vercel → GitHub Actions)</b>\n"
                 f"• {id_icon} <code>YT_CLIENT_ID</code>: {html.escape(str(res['client_id']['detail']))}\n"
                 f"• {sec_icon} <code>YT_CLIENT_SECRET</code>: {html.escape(str(res['client_secret']['detail']))}"
-                f"{extra_note}{footer}"
+                f"{vercel_lines}{extra_note}{footer}"
             ),
             "parse_mode": "HTML",
         })

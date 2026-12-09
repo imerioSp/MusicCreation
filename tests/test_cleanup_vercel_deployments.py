@@ -2,9 +2,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from tests.support._test_env import install_test_env
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 
 install_test_env()
+ensure_vercel_bot_on_path()
 
 from scripts import cleanup_vercel_deployments as cvd
 
@@ -92,6 +93,68 @@ class TestCleanupVercelDeployments(unittest.TestCase):
         self.assertIn("concurrency:", txt)
         self.assertIn("schedule:", txt)
         self.assertIn("scripts/cleanup_vercel_deployments.py", txt)
+
+
+class TestVercelTokenAutoSync(unittest.TestCase):
+    def setUp(self):
+        from api import webhook as wh
+
+        self.client = wh.app.test_client()
+
+    @patch("api.webhook.tg_post")
+    def test_refreshtoken_vercel_syncs_token_and_team_without_leaking(self, mock_tg):
+        env = {"VERCEL_TOKEN": "vc_secret_tok_999", "VERCEL_TEAM_ID": "team_abc"}
+        update = {"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/refreshtoken vercel"}}
+        with patch.dict("os.environ", env, clear=False):
+            with patch("api.webhook_youtube_auth.update_github_actions_secret", return_value=(True, "Aggiornato su GitHub Actions Secrets")) as m_gh:
+                resp = self.client.post("/api/webhook", json=update)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            [c.args for c in m_gh.call_args_list],
+            [("VERCEL_TOKEN", "vc_secret_tok_999"), ("VERCEL_TEAM_ID", "team_abc")],
+        )
+        msg = mock_tg.call_args.args[1]["text"]
+        self.assertIn("VERCEL_TOKEN", msg)
+        self.assertIn("VERCEL_TEAM_ID", msg)
+        self.assertNotIn("vc_secret_tok_999", msg)
+        self.assertNotIn("team_abc", msg)
+
+    @patch("api.webhook.tg_post")
+    def test_refreshtoken_vercel_reports_missing_token_without_calling_github(self, mock_tg):
+        env = {"VERCEL_TOKEN": "", "VERCEL_TEAM_ID": ""}
+        update = {"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/refreshtoken vercel"}}
+        with patch.dict("os.environ", env, clear=False):
+            with patch("api.webhook_youtube_auth.update_github_actions_secret") as m_gh:
+                resp = self.client.post("/api/webhook", json=update)
+
+        self.assertEqual(resp.status_code, 200)
+        m_gh.assert_not_called()
+        self.assertIn("non configurato", mock_tg.call_args.args[1]["text"])
+
+    @patch("api.webhook.tg_post")
+    def test_refreshtoken_sync_also_syncs_vercel_token_when_configured(self, mock_tg):
+        env = {
+            "YT_CLIENT_ID": "cid",
+            "YT_CLIENT_SECRET": "csec",
+            "GMAIL_CLIENT_ID": "",
+            "GMAIL_CLIENT_SECRET": "",
+            "VERCEL_TOKEN": "vc_tok_sync",
+            "VERCEL_TEAM_ID": "",
+        }
+        update = {"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "/refreshtoken sync"}}
+        with patch.dict("os.environ", env, clear=False):
+            with patch("api.webhook_youtube_auth.update_github_actions_secret", return_value=(True, "Aggiornato su GitHub Actions Secrets")) as m_gh:
+                resp = self.client.post("/api/webhook", json=update)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            [c.args for c in m_gh.call_args_list],
+            [("YT_CLIENT_ID", "cid"), ("YT_CLIENT_SECRET", "csec"), ("VERCEL_TOKEN", "vc_tok_sync")],
+        )
+        msg = mock_tg.call_args.args[1]["text"]
+        self.assertIn("VERCEL_TOKEN", msg)
+        self.assertNotIn("vc_tok_sync", msg)
 
 
 if __name__ == "__main__":
