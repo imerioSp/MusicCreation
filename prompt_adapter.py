@@ -45,6 +45,24 @@ def detect_model_profile(
             "agent_directive": "",
         }
 
+    if p_low == "meta_muse" or low.startswith("meta/") or "muse-ember" in low:
+        ctx_chars = max(250_000, int(context_length * 2.5)) if context_length else 400_000
+        return {
+            "name": "meta_muse",
+            "max_prompt_chars": ctx_chars,
+            "supports_native_schema": True,
+            "strip_cot_nudges": True,
+            "json_temperature_cap": 0.2,
+            "api_directive": (
+                "Stile risposta (Meta Muse Ember): mantieni il ragionamento interno essenziale "
+                "e restituisci direttamente l'output finale pulito rispettando rigorosamente schema e lingua."
+            ),
+            "agent_directive": (
+                "Approccio chirurgico su diff e test: applica patch minimali, verifica con i test unitari "
+                "a 0 token e scrivi subito il report JSON finale."
+            ),
+        }
+
     if p_low == "gemini" or (low.startswith("gemini") and "openrouter/" not in low):
         ctx_chars = max(120_000, int(context_length * 2.5)) if context_length else 220_000
         return {

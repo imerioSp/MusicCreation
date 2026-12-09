@@ -21,6 +21,8 @@ class TestNoRealAICalls(unittest.TestCase):
         self.assertEqual(os.environ.get("GOOGLE_API_KEY"), "test-key-no-ai-calls")
         self.assertEqual(os.environ.get("OPENROUTER_API_KEY", ""), "")
         self.assertEqual(os.environ.get("OPENCODE_API_KEY", ""), "")
+        self.assertEqual(os.environ.get("META_MUSE_ENABLED", "0"), "0")
+        self.assertEqual(os.environ.get("META_MUSE_API_KEY", ""), "")
 
     def test_unmocked_genai_generate_content_is_blocked(self):
         if genai is None:
