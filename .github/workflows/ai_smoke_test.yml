@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: wf-ai-smoke-test
+  cancel-in-progress: true
+
 jobs:
   ai_smoke:
     runs-on: ubuntu-latest
