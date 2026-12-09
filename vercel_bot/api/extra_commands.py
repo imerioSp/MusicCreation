@@ -916,6 +916,19 @@ def handle_extra_command(text, chat_id, ctx):
     if cmd in ("/review", "/opencode"):
         return handle_review_command(arg, chat_id, ctx)
 
+    if cmd in ("/checktokens", "/testtokens", "/verifytokens", "/tokencheck"):
+        ok, code = _gh_dispatch(owner, repo, "check_oauth_tokens.yml", gh_headers)
+        if ok:
+            msg = (
+                "🔌 <b>Verifica collegamenti YouTube &amp; Gmail avviata!</b>\n"
+                "Sto testando i 2 canali YouTube e le 4 caselle Gmail con i Secrets di GitHub Actions "
+                "(0 token AI). Riceverai il report tra ~15-20 secondi."
+            )
+        else:
+            msg = f"❌ Errore avvio /checktokens (HTTP {code})."
+        tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
+        return True
+
     if cmd in ("/ytcomment", "/ytcomments", "/commenti"):
         ok, code = _gh_dispatch(
             owner,
