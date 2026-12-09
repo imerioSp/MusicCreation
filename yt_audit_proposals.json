@@ -15391,5 +15391,80 @@
       "pinned_comment": "La cantate in italiano o preferite l'originale? Scrivetelo nei commenti!"
     },
     "saved_at": "2026-12-09T13:04:06.498921+00:00"
+  },
+  {
+    "id": "b1796821323_kV7BXgQc-xw",
+    "batch_id": "b1796821323",
+    "channel": "itphonk",
+    "video_id": "kV7BXgQc-xw",
+    "status": "pending",
+    "prompt_version": 14,
+    "created_at": "2026-12-09T13:04:42.074042+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "itphonk",
+      "video_id": "kV7BXgQc-xw",
+      "title": "Corro A Mangiare Al Mc #Shorts",
+      "description": "Corro A Mangiare Al Mc — ItPhonk. Musica generata con AI.\n\n#brazilianphonk #itphonk #italianphonk #gymmusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "Corro A Mangiare Al Mc",
+        "ItPhonk",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-09T12:42:55Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-11T20:00:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/kV7BXgQc-xw/maxresdefault.jpg?sqp=CNCh5dgG&rs=AOn4CLDVChYJKa-LunnW25IatJ3KcxV6Pw",
+      "duration_s": 13,
+      "is_short": true,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo senza genere/emoji -> CTR basso su Shorts; hook meme + Brazilian Phonk nei primi caratteri per CTR mobile e SEO.",
+      "new_title": "CORRO A MANGIARE AL MC 🍔 Brazilian Phonk #Shorts",
+      "new_description": "Corro a mangiare al Mc su Brazilian Phonk: la traccia meme perfetta per gym, car edit e trend TikTok. ItPhonk - Musica generata con AI.\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #itphonk #shorts",
+      "new_tags": [
+        "Corro A Mangiare Al Mc",
+        "Corro al Mc Brazilian Phonk",
+        "ItPhonk",
+        "Brazilian Phonk",
+        "Italian Phonk",
+        "Phonk Shorts",
+        "McDonald Phonk",
+        "Gym Phonk",
+        "Funk Brasileiro",
+        "Phonk Meme",
+        "Italian Phonk Shorts",
+        "Shorts"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "italianphonk",
+        "itphonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Anche voi correte al Mc dopo la palestra? 🍔🔥"
+    },
+    "saved_at": "2026-12-09T13:04:42.078828+00:00"
   }
 ]
