@@ -22,9 +22,11 @@ import smart_scheduler
 from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
 from drive_social_apply import is_translation_video
 from state_paths import state_path
+from scripts import workflow_handoff
 
 PROPOSALS_FILE = state_path("drive_social_proposals.json")
 HISTORY_FILE = state_path("drive_social_history.json")
+CHECKPOINT_FILE = state_path("drive_social_audit_checkpoint.json")
 DEFAULT_DRIVE_ROOTS = ("suno_viral_agent", "Suno_Viral_Agent")
 IGNORED_SUBFOLDERS = {"promo_cards", "archive", "tmp", "backup"}
 
@@ -433,6 +435,28 @@ def save_drive_proposal_incremental(
 
 
 def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
+    hop = workflow_handoff.get_continuation_hop()
+    max_hops = workflow_handoff.get_max_continuation_hops(default=4)
+    soft_budget_s, hard_budget_s = workflow_handoff.resolve_budget_seconds(
+        "DRIVE_AUDIT_SOFT_BUDGET_S",
+        "DRIVE_AUDIT_HARD_BUDGET_S",
+        default_soft_s=540.0,
+        default_hard_s=720.0,
+    )
+    if os.environ.get("TESTING", "").strip() != "1":
+        raw_mp = os.environ.get("DRIVE_AUDIT_MAX_PROPOSALS", "").strip()
+        if raw_mp.isdigit() and int(raw_mp) > 0:
+            max_proposals = int(raw_mp)
+    checkpoint_active = (
+        soft_budget_s > 0
+        or hard_budget_s > 0
+        or hop > 0
+        or os.path.isfile(CHECKPOINT_FILE)
+    )
+    cp = workflow_handoff.load_checkpoint(CHECKPOINT_FILE) if checkpoint_active else {}
+    scanned_folders = set(cp.get("scanned_folders") or [])
+    if cp:
+        print(f"♻️ [DriveAudit] Riprendo dal checkpoint (hop={hop}/{max_hops}, cartelle già viste={len(scanned_folders)}).", flush=True)
     roots = get_drive_roots()
     history = load_json_safe(HISTORY_FILE, {})
     if not isinstance(history, dict):
@@ -462,82 +486,143 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
     yt_ready = _detect_yt_channels_ready()
 
     new_proposals: list[dict[str, Any]] = []
-    for root in roots:
+    paused_exc: workflow_handoff.TimeBudgetExceeded | None = None
+    with workflow_handoff.BudgetGuard(soft_budget_s=soft_budget_s, hard_budget_s=hard_budget_s) as budget:
         try:
-            subdirs = _rclone_lsjson(f"gdrive:{root}", dirs_only=True)
-        except Exception as exc:
-            print(f"⚠️ Cartella Drive '{root}' non accessibile: {exc}")
-            continue
-
-        subdirs.sort(key=lambda d: str(d.get("ModTime") or d.get("Name") or ""), reverse=True)
-        # Le cartelle di traduzioni/adattamenti hanno priorita' sulle altre.
-        subdirs.sort(
-            key=lambda d: 0
-            if is_translation_video({"folder": str(d.get("Name") or "")})
-            else 1
-        )
-        for sd in subdirs[:25]:
-            if len(new_proposals) >= max_proposals:
-                break
-            dname = str(sd.get("Name") or "")
-            if not dname or dname.lower() in IGNORED_SUBFOLDERS:
-                continue
-            try:
-                files = _rclone_lsjson(f"gdrive:{root}/{dname}", files_only=True)
-            except Exception:
-                continue
-            cands = extract_candidates_from_folder(root, dname, files, read_text_fn=_rclone_cat)
-            for cand in cands:
-                if len(new_proposals) >= max_proposals:
-                    break
-                if cand["dedup_key"] in pending_keys or cand["dedup_key"] in recently_modified_keys:
-                    continue
-                eligible = check_platform_availability(cand, history, buf_services, yt_ready)
-                if not eligible:
+            for root in roots:
+                try:
+                    subdirs = _rclone_lsjson(f"gdrive:{root}", dirs_only=True)
+                except Exception as exc:
+                    print(f"⚠️ Cartella Drive '{root}' non accessibile: {exc}")
                     continue
 
-                slots = _compute_social_slots(cand["artist"])
-                prop = {
-                    **cand,
-                    "status": "pending",
-                    "eligible_platforms": eligible,
-                    "suggested_social_at": slots["social_at"],
-                    "suggested_social_label": slots["social_label"],
-                    "suggested_yt_at": slots["yt_at"],
-                    "suggested_yt_label": slots["yt_label"],
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                }
-                existing_props.append(prop)
-                pending_keys.add(cand["dedup_key"])
-                new_proposals.append(prop)
-                save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
-
-                plat_map = {
-                    "tiktok": "TikTok",
-                    "instagram": "Instagram Reel",
-                    "youtube": "YouTube",
-                    "youtube_short": "YouTube Short",
-                }
-                plat_str = ", ".join(plat_map.get(p, p) for p in eligible)
-                msg = (
-                    f"📁 <b>Contenuto Drive pronto per pubblicazione</b>\n\n"
-                    f"🎵 <b>Titolo:</b> {html.escape(prop['title'])}\n"
-                    f"🎤 <b>Canale:</b> {html.escape(prop['artist'])}\n"
-                    f"📂 <b>Sorgente:</b> <code>{html.escape(prop['root'])}/{html.escape(prop['folder'])}</code>\n"
-                    f"🎬 <b>Video:</b> <code>{html.escape(prop['video_name'])}</code>\n"
-                    f"📡 <b>Piattaforme disponibili:</b> <b>{html.escape(plat_str)}</b>\n"
-                    f"⏰ <b>Slot consigliato:</b> Social {html.escape(prop['suggested_social_label'])} | YT Short {html.escape(prop['suggested_yt_label'])}"
+                subdirs.sort(key=lambda d: str(d.get("ModTime") or d.get("Name") or ""), reverse=True)
+                # Le cartelle di traduzioni/adattamenti hanno priorita' sulle altre.
+                subdirs.sort(
+                    key=lambda d: 0
+                    if is_translation_video({"folder": str(d.get("Name") or "")})
+                    else 1
                 )
-                _send_telegram(msg, reply_markup=build_proposal_keyboard(prop["id"], eligible))
+                for sd in subdirs[:25]:
+                    if len(new_proposals) >= max_proposals:
+                        break
+                    dname = str(sd.get("Name") or "")
+                    if not dname or dname.lower() in IGNORED_SUBFOLDERS:
+                        continue
+                    folder_key = f"{root}/{dname}"
+                    if folder_key in scanned_folders:
+                        continue
+                    budget.check(f"folder:{folder_key}")
+                    try:
+                        files = _rclone_lsjson(f"gdrive:{root}/{dname}", files_only=True)
+                    except Exception:
+                        continue
+                    cands = extract_candidates_from_folder(root, dname, files, read_text_fn=_rclone_cat)
+                    for cand in cands:
+                        if len(new_proposals) >= max_proposals:
+                            break
+                        budget.check(f"cand:{cand.get('dedup_key', '')}")
+                        if cand["dedup_key"] in pending_keys or cand["dedup_key"] in recently_modified_keys:
+                            continue
+                        eligible = check_platform_availability(cand, history, buf_services, yt_ready)
+                        if not eligible:
+                            continue
+
+                        slots = _compute_social_slots(cand["artist"])
+                        prop = {
+                            **cand,
+                            "status": "pending",
+                            "eligible_platforms": eligible,
+                            "suggested_social_at": slots["social_at"],
+                            "suggested_social_label": slots["social_label"],
+                            "suggested_yt_at": slots["yt_at"],
+                            "suggested_yt_label": slots["yt_label"],
+                            "created_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                        existing_props.append(prop)
+                        pending_keys.add(cand["dedup_key"])
+                        new_proposals.append(prop)
+                        save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
+
+                        plat_map = {
+                            "tiktok": "TikTok",
+                            "instagram": "Instagram Reel",
+                            "youtube": "YouTube",
+                            "youtube_short": "YouTube Short",
+                        }
+                        plat_str = ", ".join(plat_map.get(p, p) for p in eligible)
+                        msg = (
+                            f"📁 <b>Contenuto Drive pronto per pubblicazione</b>\n\n"
+                            f"🎵 <b>Titolo:</b> {html.escape(prop['title'])}\n"
+                            f"🎤 <b>Canale:</b> {html.escape(prop['artist'])}\n"
+                            f"📂 <b>Sorgente:</b> <code>{html.escape(prop['root'])}/{html.escape(prop['folder'])}</code>\n"
+                            f"🎬 <b>Video:</b> <code>{html.escape(prop['video_name'])}</code>\n"
+                            f"📡 <b>Piattaforme disponibili:</b> <b>{html.escape(plat_str)}</b>\n"
+                            f"⏰ <b>Slot consigliato:</b> Social {html.escape(prop['suggested_social_label'])} | YT Short {html.escape(prop['suggested_yt_label'])}"
+                        )
+                        _send_telegram(msg, reply_markup=build_proposal_keyboard(prop["id"], eligible))
+                    if len(new_proposals) < max_proposals:
+                        scanned_folders.add(folder_key)
+                        if checkpoint_active:
+                            workflow_handoff.save_checkpoint(CHECKPOINT_FILE, {"hop": hop, "scanned_folders": sorted(scanned_folders)})
+
+        except workflow_handoff.TimeBudgetExceeded as exc:
+            paused_exc = exc
 
     # Non troncare le proposte pending durante la rotazione dello storico.
     pending = [p for p in existing_props if isinstance(p, dict) and p.get("status") in ("pending", "partial")]
     done = [p for p in existing_props if not (isinstance(p, dict) and p.get("status") == "pending")]
     atomic_write_json(PROPOSALS_FILE, pending + done[-120:])
-    if not new_proposals:
+
+    if paused_exc is not None:
+        next_hop = hop + 1
+        rem_props = max(1, max_proposals - len(new_proposals))
+        if next_hop <= max_hops:
+            workflow_handoff.save_checkpoint(
+                CHECKPOINT_FILE,
+                {"hop": hop, "last_phase": paused_exc.phase, "scanned_folders": sorted(scanned_folders)},
+            )
+            workflow_handoff.write_github_handoff_outputs(
+                needs_continue=True,
+                next_hop=next_hop,
+                phase=paused_exc.phase,
+                extra_outputs={"remaining_proposals": rem_props},
+            )
+            _send_telegram(
+                f"⏳ <b>Drive Social Audit in pausa al limite tempo</b> (hop {hop}/{max_hops}, "
+                f"fase <code>{html.escape(paused_exc.phase)}</code>).\n"
+                f"Avvio automaticamente la continuazione (hop {next_hop}/{max_hops}, "
+                f"fino a {rem_props} proposte rimanenti)..."
+            )
+        else:
+            workflow_handoff.clear_checkpoint(CHECKPOINT_FILE)
+            workflow_handoff.write_github_handoff_outputs(
+                needs_continue=False,
+                next_hop=0,
+                phase=paused_exc.phase,
+                extra_outputs={"remaining_proposals": 0},
+            )
+            _send_telegram(
+                f"⚠️ <b>Drive Social Audit fermato al limite massimo continuazioni</b> ({max_hops} hop)."
+            )
+        return new_proposals
+
+    if checkpoint_active:
+        workflow_handoff.clear_checkpoint(CHECKPOINT_FILE)
+    workflow_handoff.write_github_handoff_outputs(
+        needs_continue=False,
+        next_hop=0,
+        extra_outputs={"remaining_proposals": 0},
+    )
+    if not new_proposals and hop == 0:
         _send_telegram(
             "📁 <b>Verifica Drive Social completata</b>\n"
             "Nessun nuovo video non pubblicato trovato nelle cartelle Drive configurate."
+        )
+    elif hop > 0:
+        _send_telegram(
+            f"✅ <b>Verifica Drive Social completata</b> (continuazione hop {hop}/{max_hops}, "
+            f"{len(new_proposals)} nuove proposte in questo step)."
         )
     print(f"✅ Drive Social Audit completato: {len(new_proposals)} nuove proposte inviate.")
     return new_proposals
