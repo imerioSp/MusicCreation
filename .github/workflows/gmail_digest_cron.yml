@@ -2,6 +2,12 @@ name: Daily Gmail Digest & Curator Pitch
 
 on:
   workflow_dispatch:
+    inputs:
+      continuation_hop:
+        description: "Numero continuazione automatica (0 = nuovo run)"
+        required: false
+        default: "0"
+        type: string
   # schedule sospeso su richiesta: il digest non parte automaticamente.
   # Per riattivarlo ripristinare:
   # schedule:
@@ -9,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: wf-${{ github.workflow }}
@@ -43,7 +50,14 @@ jobs:
           fi
 
       - name: Run Gmail Digest
+        id: run_digest
         env:
+          PYTHONUNBUFFERED: "1"
+          GMAIL_HTTP_TIMEOUT_SEC: "30"
+          GMAIL_DIGEST_SOFT_BUDGET_S: "420"
+          GMAIL_DIGEST_HARD_BUDGET_S: "600"
+          CONTINUATION_HOP: ${{ github.event.inputs.continuation_hop || '0' }}
+          MAX_CONTINUATION_HOPS: "4"
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
           META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
@@ -69,10 +83,21 @@ jobs:
         run: python -u gmail_digest.py
 
       - name: Commit updated state files
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if [ -d tmp_media/promo_cards ]; then git add tmp_media/promo_cards; fi
           git add curators_history.json curator_blacklist.json pending_emails.json pending_unsubscribes.json subscriptions.json history.json distrokid_processed.json
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
-          bash scripts/git_safe_push.sh "Update Gmail digest state files"
+          if [ -f gmail_digest_checkpoint.json ]; then git add gmail_digest_checkpoint.json; else git rm -f --ignore-unmatch gmail_digest_checkpoint.json 2>/dev/null || true; fi
+          bash scripts/git_safe_push.sh "Update Gmail digest state files [skip ci]"
+
+      - name: Continue digest on fresh runner if paused
+        if: steps.run_digest.outputs.needs_continue == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
+          NEXT_HOP: ${{ steps.run_digest.outputs.next_hop }}
+        run: |
+          echo "🔄 Avvio continuazione automatica Gmail Digest (hop=${NEXT_HOP})..."
+          curl -fsSL -X POST             -H "Authorization: Bearer ${GH_TOKEN}"             -H "Accept: application/vnd.github+json"             -H "X-GitHub-Api-Version: 2022-11-28"             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/gmail_digest_cron.yml/dispatches"             -d "{\"ref\":\"main\",\"inputs\":{\"continuation_hop\":\"${NEXT_HOP}\"}}"
