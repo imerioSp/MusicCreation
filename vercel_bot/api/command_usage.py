@@ -36,6 +36,7 @@ COMMAND_CATALOG = [
     {"cmd": "digest", "cat": "ops", "short": "📬 Digest Gmail", "desc": "Controllo 4 caselle Gmail + segna letti", "menu_desc": "📬 Controllo 4 caselle Gmail", "quick": True},
     {"cmd": "review", "cat": "ops", "short": "🛠️ Code Review", "desc": "OpenCode code review (/review, /review all, /review status)", "menu_desc": "🛠️ OpenCode code review (o /review all)", "quick": True},
     {"cmd": "status", "cat": "ops", "short": "⚙️ Stato Actions", "desc": "Ultime esecuzioni GitHub Actions", "menu_desc": "⚙️ Ultime esecuzioni GitHub Actions", "quick": True},
+    {"cmd": "checktokens", "cat": "ops", "short": "🔌 Check Token", "desc": "Verifica live collegamenti YouTube (2) e Gmail (4) dopo /refreshtoken", "menu_desc": "🔌 Verifica collegamenti YouTube e Gmail", "quick": True},
     # YouTube & Social
     {"cmd": "ytcheck", "cat": "yt", "short": "🚨 Check 48h/7g", "desc": "Check Express lanci YT (48h / 7gg / 30gg)", "menu_desc": "🚨 Check Express lanci YT (48h/7g/30g)", "quick": True},
     {"cmd": "ytcomment", "cat": "yt", "short": "💬 YT Commenti", "desc": "Controlla nuovi commenti YT/IG/TikTok e genera risposte SMM", "menu_desc": "💬 Controlla commenti YT/IG/TikTok", "quick": True},
@@ -64,7 +65,7 @@ COMMAND_CATALOG = [
 ]
 
 CATALOG_BY_CMD = {item["cmd"]: item for item in COMMAND_CATALOG}
-COMMAND_ALIASES = {"programmati": "scheduled", "ai": "costi", "start": "menu", "opencode": "review", "ytcomments": "ytcomment", "commenti": "ytcomment"}
+COMMAND_ALIASES = {"programmati": "scheduled", "ai": "costi", "start": "menu", "opencode": "review", "ytcomments": "ytcomment", "commenti": "ytcomment", "testtokens": "checktokens", "verifytokens": "checktokens", "tokencheck": "checktokens"}
 META_COMMANDS = {"menu", "help", "start", "syncmenu"}
 
 CATEGORY_HEADERS = [

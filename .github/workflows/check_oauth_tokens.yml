@@ -1,0 +1,36 @@
+name: Check OAuth Connections (YouTube & Gmail)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wf-check-oauth-tokens
+  cancel-in-progress: true
+
+jobs:
+  check_tokens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install --disable-pip-version-check requests
+      - name: Verify YouTube & Gmail OAuth Connections
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_ITPHONK: ${{ secrets.YT_REFRESH_TOKEN_ITPHONK }}
+          YT_REFRESH_TOKEN_SPIM: ${{ secrets.YT_REFRESH_TOKEN_SPIM }}
+          GMAIL_REFRESH_IMERIO91: ${{ secrets.GMAIL_REFRESH_IMERIO91 }}
+          GMAIL_REFRESH_SPAGNUOLO: ${{ secrets.GMAIL_REFRESH_SPAGNUOLO }}
+          GMAIL_REFRESH_SPIM: ${{ secrets.GMAIL_REFRESH_SPIM }}
+          GMAIL_REFRESH_ITPHONK: ${{ secrets.GMAIL_REFRESH_ITPHONK }}
+        run: python -u scripts/check_oauth_tokens.py

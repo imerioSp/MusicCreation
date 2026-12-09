@@ -474,7 +474,7 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
     parts = str(text or "").strip().split()
     arg = _normalize_channel(parts[1]) if len(parts) == 2 else ""
 
-    if len(parts) != 2 or (arg not in ("gmail", "sync") and not is_allowed_oauth_target(arg)):
+    if len(parts) != 2 or (arg not in ("gmail", "sync", "check", "test") and not is_allowed_oauth_target(arg)):
         wh.tg_post("sendMessage", {
             "chat_id": chat_id,
             "text": (
@@ -483,10 +483,28 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
                 "• Gmail (tutte e 4): /refreshtoken gmail\n"
                 "• Gmail singola: /refreshtoken <i1|i2|sp|ip>\n"
                 "• Allinea Client OAuth (Vercel → GitHub): /refreshtoken sync\n"
+                "• Verifica collegamenti YT & Gmail: /refreshtoken check (oppure /checktokens)\n"
                 "  (i1=imerio91, i2=imerio.spagnuolo, sp=spimaiproject, ip=itphonk0)\n\n"
                 "Genera link OAuth sicuri (solo admin, validi 10 min) con auto-sync su GitHub Actions Secrets (e Vercel per YouTube)."
             ),
         })
+        return
+
+    if arg in ("check", "test"):
+        dispatch_url = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/check_oauth_tokens.yml/dispatches"
+        try:
+            r = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref": "main"}, timeout=10)
+            if r.status_code == 204:
+                msg = (
+                    "🔌 <b>Verifica collegamenti YouTube &amp; Gmail avviata!</b>\n"
+                    "Sto testando i 2 canali YouTube e le 4 caselle Gmail con i Secrets di GitHub Actions "
+                    "(0 token AI). Riceverai il report tra ~15-20 secondi."
+                )
+            else:
+                msg = f"❌ Errore avvio verifica collegamenti (HTTP {r.status_code})."
+        except Exception as exc:
+            msg = f"❌ Errore avvio verifica collegamenti ({type(exc).__name__})."
+        wh.tg_post("sendMessage", {"chat_id": chat_id, "text": msg, "parse_mode": "HTML"})
         return
 
     if arg == "sync":
