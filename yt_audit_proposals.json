@@ -15617,5 +15617,80 @@
       "pinned_comment": "Lo usate in palestra o in car edit? 🔥"
     },
     "saved_at": "2026-12-09T13:05:53.135916+00:00"
+  },
+  {
+    "id": "b1796821323_xjHoHynjSw4",
+    "batch_id": "b1796821323",
+    "channel": "spim",
+    "video_id": "xjHoHynjSw4",
+    "status": "pending",
+    "prompt_version": 14,
+    "created_at": "2026-12-09T13:06:28.296145+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "spim",
+      "video_id": "xjHoHynjSw4",
+      "title": "Dubai Chocolat #Shorts",
+      "description": "Dubai Chocolat — spim ai project. Musica generata con AI.\n\n#aimusic #eurodance #spimaiproject #dancemusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "Dubai Chocolat",
+        "Shorts",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-09T12:42:53Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-14T14:00:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/xjHoHynjSw4/maxresdefault.jpg?sqp=CNCh5dgG&rs=AOn4CLAt6N0u-Qux-TznjmGgk57jDUZhrw",
+      "duration_s": 142,
+      "is_short": true,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza subgenre né hook -> scarsa rilevanza SEO. Aggiungo Eurodance Meme Dance AI per CTR e ricerca mirata.",
+      "new_title": "Dubai Chocolat | Eurodance Meme Dance AI #Shorts",
+      "new_description": "Dubai Chocolat in versione Eurodance Meme Dance AI Cover di spim ai project. Uno Short dance virale sul cioccolato Dubai, ritmo energico e drop immediato.\n\nMusica generata con AI.\nContenuto audio/visivo creato con strumenti di intelligenza artificiale.\n\n#DubaiChocolat #Eurodance #MemeDance #Shorts #spimaiproject",
+      "new_tags": [
+        "Dubai Chocolat",
+        "Dubai chocolate song",
+        "Eurodance Meme Dance",
+        "Meme Dance AI",
+        "spim ai project",
+        "Dubai Chocolat AI Cover",
+        "Eurodance AI",
+        "dance meme Shorts",
+        "cioccolato Dubai musica",
+        "AI music dance",
+        "viral dance song"
+      ],
+      "new_hashtags": [
+        "DubaiChocolat",
+        "Eurodance",
+        "MemeDance",
+        "Shorts",
+        "spimaiproject"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Lo assaggeresti subito o preferisci il cioccolato classico? 🍫"
+    },
+    "saved_at": "2026-12-09T13:06:28.301069+00:00"
   }
 ]
