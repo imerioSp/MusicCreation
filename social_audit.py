@@ -19,6 +19,7 @@ import notify_buffer as nb
 import smart_scheduler
 from core_utils import clip_text, load_json, save_json
 from state_paths import state_path
+from scripts import workflow_handoff
 from usage_tracker import RunUsageTracker
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -538,95 +539,135 @@ def main():
     created = []
     scanned_channel_pairs: set[tuple[str, str]] = set()
 
-    for ch_key, artist, token in accounts:
-        if not token:
-            print(f"[SocialAudit] Token Buffer mancante per {artist}, salto.")
-            continue
+    hop = workflow_handoff.get_continuation_hop()
+    max_hops = workflow_handoff.get_max_continuation_hops(default=4)
+    soft_budget_s, hard_budget_s = workflow_handoff.resolve_budget_seconds(
+        "SOCIAL_AUDIT_SOFT_BUDGET_S",
+        "SOCIAL_AUDIT_HARD_BUDGET_S",
+        default_soft_s=420.0,
+        default_hard_s=540.0,
+    )
+    paused_exc: workflow_handoff.TimeBudgetExceeded | None = None
+    with workflow_handoff.BudgetGuard(soft_budget_s=soft_budget_s, hard_budget_s=hard_budget_s) as budget:
+        try:
+            for ch_key, artist, token in accounts:
+                if not token:
+                    print(f"[SocialAudit] Token Buffer mancante per {artist}, salto.")
+                    continue
 
-        with nb.use_buffer_token(token):
-            try:
-                channels = nb.get_buffer_channels()
-            except Exception as e:
-                print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
-                continue
-
-            target_channels = [
-                c for c in channels if str(c.get("service", "")).lower() in ("instagram", "tiktok")
-            ]
-            ch_created = 0
-
-            for ch in target_channels:
-                if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
-                    break
-                plat = str(ch.get("service", "")).lower()
-                scanned_channel_pairs.add((ch_key, plat))
-                org_id = ch.get("organizationId", "")
-                buf_ch_id = ch["id"]
-
-                scheduled_posts = fetch_buffer_scheduled_posts(org_id, buf_ch_id, limit=20)
-
-                resched_24h = enforce_24h_gap_on_scheduled_posts(
-                    scheduled_posts,
-                    artist=artist,
-                    platform=plat,
-                    market="Italian",
-                    min_gap_hours=24.0,
-                )
-                for _act in resched_24h:
-                    if _act.get("status") == "rescheduled":
-                        print(f"[SocialAudit 24h] Rischedulato post {_act['post_id']}: {_act['old_due_at']} -> {_act['new_due_at']}")
-                has_pending_checks = any(
-                    isinstance(p, dict) and p.get("status") == "applied" and p.get("post_check_due")
-                    and p.get("channel") == ch_key and p.get("platform") == plat
-                    for p in proposals
-                )
-                if has_pending_checks:
-                    sent_ids = fetch_buffer_sent_post_ids(org_id, buf_ch_id, limit=30)
-                    sched_ids = {sp["post_id"] for sp in scheduled_posts}
-                    n_ver = verify_applied_social_posts(proposals, ch_key, plat, sent_ids, sched_ids)
-                    if n_ver:
-                        print(f"[SocialAudit] Verificati pubblicati {n_ver} post ottimizzati ({ch_key}/{plat}).")
-                for post in scheduled_posts:
-                    if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
-                        break
-                    if post["post_id"] in existing_post_ids:
-                        continue
-                    sc, issues = social_seo_health_score(post["text"], plat)
-                    if sc >= 85:
-                        continue
+                with nb.use_buffer_token(token):
                     try:
-                        prop = generate_caption_proposal(artist, ch_key, plat, post, issues, prompts_cfg)
-                        pid = f"{batch_id}_{ch_key[:3]}_{plat[:2]}_{len(created) + 1}"
-                        rec = {
-                            "id": pid,
-                            "kind": "scheduled_fix",
-                            "batch_id": batch_id,
-                            "channel": ch_key,
-                            "artist": artist,
-                            "platform": plat,
-                            "buffer_channel_id": buf_ch_id,
-                            "post_id": post["post_id"],
-                            "status": "pending",
-                            "created_at": datetime.now(timezone.utc).isoformat(),
-                            "current": {
-                                "text": post["text"],
-                                "due_at": post.get("due_at", ""),
-                                "seo_score": sc,
-                                "issues": issues,
-                            },
-                            "proposed": prop.model_dump(),
-                        }
-                        proposals.append(rec)
-                        created.append(rec)
-                        existing_post_ids.add(post["post_id"])
-                        ch_created += 1
-                        # Salva stato prima della notifica per evitare perdite su errore rete.
-                        save_json(PROPOSALS_FILE, proposals)
-                        send_telegram_card(rec)
+                        channels = nb.get_buffer_channels()
                     except Exception as e:
-                        print(f"[!] Errore proposta scheduled {post['post_id']}: {e}")
+                        print(f"[!] Errore lettura canali Buffer per {artist}: {e}")
+                        continue
+
+                    target_channels = [
+                        c for c in channels if str(c.get("service", "")).lower() in ("instagram", "tiktok")
+                    ]
+                    ch_created = 0
+
+                    for ch in target_channels:
+                        budget.check(f"channel:{ch_key}:{ch.get('service', '')}")
+                        if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
+                            break
+                        plat = str(ch.get("service", "")).lower()
+                        scanned_channel_pairs.add((ch_key, plat))
+                        org_id = ch.get("organizationId", "")
+                        buf_ch_id = ch["id"]
+
+                        scheduled_posts = fetch_buffer_scheduled_posts(org_id, buf_ch_id, limit=20)
+
+                        resched_24h = enforce_24h_gap_on_scheduled_posts(
+                            scheduled_posts,
+                            artist=artist,
+                            platform=plat,
+                            market="Italian",
+                            min_gap_hours=24.0,
+                        )
+                        for _act in resched_24h:
+                            if _act.get("status") == "rescheduled":
+                                print(f"[SocialAudit 24h] Rischedulato post {_act['post_id']}: {_act['old_due_at']} -> {_act['new_due_at']}")
+                        has_pending_checks = any(
+                            isinstance(p, dict) and p.get("status") == "applied" and p.get("post_check_due")
+                            and p.get("channel") == ch_key and p.get("platform") == plat
+                            for p in proposals
+                        )
+                        if has_pending_checks:
+                            sent_ids = fetch_buffer_sent_post_ids(org_id, buf_ch_id, limit=30)
+                            sched_ids = {sp["post_id"] for sp in scheduled_posts}
+                            n_ver = verify_applied_social_posts(proposals, ch_key, plat, sent_ids, sched_ids)
+                            if n_ver:
+                                print(f"[SocialAudit] Verificati pubblicati {n_ver} post ottimizzati ({ch_key}/{plat}).")
+                        for post in scheduled_posts:
+                            budget.check(f"post:{ch_key}:{plat}:{post.get('post_id', '')}")
+                            if ch_created >= MAX_PROPOSALS_PER_CHANNEL:
+                                break
+                            if post["post_id"] in existing_post_ids:
+                                continue
+                            sc, issues = social_seo_health_score(post["text"], plat)
+                            if sc >= 85:
+                                continue
+                            try:
+                                prop = generate_caption_proposal(artist, ch_key, plat, post, issues, prompts_cfg)
+                                pid = f"{batch_id}_{ch_key[:3]}_{plat[:2]}_{len(created) + 1}"
+                                rec = {
+                                    "id": pid,
+                                    "kind": "scheduled_fix",
+                                    "batch_id": batch_id,
+                                    "channel": ch_key,
+                                    "artist": artist,
+                                    "platform": plat,
+                                    "buffer_channel_id": buf_ch_id,
+                                    "post_id": post["post_id"],
+                                    "status": "pending",
+                                    "created_at": datetime.now(timezone.utc).isoformat(),
+                                    "current": {
+                                        "text": post["text"],
+                                        "due_at": post.get("due_at", ""),
+                                        "seo_score": sc,
+                                        "issues": issues,
+                                    },
+                                    "proposed": prop.model_dump(),
+                                }
+                                proposals.append(rec)
+                                created.append(rec)
+                                existing_post_ids.add(post["post_id"])
+                                ch_created += 1
+                                # Salva stato prima della notifica per evitare perdite su errore rete.
+                                save_json(PROPOSALS_FILE, proposals)
+                                send_telegram_card(rec)
+                            except Exception as e:
+                                print(f"[!] Errore proposta scheduled {post['post_id']}: {e}")
+        except workflow_handoff.TimeBudgetExceeded as exc:
+            paused_exc = exc
+
     save_json(PROPOSALS_FILE, proposals)
     _UT.log_and_persist()
+    if paused_exc is not None:
+        next_hop = hop + 1
+        if next_hop <= max_hops:
+            workflow_handoff.write_github_handoff_outputs(
+                needs_continue=True,
+                next_hop=next_hop,
+                phase=paused_exc.phase,
+            )
+            _post_tg_summary(
+                f"⏳ <b>Social Audit in pausa al limite tempo</b> (hop {hop}/{max_hops}, "
+                f"fase <code>{html.escape(paused_exc.phase)}</code>).\n"
+                f"Avvio automaticamente la continuazione (hop {next_hop}/{max_hops})..."
+            )
+        else:
+            workflow_handoff.write_github_handoff_outputs(
+                needs_continue=False,
+                next_hop=0,
+                phase=paused_exc.phase,
+            )
+            _post_tg_summary(
+                f"⚠️ <b>Social Audit fermato al limite massimo continuazioni</b> ({max_hops} hop)."
+            )
+        return
+    workflow_handoff.write_github_handoff_outputs(needs_continue=False, next_hop=0)
     print(f"[SocialAudit] Completato: generate {len(created)} modifiche automatiche in coda.")
     total_verified = sum(
         1 for item in proposals

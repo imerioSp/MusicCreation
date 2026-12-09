@@ -4,7 +4,7 @@ Utility riutilizzabile (0 token AI) per continuità automatica tra run GitHub Ac
 - Hard safety net via SIGALRM (su POSIX) per interrompere anche singole chiamate lente
   prima del `timeout-minutes` di GitHub Actions.
 - Persistenza atomica di checkpoint JSON con scadenza automatica (TTL).
-- Scrittura di `needs_continue` e `next_hop` in `GITHUB_OUTPUT` con cap anti-loop.
+- Scrittura di `needs_continue`, `next_hop` e `extra_outputs` in `GITHUB_OUTPUT` con cap anti-loop.
 """
 from __future__ import annotations
 
@@ -149,6 +149,7 @@ def write_github_handoff_outputs(
     needs_continue: bool,
     next_hop: int = 0,
     phase: str = "",
+    extra_outputs: dict[str, Any] | None = None,
     output_path: str | None = None,
 ) -> None:
     """Scrive gli output per GitHub Actions (`GITHUB_OUTPUT`) in modo sicuro."""
@@ -161,6 +162,11 @@ def write_github_handoff_outputs(
         f"next_hop={int(next_hop)}\n",
         f"paused_phase={clean_phase}\n",
     ]
+    for k, v in (extra_outputs or {}).items():
+        clean_k = "".join(ch for ch in str(k) if ch.isalnum() or ch == "_")
+        clean_v = " ".join(str(v).split())[:120]
+        if clean_k:
+            lines.append(f"{clean_k}={clean_v}\n")
     try:
         with open(target, "a", encoding="utf-8") as fh:
             fh.writelines(lines)

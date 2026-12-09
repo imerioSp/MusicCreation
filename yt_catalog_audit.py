@@ -24,6 +24,7 @@ import ai_config
 import prompt_registry
 import yt_analytics_client as ytac
 from core_utils import clip_text, normalize_language_code
+from scripts import workflow_handoff
 from usage_tracker import RunUsageTracker
 from yt_audit_common import (
     HISTORY_FILE,
@@ -1572,14 +1573,24 @@ def main():
             yt_services.get(ch_k), ch_k, ch_vids_all, proposals
         )
 
+    _hop = workflow_handoff.get_continuation_hop()
+    _max_hops = workflow_handoff.get_max_continuation_hops(default=4)
+    _is_testing = os.environ.get("TESTING", "").strip() == "1"
+    _env_bud = os.environ.get("YT_AUDIT_TIME_BUDGET_S", "").strip()
+    _env_max = os.environ.get("YT_AUDIT_MAX_PROPOSALS", "").strip()
     _audit_start_mono = time.monotonic()
-    _audit_budget_s = AUDIT_BUDGET_SECONDS
-    _audit_max_props = AUDIT_MAX_PROPOSALS
+    _audit_budget_s = int(_env_bud) if (_env_bud.isdigit() and not _is_testing) else AUDIT_BUDGET_SECONDS
+    _audit_max_props = int(_env_max) if (_env_max.isdigit() and not _is_testing) else AUDIT_MAX_PROPOSALS
+    _paused_for_time = False
+    _paused_phase = ""
 
     for ch, v in selected_videos:
         _audit_elapsed_s = time.monotonic() - _audit_start_mono
         if _audit_budget_reached(_audit_elapsed_s, _audit_state["saved"], _audit_budget_s, _audit_max_props):
             print(f"[Audit Budget] Limite raggiunto ({_audit_state['saved']}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
+            if _audit_elapsed_s >= _audit_budget_s and _audit_state["saved"] < _audit_max_props:
+                _paused_for_time = True
+                _paused_phase = f"video:{v.get('video_id', '')}"
             break
         try:
             _t_vid = time.monotonic()
@@ -1643,6 +1654,9 @@ def main():
         _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
     else:
         print("[Audit Budget] Budget residuo ridotto: salto _run_channel_meta_audit per chiudere in sicurezza.")
+        if not _paused_for_time and _audit_state["saved"] < _audit_max_props:
+            _paused_for_time = True
+            _paused_phase = "channel_meta_audit"
 
     if created:
         tg_post(
@@ -1674,6 +1688,51 @@ def main():
     save_json(HISTORY_FILE, history)
     save_json(PROMPTS_FILE, prompts_cfg)
     _UT.log_and_persist()
+
+    if _paused_for_time:
+        _next_hop = _hop + 1
+        _rem_props = max(1, _audit_max_props - _audit_state["saved"])
+        if _next_hop <= _max_hops:
+            workflow_handoff.write_github_handoff_outputs(
+                needs_continue=True,
+                next_hop=_next_hop,
+                phase=_paused_phase,
+                extra_outputs={"remaining_proposals": _rem_props},
+            )
+            tg_post(
+                "sendMessage",
+                payload={
+                    "chat_id": TELEGRAM_CHAT_ID,
+                    "text": (
+                        f"⏳ <b>Audit YouTube in pausa al limite tempo</b> (hop {_hop}/{_max_hops}, "
+                        f"salvate {len(created)} proposte).\n"
+                        f"Avvio automaticamente la continuazione (hop {_next_hop}/{_max_hops}, "
+                        f"fino a {_rem_props} proposte rimanenti)..."
+                    ),
+                    "parse_mode": "HTML",
+                },
+            )
+        else:
+            workflow_handoff.write_github_handoff_outputs(
+                needs_continue=False,
+                next_hop=0,
+                phase=_paused_phase,
+                extra_outputs={"remaining_proposals": 0},
+            )
+            tg_post(
+                "sendMessage",
+                payload={
+                    "chat_id": TELEGRAM_CHAT_ID,
+                    "text": f"⚠️ <b>Audit YouTube fermato al limite massimo continuazioni</b> ({_max_hops} hop).",
+                    "parse_mode": "HTML",
+                },
+            )
+    else:
+        workflow_handoff.write_github_handoff_outputs(
+            needs_continue=False,
+            next_hop=0,
+            extra_outputs={"remaining_proposals": 0},
+        )
 
 
 if __name__ == "__main__":

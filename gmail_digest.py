@@ -914,6 +914,11 @@ def _run_main():
             all_dk_releases = distrokid_releases.aggregate_distrokid_releases(distrokid_pool, used_promo_card_ids=used_promo_ids)
             if not all_dk_releases:
                 print("Nessuna uscita DistroKid rilevata negli ultimi 7 giorni.")
+                if checkpoint_active:
+                    workflow_handoff.clear_checkpoint(CHECKPOINT_FILE)
+                workflow_handoff.write_github_handoff_outputs(needs_continue=False, next_hop=0)
+                if hop > 0:
+                    send_telegram_html(f"✅ <b>Digest Gmail completato</b> (continuazione hop {hop}/{max_hops}).")
                 return
             dk_state_changed = False
 
@@ -936,6 +941,11 @@ def _run_main():
                 if dk_state_changed:
                     save_json(DISTROKID_PROCESSED_FILE, dk_state)
                 print("Nessuna uscita DistroKid attiva su Spotify negli ultimi 7 giorni.")
+                if checkpoint_active:
+                    workflow_handoff.clear_checkpoint(CHECKPOINT_FILE)
+                workflow_handoff.write_github_handoff_outputs(needs_continue=False, next_hop=0)
+                if hop > 0:
+                    send_telegram_html(f"✅ <b>Digest Gmail completato</b> (continuazione hop {hop}/{max_hops}).")
                 return
 
             # 4a. Step 1: Sync automatico link Spotify su YouTube
