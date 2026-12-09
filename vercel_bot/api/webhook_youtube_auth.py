@@ -1,10 +1,12 @@
-"""YouTube OAuth refresh-token web flow for Telegram /refreshtoken (Modalità B).
+"""YouTube & Gmail OAuth refresh-token web flow for Telegram /refreshtoken (Modalità B).
 
 Security:
-- state is HMAC-signed (YT_OAUTH_STATE_SECRET) with short TTL and channel bound.
+- state is HMAC-signed (YT_OAUTH_STATE_SECRET) with short TTL and target bound.
 - /yt-auth/start and the Telegram command are admin-only; callback validates state.
 - On callback, automatically syncs the new refresh token to GitHub Actions Secrets
-  and Vercel Environment Variables; never logs or sends the token to Telegram.
+  (and Vercel Environment Variables for YouTube targets); never logs or sends the token to Telegram.
+- For Gmail targets, verifies the real authorized Gmail address and refuses to overwrite
+  the secret if it does not match the requested mailbox.
 - Shows the raw token once ONLY as manual fallback if auto-sync is incomplete.
 """
 
@@ -32,7 +34,53 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.force-ssl",
     "https://www.googleapis.com/auth/yt-analytics.readonly",
 ]
+GMAIL_SCOPES = [
+    "https://www.googleapis.com/auth/gmail.modify",
+    "https://www.googleapis.com/auth/gmail.send",
+]
 ALLOWED_YT_CHANNELS = ("itphonk", "spim")
+
+GMAIL_TARGETS: dict[str, dict[str, str]] = {
+    "gmail_i1": {
+        "alias": "i1",
+        "email": "imerio91@gmail.com",
+        "secret": "GMAIL_REFRESH_IMERIO91",
+    },
+    "gmail_i2": {
+        "alias": "i2",
+        "email": "imerio.spagnuolo@gmail.com",
+        "secret": "GMAIL_REFRESH_SPAGNUOLO",
+    },
+    "gmail_sp": {
+        "alias": "sp",
+        "email": "spimaiproject@gmail.com",
+        "secret": "GMAIL_REFRESH_SPIM",
+    },
+    "gmail_ip": {
+        "alias": "ip",
+        "email": "itphonk0@gmail.com",
+        "secret": "GMAIL_REFRESH_ITPHONK",
+    },
+}
+
+_GMAIL_ALIAS_MAP: dict[str, str] = {
+    "i1": "gmail_i1",
+    "gmail_i1": "gmail_i1",
+    "imerio91": "gmail_i1",
+    "imerio91@gmail.com": "gmail_i1",
+    "i2": "gmail_i2",
+    "gmail_i2": "gmail_i2",
+    "spagnuolo": "gmail_i2",
+    "imerio.spagnuolo@gmail.com": "gmail_i2",
+    "sp": "gmail_sp",
+    "gmail_sp": "gmail_sp",
+    "spimaiproject": "gmail_sp",
+    "spimaiproject@gmail.com": "gmail_sp",
+    "ip": "gmail_ip",
+    "gmail_ip": "gmail_ip",
+    "itphonk0": "gmail_ip",
+    "itphonk0@gmail.com": "gmail_ip",
+}
 
 YT_STATE_TTL_SECONDS = 10 * 60
 YT_REDIRECT_URI_DEFAULT = "https://music-creation-psi.vercel.app/yt-auth/callback"
@@ -49,15 +97,39 @@ def _normalize_channel(value: str) -> str:
     return str(value or "").strip().lower()
 
 
+def normalize_oauth_target(value: str) -> str:
+    raw = _normalize_channel(value)
+    if raw in ALLOWED_YT_CHANNELS:
+        return raw
+    return _GMAIL_ALIAS_MAP.get(raw, raw)
+
+
 def is_allowed_channel(channel: str) -> bool:
     return _normalize_channel(channel) in ALLOWED_YT_CHANNELS
 
 
+def is_allowed_gmail_target(target: str) -> bool:
+    return normalize_oauth_target(target) in GMAIL_TARGETS
+
+
+def is_allowed_oauth_target(target: str) -> bool:
+    norm = normalize_oauth_target(target)
+    return norm in ALLOWED_YT_CHANNELS or norm in GMAIL_TARGETS
+
+
+def scopes_for_target(target: str) -> list[str]:
+    if is_allowed_gmail_target(target):
+        return list(GMAIL_SCOPES)
+    return list(SCOPES)
+
+
 def env_name_for_channel_refresh_token(channel: str) -> str:
-    ch = _normalize_channel(channel)
-    if ch not in ALLOWED_YT_CHANNELS:
-        raise ValueError(f"Canale non supportato: {channel!r}")
-    return f"YT_REFRESH_TOKEN_{ch.upper()}"
+    norm = normalize_oauth_target(channel)
+    if norm in ALLOWED_YT_CHANNELS:
+        return f"YT_REFRESH_TOKEN_{norm.upper()}"
+    if norm in GMAIL_TARGETS:
+        return GMAIL_TARGETS[norm]["secret"]
+    raise ValueError(f"Canale/account non supportato: {channel!r}")
 
 
 def build_web_client_config(client_id: str, client_secret: str, redirect_uri: str) -> dict:
@@ -108,6 +180,18 @@ def verify_channel_identity(creds) -> dict | None:
     }
 
 
+def verify_gmail_identity(creds) -> dict | None:
+    """Restituisce l'indirizzo email reale della casella Gmail autorizzata."""
+    from googleapiclient.discovery import build
+
+    service = build("gmail", "v1", credentials=creds, cache_discovery=False)
+    profile = service.users().getProfile(userId="me").execute()
+    email_addr = str((profile or {}).get("emailAddress") or "").strip().lower()
+    if not email_addr:
+        return None
+    return {"email": email_addr}
+
+
 def _b64url_encode(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
 
@@ -125,7 +209,13 @@ def _get_redirect_uri() -> str:
     return str(os.environ.get("YT_OAUTH_REDIRECT_URI") or YT_REDIRECT_URI_DEFAULT).strip()
 
 
-def _get_client_creds() -> tuple[str, str]:
+def _get_client_creds(target: str = "") -> tuple[str, str]:
+    if is_allowed_gmail_target(target):
+        g_id = str(os.environ.get("GMAIL_CLIENT_ID") or "").strip()
+        g_sec = str(os.environ.get("GMAIL_CLIENT_SECRET") or "").strip()
+        if g_id and g_sec:
+            return g_id, g_sec
+
     client_id = str(os.environ.get("YT_CLIENT_ID") or "").strip()
     client_secret = str(os.environ.get("YT_CLIENT_SECRET") or "").strip()
     if client_id and client_secret:
@@ -158,12 +248,12 @@ def sign_state(
 ) -> str:
     if not secret:
         raise ValueError("Missing state secret")
-    ch = _normalize_channel(channel)
-    if not is_allowed_channel(ch):
+    norm = normalize_oauth_target(channel)
+    if not is_allowed_oauth_target(norm):
         raise ValueError("Invalid channel")
     ts = int(time.time() if now is None else now)
     payload: dict[str, Any] = {
-        "c": ch,
+        "c": norm,
         "u": str(user_id or ""),
         "iat": ts,
         "exp": ts + int(ttl),
@@ -199,8 +289,8 @@ def verify_state(token: str, *, secret: str, now: int | None = None) -> dict[str
         raise ValueError("Malformed state payload") from exc
     if not isinstance(payload, dict):
         raise ValueError("Malformed state payload")
-    ch = _normalize_channel(payload.get("c") or "")
-    if not is_allowed_channel(ch):
+    norm = normalize_oauth_target(payload.get("c") or "")
+    if not is_allowed_oauth_target(norm):
         raise ValueError("Invalid channel")
     exp = int(payload.get("exp") or 0)
     iat = int(payload.get("iat") or 0)
@@ -211,7 +301,7 @@ def verify_state(token: str, *, secret: str, now: int | None = None) -> dict[str
         raise ValueError("Invalid state time")
     if exp - iat > YT_STATE_TTL_SECONDS + 60:
         raise ValueError("Invalid state ttl")
-    payload["c"] = ch
+    payload["c"] = norm
     return payload
 
 
@@ -310,7 +400,7 @@ def update_vercel_env_var(env_name: str, secret_value: str) -> tuple[bool, str]:
 
 
 def sync_refresh_token_targets(env_name: str, refresh_token: str) -> dict[str, dict[str, Any]]:
-    """Sincronizza automaticamente il refresh token su GitHub Actions Secrets e Vercel."""
+    """Sincronizza automaticamente il refresh token YouTube su GitHub Actions Secrets e Vercel."""
     gh_ok, gh_msg = update_github_actions_secret(env_name, refresh_token)
     vc_ok, vc_msg = update_vercel_env_var(env_name, refresh_token)
     return {
@@ -365,14 +455,22 @@ def _external_base_url() -> str:
 def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> None:
     wh = _wh()
     parts = str(text or "").strip().split()
-    if len(parts) != 2 or not is_allowed_channel(parts[1]):
+    arg = _normalize_channel(parts[1]) if len(parts) == 2 else ""
+
+    if len(parts) != 2 or (arg != "gmail" and not is_allowed_oauth_target(arg)):
         wh.tg_post("sendMessage", {
             "chat_id": chat_id,
-            "text": "Uso: /refreshtoken <itphonk|spim>\nGenera un link OAuth (solo admin) per rigenerare e sincronizzare automaticamente il refresh token YouTube su GitHub Actions e Vercel.",
+            "text": (
+                "Uso:\n"
+                "• YouTube: /refreshtoken <itphonk|spim>\n"
+                "• Gmail (tutte e 4): /refreshtoken gmail\n"
+                "• Gmail singola: /refreshtoken <i1|i2|sp|ip>\n"
+                "  (i1=imerio91, i2=imerio.spagnuolo, sp=spimaiproject, ip=itphonk0)\n\n"
+                "Genera link OAuth sicuri (solo admin, validi 10 min) con auto-sync su GitHub Actions Secrets (e Vercel per YouTube)."
+            ),
         })
         return
 
-    channel = _normalize_channel(parts[1])
     secret = _get_state_secret()
     if not secret:
         wh.tg_post("sendMessage", {
@@ -381,7 +479,39 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
         })
         return
 
-    client_id, client_secret = _get_client_creds()
+    base = _external_base_url()
+
+    # Scorciatoia: /refreshtoken gmail -> genera tutti e 4 i link OAuth Gmail in un solo messaggio
+    if arg == "gmail":
+        client_id, client_secret = _get_client_creds("gmail_i1")
+        if not client_id or not client_secret:
+            wh.tg_post("sendMessage", {
+                "chat_id": chat_id,
+                "text": "Configurazione mancante: credenziali OAuth Google (YT_CLIENT_ID/YT_CLIENT_SECRET) non disponibili.",
+            })
+            return
+        lines = [
+            "📬 <b>Rigenerazione 4 refresh token Gmail</b> (validi 10 minuti).",
+            "Apri ogni link (preferibilmente in incognito), conferma i permessi Gmail e il callback aggiornerà automaticamente il relativo <b>GitHub Actions Secret</b>:\n",
+        ]
+        for key, meta in GMAIL_TARGETS.items():
+            state = sign_state(key, str(user_id), secret=secret)
+            url = build_start_url(base, key, state)
+            lines.append(
+                f"• <b>{html.escape(meta['email'])}</b> (<code>{html.escape(meta['secret'])}</code>)\n"
+                f"  👉 <a href=\"{html.escape(url, quote=True)}\">Autorizza {html.escape(meta['alias'])}</a>"
+            )
+        lines.append("\n<i>I token non vengono mai inviati su Telegram né salvati in log.</i>")
+        wh.tg_post("sendMessage", {
+            "chat_id": chat_id,
+            "text": "\n".join(lines),
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        })
+        return
+
+    target = normalize_oauth_target(arg)
+    client_id, client_secret = _get_client_creds(target)
     if not client_id or not client_secret:
         wh.tg_post("sendMessage", {
             "chat_id": chat_id,
@@ -390,24 +520,37 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
         return
 
     try:
-        state = sign_state(channel, str(user_id), secret=secret)
+        state = sign_state(target, str(user_id), secret=secret)
     except Exception:
         wh.tg_post("sendMessage", {"chat_id": chat_id, "text": "Errore generazione link OAuth (state non valido)."})
         return
 
-    base = _external_base_url()
-    start_url = build_start_url(base, channel, state)
-    env_name = env_name_for_channel_refresh_token(channel)
-    wh.tg_post("sendMessage", {
-        "chat_id": chat_id,
-        "text": (
-            f"Rigenerazione refresh token YouTube per <b>{html.escape(channel)}</b>.\n"
+    start_url = build_start_url(base, target, state)
+    env_name = env_name_for_channel_refresh_token(target)
+
+    if is_allowed_gmail_target(target):
+        meta = GMAIL_TARGETS[target]
+        msg_text = (
+            f"📬 Rigenerazione refresh token Gmail per <b>{html.escape(meta['email'])}</b>.\n"
+            f"1) Apri il link (valido 10 minuti, preferibilmente in incognito).\n"
+            f"2) Completa il consenso Google scegliendo esattamente <b>{html.escape(meta['email'])}</b>.\n"
+            f"3) Il callback aggiornerà automaticamente <code>{html.escape(env_name)}</code> su GitHub Actions Secrets.\n"
+            f"4) Il token non viene mai inviato su Telegram.\n\n"
+            f"<a href=\"{html.escape(start_url, quote=True)}\">Apri consenso Google OAuth (Gmail)</a>"
+        )
+    else:
+        msg_text = (
+            f"Rigenerazione refresh token YouTube per <b>{html.escape(target)}</b>.\n"
             f"1) Apri il link (valido 10 minuti).\n"
-            f"2) Completa il consenso Google nel browser scegliendo il canale <b>{html.escape(channel)}</b>.\n"
+            f"2) Completa il consenso Google nel browser scegliendo il canale <b>{html.escape(target)}</b>.\n"
             f"3) Il callback aggiornerà automaticamente <code>{html.escape(env_name)}</code> su GitHub Actions Secrets e Vercel (con fallback manuale solo se manca una configurazione).\n"
             f"4) Il token non viene mai inviato su Telegram.\n\n"
             f"<a href=\"{html.escape(start_url, quote=True)}\">Apri consenso Google OAuth</a>"
-        ),
+        )
+
+    wh.tg_post("sendMessage", {
+        "chat_id": chat_id,
+        "text": msg_text,
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     })
@@ -415,7 +558,7 @@ def handle_refreshtoken_command(chat_id: int | str, text: str, user_id: str) -> 
 
 def yt_auth_start():
     wh = _wh()
-    channel = _normalize_channel(request.args.get("channel") or "")
+    target = normalize_oauth_target(request.args.get("channel") or "")
     state = str(request.args.get("state") or "").strip()
     secret = _get_state_secret()
     if not secret:
@@ -430,24 +573,28 @@ def yt_auth_start():
     if not wh._is_authorized(state_uid):
         return _html_page("Non autorizzato", '<p class="warn">Utente non autorizzato.</p>', status=403)
 
-    if channel != payload.get("c"):
-        return _html_page("Richiesta non valida", '<p class="warn">Canale non coerente con lo state.</p>', status=400)
+    if target != payload.get("c"):
+        return _html_page("Richiesta non valida", '<p class="warn">Canale/account non coerente con lo state.</p>', status=400)
 
-    client_id, client_secret = _get_client_creds()
+    client_id, client_secret = _get_client_creds(target)
     if not client_id or not client_secret:
-        return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth YouTube mancanti.</p>', status=500)
+        return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth Google mancanti.</p>', status=500)
 
     redirect_uri = _get_redirect_uri()
+    target_scopes = scopes_for_target(target)
     try:
-        flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=SCOPES)
+        flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=target_scopes)
         code_verifier = str(getattr(flow, "code_verifier", None) or "").strip() or secrets.token_urlsafe(48)
         flow.code_verifier = code_verifier
-        state_with_cv = sign_state(channel, state_uid, secret=secret, code_verifier=code_verifier)
-        auth_url, _ = flow.authorization_url(
-            access_type="offline",
-            prompt="consent",
-            state=state_with_cv,
-        )
+        state_with_cv = sign_state(target, state_uid, secret=secret, code_verifier=code_verifier)
+        auth_kwargs: dict[str, Any] = {
+            "access_type": "offline",
+            "prompt": "consent",
+            "state": state_with_cv,
+        }
+        if is_allowed_gmail_target(target):
+            auth_kwargs["login_hint"] = GMAIL_TARGETS[target]["email"]
+        auth_url, _ = flow.authorization_url(**auth_kwargs)
     except Exception as e:
         print(f"[yt_auth_start] oauth_flow_error type={type(e).__name__} code={getattr(e, 'error', '')}")
         return _html_page("Errore OAuth", '<p class="warn">Impossibile avviare il flusso OAuth. Controlla la configurazione.</p>', status=500)
@@ -479,9 +626,9 @@ def yt_auth_callback():
     if not wh._is_authorized(state_uid):
         return _html_page("Non autorizzato", '<p class="warn">Utente non autorizzato.</p>', status=403)
 
-    channel = _normalize_channel(payload.get("c") or "")
-    if not is_allowed_channel(channel):
-        return _html_page("Richiesta non valida", '<p class="warn">Canale non valido.</p>', status=400)
+    target = normalize_oauth_target(payload.get("c") or "")
+    if not is_allowed_oauth_target(target):
+        return _html_page("Richiesta non valida", '<p class="warn">Canale/account non valido.</p>', status=400)
 
     err = str(request.args.get("error") or "").strip()
     if err:
@@ -497,14 +644,15 @@ def yt_auth_callback():
     if not code:
         return _html_page("Richiesta non valida", '<p class="warn">Parametro code mancante.</p>', status=400)
 
-    client_id, client_secret = _get_client_creds()
+    client_id, client_secret = _get_client_creds(target)
     if not client_id or not client_secret:
-        return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth YouTube mancanti.</p>', status=500)
+        return _html_page("Configurazione mancante", '<p class="warn">Credenziali OAuth Google mancanti.</p>', status=500)
 
     redirect_uri = _get_redirect_uri()
+    target_scopes = scopes_for_target(target)
     try:
         os.environ["OAUTHLIB_RELAX_TOKEN_SCOPE"] = "1"
-        flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=SCOPES)
+        flow = build_google_oauth_flow(client_id, client_secret, redirect_uri, state=state, scopes=target_scopes)
         code_verifier = str(payload.get("cv") or "").strip()
         if code_verifier:
             flow.code_verifier = code_verifier
@@ -524,13 +672,72 @@ def yt_auth_callback():
             status=400,
         )
 
+    env_name = env_name_for_channel_refresh_token(target)
+
+    # --- RAMO GMAIL: verifica esatta casella + sync su GitHub Actions Secrets ---
+    if is_allowed_gmail_target(target):
+        meta = GMAIL_TARGETS[target]
+        expected_email = meta["email"].lower()
+        gmail_info = None
+        try:
+            gmail_info = verify_gmail_identity(flow.credentials)
+        except Exception:
+            gmail_info = None
+
+        authorized_email = str((gmail_info or {}).get("email") or "").strip().lower()
+        if authorized_email and authorized_email != expected_email:
+            return _html_page(
+                "Account Google errato",
+                f'<p class="warn">Hai autorizzato <code>{html.escape(authorized_email)}</code> invece di '
+                f'<code>{html.escape(expected_email)}</code>.</p>'
+                f'<p>Per sicurezza il secret <code>{html.escape(env_name)}</code> <b>NON è stato sovrascritto</b>. '
+                "Apri un nuovo link in incognito e seleziona l'account corretto.</p>",
+                status=400,
+            )
+
+        if authorized_email:
+            verified_html = f'<p class="ok">Casella Gmail verificata: <b>{html.escape(authorized_email)}</b></p>'
+        else:
+            verified_html = (
+                '<p class="warn">Verifica profilo Gmail non disponibile (rete/quota). '
+                f"Controlla di aver autorizzato esattamente <b>{html.escape(expected_email)}</b>.</p>"
+            )
+
+        gh_ok, gh_msg = update_github_actions_secret(env_name, refresh_token)
+        gh_cls = "ok" if gh_ok else "warn"
+        gh_icon = "✅" if gh_ok else "⚠️"
+        sync_html = (
+            f'<ul><li class="{gh_cls}">{gh_icon} <b>GitHub Actions Secrets</b> '
+            f'(<code>{html.escape(env_name)}</code>): {html.escape(str(gh_msg))}</li></ul>'
+        )
+
+        if gh_ok:
+            fallback_html = (
+                '<p class="ok">Sincronizzazione automatica completata su GitHub Actions Secrets: '
+                "non è necessario copiare manualmente il token. Puoi chiudere questa pagina.</p>"
+            )
+        else:
+            fallback_html = f"""
+            <p class="warn">Fallback manuale: copia questo refresh token nei GitHub Actions Secrets come <code>{html.escape(env_name)}</code>, poi chiudi la pagina.</p>
+            <p class="warn">Non incollare il token in chat, issue, log o documenti. Questa pagina lo mostra una sola volta.</p>
+            <pre>{html.escape(refresh_token)}</pre>
+            """
+
+        body = f"""
+        {verified_html}
+        <p>Casella richiesta: <b>{html.escape(expected_email)}</b></p>
+        {sync_html}
+        {fallback_html}
+        """
+        return _html_page("Refresh token Gmail aggiornato", body, status=200)
+
+    # --- RAMO YOUTUBE: verifica canale + sync su GitHub Actions Secrets e Vercel ---
     channel_info = None
     try:
         channel_info = verify_channel_identity(flow.credentials)
     except Exception:
         channel_info = None
 
-    env_name = env_name_for_channel_refresh_token(channel)
     sync_res = sync_refresh_token_targets(env_name, refresh_token)
     gh_ok = bool(sync_res["github"]["ok"])
     vc_ok = bool(sync_res["vercel"]["ok"])
@@ -572,7 +779,7 @@ def yt_auth_callback():
 
     body = f"""
     {verified_html}
-    <p>Canale richiesto: <b>{html.escape(channel)}</b></p>
+    <p>Canale richiesto: <b>{html.escape(target)}</b></p>
     {sync_html}
     {fallback_html}
     """
