@@ -1,39 +1,39 @@
 {
   "initialized": true,
-  "last_reviewed_sha": "fddcf4d0c258ad6e4c95de66ad4ebd320449fc1f",
-  "last_review_at": "2026-12-05T12:46:33.980138+00:00",
+  "last_reviewed_sha": "58983d884df5069ba8887267b0a531155678964d",
+  "last_review_at": "2026-12-09T07:14:26.914432+00:00",
   "last_mode": "all",
   "model_used": "gemini-api/gemini-3.8-flash",
-  "total_reviews": 23,
+  "total_reviews": 24,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 26,
-      "successes": 26,
+      "runs": 29,
+      "successes": 29,
       "failures": 0,
       "tests_passed": 25,
-      "avg_duration_s": 14.1,
-      "last_used_at": "2026-12-08T16:42:22.833591+00:00",
-      "last_error_at": "2026-12-06T02:11:07.051223+00:00",
-      "last_error": "conflict markers in ['tests/test_youtube_auth.py', 'youtube_auth.py']"
+      "avg_duration_s": 14.4,
+      "last_used_at": "2026-12-09T07:21:10.814034+00:00",
+      "last_error_at": "2026-12-09T07:21:10.814034+00:00",
+      "last_error": "auto-apply recommended tests failed"
     },
     "opencode-go/glm-5.3-flash": {
-      "runs": 10,
+      "runs": 12,
       "successes": 0,
-      "failures": 10,
+      "failures": 12,
       "tests_passed": 0,
       "avg_duration_s": 60.1,
-      "last_used_at": "2026-12-05T12:50:55.491297+00:00",
-      "last_error_at": "2026-12-05T12:50:55.491297+00:00",
+      "last_used_at": "2026-12-09T07:18:17.341949+00:00",
+      "last_error_at": "2026-12-09T07:18:17.341949+00:00",
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
     },
     "opencode/beam-free": {
-      "runs": 4,
+      "runs": 7,
       "successes": 1,
-      "failures": 3,
+      "failures": 6,
       "tests_passed": 1,
-      "avg_duration_s": 59.0,
-      "last_used_at": "2026-12-07T02:20:42.771121+00:00",
-      "last_error_at": "2026-12-07T02:20:42.771121+00:00",
+      "avg_duration_s": 34.2,
+      "last_used_at": "2026-12-09T07:17:16.083181+00:00",
+      "last_error_at": "2026-12-09T07:17:16.083181+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/big-pickle": {
@@ -57,13 +57,13 @@
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/flint-40b-free": {
-      "runs": 5,
+      "runs": 6,
       "successes": 0,
-      "failures": 5,
+      "failures": 6,
       "tests_passed": 0,
       "avg_duration_s": 60.0,
-      "last_used_at": "2026-12-07T07:13:23.426517+00:00",
-      "last_error_at": "2026-12-07T07:13:23.426517+00:00",
+      "last_used_at": "2026-12-09T07:11:41.496948+00:00",
+      "last_error_at": "2026-12-09T07:11:41.496948+00:00",
       "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
@@ -107,13 +107,13 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/longcat-2.5-free": {
-      "runs": 3,
+      "runs": 6,
       "successes": 0,
-      "failures": 3,
+      "failures": 6,
       "tests_passed": 0,
       "avg_duration_s": 1.3,
-      "last_used_at": "2026-12-07T02:20:43.952035+00:00",
-      "last_error_at": "2026-12-07T02:20:43.952035+00:00",
+      "last_used_at": "2026-12-09T07:17:17.306379+00:00",
+      "last_error_at": "2026-12-09T07:17:17.306379+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/mimo-v2.6-flash-free": {
@@ -247,7 +247,7 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     }
   },
-  "last_selection_reason": "priorità OpenCode free | score 90.22 (storico 39/45 ok)",
+  "last_selection_reason": "priorità OpenCode free | score 38.17 (storico 1/4 ok)",
   "last_conflict_check_at": "2026-12-08T16:43:21.020362+00:00",
   "last_pr_watch_at": "2026-12-07T13:07:51.505502+00:00"
 }
