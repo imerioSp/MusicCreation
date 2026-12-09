@@ -1,9 +1,10 @@
 """
 Utility riutilizzabile (0 token AI) per continuità automatica tra run GitHub Actions:
 - Soft time budget controllato tra fasi/iterazioni (`budget.check("fase")`).
-- Hard safety net via SIGALRM (su POSIX) prima del `timeout-minutes` di GitHub Actions.
+- Hard safety net via SIGALRM (su POSIX) per interrompere anche singole chiamate lente
+  prima del `timeout-minutes` di GitHub Actions.
 - Persistenza atomica di checkpoint JSON con scadenza automatica (TTL).
-- Scrittura di `needs_continue`, `next_hop` e `extra_outputs` in `GITHUB_OUTPUT`.
+- Scrittura di `needs_continue`, `next_hop` e `extra_outputs` in `GITHUB_OUTPUT` con cap anti-loop.
 """
 from __future__ import annotations
 

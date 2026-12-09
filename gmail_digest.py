@@ -633,6 +633,7 @@ def _run_main():
 
     with workflow_handoff.BudgetGuard(soft_budget_s=soft_budget_s, hard_budget_s=hard_budget_s) as budget:
         try:
+            # 0. Leggi prima le email delle ultime 24h (con ripresa per casella)
             for acc, token in ACCOUNTS:
                 if acc in fetched_accounts:
                     continue
@@ -674,6 +675,7 @@ def _run_main():
                 send_telegram_html("\n".join(lines))
                 raise SystemExit(1)
 
+            # 0b. Marca come lette le vecchie email non lette (>7gg), riprendibile per casella
             for acc, token in ACCOUNTS:
                 if acc in auto_read_done_accounts:
                     continue
@@ -699,6 +701,7 @@ def _run_main():
             pending_unsubs = load_json(PENDING_UNSUBS_FILE, [])
             unsub_candidates = collect_unsubscribe_candidates(all_emails, pending_unsubs)
 
+            # 1. Resoconto principale + selezione disiscrizioni (eseguito una sola volta)
             if not cp.get("digest_sent"):
                 budget.check("digest_triage")
                 print(f"[Digest] Fase 1 — Triage AI su {len(all_emails)} email non lette...", flush=True)
@@ -750,6 +753,7 @@ def _run_main():
                 digest_data = digest_data or {"digest_html": "", "billing_items": [], "recommended_unsubscribes": []}
                 billing_items = digest_data.get("billing_items", [])
 
+            # 2. Confronto prezzi + Scadenzario abbonamenti
             if not cp.get("billing_done"):
                 budget.check("billing")
                 print(f"[Digest] Fase 2 — Billing/PDF ({len(billing_items)} voci)...", flush=True)
@@ -789,6 +793,7 @@ def _run_main():
                     _sync_cp("billing_done")
                     budget.check("after_billing")
 
+            # 3. Proposte di disiscrizione
             if not cp.get("unsub_done"):
                 budget.check("unsubscribes")
                 # 3. Proposte di disiscrizione con consenso su Telegram
@@ -846,6 +851,7 @@ def _run_main():
                     _sync_cp("unsub_done")
                     budget.check("after_unsubscribes")
 
+            # 3b. CRM Curatori
             curators_history = load_json(CURATORS_HISTORY_FILE, [])
             pending_emails = load_json(PENDING_EMAILS_FILE, [])
             if not cp.get("crm_done"):
@@ -873,6 +879,7 @@ def _run_main():
                     _sync_cp("crm_done")
                     budget.check("after_crm")
 
+            # 4. DistroKid Multi-Store, YouTube sync, Buffer e Curatori
             budget.check("distrokid")
             print("[Digest] Fase 4 — Scansione DistroKid (7gg), YouTube sync, Buffer e Curatori...", flush=True)
             # 4. DistroKid Multi-Store & Multi-Traccia (finestra 7gg, stato granulare per step)
@@ -907,6 +914,11 @@ def _run_main():
             all_dk_releases = distrokid_releases.aggregate_distrokid_releases(distrokid_pool, used_promo_card_ids=used_promo_ids)
             if not all_dk_releases:
                 print("Nessuna uscita DistroKid rilevata negli ultimi 7 giorni.")
+                if checkpoint_active:
+                    workflow_handoff.clear_checkpoint(CHECKPOINT_FILE)
+                workflow_handoff.write_github_handoff_outputs(needs_continue=False, next_hop=0)
+                if hop > 0:
+                    send_telegram_html(f"✅ <b>Digest Gmail completato</b> (continuazione hop {hop}/{max_hops}).")
                 return
             dk_state_changed = False
 
@@ -929,6 +941,11 @@ def _run_main():
                 if dk_state_changed:
                     save_json(DISTROKID_PROCESSED_FILE, dk_state)
                 print("Nessuna uscita DistroKid attiva su Spotify negli ultimi 7 giorni.")
+                if checkpoint_active:
+                    workflow_handoff.clear_checkpoint(CHECKPOINT_FILE)
+                workflow_handoff.write_github_handoff_outputs(needs_continue=False, next_hop=0)
+                if hop > 0:
+                    send_telegram_html(f"✅ <b>Digest Gmail completato</b> (continuazione hop {hop}/{max_hops}).")
                 return
 
             # 4a. Step 1: Sync automatico link Spotify su YouTube
