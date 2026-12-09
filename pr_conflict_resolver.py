@@ -133,7 +133,12 @@ def select_conflict_models_runtime(
             return 2
 
         def _prov_rank(mid: str) -> int:
-            return 0 if mid.lower().startswith("opencode/") else 1
+            low = mid.lower()
+            if low.startswith("meta/"):
+                return 0
+            if low.startswith("opencode/"):
+                return 1
+            return 2
 
         models = sorted(models, key=lambda m: (_prov_rank(m), _conflict_affinity(m), models.index(m)))
 
