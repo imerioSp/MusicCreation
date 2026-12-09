@@ -4,6 +4,8 @@ import email.utils
 import html
 import json
 import os
+import socket
+import sys
 import time
 import requests
 import ai_config
@@ -555,10 +557,29 @@ def run_subprompt_3_curators(release, excluded_emails):
 
     return _call_with_retry(_call)
 
+def _configure_runtime_io_and_timeout() -> float | None:
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(line_buffering=True)
+    except Exception:
+        pass
+    prev_timeout = socket.getdefaulttimeout()
+    if os.environ.get("TESTING", "").strip() != "1":
+        try:
+            sec = max(5.0, float(os.environ.get("GMAIL_HTTP_TIMEOUT_SEC", "30")))
+        except (TypeError, ValueError):
+            sec = 30.0
+        socket.setdefaulttimeout(sec)
+    return prev_timeout
+
+
 def main():
+    prev_timeout = _configure_runtime_io_and_timeout()
     try:
         return _run_main()
     finally:
+        if os.environ.get("TESTING", "").strip() != "1":
+            socket.setdefaulttimeout(prev_timeout)
         _USAGE.log_and_persist()
 
 
@@ -615,6 +636,7 @@ def _run_main():
     pending_unsubs = load_json(PENDING_UNSUBS_FILE, [])
     unsub_candidates = collect_unsubscribe_candidates(all_emails, pending_unsubs)
 
+    print(f"[Digest] Fase 1 — Triage AI su {len(all_emails)} email non lette...", flush=True)
     # 1. Resoconto principale + selezione disiscrizioni
     if all_emails:
         digest_data = run_subprompt_1_digest(all_emails, unsub_candidates)
@@ -656,6 +678,7 @@ def _run_main():
     if all_emails:
         send_mark_read_buttons(all_emails)
 
+    print(f"[Digest] Fase 2 — Billing/PDF ({len(digest_data.get('billing_items', []))} voci)...", flush=True)
     # 2. Confronto prezzi (solo se ci sono bollette/abbonamenti)
     billing_items = digest_data.get("billing_items", [])
     if billing_items:
