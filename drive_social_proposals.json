@@ -712,7 +712,7 @@
     "youtube_video_remote_path": "",
     "youtube_video_drive_id": "",
     "is_translation": false,
-    "status": "pending",
+    "status": "applied",
     "eligible_platforms": [
       "youtube_short"
     ],
@@ -720,7 +720,11 @@
     "suggested_social_label": "Mer 09/12 19:00 CET",
     "suggested_yt_at": "2026-12-09T18:00:00Z",
     "suggested_yt_label": "Mer 09/12 19:00 CET",
-    "created_at": "2026-12-09T12:34:40.821604+00:00"
+    "created_at": "2026-12-09T12:34:40.821604+00:00",
+    "applied_at": "2026-12-09T12:42:53.911346+00:00",
+    "last_outcomes": {
+      "youtube_short": "OK (https://youtube.com/shorts/PLBhfyRIGSM • Mer 09/12 19:00 CET)"
+    }
   },
   {
     "id": "ds7ef6f1fbf8",
