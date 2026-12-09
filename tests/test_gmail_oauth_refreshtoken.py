@@ -20,6 +20,21 @@ from api import webhook_youtube_auth as yta
 class TestGmailOAuthRefreshToken(unittest.TestCase):
     def setUp(self):
         self.client = wh.app.test_client()
+        env_patch = patch.dict(
+            "os.environ",
+            {
+                "YT_OAUTH_STATE_SECRET": "test-state-secret",
+                "YT_CLIENT_ID": "cid",
+                "YT_CLIENT_SECRET": "csec",
+                "GMAIL_CLIENT_ID": "",
+                "GMAIL_CLIENT_SECRET": "",
+                "YT_OAUTH_REDIRECT_URI": "https://music-creation-psi.vercel.app/yt-auth/callback",
+                "YT_OAUTH_BASE_URL": "https://music-creation-psi.vercel.app",
+            },
+            clear=False,
+        )
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
 
     @patch("api.webhook.tg_post")
     def test_refreshtoken_gmail_shortcut_sends_all_four_links(self, mock_tg):
@@ -70,7 +85,14 @@ class TestGmailOAuthRefreshToken(unittest.TestCase):
 
         self.assertEqual(resp.status_code, 200)
         body = resp.get_data(as_text=True)
-        m_gh.assert_called_once_with("GMAIL_REFRESH_SPIM", "GMAIL_RT_SPIM_SECRET")
+        self.assertEqual(
+            [c.args for c in m_gh.call_args_list],
+            [
+                ("GMAIL_REFRESH_SPIM", "GMAIL_RT_SPIM_SECRET"),
+                ("YT_CLIENT_ID", "cid"),
+                ("YT_CLIENT_SECRET", "csec"),
+            ],
+        )
         m_vc.assert_not_called()
         self.assertIn("Sincronizzazione automatica completata", body)
         self.assertNotIn("GMAIL_RT_SPIM_SECRET", body)
@@ -91,6 +113,29 @@ class TestGmailOAuthRefreshToken(unittest.TestCase):
         self.assertIn("Account Google errato", body)
         self.assertIn("NON è stato sovrascritto", body)
         self.assertNotIn("WRONG_ACC_TOKEN", body)
+
+    @patch("api.webhook.tg_post")
+    def test_refreshtoken_sync_pushes_oauth_client_to_github_without_leaking_secrets(self, mock_tg):
+        update = {
+            "message": {
+                "from": {"id": 42},
+                "chat": {"id": 10},
+                "text": "/refreshtoken sync",
+            }
+        }
+        with patch("api.webhook_youtube_auth.update_github_actions_secret", return_value=(True, "Aggiornato su GitHub Actions Secrets")) as m_gh:
+            resp = self.client.post("/api/webhook", json=update)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            [c.args for c in m_gh.call_args_list],
+            [("YT_CLIENT_ID", "cid"), ("YT_CLIENT_SECRET", "csec")],
+        )
+        msgs = [c.args[1]["text"] for c in mock_tg.call_args_list if c.args and c.args[0] == "sendMessage"]
+        joined = "\n".join(msgs)
+        self.assertIn("YT_CLIENT_ID", joined)
+        self.assertIn("YT_CLIENT_SECRET", joined)
+        self.assertNotIn("csec", joined)
 
 
 if __name__ == "__main__":
