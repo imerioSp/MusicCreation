@@ -28,6 +28,10 @@ jobs:
       - name: Run YouTube Playlist Audit
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
+          META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
+          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
+          META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}

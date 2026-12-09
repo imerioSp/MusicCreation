@@ -16,6 +16,8 @@ DEFAULT_RATES_PER_1M = {
     "gemini-3.1-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
     "gemini-3.1-flash-lite-image": {"in": 0.10, "out": 0.40, "cached": 0.025},
     "lyria-3.5": {"in": 0.0, "out": 0.0, "cached": 0.0},
+    "muse-ember-1.1": {"in": 0.07, "out": 0.35, "cached": 0.002},
+    "meta/muse-ember-1.1": {"in": 0.07, "out": 0.35, "cached": 0.002},
 }
 
 

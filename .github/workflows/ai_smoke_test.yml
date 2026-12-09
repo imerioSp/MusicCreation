@@ -1,0 +1,37 @@
+name: AI Live Smoke Test (Meta Muse / Free)
+
+on:
+  workflow_dispatch:
+    inputs:
+      use_meta_muse:
+        description: "Usa Meta Muse Ember 1.1 (1) o switcha ai modelli free (0). Vuoto = vars.AI_TEST_USE_META_MUSE"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wf-ai-smoke-test
+  cancel-in-progress: true
+
+jobs:
+  ai_smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install --disable-pip-version-check -r requirements-core.txt
+      - name: Run AI Smoke Test
+        env:
+          AI_TEST_USE_META_MUSE: ${{ github.event.inputs.use_meta_muse != '' && github.event.inputs.use_meta_muse || vars.AI_TEST_USE_META_MUSE || '0' }}
+          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
+          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: python -u scripts/ai_smoke_test.py

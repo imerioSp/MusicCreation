@@ -31,4 +31,8 @@ jobs:
           TESTING: "1"
           OPENCODE_LLM_ROUTER: "0"
           GOOGLE_API_KEY: "test-key-no-ai-calls"
+          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
+          META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
+          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
+          META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
         run: python -m unittest discover -s tests -v

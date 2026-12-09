@@ -504,6 +504,82 @@ def build_repo_structure_report(root_dir: str | Path = ".", max_items: int = 12)
 
 
 
+
+def get_meta_muse_cli_model() -> str:
+    """Restituisce `meta/<modello>` per OpenCode CLI quando META_MUSE_ENABLED=1 e la chiave è configurata."""
+    fn_en = getattr(free_ai_router, "is_meta_muse_enabled", None)
+    if callable(fn_en):
+        if not fn_en():
+            return ""
+        raw_model = free_ai_router.get_meta_muse_model()
+    else:
+        flag = os.environ.get("META_MUSE_ENABLED", "0").strip().lower()
+        key = (
+            os.environ.get("META_MUSE_API_KEY", "").strip()
+            or os.environ.get("META_API_KEY", "").strip()
+            or os.environ.get("MODEL_API_KEY", "").strip()
+        )
+        if flag not in ("1", "true", "yes", "on") or not key or key == "test-key-no-ai-calls":
+            return ""
+        raw_model = os.environ.get("META_MUSE_MODEL", "muse-ember-1.1").strip() or "muse-ember-1.1"
+    clean = raw_model.split("/", 1)[1] if raw_model.startswith("meta/") else raw_model
+    return f"meta/{clean}"
+
+
+def _build_opencode_meta_env(base_env: dict[str, str], model_id: str) -> dict[str, str]:
+    """Prepara env + OPENCODE_CONFIG_CONTENT per usare Meta Model API via @ai-sdk/openai-compatible."""
+    env = dict(base_env)
+    fn_key = getattr(free_ai_router, "get_meta_muse_api_key", None)
+    api_key = fn_key() if callable(fn_key) else (
+        os.environ.get("META_MUSE_API_KEY", "").strip()
+        or os.environ.get("META_API_KEY", "").strip()
+        or os.environ.get("MODEL_API_KEY", "").strip()
+    )
+    fn_url = getattr(free_ai_router, "get_meta_muse_base_url", None)
+    base_url = fn_url() if callable(fn_url) else (
+        os.environ.get("META_MUSE_BASE_URL", "https://api.meta.ai/v1").strip().rstrip("/")
+        or "https://api.meta.ai/v1"
+    )
+    raw_model = model_id.split("/", 1)[1] if model_id.startswith("meta/") else model_id
+
+    env["META_MUSE_API_KEY"] = api_key
+
+    cfg: dict = {}
+    cfg_path = Path("opencode.json")
+    if cfg_path.is_file():
+        try:
+            loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                cfg = loaded
+        except Exception:
+            cfg = {}
+
+    providers = cfg.get("provider")
+    if not isinstance(providers, dict):
+        providers = {}
+        cfg["provider"] = providers
+
+    providers["meta"] = {
+        "npm": "@ai-sdk/openai-compatible",
+        "name": "Meta Muse AI",
+        "options": {
+            "baseURL": base_url,
+            "apiKey": "{env:META_MUSE_API_KEY}",
+        },
+        "models": {
+            raw_model: {
+                "name": raw_model,
+                "limit": {
+                    "context": 524288,
+                    "output": 65536,
+                },
+            }
+        },
+    }
+    env["OPENCODE_CONFIG_CONTENT"] = json.dumps(cfg, ensure_ascii=False)
+    return env
+
+
 def select_best_models_runtime(
     available_models: list[str] | None = None,
     *,
@@ -564,9 +640,13 @@ def select_best_models_runtime(
     ordered = [c["model"] for c in prioritized]
     reason = ""
 
+    meta_model = get_meta_muse_cli_model()
     if explicit:
         ordered = [explicit] + [m for m in ordered if m != explicit]
         reason = "override manuale OPENCODE_MODEL"
+    elif meta_model:
+        ordered = [meta_model] + [m for m in ordered if m != meta_model]
+        reason = f"priorità Meta Muse AI ({meta_model})" + (f" | fallback {ordered[1]}" if len(ordered) > 1 else "")
     elif prioritized:
         top = prioritized[0]
         prov_lbl = "priorità OpenCode free" if top["model"].startswith("opencode/") else "fallback OpenRouter free"
@@ -629,7 +709,9 @@ def record_model_outcome(
             rec["last_error"] = str(error_msg)[:140]
 
     _m_str = str(model_id or '')
-    if _m_str.startswith(('google/', 'gemini-api/', 'gemini/')):
+    if _m_str.startswith('meta/'):
+        _prov = 'meta_muse'
+    elif _m_str.startswith(('google/', 'gemini-api/', 'gemini/')):
         _prov = 'gemini'
     elif _m_str.startswith('opencode-go/'):
         _prov = 'opencode_go'
@@ -870,6 +952,9 @@ def run_opencode_with_fallback(
         for m in (models or [])
         if "gemini" not in str(m).lower() and not str(m).lower().startswith("google/")
     ]
+    meta_cli_model = get_meta_muse_cli_model()
+    if meta_cli_model and not os.environ.get("OPENCODE_MODEL", "").strip() and meta_cli_model not in candidate_chain:
+        candidate_chain.insert(0, meta_cli_model)
     if (
         os.environ.get("TESTING", "").strip() != "1"
         or os.environ.get("OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST") == "1"
@@ -910,10 +995,11 @@ def run_opencode_with_fallback(
                 print(f"[warn][opencode_reviewer] {type(exc).__name__}: {str(exc)[:120]}")
         t0 = time.monotonic()
         try:
+            call_env = _build_opencode_meta_env(env, model) if model.startswith("meta/") else env
             proc = _run_cmd(
                 [opencode_bin, "run", "-m", model, adapted_prompt],
                 timeout=call_timeout,
-                env=env,
+                env=call_env,
             )
             dur = round(time.monotonic() - t0, 1)
             if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or (proc.stdout or "").strip()):
@@ -966,6 +1052,8 @@ def run_unit_tests_gate() -> tuple[bool, str]:
     safe_env["GEMINI_API_KEY"] = ""
     safe_env["OPENROUTER_API_KEY"] = ""
     safe_env["OPENCODE_API_KEY"] = ""
+    safe_env["META_MUSE_ENABLED"] = "0"
+    safe_env["META_MUSE_API_KEY"] = ""
     proc = _run_cmd(["python3", "-m", "unittest", "discover", "-s", "tests"], timeout=180, env=safe_env)
     out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     return proc.returncode == 0, out[-1800:]

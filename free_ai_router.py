@@ -17,6 +17,55 @@ import prompt_adapter
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENCODE_ZEN_BASE_URL = "https://opencode.ai/zen/v1"
 OPENCODE_GO_BASE_URL = "https://opencode.ai/zen/go/v1"
+META_MUSE_BASE_URL = "https://api.meta.ai/v1"
+META_MUSE_DEFAULT_MODEL = "muse-ember-1.1"
+META_MUSE_DEFAULT_IMAGE_MODEL = "muse-image-1.0"
+_META_VALID_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max")
+
+
+def get_meta_muse_api_key() -> str:
+    return (
+        os.environ.get("META_MUSE_API_KEY", "").strip()
+        or os.environ.get("META_API_KEY", "").strip()
+        or os.environ.get("MODEL_API_KEY", "").strip()
+    )
+
+
+def is_meta_muse_enabled() -> bool:
+    flag = os.environ.get("META_MUSE_ENABLED", "0").strip().lower()
+    if flag not in ("1", "true", "yes", "on"):
+        return False
+    key = get_meta_muse_api_key()
+    return bool(key and key != "test-key-no-ai-calls")
+
+
+def is_meta_muse_image_enabled() -> bool:
+    if not is_meta_muse_enabled():
+        return False
+    flag = os.environ.get("META_MUSE_IMAGE_ENABLED", "0").strip().lower()
+    return flag in ("1", "true", "yes", "on")
+
+
+def get_meta_muse_base_url() -> str:
+    return (os.environ.get("META_MUSE_BASE_URL", META_MUSE_BASE_URL).strip() or META_MUSE_BASE_URL).rstrip("/")
+
+
+def get_meta_muse_model() -> str:
+    return os.environ.get("META_MUSE_MODEL", META_MUSE_DEFAULT_MODEL).strip() or META_MUSE_DEFAULT_MODEL
+
+
+def get_meta_muse_image_model() -> str:
+    return os.environ.get("META_MUSE_IMAGE_MODEL", META_MUSE_DEFAULT_IMAGE_MODEL).strip() or META_MUSE_DEFAULT_IMAGE_MODEL
+
+
+def get_meta_muse_reasoning_effort(task_kind: str = "text") -> str:
+    override = os.environ.get("META_MUSE_REASONING_EFFORT", "").strip().lower()
+    if override in _META_VALID_REASONING_EFFORTS:
+        return override
+    norm_tk = str(task_kind or "text").strip().lower()
+    if norm_tk in TRIAGE_TASK_KINDS:
+        return "low"
+    return "medium"
 
 OPENCODE_GO_FALLBACK_MODELS = [
     "glm-5.3-flash",
@@ -945,6 +994,8 @@ def _validate_structured_output(raw_text: str, response_schema: Any, response_mi
 
 
 def _lookup_cached_context_length(provider_name: str, model_id: str) -> int:
+    if provider_name == "meta_muse":
+        return 524_288
     if provider_name == "openrouter_free":
         key = "openrouter"
     elif provider_name == "opencode_go":
@@ -1216,6 +1267,8 @@ def _call_openai_compatible(
     }
     if adapted["temperature"] is not None:
         payload["temperature"] = float(adapted["temperature"])
+    if provider_name == "meta_muse":
+        payload["reasoning_effort"] = get_meta_muse_reasoning_effort(task_kind)
     max_tok = _cfg_get(config, "max_output_tokens")
     if provider_name == "opencode_cheap":
         payload["max_tokens"] = min(int(max_tok), 2048) if max_tok is not None else 2048
@@ -1410,6 +1463,113 @@ def _run_and_track_gemini_fallback(
         raise
 
 
+
+def _call_meta_muse_chat(
+    *,
+    user_content: Any,
+    config: Any = None,
+    task_kind: str = "text",
+    min_text_chars: int = 0,
+    timeout: int = 60,
+) -> UnifiedAIResponse:
+    model_id = get_meta_muse_model()
+    resp = _call_openai_compatible(
+        provider_name="meta_muse",
+        base_url=get_meta_muse_base_url(),
+        api_key=get_meta_muse_api_key(),
+        model_id=model_id,
+        user_content=user_content,
+        config=config,
+        task_kind=task_kind,
+        min_text_chars=min_text_chars,
+        timeout=timeout,
+    )
+    resp.provider = "meta_muse"
+    clean_mid = model_id.split("/", 1)[1] if model_id.startswith("meta/") else model_id
+    resp.model_used = f"meta/{clean_mid}"
+    return resp
+
+
+def _call_meta_muse_image(
+    *,
+    user_content: Any,
+    timeout: int = 90,
+) -> UnifiedAIResponse:
+    model_id = get_meta_muse_image_model()
+    prompt_str = user_content if isinstance(user_content, str) else json.dumps(user_content, ensure_ascii=False)
+    url = f"{get_meta_muse_base_url()}/images/generations"
+    headers = {
+        "Authorization": f"Bearer {get_meta_muse_api_key()}",
+        "Content-Type": "application/json",
+    }
+    payload: dict[str, Any] = {
+        "model": model_id,
+        "prompt": prompt_str,
+        "n": 1,
+        "response_format": "b64_json",
+    }
+    t0 = time.monotonic()
+    try:
+        data = _http_post_json(url, headers=headers, payload=payload, timeout=timeout)
+        raw_bytes, mime = _extract_openrouter_media_payload(data, "image_gen")
+        if not raw_bytes:
+            for item in data.get("data") or []:
+                img_url = str((item or {}).get("url") or "").strip() if isinstance(item, dict) else ""
+                if img_url.startswith("https://"):
+                    r_img = requests.get(img_url, timeout=30)
+                    r_img.raise_for_status()
+                    raw_bytes = r_img.content
+                    mime = (r_img.headers.get("Content-Type") or "image/png").split(";")[0].strip()
+                    break
+        lat = time.monotonic() - t0
+        valid, w, h, issues = _validate_image_quality(raw_bytes)
+        q_score, q_issues = ai_quality_tracker.evaluate_media_quality(
+            media_kind="image_gen", ok=valid, byte_size=len(raw_bytes), width=w, height=h, latency_s=lat, issues=issues
+        )
+        ai_quality_tracker.record_run(
+            task_kind="image_gen",
+            provider="meta_muse",
+            model_id=model_id,
+            prompt_profile="meta_muse_image",
+            prompt_text=prompt_str,
+            ok=valid,
+            quality_score=q_score,
+            latency_s=lat,
+            issues=q_issues,
+        )
+        if not valid:
+            raise ValueError(f"Qualità immagine Meta Muse insufficiente ({', '.join(q_issues)})")
+        record_runtime_health("meta_muse", model_id, ok=True, latency_s=lat)
+        usage = data.get("usage") or {}
+        clean_mid = model_id.split("/", 1)[1] if model_id.startswith("meta/") else model_id
+        return UnifiedAIResponse(
+            "",
+            provider="meta_muse",
+            model_used=f"meta/{clean_mid}",
+            prompt_tokens=int(usage.get("prompt_tokens") or 0),
+            completion_tokens=int(usage.get("completion_tokens") or 0),
+            total_tokens=int(usage.get("total_tokens") or 0),
+            media_bytes=raw_bytes,
+            media_mime_type=mime or "image/png",
+        )
+    except Exception as exc:
+        lat = time.monotonic() - t0
+        record_runtime_health("meta_muse", model_id, ok=False, latency_s=lat)
+        if "Qualità immagine Meta Muse insufficiente" not in str(exc):
+            ai_quality_tracker.record_run(
+                task_kind="image_gen",
+                provider="meta_muse",
+                model_id=model_id,
+                prompt_profile="meta_muse_image",
+                prompt_text=prompt_str,
+                ok=False,
+                quality_score=0.0,
+                latency_s=lat,
+                issues=["api_error"],
+            )
+        raise
+
+
 def generate_with_free_cascade(
     gemini_call_fn,
     *,
@@ -1437,6 +1597,49 @@ def generate_with_free_cascade(
             min_text_chars=min_text_chars,
         )
 
+    supported, user_content = _serialize_contents_to_openai_user_content(contents)
+    errors: list[str] = []
+
+    if is_meta_muse_enabled() and supported:
+        if not media_kind:
+            if not _is_provider_circuit_open("meta_muse"):
+                meta_to = _env_int("META_MUSE_TIMEOUT_SEC", 60, min_val=10)
+                try:
+                    resp = _call_meta_muse_chat(
+                        user_content=user_content,
+                        config=config,
+                        task_kind=task_kind,
+                        min_text_chars=min_text_chars,
+                        timeout=meta_to,
+                    )
+                    _record_provider_circuit("meta_muse", ok=True)
+                    print(f"🔥 [Meta Muse AI] Completato via {resp.model_used} (effort={get_meta_muse_reasoning_effort(task_kind)})")
+                    return resp, resp.model_used
+                except Exception as exc:
+                    err_s = str(exc)
+                    _record_provider_circuit("meta_muse", ok=False, error_msg=err_s)
+                    errors.append(f"meta/{get_meta_muse_model()}: {err_s[:110]}")
+                    print(f"🟡 [Meta Muse AI] {get_meta_muse_model()} non riuscito ({err_s[:110]}), passo al fallback...")
+            else:
+                errors.append("meta_muse: circuit_open")
+        elif media_kind == "image_gen" and is_meta_muse_image_enabled():
+            if not _is_provider_circuit_open("meta_muse_image"):
+                try:
+                    resp = _call_meta_muse_image(
+                        user_content=user_content,
+                        timeout=_env_int("META_MUSE_IMAGE_TIMEOUT_SEC", 90, min_val=15),
+                    )
+                    _record_provider_circuit("meta_muse_image", ok=True)
+                    print(f"🎨 [Meta Muse AI] Immagine generata via {resp.model_used}")
+                    return resp, resp.model_used
+                except Exception as exc:
+                    err_s = str(exc)
+                    _record_provider_circuit("meta_muse_image", ok=False, error_msg=err_s)
+                    errors.append(f"meta/{get_meta_muse_image_model()}: {err_s[:110]}")
+                    print(f"🟡 [Meta Muse AI] {get_meta_muse_image_model()} non riuscito ({err_s[:110]}), passo al fallback...")
+            else:
+                errors.append("meta_muse_image: circuit_open")
+
     if not prefer_free or not is_free_router_enabled():
         return _run_and_track_gemini_fallback(
             gemini_call_fn,
@@ -1445,9 +1648,8 @@ def generate_with_free_cascade(
             contents=contents,
             wants_json=wants_json,
             min_text_chars=min_text_chars,
+            fallback_from="; ".join(errors[:2]),
         )
-
-    supported, user_content = _serialize_contents_to_openai_user_content(contents)
     if not supported:
         return _run_and_track_gemini_fallback(
             gemini_call_fn,
@@ -1457,8 +1659,6 @@ def generate_with_free_cascade(
             wants_json=wants_json,
             min_text_chars=min_text_chars,
         )
-
-    errors: list[str] = []
 
     if media_kind:
         or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
