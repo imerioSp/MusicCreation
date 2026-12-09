@@ -1346,7 +1346,7 @@
   },
   {
     "id": "m_1796817132_3",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796817132,
     "spotify_url": "https://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s",
     "sender_account": "itphonk0@gmail.com",
@@ -1364,6 +1364,10 @@
       "filename": "distrokid_promocard_CRASH_OUT_SEASON%3A_AGGRESSIVE_DRIFT_PHONK.jpg",
       "attachment_id": "ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4",
       "promo_card_id": "1a249fddcb0fd685:ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4"
-    }
+    },
+    "sent_at": 1796818835,
+    "gmail_message_id": "1a25abf976bc4d30",
+    "gmail_thread_id": "1a25abf976bc4d30",
+    "rfc_message_id": "<179681883398.2547.5120983468930540409@gmail.com>"
   }
 ]
