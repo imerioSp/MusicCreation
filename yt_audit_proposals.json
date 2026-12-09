@@ -15542,5 +15542,80 @@
       "pinned_comment": "La ballate anche voi? Quale versione preferite: italiana o originale?"
     },
     "saved_at": "2026-12-09T13:05:17.772626+00:00"
+  },
+  {
+    "id": "b1796821323_PLBhfyRIGSM",
+    "batch_id": "b1796821323",
+    "channel": "itphonk",
+    "video_id": "PLBhfyRIGSM",
+    "status": "pending",
+    "prompt_version": 14,
+    "created_at": "2026-12-09T13:05:53.131002+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "itphonk",
+      "video_id": "PLBhfyRIGSM",
+      "title": "Enrico Papi Phonk #Shorts",
+      "description": "Enrico Papi Phonk — ItPhonk. Musica generata con AI.\n\n#brazilianphonk #itphonk #italianphonk #gymmusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "Enrico Papi Phonk",
+        "ItPhonk",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-09T12:42:51Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-09T18:00:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/PLBhfyRIGSM/maxresdefault.jpg?sqp=CNCh5dgG&rs=AOn4CLAqPCNH0P-YtvMwWCIAGKt8A6E5Fw",
+      "duration_s": 13,
+      "is_short": true,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza hook meme né genere reale -> CTR basso su Shorts. Hook ALL CAPS + Brazilian Phonk -> CTR e SEO migliorati.",
+      "new_title": "ENRICO PAPI FUNK 😂🔥 Brazilian Phonk IT #Shorts",
+      "new_description": "Enrico Papi Funk in Brazilian Phonk per gym, car edit e trend TikTok: bassi assurdi e drop virale da usare nei tuoi Shorts.\n\nMusica generata con AI — ItPhonk.\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #itphonk #shorts",
+      "new_tags": [
+        "Enrico Papi Phonk",
+        "Enrico Papi Funk",
+        "Brazilian Phonk",
+        "Italian Phonk",
+        "ItPhonk",
+        "phonk gym",
+        "funk brasileiro",
+        "phonk shorts",
+        "meme phonk",
+        "drift phonk",
+        "car edit phonk",
+        "tiktok phonk"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "italianphonk",
+        "itphonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Lo usate in palestra o in car edit? 🔥"
+    },
+    "saved_at": "2026-12-09T13:05:53.135916+00:00"
   }
 ]
