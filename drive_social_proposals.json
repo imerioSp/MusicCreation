@@ -634,7 +634,7 @@
     "youtube_video_remote_path": "",
     "youtube_video_drive_id": "",
     "is_translation": false,
-    "status": "pending",
+    "status": "skipped",
     "eligible_platforms": [
       "tiktok",
       "instagram",
