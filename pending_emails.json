@@ -1280,7 +1280,7 @@
   },
   {
     "id": "m_1796817099_3",
-    "status": "approved",
+    "status": "sent",
     "timestamp": 1796817099,
     "spotify_url": "https://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc",
     "sender_account": "spimaiproject@gmail.com",
@@ -1298,7 +1298,11 @@
       "filename": "distrokid_promocard_30_KNYCK_%28K%C3%96_BAKOM_MIN_EPA%29.jpg",
       "attachment_id": "ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw",
       "promo_card_id": "1a2597191e0eaac0:ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw"
-    }
+    },
+    "sent_at": 1796818850,
+    "gmail_message_id": "1a25abfd0d189f90",
+    "gmail_thread_id": "1a25abfd0d189f90",
+    "rfc_message_id": "<179681884855.2254.5030321827859125111@gmail.com>"
   },
   {
     "id": "m_1796817132_1",
