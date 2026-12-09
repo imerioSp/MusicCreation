@@ -2614,5 +2614,99 @@
       "total_ops": 8
     },
     "applied_at": "2026-12-03T10:28:14.005299+00:00"
+  },
+  {
+    "id": "pl_1796859278_spim",
+    "channel": "spim",
+    "status": "pending",
+    "created_at": "2026-12-09T23:35:05.332977+00:00",
+    "plan": {
+      "rationale": "Completate le playlist Eurodance, English, Italiano e Shorts virali con video pertinenti mancanti ad alto potenziale SEO, rimuovendo gli off-topic dalla playlist Enrico Papi. Create due nuove playlist mirate per Soda Pop multilingua e Candy Eurodance, serie affini finora disperse.",
+      "new_playlists": [],
+      "add_to_existing": [
+        {
+          "playlist_id": "PLKhiuS9KBNmo",
+          "playlist_title": "Eurodance & 90s Dance Revival (spim AI)",
+          "video_ids": [
+            "2xty-xsWPHQ",
+            "mmv7MDKQ44o",
+            "dQZVmaB-htw",
+            "-jHoJIMRNBQ",
+            "s755HIBOR-o",
+            "oqkNu6lQkiE",
+            "zxldfeF-ecU",
+            "GNW5SeGcr0A"
+          ],
+          "video_titles": [
+            "CRUMBL (English Eurodance Meme Dance) – spim ai project #Shorts",
+            "CRUMBL SUGAR RUSH DROP (English Eurodance Gym Rave) – spim",
+            "Honey Butter Chips - Eurodance Meme Dance Loop",
+            "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+            "Sour Patch Kids (Eurodance Meme Dance) – spim ai project #Shorts",
+            "Sour Patch Kids CRUNCH DROP (English Eurodance Meme) – spim",
+            "Chamoy Pickle (Eurodance Rave) – spim ai project #Shorts",
+            "Peel It Peelerz (Eurodance / Meme Dance) Candy ASMR Sugar Drop #Shorts"
+          ],
+          "reason": "Serie Eurodance candy mancante nella playlist 90s Eurodance"
+        },
+        {
+          "playlist_id": "PLIaPzUdlb62w",
+          "playlist_title": "🇬🇧 English versions – viral songs sung in English (AI)",
+          "video_ids": [
+            "2xty-xsWPHQ",
+            "mmv7MDKQ44o",
+            "-jHoJIMRNBQ",
+            "oqkNu6lQkiE",
+            "BZ7dingGLes"
+          ],
+          "video_titles": [
+            "CRUMBL (English Eurodance Meme Dance) – spim ai project #Shorts",
+            "CRUMBL SUGAR RUSH DROP (English Eurodance Gym Rave) – spim",
+            "Honey Butter Chips (English Eurodance Meme Dance) – spim AI Project #Shorts",
+            "Sour Patch Kids CRUNCH DROP (English Eurodance Meme) – spim",
+            "Crumbl Cookies Sugar Rush (English Eurodance Hands-Up) – spim AI Cover – spim #Shorts"
+          ],
+          "reason": "Versioni English Eurodance esplicite mancanti"
+        },
+        {
+          "playlist_id": "PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO",
+          "playlist_title": "🇮🇹 Canzoni virali in italiano – versioni e traduzioni (AI)",
+          "video_ids": [
+            "HYshi63wck0",
+            "--O9dydIrus",
+            "Zycj3k5o0Ug",
+            "aU3r3Y5KJKE",
+            "kFE9KjDslxc"
+          ],
+          "video_titles": [
+            "Ciao Sono Enrico Papi (Versione Italiana / Italian Phonk) – Enrico Papi (AI Cover) #Shorts",
+            "Gata Only (Versione Italiana Slap House) – FloyyMenor & Cris MJ (AI Cover)",
+            "Dame un Grr (Italiano Hyper Techno Remix) – Artie & Neima #shorts",
+            "QUANTO VALE LA TUA AUTO (Hard Techno Remix) - Enrico Papi #Shorts",
+            "Ciao sono Enrico Papi (Phonk Remix) 🇮🇹 | Quanto Vale? #shorts"
+          ],
+          "reason": "Versioni italiane virali mancanti, inclusa Enrico Papi 69k views"
+        }
+      ],
+      "remove_from_existing": [
+        {
+          "playlist_id": "PLSCmnBygln-w",
+          "playlist_title": "Enrico Papi, Aura & Italian Brainrot Phonk",
+          "playlist_item_id": "UExTQ21uQnlnbG4tdy45NzUwQkI1M0UxNThBMkU0",
+          "video_id": "Zycj3k5o0Ug",
+          "video_title": "Dame un Grr (Italiano Hyper Techno Remix) – Artie & Neima #shorts",
+          "reason": "Non Enrico Papi, Aura ne Italian Brainrot: fuori tema"
+        },
+        {
+          "playlist_id": "PLSCmnBygln-w",
+          "playlist_title": "Enrico Papi, Aura & Italian Brainrot Phonk",
+          "playlist_item_id": "UExTQ21uQnlnbG4tdy5DNzE1RjZEMUZCMjA0RDBB",
+          "video_id": "4-6vhGwzXUc",
+          "video_title": "Mambo Italiano (Italian Hard Techno Remix) – PoppeTe #Shorts",
+          "reason": "Non Enrico Papi, Aura ne Italian Brainrot: fuori tema"
+        }
+      ],
+      "total_ops": 20
+    }
   }
 ]
