@@ -15317,5 +15317,79 @@
       "pinned_comment": "La capra 🐐 ti carica di più per la gym o per un car edit? Scrivilo nei commenti!"
     },
     "saved_at": "2026-12-09T13:03:27.543876+00:00"
+  },
+  {
+    "id": "b1796821323_Ogc0hQMY27E",
+    "batch_id": "b1796821323",
+    "channel": "spim",
+    "video_id": "Ogc0hQMY27E",
+    "status": "pending",
+    "prompt_version": 14,
+    "created_at": "2026-12-09T13:04:06.493907+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1796821323_Ogc0hQMY27E.jpg",
+    "current": {
+      "channel": "spim",
+      "video_id": "Ogc0hQMY27E",
+      "title": "Gata Only (Testo Italiano Dance)",
+      "description": "Gata Only (Adattamento Italiano Dance) — spim ai project. Musica generata con AI.\n\n#aimusic #eurodance #spimaiproject #dancemusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "Gata Only (Adattamento Italiano Dance)",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-09T12:42:51Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-14T14:00:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/Ogc0hQMY27E/maxresdefault.jpg?sqp=CNCh5dgG&rs=AOn4CLBmJ0wNk_-VNKbZSyAGamxw8ZU-kw",
+      "duration_s": 164,
+      "is_short": false,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico e tag scarsi -> bassa scoperta SEO. Keyword in testa e cover leggibile -> CTR e ricerche mirate in aumento.",
+      "new_title": "Gata Only (Versione Italiana Dance) – spim ai project",
+      "new_description": "Gata Only in versione italiana dance di spim ai project: adattamento italiano dance con energia eurodance e ritornello virale. Musica generata con AI.\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale AI.\n\n#GataOnly #VersioneItaliana #DanceMusic #spimaiproject",
+      "new_tags": [
+        "Gata Only Versione Italiana",
+        "Gata Only Testo Italiano",
+        "Gata Only Dance",
+        "spim ai project",
+        "Gata Only Italiano Dance",
+        "adattamento italiano dance",
+        "eurodance italiano",
+        "dance music italiana AI",
+        "Gata Only AI Cover",
+        "canzone dance italiana",
+        "versione italiana dance",
+        "spim ai"
+      ],
+      "new_hashtags": [
+        "GataOnly",
+        "VersioneItaliana",
+        "DanceMusic",
+        "spimaiproject"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic female dancer in vibrant red outfit in right third foreground, huge focal subject, shot on 35mm lens f/1.8 with creamy bokeh, dramatic cinematic rim lighting, high-contrast dual-tone neon pink and teal palette, dark clean left third for text overlay, bottom-right corner free for timestamp, ZERO text",
+      "thumbnail_title_text": "GATA ONLY",
+      "thumbnail_hook": "VERSIONE ITALIANA",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "La cantate in italiano o preferite l'originale? Scrivetelo nei commenti!"
+    },
+    "saved_at": "2026-12-09T13:04:06.498921+00:00"
   }
 ]
