@@ -1,0 +1,97 @@
+import time
+import unittest
+from unittest.mock import MagicMock, patch
+
+from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
+
+install_test_env({
+    "YT_OAUTH_STATE_SECRET": "test-state-secret",
+    "YT_CLIENT_ID": "cid",
+    "YT_CLIENT_SECRET": "csec",
+    "YT_OAUTH_REDIRECT_URI": "https://music-creation-psi.vercel.app/yt-auth/callback",
+    "YT_OAUTH_BASE_URL": "https://music-creation-psi.vercel.app",
+})
+ensure_vercel_bot_on_path()
+
+from api import webhook as wh
+from api import webhook_youtube_auth as yta
+
+
+class TestGmailOAuthRefreshToken(unittest.TestCase):
+    def setUp(self):
+        self.client = wh.app.test_client()
+
+    @patch("api.webhook.tg_post")
+    def test_refreshtoken_gmail_shortcut_sends_all_four_links(self, mock_tg):
+        update = {
+            "message": {
+                "from": {"id": 42},
+                "chat": {"id": 10},
+                "text": "/refreshtoken gmail",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        msgs = [c.args[1]["text"] for c in mock_tg.call_args_list if c.args and c.args[0] == "sendMessage"]
+        joined = "\n".join(msgs)
+        for secret in (
+            "GMAIL_REFRESH_IMERIO91",
+            "GMAIL_REFRESH_SPAGNUOLO",
+            "GMAIL_REFRESH_SPIM",
+            "GMAIL_REFRESH_ITPHONK",
+        ):
+            self.assertIn(secret, joined)
+        for key in ("gmail_i1", "gmail_i2", "gmail_sp", "gmail_ip"):
+            self.assertIn(f"/yt-auth/start?channel={key}", joined)
+
+    def test_start_for_gmail_uses_gmail_scopes_and_login_hint(self):
+        fake_flow = MagicMock()
+        fake_flow.code_verifier = "cv_gmail_1"
+        fake_flow.authorization_url.return_value = ("https://accounts.google.com/o/oauth2/auth?gmail=1", "st")
+        token = yta.sign_state("i1", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+
+        with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow) as mock_build:
+            resp = self.client.get(f"/yt-auth/start?channel=i1&state={token}")
+
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(mock_build.call_args.kwargs["scopes"], yta.GMAIL_SCOPES)
+        self.assertEqual(fake_flow.authorization_url.call_args.kwargs["login_hint"], "imerio91@gmail.com")
+
+    def test_callback_gmail_syncs_only_github_secret_and_hides_token(self):
+        token = yta.sign_state("sp", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        fake_flow = MagicMock(credentials=MagicMock(refresh_token="GMAIL_RT_SPIM_SECRET"))
+        fake_flow.fetch_token.return_value = None
+
+        with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow):
+            with patch("api.webhook_youtube_auth.verify_gmail_identity", return_value={"email": "spimaiproject@gmail.com"}):
+                with patch("api.webhook_youtube_auth.update_github_actions_secret", return_value=(True, "Aggiornato su GitHub Actions Secrets")) as m_gh:
+                    with patch("api.webhook_youtube_auth.update_vercel_env_var") as m_vc:
+                        resp = self.client.get(f"/yt-auth/callback?state={token}&code=auth_gmail_1")
+
+        self.assertEqual(resp.status_code, 200)
+        body = resp.get_data(as_text=True)
+        m_gh.assert_called_once_with("GMAIL_REFRESH_SPIM", "GMAIL_RT_SPIM_SECRET")
+        m_vc.assert_not_called()
+        self.assertIn("Sincronizzazione automatica completata", body)
+        self.assertNotIn("GMAIL_RT_SPIM_SECRET", body)
+
+    def test_callback_gmail_blocks_wrong_google_account_without_overwriting_secret(self):
+        token = yta.sign_state("ip", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        fake_flow = MagicMock(credentials=MagicMock(refresh_token="WRONG_ACC_TOKEN"))
+        fake_flow.fetch_token.return_value = None
+
+        with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow):
+            with patch("api.webhook_youtube_auth.verify_gmail_identity", return_value={"email": "imerio91@gmail.com"}):
+                with patch("api.webhook_youtube_auth.update_github_actions_secret") as m_gh:
+                    resp = self.client.get(f"/yt-auth/callback?state={token}&code=auth_wrong")
+
+        self.assertEqual(resp.status_code, 400)
+        body = resp.get_data(as_text=True)
+        m_gh.assert_not_called()
+        self.assertIn("Account Google errato", body)
+        self.assertIn("NON è stato sovrascritto", body)
+        self.assertNotIn("WRONG_ACC_TOKEN", body)
+
+
+if __name__ == "__main__":
+    unittest.main()
