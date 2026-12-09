@@ -32,6 +32,11 @@ def install_ai_guard() -> None:
     os.environ["GEMINI_API_KEY"] = ""
     os.environ["OPENROUTER_API_KEY"] = ""
     os.environ["OPENCODE_API_KEY"] = ""
+    os.environ["META_MUSE_ENABLED"] = "0"
+    os.environ["META_MUSE_IMAGE_ENABLED"] = "0"
+    os.environ["META_MUSE_API_KEY"] = ""
+    os.environ["META_API_KEY"] = ""
+    os.environ["MODEL_API_KEY"] = ""
 
     if _INSTALLED:
         return
