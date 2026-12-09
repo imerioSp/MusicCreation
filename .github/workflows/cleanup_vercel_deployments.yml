@@ -1,0 +1,59 @@
+name: Cleanup Old Vercel Deployments (>3 days)
+
+on:
+  schedule:
+    # Ogni giorno alle 03:30 UTC (04:30/05:30 ora italiana)
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      min_age_days:
+        description: "Età minima in giorni dei deploy da eliminare (default: 3)"
+        required: false
+        default: "3"
+        type: string
+      keep_latest_prod:
+        description: "Numero minimo di deploy Production READY recenti da mantenere sempre (default: 2)"
+        required: false
+        default: "2"
+        type: string
+      dry_run:
+        description: "Simula senza eliminare davvero (true/false)"
+        required: false
+        default: "false"
+        type: string
+      project_ids:
+        description: "ID progetti Vercel separati da virgola (vuoto = tutti i progetti dell'account)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wf-cleanup-vercel-deployments
+  cancel-in-progress: true
+
+jobs:
+  cleanup_vercel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - run: pip install --disable-pip-version-check requests
+      - name: Delete Vercel deployments older than threshold
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ secrets.VERCEL_TEAM_ID }}
+          VERCEL_PROJECT_IDS: ${{ github.event.inputs.project_ids || vars.VERCEL_PROJECT_IDS || '' }}
+          MIN_AGE_DAYS: ${{ github.event.inputs.min_age_days || '3' }}
+          KEEP_LATEST_PROD: ${{ github.event.inputs.keep_latest_prod || '2' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          NOTIFY_IF_EMPTY: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -u scripts/cleanup_vercel_deployments.py
