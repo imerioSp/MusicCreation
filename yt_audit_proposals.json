@@ -15243,5 +15243,79 @@
       "pinned_comment": "Quale snack virale vuoi sentire in versione Eurodance? Scrivilo nei commenti!"
     },
     "saved_at": "2026-12-09T13:02:52.295290+00:00"
+  },
+  {
+    "id": "b1796821323_H4mPVTYBZ_c",
+    "batch_id": "b1796821323",
+    "channel": "itphonk",
+    "video_id": "H4mPVTYBZ_c",
+    "status": "pending",
+    "prompt_version": 14,
+    "created_at": "2026-12-09T13:03:27.539147+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "itphonk",
+      "video_id": "H4mPVTYBZ_c",
+      "title": "Capra #Shorts",
+      "description": "Capra — ItPhonk. Musica generata con AI.\n\n#brazilianphonk #itphonk #italianphonk #gymmusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "Capra",
+        "ItPhonk",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-09T12:42:56Z",
+      "privacy_status": "private",
+      "publish_at": "2026-12-09T18:00:00Z",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i9.ytimg.com/vi/H4mPVTYBZ_c/maxresdefault.jpg?sqp=CNCh5dgG&rs=AOn4CLCiv318GJbSSBtZBBWz7XdvgwXWEg",
+      "duration_s": 141,
+      "is_short": true,
+      "views": 0,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.0,
+      "engagement_rate": 0.0,
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo 'Capra' generico senza genere -> CTR/SEO bassi; hook meme + Brazilian Phonk + emoji migliora riconoscimento mobile e ricerca.",
+      "new_title": "CAPRA 🐐 BASSI ASSURDI BRAZILIAN PHONK #Shorts",
+      "new_description": "Capra è un Brazilian Phonk italiano con bassi assurdi, perfetto per gym, car edit e trend TikTok. Senti il drop virale di ItPhonk.\n\nMusica generata con AI.\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #phonk #shorts",
+      "new_tags": [
+        "Capra Brazilian Phonk",
+        "Capra ItPhonk",
+        "Brazilian Phonk Italiano",
+        "Italian Phonk",
+        "ItPhonk",
+        "Phonk Gym Music",
+        "Brazilian Funk Phonk",
+        "Capra Phonk",
+        "Phonk TikTok Viral",
+        "Drift Phonk Italiano",
+        "Shorts Phonk"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "italianphonk",
+        "phonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "La capra 🐐 ti carica di più per la gym o per un car edit? Scrivilo nei commenti!"
+    },
+    "saved_at": "2026-12-09T13:03:27.543876+00:00"
   }
 ]
