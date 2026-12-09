@@ -2,12 +2,19 @@ name: Weekly Social Audit (Instagram & TikTok)
 
 on:
   workflow_dispatch:
+    inputs:
+      continuation_hop:
+        description: "Numero continuazione automatica (0 = nuovo run)"
+        required: false
+        default: "0"
+        type: string
   schedule:
     # Ogni giovedi alle 08:30 UTC (09:30/10:30 ora italiana)
     - cron: '30 8 * * 4'
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: wf-${{ github.workflow }}
@@ -16,7 +23,7 @@ concurrency:
 jobs:
   social_audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -26,7 +33,12 @@ jobs:
       - run: pip install --disable-pip-version-check -r requirements-core.txt
 
       - name: Run Instagram & TikTok SEO Audit
+        id: run_social_audit
         env:
+          SOCIAL_AUDIT_SOFT_BUDGET_S: "420"
+          SOCIAL_AUDIT_HARD_BUDGET_S: "540"
+          CONTINUATION_HOP: ${{ github.event.inputs.continuation_hop || '0' }}
+          MAX_CONTINUATION_HOPS: "4"
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
           META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
@@ -41,9 +53,24 @@ jobs:
         run: python -u social_audit.py
 
       - name: Commit social audit state
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add social_audit_proposals.json social_audit_prompts.json
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
           bash scripts/git_safe_push.sh "Weekly Instagram & TikTok SEO audit proposals"
+
+      - name: Continue Social Audit on fresh runner if paused
+        if: steps.run_social_audit.outputs.needs_continue == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
+          NEXT_HOP: ${{ steps.run_social_audit.outputs.next_hop }}
+        run: |
+          echo "🔄 Avvio continuazione automatica Social Audit (hop=${NEXT_HOP})..."
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/social_audit.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"continuation_hop\":\"${NEXT_HOP}\"}}"
