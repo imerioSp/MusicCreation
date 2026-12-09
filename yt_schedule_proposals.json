@@ -1124,5 +1124,54 @@
         "reason": "Conflitto <24h con altro video"
       }
     ]
+  },
+  {
+    "id": "sch_1796820123_spim",
+    "status": "pending",
+    "created_at": "2026-12-09T12:42:07.023639+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 6.0,
+    "total_private": 5,
+    "latest_public_at": "2026-12-09T02:00:45Z",
+    "latest_public_label": "Mer 09/12 03:00 CET",
+    "kept_items": [
+      {
+        "video_id": "33dYMC9M8FA",
+        "title": "Chopped Chin (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "publish_at": "2026-12-10T04:30:00Z",
+        "label": "Gio 10/12 05:30 CET"
+      },
+      {
+        "video_id": "Q6bWD-oajWo",
+        "title": "Freeze Dried Candy (Crunch Drop) (English Eurodance Meme) – spim",
+        "publish_at": "2026-12-11T17:00:00Z",
+        "label": "Ven 11/12 18:00 CET"
+      },
+      {
+        "video_id": "WJZecdLSYX4",
+        "title": "Trad Neblina It Ai Version #Shorts",
+        "publish_at": "2026-12-12T17:30:00Z",
+        "label": "Sab 12/12 18:30 CET"
+      },
+      {
+        "video_id": "meXGrCfMznQ",
+        "title": "Roulette Russe (English Eurodance Meme Dance) – AI Multilingual Cover – spim ai project #Shorts",
+        "publish_at": "2026-12-12T17:30:00Z",
+        "label": "Sab 12/12 18:30 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "8uhEOsoNyCk",
+        "title": "Freeze Dried Candy (English Eurodance Meme Dance) – spim ai project #Shorts",
+        "is_short": true,
+        "current_publish_at": "2026-12-11T17:30:00Z",
+        "current_label": "Ven 11/12 12:30 EST",
+        "proposed_publish_at": "2026-12-09T20:30:00Z",
+        "proposed_label": "Mer 09/12 15:30 EST",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
   }
 ]
