@@ -528,7 +528,8 @@
     "sent_at": 1796069368,
     "gmail_message_id": "1a22e13a34987662",
     "gmail_thread_id": "1a22e13a34987662",
-    "rfc_message_id": "<179606936738.2538.3952574575783537685@gmail.com>"
+    "rfc_message_id": "<179606936738.2538.3952574575783537685@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1796068922_2",
@@ -553,7 +554,8 @@
     "sent_at": 1796069382,
     "gmail_message_id": "1a22e13dbdacda11",
     "gmail_thread_id": "1a22e13dbdacda11",
-    "rfc_message_id": "<179606938165.2474.10958241164275278838@gmail.com>"
+    "rfc_message_id": "<179606938165.2474.10958241164275278838@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1796068922_3",
@@ -578,7 +580,8 @@
     "sent_at": 1796069378,
     "gmail_message_id": "1a22e13c9362d493",
     "gmail_thread_id": "1a22e13c9362d493",
-    "rfc_message_id": "<179606937738.2423.1454065505794966976@gmail.com>"
+    "rfc_message_id": "<179606937738.2423.1454065505794966976@gmail.com>",
+    "followup_proposed": true
   },
   {
     "id": "m_1796184772_1",
@@ -1173,5 +1176,194 @@
     "gmail_thread_id": "1a21c2d8641c7a26",
     "in_reply_to": "<179576907408.2110.8098971130448898978@gmail.com>",
     "promo_card": null
+  },
+  {
+    "id": "f_1796816882_1",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796816882,
+    "parent_mail_id": "m_1796068922_1",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "curator_name": "Phonk Music",
+    "playlist_name": "PHONK",
+    "to_email": "phonkmusic.submissions@gmail.com",
+    "subject": "Re: PHONK - ItPhonk - WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "body": "Hi, just a gentle follow-up on WE ARE BROTHERS IN A PERFECT WORLD (FUNK) for PHONK — no pressure at all.\nHere's the link again: https://open.spotify.com/album/6nwsA3ubVo4QJQ0c3fRnJi\nThanks so much for your time!\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a22e13a34987662",
+    "in_reply_to": "<179606936738.2538.3952574575783537685@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796816882_2",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796816882,
+    "parent_mail_id": "m_1796068922_2",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "curator_name": "Drift Phonk",
+    "playlist_name": "Drift Phonk",
+    "to_email": "driftphonk.submit@gmail.com",
+    "subject": "Re: Drift Phonk - ItPhonk - WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "body": "Hi Drift Phonk team, just a gentle follow-up on WE ARE BROTHERS IN A PERFECT WORLD (FUNK) - no rush at all.\nLink here if useful: https://open.spotify.com/album/6nwsA3ubVo4QJQ0c3fRnJi\nThanks for your time!\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a22e13dbdacda11",
+    "in_reply_to": "<179606938165.2474.10958241164275278838@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "f_1796816882_3",
+    "kind": "followup",
+    "status": "pending",
+    "timestamp": 1796816882,
+    "parent_mail_id": "m_1796068922_3",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "curator_name": "Brazilian Funk",
+    "playlist_name": "Brazilian Funk",
+    "to_email": "brazilianfunk.playlist@gmail.com",
+    "subject": "Re: Brazilian Funk - ItPhonk - WE ARE BROTHERS IN A PERFECT WORLD (FUNK)",
+    "body": "Hi, just a gentle follow-up on my pitch from last week — no rush at all.\nHere's \"WE ARE BROTHERS IN A PERFECT WORLD (FUNK)\" by ItPhonk: https://open.spotify.com/album/6nwsA3ubVo4QJQ0c3fRnJi\nThanks so much for considering it for Brazilian Funk.\nImerio (ItPhonk)",
+    "gmail_thread_id": "1a22e13c9362d493",
+    "in_reply_to": "<179606937738.2423.1454065505794966976@gmail.com>",
+    "promo_card": null
+  },
+  {
+    "id": "m_1796817099_1",
+    "status": "pending",
+    "timestamp": 1796817099,
+    "spotify_url": "https://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "30 KNYCK (KÖ BAKOM MIN EPA)",
+    "curator_name": "TuneUp",
+    "playlist_name": "EDM,DANCE & TECHNO",
+    "to_email": "tuneup184@gmail.com",
+    "subject": "Playlist Submission: EDM,DANCE & TECHNO - spim ai project - 30 KNYCK (KÖ BAKOM MIN EPA)",
+    "body": "Hi TuneUp,\n\nI hope you are doing well. I've been following your EDM,DANCE & TECHNO playlist and really appreciate your high-energy curation.\n\nI’m reaching out to submit the new single from spim ai project, titled \"30 KNYCK (KÖ BAKOM MIN EPA)\". It is a high-octane blend of hard-hitting dance, eurodance bounce, and driving techno basslines that delivers relentless peak-time club energy, making it a great match for your listeners.\n\nListen here on Spotify:\nhttps://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc\n\nI have also attached the official promo card to this email for quick sharing. Thanks a lot for your time and consideration.\n\nBest regards,\nImerio (spim ai project)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2597191e0eaac0",
+      "filename": "distrokid_promocard_30_KNYCK_%28K%C3%96_BAKOM_MIN_EPA%29.jpg",
+      "attachment_id": "ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw",
+      "promo_card_id": "1a2597191e0eaac0:ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw"
+    }
+  },
+  {
+    "id": "m_1796817099_2",
+    "status": "pending",
+    "timestamp": 1796817099,
+    "spotify_url": "https://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "30 KNYCK (KÖ BAKOM MIN EPA)",
+    "curator_name": "MERCILESS",
+    "playlist_name": "Techno Frenético",
+    "to_email": "mercilesstechnopromotion@gmail.com",
+    "subject": "Playlist Submission: Techno Frenético - spim ai project - 30 KNYCK (KÖ BAKOM MIN EPA)",
+    "body": "Hi MERCILESS team,\n\nI hope you're having a great week. I love the aggressive tempo and relentless dancefloor drive curated across your Techno Frenético playlist.\n\nI would love to submit our latest release, \"30 KNYCK (KÖ BAKOM MIN EPA)\" by spim ai project. The track brings a blistering fusion of raw hard techno energy, fast-paced glitchcore rhythms, and infectious rave bass, built specifically to ignite high-intensity sets and keep the rave atmosphere pumping from start to finish.\n\nCheck it out on Spotify:\nhttps://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc\n\nI’ve also attached our promo card if you'd like to share it on your channels. Thanks for tuning in!\n\nBest,\nImerio (spim ai project)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2597191e0eaac0",
+      "filename": "distrokid_promocard_30_KNYCK_%28K%C3%96_BAKOM_MIN_EPA%29.jpg",
+      "attachment_id": "ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw",
+      "promo_card_id": "1a2597191e0eaac0:ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw"
+    }
+  },
+  {
+    "id": "m_1796817099_3",
+    "status": "pending",
+    "timestamp": 1796817099,
+    "spotify_url": "https://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc",
+    "sender_account": "spimaiproject@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "spim ai project",
+    "title": "30 KNYCK (KÖ BAKOM MIN EPA)",
+    "curator_name": "GAR",
+    "playlist_name": "Hands In The Air : Club Mix with GAR",
+    "to_email": "handsintheairrecords@gmail.com",
+    "subject": "Playlist Submission: Hands In The Air : Club Mix with GAR - spim ai project - 30 KNYCK (KÖ BAKOM MIN EPA)",
+    "body": "Hi GAR,\n\nHope you are having a fantastic week. I regularly tune into your show and love the vibrant, peak-time festival energy you curate on the Hands In The Air playlist.\n\nI wanted to pitch our energetic new single, \"30 KNYCK (KÖ BAKOM MIN EPA)\" by spim ai project. Driven by catchy Eurodance elements, pulsating electronic beats, and bouncy basslines, the track is crafted to get crowds moving instantly and fits the uplifting party vibe of your selection seamlessly.\n\nStream the track on Spotify:\nhttps://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc\n\nI have attached our official promo card for your convenience. Thank you for your time and support!\n\nWarm regards,\nImerio (spim ai project)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a2597191e0eaac0",
+      "filename": "distrokid_promocard_30_KNYCK_%28K%C3%96_BAKOM_MIN_EPA%29.jpg",
+      "attachment_id": "ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw",
+      "promo_card_id": "1a2597191e0eaac0:ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw"
+    }
+  },
+  {
+    "id": "m_1796817132_1",
+    "status": "pending",
+    "timestamp": 1796817132,
+    "spotify_url": "https://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+    "curator_name": "Melovrant",
+    "playlist_name": "Top Viral Funk/Phonk",
+    "to_email": "melovrant@gmail.com",
+    "subject": "Top Viral Funk/Phonk Submission: ItPhonk - CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+    "body": "Hey Melovrant,\n\nHope you're doing well. I've been following your Top Viral Funk/Phonk playlist and really respect how consistently you curate hard-hitting phonk and viral Brazilian funk rhythms.\n\nI just dropped a new 7-track EP titled 'CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK' under the artist name ItPhonk. The project blends aggressive drift phonk distorted 808s with relentless Brazilian funk bounce and dark cowbell arrangements, perfectly suited for high-octane rotations.\n\nStream it here on Spotify:\nhttps://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s\n\nI have also attached our official promo card for your reference. Thanks so much for your time and consideration for the playlist!\n\nBest,\nImerio (ItPhonk)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a249fddcb0fd685",
+      "filename": "distrokid_promocard_CRASH_OUT_SEASON%3A_AGGRESSIVE_DRIFT_PHONK.jpg",
+      "attachment_id": "ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4",
+      "promo_card_id": "1a249fddcb0fd685:ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4"
+    }
+  },
+  {
+    "id": "m_1796817132_2",
+    "status": "pending",
+    "timestamp": 1796817132,
+    "spotify_url": "https://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+    "curator_name": "Static Blade",
+    "playlist_name": "VILLAIN MODE ENGAGED ⚔️",
+    "to_email": "staticbladeofficial@gmail.com",
+    "subject": "VILLAIN MODE ENGAGED ⚔️ Pitch: ItPhonk - CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+    "body": "Hey Static Blade,\n\nHope you're having a great week. I'm a big fan of VILLAIN MODE ENGAGED ⚔️ and the raw, aggressive edge you curate across dark phonk, trap metal, and workout bangers.\n\nI wanted to share my new 7-track EP, 'CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK', released as ItPhonk. Packed with sinister distortion, gritty drift cowbells, and pounding Brazilian funk basslines, it was crafted specifically to match that ruthless villain energy.\n\nHere is the Spotify release link:\nhttps://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s\n\nI have also attached the release promo card to this email. Thanks for taking the time to listen!\n\nBest,\nImerio (ItPhonk)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a249fddcb0fd685",
+      "filename": "distrokid_promocard_CRASH_OUT_SEASON%3A_AGGRESSIVE_DRIFT_PHONK.jpg",
+      "attachment_id": "ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4",
+      "promo_card_id": "1a249fddcb0fd685:ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4"
+    }
+  },
+  {
+    "id": "m_1796817132_3",
+    "status": "pending",
+    "timestamp": 1796817132,
+    "spotify_url": "https://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s",
+    "sender_account": "itphonk0@gmail.com",
+    "source_account": "imerio91@gmail.com",
+    "artist": "ItPhonk",
+    "title": "CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+    "curator_name": "Phonk Extended",
+    "playlist_name": "Late Night Phonk",
+    "to_email": "submitphonkextended@gmail.com",
+    "subject": "Late Night Phonk Submission: ItPhonk - CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+    "body": "Hey Phonk Extended team,\n\nHope you're doing well. I regularly check out Late Night Phonk and love how dialed-in the selection is for drift culture and night drive sessions.\n\nI'd love to pitch my new 7-track EP, 'CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK', under the artist project ItPhonk. It channels heavy drift vibes with distorted 808s, aggressive chops, and energetic Brazilian phonk percussion that fit right into a late-night cruise playlist.\n\nSpotify Link:\nhttps://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s\n\nI've attached the official promo card as well. Really appreciate your ears and consideration!\n\nBest,\nImerio (ItPhonk)",
+    "promo_card": {
+      "account": "imerio91@gmail.com",
+      "message_id": "1a249fddcb0fd685",
+      "filename": "distrokid_promocard_CRASH_OUT_SEASON%3A_AGGRESSIVE_DRIFT_PHONK.jpg",
+      "attachment_id": "ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4",
+      "promo_card_id": "1a249fddcb0fd685:ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4"
+    }
   }
 ]

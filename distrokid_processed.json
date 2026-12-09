@@ -332,7 +332,8 @@
       "track_count": 1,
       "stores": [
         "spotify",
-        "amazon"
+        "amazon",
+        "apple_music"
       ],
       "promo_card": {
         "account": "imerio91@gmail.com",
@@ -344,8 +345,8 @@
       "detected_at": 1796372630,
       "steps": {
         "youtube_synced": false,
-        "buffer_instagram": false,
-        "buffer_threads": false,
+        "buffer_instagram": true,
+        "buffer_threads": true,
         "curators_proposed": true
       },
       "alias_keys": [
@@ -361,7 +362,9 @@
       "track_count": 1,
       "stores": [
         "spotify",
-        "amazon"
+        "amazon",
+        "itunes",
+        "apple_music"
       ],
       "promo_card": {
         "account": "imerio91@gmail.com",
@@ -382,6 +385,65 @@
       ],
       "release_key": "spotify:album:3tPwywqNS1iOnmrBBjdGa1",
       "promo_card_id": "1a23fdb57c2307d5:ANGjdJ99cFg-65npqlUwK90qvCtxvuibwBAgGFWLV97uN9WKMTHXhcj9y6u7rSqScBywSwAgZFDfLnfJDh1N1lrvbYcyNri0sn0g2JOoLgQlbrHZeiEF-5KV3Mge011poq78inOQQaczs0lHB7zQWzV28hY16jCbj0u_BLhbXsOyDfkfTlZs5SkSZz2H2koc9nvd7l1t9BzekAM8YNbNqPvPQWjc1j7gHqMJ2_Aofwf56WI2OMiToJEeLasErXUXwAfKrrXmIcS1M6fTSt1q3C8rCMAGhIeJrEjpSKh_-Rq4jXrDBDr1AQ_5E5HUi8_aoUqbmpe3kHVVdjktvUIhcJVdqNxBrgmqsx-b-NnWX--ZTLg-8F_9OzX3k7W4GcQWvnEo4NtNTPaj6Pu5myqT"
+    },
+    "spotify:album:50zOqU0bdJcrTJ1stsvoCc": {
+      "release_key": "spotify:album:50zOqU0bdJcrTJ1stsvoCc",
+      "title": "30 KNYCK (KÖ BAKOM MIN EPA)",
+      "artist": "spim ai project",
+      "spotify_url": "https://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc",
+      "track_count": 1,
+      "stores": [
+        "spotify",
+        "itunes",
+        "amazon"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a2597191e0eaac0",
+        "filename": "distrokid_promocard_30_KNYCK_%28K%C3%96_BAKOM_MIN_EPA%29.jpg",
+        "attachment_id": "ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw",
+        "promo_card_id": "1a2597191e0eaac0:ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw"
+      },
+      "promo_card_id": "1a2597191e0eaac0:ANGjdJ_RMv9iEvK-8tjbvmRIJai02MMg_YT0FzbopQUtco78qDD_5hbQV_pUZ6VhLL98RaxDdHj-KrRcPCoE6ezocgRHgpvis2ImWG-4IpHaMM1CHnnrOXiToko67rThDhj2_gwtF0f_X9MPQS8JEwe1xqkST53WFl5EMcB5Fwl_azr09AZKOjbuJe3ilUXNAIVBFlOABnMWGJyNhbe6zMWAcbX9JcDHZ55j9LF8Eb278jECfMsxheSPX96_YLtqoec7F6Z8XOWzeUHPXt4UOSO1csbQKm-LL_z2CmDTmXuhgjyTWGMlejSoKX3CobVqJ1ssrIR9Z05kkXCMqCnEOnjpB-orwX2SasL_ayY4n-ftSulaKjn5WIS8hjxGFtGxW4n8CBa3npw91olb4ZVw",
+      "detected_at": 1796816899,
+      "alias_keys": [
+        "spim::30_knyck_ko_bakom_min_epa::375e028bfb"
+      ],
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": true,
+        "buffer_threads": true,
+        "curators_proposed": true
+      }
+    },
+    "spotify:album:1OsUZePEwkGivT1cLeCU9s": {
+      "release_key": "spotify:album:1OsUZePEwkGivT1cLeCU9s",
+      "title": "CRASH OUT SEASON: AGGRESSIVE DRIFT PHONK",
+      "artist": "ItPhonk",
+      "spotify_url": "https://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s",
+      "track_count": 7,
+      "stores": [
+        "itunes",
+        "apple_music",
+        "amazon",
+        "spotify"
+      ],
+      "promo_card": {
+        "account": "imerio91@gmail.com",
+        "message_id": "1a249fddcb0fd685",
+        "filename": "distrokid_promocard_CRASH_OUT_SEASON%3A_AGGRESSIVE_DRIFT_PHONK.jpg",
+        "attachment_id": "ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4",
+        "promo_card_id": "1a249fddcb0fd685:ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4"
+      },
+      "promo_card_id": "1a249fddcb0fd685:ANGjdJ-IrtmgfaYZ0X84HAsoT9ooCDHJytq6XYkwgvhnyolKwxXqN31smwTs_zjI-xlzmJtZnPikQTvnXKbaZZBZmtkMWagp8xaupBTvVeDpNzy3si7LybLKM4txA4zSNMDsvJ56lDt7Gpf6n8pxig0BGRIb5QoTQRyCU4J1Z2tQVjGf6XmwKHuBxXbbD8w92NthZtXzymvccrdWbnXUCVna_shD0rDWR-TcMLo9FjVNg42BnsUnmSs5deuf5AfMCOcHWjea6xsNj1SX_DXTd5SCY7zzFXPZ9pLD_Z21mzU95fDWbRnmHSXPmGtZpjqlb_r3SR-k9ACi6fpTDbXNqtV7IpfKpc1z0aE62oLfBf5QqGcCBS4sOg-xNdNJHmM8xDqEEEC3LqRZXMMDHd_4",
+      "detected_at": 1796816899,
+      "alias_keys": [],
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": true
+      }
     }
   },
   "aliases": {
@@ -410,6 +472,12 @@
     "spim::flytte_til_sveits_lugano_drift": "spotify:album:2qZjzePaptaLwhPNR5AOGe",
     "spim::flytte_til_sveits_lugano_drift::59cc7391c4": "spotify:album:2qZjzePaptaLwhPNR5AOGe",
     "itphonk::giri_giri_shachiku": "spotify:album:3tPwywqNS1iOnmrBBjdGa1",
-    "itphonk::giri_giri_shachiku::48e8cb5010": "spotify:album:3tPwywqNS1iOnmrBBjdGa1"
+    "itphonk::giri_giri_shachiku::48e8cb5010": "spotify:album:3tPwywqNS1iOnmrBBjdGa1",
+    "spim::30_knyck_ko_bakom_min_epa::375e028bfb": "spotify:album:50zOqU0bdJcrTJ1stsvoCc",
+    "https://open.spotify.com/album/50zOqU0bdJcrTJ1stsvoCc": "spotify:album:50zOqU0bdJcrTJ1stsvoCc",
+    "itphonk::crash_out_season_aggressive_drift_phonk::de51c7269f": "spotify:album:1OsUZePEwkGivT1cLeCU9s",
+    "https://open.spotify.com/album/1OsUZePEwkGivT1cLeCU9s": "spotify:album:1OsUZePEwkGivT1cLeCU9s",
+    "https://open.spotify.com/album/2qZjzePaptaLwhPNR5AOGe": "spotify:album:2qZjzePaptaLwhPNR5AOGe",
+    "https://open.spotify.com/album/3tPwywqNS1iOnmrBBjdGa1": "spotify:album:3tPwywqNS1iOnmrBBjdGa1"
   }
 }
