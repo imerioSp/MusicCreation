@@ -1174,5 +1174,60 @@
       }
     ],
     "applied_at": "2026-12-09T13:00:47.341601+00:00"
+  },
+  {
+    "id": "sch_1796914119_spim",
+    "status": "pending",
+    "created_at": "2026-12-10T14:48:42.458672+00:00",
+    "channel": "spim",
+    "artist": "spim ai project",
+    "min_gap_hours": 6.0,
+    "total_private": 7,
+    "latest_public_at": "2026-12-10T04:30:06Z",
+    "latest_public_label": "Gio 10/12 05:30 CET",
+    "kept_items": [
+      {
+        "video_id": "Q6bWD-oajWo",
+        "title": "Freeze Dried Candy (Crunch Drop) (English Eurodance Meme) – spim",
+        "publish_at": "2026-12-11T17:00:00Z",
+        "label": "Ven 11/12 18:00 CET"
+      },
+      {
+        "video_id": "WJZecdLSYX4",
+        "title": "Trad Neblina It Ai Version #Shorts",
+        "publish_at": "2026-12-12T17:30:00Z",
+        "label": "Sab 12/12 18:30 CET"
+      },
+      {
+        "video_id": "meXGrCfMznQ",
+        "title": "Roulette Russe (English Eurodance Meme Dance) – AI Multilingual Cover – spim ai project #Shorts",
+        "publish_at": "2026-12-12T17:30:00Z",
+        "label": "Sab 12/12 18:30 CET"
+      },
+      {
+        "video_id": "xjHoHynjSw4",
+        "title": "Dubai Chocolat | Eurodance Meme Dance AI #Shorts",
+        "publish_at": "2026-12-14T14:00:00Z",
+        "label": "Lun 14/12 15:00 CET"
+      },
+      {
+        "video_id": "j6xbbEKO8uI",
+        "title": "Gata Only Versione Italiana Dance – spim ai project #Shorts",
+        "publish_at": "2026-12-16T14:00:00Z",
+        "label": "Mer 16/12 15:00 CET"
+      }
+    ],
+    "items": [
+      {
+        "video_id": "YW4e3RDVCsU",
+        "title": "Dubai Chocolat (English Eurodance Meme Dance) – spim AI Cover",
+        "is_short": true,
+        "current_publish_at": "2026-12-14T14:00:00Z",
+        "current_label": "Lun 14/12 15:00 CET",
+        "proposed_publish_at": "2026-12-13T14:30:00Z",
+        "proposed_label": "Dom 13/12 15:30 CET",
+        "reason": "Conflitto <24h con altro video"
+      }
+    ]
   }
 ]
