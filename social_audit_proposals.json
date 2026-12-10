@@ -177,8 +177,9 @@
     },
     "seo_score_after": 75,
     "seo_delta": 0,
-    "post_check_due": true,
-    "published_verified": false,
-    "applied_at": "2026-12-02T07:09:43.419556+00:00"
+    "post_check_due": false,
+    "published_verified": true,
+    "applied_at": "2026-12-02T07:09:43.419556+00:00",
+    "verified_at": "2026-12-10T14:50:35.124003+00:00"
   }
 ]
