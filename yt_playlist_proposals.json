@@ -2618,7 +2618,7 @@
   {
     "id": "pl_1796859278_spim",
     "channel": "spim",
-    "status": "approved",
+    "status": "applied",
     "created_at": "2026-12-09T23:35:05.332977+00:00",
     "plan": {
       "rationale": "Completate le playlist Eurodance, English, Italiano e Shorts virali con video pertinenti mancanti ad alto potenziale SEO, rimuovendo gli off-topic dalla playlist Enrico Papi. Create due nuove playlist mirate per Soda Pop multilingua e Candy Eurodance, serie affini finora disperse.",
@@ -2707,6 +2707,7 @@
         }
       ],
       "total_ops": 20
-    }
+    },
+    "applied_at": "2026-12-10T05:06:26.649902+00:00"
   }
 ]
