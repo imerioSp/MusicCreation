@@ -1137,5 +1137,68 @@
     "evidence": "Nuova uscita di Mous-K e Lagui pubblicata il 4 dicembre 2026, balzata al #2 su Apple Music France e #23 su Spotify France con trend virali in ascesa su TikTok.",
     "id": "1796764648_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Stacca Stacca Funk / Phonk",
+    "summary": "Brazilian Phonk ad altissima carica ritmica costruito sull'iconica frase cult italiana 'Ci stanno tracciando, stacca stacca!', tornata virale su TikTok per video comici e sketch di fuga/imbarazzo, con hook vocale immediato nei primi 3 secondi e drop devastante.",
+    "prompt": "Aggressive Brazilian Phonk and Italian Funk drift track, 140 BPM, urgent shouted vocal hook 'Ci stanno tracciando! Stacca, stacca!' hitting in the first 2 seconds, violent 808 sub-bass slides, distorted syncopated cowbells, favela funk percussive roll, fast transition drops, viral TikTok edit aesthetic, club master quality.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-12-02..2026-12-09",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "L'audio comico cult 'Stacca stacca! Ci stanno tracciando!' ha registrato una massiccia impennata virale tra i video brevi su TikTok Italia e YouTube Shorts nella settimana di inizio dicembre.",
+    "id": "1796860824_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Swedish Candy",
+    "summary": "Traccia Eurodance / Meme Dance esplosiva e colorata a 142 BPM incentrata sul fenomeno snack virale delle caramelle gommose svedesi (Bubs e pick-and-mix), con campionamento ASMR masticato e hook canoro entro i 3 secondi.",
+    "prompt": "High-energy Eurodance and Meme Dance anthem, 142 BPM, opening sound hook at 0-3s with crunchy squishy candy ASMR and high-pitched vocal chant 'SWEDISH CANDY! Sour skulls, bouncy gummy!', energetic 90s supersaw leads, pounding four-on-the-floor kick, bouncy offbeat bassline, hyperpop sugary euphoria, festival ready mix.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA",
+    "trend_window": "2026-12-02..2026-12-09",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Europa",
+      "USA"
+    ],
+    "evidence": "Il trend food #SwedishCandy continua a scalare i feed TikTok e YouTube con recensioni ASMR e milioni di visualizzazioni tra USA ed Europa.",
+    "id": "1796860824_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "BbY WOW (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua AI della hit mondiale 'BbY WOW' (Karol G, Judeline, rusowsky), trasformata in versione Pop / Dance con priorità assoluta per le versioni localizzate in ceco (CS) e italiano (IT) per intercettare il trend dance di TikTok.",
+    "prompt": "Infectious Latin Pop and Dancehall groove, 120 BPM, inspired by the viral hit 'BbY WOW', crisp AI translated vocal delivery with memorable hooks in Czech and Italian, warm synth plucks, punchy kick and dembow rhythm, polished radio mix, optimized for TikTok choreography and YouTube Shorts engagement.",
+    "genre": "Pop / Dance",
+    "market": "Europa",
+    "trend_window": "2026-12-02..2026-12-09",
+    "platforms": [
+      "TikTok",
+      "Apple Music",
+      "YouTube"
+    ],
+    "regions": [
+      "Europa",
+      "USA"
+    ],
+    "evidence": "'BbY WOW' è stabile nelle top chart streaming europee ed è il brano trainante del meme dance virale globale su TikTok della settimana.",
+    "id": "1796860824_3",
+    "status": "proposed"
   }
 ]
