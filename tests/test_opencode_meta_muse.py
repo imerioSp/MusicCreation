@@ -77,11 +77,14 @@ class TestOpenCodeAgentsMetaMuse(unittest.TestCase):
         self.assertEqual(cfg["provider"]["meta"]["options"]["apiKey"], "{env:META_MUSE_API_KEY}")
         self.assertIn("muse-ember-1.1", cfg["provider"]["meta"]["models"])
 
-        # 2a chiamata: fallback OpenCode Zen con env pulito (senza OPENCODE_CONFIG_CONTENT meta)
+        # 2a chiamata: fallback OpenCode Zen senza config del provider meta.
+        # Non assumere che OPENCODE_CONFIG_CONTENT sia assente: il runner può
+        # esportarne una propria (es. OpenBot). Conta che non contenga meta.
         second_cmd = mock_cmd.call_args_list[1].args[0]
         second_env = mock_cmd.call_args_list[1].kwargs["env"]
         self.assertEqual(second_cmd[3], "opencode/deepseek-v4.1-flash-free")
-        self.assertNotIn("OPENCODE_CONFIG_CONTENT", second_env)
+        fallback_cfg = json.loads(second_env.get("OPENCODE_CONFIG_CONTENT") or "{}")
+        self.assertNotIn("meta", fallback_cfg.get("provider", {}))
         self.assertIn("meta/muse-ember-1.1", state["model_stats"])
 
     @patch("opencode_reviewer._run_cmd")

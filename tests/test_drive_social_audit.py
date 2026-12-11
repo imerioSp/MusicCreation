@@ -108,6 +108,8 @@ class TestDriveSocialAudit(unittest.TestCase):
         ), patch.object(
             dsa, "atomic_write_json"
         ), patch.object(
+            dsa, "save_drive_proposal_incremental"
+        ), patch.object(
             dsa, "_send_telegram"
         ), patch.object(
             dsa.smart_scheduler, "compute_best_schedule", side_effect=fake_schedule

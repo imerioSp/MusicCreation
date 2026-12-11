@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import hashlib
 import hmac
 import json
 import os
+import threading
+import time
 from typing import Any
 
 from flask import Response, jsonify, request
@@ -22,6 +26,7 @@ class _WH:
 
 wh = _WH()
 
+from api import kv_store
 from api.smart_links import build_public_catalog, get_cached_public_catalog
 from api.webhook_constants import (
     CURATORS_HISTORY_URL,
@@ -91,6 +96,350 @@ def _load_json(url: str):
 
 def _mutate(url: str, mutator, msg: str):
     return wh._mutate_github_json_with_retry(url, mutator, msg)
+
+
+# --- Idempotenza: claim atomico su KV (Upstash/Vercel) con fallback in-process ---
+_IDEM_PREFIX = "mc:idempotency:"
+_CLAIMS: dict[str, tuple[float, str]] = {}
+_CLAIMS_LOCK = threading.Lock()
+
+
+def _idem_key(*parts: Any) -> str:
+    raw = json.dumps(parts, ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+
+
+def _request_idem_key(body: dict, *fallback: Any) -> str:
+    supplied = str(request.headers.get("Idempotency-Key") or body.get("idempotency_key") or "").strip()
+    return _idem_key("client", supplied) if supplied else _idem_key(*fallback)
+
+
+def _claim(scope: str, key: str, ttl_seconds: int = 900) -> tuple[bool, str]:
+    """Acquisisce un claim atomico. Ritorna (acquisito, stato_esistente)."""
+    full = f"{_IDEM_PREFIX}{scope}:{key}"
+    if kv_store.is_kv_configured():
+        acquired = kv_store.kv_set_nx_json(full, {"status": "in_progress", "ts": int(time.time())}, ttl_seconds)
+        if acquired is True:
+            return True, ""
+        if acquired is False:
+            existing = kv_store.kv_get_json(full, default={}) or {}
+            return False, str(existing.get("status") or "in_progress")
+    now = time.time()
+    with _CLAIMS_LOCK:
+        current = _CLAIMS.get(full)
+        if current and current[0] > now:
+            return False, current[1]
+        _CLAIMS[full] = (now + ttl_seconds, "in_progress")
+    return True, ""
+
+
+def _complete_claim(scope: str, key: str, status: str = "succeeded", ttl_seconds: int = 900) -> None:
+    full = f"{_IDEM_PREFIX}{scope}:{key}"
+    if kv_store.is_kv_configured():
+        kv_store.kv_set_json(full, {"status": status, "ts": int(time.time())}, ex=ttl_seconds)
+    with _CLAIMS_LOCK:
+        _CLAIMS[full] = (time.time() + ttl_seconds, status)
+
+
+def _release_claim(scope: str, key: str) -> None:
+    full = f"{_IDEM_PREFIX}{scope}:{key}"
+    if kv_store.is_kv_configured():
+        kv_store.kv_delete(full)
+    with _CLAIMS_LOCK:
+        _CLAIMS.pop(full, None)
+
+
+def _get_idea(idea_id: str):
+    def _mut(items):
+        for item in items:
+            if item.get("id") == idea_id:
+                return item, False
+        return None, False
+    return _mutate(wh.HISTORY_URL, _mut, f"Inspect idea {idea_id}")
+
+
+def _get_proposal(url: str, proposal_id: str):
+    def _mut(items):
+        for item in items:
+            if item.get("id") == proposal_id:
+                return item, False
+        return None, False
+    return _mutate(url, _mut, f"Inspect proposal {proposal_id}")
+
+
+# Stati ammessi per le azioni di recupero (allineati alla matrice della GUI).
+_RETRY_STATES = {"error", "failed", "partial", "applied_with_errors"}
+_REAPPROVE_STATES = {"ignored", "rejected", "discarded", "error", "failed", "partial", "applied_with_errors"}
+_AUDIT_LOG_MAX = 25
+_RETRY_CLAIM_TTL = 900
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _normalize_platforms(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    out: list[str] = []
+    for raw in value:
+        plat = str(raw or "").strip().lower()
+        if plat and plat not in out:
+            out.append(plat)
+    return out
+
+
+def _item_platforms(item: dict) -> list[str]:
+    eligible = _normalize_platforms(item.get("eligible_platforms"))
+    if eligible:
+        return eligible
+    single = str(item.get("platform") or "").strip().lower()
+    if single:
+        return [single]
+    for field in ("last_outcomes", "platform_attempts"):
+        data = item.get(field)
+        if isinstance(data, dict) and data:
+            return [str(k).lower() for k in data]
+    return []
+
+
+def _outcome_ok(value: Any) -> bool:
+    return str(value or "").strip().upper().startswith("OK")
+
+
+def _platform_view(item: dict) -> dict:
+    """Aggiunge al volo i campi letti dalla GUI senza scrivere sul repository."""
+    view = dict(item)
+    platforms = _item_platforms(item)
+    if platforms and not view.get("eligible_platforms"):
+        view["eligible_platforms"] = platforms
+    outcomes = view.get("last_outcomes") if isinstance(view.get("last_outcomes"), dict) else {}
+    attempts = view.get("platform_attempts") if isinstance(view.get("platform_attempts"), dict) else {}
+    merged = {str(k): str(v) for k, v in outcomes.items()}
+    for plat, attempt in attempts.items():
+        if not isinstance(attempt, dict):
+            continue
+        state = str(attempt.get("state") or "")
+        if _outcome_ok(merged.get(plat)):
+            continue
+        if state == "ok":
+            merged[str(plat)] = "OK " + str(attempt.get("detail") or "")
+        elif state == "error":
+            merged[str(plat)] = "errore: " + str(attempt.get("detail") or "invio fallito")
+        elif state == "dispatching":
+            merged[str(plat)] = "in corso: nuovo tentativo"
+    if merged:
+        view["last_outcomes"] = merged
+    return view
+
+
+def _append_audit(
+    item: dict,
+    action: str,
+    *,
+    from_status: str = "",
+    to_status: str = "",
+    platforms: list[str] | None = None,
+    request_id: str = "",
+    detail: str = "",
+) -> None:
+    log = item.get("audit_log")
+    if not isinstance(log, list):
+        log = []
+    log.append({
+        "at": _now_iso(),
+        "action": action,
+        "from": from_status,
+        "to": to_status,
+        "platforms": list(platforms or []),
+        "request_id": request_id,
+        "detail": str(detail)[:200],
+        "source": "internal_api",
+    })
+    item["audit_log"] = log[-_AUDIT_LOG_MAX:]
+
+
+def _request_id(body: dict) -> str:
+    return str(request.headers.get("X-Request-Id") or body.get("request_id") or "").strip()[:80]
+
+
+def _apply_mode_for_platforms(platforms: list[str]) -> str:
+    def _is_thumb(p: str) -> bool:
+        return any(k in p for k in ("thumb", "cover", "copertina"))
+
+    def _is_meta(p: str) -> bool:
+        return any(k in p for k in ("meta", "seo", "config", "descri", "title", "tag"))
+
+    if platforms and all(_is_thumb(p) for p in platforms):
+        return "thumb"
+    if platforms and all(_is_meta(p) for p in platforms):
+        return "meta"
+    return "all"
+
+
+def _dispatch_inputs(commit_prefix: str, proposal_id: str, platforms: list[str] | None = None) -> dict:
+    if commit_prefix == "yt_audit":
+        return {"target_id": proposal_id, "apply_mode": _apply_mode_for_platforms(list(platforms or []))}
+    return {"proposal_id": proposal_id}
+
+
+def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: dict):
+    current = _get_proposal(url, proposal_id)
+    if not current:
+        return None, False, "not_found", ""
+    from_status = str(current.get("status") or "pending").strip().lower()
+    if from_status == "pending":
+        return current, True, None, from_status
+    if from_status not in _REAPPROVE_STATES:
+        return current, False, f"invalid_state:{from_status}", from_status
+    req_id = _request_id(body)
+
+    def _mut(items):
+        for item in items:
+            if item.get("id") != proposal_id:
+                continue
+            cur = str(item.get("status") or "pending").strip().lower()
+            if cur == "pending":
+                return (item, True), False
+            if cur not in _REAPPROVE_STATES:
+                return (item, False), False
+            item["status"] = "pending"
+            item["reapproved_at"] = _now_iso()
+            _append_audit(item, "reapprove", from_status=cur, to_status="pending", request_id=req_id)
+            return (item, False), True
+        return (None, False), False
+
+    item, already = _mutate(url, _mut, f"{commit_prefix} reapprove {proposal_id}")
+    if not item:
+        return None, False, "not_found", from_status
+    if not already and str(item.get("status") or "").strip().lower() != "pending":
+        return item, False, f"invalid_state:{item.get('status')}", from_status
+    return item, already, None, from_status
+
+
+def _restore_retry_state(url: str, proposal_id: str, platforms: list[str], commit_prefix: str) -> None:
+    def _mut(items):
+        for item in items:
+            if item.get("id") != proposal_id:
+                continue
+            attempts = item.get("platform_attempts") if isinstance(item.get("platform_attempts"), dict) else {}
+            outcomes = item.get("last_outcomes") if isinstance(item.get("last_outcomes"), dict) else {}
+            for plat in platforms:
+                prev = attempts.get(plat) if isinstance(attempts.get(plat), dict) else {}
+                if str(prev.get("state") or "") != "dispatching":
+                    continue
+                detail = str(prev.get("detail") or "invio non riuscito")[:200]
+                attempts[plat] = {"state": "error", "at": _now_iso(), "detail": detail, "request_id": prev.get("request_id", "")}
+                outcomes[plat] = f"errore: {detail}"
+            item["platform_attempts"] = attempts
+            item["last_outcomes"] = outcomes
+            return (item, False), True
+        return (None, False), False
+
+    try:
+        _mutate(url, _mut, f"{commit_prefix} retry-failed {proposal_id}")
+    except Exception:
+        pass
+
+
+def _retry_proposal(
+    url: str,
+    proposal_id: str,
+    commit_prefix: str,
+    dispatch_url: str,
+    body: dict,
+):
+    current = _get_proposal(url, proposal_id)
+    if not current:
+        return None, False, "not_found", [], []
+    status = str(current.get("status") or "").strip().lower()
+    if status not in _RETRY_STATES:
+        return current, False, f"invalid_state:{status}", [], []
+
+    platforms = _item_platforms(current)
+    requested = _normalize_platforms(body.get("platforms"))
+    if not platforms:
+        # Proposta senza dettaglio per piattaforma: un retry generico è comunque utile.
+        platforms = requested or ["all"]
+    outcomes = current.get("last_outcomes") if isinstance(current.get("last_outcomes"), dict) else {}
+    attempts = current.get("platform_attempts") if isinstance(current.get("platform_attempts"), dict) else {}
+    if requested:
+        unknown = [p for p in requested if p not in platforms]
+        if unknown:
+            return current, False, "invalid_platforms:" + ",".join(unknown), [], []
+        selected = requested
+    else:
+        selected = platforms
+
+    already_ok = [
+        p for p in selected
+        if _outcome_ok(outcomes.get(p)) or str((attempts.get(p) or {}).get("state") or "") == "ok"
+    ]
+
+    def _in_flight(plat: str) -> bool:
+        attempt = attempts.get(plat) if isinstance(attempts.get(plat), dict) else {}
+        if str(attempt.get("state") or "") != "dispatching":
+            return False
+        try:
+            started = datetime.fromisoformat(str(attempt.get("at") or ""))
+        except Exception:
+            return False
+        if started.tzinfo is None:
+            started = started.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - started).total_seconds() < _RETRY_CLAIM_TTL
+
+    in_flight = [p for p in selected if _in_flight(p)]
+    skipped = already_ok + [p for p in in_flight if p not in already_ok]
+    candidates = [p for p in selected if p not in skipped]
+    if not candidates:
+        return current, True, None, [], skipped
+
+    claim_key = _idem_key(url, proposal_id, tuple(candidates))
+    acquired, _claim_state = _claim("proposal_retry", claim_key, ttl_seconds=_RETRY_CLAIM_TTL)
+    if not acquired:
+        return current, True, None, candidates, skipped
+    req_id = _request_id(body)
+
+    def _mark(items):
+        for item in items:
+            if item.get("id") != proposal_id:
+                continue
+            att = item.get("platform_attempts") if isinstance(item.get("platform_attempts"), dict) else {}
+            out = item.get("last_outcomes") if isinstance(item.get("last_outcomes"), dict) else {}
+            for plat in candidates:
+                prev = att.get(plat) if isinstance(att.get(plat), dict) else {}
+                detail = str(prev.get("detail") or out.get(plat) or "nessun esito precedente")[:200]
+                att[plat] = {"state": "dispatching", "at": _now_iso(), "detail": detail, "request_id": req_id}
+                out[plat] = "in corso: nuovo tentativo"
+            item["platform_attempts"] = att
+            item["last_outcomes"] = out
+            item["retry_requested_at"] = _now_iso()
+            _append_audit(item, "retry", from_status=status, to_status=str(item.get("status") or status), platforms=candidates, request_id=req_id)
+            return (item, False), True
+        return (None, False), False
+
+    try:
+        marked, _ = _mutate(url, _mark, f"{commit_prefix} retry {proposal_id}")
+    except Exception:
+        _release_claim("proposal_retry", claim_key)
+        raise
+    if not marked:
+        _release_claim("proposal_retry", claim_key)
+        return None, False, "not_found", candidates, skipped
+
+    inputs = _dispatch_inputs(commit_prefix, proposal_id, candidates)
+    try:
+        disp = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref": "main", "inputs": inputs}, timeout=10)
+    except Exception:
+        _restore_retry_state(url, proposal_id, candidates, commit_prefix)
+        _release_claim("proposal_retry", claim_key)
+        raise
+    if disp.status_code not in (200, 201, 202, 204):
+        _restore_retry_state(url, proposal_id, candidates, commit_prefix)
+        _release_claim("proposal_retry", claim_key)
+        return current, False, f"dispatch_failed:{disp.status_code}", candidates, skipped
+    _complete_claim("proposal_retry", claim_key)
+    return marked, False, None, candidates, skipped
 
 
 def internal_health():
@@ -218,14 +567,40 @@ def internal_music_idea_action(idea_id: str, action: str):
     body = _json_body()
     try:
         if action == "approve":
-            item, already = update_history_and_get_idea(idea_id, "approved")
+            item = _get_idea(idea_id)
             if not item:
                 return _err("idea_not_found", 404)
-            if not already:
+            if item.get("status") == "approved":
+                return _ok({"id": idea_id, "status": "approved", "already": True})
+
+            claim_key = _idem_key(idea_id)
+            acquired, claim_state = _claim("idea_approve", claim_key, ttl_seconds=900)
+            if not acquired:
+                # Se l'invio è già partito, completa solo la persistenza dello stato.
+                if claim_state == "dispatch_done":
+                    saved, already = update_history_and_get_idea(idea_id, "approved")
+                    if saved:
+                        _complete_claim("idea_approve", claim_key)
+                        return _ok({"id": idea_id, "status": "approved", "already": True, "reconciled": True})
+                return _ok({"id": idea_id, "status": "approved", "already": True, "pending": True})
+
+            try:
                 if wh.is_translation_idea(item):
-                    wh.trigger_autonomous_translation_workflow(item)
+                    dispatched, _artist = wh.trigger_autonomous_translation_workflow(item)
                 else:
-                    wh.trigger_music_workflow(item)
+                    dispatched, _artist = wh.trigger_music_workflow(item)
+            except Exception:
+                _release_claim("idea_approve", claim_key)
+                raise
+            if not dispatched:
+                _release_claim("idea_approve", claim_key)
+                return _err("dispatch_failed", 502)
+
+            _complete_claim("idea_approve", claim_key, status="dispatch_done")
+            saved, already = update_history_and_get_idea(idea_id, "approved")
+            if not saved:
+                return _err("dispatched_but_state_update_failed", 502)
+            _complete_claim("idea_approve", claim_key)
             return _ok({"id": idea_id, "status": "approved", "already": bool(already)})
         if action == "reject":
             item, already = update_history_and_get_idea(idea_id, "rejected")
@@ -253,9 +628,15 @@ def internal_music_generate():
     if not prompt:
         return _err("missing_prompt", 400)
     idea = {"prompt": prompt, "genre": str(body.get("genre") or "Pop / Dance"), "market": str(body.get("market") or "Italian"), "artist_name": str(body.get("artist_name") or "spim ai project"), "id": str(body.get("idea_id") or "")}
+    claim_key = _request_idem_key(body, "music_generate", idea)
+    acquired, _state = _claim("music_generate", claim_key, ttl_seconds=900)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True, "artist_name": idea["artist_name"]})
     ok, artist_name = wh.trigger_music_workflow(idea)
     if not ok:
+        _release_claim("music_generate", claim_key)
         return _err("dispatch_failed", 502)
+    _complete_claim("music_generate", claim_key)
     return _ok({"dispatched": True, "artist_name": artist_name})
 
 
@@ -290,12 +671,19 @@ def internal_releases():
 def internal_release_launch(release_id: str):
     if not _authorized():
         return _deny()
+    claim_key = _idem_key("release_launch", release_id)
+    acquired, _state = _claim("release_launch", claim_key, ttl_seconds=1800)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True, "id": release_id})
     try:
         disp = wh._http_post(SMART_RELEASE_DISPATCH_URL, headers=wh._gh_headers(), json={"ref": "main", "inputs": {"target_id": str(release_id)}}, timeout=10)
         if disp.status_code != 204:
+            _release_claim("release_launch", claim_key)
             return _err(f"dispatch_failed:{disp.status_code}", 502)
+        _complete_claim("release_launch", claim_key, ttl_seconds=1800)
         return _ok({"dispatched": True, "id": release_id})
     except Exception as e:
+        _release_claim("release_launch", claim_key)
         return _err(f"dispatch_failed: {e}", 502)
 
 
@@ -316,6 +704,7 @@ def _list_proposals(url: str):
 
 def _apply_proposal(url: str, proposal_id: str, action: str, commit_prefix: str, dispatch_url: str | None):
     new_status = "approved" if action == "apply" else "ignored"
+
     def _mut(items):
         for item in items:
             if item.get("id") == proposal_id:
@@ -324,39 +713,93 @@ def _apply_proposal(url: str, proposal_id: str, action: str, commit_prefix: str,
                 item["status"] = new_status
                 return (item, False), True
         return (None, False), False
-    item, already = _mutate(url, _mut, f"{commit_prefix} {action} {proposal_id}")
+
+    current = _get_proposal(url, proposal_id)
+    if not current:
+        return None, False, "not_found"
+    if current.get("status") != "pending":
+        return current, True, None
+
+    dispatch_claim: str | None = None
+    if action == "apply" and dispatch_url:
+        dispatch_claim = _idem_key(url, proposal_id, action)
+        acquired, claim_state = _claim("proposal_apply", dispatch_claim, ttl_seconds=900)
+        if not acquired:
+            if claim_state == "dispatch_done":
+                try:
+                    saved, already = _mutate(url, _mut, f"{commit_prefix} {action} {proposal_id}")
+                except Exception as e:
+                    return None, False, f"dispatched_but_state_update_failed: {e}"
+                if saved:
+                    _complete_claim("proposal_apply", dispatch_claim)
+                return saved, True, None
+            return current, True, None
+
+        try:
+            disp = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref": "main", "inputs": _dispatch_inputs(commit_prefix, proposal_id)}, timeout=10)
+        except Exception:
+            _release_claim("proposal_apply", dispatch_claim)
+            raise
+        if disp.status_code not in (200, 201, 202, 204):
+            _release_claim("proposal_apply", dispatch_claim)
+            return current, False, f"dispatch_failed:{disp.status_code}"
+        _complete_claim("proposal_apply", dispatch_claim, status="dispatch_done")
+
+    try:
+        item, already = _mutate(url, _mut, f"{commit_prefix} {action} {proposal_id}")
+    except Exception as e:
+        if dispatch_claim:
+            return None, False, f"dispatched_but_state_update_failed: {e}"
+        raise
     if not item:
         return None, False, "not_found"
-    if already:
-        return item, True, None
-    if action == "apply" and dispatch_url:
-        disp = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref":"main","inputs":{"proposal_id": proposal_id}}, timeout=10)
-        if disp.status_code not in (200, 201, 202, 204):
-            return item, False, f"dispatch_failed:{disp.status_code}"
-    return item, False, None
+    if dispatch_claim:
+        _complete_claim("proposal_apply", dispatch_claim)
+    return item, already, None
 
 
 def internal_social_proposals():
     if not _authorized():
         return _deny()
     try:
-        return _ok({"items": _list_proposals(SOCIAL_PROPOSALS_URL)[:200]})
+        return _ok({"items": [_platform_view(item) for item in _list_proposals(SOCIAL_PROPOSALS_URL)[:200]]})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
+
+
+def _action_error_response(err: str):
+    if err == "not_found":
+        return _err("not_found", 404)
+    if err.startswith("invalid_state:"):
+        return _err(err, 409)
+    if err.startswith("invalid_platforms:"):
+        return _err(err, 400)
+    return _err(err, 502)
 
 
 def internal_social_proposal_action(proposal_id: str, action: str):
     if not _authorized():
         return _deny()
-    if action not in ("apply","ignore"):
-        return _err("unknown_action", 400)
+    body = _json_body()
     try:
-        item, already, err = _apply_proposal(SOCIAL_PROPOSALS_URL, proposal_id, action, "social", SOCIAL_APPLY_DISPATCH_URL)
-        if err == "not_found":
-            return _err("not_found", 404)
-        if err:
-            return _err(err, 502)
-        return _ok({"id": proposal_id, "status": "approved" if action=="apply" else "ignored", "already": already})
+        if action in ("apply", "ignore"):
+            item, already, err = _apply_proposal(SOCIAL_PROPOSALS_URL, proposal_id, action, "social", SOCIAL_APPLY_DISPATCH_URL)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": proposal_id, "status": "approved" if action == "apply" else "ignored", "already": already})
+        if action == "reapprove":
+            item, already, err, from_status = _reapprove_proposal(SOCIAL_PROPOSALS_URL, proposal_id, "social", body)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already})
+        if action == "retry":
+            item, already, err, platforms, skipped = _retry_proposal(
+                SOCIAL_PROPOSALS_URL, proposal_id, "social", SOCIAL_APPLY_DISPATCH_URL, body
+            )
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": proposal_id, "action": action, "status": (item or {}).get("status"), "already": already, "platforms": platforms, "skipped_platforms": skipped})
+        return _err("unknown_action", 400)
     except Exception as e:
         return _err(f"failed: {e}", 500)
 
@@ -369,7 +812,7 @@ def internal_youtube_proposals(kind: str):
     if not url:
         return _err("unknown_kind", 400)
     try:
-        return _ok({"items": _list_proposals(url)[:200]})
+        return _ok({"items": [_platform_view(item) for item in _list_proposals(url)[:200]]})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
 
@@ -381,16 +824,27 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
     conf = mapping.get(kind)
     if not conf:
         return _err("unknown_kind", 400)
-    if action not in ("apply","ignore"):
-        return _err("unknown_action", 400)
     url, dispatch_url, prefix = conf
+    body = _json_body()
     try:
-        item, already, err = _apply_proposal(url, proposal_id, action, prefix, dispatch_url)
-        if err == "not_found":
-            return _err("not_found", 404)
-        if err:
-            return _err(err, 502)
-        return _ok({"id": proposal_id, "status": "approved" if action=="apply" else "ignored", "already": already})
+        if action in ("apply", "ignore"):
+            item, already, err = _apply_proposal(url, proposal_id, action, prefix, dispatch_url)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": proposal_id, "status": "approved" if action == "apply" else "ignored", "already": already})
+        if action == "reapprove":
+            item, already, err, from_status = _reapprove_proposal(url, proposal_id, prefix, body)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already})
+        if action == "retry":
+            item, already, err, platforms, skipped = _retry_proposal(
+                url, proposal_id, prefix, dispatch_url, body
+            )
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": proposal_id, "action": action, "status": (item or {}).get("status"), "already": already, "platforms": platforms, "skipped_platforms": skipped})
+        return _err("unknown_action", 400)
     except Exception as e:
         return _err(f"failed: {e}", 500)
 
@@ -398,12 +852,19 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
 def internal_youtube_audit_run():
     if not _authorized():
         return _deny()
+    claim_key = _idem_key("youtube_audit", "global")
+    acquired, _state = _claim("youtube_audit", claim_key, ttl_seconds=1800)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True})
     try:
         disp = wh._http_post(YT_AUDIT_DISPATCH_URL, headers=wh._gh_headers(), json={"ref":"main"}, timeout=10)
         if disp.status_code not in (200,201,202,204):
+            _release_claim("youtube_audit", claim_key)
             return _err(f"dispatch_failed:{disp.status_code}", 502)
+        _complete_claim("youtube_audit", claim_key, ttl_seconds=1800)
         return _ok({"dispatched": True})
     except Exception as e:
+        _release_claim("youtube_audit", claim_key)
         return _err(f"dispatch_failed: {e}", 502)
 
 

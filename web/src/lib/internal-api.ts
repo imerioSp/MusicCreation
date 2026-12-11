@@ -1,7 +1,10 @@
 export type ApiResult<T = unknown> = { ok: boolean; data?: T; error?: string }
 const BASE = (process.env.BOT_API_BASE_URL || 'https://music-creation-psi.vercel.app').replace(/\/$/, '')
 const SECRET = process.env.INTERNAL_API_SECRET || ''
-const TIMEOUT_MS = Number(process.env.INTERNAL_API_TIMEOUT_MS || 8000)
+// Le mutazioni sul bot possono richiedere fino a ~30s (3 tentativi GitHub da 10s
+// ciascuno, più le attese tra un tentativo e l'altro): 8s interrompevano il lavoro
+// reale lasciando lato bot un'operazione già avviata.
+export const INTERNAL_API_TIMEOUT_MS = Number(process.env.INTERNAL_API_TIMEOUT_MS || 45000)
 
 function headers() {
   return { 'Content-Type': 'application/json', 'X-Internal-Secret': SECRET }
@@ -9,7 +12,7 @@ function headers() {
 
 function timeoutSignal(): AbortSignal | undefined {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-    return AbortSignal.timeout(TIMEOUT_MS)
+    return AbortSignal.timeout(INTERNAL_API_TIMEOUT_MS)
   }
   return undefined
 }

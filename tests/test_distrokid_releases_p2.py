@@ -1,7 +1,4 @@
-import json
 import unittest
-from pathlib import Path
-from unittest.mock import patch
 
 from tests.support._test_env import install_test_env
 install_test_env()
@@ -20,17 +17,29 @@ class TestDistrokidP2(unittest.TestCase):
         self.assertTrue(k2.startswith("spim::"))
 
     def test_migration_keeps_steps_and_detected_at(self):
-        src = Path("distrokid_processed.json")
-        if not src.exists():
-            self.skipTest("distrokid_processed.json missing")
-        raw = json.loads(src.read_text(encoding="utf-8"))
-        # simulate old flat format
-        flat = raw.get("releases") if isinstance(raw, dict) and "releases" in raw else raw
+        # Fixture locale: la migrazione non deve dipendere dal contenuto reale di
+        # distrokid_processed.json (cresce nel tempo e rende il test fragile).
+        flat = {
+            "spotify:album:AAAA1111": {
+                "title": "Alpha", "artist": "spim ai project",
+                "spotify_url": "https://open.spotify.com/album/AAAA1111",
+                "steps": {"launched": True}, "detected_at": 100,
+            },
+            "spim::beta::0123456789": {
+                "title": "Beta", "artist": "spim ai project",
+                "steps": {"promo_sent": True}, "detected_at": 200,
+            },
+            "https://open.spotify.com/track/CCCC2222": {
+                "title": "Gamma", "artist": "spim ai project",
+                "spotify_url": "https://open.spotify.com/track/CCCC2222",
+                "steps": ["detected"], "detected_at": 300,
+            },
+        }
         old = {k: dict(v) for k, v in flat.items()}
         state = {k: dict(v) for k, v in flat.items()}
         report = dr.migrate_distrokid_state(state, dry_run=False)
-        self.assertEqual(report["input_records"], 13)
-        self.assertEqual(report["output_records"], 13)
+        self.assertEqual(report["input_records"], len(flat))
+        self.assertEqual(report["output_records"], len(flat))
         self.assertEqual(report["merged"], 0)
         releases = state["releases"]
         # steps and detected_at preserved for each original record (matched by spotify_url or title)
