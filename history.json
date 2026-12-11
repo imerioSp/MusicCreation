@@ -1237,7 +1237,17 @@
     "slug": "eh_la_madonna_funk",
     "drive_url": "https://drive.google.com/drive/folders/1qHERpywK5-UiMVOQZriJbwBmF7XrpmVo",
     "drive_folder": "2026-12-11_0626_eh_la_madonna_funk",
-    "youtube_url": "https://youtu.be/xwAZ0ukDp9Q"
+    "youtube_url": "https://youtu.be/xwAZ0ukDp9Q",
+    "release_launched_at": "2026-12-11T06:30:11.153946+00:00",
+    "release_schedule_plan": {
+      "youtube": "2026-12-15T18:00:00Z",
+      "youtube_short": "2026-12-16T00:00:00Z",
+      "tiktok": "2026-12-15T18:30:00Z",
+      "instagram": "2026-12-15T18:45:00Z",
+      "threads": "2026-12-15T19:00:00Z",
+      "waterfall_day3": "2026-12-18T18:00:00Z",
+      "waterfall_day7": "2026-12-22T18:00:00Z"
+    }
   },
   {
     "channel": "spim ai project",
