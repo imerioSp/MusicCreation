@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import hmac
 import json
 import os
+import threading
+import time
 from typing import Any
 
 from flask import Response, jsonify, request
@@ -22,6 +25,7 @@ class _WH:
 
 wh = _WH()
 
+from api import kv_store
 from api.smart_links import build_public_catalog, get_cached_public_catalog
 from api.webhook_constants import (
     CURATORS_HISTORY_URL,
@@ -91,6 +95,75 @@ def _load_json(url: str):
 
 def _mutate(url: str, mutator, msg: str):
     return wh._mutate_github_json_with_retry(url, mutator, msg)
+
+
+# --- Idempotenza: claim atomico su KV (Upstash/Vercel) con fallback in-process ---
+_IDEM_PREFIX = "mc:idempotency:"
+_CLAIMS: dict[str, tuple[float, str]] = {}
+_CLAIMS_LOCK = threading.Lock()
+
+
+def _idem_key(*parts: Any) -> str:
+    raw = json.dumps(parts, ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
+
+
+def _request_idem_key(body: dict, *fallback: Any) -> str:
+    supplied = str(request.headers.get("Idempotency-Key") or body.get("idempotency_key") or "").strip()
+    return _idem_key("client", supplied) if supplied else _idem_key(*fallback)
+
+
+def _claim(scope: str, key: str, ttl_seconds: int = 900) -> tuple[bool, str]:
+    """Acquisisce un claim atomico. Ritorna (acquisito, stato_esistente)."""
+    full = f"{_IDEM_PREFIX}{scope}:{key}"
+    if kv_store.is_kv_configured():
+        acquired = kv_store.kv_set_nx_json(full, {"status": "in_progress", "ts": int(time.time())}, ttl_seconds)
+        if acquired is True:
+            return True, ""
+        if acquired is False:
+            existing = kv_store.kv_get_json(full, default={}) or {}
+            return False, str(existing.get("status") or "in_progress")
+    now = time.time()
+    with _CLAIMS_LOCK:
+        current = _CLAIMS.get(full)
+        if current and current[0] > now:
+            return False, current[1]
+        _CLAIMS[full] = (now + ttl_seconds, "in_progress")
+    return True, ""
+
+
+def _complete_claim(scope: str, key: str, status: str = "succeeded", ttl_seconds: int = 900) -> None:
+    full = f"{_IDEM_PREFIX}{scope}:{key}"
+    if kv_store.is_kv_configured():
+        kv_store.kv_set_json(full, {"status": status, "ts": int(time.time())}, ex=ttl_seconds)
+    with _CLAIMS_LOCK:
+        _CLAIMS[full] = (time.time() + ttl_seconds, status)
+
+
+def _release_claim(scope: str, key: str) -> None:
+    full = f"{_IDEM_PREFIX}{scope}:{key}"
+    if kv_store.is_kv_configured():
+        kv_store.kv_delete(full)
+    with _CLAIMS_LOCK:
+        _CLAIMS.pop(full, None)
+
+
+def _get_idea(idea_id: str):
+    def _mut(items):
+        for item in items:
+            if item.get("id") == idea_id:
+                return item, False
+        return None, False
+    return _mutate(wh.HISTORY_URL, _mut, f"Inspect idea {idea_id}")
+
+
+def _get_proposal(url: str, proposal_id: str):
+    def _mut(items):
+        for item in items:
+            if item.get("id") == proposal_id:
+                return item, False
+        return None, False
+    return _mutate(url, _mut, f"Inspect proposal {proposal_id}")
 
 
 def internal_health():
@@ -218,14 +291,40 @@ def internal_music_idea_action(idea_id: str, action: str):
     body = _json_body()
     try:
         if action == "approve":
-            item, already = update_history_and_get_idea(idea_id, "approved")
+            item = _get_idea(idea_id)
             if not item:
                 return _err("idea_not_found", 404)
-            if not already:
+            if item.get("status") == "approved":
+                return _ok({"id": idea_id, "status": "approved", "already": True})
+
+            claim_key = _idem_key(idea_id)
+            acquired, claim_state = _claim("idea_approve", claim_key, ttl_seconds=900)
+            if not acquired:
+                # Se l'invio è già partito, completa solo la persistenza dello stato.
+                if claim_state == "dispatch_done":
+                    saved, already = update_history_and_get_idea(idea_id, "approved")
+                    if saved:
+                        _complete_claim("idea_approve", claim_key)
+                        return _ok({"id": idea_id, "status": "approved", "already": True, "reconciled": True})
+                return _ok({"id": idea_id, "status": "approved", "already": True, "pending": True})
+
+            try:
                 if wh.is_translation_idea(item):
-                    wh.trigger_autonomous_translation_workflow(item)
+                    dispatched, _artist = wh.trigger_autonomous_translation_workflow(item)
                 else:
-                    wh.trigger_music_workflow(item)
+                    dispatched, _artist = wh.trigger_music_workflow(item)
+            except Exception:
+                _release_claim("idea_approve", claim_key)
+                raise
+            if not dispatched:
+                _release_claim("idea_approve", claim_key)
+                return _err("dispatch_failed", 502)
+
+            _complete_claim("idea_approve", claim_key, status="dispatch_done")
+            saved, already = update_history_and_get_idea(idea_id, "approved")
+            if not saved:
+                return _err("dispatched_but_state_update_failed", 502)
+            _complete_claim("idea_approve", claim_key)
             return _ok({"id": idea_id, "status": "approved", "already": bool(already)})
         if action == "reject":
             item, already = update_history_and_get_idea(idea_id, "rejected")
@@ -253,9 +352,15 @@ def internal_music_generate():
     if not prompt:
         return _err("missing_prompt", 400)
     idea = {"prompt": prompt, "genre": str(body.get("genre") or "Pop / Dance"), "market": str(body.get("market") or "Italian"), "artist_name": str(body.get("artist_name") or "spim ai project"), "id": str(body.get("idea_id") or "")}
+    claim_key = _request_idem_key(body, "music_generate", idea)
+    acquired, _state = _claim("music_generate", claim_key, ttl_seconds=900)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True, "artist_name": idea["artist_name"]})
     ok, artist_name = wh.trigger_music_workflow(idea)
     if not ok:
+        _release_claim("music_generate", claim_key)
         return _err("dispatch_failed", 502)
+    _complete_claim("music_generate", claim_key)
     return _ok({"dispatched": True, "artist_name": artist_name})
 
 
@@ -290,12 +395,19 @@ def internal_releases():
 def internal_release_launch(release_id: str):
     if not _authorized():
         return _deny()
+    claim_key = _idem_key("release_launch", release_id)
+    acquired, _state = _claim("release_launch", claim_key, ttl_seconds=1800)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True, "id": release_id})
     try:
         disp = wh._http_post(SMART_RELEASE_DISPATCH_URL, headers=wh._gh_headers(), json={"ref": "main", "inputs": {"target_id": str(release_id)}}, timeout=10)
         if disp.status_code != 204:
+            _release_claim("release_launch", claim_key)
             return _err(f"dispatch_failed:{disp.status_code}", 502)
+        _complete_claim("release_launch", claim_key, ttl_seconds=1800)
         return _ok({"dispatched": True, "id": release_id})
     except Exception as e:
+        _release_claim("release_launch", claim_key)
         return _err(f"dispatch_failed: {e}", 502)
 
 
@@ -316,6 +428,7 @@ def _list_proposals(url: str):
 
 def _apply_proposal(url: str, proposal_id: str, action: str, commit_prefix: str, dispatch_url: str | None):
     new_status = "approved" if action == "apply" else "ignored"
+
     def _mut(items):
         for item in items:
             if item.get("id") == proposal_id:
@@ -324,16 +437,49 @@ def _apply_proposal(url: str, proposal_id: str, action: str, commit_prefix: str,
                 item["status"] = new_status
                 return (item, False), True
         return (None, False), False
-    item, already = _mutate(url, _mut, f"{commit_prefix} {action} {proposal_id}")
+
+    current = _get_proposal(url, proposal_id)
+    if not current:
+        return None, False, "not_found"
+    if current.get("status") != "pending":
+        return current, True, None
+
+    dispatch_claim: str | None = None
+    if action == "apply" and dispatch_url:
+        dispatch_claim = _idem_key(url, proposal_id, action)
+        acquired, claim_state = _claim("proposal_apply", dispatch_claim, ttl_seconds=900)
+        if not acquired:
+            if claim_state == "dispatch_done":
+                try:
+                    saved, already = _mutate(url, _mut, f"{commit_prefix} {action} {proposal_id}")
+                except Exception as e:
+                    return None, False, f"dispatched_but_state_update_failed: {e}"
+                if saved:
+                    _complete_claim("proposal_apply", dispatch_claim)
+                return saved, True, None
+            return current, True, None
+
+        try:
+            disp = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref":"main","inputs":{"proposal_id": proposal_id}}, timeout=10)
+        except Exception:
+            _release_claim("proposal_apply", dispatch_claim)
+            raise
+        if disp.status_code not in (200, 201, 202, 204):
+            _release_claim("proposal_apply", dispatch_claim)
+            return current, False, f"dispatch_failed:{disp.status_code}"
+        _complete_claim("proposal_apply", dispatch_claim, status="dispatch_done")
+
+    try:
+        item, already = _mutate(url, _mut, f"{commit_prefix} {action} {proposal_id}")
+    except Exception as e:
+        if dispatch_claim:
+            return None, False, f"dispatched_but_state_update_failed: {e}"
+        raise
     if not item:
         return None, False, "not_found"
-    if already:
-        return item, True, None
-    if action == "apply" and dispatch_url:
-        disp = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref":"main","inputs":{"proposal_id": proposal_id}}, timeout=10)
-        if disp.status_code not in (200, 201, 202, 204):
-            return item, False, f"dispatch_failed:{disp.status_code}"
-    return item, False, None
+    if dispatch_claim:
+        _complete_claim("proposal_apply", dispatch_claim)
+    return item, already, None
 
 
 def internal_social_proposals():
@@ -398,12 +544,19 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
 def internal_youtube_audit_run():
     if not _authorized():
         return _deny()
+    claim_key = _idem_key("youtube_audit", "global")
+    acquired, _state = _claim("youtube_audit", claim_key, ttl_seconds=1800)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True})
     try:
         disp = wh._http_post(YT_AUDIT_DISPATCH_URL, headers=wh._gh_headers(), json={"ref":"main"}, timeout=10)
         if disp.status_code not in (200,201,202,204):
+            _release_claim("youtube_audit", claim_key)
             return _err(f"dispatch_failed:{disp.status_code}", 502)
+        _complete_claim("youtube_audit", claim_key, ttl_seconds=1800)
         return _ok({"dispatched": True})
     except Exception as e:
+        _release_claim("youtube_audit", claim_key)
         return _err(f"dispatch_failed: {e}", 502)
 
 
