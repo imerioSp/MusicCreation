@@ -297,6 +297,48 @@ class TestYtAuthCallback(unittest.TestCase):
         mock_tg.assert_not_called()
 
     @patch("api.webhook.tg_post")
+    def test_refuses_to_overwrite_refresh_token_of_another_channel(self, mock_tg):
+        token_state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        fake_creds = MagicMock()
+        fake_creds.refresh_token = "NEW_TOKEN_WRONG_ACCOUNT"
+        fake_flow = MagicMock()
+        fake_flow.credentials = fake_creds
+
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow):
+                with patch("api.webhook_youtube_auth.verify_channel_identity", return_value={"id": "UC_WRONG", "title": "Altro canale"}):
+                    with patch("api.webhook_youtube_auth.expected_channel_identity", return_value={"id": "UC_ITPHONK"}):
+                        with patch("api.webhook_youtube_auth.sync_refresh_token_targets") as m_sync:
+                            resp = self.client.get(f"/yt-auth/callback?state={token_state}&code=authcode123")
+
+        self.assertEqual(resp.status_code, 409)
+        body = resp.get_data(as_text=True)
+        self.assertIn("NON è stato sovrascritto", body)
+        self.assertNotIn("NEW_TOKEN_WRONG_ACCOUNT", body)
+        m_sync.assert_not_called()
+        mock_tg.assert_not_called()
+
+    @patch("api.webhook.tg_post")
+    def test_syncs_when_authorized_channel_matches_expected(self, mock_tg):
+        token_state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
+        fake_creds = MagicMock()
+        fake_creds.refresh_token = "NEW_TOKEN_OK"
+        fake_flow = MagicMock()
+        fake_flow.credentials = fake_creds
+        sync_ok = {"github": {"ok": True, "detail": "ok"}, "vercel": {"ok": True, "detail": "ok"}}
+
+        with patch.dict("os.environ", self._env(), clear=False):
+            with patch("api.webhook_youtube_auth.build_google_oauth_flow", return_value=fake_flow):
+                with patch("api.webhook_youtube_auth.verify_channel_identity", return_value={"id": "UC_ITPHONK", "title": "ItPhonk"}):
+                    with patch("api.webhook_youtube_auth.expected_channel_identity", return_value={"id": "UC_ITPHONK"}):
+                        with patch("api.webhook_youtube_auth.sync_refresh_token_targets", return_value=sync_ok) as m_sync:
+                            resp = self.client.get(f"/yt-auth/callback?state={token_state}&code=authcode123")
+
+        self.assertEqual(resp.status_code, 200)
+        m_sync.assert_called_once()
+        mock_tg.assert_not_called()
+
+    @patch("api.webhook.tg_post")
     def test_exchange_failure_does_not_leak(self, mock_tg):
         token_state = yta.sign_state("itphonk", "42", secret="test-state-secret", now=int(time.time()), ttl=600)
         fake_flow = MagicMock()
