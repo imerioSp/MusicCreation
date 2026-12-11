@@ -1258,7 +1258,24 @@
     ],
     "evidence": "Continuo picco virale dello snack e dei suoi suoni ASMR correlati nei feed di TikTok e YouTube Shorts tra il 4 e l'11 dicembre 2026.",
     "id": "1796956192_2",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "K4a4wHqkjVk",
+      "4bQHEkEXdbo"
+    ],
+    "prompt_version": 6,
+    "bpm": 142,
+    "thumbnail_hook": "TANGHULU CRUNCH!",
+    "youtube_titles": [
+      "Tanghulu Crunch ASMR You Won't Stop Hearing!!",
+      "Tanghulu Tanghulu! My Brain Is Stuck On Repeat",
+      "Tanghulu Eurodance Meme Dance Song | 142 BPM"
+    ],
+    "yt_published_at": "2026-12-12T00:00:00Z",
+    "slug": "tanghulu",
+    "drive_url": "https://drive.google.com/drive/folders/1_hsrGSyjM1e6-W5WaWy00sactmhMUzd8",
+    "drive_folder": "2026-12-11_0628_tanghulu",
+    "youtube_url": "https://youtu.be/4bQHEkEXdbo"
   },
   {
     "channel": "spim ai project (Traduzioni)",
