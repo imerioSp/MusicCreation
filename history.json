@@ -1200,5 +1200,68 @@
     "evidence": "'BbY WOW' è stabile nelle top chart streaming europee ed è il brano trainante del meme dance virale globale su TikTok della settimana.",
     "id": "1796860824_3",
     "status": "rejected"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Eh La Madonna Funk / Phonk",
+    "summary": "Adattamento Brazilian Phonk dell'immortale esclamazione cult di Renato Pozzetto, tornata prepotentemente virale nei format reaction e comici su TikTok e Instagram Italia nella finestra 4-11 dicembre 2026. L'iconico sample vocale apre il pezzo al secondo 0:01 prima di scaricare un drop di 808 distorti e cowbell sincopati.",
+    "prompt": "Brazilian phonk, Italian funk phonk, 140 BPM, opening vocal sample 'Eh la madonna!' at 0:01, heavy distorted 808 bass, punchy funk cowbells, syncopated phonk drums, aggressive rhythm, drift phonk aesthetic, high energy club banger",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-12-04..2026-12-11",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Forte ripresa organica dell'audio cult nei video comici e nei reel reaction su TikTok e Instagram in Italia durante la settimana dal 4 all'11 dicembre 2026.",
+    "id": "1796956192_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Tanghulu",
+    "summary": "Traccia Eurodance / Meme Dance ad alto impatto energetico basata sul tormentone dello snack di frutta caramellata 'Tanghulu', protagonista virale di sfide culinarie e video mukbang. L'hook sonoro apre la traccia a 0:01 con il celebre crunch vitreo dell'ASMR seguito da un beat rave incalzante a 142 BPM.",
+    "prompt": "Eurodance, meme dance, 142 BPM, glassy sugar crunch ASMR sound effect at 0:01, hyper energetic 90s dance synths, driving four-on-the-floor kick, catchy repetitive vocal hook repeating 'Tanghulu', infectious happy hardcore bassline, viral TikTok energy",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA / Europa",
+    "trend_window": "2026-12-04..2026-12-11",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Continuo picco virale dello snack e dei suoi suoni ASMR correlati nei feed di TikTok e YouTube Shorts tra il 4 e l'11 dicembre 2026.",
+    "id": "1796956192_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Dedans (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua AI in versioni rigorosamente monolingua (priorità strategica IT e CS a concorrenza azzerata, affiancate da ES, EN, DE, FR) della hit breakout 'Dedans' di L2B, che ha conquistato la vetta delle chart francesi a inizio dicembre 2026, rimodellata su sonorità Dance/Pop da club.",
+    "prompt": "Modern club dance pop, 126 BPM, melodic vocal hook, rhythmic bassline, vibrant euro-dance synth pads, accessible radio-friendly groove, multilingual localized rap-pop verses, clean high-impact drop",
+    "genre": "Pop / Dance",
+    "market": "Europa (Francia, Repubblica Ceca, Italia, Spagna, Germania)",
+    "trend_window": "2026-12-04..2026-12-11",
+    "platforms": [
+      "Apple Music",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "Europa"
+    ],
+    "evidence": "Salita al vertice #1 della classifica Apple Music e iTunes Francia rilevata tra il 4 e il 10 dicembre 2026.",
+    "id": "1796956192_3",
+    "status": "proposed"
   }
 ]
