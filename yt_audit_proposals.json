@@ -15537,10 +15537,10 @@
     "source": "express_check",
     "channel": "spim",
     "video_id": "mmv7MDKQ44o",
-    "status": "approved_meta",
+    "status": "applied_meta",
     "prompt_version": 14,
     "created_at": "2026-12-11T02:14:39.117302+00:00",
-    "preview_thumb_path": "yt_audit_previews/exp48h_1796955279_mmv7MDKQ44o.jpg",
+    "preview_thumb_path": null,
     "express_check": {
       "stage": "48h",
       "label": "48H",
@@ -15636,7 +15636,9 @@
       "thumbnail_hook": "MAXIMUM CRUNCH DROP",
       "thumbnail_badge": "SPIM AI",
       "pinned_comment": "One more bite or one more rep? Tell me your best cookie run PR!"
-    }
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/mmv7MDKQ44o/monetization",
+    "applied_at": "2026-12-11T06:19:34.225931+00:00"
   },
   {
     "id": "exp7d_1796955279_oqkNu6lQkiE",
