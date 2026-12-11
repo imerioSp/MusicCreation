@@ -1581,5 +1581,20 @@
     "views_before": 3,
     "views_per_day_before": 1.35,
     "evaluated": false
+  },
+  {
+    "proposal_id": "exp48h_1796955279_mmv7MDKQ44o",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "mmv7MDKQ44o",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 14,
+    "applied_at": "2026-12-11T06:19:34.225952+00:00",
+    "views_before": 14,
+    "views_per_day_before": 6.89,
+    "evaluated": false
   }
 ]
