@@ -1,0 +1,38 @@
+'use client'
+import { outcomeSummary, platformOutcomes } from '@/lib/platforms'
+
+const STATE_CLASS = { ok: 'badge-ok', error: 'badge-error', pending: 'badge-neutral' } as const
+const STATE_ICON = { ok: '✓', error: '■', pending: '…' } as const
+const STATE_LABEL = { ok: 'Pubblicata', error: 'Errore', pending: 'In attesa' } as const
+
+export function PlatformStatusList({ item, onRetry }: { item: any; onRetry?: (platform: string) => void }) {
+  const outcomes = platformOutcomes(item)
+  if (outcomes.length === 0) return null
+  const summary = outcomeSummary(outcomes)
+  return (
+    <div className="mt-2 rounded-lg border border-slate-800 bg-slate-900/50 p-2">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+        <span className="font-medium text-slate-300">Piattaforme</span>
+        {summary.partial && <span className="badge badge-pending"><span aria-hidden="true">◐</span> {summary.label}</span>}
+        <span>{summary.done} di {summary.total} completate</span>
+      </div>
+      <ul className="mt-1 space-y-1">
+        {outcomes.map((o) => (
+          <li key={o.platform} className="flex items-start gap-2 text-xs">
+            <span className={`badge ${STATE_CLASS[o.state]}`}>
+              <span aria-hidden="true">{STATE_ICON[o.state]}</span>
+              {STATE_LABEL[o.state]}
+            </span>
+            <span className="font-medium text-slate-300">{o.label}</span>
+            <span className="min-w-0 flex-1 truncate text-slate-400" title={o.detail || undefined}>{o.detail || 'Nessun esito ancora'}</span>
+            {o.state === 'error' && onRetry && (
+              <button type="button" className="btn-secondary min-h-[32px] px-2 py-0 text-xs" onClick={() => onRetry(o.platform)}>
+                Riprova
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
