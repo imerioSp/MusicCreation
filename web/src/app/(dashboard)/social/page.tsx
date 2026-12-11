@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { ActionBar } from '@/components/ActionBar'
+import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -24,9 +24,17 @@ export default function SocialPage() {
   useEffect(() => { load() }, [])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
 
-  async function act(id: string, action: 'approve' | 'ignore'): Promise<SafeActionResult> {
-    const j = await fetch(`/api/gui/social/proposals/${encodeURIComponent(id)}/${action === 'approve' ? 'apply' : 'ignore'}`, { method: 'POST' }).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
-    if (j.ok) { setToast(action === 'approve' ? 'Proposta approvata.' : 'Proposta ignorata.'); await load(); return { ok: true } }
+  async function act(id: string, action: ProposalAction, platforms?: string[]): Promise<SafeActionResult> {
+    const path = action === 'approve' ? 'apply' : action === 'ignore' ? 'ignore' : action
+    const init: RequestInit = { method: 'POST' }
+    if (action === 'retry') { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify({ platforms: platforms || [] }) }
+    const j = await fetch(`/api/gui/social/proposals/${encodeURIComponent(id)}/${path}`, init).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
+    if (j.ok) {
+      const msg = action === 'approve' ? 'Proposta approvata.' : action === 'ignore' ? 'Proposta ignorata.' : action === 'retry' ? 'Ripubblicazione richiesta.' : 'Proposta rimandata in approvazione.'
+      setToast(msg)
+      await load()
+      return { ok: true }
+    }
     return { ok: false, error: j.error || 'Errore' }
   }
 
@@ -51,7 +59,7 @@ export default function SocialPage() {
             </div>
             <PlatformStatusList item={it} />
             <div className="mt-3">
-              <ActionBar item={it} kind="social" onRun={(action) => act(it.id, action)} onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }} />
+              <ActionBar item={it} kind="social" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }} />
             </div>
           </article>
         ))}

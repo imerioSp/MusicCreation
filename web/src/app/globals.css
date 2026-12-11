@@ -34,9 +34,9 @@ a { @apply text-sky-400 hover:underline; }
 
 .card { @apply rounded-xl border border-slate-800 bg-slate-900/70 p-4; }
 
-.btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60; }
-.btn-secondary { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60; }
-.btn-ghost { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-60; }
+.btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:border disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400; }
+.btn-secondary { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:border disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400; }
+.btn-ghost { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:border disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400; }
 
 .input { @apply w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100; }
 .label { @apply mb-1 block text-sm text-slate-300; }
@@ -48,7 +48,7 @@ a { @apply text-sky-400 hover:underline; }
 .badge-info { @apply border-sky-800 bg-sky-950 text-sky-300; }
 .badge-neutral { @apply border-slate-700 bg-slate-800 text-slate-300; }
 
-.chip { @apply inline-flex min-h-[36px] items-center rounded-full border border-slate-700 px-3 text-sm text-slate-300 hover:bg-slate-800; }
+.chip { @apply inline-flex min-h-[44px] items-center rounded-full border border-slate-700 px-3 text-sm text-slate-300 hover:bg-slate-800; }
 .chip[aria-pressed="true"] { @apply border-sky-500 bg-sky-950 text-sky-200; }
 
 .skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-lg focus:bg-sky-600 focus:px-3 focus:py-2 focus:text-white; }

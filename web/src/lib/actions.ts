@@ -6,16 +6,22 @@ export type ActionDef = {
   id: ActionId
   label: string
   tone: ActionTone
-  /** false = il backend non espone ancora l'operazione: il bottone resta disabilitato con una spiegazione. */
+  /** false = il backend non espone l'operazione per questo tipo di elemento. */
   supported: boolean
   hint?: string
 }
 
-export const RETRY_SUPPORTED = false
-export const REAPPROVE_SUPPORTED = false
+/** Il backend espone `reapprove` e `retry` per le proposte social e YouTube (internal_api). */
+export const RETRY_SUPPORTED = true
+export const REAPPROVE_SUPPORTED = true
 
 const RETRY_STATES = new Set(['error', 'failed', 'partial', 'applied_with_errors'])
 const REAPPROVE_STATES = new Set(['ignored', 'discarded', 'rejected', 'error', 'failed', 'partial', 'applied_with_errors'])
+
+/** Solo le proposte social/YouTube hanno gli endpoint di ri-approvazione e retry. */
+function canRequeue(kind: ProposalKind): boolean {
+  return kind === 'social' || kind === 'youtube'
+}
 
 export function approveLabel(kind: ProposalKind): string {
   if (kind === 'mail') return 'Approva risposta'
@@ -39,23 +45,22 @@ export function proposalActions(status: string | null | undefined, kind: Proposa
     return actions
   }
 
-  if (RETRY_STATES.has(s)) {
+  if (canRequeue(kind) && RETRY_STATES.has(s)) {
     actions.push({
       id: 'retry',
       label: 'Riprova pubblicazione',
       tone: 'primary',
       supported: RETRY_SUPPORTED,
-      hint: 'Serve il supporto backend per riprovare solo le piattaforme mancanti.',
+      hint: 'Riprova solo le piattaforme non riuscite.',
     })
   }
 
-  if (REAPPROVE_STATES.has(s)) {
+  if (canRequeue(kind) && REAPPROVE_STATES.has(s)) {
     actions.push({
       id: 'reapprove',
       label: 'Rimanda in approvazione',
       tone: 'secondary',
       supported: REAPPROVE_SUPPORTED,
-      hint: 'Serve l’endpoint backend di ri-approvazione.',
     })
   }
 

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { ActionBar } from '@/components/ActionBar'
+import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -8,7 +8,7 @@ import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
 import type { SafeActionResult } from '@/components/SafeAction'
 import type { ProposalKind } from '@/lib/actions'
 
-function MailSection({ title, kind, items, onRun, onDone }: { title: string; kind: ProposalKind; items: any[]; onRun: (item: any, action: 'approve' | 'ignore') => Promise<SafeActionResult>; onDone: (r: SafeActionResult) => void }) {
+function MailSection({ title, kind, items, onRun, onDone }: { title: string; kind: ProposalKind; items: any[]; onRun: (item: any, action: ProposalAction, platforms?: string[]) => Promise<SafeActionResult>; onDone: (r: SafeActionResult) => void }) {
   const pending = (items || []).filter((x: any) => (x.status || 'pending') === 'pending')
   return (
     <section className="card">
@@ -26,7 +26,7 @@ function MailSection({ title, kind, items, onRun, onDone }: { title: string; kin
             </div>
             {itemPreview(it) && <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-slate-400">{itemPreview(it)}</p>}
             <div className="mt-2">
-              <ActionBar item={it} kind={kind} onRun={(action) => onRun(it, action)} onDone={onDone} />
+              <ActionBar item={it} kind={kind} onRun={(action, platforms) => onRun(it, action, platforms)} onDone={onDone} />
             </div>
           </div>
         ))}
@@ -51,7 +51,8 @@ export default function MailPage() {
   useEffect(() => { load() }, [])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
 
-  async function act(kind: ProposalKind, item: any, action: 'approve' | 'ignore'): Promise<SafeActionResult> {
+  async function act(kind: ProposalKind, item: any, action: ProposalAction): Promise<SafeActionResult> {
+    if (action !== 'approve' && action !== 'ignore') return { ok: false, error: 'unsupported' }
     const k = kind === 'unsub' ? 'unsub' : 'mail'
     const a = action === 'approve' ? 'approve' : 'discard'
     const j = await fetch(`/api/gui/mail/${k}/${encodeURIComponent(item.id)}/${a}`, { method: 'POST' }).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
@@ -81,7 +82,7 @@ export default function MailPage() {
                     <StatusBadge status={r.status} />
                   </div>
                   {itemPreview(r) && <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-slate-400">{itemPreview(r)}</p>}
-                  <p className="mt-1 text-xs text-slate-500">Nessuna azione disponibile.</p>
+                  <p className="mt-1 text-xs text-slate-400">Nessuna azione disponibile.</p>
                 </div>
               ))}
               {(data?.replies || []).length === 0 && <EmptyState>Nessuna risposta pending.</EmptyState>}

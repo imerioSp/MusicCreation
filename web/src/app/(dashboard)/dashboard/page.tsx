@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { ActionBar } from '@/components/ActionBar'
+import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
 import { ErrorBanner, SkeletonList } from '@/components/States'
@@ -27,7 +27,12 @@ function proposalKind(card: CardDef): ProposalKind {
 }
 
 async function jget(url: string) { const r = await fetch(url); return r.json().catch(() => ({ ok: false, error: 'invalid_json' })) }
-async function jpost(url: string) { const r = await fetch(url, { method: 'POST' }); return r.json().catch(() => ({ ok: false, error: 'invalid_json' })) }
+async function jpost(url: string, body?: unknown) {
+  const init: RequestInit = { method: 'POST' }
+  if (body !== undefined) { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify(body) }
+  const r = await fetch(url, init)
+  return r.json().catch(() => ({ ok: false, error: 'invalid_json' }))
+}
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null)
@@ -106,15 +111,26 @@ export default function DashboardPage() {
     return () => document.removeEventListener('keydown', onKey)
   }, [selected])
 
-  async function runAction(item: any, action: 'approve' | 'ignore'): Promise<SafeActionResult> {
+  async function runAction(item: any, action: ProposalAction, platforms?: string[]): Promise<SafeActionResult> {
     if (!selectedCard) return { ok: false, error: 'no_card' }
-    let url = ''
-    if (selectedCard.kind === 'mail') url = '/api/gui/mail/mail/' + encodeURIComponent(item.id) + '/' + (action === 'approve' ? 'approve' : 'discard')
-    else if (selectedCard.kind === 'unsub') url = '/api/gui/mail/unsub/' + encodeURIComponent(item.id) + '/' + (action === 'approve' ? 'approve' : 'discard')
-    else if (selectedCard.kind === 'social') url = '/api/gui/social/proposals/' + encodeURIComponent(item.id) + '/' + (action === 'approve' ? 'apply' : 'ignore')
-    else if (selectedCard.kind === 'yt') url = '/api/gui/youtube/proposals/' + encodeURIComponent(item.id) + '/' + (action === 'approve' ? 'apply' : 'ignore') + '?type=' + (selectedCard.ytType || 'audit')
-    else return { ok: false, error: 'unsupported' }
-    const j = await jpost(url)
+    let base = ''
+    if (selectedCard.kind === 'mail' || selectedCard.kind === 'unsub') {
+      base = '/api/gui/mail/' + (selectedCard.kind === 'mail' ? 'mail' : 'unsub') + '/' + encodeURIComponent(item.id)
+    } else if (selectedCard.kind === 'social') {
+      base = '/api/gui/social/proposals/' + encodeURIComponent(item.id)
+    } else if (selectedCard.kind === 'yt') {
+      base = '/api/gui/youtube/proposals/' + encodeURIComponent(item.id) + '?type=' + (selectedCard.ytType || 'audit')
+    } else {
+      return { ok: false, error: 'unsupported' }
+    }
+    let actionPath: string = action
+    if (action === 'approve') actionPath = selectedCard.kind === 'mail' || selectedCard.kind === 'unsub' ? 'approve' : 'apply'
+    if (action === 'ignore') actionPath = selectedCard.kind === 'mail' || selectedCard.kind === 'unsub' ? 'discard' : 'ignore'
+    if ((action === 'retry' || action === 'reapprove') && selectedCard.kind !== 'social' && selectedCard.kind !== 'yt') {
+      return { ok: false, error: 'unsupported' }
+    }
+    const body = action === 'retry' ? { platforms: platforms || [] } : undefined
+    const j = await jpost(base + '/' + actionPath, body)
     if (!j.ok) return { ok: false, error: j.error || 'Azione non riuscita' }
     await loadItems(selectedCard.key)
     await loadDashboard()

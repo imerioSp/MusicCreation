@@ -53,11 +53,27 @@ describe('matrice azioni per stato', () => {
 
   it('errore e parziale ammettono riprova e rimanda, non approva', () => {
     for (const status of ['error', 'partial']) {
-      const ids = proposalActions(status, 'youtube').map((a) => a.id)
+      const actions = proposalActions(status, 'youtube')
+      const ids = actions.map((a) => a.id)
       expect(ids).toContain('retry')
       expect(ids).toContain('reapprove')
       expect(ids).not.toContain('approve')
+      expect(actions.every((a) => a.supported)).toBe(true)
     }
+  })
+
+  it('le mail in errore non hanno riprova o rimando (endpoint solo social/YouTube)', () => {
+    expect(proposalActions('error', 'mail')).toEqual([])
+    expect(proposalActions('ignored', 'unsub')).toEqual([])
+  })
+
+  it('una piattaforma in corso non conta come completata', () => {
+    const outcomes = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram'],
+      last_outcomes: { tiktok: 'OK', instagram: 'in corso: nuovo tentativo' },
+    })
+    expect(outcomes[1].state).toBe('pending')
+    expect(outcomeSummary(outcomes).label).toBe('Parziale (1 di 2)')
   })
 
   it('ignorata ammette solo rimanda in approvazione', () => {
