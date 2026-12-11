@@ -165,5 +165,32 @@ class TestSprint8LauncherAndABSwap(unittest.TestCase):
         self.assertTrue(proposals[0]["ab_title_swap"]["zero_token"])
 
 
+class TestSmartReleaseOutcomeRetry(unittest.TestCase):
+    @patch("smart_release_launcher.send_telegram_resilient")
+    @patch("smart_release_launcher.yac.get_youtube_service", return_value=None)
+    @patch("smart_release_launcher._schedule_buffer_channels")
+    @patch("smart_release_launcher._schedule_youtube_videos")
+    def test_failed_launch_is_not_marked_and_can_retry(self, mock_yt, mock_buf, _mock_svc, _mock_tg):
+        with tempfile.TemporaryDirectory() as tmp:
+            hfile = Path(tmp) / "history.json"
+            hfile.write_text(json.dumps([{"id": "idea_fail", "title": "Fail", "channel": "ItPhonk"}]), encoding="utf-8")
+            now = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
+
+            mock_yt.return_value = [srl._outcome(False, "YT errore")]
+            mock_buf.return_value = [srl._outcome(False, "Buffer errore")]
+            res = srl.launch_smart_release("idea_fail", history_path=str(hfile), now_utc=now)
+            self.assertFalse(res["ok"])
+            saved = json.loads(hfile.read_text(encoding="utf-8"))
+            self.assertNotIn("release_launched_at", saved[0])
+
+            mock_yt.return_value = [srl._outcome(True, "YT ok")]
+            mock_buf.return_value = [srl._outcome(True, "Buffer ok")]
+            res2 = srl.launch_smart_release("idea_fail", history_path=str(hfile), now_utc=now)
+            self.assertTrue(res2["ok"])
+            self.assertFalse(res2["already_launched"])
+            saved2 = json.loads(hfile.read_text(encoding="utf-8"))
+            self.assertIn("release_launched_at", saved2[0])
+
+
 if __name__ == "__main__":
     unittest.main()

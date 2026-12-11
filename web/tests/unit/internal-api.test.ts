@@ -12,6 +12,12 @@ describe('internal-api client contract', () => {
     expect(url).toBe('https://bot.example.com/api/internal/health')
     expect(opts.headers['X-Internal-Secret']).toBe('secret')
   })
+  it('default timeout covers slow bot mutations', async () => {
+    delete process.env.INTERNAL_API_TIMEOUT_MS
+    vi.resetModules()
+    const { INTERNAL_API_TIMEOUT_MS } = await import('@/lib/internal-api')
+    expect(INTERNAL_API_TIMEOUT_MS).toBeGreaterThanOrEqual(30_000)
+  })
   it('returns error on non-ok response', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({ ok: false, error: 'unauthorized' }) })
     // @ts-ignore

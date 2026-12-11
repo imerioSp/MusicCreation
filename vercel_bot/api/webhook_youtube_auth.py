@@ -237,6 +237,49 @@ def _get_client_creds(target: str = "") -> tuple[str, str]:
     return "", ""
 
 
+def _configured_channel_ids() -> dict[str, str]:
+    return {
+        "itphonk": str(os.environ.get("YT_CHANNEL_ID_ITPHONK") or "").strip(),
+        "spim": str(os.environ.get("YT_CHANNEL_ID_SPIM") or "").strip(),
+    }
+
+
+def _existing_channel_identity(target: str) -> dict | None:
+    """Identità del canale già collegato a target, ricavata dal refresh token attuale."""
+    env_name = env_name_for_channel_refresh_token(target)
+    refresh_token = str(os.environ.get(env_name) or "").strip()
+    if not refresh_token:
+        return None
+    client_id, client_secret = _get_client_creds(target)
+    if not client_id or not client_secret:
+        return None
+    try:
+        from google.oauth2.credentials import Credentials
+
+        creds = Credentials(
+            token=None,
+            refresh_token=refresh_token,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=client_id,
+            client_secret=client_secret,
+        )
+        return verify_channel_identity(creds)
+    except Exception:
+        return None
+
+
+def expected_channel_identity(target: str) -> dict | None:
+    """Identità attesa per target: ID esplicito da env, altrimenti canale già collegato."""
+    norm = normalize_oauth_target(target)
+    env_id = _configured_channel_ids().get(norm, "")
+    if env_id:
+        return {"id": env_id, "title": "", "source": "env"}
+    info = _existing_channel_identity(target)
+    if info:
+        return {**info, "source": "existing_token"}
+    return None
+
+
 def sign_state(
     channel: str,
     user_id: str,
@@ -873,6 +916,22 @@ def yt_auth_callback():
         channel_info = verify_channel_identity(flow.credentials)
     except Exception:
         channel_info = None
+
+    # Lo state è già firmato e legato a target; qui verifichiamo che l'account Google
+    # scelto nel consenso sia davvero quello collegato a quel canale, così un errore
+    # dell'utente non sovrascrive il refresh token di un altro canale.
+    expected_channel = expected_channel_identity(target)
+    authorized_id = str((channel_info or {}).get("id") or "").strip()
+    expected_id = str((expected_channel or {}).get("id") or "").strip()
+    if authorized_id and expected_id and authorized_id != expected_id:
+        return _html_page(
+            "Canale YouTube errato",
+            f'<p class="warn">Hai autorizzato il canale <code>{html.escape(authorized_id)}</code> '
+            f'invece di <code>{html.escape(expected_id)}</code>.</p>'
+            f'<p>Per sicurezza il secret <code>{html.escape(env_name)}</code> <b>NON è stato sovrascritto</b>. '
+            "Apri un nuovo link in incognito e seleziona l'account Google corretto.</p>",
+            status=409,
+        )
 
     sync_res = sync_refresh_token_targets(env_name, refresh_token)
     gh_ok = bool(sync_res["github"]["ok"])

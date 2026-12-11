@@ -29,9 +29,9 @@ class TestDistrokidP2(unittest.TestCase):
         old = {k: dict(v) for k, v in flat.items()}
         state = {k: dict(v) for k, v in flat.items()}
         report = dr.migrate_distrokid_state(state, dry_run=False)
-        self.assertEqual(report["input_records"], 13)
-        self.assertEqual(report["output_records"], 13)
-        self.assertEqual(report["merged"], 0)
+        # Non fissare il numero di release: il file di stato cresce nel tempo.
+        self.assertEqual(report["input_records"], len(flat))
+        self.assertEqual(report["output_records"], len(flat) - report["merged"])
         releases = state["releases"]
         # steps and detected_at preserved for each original record (matched by spotify_url or title)
         for old_k, old_rec in old.items():

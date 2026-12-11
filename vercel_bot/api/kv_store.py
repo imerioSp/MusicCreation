@@ -61,22 +61,54 @@ def kv_get_json(key: str, default: Any = None, *, timeout: float = 2.5) -> Any:
         return default
 
 
-def kv_set_json(key: str, value: Any, *, timeout: float = 2.5) -> bool:
+def kv_set_json(key: str, value: Any, *, timeout: float = 2.5, ex: int | None = None) -> bool:
     url, token = _kv_credentials()
     if not url or not token:
         return False
     try:
         serialized = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        cmd = ["SET", str(key), serialized]
+        if ex:
+            cmd += ["EX", max(1, int(ex))]
         r = _KV_SESSION.post(
             url,
             headers=_kv_headers(token),
-            json=["SET", str(key), serialized],
+            json=cmd,
             timeout=timeout,
         )
         r.raise_for_status()
         return True
     except Exception as exc:
         print(f"[warn][kv_store] kv_set_json({key}) fallito: {type(exc).__name__}: {str(exc)[:120]}")
+        return False
+
+
+def kv_set_nx_json(key: str, value: Any, ttl_seconds: int, *, timeout: float = 2.5) -> bool | None:
+    """SET NX EX atomico. True=chiave acquisita, False=già presente, None=KV non configurato/errore."""
+    url, token = _kv_credentials()
+    if not url or not token:
+        return None
+    try:
+        serialized = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        cmd = ["SET", str(key), serialized, "NX", "EX", max(1, int(ttl_seconds))]
+        r = _KV_SESSION.post(url, headers=_kv_headers(token), json=cmd, timeout=timeout)
+        r.raise_for_status()
+        return str((r.json() or {}).get("result") or "").upper() == "OK"
+    except Exception as exc:
+        print(f"[warn][kv_store] kv_set_nx_json({key}) fallito: {type(exc).__name__}: {str(exc)[:120]}")
+        return None
+
+
+def kv_delete(key: str, *, timeout: float = 2.5) -> bool:
+    url, token = _kv_credentials()
+    if not url or not token:
+        return False
+    try:
+        r = _KV_SESSION.post(url, headers=_kv_headers(token), json=["DEL", str(key)], timeout=timeout)
+        r.raise_for_status()
+        return True
+    except Exception as exc:
+        print(f"[warn][kv_store] kv_delete({key}) fallito: {type(exc).__name__}: {str(exc)[:120]}")
         return False
 
 
