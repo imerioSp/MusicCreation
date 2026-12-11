@@ -1220,7 +1220,24 @@
     ],
     "evidence": "Forte ripresa organica dell'audio cult nei video comici e nei reel reaction su TikTok e Instagram in Italia durante la settimana dal 4 all'11 dicembre 2026.",
     "id": "1796956192_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "FhcKtkKELt0",
+      "xwAZ0ukDp9Q"
+    ],
+    "prompt_version": 6,
+    "bpm": 140,
+    "thumbnail_hook": "EH LA MADONNA!",
+    "youtube_titles": [
+      "Eh La Madonna Funk: Cosa Succede Dopo il Drop?",
+      "Eh La Madonna Funk | Bassi Assurdi da Drift Phonk",
+      "Eh La Madonna Funk Phonk Italiano 140 BPM Club"
+    ],
+    "yt_published_at": "2026-12-16T18:00:00Z",
+    "slug": "eh_la_madonna_funk",
+    "drive_url": "https://drive.google.com/drive/folders/1qHERpywK5-UiMVOQZriJbwBmF7XrpmVo",
+    "drive_folder": "2026-12-11_0626_eh_la_madonna_funk",
+    "youtube_url": "https://youtu.be/xwAZ0ukDp9Q"
   },
   {
     "channel": "spim ai project",
