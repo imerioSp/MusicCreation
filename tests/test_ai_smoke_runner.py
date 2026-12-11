@@ -37,7 +37,8 @@ class TestAISmokeRunnerAndMetaProfile(unittest.TestCase):
             "OPENROUTER_API_KEY": "or-test-key",
         }
         with patch.dict(os.environ, env, clear=False):
-            with patch("free_ai_router._http_post_json", side_effect=fake_post):
+            with patch("free_ai_router._http_post_json", side_effect=fake_post), \
+                 patch("ai_quality_tracker.record_run"):
                 res = smoke.run_smoke_test()
 
         self.assertTrue(res["ok"])
@@ -63,7 +64,8 @@ class TestAISmokeRunnerAndMetaProfile(unittest.TestCase):
         }
         with patch.dict(os.environ, env, clear=False):
             with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3-ultra:free"]):
-                with patch("free_ai_router._http_post_json", side_effect=fake_post):
+                with patch("free_ai_router._http_post_json", side_effect=fake_post), \
+                     patch("ai_quality_tracker.record_run"):
                     res = smoke.run_smoke_test()
 
         self.assertTrue(res["ok"])

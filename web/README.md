@@ -13,3 +13,9 @@ GUI admin Next.js (App Router + TS) per MusicCreation.
 - Bridge server-to-server verso endpoint Python interni `/api/internal/*` protetti da `INTERNAL_API_SECRET`.
 - Nessun secret in repo/log/UI.
 - Deploy consigliato: secondo progetto Vercel (root `web/`) stesso repo, bot Python invariato.
+
+## CI (`.github/workflows/web_gui_ci.yml`)
+La CI web usa un service container PostgreSQL 16 (utente `user`, password `pass`, database `musiccreation`, porta 5432) e, dopo `npm install` e `prisma generate`, esegue `prisma migrate deploy` prima di unit test, build ed E2E. Così le pagine protette e le query Prisma girano su uno schema reale e il workflow non resta rosso per un database assente.
+
+Per riprodurre la CI in locale serve un PostgreSQL raggiungibile (o `docker run -e POSTGRES_USER=user -e POSTGRES_PASSWORD=pass -e POSTGRES_DB=musiccreation -p 5432:5432 postgres:16`), poi `npx prisma migrate deploy` con `DATABASE_URL=postgresql://user:pass@localhost:5432/musiccreation?schema=public`.
+
