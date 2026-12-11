@@ -734,5 +734,149 @@
         "ratio_pct": 15705
       }
     }
+  },
+  "mmv7MDKQ44o": {
+    "channel": "spim",
+    "title": "CRUMBL SUGAR RUSH DROP (English Eurodance Gym Rave) – spim",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "underperforming",
+        "views": 14,
+        "vpd": 6.89,
+        "median_vpd": 23.33,
+        "ratio_pct": 30,
+        "proposal_id": "exp48h_1796955279_mmv7MDKQ44o"
+      }
+    }
+  },
+  "2xty-xsWPHQ": {
+    "channel": "spim",
+    "title": "CRUMBL (English Eurodance Meme Dance) – spim ai project #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "on_track",
+        "views": 7,
+        "vpd": 3.48,
+        "median_vpd": 3.62,
+        "ratio_pct": 96
+      }
+    }
+  },
+  "SsZA4shMCzE": {
+    "channel": "itphonk",
+    "title": "ALLEGRIA FUNK TV 📺 Italian Phonk Meme #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "on_track",
+        "views": 24,
+        "vpd": 10.33,
+        "median_vpd": 4.56,
+        "ratio_pct": 227
+      }
+    }
+  },
+  "HJzdKxbCey4": {
+    "channel": "itphonk",
+    "title": "Allegria! Funk TV – Brazilian Phonk Drop (Tamborzao 132 BPM)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "on_track",
+        "views": 19,
+        "vpd": 8.11,
+        "median_vpd": 2.76,
+        "ratio_pct": 294
+      }
+    }
+  },
+  "oqkNu6lQkiE": {
+    "channel": "spim",
+    "title": "Sour Patch Kids CRUNCH DROP (English Eurodance Meme) – spim",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "underperforming",
+        "views": 8,
+        "vpd": 1.14,
+        "median_vpd": 23.33,
+        "ratio_pct": 5,
+        "proposal_id": "exp7d_1796955279_oqkNu6lQkiE"
+      }
+    }
+  },
+  "dw1YO6SMzMM": {
+    "channel": "spim",
+    "title": "Peel It Peelerz (English Eurodance) – spim",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "underperforming",
+        "views": 13,
+        "vpd": 2.12,
+        "median_vpd": 23.33,
+        "ratio_pct": 9,
+        "proposal_id": "exp7d_1796955279_dw1YO6SMzMM"
+      }
+    }
+  },
+  "k3dOfIPP_sg": {
+    "channel": "itphonk",
+    "title": "VUOI CHE MUORO 💀 Italian Phonk Meme #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "underperforming",
+        "views": 11,
+        "vpd": 1.74,
+        "median_vpd": 4.56,
+        "ratio_pct": 38,
+        "proposal_id": "exp7d_1796955279_k3dOfIPP_sg"
+      }
+    }
+  },
+  "s755HIBOR-o": {
+    "channel": "spim",
+    "title": "Sour Patch Kids (Eurodance Meme Dance) – spim ai project #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "on_track",
+        "views": 18,
+        "vpd": 2.57,
+        "median_vpd": 3.62,
+        "ratio_pct": 71
+      }
+    }
+  },
+  "GNW5SeGcr0A": {
+    "channel": "spim",
+    "title": "Peel It Peelerz (Eurodance / Meme Dance) Candy ASMR Sugar Drop #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "on_track",
+        "views": 18,
+        "vpd": 2.94,
+        "median_vpd": 3.62,
+        "ratio_pct": 81
+      }
+    }
+  },
+  "IWErFScZOw8": {
+    "channel": "spim",
+    "title": "WE ARE BROTHERS IN A PERFECT WORLD (Brazilian Funk Remix) #Shorts",
+    "stages": {
+      "30d": {
+        "checked_at": "2026-12-11T02:14:39.117302+00:00",
+        "verdict": "breakout",
+        "views": 591,
+        "vpd": 20.97,
+        "median_vpd": 3.62,
+        "ratio_pct": 579
+      }
+    }
   }
 }
