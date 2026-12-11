@@ -1,10 +1,54 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Design token del mockup approvato (MusicCreation-redesign-2026-12-10). */
+:root {
+  --mc-bg: #0B1120;
+  --mc-surface: #101827;
+  --mc-surface-2: #162033;
+  --mc-surface-3: #1D2940;
+  --mc-border: #22304A;
+  --mc-border-strong: #31415F;
+  --mc-text: #E8EEF9;
+  --mc-text-2: #A3B1C6;
+  --mc-text-3: #7C8CA6;
+  --mc-brand: #38BDF8;
+  --mc-ok: #34D399;
+  --mc-warn: #FBBF24;
+  --mc-bad: #FB7185;
+  --mc-info: #60A5FA;
+  --mc-youtube: #FF3355;
+  --mc-tiktok: #2AF0EA;
+  --mc-instagram: #E85D8A;
+  --mc-mail: #F5A524;
+  --mc-music: #C084FC;
+  --mc-focus: 0 0 0 2px var(--mc-bg), 0 0 0 4px #7DD3FC;
+}
+
 body { @apply bg-slate-950 text-slate-100; }
 a { @apply text-sky-400 hover:underline; }
+
+/* Il focus resta sempre visibile (WCAG 2.4.7). */
+:focus-visible { outline: 2px solid #7DD3FC; outline-offset: 2px; }
+
 .card { @apply rounded-xl border border-slate-800 bg-slate-900/70 p-4; }
-.btn { @apply inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white disabled:opacity-50; }
-.btn-secondary { @apply inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-50; }
+
+.btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:border disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400; }
+.btn-secondary { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:border disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400; }
+.btn-ghost { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:border disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400; }
+
 .input { @apply w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100; }
-.label { @apply block text-sm text-slate-300 mb-1; }
+.label { @apply mb-1 block text-sm text-slate-300; }
+
+.badge { @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium; }
+.badge-pending { @apply border-amber-800 bg-amber-950 text-amber-300; }
+.badge-ok { @apply border-emerald-800 bg-emerald-950 text-emerald-300; }
+.badge-error { @apply border-rose-800 bg-rose-950 text-rose-300; }
+.badge-info { @apply border-sky-800 bg-sky-950 text-sky-300; }
+.badge-neutral { @apply border-slate-700 bg-slate-800 text-slate-300; }
+
+.chip { @apply inline-flex min-h-[44px] items-center rounded-full border border-slate-700 px-3 text-sm text-slate-300 hover:bg-slate-800; }
+.chip[aria-pressed="true"] { @apply border-sky-500 bg-sky-950 text-sky-200; }
+
+.skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-lg focus:bg-sky-600 focus:px-3 focus:py-2 focus:text-white; }

@@ -1,0 +1,51 @@
+export type StatusTone = 'pending' | 'ok' | 'error' | 'info' | 'neutral'
+export type StatusInfo = { label: string; tone: StatusTone; icon: string }
+
+const MAP: Record<string, StatusInfo> = {
+  pending: { label: 'In attesa', tone: 'pending', icon: '◔' },
+  approved: { label: 'Approvata', tone: 'info', icon: '✓' },
+  approved_meta: { label: 'Approvata (testo)', tone: 'info', icon: '✓' },
+  approved_all: { label: 'Approvata', tone: 'info', icon: '✓' },
+  approved_batch: { label: 'Approvata', tone: 'info', icon: '✓' },
+  approved_batch_meta: { label: 'Approvata (testo)', tone: 'info', icon: '✓' },
+  approved_copy_sent: { label: 'Approvata · copia inviata', tone: 'info', icon: '✓' },
+  applied: { label: 'Pubblicata', tone: 'ok', icon: '✓✓' },
+  applied_all: { label: 'Pubblicata', tone: 'ok', icon: '✓✓' },
+  applied_meta: { label: 'Pubblicata (testo)', tone: 'ok', icon: '✓✓' },
+  applied_thumb: { label: 'Pubblicata (copertina)', tone: 'ok', icon: '✓✓' },
+  applied_with_errors: { label: 'Parziale', tone: 'pending', icon: '◐' },
+  partial: { label: 'Parziale', tone: 'pending', icon: '◐' },
+  sent: { label: 'Inviata', tone: 'ok', icon: '✓✓' },
+  ignored: { label: 'Ignorata', tone: 'neutral', icon: '⊘' },
+  discarded: { label: 'Rifiutata', tone: 'neutral', icon: '⊘' },
+  rejected: { label: 'Rifiutata', tone: 'neutral', icon: '⊘' },
+  skipped: { label: 'Saltata', tone: 'neutral', icon: '⊘' },
+  spam: { label: 'Spam', tone: 'neutral', icon: '⛊' },
+  draft: { label: 'Bozza', tone: 'info', icon: '✎' },
+  error: { label: 'Errore', tone: 'error', icon: '■' },
+  failed: { label: 'Errore', tone: 'error', icon: '■' },
+}
+
+/** Traduce uno stato tecnico in etichetta, tono e icona. Non restituisce mai il codice grezzo. */
+export function statusInfo(status?: string | null): StatusInfo {
+  const key = String(status || 'pending').trim().toLowerCase()
+  const direct = MAP[key]
+  if (direct) return direct
+  if (key.startsWith('applied')) return { label: 'Pubblicata', tone: 'ok', icon: '✓✓' }
+  if (key.startsWith('approved')) return { label: 'Approvata', tone: 'info', icon: '✓' }
+  if (key.includes('error') || key.includes('failed')) return { label: 'Errore', tone: 'error', icon: '■' }
+  if (key.includes('partial')) return { label: 'Parziale', tone: 'pending', icon: '◐' }
+  return { label: 'In elaborazione', tone: 'neutral', icon: '•' }
+}
+
+const TONE_CLASS: Record<StatusTone, string> = {
+  pending: 'badge-pending',
+  ok: 'badge-ok',
+  error: 'badge-error',
+  info: 'badge-info',
+  neutral: 'badge-neutral',
+}
+
+export function statusBadgeClass(status?: string | null): string {
+  return TONE_CLASS[statusInfo(status).tone]
+}
