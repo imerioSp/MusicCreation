@@ -26,7 +26,7 @@ export function PlatformStatusList({ item, onRetry }: { item: any; onRetry?: (pl
             <span className="font-medium text-slate-300">{o.label}</span>
             <span className="min-w-0 flex-1 truncate text-slate-400" title={o.detail || undefined}>{o.detail || 'Nessun esito ancora'}</span>
             {o.state === 'error' && onRetry && (
-              <button type="button" className="btn-secondary min-h-[32px] px-2 py-0 text-xs" onClick={() => onRetry(o.platform)}>
+              <button type="button" className="btn-secondary min-h-[44px] px-2 py-0 text-xs" onClick={() => onRetry(o.platform)}>
                 Riprova
               </button>
             )}

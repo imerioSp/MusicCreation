@@ -20,8 +20,9 @@ export function MobileNav({ onMore }: { onMore: () => void }) {
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs ${active ? 'text-sky-400' : 'text-slate-400'}`}
+            className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs ${active ? 'font-semibold text-sky-400' : 'text-slate-400'}`}
           >
+            {active && <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-sky-400" />}
             <span aria-hidden="true" className="text-base">{icon}</span>
             {label}
           </Link>

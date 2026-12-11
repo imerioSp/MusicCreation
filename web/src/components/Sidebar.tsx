@@ -18,12 +18,36 @@ const items = [
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const path = usePathname()
   const router = useRouter()
+  const panelRef = useRef<HTMLDivElement | null>(null)
   const closeRef = useRef<HTMLButtonElement | null>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
 
-  useEffect(() => { if (open) closeRef.current?.focus() }, [open])
   useEffect(() => {
     if (!open) return
-    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') { e.preventDefault(); onClose() } }
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    closeRef.current?.focus()
+    return () => {
+      const el = triggerRef.current
+      triggerRef.current = null
+      if (el) setTimeout(() => el.focus(), 0)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') { e.preventDefault(); onClose(); return }
+      if (e.key !== 'Tab') return
+      const root = panelRef.current
+      if (!root) return
+      const focusables = Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hasAttribute('disabled'))
+      if (focusables.length === 0) return
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      else if (!root.contains(document.activeElement)) { e.preventDefault(); first.focus() }
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open, onClose])
@@ -65,7 +89,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       </aside>
 
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu di navigazione">
+        <div ref={panelRef} className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu di navigazione">
           <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden="true"></div>
           <aside id="app-sidebar" className="absolute left-0 top-0 flex h-full w-72 flex-col overflow-y-auto border-r border-slate-800 bg-slate-950 p-4">
             <div className="mb-6 flex items-start justify-between gap-3">
