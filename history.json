@@ -1285,7 +1285,17 @@
     "slug": "tanghulu",
     "drive_url": "https://drive.google.com/drive/folders/1_hsrGSyjM1e6-W5WaWy00sactmhMUzd8",
     "drive_folder": "2026-12-11_0628_tanghulu",
-    "youtube_url": "https://youtu.be/4bQHEkEXdbo"
+    "youtube_url": "https://youtu.be/4bQHEkEXdbo",
+    "release_launched_at": "2026-12-11T06:30:16.384996+00:00",
+    "release_schedule_plan": {
+      "youtube": "2026-12-19T20:00:00Z",
+      "youtube_short": "2026-12-20T02:00:00Z",
+      "tiktok": "2026-12-19T20:30:00Z",
+      "instagram": "2026-12-19T20:45:00Z",
+      "threads": "2026-12-19T21:00:00Z",
+      "waterfall_day3": "2026-12-22T20:00:00Z",
+      "waterfall_day7": "2026-12-26T20:00:00Z"
+    }
   },
   {
     "channel": "spim ai project (Traduzioni)",
