@@ -12,7 +12,7 @@ class TestP1Regressions(unittest.TestCase):
         proposals = [{
             "id": "p1", "dedup_key": "k1", "title": "t", "artist": "a",
             "status": "pending", "eligible_platforms": ["youtube","youtube_short"],
-            "drive_direct_url": "https://example.com/file.mp4",
+            "drive_direct_url": "https://drive.google.com/file/d/P1FILE12345/view",
         }]
         history = {}
         with patch.object(dsa, "load_json_safe", side_effect=[proposals, history, proposals]):

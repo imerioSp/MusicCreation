@@ -147,6 +147,22 @@ from api.webhook_callbacks import (
     _handle_pending_quick_callback,
 )
 
+def _insecure_webhook_allowed() -> bool:
+    """Opt-out esplicito al secret, solo per sviluppo locale.
+
+    Su Vercel (production/preview) il webhook resta sempre fail-closed anche
+    se la variabile di opt-out e' impostata per errore nel progetto.
+    """
+    vercel_env = os.environ.get("VERCEL_ENV", "").strip().lower()
+    if vercel_env in ("production", "preview"):
+        return False
+    flag = (
+        os.environ.get("ALLOW_INSECURE_TELEGRAM_WEBHOOK", "").strip()
+        or os.environ.get("ALLOW_INSECURE_WEBHOOK", "").strip()
+    )
+    return flag == "1"
+
+
 @app.route("/", methods=["GET", "POST"])
 @app.route("/api/webhook", methods=["GET", "POST"])
 def webhook():
@@ -157,9 +173,9 @@ def webhook():
         got = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "").encode("utf-8")
         if not hmac.compare_digest(got, TELEGRAM_WEBHOOK_SECRET.encode("utf-8")):
             return "Forbidden", 403
-    elif os.environ.get("ALLOW_INSECURE_WEBHOOK", "").strip() != "1":
+    elif not _insecure_webhook_allowed():
         # Fail-closed: senza secret il webhook rifiuta sempre. L'unica eccezione
-        # e' l'opt-out esplicito ALLOW_INSECURE_WEBHOOK=1, riservato ai test.
+        # e' l'opt-out esplicito per lo sviluppo locale (mai su Vercel prod/preview).
         return "Forbidden", 403
 
     update = request.get_json(silent=True) or {}

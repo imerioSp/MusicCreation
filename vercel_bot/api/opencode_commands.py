@@ -309,8 +309,9 @@ def handle_opencode_callback(action: str, payload: str, call_id: str, chat_id, m
 
 def handle_opencode_reply_message(msg: dict, owner: str, repo: str, gh_headers: dict, tg_post, allowed_user_id: str = "") -> bool:
     """Intercetta le risposte testuali al prompt ForceReply o alla scheda proposta OpenCode (campo aperto)."""
-    user_id = str((msg.get("from") or {}).get("id", ""))
-    if not allowed_user_id or user_id != str(allowed_user_id):
+    user_id = str((msg.get("from") or {}).get("id", "")).strip()
+    allowed = str(allowed_user_id or "").strip()
+    if not allowed or user_id != allowed:
         return False
 
     text = str(msg.get("text") or "").strip()
