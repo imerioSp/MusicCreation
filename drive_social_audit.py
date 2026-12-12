@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import notion_client
 import notify_buffer as nb
 import smart_scheduler
 from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
@@ -388,6 +389,14 @@ def _write_json_atomic(path: Path, payload: object) -> None:
     tmp.replace(path)
 
 
+def _sync_new_proposal_to_notion(proposal: dict) -> dict:
+    """Upsert della nuova proposta su Notion (fail-open) e metadati nel JSON."""
+    notion_meta = notion_client.sync_proposal(proposal, publish_status="Proposto")
+    if notion_meta:
+        proposal.update(notion_meta)
+    return proposal
+
+
 def save_drive_proposal_incremental(
     proposal: dict,
     *,
@@ -542,6 +551,7 @@ def run_audit(max_proposals: int = 8) -> list[dict[str, Any]]:
                         existing_props.append(prop)
                         pending_keys.add(cand["dedup_key"])
                         new_proposals.append(prop)
+                        _sync_new_proposal_to_notion(prop)
                         save_drive_proposal_incremental(prop, proposals_file=PROPOSALS_FILE)
 
                         plat_map = {
