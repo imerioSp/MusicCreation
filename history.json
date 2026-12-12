@@ -1317,5 +1317,67 @@
     "evidence": "Salita al vertice #1 della classifica Apple Music e iTunes Francia rilevata tra il 4 e il 10 dicembre 2026.",
     "id": "1796956192_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Com'è Umano Lei Funk / Phonk",
+    "summary": "Adattamento Brazilian Phonk ad altissimo impatto dell'intramontabile battuta cult di Paolo Villaggio, tornata al centro di reel e clip comiche su TikTok Italia per ironizzare sulla routine lavorativa e lo stress di fine anno.",
+    "prompt": "Brazilian Phonk, 138 BPM, distorted 808 sub bass, aggressive syncopated Baile Funk percussion, pitched-down cowbell melodies. Vocal sample hook placed strictly at 0-3 seconds screaming 'Com'è umano lei!', followed by a brutal distorted drop, atmospheric dark drift elements, high-octane TikTok club energy.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-12-05..2026-12-12",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Clip virali e parodie POV su TikTok Italia legate alla gag di Fantozzi in forte ascesa organica nella settimana 5-12 dicembre 2026.",
+    "id": "1797042088_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Pickle Dip",
+    "summary": "Traccia Eurodance iper-ritmata costruita sul tormentone food 'Pickle Dip', esploso come ricetta virale e recensione snack su TikTok e incoronato da Google tra i massimi trend food di fine anno.",
+    "prompt": "Eurodance, 145 BPM, euphoric bright synth lead, bouncy 90s bassline, driving four-on-the-floor kick. Catchy female repetitive vocal chanting 'Pickle Dip, crunchy sour dip, dip it dip it, taste the crunch', build-up with rising snare rolls and energetic festival dance drop.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA",
+    "trend_window": "2026-12-05..2026-12-12",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "USA"
+    ],
+    "evidence": "Inserito l'11 dicembre 2026 nei report ufficiali Google tra le ricette e gli snack virali più cercati in USA con breakout di video tasting su TikTok e YouTube Shorts.",
+    "id": "1797042088_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Otro Hotel (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Riadattamento pop-dance monolingua (con uscite dedicate in IT, CS, ES, EN, DE, FR) del nuovo singolo congiunto di mvrk e Quevedo, subito ai vertici dello streaming europeo.",
+    "prompt": "Dance Pop / EDM, 126 BPM, crisp acoustic guitar intro morphing into a pulsing synth-bass groove, punchy kick and commercial drop. Smooth melodic male vocal delivering emotional heartbreak lyrics localized into each target language, radio-ready chorus, club-friendly arrangement.",
+    "genre": "Pop / Dance",
+    "market": "Europa",
+    "trend_window": "2026-12-05..2026-12-12",
+    "platforms": [
+      "YouTube",
+      "Spotify",
+      "Apple Music"
+    ],
+    "regions": [
+      "Europa"
+    ],
+    "evidence": "Singolo uscito l'11 dicembre 2026, posizionatosi immediatamente al #1 su YouTube Trending in Spagna e in rapida ascesa nella classifica Apple Music Spagna.",
+    "id": "1797042088_3",
+    "status": "proposed"
   }
 ]
