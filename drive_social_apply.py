@@ -65,12 +65,33 @@ def _normalize_drive_download_url(drive_id_or_url: str) -> str:
 
 
 def _is_allowed_drive_url(url: str) -> bool:
+    """True solo per URL https canoniche verso gli host Drive in allowlist.
+
+    Il netloc deve coincidere con l'host (eventualmente con :443): cosi' una
+    URL come ``https://evil.com\\@drive.usercontent.google.com/x`` viene
+    rifiutata anche se ``urlparse`` ne legge l'hostname come Drive. Requests
+    la interpreterebbe invece come evil.com (differenza di parsing).
+    """
     from urllib.parse import urlparse
+
+    raw = str(url or "")
+    if not raw or any(ch in raw for ch in "\\\r\n\t") or any(ord(ch) < 32 for ch in raw):
+        return False
     try:
-        parsed = urlparse(str(url or ""))
+        parsed = urlparse(raw)
+        port = parsed.port
     except Exception:
         return False
-    return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_DRIVE_HOSTS
+    if parsed.scheme != "https":
+        return False
+    if parsed.username or parsed.password:
+        return False
+    if port not in (None, 443):
+        return False
+    host = (parsed.hostname or "").lower()
+    if host not in ALLOWED_DRIVE_HOSTS:
+        return False
+    return (parsed.netloc or "").lower() in {host, f"{host}:443"}
 
 
 def _verify_drive_link(url: str, timeout_s: int = 20) -> tuple[bool, str]:
@@ -389,8 +410,8 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
         # per target solo YouTube/YTShort preferisci l'id video YouTube dedicato se presente
         if to_publish.issubset({"youtube", "youtube_short"}) and yt_drive_id_raw:
             drive_id_raw = yt_drive_id_raw or drive_id_raw
-        drive_link = str(
-            prop.get("drive_direct_url")
+        drive_link = (
+            _normalize_drive_download_url(str(prop.get("drive_direct_url") or ""))
             or _normalize_drive_download_url(drive_id_raw)
             or ""
         ).strip()
