@@ -573,7 +573,7 @@
   },
   "FHRle0nrWZU": {
     "channel": "spim",
-    "title": "Chopped Chin (English Eurodance Brainrot Meme Song) – spim ai project",
+    "title": "Chopped Chin (English Eurodance Meme Dance) – spim ai project",
     "stages": {
       "48h": {
         "checked_at": "2026-12-08T21:03:43.887179+00:00",
@@ -876,6 +876,94 @@
         "vpd": 20.97,
         "median_vpd": 3.62,
         "ratio_pct": 579
+      }
+    }
+  },
+  "H4mPVTYBZ_c": {
+    "channel": "itphonk",
+    "title": "CAPRA 🐐 BASSI ASSURDI BRAZILIAN PHONK #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-12T02:03:06.085652+00:00",
+        "verdict": "underperforming",
+        "views": 2,
+        "vpd": 0.86,
+        "median_vpd": 4.55,
+        "ratio_pct": 19,
+        "proposal_id": "exp48h_1797040986_H4mPVTYBZ_c"
+      }
+    }
+  },
+  "33dYMC9M8FA": {
+    "channel": "spim",
+    "title": "Chopped Chin (English Eurodance Meme Dance) – spim ai project #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-12T02:03:06.085652+00:00",
+        "verdict": "underperforming",
+        "views": 3,
+        "vpd": 1.58,
+        "median_vpd": 3.51,
+        "ratio_pct": 45,
+        "proposal_id": "exp48h_1797040986_33dYMC9M8FA"
+      }
+    }
+  },
+  "8uhEOsoNyCk": {
+    "channel": "spim",
+    "title": "Freeze Dried Candy (English Eurodance Meme Dance) – spim ai project #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-12T02:03:06.085652+00:00",
+        "verdict": "underperforming",
+        "views": 4,
+        "vpd": 1.79,
+        "median_vpd": 3.51,
+        "ratio_pct": 51,
+        "proposal_id": "exp48h_1797040986_8uhEOsoNyCk"
+      }
+    }
+  },
+  "NwX21dEDh8k": {
+    "channel": "itphonk",
+    "title": "CAPRA 🐐 Brazilian Phonk | ItPhonk Gym Car Edit",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-12T02:03:06.085652+00:00",
+        "verdict": "breakout",
+        "views": 104,
+        "vpd": 44.54,
+        "median_vpd": 3.23,
+        "ratio_pct": 1379
+      }
+    }
+  },
+  "PLBhfyRIGSM": {
+    "channel": "itphonk",
+    "title": "ENRICO PAPI FUNK 😂🔥 Brazilian Phonk IT #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-12T02:03:06.085652+00:00",
+        "verdict": "breakout",
+        "views": 148,
+        "vpd": 63.38,
+        "median_vpd": 4.55,
+        "ratio_pct": 1393
+      }
+    }
+  },
+  "nAsqvrmBLdQ": {
+    "channel": "itphonk",
+    "title": "STACCA! STACCA! 🚨 Italian Phonk Meme #Shorts",
+    "stages": {
+      "7d": {
+        "checked_at": "2026-12-12T02:03:06.085652+00:00",
+        "verdict": "underperforming",
+        "views": 9,
+        "vpd": 1.43,
+        "median_vpd": 4.55,
+        "ratio_pct": 31,
+        "proposal_id": "exp7d_1797040986_nAsqvrmBLdQ"
       }
     }
   }
