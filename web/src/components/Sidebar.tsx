@@ -9,6 +9,7 @@ const items = [
   ['Musica', '/music'],
   ['Release', '/releases'],
   ['Social', '/social'],
+  ['Video', '/videos'],
   ['YouTube', '/youtube'],
   ['Token/Costi', '/tokens'],
   ['Mail', '/mail'],
