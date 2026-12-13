@@ -7,6 +7,8 @@ export type FilterBarProps = {
   onReset?: () => void
   resultCount?: number
   label?: string
+  /** Forza la visibilità di "Azzera filtri" quando ci sono filtri fuori dalle chip. */
+  dirty?: boolean
   children?: React.ReactNode
 }
 
@@ -14,8 +16,8 @@ export type FilterBarProps = {
  * Filtri a chip: ogni chip è un bottone con `aria-pressed`.
  * "Azzera filtri" compare solo con filtri attivi; il conteggio è annunciato.
  */
-export function FilterBar({ chips, active, onChange, onReset, resultCount, label = 'Filtri', children }: FilterBarProps) {
-  const hasActive = active.length > 0
+export function FilterBar({ chips, active, onChange, onReset, resultCount, label = 'Filtri', dirty, children }: FilterBarProps) {
+  const hasActive = dirty ?? active.length > 0
   function toggle(id: string) {
     onChange(active.includes(id) ? active.filter((item) => item !== id) : [...active, id])
   }

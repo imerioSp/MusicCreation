@@ -27,8 +27,9 @@ export function Timeline({ events, label = 'Cronologia' }: { events: TimelineEve
             <div className="text-sm font-medium text-mc-text">{event.title}</div>
             {event.detail && <div className="text-sm text-mc-text-2">{event.detail}</div>}
             <div className="mt-0.5 text-xs text-mc-text-3">
-              {[event.actor, event.date].filter(Boolean).join(' · ')}
-              {event.date && <time dateTime={event.date} className="sr-only">{event.date}</time>}
+              {event.actor}
+              {event.actor && event.date && ' · '}
+              {event.date && <time dateTime={event.date}>{event.date}</time>}
             </div>
           </div>
         </li>

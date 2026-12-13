@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation'
 
 const items = [
   ['Panoramica', '/dashboard', '▦'],
+  ['Commenti', '/comments', '◍'],
+  ['Proposte', '/proposals', '≡'],
   ['Video', '/videos', '▶'],
-  ['Musica', '/music', '♫'],
-  ['Social', '/social', '◎'],
 ] as const
 
 export function MobileNav({ onMore }: { onMore: () => void }) {

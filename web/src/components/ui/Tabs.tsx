@@ -19,7 +19,6 @@ export type TabsProps = {
  */
 export function Tabs({ tabs, active, onChange, label, panelId }: TabsProps) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.id === active))
 
   function focusAt(index: number) {
     const next = tabs[(index + tabs.length) % tabs.length]
@@ -68,9 +67,6 @@ export function Tabs({ tabs, active, onChange, label, panelId }: TabsProps) {
           </button>
         )
       })}
-      <span className="sr-only" aria-live="polite">
-        {tabs[activeIndex]?.label}
-      </span>
     </div>
   )
 }

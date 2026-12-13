@@ -55,7 +55,7 @@ function RetryPreview({ item }: { item: any }) {
   )
 }
 
-function ReapprovePreview({ item }: { item: any }) {
+function ReapprovePreview({ item, note }: { item: any; note?: string }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -63,6 +63,7 @@ function ReapprovePreview({ item }: { item: any }) {
         <StatusBadge status={item?.status} />
       </div>
       <p>La proposta torna <strong>In attesa</strong> e rientra nella coda di approvazione.</p>
+      {note && <p className="rounded-md border border-slate-700 bg-slate-900 p-2 text-xs">Nota: {note}</p>}
       <p className="text-xs text-slate-400">Non viene pubblicata adesso: dovrai approvarla di nuovo.</p>
     </div>
   )
@@ -71,12 +72,14 @@ function ReapprovePreview({ item }: { item: any }) {
 type ActionBarProps = {
   item: any
   kind: ProposalKind
-  onRun: (action: ProposalAction, platforms?: string[]) => Promise<SafeActionResult>
+  onRun: (action: ProposalAction, platforms?: string[], note?: string) => Promise<SafeActionResult>
   onDone?: (result: SafeActionResult) => void
+  /** Nota facoltativa per «Rimanda in approvazione». */
+  note?: string
 }
 
 /** Matrice azioni per stato + azioni sicure (anteprima, conferma, in corso, esito, riprova). */
-export function ActionBar({ item, kind, onRun, onDone }: ActionBarProps) {
+export function ActionBar({ item, kind, onRun, onDone, note }: ActionBarProps) {
   const actions = proposalActions(item?.status, kind)
   if (actions.length === 0) return <p className="text-xs text-slate-400">Nessuna azione disponibile per questo stato.</p>
   const failedPlatforms = platformOutcomes(item).filter((o) => o.state === 'error').map((o) => o.platform)
@@ -125,8 +128,8 @@ export function ActionBar({ item, kind, onRun, onDone }: ActionBarProps) {
             confirmTitle="Rimanda in approvazione"
             confirmLabel="Rimanda"
             variant="secondary"
-            preview={<ReapprovePreview item={item} />}
-            onRun={() => onRun('reapprove')}
+            preview={<ReapprovePreview item={item} note={note} />}
+            onRun={() => onRun('reapprove', undefined, note)}
             onDone={onDone}
           />
         )
