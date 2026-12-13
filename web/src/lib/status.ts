@@ -24,6 +24,17 @@ const MAP: Record<string, StatusInfo> = {
   draft: { label: 'Bozza', tone: 'info', icon: '✎' },
   error: { label: 'Errore', tone: 'error', icon: '■' },
   failed: { label: 'Errore', tone: 'error', icon: '■' },
+  // Stati dei job GitHub Actions.
+  success: { label: 'Completato', tone: 'ok', icon: '✓' },
+  completed: { label: 'Completato', tone: 'ok', icon: '✓' },
+  failure: { label: 'Errore', tone: 'error', icon: '■' },
+  cancelled: { label: 'Annullato', tone: 'neutral', icon: '⊘' },
+  in_progress: { label: 'In corso', tone: 'pending', icon: '◔' },
+  queued: { label: 'In coda', tone: 'neutral', icon: '◷' },
+  // Stati di abbonamenti/canali.
+  active: { label: 'Attivo', tone: 'ok', icon: '✓' },
+  inactive: { label: 'Inattivo', tone: 'neutral', icon: '⊘' },
+  paused: { label: 'In pausa', tone: 'pending', icon: '⏸' },
   // Metadati video (Notion, IME-9): Stato Pubblicazione e Stato Monetizzazione.
   bozza: { label: 'Bozza', tone: 'info', icon: '✎' },
   proposto: { label: 'Proposto', tone: 'pending', icon: '◔' },

@@ -5,6 +5,7 @@ import { SafeAction, type SafeActionResult } from '@/components/SafeAction'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
+import { Tabs } from '@/components/ui/Tabs'
 import { itemSource, itemTitle, itemWhen } from '@/lib/preview'
 
 const kinds = [['audit', 'Audit'], ['schedule', 'Schedule'], ['playlist', 'Playlist']] as const
@@ -51,10 +52,13 @@ export default function YouTubePage() {
     <Shell title="YouTube (audit/schedule/playlist)">
       <div aria-live="polite" className="sr-only">{toast}</div>
       {err && <ErrorBanner error={err} onRetry={() => load()} />}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {kinds.map(([k, label]) => (
-          <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{label}</button>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Tabs
+          label="Tipo di proposta YouTube"
+          tabs={kinds.map(([k, label]) => ({ id: k, label }))}
+          active={kind}
+          onChange={(id) => setKind(id as Kind)}
+        />
         <div className="ml-auto">
           <SafeAction
             label="Esegui audit"

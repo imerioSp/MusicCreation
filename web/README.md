@@ -14,6 +14,14 @@ GUI admin Next.js (App Router + TS) per MusicCreation.
 - Nessun secret in repo/log/UI.
 - Deploy consigliato: secondo progetto Vercel (root `web/`) stesso repo, bot Python invariato.
 
+## Design system (fase 2, PR frontend 1)
+- Token del mockup approvato in `src/app/globals.css` (`--mc-*`), esposti a Tailwind come colori `mc-*` in `tailwind.config.ts`.
+- Componenti base in `src/components/ui/`: `Button`/`IconButton`, `StatusBadge`, `PlatformBadge`, `KpiCard`, `CommentCard`, `ProposalRow`, `ConfirmSheet`, `Modal`, `Drawer`, `Toast`/`ToastRegion`, `EmptyState`, `ErrorState`, `Skeleton`, `FilterBar`, `Tabs`, `Timeline`, `ToneSelector`.
+- La mappa stati tecnici → etichette utente vive solo in `src/lib/status.ts`: nessuna vista mostra uno stato grezzo.
+- Shell responsive in `src/components/Shell.tsx`: sidebar estesa ≥1280 px, a icone 1024–1279 px, drawer sotto 1024 px, bottom nav sotto 768 px, topbar con `<input type="search">` (`SearchBox`).
+- Finché non esistono le pagine Commenti/Proposte (PR 2), la ricerca globale apre la lista Video, l'unica con ricerca lato server già disponibile.
+- Vuoto, errore e caricamento sono componenti distinti (`EmptyState`, `ErrorState`, `SkeletonList`).
+
 ## CI (`.github/workflows/web_gui_ci.yml`)
 La CI web usa un service container PostgreSQL 16 (utente `user`, password `pass`, database `musiccreation`, porta 5432) e, dopo `npm install` e `prisma generate`, esegue `prisma migrate deploy` prima di unit test, build ed E2E. Così le pagine protette e le query Prisma girano su uno schema reale e il workflow non resta rosso per un database assente.
 
