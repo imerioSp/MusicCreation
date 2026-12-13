@@ -7,14 +7,13 @@ import { Drawer } from './ui/Drawer'
 
 const items = [
   ['Dashboard', '/dashboard', '▦'],
-  ['Lavori', '/jobs', '⏱'],
+  ['Commenti', '/comments', '◍'],
+  ['Proposte', '/proposals', '≡'],
   ['Musica', '/music', '♫'],
   ['Release', '/releases', '↑'],
-  ['Social', '/social', '◎'],
   ['Video', '/videos', '▶'],
-  ['YouTube', '/youtube', '▶'],
   ['Token/Costi', '/tokens', '€'],
-  ['Mail', '/mail', '✉'],
+  ['Lavori', '/jobs', '⏱'],
   ['Sicurezza', '/security', '⛊'],
 ] as const
 

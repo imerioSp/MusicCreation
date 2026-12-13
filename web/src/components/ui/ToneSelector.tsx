@@ -9,11 +9,13 @@ export function ToneSelector({
   value,
   onChange,
   legend = 'Tono',
+  name = 'tone',
 }: {
   options: ToneOption[]
   value: string
   onChange: (id: string) => void
   legend?: string
+  name?: string
 }) {
   return (
     <fieldset className="space-y-1">
@@ -26,7 +28,7 @@ export function ToneSelector({
           >
             <input
               type="radio"
-              name="tone"
+              name={name}
               value={option.id}
               checked={value === option.id}
               onChange={() => onChange(option.id)}

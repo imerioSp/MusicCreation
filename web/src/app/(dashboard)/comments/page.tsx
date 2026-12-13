@@ -1,0 +1,431 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import { Shell } from '@/components/Shell'
+import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
+import { StatusBadge } from '@/components/StatusBadge'
+import { Button } from '@/components/ui/Button'
+import { CommentCard } from '@/components/ui/CommentCard'
+import { ConfirmSheet } from '@/components/ui/ConfirmSheet'
+import { Drawer } from '@/components/ui/Drawer'
+import { FilterBar } from '@/components/ui/FilterBar'
+import { PlatformBadge } from '@/components/ui/PlatformBadge'
+import { ReplyEditor } from '@/components/ui/ReplyEditor'
+import { Tabs } from '@/components/ui/Tabs'
+import { Timeline } from '@/components/ui/Timeline'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
+import {
+  COMMENT_TABS,
+  buildCommentsQuery,
+  commentAuditEvents,
+  commentCan,
+  replyCounter,
+  type CommentAction,
+  type CommentTab,
+} from '@/lib/comments-model'
+import { humanError } from '@/lib/errors'
+import { platformLabel } from '@/lib/platforms'
+
+type ConfirmAction = 'approve' | 'ignore' | 'spam'
+
+const SUCCESS_MESSAGE: Record<CommentAction, string> = {
+  draft: 'Bozza salvata.',
+  approve: 'Risposta approvata: invio avviato.',
+  ignore: 'Commento ignorato.',
+  spam: 'Commento segnato come spam.',
+}
+
+async function jget(url: string) {
+  return fetch(url).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
+}
+
+async function jpost(url: string, body?: unknown) {
+  const init: RequestInit = { method: 'POST' }
+  if (body !== undefined) {
+    init.headers = { 'Content-Type': 'application/json' }
+    init.body = JSON.stringify(body)
+  }
+  return fetch(url, init).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
+}
+
+export default function CommentsPage() {
+  const [tab, setTab] = useState<CommentTab>('todo')
+  const [platforms, setPlatforms] = useState<string[]>([])
+  const [channel, setChannel] = useState('')
+  const [category, setCategory] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [query, setQuery] = useState('')
+  const [appliedQuery, setAppliedQuery] = useState('')
+  const [items, setItems] = useState<any[]>([])
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [err, setErr] = useState('')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [detail, setDetail] = useState<any>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [reply, setReply] = useState('')
+  const [pendingAction, setPendingAction] = useState('')
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null)
+  const [actionError, setActionError] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
+  const [narrow, setNarrow] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)')
+    const update = () => setNarrow(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 5000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  const load = useCallback(
+    async (cursor?: string) => {
+      if (cursor) setLoadingMore(true)
+      else setLoading(true)
+      setErr('')
+      const qs = buildCommentsQuery({ tab, platforms, channel, category, from, to, q: appliedQuery, cursor, limit: 50 })
+      const json = await jget(`/api/gui/comments?${qs}`)
+      if (json.ok) {
+        const list: any[] = json.data?.items || []
+        setItems((previous) => (cursor ? [...previous, ...list] : list))
+        setNextCursor(json.data?.next_cursor || null)
+      } else {
+        setErr(json.error || 'Errore')
+        if (!cursor) setItems([])
+      }
+      setLoading(false)
+      setLoadingMore(false)
+    },
+    [tab, platforms, channel, category, from, to, appliedQuery],
+  )
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const loadDetail = useCallback(async (id: string) => {
+    setDetailLoading(true)
+    const json = await jget(`/api/gui/comments/${encodeURIComponent(id)}`)
+    if (json.ok) setDetail(json.data)
+    else setToast({ tone: 'error', message: humanError(json.error).message })
+    setDetailLoading(false)
+  }, [])
+
+  useEffect(() => {
+    if (!selectedId) {
+      setDetail(null)
+      setReply('')
+      return
+    }
+    void loadDetail(selectedId)
+  }, [selectedId, loadDetail])
+
+  useEffect(() => {
+    if (detail?.id) setReply(String(detail.reply_text || ''))
+  }, [detail?.id, detail?.reply_text])
+
+  const selected = items.find((item) => String(item.id) === String(selectedId)) || detail
+
+  async function runAction(action: CommentAction) {
+    if (!selectedId) return
+    if (action === 'draft' || action === 'approve') {
+      if (!reply.trim()) {
+        setToast({ tone: 'error', message: 'Scrivi una risposta prima di continuare.' })
+        return
+      }
+      if (replyCounter(reply).over) {
+        setToast({ tone: 'error', message: 'La risposta supera i 1000 caratteri.' })
+        return
+      }
+    }
+    setPendingAction(action)
+    setActionError('')
+    let result: any = { ok: true }
+    // Approvare invia il testo già salvato: se l'editor è cambiato, salvo prima la bozza.
+    if (action === 'approve' && reply.trim() !== String(detail?.reply_text || '').trim()) {
+      result = await jpost(`/api/gui/comments/${encodeURIComponent(selectedId)}/draft`, { reply_text: reply.trim() })
+    }
+    if (result.ok) {
+      const body = action === 'draft' ? { reply_text: reply.trim() } : undefined
+      result = await jpost(`/api/gui/comments/${encodeURIComponent(selectedId)}/${action}`, body)
+    }
+    setPendingAction('')
+    if (result.ok) {
+      setToast({ tone: 'success', message: result.data?.already ? 'Azione già eseguita.' : SUCCESS_MESSAGE[action] })
+      setConfirmAction(null)
+      await load()
+      await loadDetail(selectedId)
+    } else {
+      const message = humanError(result.error).message
+      setActionError(message)
+      setToast({ tone: 'error', message })
+    }
+  }
+
+  function resetFilters() {
+    setPlatforms([])
+    setChannel('')
+    setCategory('')
+    setFrom('')
+    setTo('')
+    setQuery('')
+    setAppliedQuery('')
+  }
+
+  const detailView = selected ? (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="break-words font-medium text-mc-text">{selected.author || 'Autore sconosciuto'}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mc-text-3">
+            <PlatformBadge platform={selected.platform || 'mail'} />
+            {selected.channel && <span>Canale {selected.channel}</span>}
+            {selected.category && <span>Categoria {selected.category}</span>}
+            {selected.created_at && <span>{String(selected.created_at)}</span>}
+          </div>
+        </div>
+        <StatusBadge status={selected.status} />
+      </div>
+
+      {selected.send_state === 'error' && (
+        <div role="alert" className="rounded-md border border-mc-bad bg-[var(--mc-bad-bg)] p-2 text-sm text-mc-bad">
+          L’invio non è partito. Puoi riprovare con «Approva e avvia invio».
+        </div>
+      )}
+
+      <section>
+        <h3 className="mb-1 text-sm font-medium text-mc-text">Commento originale</h3>
+        <blockquote className="rounded-md border-l-2 border-mc-border-strong bg-mc-surface-2 p-3 text-sm text-mc-text-2">
+          {selected.original_comment || 'Testo non disponibile.'}
+        </blockquote>
+        {selected.url && (
+          <a href={selected.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm">
+            Apri il video su {platformLabel(selected.platform || 'youtube')} ↗
+          </a>
+        )}
+      </section>
+
+      {selected.reason_it && (
+        <section>
+          <h3 className="mb-1 text-sm font-medium text-mc-text">Perché è in coda</h3>
+          <p className="text-sm text-mc-text-2">{selected.reason_it}</p>
+        </section>
+      )}
+
+      <ReplyEditor
+        value={reply}
+        onChange={setReply}
+        platform={platformLabel(selected.platform || 'youtube')}
+        can={{
+          draft: commentCan(selected, 'draft'),
+          approve: commentCan(selected, 'approve'),
+          ignore: commentCan(selected, 'ignore'),
+          spam: commentCan(selected, 'spam'),
+        }}
+        pendingAction={pendingAction}
+        onSaveDraft={() => void runAction('draft')}
+        onApprove={() => setConfirmAction('approve')}
+        onIgnore={() => setConfirmAction('ignore')}
+        onSpam={() => setConfirmAction('spam')}
+      />
+
+      <section>
+        <h3 className="mb-2 text-sm font-medium text-mc-text">Cronologia</h3>
+        <Timeline events={commentAuditEvents(selected)} />
+      </section>
+    </div>
+  ) : detailLoading ? (
+    <SkeletonList rows={2} />
+  ) : (
+    <EmptyState title="Nessun commento selezionato" description="Scegli una riga dall’elenco per vedere il commento e la risposta." />
+  )
+
+  const confirmInfo = confirmAction
+    ? {
+        approve: {
+          title: 'Conferma invio risposta',
+          summary: `Stai per inviare la risposta a ${selected?.author || 'questo autore'} su ${platformLabel(selected?.platform || 'youtube')}.`,
+          consequences: 'Il job di invio esistente parte subito. Non è annullabile da qui.',
+          label: 'Approva e invia',
+        },
+        ignore: {
+          title: 'Ignora commento',
+          summary: 'Il commento esce dalla coda e non riceverà risposta.',
+          consequences: 'Puoi ritrovarlo nella tab Ignorati.',
+          label: 'Ignora',
+        },
+        spam: {
+          title: 'Segna come spam',
+          summary: 'Il commento viene spostato nella tab Spam.',
+          consequences: 'La risposta non verrà inviata.',
+          label: 'Segna spam',
+        },
+      }[confirmAction]
+    : null
+
+  return (
+    <Shell title="Commenti">
+      <ToastRegion toasts={toast ? [{ id: 'comments', ...toast }] : []} onDismiss={() => setToast(null)} />
+      <Tabs
+        label="Coda dei commenti"
+        tabs={COMMENT_TABS.map((entry) => ({ id: entry.id, label: entry.label }))}
+        active={tab}
+        onChange={(id) => {
+          setTab(id as CommentTab)
+          setSelectedId(null)
+        }}
+        panelId="comments-panel"
+      />
+
+      <div id="comments-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="mt-4">
+        <FilterBar
+          chips={[
+            { id: 'youtube', label: 'YouTube' },
+            { id: 'tiktok', label: 'TikTok' },
+            { id: 'instagram', label: 'Instagram' },
+          ]}
+          active={platforms}
+          onChange={setPlatforms}
+          onReset={resetFilters}
+          dirty={platforms.length > 0 || Boolean(channel || category || from || to || appliedQuery)}
+          resultCount={items.length}
+          label="Filtra commenti"
+        >
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="label" htmlFor="comments-channel">
+                Canale
+              </label>
+              <select id="comments-channel" className="input" value={channel} onChange={(event) => setChannel(event.target.value)}>
+                <option value="">Tutti</option>
+                <option value="itphonk">itphonk</option>
+                <option value="spim">spim</option>
+              </select>
+            </div>
+            <div>
+              <label className="label" htmlFor="comments-category">
+                Categoria
+              </label>
+              <input id="comments-category" className="input" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="es. hype_feedback" />
+            </div>
+            <div>
+              <label className="label" htmlFor="comments-from">
+                Dal
+              </label>
+              <input id="comments-from" className="input" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+            </div>
+            <div>
+              <label className="label" htmlFor="comments-to">
+                Al
+              </label>
+              <input id="comments-to" className="input" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+            </div>
+            <form
+              role="search"
+              className="flex items-end gap-2 sm:col-span-2 lg:col-span-4"
+              onSubmit={(event) => {
+                event.preventDefault()
+                setAppliedQuery(query.trim())
+              }}
+            >
+              <div className="min-w-0 flex-1">
+                <label className="label" htmlFor="comments-search">
+                  Cerca nei commenti
+                </label>
+                <input
+                  id="comments-search"
+                  className="input"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Autore, testo, motivo…"
+                />
+              </div>
+              <Button type="submit" variant="secondary">
+                Cerca
+              </Button>
+            </form>
+          </div>
+        </FilterBar>
+
+        {err && <ErrorBanner error={err} onRetry={() => load()} />}
+        {loading && items.length === 0 && <SkeletonList rows={4} />}
+        {!loading && !err && items.length === 0 && (
+          <EmptyState
+            title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
+            description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
+          />
+        )}
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <section aria-label="Elenco commenti" className="space-y-2">
+            {items.map((item: any) => (
+              <CommentCard
+                key={String(item.id)}
+                comment={{
+                  id: String(item.id),
+                  author: item.author || 'Autore sconosciuto',
+                  platform: item.platform || 'mail',
+                  excerpt: item.original_comment || '',
+                  videoTitle: item.video_id ? `Video ${item.video_id}` : '',
+                  age: item.created_at || '',
+                  category: item.category || '',
+                  status: item.status,
+                  unread: String(item.status) === 'pending',
+                }}
+                selected={String(item.id) === String(selectedId)}
+                onSelect={setSelectedId}
+              />
+            ))}
+            {nextCursor && (
+              <Button variant="secondary" className="w-full" loading={loadingMore} loadingLabel="Caricamento…" onClick={() => void load(nextCursor)}>
+                Carica altri
+              </Button>
+            )}
+          </section>
+
+          <aside aria-label="Dettaglio commento" className="hidden lg:block">
+            <div className="card sticky top-20">{detailView}</div>
+          </aside>
+        </div>
+      </div>
+
+      {narrow && (
+        <Drawer open={Boolean(selectedId)} onClose={() => setSelectedId(null)} title="Dettaglio commento" side="right" widthClass="w-full max-w-xl">
+          {detailView}
+        </Drawer>
+      )}
+
+      {confirmInfo && (
+        <ConfirmSheet
+          open
+          title={confirmInfo.title}
+          summary={confirmInfo.summary}
+          consequences={confirmInfo.consequences}
+          confirmLabel={confirmInfo.label}
+          pending={Boolean(pendingAction)}
+          error={actionError || undefined}
+          onConfirm={() => confirmAction && void runAction(confirmAction)}
+          onCancel={() => {
+            setConfirmAction(null)
+            setActionError('')
+          }}
+        >
+          {confirmAction === 'approve' && reply && (
+            <div className="max-h-32 overflow-auto whitespace-pre-wrap rounded-md border border-mc-border bg-mc-surface-2 p-2 text-xs text-mc-text-2">
+              {reply}
+            </div>
+          )}
+        </ConfirmSheet>
+      )}
+    </Shell>
+  )
+}
