@@ -11,6 +11,20 @@ export const COMMENT_TABS: { id: CommentTab; label: string; statuses: string[] }
 
 export const REPLY_MAX = 1000
 
+/**
+ * Toni ammessi per la bozza di risposta. Gli id devono restare allineati a
+ * _COMMENT_TONES in vercel_bot/api/internal_api.py.
+ */
+export const COMMENT_TONE_IDS = ['auto', 'amichevole', 'professionale', 'ironico', 'entusiasta'] as const
+export type CommentTone = (typeof COMMENT_TONE_IDS)[number]
+export const COMMENT_TONES: { id: CommentTone; label: string }[] = [
+  { id: 'auto', label: 'Automatico' },
+  { id: 'amichevole', label: 'Amichevole' },
+  { id: 'professionale', label: 'Professionale' },
+  { id: 'ironico', label: 'Ironico' },
+  { id: 'entusiasta', label: 'Entusiasta' },
+]
+
 export const COMMENT_ACTION_LABELS: Record<CommentAction, string> = {
   draft: 'Salva bozza',
   approve: 'Approva e avvia invio',

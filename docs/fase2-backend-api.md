@@ -25,7 +25,7 @@ Azioni ammesse (`action`):
 
 | Azione | Effetto | Stati di partenza |
 |---|---|---|
-| `draft` | salva `reply_text` e porta lo stato a `draft` | pending, draft, error, failed |
+| `draft` | salva `reply_text` (e `tone` opzionale) e porta lo stato a `draft` | pending, draft, error, failed |
 | `approve` | porta lo stato ad `approved` e lancia il job di invio esistente | pending, draft, error, failed |
 | `ignore` | porta lo stato a `discarded` | qualsiasi tranne sent |
 | `spam` | porta lo stato a `spam` | qualsiasi |
@@ -35,6 +35,57 @@ testo). Ripetere la stessa azione restituisce `already: true`; `approve` usa un
 claim atomico (KV, fallback in-process) e non può lanciare due invii.
 Ogni azione scrive un evento in `audit_log` (`action`, `from`, `to`,
 `request_id`, `detail`), visibile nel dettaglio e nella cronologia.
+
+### 1.1 Contratto del tono sulla bozza
+
+**Metodo e path**
+
+```http
+POST /api/gui/comments/:id/draft
+Content-Type: application/json
+```
+
+**Body**
+
+```json
+{ "reply_text": "Grazie mille, felice che ti piaccia!", "tone": "amichevole" }
+```
+
+| Campo | Tipo | Obbligatorio | Note |
+|---|---|---|---|
+| `reply_text` | string | sì | 1..1000 caratteri dopo il trim |
+| `tone` | string | no | uno di `auto`, `amichevole`, `professionale`, `ironico`, `entusiasta`; omesso = mantiene il tono salvato (default `auto`) |
+
+L'elenco canonico è `COMMENT_TONES` in `web/src/lib/comments-model.ts`, da passare
+a `ToneSelector` come `options`; il backend usa la stessa lista in
+`_COMMENT_TONES`.
+
+**Risposte**
+
+```json
+// 200: bozza salvata
+{ "ok": true, "data": { "id": "c_1", "action": "draft", "status": "draft", "from_status": "pending", "already": false, "tone": "amichevole" } }
+
+// 200: stesso testo e stesso tono già salvati
+{ "ok": true, "data": { "id": "c_1", "action": "draft", "status": "draft", "from_status": "draft", "already": true, "tone": "amichevole" } }
+```
+
+| Errore | HTTP | Quando |
+|---|---|---|
+| `unauthorized` | 401 | sessione admin assente o scaduta |
+| `invalid_body` | 400 | `reply_text` vuoto/oltre 1000 o `tone` fuori elenco (validazione rotta GUI) |
+| `missing_reply_text` | 400 | `reply_text` assente o vuoto lato backend |
+| `reply_text_too_long` | 400 | oltre 1000 caratteri lato backend |
+| `invalid_tone:<valore>` | 400 | tono non ammesso lato backend |
+| `invalid_state:approved` / `invalid_state:sent` | 409 | la bozza non è più modificabile |
+| `not_found` | 404 | commento inesistente |
+| `upstream_error` | 502 | bridge interno non raggiungibile o errore GitHub |
+
+Idempotenza: chiave naturale `comment id + reply_text + tono effettivo`; la
+seconda chiamata identica non riscrive il repository e risponde
+`already: true`. Lo stesso testo con un tono diverso è una modifica nuova.
+Il dettaglio (`GET /api/gui/comments/:id`) e la lista espongono `tone`
+(`auto` per i record storici senza tono).
 
 `approve` tiene traccia dell'invio in `send_state`: `dispatching` alla
 mutazione, `dispatched` dopo il dispatch riuscito, `error` se fallisce (in quel

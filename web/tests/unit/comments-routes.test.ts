@@ -78,6 +78,19 @@ describe('comments GUI bridge routes', () => {
     expect(audit).toHaveBeenCalled()
   })
 
+  it('forwards the draft tone to the bot', async () => {
+    internalPostMock.mockResolvedValue({ ok: true, data: { status: 'draft', tone: 'amichevole' } })
+    const res = await actionPost(post('/api/gui/comments/c1/draft', { reply_text: 'Grazie!', tone: 'amichevole' }), { params: Promise.resolve({ id: 'c1', action: 'draft' }) })
+    expect(res.status).toBe(200)
+    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/comments/c1/draft', { reply_text: 'Grazie!', tone: 'amichevole' })
+  })
+
+  it('rejects an unknown draft tone before calling the bot', async () => {
+    const res = await actionPost(post('/api/gui/comments/c1/draft', { reply_text: 'Grazie!', tone: 'sarcastico' }), { params: Promise.resolve({ id: 'c1', action: 'draft' }) })
+    expect(res.status).toBe(400)
+    expect(internalPostMock).not.toHaveBeenCalled()
+  })
+
   it('forwards approve with an empty body and audits it', async () => {
     internalPostMock.mockResolvedValue({ ok: true, data: { status: 'approved' } })
     const res = await actionPost(post('/api/gui/comments/c1/approve', {}), { params: Promise.resolve({ id: 'c1', action: 'approve' }) })

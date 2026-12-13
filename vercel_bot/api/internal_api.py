@@ -1151,7 +1151,10 @@ def internal_mail_action(kind: str, item_id: str, action: str):
 # --- send_comment_reply.yml già esistente (nessuna nuova logica di invio).
 _COMMENT_ACTIONS = ("draft", "approve", "ignore", "spam")
 _COMMENT_APPROVE_FROM = {"pending", "draft", "error", "failed"}
-_COMMENT_AUDIT_FIELDS = ("author", "original_comment", "reply_text", "id", "reason_it", "video_id", "url")
+_COMMENT_AUDIT_FIELDS = ("author", "original_comment", "reply_text", "id", "reason_it", "video_id", "url", "tone")
+# Deve restare allineato a COMMENT_TONES in web/src/lib/comments-model.ts.
+_COMMENT_TONES = ("auto", "amichevole", "professionale", "ironico", "entusiasta")
+_COMMENT_TONES_SET = frozenset(_COMMENT_TONES)
 
 
 def _comment_items() -> list[dict]:
@@ -1162,6 +1165,12 @@ def _comment_status(item: dict) -> str:
     return str(item.get("status") or "pending").strip().lower()
 
 
+def _comment_tone(item: dict) -> str:
+    """Tono effettivo della bozza: default `auto` per i record storici."""
+    tone = str(item.get("tone") or "auto").strip().lower()
+    return tone if tone in _COMMENT_TONES_SET else "auto"
+
+
 def _comment_view(item: dict) -> dict:
     view = dict(item)
     when = _item_when(item)
@@ -1169,6 +1178,7 @@ def _comment_view(item: dict) -> dict:
         view["created_at"] = when.isoformat()
     status = _comment_status(item)
     view["status"] = status
+    view["tone"] = _comment_tone(item)
     view["audit_log"] = item.get("audit_log") if isinstance(item.get("audit_log"), list) else []
     view["can"] = {
         "draft": status not in ("approved", "sent"),
@@ -1279,8 +1289,20 @@ def internal_comment_action(comment_id: str, action: str):
                 return _err("reply_text_too_long", 400)
             if status in ("approved", "sent"):
                 return _err(f"invalid_state:{status}", 409)
-            if status == "draft" and str(current.get("reply_text") or "").strip() == text:
-                return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": True})
+            raw_tone = body.get("tone")
+            if raw_tone is None:
+                # Tono omesso: mantiene quello già salvato (o `auto`).
+                tone = _comment_tone(current)
+            else:
+                tone = str(raw_tone or "").strip().lower()
+                if tone not in _COMMENT_TONES_SET:
+                    return _err(f"invalid_tone:{tone or 'empty'}", 400)
+            if (
+                status == "draft"
+                and str(current.get("reply_text") or "").strip() == text
+                and _comment_tone(current) == tone
+            ):
+                return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": True, "tone": tone})
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
             def _draft(items):
@@ -1289,16 +1311,17 @@ def internal_comment_action(comment_id: str, action: str):
                         continue
                     prev = _comment_status(item)
                     item["reply_text"] = text
+                    item["tone"] = tone
                     item["status"] = "draft"
                     item["updated_at"] = _now_iso()
-                    _append_audit(item, "draft", from_status=prev, to_status="draft", request_id=req_id, detail=f"len={len(text)} sha={digest}")
+                    _append_audit(item, "draft", from_status=prev, to_status="draft", request_id=req_id, detail=f"tone={tone} len={len(text)} sha={digest}")
                     return (item, False), True
                 return (None, False), False
 
             item, _already = _mutate_comment(comment_id, _draft, f"Draft comment reply {comment_id}")
             if not item:
                 return _err("not_found", 404)
-            return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": False})
+            return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": False, "tone": tone})
 
         target = {"approve": "approved", "ignore": "discarded", "spam": "spam"}[action]
         send_state = _comment_send_state(current)

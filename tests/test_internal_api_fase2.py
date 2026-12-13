@@ -218,6 +218,36 @@ class TestCommentsInbox(unittest.TestCase):
         self.assertEqual(self.item["audit_log"][-1]["action"], "draft")
         self.assertTrue(resp2.get_json()["data"]["already"])
 
+    def test_draft_saves_tone_and_audits_it(self):
+        resp, _ = self._action(dict(self.items[0]), "draft", {"reply_text": "Grazie!", "tone": "amichevole"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.item["tone"], "amichevole")
+        self.assertEqual(resp.get_json()["data"]["tone"], "amichevole")
+        self.assertIn("tone=amichevole", self.item["audit_log"][-1]["detail"])
+
+    def test_draft_rejects_unknown_tone(self):
+        resp, _ = self._action(dict(self.items[0]), "draft", {"reply_text": "x", "tone": "sarcastico"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("invalid_tone:sarcastico", resp.get_json()["error"])
+
+    def test_draft_without_tone_keeps_saved_tone(self):
+        self._action(dict(self.items[0], tone="ironico", status="draft", reply_text="vecchia"), "draft", {"reply_text": "nuova"})
+        self.assertEqual(self.item["tone"], "ironico")
+        self.assertEqual(self.item["reply_text"], "nuova")
+
+    def test_draft_same_text_with_new_tone_is_a_new_change(self):
+        resp, _ = self._action(dict(self.items[0], tone="auto", status="draft", reply_text="ciao"), "draft", {"reply_text": "ciao", "tone": "professionale"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(resp.get_json()["data"]["already"])
+        self.assertEqual(self.item["tone"], "professionale")
+
+    def test_list_and_detail_expose_default_tone(self):
+        with patch.object(internal_api, "_load_json", return_value=self.items):
+            listed = self.client.get("/api/internal/comments", headers=AUTH).get_json()["data"]["items"]
+            detail = self.client.get("/api/internal/comments/c1", headers=AUTH).get_json()["data"]
+        self.assertEqual(listed[0]["tone"], "auto")
+        self.assertEqual(detail["tone"], "auto")
+
     def test_draft_rejects_sent_comment(self):
         item = dict(self.items[0], status="sent")
         resp, _ = self._action(item, "draft", {"reply_text": "x"})
