@@ -35,7 +35,14 @@ testo). Ripetere la stessa azione restituisce `already: true`; `approve` usa un
 claim atomico (KV, fallback in-process) e non può lanciare due invii.
 Ogni azione scrive un evento in `audit_log` (`action`, `from`, `to`,
 `request_id`, `detail`), visibile nel dettaglio e nella cronologia.
-Se il dispatch del job fallisce, lo stato precedente viene ripristinato.
+
+`approve` tiene traccia dell'invio in `send_state`: `dispatching` alla
+mutazione, `dispatched` dopo il dispatch riuscito, `error` se fallisce (in quel
+caso lo stato precedente viene ripristinato). Un commento `approved` con
+`send_state=error` (o `dispatching` scaduto dopo 15 minuti) può essere
+approvato di nuovo in modo controllato: l'evento è `approve_retry`. Un
+`approved` già `dispatched` resta un no-op `already:true`. `ignore` è rifiutato
+con 409 su un commento `sent`.
 
 `approve` per i commenti significa "approva e avvia il job di invio": è l'unica
 azione che può produrre un invio, tramite il workflow già esistente. I test
@@ -52,9 +59,11 @@ esistente) accettano ora un body opzionale:
 ```
 
 Stati ammessi: `ignored`, `rejected`, `discarded`, `error`, `failed`, `partial`,
-`applied_with_errors`. Una proposta già `pending` risponde `already: true`.
+`applied_with_errors`. Una proposta già `pending` è un no-op e risponde
+`already: true`, senza mutare il repository.
 La nota (max 500 caratteri) finisce in `reapproved_note` e nel campo `detail`
-dell'evento `reapprove` di `audit_log`.
+dell'evento `reapprove` di `audit_log`; i bridge GUI social/YouTube la validano e
+la inoltrano al backend.
 
 ## 3. "Approva e invia": verità dell'etichetta
 
@@ -95,6 +104,12 @@ richiesta restituiva la testa della lista. Ora `_paginate()` in
 
 Endpoint con paginazione e filtri: commenti, proposte social, proposte YouTube
 (schedule/playlist/audit), idee musicali, release e curatori.
+
+Dimensione pagina predefinita: **200** per gli endpoint legacy (social, YouTube,
+release, curatori), che prima del cursor restituivano fino a 200 elementi senza
+paginazione, così i bridge esistenti non perdono dati. **50** per le liste nuove
+o già paginabili (commenti, idee musicali). `limit` esplicito resta onorato fino
+a 200; per leggere oltre si usa `next_cursor`.
 
 ## 6. Test
 

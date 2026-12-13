@@ -830,7 +830,8 @@ def internal_releases():
             continue
         out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "spotify_url": item.get("spotify_url"), "youtube_url": item.get("youtube_url"), "channel": item.get("channel") or item.get("artist")})
     filtered = _filter_items(out, text_fields=("title", "id", "channel", "artist"), platform_field=None, category_field=None)
-    page, meta = _paginate(filtered)
+    # Default legacy: prima della paginazione l'endpoint restituiva fino a 200.
+    page, meta = _paginate(filtered, page_size=_MAX_PAGE_SIZE)
     return _ok({"items": page, **meta})
 
 
@@ -933,7 +934,7 @@ def internal_social_proposals():
             text_fields=("title", "id", "channel", "artist", "platform", "category"),
             default_status="pending",
         )
-        page, meta = _paginate([_platform_view(item) for item in items])
+        page, meta = _paginate([_platform_view(item) for item in items], page_size=_MAX_PAGE_SIZE)
         return _ok({"items": page, **meta})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
@@ -989,7 +990,7 @@ def internal_youtube_proposals(kind: str):
             text_fields=("title", "id", "channel", "artist", "platform", "category"),
             default_status="pending",
         )
-        page, meta = _paginate([_platform_view(item) for item in items])
+        page, meta = _paginate([_platform_view(item) for item in items], page_size=_MAX_PAGE_SIZE)
         return _ok({"items": page, **meta})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
@@ -1182,12 +1183,26 @@ def _mutate_comment(comment_id: str, mutator, message: str):
     return _mutate(PENDING_REPLIES_URL, mutator, message)
 
 
+def _comment_send_state(item: dict) -> str:
+    return str(item.get("send_state") or "").strip().lower()
+
+
+def _send_dispatching_is_stale(item: dict) -> bool:
+    when = _parse_when(item.get("send_requested_at"))
+    if not when:
+        return True
+    return (datetime.now(timezone.utc) - when).total_seconds() >= _RETRY_CLAIM_TTL
+
+
 def _restore_comment_status(comment_id: str, previous: str, request_id: str) -> None:
+    """Ripristina lo stato e segna l'invio come fallito (mai 'approved' muto)."""
     def _mut(items):
         for item in items:
             if str(item.get("id")) != comment_id:
                 continue
             item["status"] = previous
+            item["send_state"] = "error"
+            item["send_state_at"] = _now_iso()
             _append_audit(item, "approve_failed", from_status="approved", to_status=previous, request_id=request_id)
             return (item, False), True
         return (None, False), False
@@ -1195,7 +1210,25 @@ def _restore_comment_status(comment_id: str, previous: str, request_id: str) -> 
     try:
         _mutate_comment(comment_id, _mut, f"Restore comment reply {comment_id} to {previous}")
     except Exception as e:
+        # Se anche il ripristino fallisce, send_state=dispatching resta e scade
+        # dopo _RETRY_CLAIM_TTL: una nuova approve potrà ridispacciare.
         print(f"[internal_api] Ripristino stato commento {comment_id} fallito: {e}")
+
+
+def _mark_comment_send_state(comment_id: str, state: str) -> None:
+    def _mut(items):
+        for item in items:
+            if str(item.get("id")) != comment_id:
+                continue
+            item["send_state"] = state
+            item["send_state_at"] = _now_iso()
+            return (item, False), True
+        return (None, False), False
+
+    try:
+        _mutate_comment(comment_id, _mut, f"Mark comment reply {comment_id} send_state={state}")
+    except Exception as e:
+        print(f"[internal_api] Aggiornamento send_state commento {comment_id} fallito: {e}")
 
 
 def internal_comments():
@@ -1268,13 +1301,29 @@ def internal_comment_action(comment_id: str, action: str):
             return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": False})
 
         target = {"approve": "approved", "ignore": "discarded", "spam": "spam"}[action]
-        if status == target or (action == "approve" and status == "sent"):
+        send_state = _comment_send_state(current)
+
+        # Un commento approvato ma mai dispacciato (errore o crash) può essere
+        # ridispacciato in modo controllato; uno già dispacciato è un no-op.
+        redispatch = False
+        if action == "approve":
+            if status == "sent":
+                return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True})
+            if status == "approved":
+                if send_state == "error":
+                    redispatch = True
+                elif send_state == "dispatching" and _send_dispatching_is_stale(current):
+                    redispatch = True
+                else:
+                    return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True, "pending": send_state == "dispatching"})
+            elif status not in _COMMENT_APPROVE_FROM:
+                return _err(f"invalid_state:{status}", 409)
+        elif status == target:
             return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True})
-        if action == "approve" and status not in _COMMENT_APPROVE_FROM:
+        elif action == "ignore" and status == "sent":
             return _err(f"invalid_state:{status}", 409)
 
         claim_key = _idem_key("comment", comment_id, action)
-        acquired = True
         if action == "approve":
             acquired, _claim_state = _claim("comment_approve", claim_key, ttl_seconds=_RETRY_CLAIM_TTL)
             if not acquired:
@@ -1285,6 +1334,21 @@ def internal_comment_action(comment_id: str, action: str):
                 if str(item.get("id")) != str(comment_id):
                     continue
                 prev = _comment_status(item)
+                if action == "approve":
+                    if prev == "approved" and not redispatch:
+                        return (item, True), False
+                    item["status"] = "approved"
+                    item["send_state"] = "dispatching"
+                    item["send_requested_at"] = _now_iso()
+                    item["updated_at"] = _now_iso()
+                    _append_audit(
+                        item,
+                        "approve_retry" if prev == "approved" else "approve",
+                        from_status=prev,
+                        to_status="approved",
+                        request_id=req_id,
+                    )
+                    return (item, False), True
                 if prev == target:
                     return (item, True), False
                 item["status"] = target
@@ -1294,7 +1358,7 @@ def internal_comment_action(comment_id: str, action: str):
             return (None, False), False
 
         try:
-            item, _already = _mutate_comment(comment_id, _mark, f"Comment reply {comment_id} {action}")
+            item, already = _mutate_comment(comment_id, _mark, f"Comment reply {comment_id} {action}")
         except Exception:
             if action == "approve":
                 _release_claim("comment_approve", claim_key)
@@ -1303,25 +1367,31 @@ def internal_comment_action(comment_id: str, action: str):
             if action == "approve":
                 _release_claim("comment_approve", claim_key)
             return _err("not_found", 404)
+        if action != "approve":
+            return _ok({"id": comment_id, "action": action, "status": target, "from_status": status, "already": bool(already)})
 
-        if action == "approve":
-            try:
-                disp = wh._http_post(
-                    wh.SEND_REPLY_DISPATCH_URL,
-                    headers=wh._gh_headers(),
-                    json={"ref": "main", "inputs": {"reply_id": comment_id}},
-                    timeout=10,
-                )
-            except Exception:
-                _restore_comment_status(comment_id, status, req_id)
-                _release_claim("comment_approve", claim_key)
-                raise
-            if disp.status_code not in (200, 201, 202, 204):
-                _restore_comment_status(comment_id, status, req_id)
-                _release_claim("comment_approve", claim_key)
-                return _err(f"dispatch_failed:{disp.status_code}", 502)
-            _complete_claim("comment_approve", claim_key)
-        return _ok({"id": comment_id, "action": action, "status": target, "from_status": status, "already": False, "dispatched": action == "approve"})
+        if already:
+            _release_claim("comment_approve", claim_key)
+            return _ok({"id": comment_id, "action": action, "status": "approved", "from_status": status, "already": True})
+
+        try:
+            disp = wh._http_post(
+                wh.SEND_REPLY_DISPATCH_URL,
+                headers=wh._gh_headers(),
+                json={"ref": "main", "inputs": {"reply_id": comment_id}},
+                timeout=10,
+            )
+        except Exception:
+            _restore_comment_status(comment_id, status, req_id)
+            _release_claim("comment_approve", claim_key)
+            raise
+        if disp.status_code not in (200, 201, 202, 204):
+            _restore_comment_status(comment_id, status, req_id)
+            _release_claim("comment_approve", claim_key)
+            return _err(f"dispatch_failed:{disp.status_code}", 502)
+        _mark_comment_send_state(comment_id, "dispatched")
+        _complete_claim("comment_approve", claim_key)
+        return _ok({"id": comment_id, "action": action, "status": "approved", "from_status": status, "already": False, "dispatched": True, "send_state": "dispatched"})
     except Exception as e:
         return _err(f"failed: {e}", 500)
 
@@ -1344,7 +1414,7 @@ def internal_curators():
             channel_field=None,
             category_field=None,
         )
-        page, meta = _paginate(filtered)
+        page, meta = _paginate(filtered, page_size=_MAX_PAGE_SIZE)
         return _ok({"items": page, **meta})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)

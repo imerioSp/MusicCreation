@@ -6,3 +6,4 @@ export const translateSchema = z.object({ title: z.string().max(200).optional(),
 export const refreshLinkSchema = z.object({ channel: z.enum(['itphonk','spim']) })
 export const subStatusSchema = z.object({ status: z.enum(['active','paused','cancelled']) })
 export const commentDraftSchema = z.object({ reply_text: z.string().min(1).max(1000) })
+export const reapproveNoteSchema = z.object({ note: z.string().max(500).optional() })

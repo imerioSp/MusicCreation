@@ -76,6 +76,45 @@ class TestCursorArchive(unittest.TestCase):
         self.assertEqual(data["items"][0]["id"], "p250")
 
 
+class TestLegacyListDefaults(unittest.TestCase):
+    """Le liste legacy non devono tornare a 50 elementi per effetto del cursor."""
+
+    def setUp(self):
+        self.client = wh.app.test_client()
+        self.many = [
+            {"id": f"x{i}", "status": "applied", "title": f"Item {i}", "platform": "instagram",
+             "youtube_url": "https://youtu.be/x", "created_at": "2026-12-01T10:00:00Z"}
+            for i in range(60)
+        ]
+
+    def test_social_default_returns_all(self):
+        with patch.object(internal_api, "_load_json", return_value=self.many):
+            data = self.client.get("/api/internal/social/proposals", headers=AUTH).get_json()["data"]
+        self.assertEqual(len(data["items"]), 60)
+        self.assertFalse(data["has_more"])
+
+    def test_youtube_default_returns_all(self):
+        with patch.object(internal_api, "_load_json", return_value=self.many):
+            data = self.client.get("/api/internal/youtube/proposals/audit", headers=AUTH).get_json()["data"]
+        self.assertEqual(len(data["items"]), 60)
+
+    def test_releases_default_returns_all(self):
+        with patch.object(internal_api, "_load_json", return_value=self.many):
+            data = self.client.get("/api/internal/releases", headers=AUTH).get_json()["data"]
+        self.assertEqual(len(data["items"]), 60)
+
+    def test_curators_default_returns_all(self):
+        with patch.object(internal_api, "_load_json", return_value=self.many):
+            data = self.client.get("/api/internal/curators", headers=AUTH).get_json()["data"]
+        self.assertEqual(len(data["items"]), 60)
+
+    def test_explicit_limit_still_paginates(self):
+        with patch.object(internal_api, "_load_json", return_value=self.many):
+            data = self.client.get("/api/internal/social/proposals?limit=10", headers=AUTH).get_json()["data"]
+        self.assertEqual(len(data["items"]), 10)
+        self.assertTrue(data["has_more"])
+
+
 class TestReapproveNote(unittest.TestCase):
     def setUp(self):
         internal_api._CLAIMS.clear()
@@ -85,6 +124,18 @@ class TestReapproveNote(unittest.TestCase):
     def _fake_mutate(self, _url, mutator, _msg):
         result, _changed = mutator([self.item])
         return result
+
+    def test_pending_is_noop_with_already_true_for_youtube(self):
+        self.item = {"id": "y1", "status": "pending"}
+        with _no_kv(), \
+             patch.object(internal_api, "_get_proposal", side_effect=lambda *_a: self.item), \
+             patch.object(internal_api, "_mutate") as m_mutate:
+            resp = self.client.post("/api/internal/youtube/proposals/audit/y1/reapprove", headers=AUTH, json={})
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()["data"]
+        self.assertTrue(data["already"])
+        self.assertEqual(data["status"], "pending")
+        m_mutate.assert_not_called()
 
     def test_note_is_saved_and_traced_in_audit(self):
         with _no_kv(), \
@@ -203,6 +254,44 @@ class TestCommentsInbox(unittest.TestCase):
         self.assertTrue(r4.get_json()["data"]["already"])
         self.assertEqual(r1.status_code, 200)
         self.assertEqual(r3.status_code, 200)
+
+    def test_ignore_rejects_sent_comment(self):
+        resp, _ = self._action(dict(self.items[0], status="sent"), "ignore")
+        self.assertEqual(resp.status_code, 409)
+        self.assertIn("invalid_state:sent", resp.get_json()["error"])
+
+    def test_ignore_reports_mutator_already_flag(self):
+        item = dict(self.items[0])
+        with _no_kv(), \
+             patch.object(internal_api, "_load_json", side_effect=lambda *_a: [item]), \
+             patch.object(internal_api, "_mutate", return_value=(item, True)):
+            resp = self.client.post("/api/internal/comments/c1/ignore", headers=AUTH, json={})
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.get_json()["data"]["already"])
+
+    def test_approve_after_dispatch_failure_can_redispatch(self):
+        item = dict(self.items[0])
+        first, _ = self._action(item, "approve", dispatch=MagicMock(status_code=500))
+        self.assertEqual(first.status_code, 502)
+        self.assertEqual(self.item["send_state"], "error")
+        second, post = self._action(self.item, "approve")
+        self.assertEqual(second.status_code, 200)
+        post.assert_called_once()
+        self.assertEqual(self.item["send_state"], "dispatched")
+
+    def test_approved_with_send_error_can_be_redispatched(self):
+        item = dict(self.items[0], status="approved", send_state="error")
+        resp, post = self._action(item, "approve")
+        self.assertEqual(resp.status_code, 200)
+        post.assert_called_once()
+        self.assertEqual(self.item["audit_log"][-1]["action"], "approve_retry")
+
+    def test_approved_and_dispatched_is_noop(self):
+        item = dict(self.items[0], status="approved", send_state="dispatched")
+        resp, post = self._action(item, "approve")
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.get_json()["data"]["already"])
+        post.assert_not_called()
 
     def test_unknown_action_is_rejected(self):
         resp, _ = self._action(dict(self.items[0]), "publish")

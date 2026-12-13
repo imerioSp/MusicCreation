@@ -9,6 +9,8 @@ import { internalGet, internalPost } from '@/lib/internal-api'
 import { GET as listGet } from '@/app/api/gui/comments/route'
 import { GET as detailGet } from '@/app/api/gui/comments/[id]/route'
 import { POST as actionPost } from '@/app/api/gui/comments/[id]/[action]/route'
+import { POST as socialActionPost } from '@/app/api/gui/social/proposals/[id]/[action]/route'
+import { POST as youtubeActionPost } from '@/app/api/gui/youtube/proposals/[id]/[action]/route'
 
 const requireAdminMock = vi.mocked(requireAdmin)
 const internalGetMock = vi.mocked(internalGet)
@@ -82,6 +84,26 @@ describe('comments GUI bridge routes', () => {
     expect(res.status).toBe(200)
     expect(internalPostMock).toHaveBeenCalledWith('/api/internal/comments/c1/approve', {})
     expect(audit).toHaveBeenCalledWith('comment_approve', 'comment_reply', 'c1', undefined, 'u1')
+  })
+
+  it('forwards the reapprove note to the social bridge', async () => {
+    internalPostMock.mockResolvedValue({ ok: true, data: { status: 'pending' } })
+    const res = await socialActionPost(post('/api/gui/social/proposals/p1/reapprove', { note: 'caption corretta' }), { params: Promise.resolve({ id: 'p1', action: 'reapprove' }) })
+    expect(res.status).toBe(200)
+    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/social/proposals/p1/reapprove', { note: 'caption corretta' })
+  })
+
+  it('forwards the reapprove note to the youtube bridge with the kind', async () => {
+    internalPostMock.mockResolvedValue({ ok: true, data: { status: 'pending' } })
+    const res = await youtubeActionPost(post('/api/gui/youtube/proposals/y1/reapprove?type=schedule', { note: 'riprova' }), { params: Promise.resolve({ id: 'y1', action: 'reapprove' }) })
+    expect(res.status).toBe(200)
+    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/youtube/proposals/schedule/y1/reapprove', { note: 'riprova' })
+  })
+
+  it('rejects an overlong reapprove note before calling the bot', async () => {
+    const res = await socialActionPost(post('/api/gui/social/proposals/p1/reapprove', { note: 'x'.repeat(501) }), { params: Promise.resolve({ id: 'p1', action: 'reapprove' }) })
+    expect(res.status).toBe(400)
+    expect(internalPostMock).not.toHaveBeenCalled()
   })
 
   it('maps an upstream action failure to 502 without auditing', async () => {
