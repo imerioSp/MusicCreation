@@ -26,6 +26,7 @@ import {
 } from '@/lib/comments-model'
 import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
+import { readSearchQuery } from '@/lib/global-search'
 import { platformLabel } from '@/lib/platforms'
 
 type ConfirmAction = 'approve' | 'ignore' | 'spam'
@@ -96,6 +97,15 @@ export default function CommentsPage() {
     const timer = setTimeout(() => setToast(null), 5000)
     return () => clearTimeout(timer)
   }, [toast])
+
+  // Ricerca globale della topbar: /comments?q=... riempie il filtro.
+  useEffect(() => {
+    const q = readSearchQuery(window.location.search)
+    if (q) {
+      setQuery(q)
+      setAppliedQuery(q)
+    }
+  }, [])
 
   const load = useCallback(
     async (cursor?: string) => {
@@ -378,13 +388,25 @@ export default function CommentsPage() {
           </div>
         </FilterBar>
 
+        {appliedQuery && (
+          <p aria-live="polite" className="sr-only">
+            {loading ? 'Ricerca in corso…' : `${items.length} risultati per «${appliedQuery}»${nextCursor ? ', altri disponibili' : ''}`}
+          </p>
+        )}
         {err && <ErrorBanner error={err} onRetry={() => load()} />}
         {loading && items.length === 0 && <SkeletonList rows={4} />}
         {!loading && !err && items.length === 0 && (
-          <EmptyState
-            title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
-            description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
-          />
+          appliedQuery ? (
+            <EmptyState
+              title="Nessun commento trovato"
+              description={`Nessun commento corrisponde a «${appliedQuery}». Prova un’altra parola o azzera i filtri.`}
+            />
+          ) : (
+            <EmptyState
+              title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
+              description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
+            />
+          )
         )}
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
