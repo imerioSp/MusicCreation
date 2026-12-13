@@ -1379,5 +1379,67 @@
     "evidence": "Singolo uscito l'11 dicembre 2026, posizionatosi immediatamente al #1 su YouTube Trending in Spagna e in rapida ascesa nella classifica Apple Music Spagna.",
     "id": "1797042088_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "L'Accendiamo? Funk / Phonk",
+    "summary": "Brazilian Phonk / Funk a 138 BPM costruito sull'iconica frase TV di Gerry Scotti ('L'accendiamo?'), tornata virale su TikTok Italia nei meme e clip reaction di dicembre 2026, con hook vocale immediato (0-3s), 808 distorto e cowbell aggressivi.",
+    "prompt": "Brazilian phonk with heavy distorted 808 sub-bass, 138 BPM, raw Brazilian funk beat rhythm, iconic Italian TV catchphrase vocal sample chopped in the first 3 seconds shouting 'L'accendiamo? L'ACCENDIAMO!', dark atmospheric drift cowbell leads, aggressive gym workout and car drift montage energy.",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-12-06..2026-12-13",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Forte ripresa algoritmica di soundboard e clip meme di Gerry Scotti ('L'accendiamo?') su TikTok Italia registrata tra il 6 e il 13 dicembre 2026 con migliaia di nuovi video format.",
+    "id": "1797123806_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Sour Gushers",
+    "summary": "Brano Eurodance / Meme Dance a 142 BPM intitolato esattamente come la caramella virale 'Sour Gushers', esplosa su TikTok Shop e video reaction ASMR con hook vocale zuccherino ed esplosivo nei primi secondi e drop rave 90s ad altissima energia.",
+    "prompt": "142 BPM high-energy Eurodance and Meme Dance track, catchy female vocal chant repeating 'Sour Gushers! Sweet sour bite!', massive pumping sidechain supersaw synth leads, 90s rave piano stabs, bouncy euro bassline drop, hyperactive sugary commercial EDM vibes built for viral snack edits.",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA",
+    "trend_window": "2026-12-06..2026-12-13",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Trend virale delle caramelle 'Sour Gushers' in forte salita su TikTok Shop USA/UK tra l'8 e il 12 dicembre 2026 con milioni di visualizzazioni su video ASMR e taste test.",
+    "id": "1797123806_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "Tchiki (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento multilingua monolingua (priorità italiano e ceco per mercati ad alta richiesta e bassa concorrenza su YouTube) del brano virale 'Tchiki' di Aya Nakamura, stabile nella Top 10 Spotify Francia e top trend su TikTok Europa, riarrangiato in chiave Pop / Dance ritmata a 128 BPM.",
+    "prompt": "128 BPM upbeat Afro-Dance Pop track, bouncy percussive rhythmic groove, sun-drenched afro-fusion synth plucks, catchy and melodic female vocal hooks translated faithfully into single-language Italian and Czech versions, clean acoustic guitar riffs, crisp modern club beat designed for TikTok dance challenges.",
+    "genre": "Pop / Dance",
+    "market": "Europa",
+    "trend_window": "2026-12-06..2026-12-13",
+    "platforms": [
+      "Spotify",
+      "TikTok",
+      "Apple Music"
+    ],
+    "regions": [
+      "Europa"
+    ],
+    "evidence": "'Tchiki' di Aya Nakamura è rimasto stabile al 7º posto nella Spotify Daily Chart Francia tra il 9 e l'11 dicembre 2026 e tra i suoni più utilizzati su TikTok Europa.",
+    "id": "1797123806_3",
+    "status": "proposed"
   }
 ]
