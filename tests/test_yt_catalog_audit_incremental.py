@@ -94,6 +94,7 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
         self.assertLess(bud_s + vid_s, step_m * 60)
 
     def test_call_with_timeout_does_not_hang_interpreter_exit(self):
+        import re
         import subprocess
         import sys
         import textwrap
@@ -107,19 +108,30 @@ class TestYtCatalogAuditIncremental(unittest.TestCase):
             def _stuck():
                 time.sleep(30)
 
+            t0 = time.monotonic()
             try:
                 yca._call_with_timeout(_stuck, 0.05)
             except TimeoutError:
                 pass
+            call_elapsed = time.monotonic() - t0
 
             assert yca._TIMED_OUT_CALLS >= 1
+            # Misurato qui dentro: l'avvio dell'interprete e l'import non contano
+            # e non rendono il test flaky sotto carico. Stampa il valore per il check esterno.
+            print(f"CALL_ELAPSED={call_elapsed:.3f}")
             """
         ).strip()
         t0 = time.monotonic()
         res = subprocess.run([sys.executable, "-c", code], timeout=5, capture_output=True, text=True)
         elapsed = time.monotonic() - t0
         self.assertEqual(res.returncode, 0, msg=res.stderr)
-        self.assertLess(elapsed, 2.5)
+        # Il processo deve uscire senza restare appeso al thread scaduto: resta sotto il timeout di 5s
+        # del subprocess, con margine per l'avvio dell'interprete sotto carico.
+        self.assertLess(elapsed, 4.5, msg=f"uscita lenta: {elapsed:.2f}s")
+        # La chiamata in sé deve scadere subito (timeout 0.05s), misurata nel sottoprocesso.
+        match = re.search(r"CALL_ELAPSED=([\d.]+)", res.stdout or "")
+        self.assertIsNotNone(match, msg=res.stdout)
+        self.assertLess(float(match.group(1)), 2.0)
 
 
 if __name__ == "__main__":
