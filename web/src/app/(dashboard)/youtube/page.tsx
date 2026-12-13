@@ -5,7 +5,10 @@ import { SafeAction, type SafeActionResult } from '@/components/SafeAction'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
+import { Tabs } from '@/components/ui/Tabs'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import { itemSource, itemTitle, itemWhen } from '@/lib/preview'
+import { humanError } from '@/lib/errors'
 
 const kinds = [['audit', 'Audit'], ['schedule', 'Schedule'], ['playlist', 'Playlist']] as const
 type Kind = (typeof kinds)[number][0]
@@ -15,7 +18,7 @@ export default function YouTubePage() {
   const [items, setItems] = useState<any[]>([])
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(true)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
 
   async function load(k: Kind = kind) {
     setLoading(true); setErr('')
@@ -25,7 +28,7 @@ export default function YouTubePage() {
     setLoading(false)
   }
   useEffect(() => { load(kind) }, [kind])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
   async function act(id: string, action: ProposalAction, platforms?: string[]): Promise<SafeActionResult> {
     const path = action === 'approve' ? 'apply' : action === 'ignore' ? 'ignore' : action
@@ -34,7 +37,7 @@ export default function YouTubePage() {
     const j = await fetch(`/api/gui/youtube/proposals/${encodeURIComponent(id)}/${path}?type=${kind}`, init).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
     if (j.ok) {
       const msg = action === 'approve' ? 'Proposta approvata.' : action === 'ignore' ? 'Proposta ignorata.' : action === 'retry' ? 'Ripubblicazione richiesta.' : 'Proposta rimandata in approvazione.'
-      setToast(msg)
+      setToast({ tone: 'success', message: msg })
       await load()
       return { ok: true }
     }
@@ -43,18 +46,21 @@ export default function YouTubePage() {
 
   async function runAudit(): Promise<SafeActionResult> {
     const j = await fetch('/api/gui/youtube/audit/run', { method: 'POST' }).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
-    if (j.ok) { setToast('Audit avviato.'); return { ok: true } }
+    if (j.ok) { setToast({ tone: 'success', message: 'Audit avviato.' }); return { ok: true } }
     return { ok: false, error: j.error || 'Errore' }
   }
 
   return (
     <Shell title="YouTube (audit/schedule/playlist)">
-      <div aria-live="polite" className="sr-only">{toast}</div>
+      <ToastRegion toasts={toast ? [{ id: 'youtube', ...toast }] : []} onDismiss={() => setToast(null)} />
       {err && <ErrorBanner error={err} onRetry={() => load()} />}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {kinds.map(([k, label]) => (
-          <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{label}</button>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Tabs
+          label="Tipo di proposta YouTube"
+          tabs={kinds.map(([k, label]) => ({ id: k, label }))}
+          active={kind}
+          onChange={(id) => setKind(id as Kind)}
+        />
         <div className="ml-auto">
           <SafeAction
             label="Esegui audit"
@@ -63,7 +69,7 @@ export default function YouTubePage() {
             variant="secondary"
             preview={<p className="text-sm">L’audit analizza i video e crea nuove proposte. Non pubblica nulla: le proposte andranno approvate una per una.</p>}
             onRun={runAudit}
-            onDone={(r) => { if (r.ok) void load(); else setErr(r.error || 'Errore') }}
+            onDone={(result) => { if (result.ok) void load(); else setToast({ tone: 'error', message: humanError(result.error).message }) }}
           />
         </div>
       </div>
@@ -83,7 +89,7 @@ export default function YouTubePage() {
               <StatusBadge status={it.status} />
             </div>
             <div className="mt-3">
-              <ActionBar item={it} kind="youtube" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }} />
+              <ActionBar item={it} kind="youtube" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
             </div>
           </article>
         ))}

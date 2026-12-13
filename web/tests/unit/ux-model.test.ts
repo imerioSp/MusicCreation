@@ -15,7 +15,8 @@ describe('mappa stati', () => {
   it('non mostra mai un codice grezzo sconosciuto', () => {
     const info = statusInfo('weird_state_xyz')
     expect(info.label).not.toContain('weird')
-    expect(info.label).toBe('In elaborazione')
+    expect(info.label).toBe('Stato sconosciuto')
+    expect(info.detail).toBe('weird_state_xyz')
   })
 })
 

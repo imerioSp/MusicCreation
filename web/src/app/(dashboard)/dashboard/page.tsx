@@ -1,12 +1,16 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
 import { ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
+import { Drawer } from '@/components/ui/Drawer'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import type { SafeActionResult } from '@/components/SafeAction'
+import { humanError } from '@/lib/errors'
 import type { ProposalKind } from '@/lib/actions'
 import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
 import { CHANNELS, type VideoStats } from '@/lib/video-model'
@@ -43,12 +47,9 @@ export default function DashboardPage() {
   const [items, setItems] = useState<any[]>([])
   const [loadingItems, setLoadingItems] = useState(false)
   const [listErr, setListErr] = useState('')
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [videoStats, setVideoStats] = useState<VideoStats | null>(null)
   const [videoErr, setVideoErr] = useState('')
-  const drawerRef = useRef<HTMLDivElement | null>(null)
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null)
-  const lastFocusRef = useRef<HTMLElement | null>(null)
 
   async function loadDashboard() {
     const j = await jget('/api/gui/dashboard')
@@ -60,7 +61,7 @@ export default function DashboardPage() {
     else { setVideoStats(null); setVideoErr(j.error || 'Errore') }
   }
   useEffect(() => { loadDashboard(); loadVideoStats() }, [])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
   const selectedCard = CARDS.find((c) => c.key === selected) || null
 
@@ -84,8 +85,7 @@ export default function DashboardPage() {
     setLoadingItems(false)
   }
 
-  function openDrawer(key: CardKey, trigger: HTMLElement) {
-    lastFocusRef.current = trigger
+  function openDrawer(key: CardKey) {
     setSelected(key)
     setItems([])
     setListErr('')
@@ -95,30 +95,7 @@ export default function DashboardPage() {
     setSelected(null)
     setItems([])
     setListErr('')
-    const el = lastFocusRef.current
-    if (el) setTimeout(() => el.focus(), 0)
   }
-
-  useEffect(() => {
-    if (!selected) return
-    closeBtnRef.current?.focus()
-  }, [selected])
-
-  useEffect(() => {
-    if (!selected) return
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); return }
-      if (e.key !== 'Tab') return
-      const root = drawerRef.current; if (!root) return
-      const focusables = Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hasAttribute('disabled'))
-      if (focusables.length === 0) return
-      const first = focusables[0]; const last = focusables[focusables.length - 1]
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [selected])
 
   async function runAction(item: any, action: ProposalAction, platforms?: string[]): Promise<SafeActionResult> {
     if (!selectedCard) return { ok: false, error: 'no_card' }
@@ -169,7 +146,10 @@ export default function DashboardPage() {
             item={it}
             kind={proposalKind(selectedCard)}
             onRun={(action) => runAction(it, action)}
-            onDone={(r) => { if (r.ok) setToast('Azione completata.'); else setListErr(r.error || 'Azione non riuscita') }}
+            onDone={(result) => {
+              if (result.ok) setToast({ tone: 'success', message: 'Azione completata.' })
+              else setToast({ tone: 'error', message: humanError(result.error).message })
+            }}
           />
         </div>
       </div>
@@ -178,26 +158,23 @@ export default function DashboardPage() {
 
   return (
     <Shell title="Dashboard">
-      <div className="sr-only" aria-live="polite">{toast}</div>
+      <ToastRegion
+        toasts={toast ? [{ id: 'dashboard', ...toast }] : []}
+        onDismiss={() => setToast(null)}
+      />
       {err && <ErrorBanner error={err} onRetry={loadDashboard} />}
-      {toast && <div className="mb-4 rounded-lg border border-emerald-700 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-300">{toast}</div>}
 
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {CARDS.map((c) => {
           const count = (p as any)[c.pendingKey]
           return (
-            <button
+            <KpiCard
               key={c.key}
-              onClick={(e) => openDrawer(c.key, e.currentTarget)}
-              className={'card min-h-[88px] text-left transition ' + (selected === c.key ? 'ring-2 ring-sky-500' : 'hover:border-slate-600')}
-              aria-label={`${c.label}: ${count ?? 'non disponibile'}. Apri elenco`}
-              aria-haspopup="dialog"
-              aria-expanded={selected === c.key}
-            >
-              <div className="text-xs text-slate-400">{c.label}</div>
-              <div className="text-2xl font-semibold">{count ?? '—'}</div>
-              <div className="mt-1 text-xs text-slate-400">{count === undefined || count === null ? 'Non disponibile' : 'Apri elenco'}</div>
-            </button>
+              label={c.label}
+              value={count ?? null}
+              tone={typeof count === 'number' && count > 0 ? 'warn' : 'neutral'}
+              onClick={() => openDrawer(c.key)}
+            />
           )
         })}
       </div>
@@ -237,32 +214,49 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="card"><h2 className="mb-3 font-medium">Ultimi lavori</h2><div className="space-y-2 text-sm">{(data?.runs || []).map((r: any) => (<div key={r.id} className="flex justify-between gap-2 border-b border-slate-800 pb-2"><span>{r.name}</span><span className="text-slate-400">{r.conclusion || r.status}</span></div>))}{!data && <div className="text-slate-400">Caricamento…</div>}</div></div>
-        <div className="card"><h2 className="mb-3 font-medium">Ultime idee/brani</h2><div className="space-y-2 text-sm">{(data?.recent || []).map((r: any) => (<div key={r.id || r.title} className="flex justify-between gap-2 border-b border-slate-800 pb-2"><span className="truncate">{r.title || r.id}</span><span className="text-slate-400">{r.status}</span></div>))}{!data && <div className="text-slate-400">Caricamento…</div>}</div></div>
+        <div className="card">
+          <h2 className="mb-3 font-medium">Ultimi lavori</h2>
+          <div className="space-y-2 text-sm">
+            {(data?.runs || []).map((run: any) => (
+              <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-mc-border pb-2 last:border-0">
+                <span className="min-w-0 truncate">{run.name}</span>
+                <StatusBadge status={run.conclusion || run.status} />
+              </div>
+            ))}
+            {!data && <div className="text-mc-text-2">Caricamento…</div>}
+          </div>
+        </div>
+        <div className="card">
+          <h2 className="mb-3 font-medium">Ultime idee/brani</h2>
+          <div className="space-y-2 text-sm">
+            {(data?.recent || []).map((item: any) => (
+              <div key={item.id || item.title} className="flex flex-wrap items-center justify-between gap-2 border-b border-mc-border pb-2 last:border-0">
+                <span className="min-w-0 truncate">{item.title || item.id}</span>
+                <StatusBadge status={item.status} />
+              </div>
+            ))}
+            {!data && <div className="text-mc-text-2">Caricamento…</div>}
+          </div>
+        </div>
       </div>
 
       {selected && selectedCard && (
-        <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/40" onClick={closeDrawer} aria-hidden="true"></div>
-          <div ref={drawerRef} role="dialog" aria-modal="true" aria-label={`Coda: ${selectedCard.label}`} className="absolute right-0 top-0 flex h-full w-full max-w-xl flex-col border-l border-slate-800 bg-slate-950 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-800 p-4">
-              <div>
-                <h2 className="text-lg font-semibold">Coda: {selectedCard.label}</h2>
-                <div className="mt-1 text-xs text-slate-400">Elementi pending: <span className="inline-flex items-center rounded-full bg-slate-800 px-2 py-0.5 text-slate-200">{(p as any)[selectedCard.pendingKey] ?? '—'}</span></div>
-              </div>
-              <div className="flex gap-2">
-                <button className="btn-secondary" onClick={() => loadItems(selectedCard.key)}>Aggiorna</button>
-                <button ref={closeBtnRef} className="btn-secondary" onClick={closeDrawer} aria-label="Chiudi coda">Chiudi</button>
-              </div>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4">
-              {listErr && <ErrorBanner error={listErr} onRetry={() => loadItems(selectedCard.key)} />}
-              {loadingItems && <SkeletonList />}
-              {!loadingItems && !listErr && items.length === 0 && <div className="text-sm text-slate-400">Nessun elemento in coda.</div>}
-              {!loadingItems && !listErr && items.length > 0 && <div>{items.map(renderItem)}</div>}
-            </div>
+        <Drawer open onClose={closeDrawer} title={`Coda: ${selectedCard.label}`} side="right" widthClass="w-full max-w-xl">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-mc-text-3">
+              Elementi pending: <span className="rounded-full bg-mc-surface-3 px-2 py-0.5 text-mc-text">{(p as any)[selectedCard.pendingKey] ?? 'non disponibile'}</span>
+            </span>
+            <button type="button" className="btn-secondary ml-auto" onClick={() => loadItems(selectedCard.key)}>
+              Aggiorna
+            </button>
           </div>
-        </div>
+          <div className="flex-1">
+            {listErr && <ErrorBanner error={listErr} onRetry={() => loadItems(selectedCard.key)} />}
+            {loadingItems && <SkeletonList />}
+            {!loadingItems && !listErr && items.length === 0 && <div className="text-sm text-mc-text-2">Nessun elemento in coda.</div>}
+            {!loadingItems && !listErr && items.length > 0 && <div>{items.map(renderItem)}</div>}
+          </div>
+        </Drawer>
       )}
     </Shell>
   )
