@@ -583,6 +583,15 @@
         "median_vpd": 23.79,
         "ratio_pct": 53,
         "proposal_id": "exp48h_1796763823_FHRle0nrWZU"
+      },
+      "7d": {
+        "checked_at": "2026-12-13T00:48:30.140421+00:00",
+        "verdict": "underperforming",
+        "views": 48,
+        "vpd": 6.74,
+        "median_vpd": 23.24,
+        "ratio_pct": 29,
+        "proposal_id": "exp7d_1797122910_FHRle0nrWZU"
       }
     }
   },
@@ -597,6 +606,14 @@
         "vpd": 3.2,
         "median_vpd": 3.63,
         "ratio_pct": 88
+      },
+      "7d": {
+        "checked_at": "2026-12-13T00:48:30.140421+00:00",
+        "verdict": "on_track",
+        "views": 21,
+        "vpd": 3.48,
+        "median_vpd": 3.49,
+        "ratio_pct": 100
       }
     }
   },
@@ -611,6 +628,15 @@
         "vpd": 5.64,
         "median_vpd": 2.89,
         "ratio_pct": 195
+      },
+      "7d": {
+        "checked_at": "2026-12-13T00:48:30.140421+00:00",
+        "verdict": "underperforming",
+        "views": 12,
+        "vpd": 1.91,
+        "median_vpd": 3.74,
+        "ratio_pct": 51,
+        "proposal_id": "exp7d_1797122910_3cZ5bEiWeRE"
       }
     }
   },
@@ -625,6 +651,14 @@
         "vpd": 122.95,
         "median_vpd": 4.59,
         "ratio_pct": 2679
+      },
+      "7d": {
+        "checked_at": "2026-12-13T00:48:30.140421+00:00",
+        "verdict": "breakout",
+        "views": 259,
+        "vpd": 41.36,
+        "median_vpd": 4.6,
+        "ratio_pct": 899
       }
     }
   },
@@ -964,6 +998,34 @@
         "median_vpd": 4.55,
         "ratio_pct": 31,
         "proposal_id": "exp7d_1797040986_nAsqvrmBLdQ"
+      }
+    }
+  },
+  "TzwnoLsJ5Vs": {
+    "channel": "itphonk",
+    "title": "HUSS HUSS HUSS 😈 Brazilian Phonk (Everybody Goes Out)",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-13T00:48:30.140421+00:00",
+        "verdict": "on_track",
+        "views": 62,
+        "vpd": 27.15,
+        "median_vpd": 3.74,
+        "ratio_pct": 726
+      }
+    }
+  },
+  "x6Nx9ZsA1pE": {
+    "channel": "itphonk",
+    "title": "HUSS HUSS HUSS 🔥 Brazilian Phonk Meme #Shorts",
+    "stages": {
+      "48h": {
+        "checked_at": "2026-12-13T00:48:30.140421+00:00",
+        "verdict": "breakout",
+        "views": 319,
+        "vpd": 140.98,
+        "median_vpd": 4.6,
+        "ratio_pct": 3065
       }
     }
   }
