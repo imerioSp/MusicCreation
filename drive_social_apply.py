@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import notion_client
 import notify_buffer as nb
 import smart_scheduler
 from core_utils import atomic_write_json, load_json_safe, send_telegram_resilient
@@ -377,12 +378,18 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
 
     if mode == "skip":
         prop["status"] = "skipped"
+        notion_meta = notion_client.sync_proposal(prop, publish_status="Bozza")
+        if notion_meta:
+            prop.update(notion_meta)
         atomic_write_json(PROPOSALS_FILE, proposals)
         send_telegram_resilient(
             f"⏭️ <b>Saltato contenuto Drive:</b> {html.escape(prop['title'])}",
             log_prefix="DriveSocialApply",
         )
         return {"id": target_id, "status": "skipped"}
+
+    # I metadati editoriali possono arrivare da Notion (Notion vince sul repo).
+    prop.update(notion_client.apply_editorial_overrides(prop))
 
     eligible = set(prop.get("eligible_platforms") or [])
     if mode == "social":
@@ -458,6 +465,9 @@ def apply_proposal(target_id: str, mode: str = "all") -> dict[str, Any]:
     if any_ok:
         prop["applied_at"] = datetime.now(timezone.utc).isoformat()
     prop["last_outcomes"] = outcomes
+    notion_meta = notion_client.sync_proposal(prop, outcomes=chosen_outcomes)
+    if notion_meta:
+        prop.update(notion_meta)
     atomic_write_json(PROPOSALS_FILE, proposals)
 
     lines = [
