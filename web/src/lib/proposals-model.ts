@@ -114,16 +114,40 @@ export function filterProposals(items: NormalizedProposal[], filter: ProposalFil
   return items.filter((item) => {
     if (filter.archiveOnly ? !item.archived : item.archived) return false
     if (buckets.length > 0 && !buckets.includes(item.bucket)) return false
-    if (!needle) return true
-    return [item.title, item.preview, item.platform, item.channel, item.typeLabel, statusInfo(item.status).label]
-      .join(' ')
-      .toLowerCase()
-      .includes(needle)
+    return matchesQuery(item, needle)
   })
+}
+
+function matchesQuery(item: NormalizedProposal, needle: string): boolean {
+  if (!needle) return true
+  return [item.title, item.preview, item.platform, item.channel, item.typeLabel, statusInfo(item.status).label]
+    .join(' ')
+    .toLowerCase()
+    .includes(needle)
 }
 
 export function sortProposals(items: NormalizedProposal[]): NormalizedProposal[] {
   return [...items].sort((a, b) => b.sortAt - a.sortAt)
+}
+
+/**
+ * Conteggi dei chip sullo stesso insieme che la lista può mostrare:
+ * archivio incluso o escluso e testo cercato. Il filtro per gruppo non si applica,
+ * così ogni chip mostra quante proposte troverebbe se lo attivassi.
+ */
+export function proposalBucketCounts(
+  items: NormalizedProposal[],
+  options: { archiveOnly?: boolean; query?: string } = {},
+): Record<string, number> {
+  const needle = String(options.query || '').trim().toLowerCase()
+  const map: Record<string, number> = {}
+  for (const bucket of PROPOSAL_BUCKETS) map[bucket.id] = 0
+  for (const item of items) {
+    if (options.archiveOnly ? !item.archived : item.archived) continue
+    if (!matchesQuery(item, needle)) continue
+    if (map[item.bucket] !== undefined) map[item.bucket] += 1
+  }
+  return map
 }
 
 const AUDIT_LABELS: Record<string, string> = {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
@@ -15,12 +15,14 @@ import { Tabs } from '@/components/ui/Tabs'
 import { Timeline } from '@/components/ui/Timeline'
 import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import type { SafeActionResult } from '@/components/SafeAction'
+import { isCurrentToken, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
 import {
   PROPOSAL_BUCKETS,
   filterProposals,
   normalizeProposals,
   proposalAuditEvents,
+  proposalBucketCounts,
   sortProposals,
   type NormalizedProposal,
   type ProposalBucket,
@@ -64,8 +66,10 @@ export default function ProposalsPage() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
+  const listToken = useRef<RequestToken>({ current: 0 })
 
   const load = useCallback(async () => {
+    const token = nextToken(listToken.current)
     setLoading(true)
     setErr('')
     const specs: FetchSpec[] = []
@@ -79,6 +83,8 @@ export default function ProposalsPage() {
     if (source === 'all' || source === 'music') specs.push({ url: '/api/gui/music/ideas?limit=200', source: 'music', typeLabel: 'Musica' })
 
     const results = await Promise.all(specs.map(async (spec) => ({ spec, json: await jget(spec.url) })))
+    // Ignora il risultato se nel frattempo è partita una richiesta più recente (tab o filtri cambiati).
+    if (!isCurrentToken(listToken.current, token)) return
     const collected: NormalizedProposal[] = []
     const errors: string[] = []
     for (const { spec, json } of results) {
@@ -106,11 +112,7 @@ export default function ProposalsPage() {
 
   const selected = items.find((item) => item.key === selectedKey) || null
   const filtered = filterProposals(items, { buckets, query: appliedQuery, archiveOnly })
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {}
-    for (const bucket of PROPOSAL_BUCKETS) map[bucket.id] = items.filter((item) => item.bucket === bucket.id).length
-    return map
-  }, [items])
+  const counts = useMemo(() => proposalBucketCounts(items, { archiveOnly, query: appliedQuery }), [items, archiveOnly, appliedQuery])
 
   async function runAction(action: ProposalAction, platforms?: string[], actionNote?: string): Promise<SafeActionResult> {
     if (!selected) return { ok: false, error: 'not_found' }
@@ -138,9 +140,8 @@ export default function ProposalsPage() {
 
     const json = await jpost(url, body)
     if (!json.ok) {
-      const message = humanError(json.error).message
-      setToast({ tone: 'error', message })
-      return { ok: false, error: json.error || message }
+      // Un solo canale di errore: lo mostra il dialog di SafeAction con il valore ritornato.
+      return { ok: false, error: json.error || humanError(json.error).message }
     }
     setToast({ tone: 'success', message: json.data?.already ? 'Azione già eseguita.' : 'Azione completata.' })
     setSelectedKey(null)

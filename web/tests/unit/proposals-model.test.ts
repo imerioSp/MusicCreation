@@ -4,6 +4,7 @@ import {
   isArchived,
   normalizeProposal,
   normalizeProposals,
+  proposalBucketCounts,
   sortProposals,
   statusBucket,
 } from '@/lib/proposals-model'
@@ -78,5 +79,25 @@ describe('proposte: normalizzazione e filtri', () => {
 
   it('ordina per data decrescente', () => {
     expect(sortProposals([youtube, social]).map((item) => item.id)).toEqual(['s1', 'y1'])
+  })
+
+  it('conteggia i chip sullo stesso insieme visibile: archivio escluso di default', () => {
+    const all = [social, youtube]
+    const visible = proposalBucketCounts(all)
+    expect(visible.pending).toBe(1)
+    expect(visible.applied).toBe(0)
+    // Con Archivio attivo il chip non può mostrare N>0 mentre la lista è vuota.
+    const archived = proposalBucketCounts(all, { archiveOnly: true })
+    expect(archived.pending).toBe(0)
+    expect(archived.applied).toBe(1)
+    expect(filterProposals(all, { buckets: ['applied'] })).toEqual([])
+  })
+
+  it('i conteggi seguono il testo cercato ma non il filtro per gruppo', () => {
+    const counts = proposalBucketCounts([social, youtube], { query: 'honey' })
+    expect(counts.pending).toBe(1)
+    expect(counts.applied).toBe(0)
+    // Il chip attivo non azzera gli altri: il filtro per gruppo non entra nel conteggio.
+    expect(proposalBucketCounts([social, youtube], { query: '' }).pending).toBe(1)
   })
 })

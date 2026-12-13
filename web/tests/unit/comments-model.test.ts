@@ -5,6 +5,7 @@ import {
   commentCan,
   replyCounter,
   REPLY_MAX,
+  safeExternalUrl,
   statusesForTab,
 } from '@/lib/comments-model'
 
@@ -74,5 +75,14 @@ describe('inbox commenti: azioni e bozza', () => {
     expect(events[0].title).toBe('Risposta approvata')
     expect(events[0].detail).toContain('draft → approved')
     expect(events[0].tone).toBe('ok')
+  })
+
+  it('apre come link solo URL http/https', () => {
+    expect(safeExternalUrl('https://youtube.com/watch?v=1')).toBe('https://youtube.com/watch?v=1')
+    expect(safeExternalUrl('http://example.com')).toBe('http://example.com/')
+    expect(safeExternalUrl('javascript:alert(1)')).toBeNull()
+    expect(safeExternalUrl('data:text/html,<b>x</b>')).toBeNull()
+    expect(safeExternalUrl('/relativo')).toBeNull()
+    expect(safeExternalUrl(undefined)).toBeNull()
   })
 })

@@ -73,6 +73,17 @@ export function replyCounter(text: string, max = REPLY_MAX): { length: number; m
   return { length, max, text: `${length} / ${max} caratteri`, over: length > max }
 }
 
+/** URL esterno apribile in sicurezza: solo http/https, altrimenti null. */
+export function safeExternalUrl(value: unknown): string | null {
+  if (!value) return null
+  try {
+    const url = new URL(String(value))
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null
+  } catch {
+    return null
+  }
+}
+
 export type CommentAuditEvent = {
   id: string
   title: string

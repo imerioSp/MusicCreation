@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -20,9 +20,11 @@ import {
   commentAuditEvents,
   commentCan,
   replyCounter,
+  safeExternalUrl,
   type CommentAction,
   type CommentTab,
 } from '@/lib/comments-model'
+import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
 import { platformLabel } from '@/lib/platforms'
 
@@ -71,6 +73,15 @@ export default function CommentsPage() {
   const [actionError, setActionError] = useState('')
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [narrow, setNarrow] = useState(false)
+  const selectedIdRef = useRef<string | null>(null)
+  const listToken = useRef<RequestToken>({ current: 0 })
+  const detailToken = useRef<RequestToken>({ current: 0 })
+
+  // Aggiorna il ref insieme allo stato: le risposte async leggono sempre la selezione attuale.
+  const selectComment = useCallback((id: string | null) => {
+    selectedIdRef.current = id
+    setSelectedId(id)
+  }, [])
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 1023px)')
@@ -88,11 +99,13 @@ export default function CommentsPage() {
 
   const load = useCallback(
     async (cursor?: string) => {
+      const token = nextToken(listToken.current)
       if (cursor) setLoadingMore(true)
       else setLoading(true)
       setErr('')
       const qs = buildCommentsQuery({ tab, platforms, channel, category, from, to, q: appliedQuery, cursor, limit: 50 })
       const json = await jget(`/api/gui/comments?${qs}`)
+      if (!isCurrentToken(listToken.current, token)) return
       if (json.ok) {
         const list: any[] = json.data?.items || []
         setItems((previous) => (cursor ? [...previous, ...list] : list))
@@ -112,8 +125,11 @@ export default function CommentsPage() {
   }, [load])
 
   const loadDetail = useCallback(async (id: string) => {
+    const token = nextToken(detailToken.current)
     setDetailLoading(true)
     const json = await jget(`/api/gui/comments/${encodeURIComponent(id)}`)
+    // Scarta la risposta se è arrivata una richiesta più recente o se la selezione è cambiata.
+    if (!isCurrentToken(detailToken.current, token) || !isSameSelection(id, selectedIdRef.current)) return
     if (json.ok) setDetail(json.data)
     else setToast({ tone: 'error', message: humanError(json.error).message })
     setDetailLoading(false)
@@ -125,17 +141,22 @@ export default function CommentsPage() {
       setReply('')
       return
     }
+    // Svuota subito la bozza: niente testo del commento precedente sul nuovo id.
+    setReply('')
     void loadDetail(selectedId)
   }, [selectedId, loadDetail])
 
   useEffect(() => {
-    if (detail?.id) setReply(String(detail.reply_text || ''))
-  }, [detail?.id, detail?.reply_text])
+    if (!detail?.id || !isSameSelection(detail.id, selectedId)) return
+    setReply(String(detail.reply_text || ''))
+  }, [detail?.id, detail?.reply_text, selectedId])
 
   const selected = items.find((item) => String(item.id) === String(selectedId)) || detail
+  const externalUrl = selected ? safeExternalUrl(selected.url) : null
 
   async function runAction(action: CommentAction) {
-    if (!selectedId) return
+    if (!selectedId || pendingAction) return
+    const targetId = selectedId
     if (action === 'draft' || action === 'approve') {
       if (!reply.trim()) {
         setToast({ tone: 'error', message: 'Scrivi una risposta prima di continuare.' })
@@ -151,18 +172,19 @@ export default function CommentsPage() {
     let result: any = { ok: true }
     // Approvare invia il testo già salvato: se l'editor è cambiato, salvo prima la bozza.
     if (action === 'approve' && reply.trim() !== String(detail?.reply_text || '').trim()) {
-      result = await jpost(`/api/gui/comments/${encodeURIComponent(selectedId)}/draft`, { reply_text: reply.trim() })
+      result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/draft`, { reply_text: reply.trim() })
     }
     if (result.ok) {
       const body = action === 'draft' ? { reply_text: reply.trim() } : undefined
-      result = await jpost(`/api/gui/comments/${encodeURIComponent(selectedId)}/${action}`, body)
+      result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/${action}`, body)
     }
     setPendingAction('')
     if (result.ok) {
       setToast({ tone: 'success', message: result.data?.already ? 'Azione già eseguita.' : SUCCESS_MESSAGE[action] })
       setConfirmAction(null)
       await load()
-      await loadDetail(selectedId)
+      // Ricarica il dettaglio solo se l'utente è ancora su quel commento.
+      if (isSameSelection(targetId, selectedIdRef.current)) await loadDetail(targetId)
     } else {
       const message = humanError(result.error).message
       setActionError(message)
@@ -206,8 +228,8 @@ export default function CommentsPage() {
         <blockquote className="rounded-md border-l-2 border-mc-border-strong bg-mc-surface-2 p-3 text-sm text-mc-text-2">
           {selected.original_comment || 'Testo non disponibile.'}
         </blockquote>
-        {selected.url && (
-          <a href={selected.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm">
+        {externalUrl && (
+          <a href={externalUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm">
             Apri il video su {platformLabel(selected.platform || 'youtube')} ↗
           </a>
         )}
@@ -280,7 +302,7 @@ export default function CommentsPage() {
         active={tab}
         onChange={(id) => {
           setTab(id as CommentTab)
-          setSelectedId(null)
+          selectComment(null)
         }}
         panelId="comments-panel"
       />
@@ -382,7 +404,7 @@ export default function CommentsPage() {
                   unread: String(item.status) === 'pending',
                 }}
                 selected={String(item.id) === String(selectedId)}
-                onSelect={setSelectedId}
+                onSelect={selectComment}
               />
             ))}
             {nextCursor && (
@@ -399,7 +421,7 @@ export default function CommentsPage() {
       </div>
 
       {narrow && (
-        <Drawer open={Boolean(selectedId)} onClose={() => setSelectedId(null)} title="Dettaglio commento" side="right" widthClass="w-full max-w-xl">
+        <Drawer open={Boolean(selectedId)} onClose={() => selectComment(null)} title="Dettaglio commento" side="right" widthClass="w-full max-w-xl">
           {detailView}
         </Drawer>
       )}
