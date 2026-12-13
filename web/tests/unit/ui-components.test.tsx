@@ -12,6 +12,7 @@ import { KpiCard } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
 import { PlatformBadge } from '@/components/ui/PlatformBadge'
 import { ProposalRow } from '@/components/ui/ProposalRow'
+import { ReplyEditor } from '@/components/ui/ReplyEditor'
 import { SkeletonList } from '@/components/ui/Skeleton'
 import { Tabs } from '@/components/ui/Tabs'
 import { Timeline } from '@/components/ui/Timeline'
@@ -143,6 +144,19 @@ describe('Filtri e tab', () => {
     expect(markup).toContain('<legend')
     expect(markup).toContain('type="radio"')
     expect(markup).toContain('checked=""')
+  })
+
+  it('ReplyEditor associa label e contatore, con azioni e limite', () => {
+    const markup = html(
+      <ReplyEditor value="Grazie!" onChange={noop} onSaveDraft={noop} onApprove={noop} onIgnore={noop} onSpam={noop} platform="YouTube" />,
+    )
+    expect(markup).toContain('<textarea')
+    expect(markup).toContain('aria-describedby=')
+    expect(markup).toContain('7 / 1000 caratteri')
+    expect(markup).toContain('Salva bozza')
+    expect(markup).toContain('Approva e avvia invio')
+    expect(markup).toContain('Segna spam')
+    expect(markup).toContain('YouTube')
   })
 })
 

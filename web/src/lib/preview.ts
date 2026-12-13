@@ -1,6 +1,6 @@
 /** Campi comuni delle proposte e delle mail, con fallback sicuri. */
 export function itemTitle(item: any): string {
-  return String(item?.subject || item?.title || item?.service || item?.name || item?.id || 'Elemento senza titolo')
+  return String(item?.subject || item?.title || item?.service || item?.sender_name || item?.name || item?.id || 'Elemento senza titolo')
 }
 
 export function itemSource(item: any): string {
