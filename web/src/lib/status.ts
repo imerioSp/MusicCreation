@@ -24,6 +24,16 @@ const MAP: Record<string, StatusInfo> = {
   draft: { label: 'Bozza', tone: 'info', icon: '✎' },
   error: { label: 'Errore', tone: 'error', icon: '■' },
   failed: { label: 'Errore', tone: 'error', icon: '■' },
+  // Metadati video (Notion, IME-9): Stato Pubblicazione e Stato Monetizzazione.
+  bozza: { label: 'Bozza', tone: 'info', icon: '✎' },
+  proposto: { label: 'Proposto', tone: 'pending', icon: '◔' },
+  approvato: { label: 'Approvato', tone: 'info', icon: '✓' },
+  programmato: { label: 'Programmato', tone: 'info', icon: '◷' },
+  pubblicato: { label: 'Pubblicato', tone: 'ok', icon: '✓✓' },
+  fallito: { label: 'Fallito', tone: 'error', icon: '■' },
+  attiva: { label: 'Monetizzazione attiva', tone: 'ok', icon: '✓' },
+  disattivata: { label: 'Monetizzazione disattivata', tone: 'neutral', icon: '⊘' },
+  'da verificare': { label: 'Monetizzazione da verificare', tone: 'pending', icon: '◔' },
 }
 
 /** Traduce uno stato tecnico in etichetta, tono e icona. Non restituisce mai il codice grezzo. */

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
@@ -8,6 +9,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import type { SafeActionResult } from '@/components/SafeAction'
 import type { ProposalKind } from '@/lib/actions'
 import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
+import { CHANNELS, type VideoStats } from '@/lib/video-model'
 
 type CardKey = 'mails' | 'replies' | 'unsubs' | 'yt_audit' | 'yt_schedule' | 'yt_playlist' | 'social'
 type CardDef = { key: CardKey; label: string; pendingKey: string; kind: 'mail' | 'unsub' | 'reply' | 'yt' | 'social'; ytType?: 'audit' | 'schedule' | 'playlist' }
@@ -42,6 +44,8 @@ export default function DashboardPage() {
   const [loadingItems, setLoadingItems] = useState(false)
   const [listErr, setListErr] = useState('')
   const [toast, setToast] = useState('')
+  const [videoStats, setVideoStats] = useState<VideoStats | null>(null)
+  const [videoErr, setVideoErr] = useState('')
   const drawerRef = useRef<HTMLDivElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
   const lastFocusRef = useRef<HTMLElement | null>(null)
@@ -50,7 +54,12 @@ export default function DashboardPage() {
     const j = await jget('/api/gui/dashboard')
     if (j.ok) setData(j.data); else setErr(j.error || 'Errore')
   }
-  useEffect(() => { loadDashboard() }, [])
+  async function loadVideoStats() {
+    const j = await jget('/api/gui/videos/stats')
+    if (j.ok) { setVideoStats(j.data); setVideoErr('') }
+    else { setVideoStats(null); setVideoErr(j.error || 'Errore') }
+  }
+  useEffect(() => { loadDashboard(); loadVideoStats() }, [])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
 
   const selectedCard = CARDS.find((c) => c.key === selected) || null
@@ -191,6 +200,40 @@ export default function DashboardPage() {
             </button>
           )
         })}
+      </div>
+
+      <div className="card mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-medium">Video (Notion)</h2>
+          <Link href="/videos" className="text-sm">Apri elenco</Link>
+        </div>
+        {videoErr ? (
+          <p className="mt-2 text-sm text-slate-400">
+            {videoErr === 'notion_not_configured'
+              ? 'Notion non è configurato: aggiungi NOTION_TOKEN e NOTION_DATABASE_ID su Vercel per vedere i contatori.'
+              : 'Contatori video non disponibili in questo momento.'}
+          </p>
+        ) : !videoStats ? (
+          <p className="mt-2 text-sm text-slate-400">Caricamento…</p>
+        ) : (
+          <>
+            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div><div className="text-xs text-slate-400">Totale video</div><div className="text-2xl font-semibold">{videoStats.total}</div></div>
+              {CHANNELS.map((c) => (
+                <div key={c.slug}><div className="text-xs text-slate-400">{c.label}</div><div className="text-2xl font-semibold">{videoStats.byChannel[c.slug] ?? 0}</div></div>
+              ))}
+              <div><div className="text-xs text-slate-400">Pubblicati</div><div className="text-2xl font-semibold">{videoStats.byPublicationStatus['Pubblicato'] ?? 0}</div></div>
+            </div>
+            {Object.keys(videoStats.byPublicationStatus).length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                {Object.entries(videoStats.byPublicationStatus).map(([status, count]) => (
+                  <span key={status} className="badge badge-neutral">{status}: {count}</span>
+                ))}
+              </div>
+            )}
+            {videoStats.truncated && <p className="mt-2 text-xs text-slate-400">Contatori calcolati sui video più recenti.</p>}
+          </>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
