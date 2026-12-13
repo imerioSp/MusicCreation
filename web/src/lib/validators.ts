@@ -5,3 +5,4 @@ export const generateSchema = z.object({ prompt: z.string().min(1).max(2000), ge
 export const translateSchema = z.object({ title: z.string().max(200).optional(), prompt: z.string().max(2000).optional(), genre: z.string().max(100).optional(), market: z.string().max(100).optional(), summary: z.string().max(1000).optional(), artist_name: z.string().max(100).optional(), idea_id: z.string().max(100).optional() })
 export const refreshLinkSchema = z.object({ channel: z.enum(['itphonk','spim']) })
 export const subStatusSchema = z.object({ status: z.enum(['active','paused','cancelled']) })
+export const commentDraftSchema = z.object({ reply_text: z.string().min(1).max(1000) })

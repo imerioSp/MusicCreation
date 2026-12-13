@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+import base64
 import hashlib
 import hmac
 import json
@@ -263,6 +264,167 @@ def _request_id(body: dict) -> str:
     return str(request.headers.get("X-Request-Id") or body.get("request_id") or "").strip()[:80]
 
 
+# --- Paginazione cursor e filtri comuni per liste/archivio ---
+_DEFAULT_PAGE_SIZE = 50
+_MAX_PAGE_SIZE = 200
+
+
+def _encode_cursor(offset: int) -> str:
+    raw = f"o:{max(int(offset), 0)}".encode("ascii")
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def _decode_cursor(value: str) -> int:
+    raw = str(value or "").strip()
+    if not raw:
+        return 0
+    try:
+        padded = raw + "=" * (-len(raw) % 4)
+        text = base64.urlsafe_b64decode(padded.encode("ascii")).decode("ascii")
+        if text.startswith("o:"):
+            return max(int(text[2:]), 0)
+    except Exception:
+        return 0
+    return 0
+
+
+def _arg_int(name: str, default: int, low: int, high: int) -> int:
+    try:
+        value = int(request.args.get(name) or default)
+    except (TypeError, ValueError):
+        value = default
+    return min(max(value, low), high)
+
+
+def _paginate(items: list, *, page_size: int | None = None) -> tuple[list, dict]:
+    """Taglia una lista già filtrata/ordinata e restituisce metadati cursor.
+
+    Il cursor è opaco per la GUI e indica l'offset nella lista filtrata: il
+    vecchio parametro veniva accettato ma ignorato, restituendo sempre la testa.
+    """
+    limit = _arg_int("limit", page_size or _DEFAULT_PAGE_SIZE, 1, _MAX_PAGE_SIZE)
+    offset = _decode_cursor(request.args.get("cursor"))
+    total = len(items)
+    page = items[offset:offset + limit]
+    next_offset = offset + len(page)
+    next_cursor = _encode_cursor(next_offset) if next_offset < total else ""
+    return page, {
+        "total": total,
+        "limit": limit,
+        "next_cursor": next_cursor,
+        "has_more": bool(next_cursor),
+    }
+
+
+def _csv_arg(name: str) -> list[str]:
+    return [
+        part.strip().lower()
+        for part in str(request.args.get(name) or "").split(",")
+        if part.strip()
+    ]
+
+
+def _text_match(item: dict, needle: str, fields: tuple[str, ...]) -> bool:
+    if not needle:
+        return True
+    low = needle.lower()
+    return any(low in str(item.get(field) or "").lower() for field in fields)
+
+
+def _parse_when(value: Any) -> datetime | None:
+    if isinstance(value, (int, float)) or (isinstance(value, str) and value.strip().isdigit()):
+        try:
+            return datetime.fromtimestamp(float(value), tz=timezone.utc)
+        except (ValueError, OSError, OverflowError):
+            return None
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            parsed = datetime.combine(date.fromisoformat(text), datetime.min.time())
+        except ValueError:
+            return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+_ITEM_TIME_FIELDS = (
+    "timestamp", "created_at", "date", "updated_at", "applied_at",
+    "reapproved_at", "retry_requested_at", "published_at", "sent_at",
+)
+
+
+def _item_when(item: dict) -> datetime | None:
+    for field in _ITEM_TIME_FIELDS:
+        when = _parse_when(item.get(field))
+        if when:
+            return when
+    return None
+
+
+def _period_bounds() -> tuple[datetime | None, datetime | None]:
+    """Legge ?from=&to= (ISO o epoch). `to` alla data inclusa fino a 23:59:59."""
+    start = _parse_when(request.args.get("from"))
+    end_raw = str(request.args.get("to") or "").strip()
+    end = _parse_when(end_raw)
+    if end and len(end_raw) == 10:
+        end = end.replace(hour=23, minute=59, second=59, microsecond=999999)
+    return start, end
+
+
+def _in_period(item: dict, start: datetime | None, end: datetime | None) -> bool:
+    if not start and not end:
+        return True
+    when = _item_when(item)
+    if not when:
+        return False
+    if start and when < start:
+        return False
+    if end and when > end:
+        return False
+    return True
+
+
+def _filter_items(
+    items: list[dict],
+    *,
+    text_fields: tuple[str, ...],
+    platform_field: str | None = "platform",
+    channel_field: str | None = "channel",
+    category_field: str | None = "category",
+    default_status: str | None = None,
+) -> list[dict]:
+    statuses = _csv_arg("status")
+    platforms = _csv_arg("platform")
+    channels = _csv_arg("channel")
+    categories = _csv_arg("category")
+    needle = str(request.args.get("q") or "").strip()
+    start, end = _period_bounds()
+    out = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        status = str(item.get("status") or default_status or "").strip().lower()
+        if statuses and status not in statuses:
+            continue
+        if platforms and platform_field and str(item.get(platform_field) or "").strip().lower() not in platforms:
+            continue
+        if channels and channel_field and str(item.get(channel_field) or "").strip().lower() not in channels:
+            continue
+        if categories and category_field and str(item.get(category_field) or "").strip().lower() not in categories:
+            continue
+        if not _text_match(item, needle, text_fields):
+            continue
+        if not _in_period(item, start, end):
+            continue
+        out.append(item)
+    return out
+
+
 def _apply_mode_for_platforms(platforms: list[str]) -> str:
     def _is_thumb(p: str) -> bool:
         return any(k in p for k in ("thumb", "cover", "copertina"))
@@ -280,7 +442,12 @@ def _apply_mode_for_platforms(platforms: list[str]) -> str:
 def _dispatch_inputs(commit_prefix: str, proposal_id: str, platforms: list[str] | None = None) -> dict:
     if commit_prefix == "yt_audit":
         return {"target_id": proposal_id, "apply_mode": _apply_mode_for_platforms(list(platforms or []))}
-    return {"proposal_id": proposal_id}
+    inputs: dict[str, Any] = {"proposal_id": proposal_id}
+    # Il workflow di apply riceve solo le piattaforme selezionate (retry delle
+    # mancanti): se il campo manca, il workflow mantiene il comportamento pieno.
+    if platforms:
+        inputs["platforms"] = ",".join(platforms)
+    return inputs
 
 
 def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: dict):
@@ -293,6 +460,7 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
     if from_status not in _REAPPROVE_STATES:
         return current, False, f"invalid_state:{from_status}", from_status
     req_id = _request_id(body)
+    note = str(body.get("note") or "").strip()[:500]
 
     def _mut(items):
         for item in items:
@@ -305,7 +473,8 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
                 return (item, False), False
             item["status"] = "pending"
             item["reapproved_at"] = _now_iso()
-            _append_audit(item, "reapprove", from_status=cur, to_status="pending", request_id=req_id)
+            item["reapproved_note"] = note
+            _append_audit(item, "reapprove", from_status=cur, to_status="pending", request_id=req_id, detail=note)
             return (item, False), True
         return (None, False), False
 
@@ -544,20 +713,15 @@ def internal_music_ideas():
         items = _load_json(wh.HISTORY_URL) or []
     except Exception as e:
         return _err(f"history_fetch_failed: {e}", 502)
-    status = str(request.args.get("status") or "").strip().lower()
-    q = str(request.args.get("q") or "").strip().lower()
-    out = []
-    for item in reversed(items):
-        if not isinstance(item, dict):
-            continue
-        if status and str(item.get("status") or "").lower() != status:
-            continue
-        title = str(item.get("title") or "")
-        if q and q not in title.lower() and q not in str(item.get("id") or "").lower():
-            continue
-        out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "genre": item.get("genre"), "market": item.get("market"), "channel": item.get("channel") or item.get("artist"), "quality_rating": item.get("quality_rating"), "youtube_url": item.get("youtube_url"), "spotify_url": item.get("spotify_url"), "created_at": item.get("created_at") or item.get("date")})
-    limit = min(max(int(request.args.get("limit") or 50), 1), 200)
-    return _ok({"items": out[:limit], "total": len(out)})
+    filtered = _filter_items(
+        [item for item in reversed(items) if isinstance(item, dict)],
+        text_fields=("title", "id", "channel", "artist", "genre", "market"),
+    )
+    page, meta = _paginate([
+        {"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "genre": item.get("genre"), "market": item.get("market"), "channel": item.get("channel") or item.get("artist"), "quality_rating": item.get("quality_rating"), "youtube_url": item.get("youtube_url"), "spotify_url": item.get("spotify_url"), "created_at": item.get("created_at") or item.get("date")}
+        for item in filtered
+    ])
+    return _ok({"items": page, **meta})
 
 
 def internal_music_idea_action(idea_id: str, action: str):
@@ -665,7 +829,9 @@ def internal_releases():
         if not (item.get("youtube_url") or item.get("spotify_url") or item.get("status") == "released"):
             continue
         out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "spotify_url": item.get("spotify_url"), "youtube_url": item.get("youtube_url"), "channel": item.get("channel") or item.get("artist")})
-    return _ok({"items": out[:200]})
+    filtered = _filter_items(out, text_fields=("title", "id", "channel", "artist"), platform_field=None, category_field=None)
+    page, meta = _paginate(filtered)
+    return _ok({"items": page, **meta})
 
 
 def internal_release_launch(release_id: str):
@@ -762,7 +928,13 @@ def internal_social_proposals():
     if not _authorized():
         return _deny()
     try:
-        return _ok({"items": [_platform_view(item) for item in _list_proposals(SOCIAL_PROPOSALS_URL)[:200]]})
+        items = _filter_items(
+            _list_proposals(SOCIAL_PROPOSALS_URL),
+            text_fields=("title", "id", "channel", "artist", "platform", "category"),
+            default_status="pending",
+        )
+        page, meta = _paginate([_platform_view(item) for item in items])
+        return _ok({"items": page, **meta})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
 
@@ -791,7 +963,7 @@ def internal_social_proposal_action(proposal_id: str, action: str):
             item, already, err, from_status = _reapprove_proposal(SOCIAL_PROPOSALS_URL, proposal_id, "social", body)
             if err:
                 return _action_error_response(err)
-            return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already})
+            return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already, "note": str(body.get("note") or "").strip()[:500]})
         if action == "retry":
             item, already, err, platforms, skipped = _retry_proposal(
                 SOCIAL_PROPOSALS_URL, proposal_id, "social", SOCIAL_APPLY_DISPATCH_URL, body
@@ -812,7 +984,13 @@ def internal_youtube_proposals(kind: str):
     if not url:
         return _err("unknown_kind", 400)
     try:
-        return _ok({"items": [_platform_view(item) for item in _list_proposals(url)[:200]]})
+        items = _filter_items(
+            _list_proposals(url),
+            text_fields=("title", "id", "channel", "artist", "platform", "category"),
+            default_status="pending",
+        )
+        page, meta = _paginate([_platform_view(item) for item in items])
+        return _ok({"items": page, **meta})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
 
@@ -836,7 +1014,7 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
             item, already, err, from_status = _reapprove_proposal(url, proposal_id, prefix, body)
             if err:
                 return _action_error_response(err)
-            return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already})
+            return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already, "note": str(body.get("note") or "").strip()[:500]})
         if action == "retry":
             item, already, err, platforms, skipped = _retry_proposal(
                 url, proposal_id, prefix, dispatch_url, body
@@ -968,6 +1146,186 @@ def internal_mail_action(kind: str, item_id: str, action: str):
         return _err(f"failed: {e}", 500)
 
 
+# --- Inbox commenti: riusa lo stato di pending_comment_replies.json e il job
+# --- send_comment_reply.yml già esistente (nessuna nuova logica di invio).
+_COMMENT_ACTIONS = ("draft", "approve", "ignore", "spam")
+_COMMENT_APPROVE_FROM = {"pending", "draft", "error", "failed"}
+_COMMENT_AUDIT_FIELDS = ("author", "original_comment", "reply_text", "id", "reason_it", "video_id", "url")
+
+
+def _comment_items() -> list[dict]:
+    return [item for item in (_load_json(PENDING_REPLIES_URL) or []) if isinstance(item, dict)]
+
+
+def _comment_status(item: dict) -> str:
+    return str(item.get("status") or "pending").strip().lower()
+
+
+def _comment_view(item: dict) -> dict:
+    view = dict(item)
+    when = _item_when(item)
+    if when and not view.get("created_at"):
+        view["created_at"] = when.isoformat()
+    status = _comment_status(item)
+    view["status"] = status
+    view["audit_log"] = item.get("audit_log") if isinstance(item.get("audit_log"), list) else []
+    view["can"] = {
+        "draft": status not in ("approved", "sent"),
+        "approve": status in _COMMENT_APPROVE_FROM,
+        "ignore": status not in ("discarded", "spam", "sent"),
+        "spam": status != "spam",
+    }
+    return view
+
+
+def _mutate_comment(comment_id: str, mutator, message: str):
+    return _mutate(PENDING_REPLIES_URL, mutator, message)
+
+
+def _restore_comment_status(comment_id: str, previous: str, request_id: str) -> None:
+    def _mut(items):
+        for item in items:
+            if str(item.get("id")) != comment_id:
+                continue
+            item["status"] = previous
+            _append_audit(item, "approve_failed", from_status="approved", to_status=previous, request_id=request_id)
+            return (item, False), True
+        return (None, False), False
+
+    try:
+        _mutate_comment(comment_id, _mut, f"Restore comment reply {comment_id} to {previous}")
+    except Exception as e:
+        print(f"[internal_api] Ripristino stato commento {comment_id} fallito: {e}")
+
+
+def internal_comments():
+    if not _authorized():
+        return _deny()
+    try:
+        items = _filter_items(
+            [item for item in reversed(_comment_items())],
+            text_fields=_COMMENT_AUDIT_FIELDS,
+        )
+        page, meta = _paginate([_comment_view(item) for item in items])
+        return _ok({"items": page, **meta})
+    except Exception as e:
+        return _err(f"fetch_failed: {e}", 502)
+
+
+def internal_comment_detail(comment_id: str):
+    if not _authorized():
+        return _deny()
+    try:
+        item = next((x for x in _comment_items() if str(x.get("id")) == str(comment_id)), None)
+    except Exception as e:
+        return _err(f"fetch_failed: {e}", 502)
+    if not item:
+        return _err("not_found", 404)
+    return _ok(_comment_view(item))
+
+
+def internal_comment_action(comment_id: str, action: str):
+    if not _authorized():
+        return _deny()
+    action = str(action or "").strip().lower()
+    if action not in _COMMENT_ACTIONS:
+        return _err("unknown_action", 400)
+    body = _json_body()
+    req_id = _request_id(body)
+    try:
+        current = next((x for x in _comment_items() if str(x.get("id")) == str(comment_id)), None)
+        if not current:
+            return _err("not_found", 404)
+        status = _comment_status(current)
+
+        if action == "draft":
+            text = str(body.get("reply_text") or "").strip()
+            if not text:
+                return _err("missing_reply_text", 400)
+            if len(text) > 1000:
+                return _err("reply_text_too_long", 400)
+            if status in ("approved", "sent"):
+                return _err(f"invalid_state:{status}", 409)
+            if status == "draft" and str(current.get("reply_text") or "").strip() == text:
+                return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": True})
+            digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+            def _draft(items):
+                for item in items:
+                    if str(item.get("id")) != str(comment_id):
+                        continue
+                    prev = _comment_status(item)
+                    item["reply_text"] = text
+                    item["status"] = "draft"
+                    item["updated_at"] = _now_iso()
+                    _append_audit(item, "draft", from_status=prev, to_status="draft", request_id=req_id, detail=f"len={len(text)} sha={digest}")
+                    return (item, False), True
+                return (None, False), False
+
+            item, _already = _mutate_comment(comment_id, _draft, f"Draft comment reply {comment_id}")
+            if not item:
+                return _err("not_found", 404)
+            return _ok({"id": comment_id, "action": action, "status": "draft", "from_status": status, "already": False})
+
+        target = {"approve": "approved", "ignore": "discarded", "spam": "spam"}[action]
+        if status == target or (action == "approve" and status == "sent"):
+            return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True})
+        if action == "approve" and status not in _COMMENT_APPROVE_FROM:
+            return _err(f"invalid_state:{status}", 409)
+
+        claim_key = _idem_key("comment", comment_id, action)
+        acquired = True
+        if action == "approve":
+            acquired, _claim_state = _claim("comment_approve", claim_key, ttl_seconds=_RETRY_CLAIM_TTL)
+            if not acquired:
+                return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True, "pending": True})
+
+        def _mark(items):
+            for item in items:
+                if str(item.get("id")) != str(comment_id):
+                    continue
+                prev = _comment_status(item)
+                if prev == target:
+                    return (item, True), False
+                item["status"] = target
+                item["updated_at"] = _now_iso()
+                _append_audit(item, action, from_status=prev, to_status=target, request_id=req_id)
+                return (item, False), True
+            return (None, False), False
+
+        try:
+            item, _already = _mutate_comment(comment_id, _mark, f"Comment reply {comment_id} {action}")
+        except Exception:
+            if action == "approve":
+                _release_claim("comment_approve", claim_key)
+            raise
+        if not item:
+            if action == "approve":
+                _release_claim("comment_approve", claim_key)
+            return _err("not_found", 404)
+
+        if action == "approve":
+            try:
+                disp = wh._http_post(
+                    wh.SEND_REPLY_DISPATCH_URL,
+                    headers=wh._gh_headers(),
+                    json={"ref": "main", "inputs": {"reply_id": comment_id}},
+                    timeout=10,
+                )
+            except Exception:
+                _restore_comment_status(comment_id, status, req_id)
+                _release_claim("comment_approve", claim_key)
+                raise
+            if disp.status_code not in (200, 201, 202, 204):
+                _restore_comment_status(comment_id, status, req_id)
+                _release_claim("comment_approve", claim_key)
+                return _err(f"dispatch_failed:{disp.status_code}", 502)
+            _complete_claim("comment_approve", claim_key)
+        return _ok({"id": comment_id, "action": action, "status": target, "from_status": status, "already": False, "dispatched": action == "approve"})
+    except Exception as e:
+        return _err(f"failed: {e}", 500)
+
+
 def internal_security_status():
     if not _authorized():
         return _deny()
@@ -979,7 +1337,15 @@ def internal_curators():
         return _deny()
     try:
         items = _load_json(CURATORS_HISTORY_URL) or []
-        return _ok({"items": [x for x in reversed(items) if isinstance(x, dict)][:200]})
+        filtered = _filter_items(
+            [x for x in reversed(items) if isinstance(x, dict)],
+            text_fields=("name", "email", "id", "channel", "artist"),
+            platform_field=None,
+            channel_field=None,
+            category_field=None,
+        )
+        page, meta = _paginate(filtered)
+        return _ok({"items": page, **meta})
     except Exception as e:
         return _err(f"fetch_failed: {e}", 502)
 
@@ -998,6 +1364,9 @@ def register_internal_routes(app):
     app.add_url_rule("/api/internal/mail/pending", "internal_mail_pending", internal_mail_pending, methods=["GET"])
     app.add_url_rule("/api/internal/security/status", "internal_security_status", internal_security_status, methods=["GET"])
     app.add_url_rule("/api/internal/curators", "internal_curators", internal_curators, methods=["GET"])
+    app.add_url_rule("/api/internal/comments", "internal_comments", internal_comments, methods=["GET"])
+    app.add_url_rule("/api/internal/comments/<comment_id>", "internal_comment_detail", internal_comment_detail, methods=["GET"])
+    app.add_url_rule("/api/internal/comments/<comment_id>/<action>", "internal_comment_action", internal_comment_action, methods=["POST"])
     app.add_url_rule("/api/internal/music/ideas/<idea_id>/<action>", "internal_music_idea_action", internal_music_idea_action, methods=["POST"])
     app.add_url_rule("/api/internal/music/generate", "internal_music_generate", internal_music_generate, methods=["POST"])
     app.add_url_rule("/api/internal/music/translate", "internal_music_translate", internal_music_translate, methods=["POST"])
