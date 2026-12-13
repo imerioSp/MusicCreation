@@ -59,6 +59,12 @@ export default function VideosPage() {
 
   useEffect(() => { void load() }, [load])
 
+  // Ricerca globale della topbar: /videos?q=... riempie il filtro.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('q')
+    if (q) { setSearch(q); setAppliedSearch(q) }
+  }, [])
+
   async function toggleDetail(video: VideoRecord) {
     if (openId === video.id) { setOpenId(null); return }
     setOpenId(video.id)

@@ -1,5 +1,5 @@
 export type StatusTone = 'pending' | 'ok' | 'error' | 'info' | 'neutral'
-export type StatusInfo = { label: string; tone: StatusTone; icon: string }
+export type StatusInfo = { label: string; tone: StatusTone; icon: string; detail?: string }
 
 const MAP: Record<string, StatusInfo> = {
   pending: { label: 'In attesa', tone: 'pending', icon: '◔' },
@@ -24,6 +24,17 @@ const MAP: Record<string, StatusInfo> = {
   draft: { label: 'Bozza', tone: 'info', icon: '✎' },
   error: { label: 'Errore', tone: 'error', icon: '■' },
   failed: { label: 'Errore', tone: 'error', icon: '■' },
+  // Stati dei job GitHub Actions.
+  success: { label: 'Completato', tone: 'ok', icon: '✓' },
+  completed: { label: 'Completato', tone: 'ok', icon: '✓' },
+  failure: { label: 'Errore', tone: 'error', icon: '■' },
+  cancelled: { label: 'Annullato', tone: 'neutral', icon: '⊘' },
+  in_progress: { label: 'In corso', tone: 'pending', icon: '◔' },
+  queued: { label: 'In coda', tone: 'neutral', icon: '◷' },
+  // Stati di abbonamenti/canali.
+  active: { label: 'Attivo', tone: 'ok', icon: '✓' },
+  inactive: { label: 'Inattivo', tone: 'neutral', icon: '⊘' },
+  paused: { label: 'In pausa', tone: 'pending', icon: '⏸' },
   // Metadati video (Notion, IME-9): Stato Pubblicazione e Stato Monetizzazione.
   bozza: { label: 'Bozza', tone: 'info', icon: '✎' },
   proposto: { label: 'Proposto', tone: 'pending', icon: '◔' },
@@ -36,7 +47,7 @@ const MAP: Record<string, StatusInfo> = {
   'da verificare': { label: 'Monetizzazione da verificare', tone: 'pending', icon: '◔' },
 }
 
-/** Traduce uno stato tecnico in etichetta, tono e icona. Non restituisce mai il codice grezzo. */
+/** Traduce uno stato tecnico in etichetta, tono e icona. Il codice grezzo vive solo in `detail`. */
 export function statusInfo(status?: string | null): StatusInfo {
   const key = String(status || 'pending').trim().toLowerCase()
   const direct = MAP[key]
@@ -45,7 +56,7 @@ export function statusInfo(status?: string | null): StatusInfo {
   if (key.startsWith('approved')) return { label: 'Approvata', tone: 'info', icon: '✓' }
   if (key.includes('error') || key.includes('failed')) return { label: 'Errore', tone: 'error', icon: '■' }
   if (key.includes('partial')) return { label: 'Parziale', tone: 'pending', icon: '◐' }
-  return { label: 'In elaborazione', tone: 'neutral', icon: '•' }
+  return { label: 'Stato sconosciuto', tone: 'neutral', icon: '•', detail: key }
 }
 
 const TONE_CLASS: Record<StatusTone, string> = {
