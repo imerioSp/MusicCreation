@@ -4,7 +4,9 @@ import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
+import { humanError } from '@/lib/errors'
 import type { SafeActionResult } from '@/components/SafeAction'
 import type { ProposalKind } from '@/lib/actions'
 
@@ -39,7 +41,7 @@ export default function MailPage() {
   const [data, setData] = useState<any>(null)
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(true)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
 
   async function load() {
     setLoading(true); setErr('')
@@ -49,26 +51,26 @@ export default function MailPage() {
     setLoading(false)
   }
   useEffect(() => { load() }, [])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
   async function act(kind: ProposalKind, item: any, action: ProposalAction): Promise<SafeActionResult> {
     if (action !== 'approve' && action !== 'ignore') return { ok: false, error: 'unsupported' }
     const k = kind === 'unsub' ? 'unsub' : 'mail'
     const a = action === 'approve' ? 'approve' : 'discard'
     const j = await fetch(`/api/gui/mail/${k}/${encodeURIComponent(item.id)}/${a}`, { method: 'POST' }).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
-    if (j.ok) { setToast(action === 'approve' ? 'Elemento approvato.' : 'Elemento rifiutato.'); await load(); return { ok: true } }
+    if (j.ok) { setToast({ tone: 'success', message: action === 'approve' ? 'Elemento approvato.' : 'Elemento rifiutato.' }); await load(); return { ok: true } }
     return { ok: false, error: j.error || 'Errore' }
   }
 
   return (
     <Shell title="Mail / Pending">
-      <div aria-live="polite" className="sr-only">{toast}</div>
+      <ToastRegion toasts={toast ? [{ id: 'mail', ...toast }] : []} onDismiss={() => setToast(null)} />
       {err && <ErrorBanner error={err} onRetry={load} />}
       {loading && <SkeletonList />}
       {!loading && data && (
         <div className="space-y-4">
-          <MailSection title="Mail pending" kind="mail" items={data?.mails || []} onRun={(item, a) => act('mail', item, a)} onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }} />
-          <MailSection title="Unsubscribe pending" kind="unsub" items={data?.unsubs || []} onRun={(item, a) => act('unsub', item, a)} onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }} />
+          <MailSection title="Mail pending" kind="mail" items={data?.mails || []} onRun={(item, a) => act('mail', item, a)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
+          <MailSection title="Unsubscribe pending" kind="unsub" items={data?.unsubs || []} onRun={(item, a) => act('unsub', item, a)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
           <section className="card">
             <h2 className="mb-3 font-medium">Reply pending (solo lettura)</h2>
             <div className="space-y-3">

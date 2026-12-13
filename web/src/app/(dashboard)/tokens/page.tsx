@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react'
 import { Shell } from '@/components/Shell'
 import { ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
+import { humanError } from '@/lib/errors'
 
 export default function TokensPage() {
   const [tokens, setTokens] = useState<any>(null)
   const [subs, setSubs] = useState<any>(null)
   const [link, setLink] = useState<any>(null)
   const [err, setErr] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState('')
 
@@ -30,8 +33,13 @@ export default function TokensPage() {
     void load()
   }, [])
 
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 4000)
+    return () => clearTimeout(timer)
+  }, [toast])
+
   async function refresh(channel: string) {
-    setErr('')
     setRefreshing(channel)
     const j = await fetch('/api/gui/tokens/refresh-link', {
       method: 'POST',
@@ -39,12 +47,17 @@ export default function TokensPage() {
       body: JSON.stringify({ channel }),
     }).then((r) => r.json())
     setRefreshing('')
-    if (j.ok) setLink(j.data)
-    else setErr(j.error || 'Errore')
+    if (j.ok) {
+      setLink(j.data)
+      setToast({ tone: 'success', message: 'Link di rinnovo generato.' })
+    } else {
+      setToast({ tone: 'error', message: humanError(j.error).message })
+    }
   }
 
   return (
     <Shell title="Token / Costi">
+      <ToastRegion toasts={toast ? [{ id: 'tokens', ...toast }] : []} onDismiss={() => setToast(null)} />
       {err && <ErrorBanner error={err} onRetry={load} />}
       {loading && <SkeletonList rows={2} />}
       <div className="grid gap-4 md:grid-cols-2">

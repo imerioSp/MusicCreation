@@ -8,8 +8,9 @@ import { ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Drawer } from '@/components/ui/Drawer'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { ToastRegion } from '@/components/ui/Toast'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import type { SafeActionResult } from '@/components/SafeAction'
+import { humanError } from '@/lib/errors'
 import type { ProposalKind } from '@/lib/actions'
 import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
 import { CHANNELS, type VideoStats } from '@/lib/video-model'
@@ -46,7 +47,7 @@ export default function DashboardPage() {
   const [items, setItems] = useState<any[]>([])
   const [loadingItems, setLoadingItems] = useState(false)
   const [listErr, setListErr] = useState('')
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [videoStats, setVideoStats] = useState<VideoStats | null>(null)
   const [videoErr, setVideoErr] = useState('')
 
@@ -60,7 +61,7 @@ export default function DashboardPage() {
     else { setVideoStats(null); setVideoErr(j.error || 'Errore') }
   }
   useEffect(() => { loadDashboard(); loadVideoStats() }, [])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
   const selectedCard = CARDS.find((c) => c.key === selected) || null
 
@@ -145,7 +146,10 @@ export default function DashboardPage() {
             item={it}
             kind={proposalKind(selectedCard)}
             onRun={(action) => runAction(it, action)}
-            onDone={(r) => { if (r.ok) setToast('Azione completata.'); else setListErr(r.error || 'Azione non riuscita') }}
+            onDone={(result) => {
+              if (result.ok) setToast({ tone: 'success', message: 'Azione completata.' })
+              else setToast({ tone: 'error', message: humanError(result.error).message })
+            }}
           />
         </div>
       </div>
@@ -155,8 +159,8 @@ export default function DashboardPage() {
   return (
     <Shell title="Dashboard">
       <ToastRegion
-        toasts={toast ? [{ id: 'dashboard', tone: 'success', message: toast }] : []}
-        onDismiss={() => setToast('')}
+        toasts={toast ? [{ id: 'dashboard', ...toast }] : []}
+        onDismiss={() => setToast(null)}
       />
       {err && <ErrorBanner error={err} onRetry={loadDashboard} />}
 

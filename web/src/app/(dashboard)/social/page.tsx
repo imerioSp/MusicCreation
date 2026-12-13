@@ -6,8 +6,10 @@ import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { FilterBar } from '@/components/ui/FilterBar'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import { itemSource, itemTitle, itemWhen } from '@/lib/preview'
 import { statusInfo } from '@/lib/status'
+import { humanError } from '@/lib/errors'
 import type { SafeActionResult } from '@/components/SafeAction'
 
 function bucket(status?: string | null): 'pending' | 'error' | 'ignored' | 'other' {
@@ -22,7 +24,7 @@ export default function SocialPage() {
   const [items, setItems] = useState<any[]>([])
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(true)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [filters, setFilters] = useState<string[]>([])
 
   async function load() {
@@ -33,7 +35,7 @@ export default function SocialPage() {
     setLoading(false)
   }
   useEffect(() => { load() }, [])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
   const visible = filters.length === 0 ? items : items.filter((item) => filters.includes(bucket(item.status)))
   const chips = [
@@ -49,7 +51,7 @@ export default function SocialPage() {
     const j = await fetch(`/api/gui/social/proposals/${encodeURIComponent(id)}/${path}`, init).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
     if (j.ok) {
       const msg = action === 'approve' ? 'Proposta approvata.' : action === 'ignore' ? 'Proposta ignorata.' : action === 'retry' ? 'Ripubblicazione richiesta.' : 'Proposta rimandata in approvazione.'
-      setToast(msg)
+      setToast({ tone: 'success', message: msg })
       await load()
       return { ok: true }
     }
@@ -58,7 +60,7 @@ export default function SocialPage() {
 
   return (
     <Shell title="Social (SocialBot)">
-      <div aria-live="polite" className="sr-only">{toast}</div>
+      <ToastRegion toasts={toast ? [{ id: 'social', ...toast }] : []} onDismiss={() => setToast(null)} />
       {err && <ErrorBanner error={err} onRetry={load} />}
       <FilterBar
         chips={chips}
@@ -92,7 +94,7 @@ export default function SocialPage() {
             </div>
             <PlatformStatusList item={it} />
             <div className="mt-3">
-              <ActionBar item={it} kind="social" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }} />
+              <ActionBar item={it} kind="social" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
             </div>
           </article>
         ))}
