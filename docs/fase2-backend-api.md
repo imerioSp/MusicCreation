@@ -1,0 +1,123 @@
+# Fase 2 · Contratto backend/API (redesign dashboard)
+
+Perimetro: solo backend/API. Nessuna modifica alla UI, nessun invio reale nuovo.
+La GUI Next.js in `web/` fa da ponte verso il bridge interno Python
+(`vercel_bot/api/internal_api.py`), che resta l'unica implementazione della logica.
+
+## 1. Inbox commenti
+
+Riusa `pending_comment_replies.json` (prodotto da `comments_monitor.py`) e il
+workflow esistente `send_comment_reply.yml` (`send_comment_reply.py`). Nessuna
+logica di classificazione o di invio è stata riscritta.
+
+| Metodo | Percorso GUI | Percorso interno |
+|---|---|---|
+| GET | `/api/gui/comments` | `/api/internal/comments` |
+| GET | `/api/gui/comments/:id` | `/api/internal/comments/:id` |
+| POST | `/api/gui/comments/:id/:action` | `/api/internal/comments/:id/:action` |
+
+Filtri lista (query string, tutti opzionali): `platform`, `channel`,
+`category`, `status`, `from`, `to`, `q`, `cursor`, `limit`.
+`from`/`to` accettano ISO o epoch; `to` con sola data include tutto il giorno.
+Risposta: `{ ok, data: { items, total, limit, next_cursor, has_more } }`.
+
+Azioni ammesse (`action`):
+
+| Azione | Effetto | Stati di partenza |
+|---|---|---|
+| `draft` | salva `reply_text` e porta lo stato a `draft` | pending, draft, error, failed |
+| `approve` | porta lo stato ad `approved` e lancia il job di invio esistente | pending, draft, error, failed |
+| `ignore` | porta lo stato a `discarded` | qualsiasi tranne sent |
+| `spam` | porta lo stato a `spam` | qualsiasi |
+
+Idempotenza: la chiave naturale è `comment id + azione` (per `draft` anche il
+testo). Ripetere la stessa azione restituisce `already: true`; `approve` usa un
+claim atomico (KV, fallback in-process) e non può lanciare due invii.
+Ogni azione scrive un evento in `audit_log` (`action`, `from`, `to`,
+`request_id`, `detail`), visibile nel dettaglio e nella cronologia.
+
+`approve` tiene traccia dell'invio in `send_state`: `dispatching` alla
+mutazione, `dispatched` dopo il dispatch riuscito, `error` se fallisce (in quel
+caso lo stato precedente viene ripristinato). Un commento `approved` con
+`send_state=error` (o `dispatching` scaduto dopo 15 minuti) può essere
+approvato di nuovo in modo controllato: l'evento è `approve_retry`. Un
+`approved` già `dispatched` resta un no-op `already:true`. `ignore` è rifiutato
+con 409 su un commento `sent`.
+
+`approve` per i commenti significa "approva e avvia il job di invio": è l'unica
+azione che può produrre un invio, tramite il workflow già esistente. I test
+mockano sempre il dispatch e non toccano YouTube/TikTok/Instagram.
+
+## 2. Rimanda in approvazione
+
+`POST /api/internal/social/proposals/:id/reapprove` e
+`POST /api/internal/youtube/proposals/:kind/:id/reapprove` (ponte GUI già
+esistente) accettano ora un body opzionale:
+
+```json
+{ "note": "caption corretta, ripubblicare" }
+```
+
+Stati ammessi: `ignored`, `rejected`, `discarded`, `error`, `failed`, `partial`,
+`applied_with_errors`. Una proposta già `pending` è un no-op e risponde
+`already: true`, senza mutare il repository.
+La nota (max 500 caratteri) finisce in `reapproved_note` e nel campo `detail`
+dell'evento `reapprove` di `audit_log`; i bridge GUI social/YouTube la validano e
+la inoltrano al backend.
+
+## 3. "Approva e invia": verità dell'etichetta
+
+L'approvazione di una mail cambia solo lo stato: l'invio vero lo fa il job
+successivo. L'etichetta nella GUI è quindi **"Approva (invio al prossimo job)"**
+(`web/src/lib/actions.ts`) e l'anteprima di conferma lo ripete. Nessun invio
+reale è stato aggiunto in questa PR.
+
+Per le proposte social/YouTube `approve`/`apply` invece lancia subito il
+workflow di apply esistente, e per i commenti lancia `send_comment_reply.yml`:
+in entrambi i casi è la stessa semantica del flusso Telegram, non una nuova.
+
+## 4. Retry di pubblicazione per piattaforma
+
+`POST .../:id/retry` con body opzionale `{ "platforms": ["tiktok"] }`:
+
+- seleziona solo le piattaforme non ancora riuscite (`last_outcomes` / 
+  `platform_attempts` non `OK`) e non già in corso;
+- restituisce `platforms` ritentate e `skipped_platforms` saltate;
+- il dispatch riceve ora `platforms` tra gli input, così il workflow può
+  limitarsi alle piattaforme scelte;
+- per YouTube audit resta `apply_mode` (`thumb` / `meta` / `all`) derivato
+  dalle piattaforme;
+- `apply_social_audit.yml` passa `RETRY_PLATFORMS` a `social_apply.py`, che
+  salta la proposta se la sua piattaforma non è tra quelle richieste.
+
+## 5. Cursor e archivio
+
+Il parametro `cursor` era accettato dal ponte GUI ma ignorato dal Python: ogni
+richiesta restituiva la testa della lista. Ora `_paginate()` in
+`internal_api.py`:
+
+- decodifica il cursor opaco (offset nella lista già filtrata e ordinata);
+- restituisce `next_cursor` e `has_more`;
+- un cursor non valido torna alla prima pagina;
+- il vecchio tetto fisso di 200 elementi sull'archivio non nasconde più le
+  proposte passate: si pagina l'intera lista con `limit` massimo 200.
+
+Endpoint con paginazione e filtri: commenti, proposte social, proposte YouTube
+(schedule/playlist/audit), idee musicali, release e curatori.
+
+Dimensione pagina predefinita: **200** per gli endpoint legacy (social, YouTube,
+release, curatori), che prima del cursor restituivano fino a 200 elementi senza
+paginazione, così i bridge esistenti non perdono dati. **50** per le liste nuove
+o già paginabili (commenti, idee musicali). `limit` esplicito resta onorato fino
+a 200; per leggere oltre si usa `next_cursor`.
+
+## 6. Test
+
+```bash
+python3 -m pytest -q tests/test_internal_api_fase2.py \
+  tests/test_internal_api_retry_reapprove.py \
+  tests/test_internal_api_hardening.py
+cd web && npx vitest run tests/unit/comments-routes.test.ts && npx tsc --noEmit
+```
+
+Tutti i test usano mock: nessuna chiamata reale a piattaforme, Notion o Buffer.

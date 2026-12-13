@@ -23,8 +23,12 @@ function canRequeue(kind: ProposalKind): boolean {
   return kind === 'social' || kind === 'youtube'
 }
 
+/**
+ * L'approvazione di una mail cambia solo lo stato: l'invio lo fa il job
+ * successivo. L'etichetta dice questo, non promette un invio immediato.
+ */
 export function approveLabel(kind: ProposalKind): string {
-  if (kind === 'mail') return 'Approva risposta'
+  if (kind === 'mail') return 'Approva (invio al prossimo job)'
   if (kind === 'unsub') return 'Approva'
   if (kind === 'music') return 'Approva e genera'
   return 'Approva'

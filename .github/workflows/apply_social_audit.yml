@@ -6,6 +6,11 @@ on:
       proposal_id:
         required: true
         type: string
+      platforms:
+        description: 'Piattaforme da riprovare (csv, vuoto = tutte)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
           BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
           PROPOSAL_ID: ${{ github.event.inputs.proposal_id }}
+          RETRY_PLATFORMS: ${{ github.event.inputs.platforms }}
         run: python -u social_apply.py
 
       - name: Commit updated social audit proposals

@@ -7,6 +7,12 @@ from state_paths import state_path
 import notify_buffer as nb
 
 PROPOSAL_ID = os.environ.get("PROPOSAL_ID", "").strip()
+# Retry selettivo: la GUI può chiedere solo alcune piattaforme fallite. Vuoto = tutte.
+RETRY_PLATFORMS = [
+    p.strip().lower()
+    for p in os.environ.get("RETRY_PLATFORMS", "").split(",")
+    if p.strip()
+]
 PROPOSALS_FILE = state_path("social_audit_proposals.json")
 
 
@@ -106,6 +112,13 @@ def main():
         raise ValueError(f"Proposta social {PROPOSAL_ID} non trovata.")
     if target.get("status") == "applied":
         print(f"Proposta {PROPOSAL_ID} già applicata.")
+        return
+    target_platform = str(target.get("platform") or "").strip().lower()
+    if RETRY_PLATFORMS and target_platform and target_platform not in RETRY_PLATFORMS:
+        print(
+            f"Piattaforma {target_platform} non selezionata per il retry "
+            f"({','.join(RETRY_PLATFORMS)}), salto."
+        )
         return
 
     new_status, msg = apply_social_proposal(target)

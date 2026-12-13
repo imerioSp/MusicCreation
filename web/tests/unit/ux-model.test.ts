@@ -90,7 +90,7 @@ describe('matrice azioni per stato', () => {
     expect(proposalActions('pending', 'reply')).toEqual([])
   })
 
-  it('la mail pending usa l’etichetta "Approva risposta"', () => {
-    expect(proposalActions('pending', 'mail')[0].label).toBe('Approva risposta')
+  it('la mail pending dice che l’invio avviene nel prossimo job', () => {
+    expect(proposalActions('pending', 'mail')[0].label).toBe('Approva (invio al prossimo job)')
   })
 })

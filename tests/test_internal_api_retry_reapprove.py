@@ -95,7 +95,7 @@ class TestRetryPerPlatform(unittest.TestCase):
         self.assertEqual(self.item["platform_attempts"]["instagram"]["state"], "dispatching")
         self.assertEqual(self.item["audit_log"][-1]["action"], "retry")
         m_post.assert_called_once()
-        self.assertEqual(m_post.call_args.kwargs["json"]["inputs"], {"proposal_id": "p2"})
+        self.assertEqual(m_post.call_args.kwargs["json"]["inputs"], {"proposal_id": "p2", "platforms": "instagram"})
 
     def test_retry_with_all_platforms_ok_does_not_dispatch(self):
         self.item["last_outcomes"] = {"tiktok": "OK", "instagram": "OK"}
