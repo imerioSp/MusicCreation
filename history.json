@@ -1398,7 +1398,24 @@
     ],
     "evidence": "Forte ripresa algoritmica di soundboard e clip meme di Gerry Scotti ('L'accendiamo?') su TikTok Italia registrata tra il 6 e il 13 dicembre 2026 con migliaia di nuovi video format.",
     "id": "1797123806_1",
-    "status": "approved"
+    "status": "approved",
+    "youtube_video_ids": [
+      "mCz2BMDGpUg",
+      "0UREiea-wMM"
+    ],
+    "prompt_version": 6,
+    "bpm": 138,
+    "thumbnail_hook": "L'ACCENDIAMO SUBITO",
+    "youtube_titles": [
+      "L'Accendiamo? Il Drop Che Non Ti Aspetti Funk",
+      "L'Accendiamo Funk 😂 Bassi Assurdi Per Drift Auto",
+      "L'Accendiamo Brazilian Phonk Funk Per Gym E Drift"
+    ],
+    "yt_published_at": "2026-12-14T18:00:00Z",
+    "slug": "laccendiamo_funk",
+    "drive_url": "https://drive.google.com/drive/folders/18BbSFGmuVg5M0jVptuAmHv3pLHJpfbqQ",
+    "drive_folder": "2026-12-13_0614_laccendiamo_funk",
+    "youtube_url": "https://youtu.be/0UREiea-wMM"
   },
   {
     "channel": "spim ai project",
