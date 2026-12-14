@@ -10,15 +10,18 @@ export function ToneSelector({
   onChange,
   legend = 'Tono',
   name = 'tone',
+  disabled = false,
 }: {
   options: ToneOption[]
   value: string
   onChange: (id: string) => void
   legend?: string
   name?: string
+  /** Blocca i radio mentre il salvataggio è in corso. */
+  disabled?: boolean
 }) {
   return (
-    <fieldset className="space-y-1">
+    <fieldset className={`space-y-1 ${disabled ? 'opacity-60' : ''}`} disabled={disabled}>
       <legend className="text-sm text-mc-text-2">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
