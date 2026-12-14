@@ -1,14 +1,14 @@
 {
-  "version": 6,
-  "last_updated": "2026-12-07 01:49 UTC",
+  "version": 7,
+  "last_updated": "2026-12-14 08:57 UTC",
   "songwriting": {
     "itphonk": {
       "learned_guidelines": [
-        "Hook citazione cult italiana entro 0-3s; drop 132-145 BPM con 808 distorti e voce iper-energica.",
-        "Se retention 0-3s debole, anticipa drop e alza energia vocale; vieta intro lente e filler.",
-        "Titolo SEO solo italiano: 'Citazione Cult' + 'Funk'; nessun titolo bilingue o doppia lingua.",
-        "Replica format top Allegria, Huss Huss Huss, Limoni, Antonio, Aò Aò; boccia Enrico Papi.",
-        "Mantieni hook ossessivo su battute iconiche; intensifica 808/voce e drop rapido."
+        "Hook citazione cult IT entro 0-3s; drop 132-145 BPM, 808 distorti, voce iper-energica, zero intro lente.",
+        "Replica top Allegria! e Huss Huss Huss Funk; hook ossessivo ripetuto e drop immediato.",
+        "Boccia Enrico Papi, Six Seven, Parolacce, Stacca Stacca: meme deboli o inflazionati, bassa qualità.",
+        "Titolo solo italiano 'Citazione Cult + Funk/Phonk'; vieta titoli bilingui o generici.",
+        "Nuove esplorative approvate: Eh La Madonna, L'Accendiamo, Delicatissimo con hook urlato 0-3s."
       ],
       "top_examples": [
         "Ciao sono Enrico Papi Funk"
@@ -16,11 +16,11 @@
     },
     "spim": {
       "learned_guidelines": [
-        "Snack/food trend globali exact-name a 128-150 BPM Eurodance; titolo 100% nome prodotto virale.",
-        "Hook e drop entro 0-3s: vocal hype, crunch o SUGAR RUSH/CRUNCH/MAXIMUM CRUNCH DROP.",
-        "Replica format top: SUGAR RUSH DROP, CHOPPED CHIN, CRUNCH DROP, MAXIMUM CRUNCH, FREEZE DRIED.",
-        "Evita cibi generici/ambigui (Cucumber Salad, Blue Takis, Crookie); solo concept con hook.",
-        "Top Telegram: Crumbl, Chopped Chin, Honey Butter, Chicken Nuggets, Peelerz; mantieni energia Eurodance."
+        "Snack exact-name globale 128-150 BPM Eurodance; titolo 100% nome prodotto virale riconoscibile.",
+        "Hook/drop entro 0-3s: SUGAR RUSH DROP, CRUNCH DROP, MAXIMUM CRUNCH, vocal hype + crunch ASMR.",
+        "Replica top Crumbl Cookie, Chopped Chin, Honey Butter, Chicken Nuggets, Peelerz, Freeze Dried.",
+        "Boccia Crookie, Dubai Chocolate, Swedish Candy, Sour Gushers: concept ambigui senza hook chiaro.",
+        "Esplora snack approvati Milk Rice Crackers, Candy Salad, Tanghulu con crunch sonoro immediato."
       ],
       "top_examples": [
         "Chicken Potato"
@@ -28,11 +28,11 @@
     },
     "traduzioni": {
       "learned_guidelines": [
-        "Release monolingua: un solo target (IT/CS/ES/EN/DE/FR); vieta titoli bilingui agglomerati.",
-        "Sfrutta market/lingua: localizza testo/fonetica, non BPM o formula dance; mantieni hook originale.",
-        "Replica top monolingua: Sexo Nama (CS), Neblina (IT), Roulette Russe (FR); adattamenti dedicati.",
-        "Boccia 'v češtině & in Italiano', versioni multiple e titoli tipo 'Česká Verze' nello stesso release.",
-        "Mantieni ritornelli virali e metrica nella lingua d'arrivo; punta a mercati europei mirati."
+        "Release monolingua per singolo market IT/CS/ES/EN/DE/FR; vieta titoli bilingui agglomerati.",
+        "Replica top Sexo Nama (CS), Neblina (IT), Roulette Russe (FR); localizza fonetica e metrica.",
+        "Mantieni BPM, formula dance e hook originale; adatta solo testo/ritornello alla lingua target.",
+        "Boccia versioni multiple generiche tipo Pistácie/BbY WOW e 'v češtině & in Italiano'.",
+        "Un titolo pulito per lingua, mercato europeo mirato; nessun release multilingua unico."
       ],
       "top_examples": [
         "Sigma Boy in Italiano",
@@ -42,33 +42,31 @@
   },
   "cover_art": {
     "learned_guidelines": [
-      "Divieto assoluto di testo, lettere, numeri, loghi: solo soggetto visivo pulito.",
-      "Soggetto singolo iper-riconoscibile, contrasto netto, colori supersaturi per feed Shorts.",
-      "ItPhonk: volto/meme cult centrale; Spim: snack exact-name in iper-close-up.",
-      "Traduzioni: mood dance coerente col target; nessun badge o scritta.",
-      "Lascia spazio al soggetto e contrasto, mai a testo; ottimizza CTR mobile."
+      "Divieto assoluto testo, lettere, numeri, loghi: solo soggetto visivo pulito e immediato.",
+      "Soggetto singolo iper-riconoscibile, close-up, contrasto netto, colori supersaturi per Shorts.",
+      "ItPhonk: volto/meme cult centrale; Spim: snack exact-name in iper-close-up; Traduzioni: mood dance.",
+      "Ottimizza CTR mobile: soggetto grande centrato, sfondo semplice, mai badge o scritte."
     ]
   },
   "ideas": {
     "learned_guidelines": [
-      "80/20: 2 idee su pattern vincenti + 1 esplorativa; scarta format misti e cibi ambigui.",
-      "Spim: snack virali exact-name (Crumbl, Chopped Chin, Honey Butter, Chicken Nuggets, Peelerz) 128-150 BPM.",
-      "ItPhonk: citazioni cult IT (Allegria, Huss Huss Huss, Limoni, Antonio, Aò Aò) hook 0-3s; evita Enrico Papi.",
-      "Traduzioni: adattamenti monolingua di hit globali (Sexo Nama, Neblina, Roulette Russe); vieta bilingui.",
-      "Esplorativa: 1 concept nuovo su trend snack/meme, con hook sonoro entro 3s."
+      "Regola 80/20: 2 idee su pattern vincenti + 1 esplorativa con hook sonoro entro 3s.",
+      "ItPhonk: citazioni cult IT ad alta energia; Spim: snack exact-name 128-150 BPM.",
+      "Traduzioni: hit globali monolingua per market specifico; vieta format misti/bilingui.",
+      "Scarta cibi ambigui e meme deboli già bocciati; approva solo concept con hook immediato."
     ]
   },
   "previous_snapshot": {
-    "version": 5,
-    "last_updated": "2026-12-01 22:01 UTC",
+    "version": 6,
+    "last_updated": "2026-12-07 01:49 UTC",
     "songwriting": {
       "itphonk": {
         "learned_guidelines": [
-          "Hook citazione cult italiana entro 0-3s; drop 136-138 BPM con 808 distorti e percussioni funk.",
-          "Anticipa drop e alza energia vocale se retention debole; niente intro lente o filler.",
-          "Titolo SEO: 'Citazione Cult' + 'Funk'; solo mercato italiano, no titoli bilingui.",
-          "Replica format vincenti Limoni, Antonio, Aò Aò; boccia 'Ciao Sono Enrico Papi Funk' scartato.",
-          "Mantieni 136-138 BPM; intensifica 808/voce e hook ossessivo su battute iconiche."
+          "Hook citazione cult italiana entro 0-3s; drop 132-145 BPM con 808 distorti e voce iper-energica.",
+          "Se retention 0-3s debole, anticipa drop e alza energia vocale; vieta intro lente e filler.",
+          "Titolo SEO solo italiano: 'Citazione Cult' + 'Funk'; nessun titolo bilingue o doppia lingua.",
+          "Replica format top Allegria, Huss Huss Huss, Limoni, Antonio, Aò Aò; boccia Enrico Papi.",
+          "Mantieni hook ossessivo su battute iconiche; intensifica 808/voce e drop rapido."
         ],
         "top_examples": [
           "Ciao sono Enrico Papi Funk"
@@ -77,10 +75,10 @@
       "spim": {
         "learned_guidelines": [
           "Snack/food trend globali exact-name a 128-150 BPM Eurodance; titolo 100% nome prodotto virale.",
-          "Hook e drop entro 0-3s: vocal hype, crunch o SUGAR RUSH DROP per Crumbl.",
-          "Replica format top: SUGAR RUSH DROP, MAXIMUM CRUNCH, CRUNCH DROP, SPICY CREAMY.",
+          "Hook e drop entro 0-3s: vocal hype, crunch o SUGAR RUSH/CRUNCH/MAXIMUM CRUNCH DROP.",
+          "Replica format top: SUGAR RUSH DROP, CHOPPED CHIN, CRUNCH DROP, MAXIMUM CRUNCH, FREEZE DRIED.",
           "Evita cibi generici/ambigui (Cucumber Salad, Blue Takis, Crookie); solo concept con hook.",
-          "Top Telegram: Crumbl, Buldak, Chamoy, Chopped Chin, Honey Butter; mantieni energia Eurodance."
+          "Top Telegram: Crumbl, Chopped Chin, Honey Butter, Chicken Nuggets, Peelerz; mantieni energia Eurodance."
         ],
         "top_examples": [
           "Chicken Potato"
@@ -89,9 +87,9 @@
       "traduzioni": {
         "learned_guidelines": [
           "Release monolingua: un solo target (IT/CS/ES/EN/DE/FR); vieta titoli bilingui agglomerati.",
-          "Sfrutta market/lingua: localizza testo/fonetica, non BPM o formula dance; hook originale.",
-          "Approvati adattamenti dedicati (Baile, Ma Meilleure, BBB, Opa Opa); bilingui scartati.",
-          "Boccia 'v češtině & in Italiano' e versioni multiple nello stesso titolo; no Six Seven.",
+          "Sfrutta market/lingua: localizza testo/fonetica, non BPM o formula dance; mantieni hook originale.",
+          "Replica top monolingua: Sexo Nama (CS), Neblina (IT), Roulette Russe (FR); adattamenti dedicati.",
+          "Boccia 'v češtině & in Italiano', versioni multiple e titoli tipo 'Česká Verze' nello stesso release.",
           "Mantieni ritornelli virali e metrica nella lingua d'arrivo; punta a mercati europei mirati."
         ],
         "top_examples": [
@@ -112,9 +110,9 @@
     "ideas": {
       "learned_guidelines": [
         "80/20: 2 idee su pattern vincenti + 1 esplorativa; scarta format misti e cibi ambigui.",
-        "Spim: snack virali exact-name (Crumbl, Buldak, Chamoy, Honey Butter, Sour Patch) 128-150 BPM.",
-        "ItPhonk: citazioni cult IT (Limoni, Antonio, Aò Aò) hook 0-3s; evita Enrico Papi.",
-        "Traduzioni: adattamenti monolingua di hit globali; vieta titoli bilingui e versioni multiple.",
+        "Spim: snack virali exact-name (Crumbl, Chopped Chin, Honey Butter, Chicken Nuggets, Peelerz) 128-150 BPM.",
+        "ItPhonk: citazioni cult IT (Allegria, Huss Huss Huss, Limoni, Antonio, Aò Aò) hook 0-3s; evita Enrico Papi.",
+        "Traduzioni: adattamenti monolingua di hit globali (Sexo Nama, Neblina, Roulette Russe); vieta bilingui.",
         "Esplorativa: 1 concept nuovo su trend snack/meme, con hook sonoro entro 3s."
       ]
     }
