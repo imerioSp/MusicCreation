@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SEARCH_SCOPES, buildSearchHref, readSearchQuery, searchScope } from '@/lib/global-search'
+import { SEARCH_SCOPES, buildSearchHref, readSearchQuery, searchScope, withSearchQuery } from '@/lib/global-search'
 
 describe('ricerca globale', () => {
   it('mantiene Video come primo ambito e comportamento storico', () => {
@@ -21,6 +21,18 @@ describe('ricerca globale', () => {
     expect(readSearchQuery('?q=%20honey%20')).toBe('honey')
     expect(readSearchQuery('?tab=todo')).toBe('')
     expect(readSearchQuery('')).toBe('')
+  })
+
+  it('aggiorna q nell’URL mantenendo gli altri parametri, e la rimuove se vuota', () => {
+    expect(withSearchQuery('comments', '?tab=todo', ' luca ')).toBe('/comments?tab=todo&q=luca')
+    expect(withSearchQuery('proposals', '?q=vecchia&x=1', '')).toBe('/proposals?x=1')
+    expect(withSearchQuery('video', '', '')).toBe('/videos')
+  })
+
+  it('una query vuota riporta alla pagina base: la ricerca applicata viene pulita', () => {
+    for (const entry of SEARCH_SCOPES) {
+      expect(buildSearchHref(entry.id, '   ')).toBe(entry.path)
+    }
   })
 
   it('un ambito sconosciuto ricade su Video', () => {

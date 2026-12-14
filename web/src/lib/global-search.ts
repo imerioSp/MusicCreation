@@ -36,3 +36,16 @@ export function buildSearchHref(scope: SearchScope, rawQuery: string): string {
 export function readSearchQuery(search: string): string {
   return (new URLSearchParams(search).get('q') || '').trim()
 }
+
+/**
+ * Link della stessa pagina con `q` aggiornata (o rimossa se vuota), mantenendo
+ * gli altri parametri: serve a tenere l'URL allineato ai filtri di ricerca.
+ */
+export function withSearchQuery(scope: SearchScope, search: string, rawQuery: string): string {
+  const params = new URLSearchParams(search)
+  const query = rawQuery.trim()
+  if (query) params.set('q', query)
+  else params.delete('q')
+  const qs = params.toString()
+  return qs ? `${searchScope(scope).path}?${qs}` : searchScope(scope).path
+}

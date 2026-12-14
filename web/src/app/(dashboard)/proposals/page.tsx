@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
@@ -29,7 +30,7 @@ import {
   type ProposalBucket,
   type ProposalSource,
 } from '@/lib/proposals-model'
-import { readSearchQuery } from '@/lib/global-search'
+import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 
 type SourceTab = 'all' | ProposalSource
 
@@ -89,6 +90,9 @@ function specUrl(spec: FetchSpec, query: string, cursor?: string): string {
 }
 
 export default function ProposalsPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlQuery = readSearchQuery(searchParams.toString())
   const [source, setSource] = useState<SourceTab>('all')
   const [items, setItems] = useState<NormalizedProposal[]>([])
   const [cursors, setCursors] = useState<Record<string, string>>({})
@@ -98,8 +102,8 @@ export default function ProposalsPage() {
   const [errFromMore, setErrFromMore] = useState(false)
   const [buckets, setBuckets] = useState<ProposalBucket[]>([])
   const [archiveOnly, setArchiveOnly] = useState(false)
-  const [query, setQuery] = useState('')
-  const [appliedQuery, setAppliedQuery] = useState('')
+  const [query, setQuery] = useState(urlQuery)
+  const [appliedQuery, setAppliedQuery] = useState(urlQuery)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
@@ -109,6 +113,9 @@ export default function ProposalsPage() {
     const token = nextToken(listToken.current)
     setLoading(true)
     setLoadingMore(false)
+    // Niente dati della tab/ricerca precedente mentre arriva la nuova risposta.
+    setItems([])
+    setCursors({})
     setErr('')
     setErrFromMore(false)
     const specs = proposalSpecs(source)
@@ -177,14 +184,17 @@ export default function ProposalsPage() {
     void load()
   }, [load])
 
-  // Ricerca globale della topbar: /proposals?q=... riempie il filtro e la query va anche al server.
+  // Ricerca globale della topbar: l'URL (?q=…) resta la fonte della ricerca applicata,
+  // anche quando cambia da un link, dai pulsanti indietro/avanti o da «Azzera filtri».
   useEffect(() => {
-    const q = readSearchQuery(window.location.search)
-    if (q) {
-      setQuery(q)
-      setAppliedQuery(q)
-    }
-  }, [])
+    setQuery(urlQuery)
+    setAppliedQuery(urlQuery)
+  }, [urlQuery])
+
+  /** Allinea l'URL alla ricerca (q vuota = parametro rimosso). */
+  function updateUrlQuery(value: string) {
+    router.replace(withSearchQuery('proposals', searchParams.toString(), value), { scroll: false })
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -296,6 +306,7 @@ export default function ProposalsPage() {
             setArchiveOnly(false)
             setQuery('')
             setAppliedQuery('')
+            updateUrlQuery('')
           }}
           resultCount={filtered.length}
           dirty={buckets.length > 0 || archiveOnly || Boolean(appliedQuery)}
@@ -307,7 +318,9 @@ export default function ProposalsPage() {
               className="flex min-w-0 flex-1 items-end gap-2"
               onSubmit={(event) => {
                 event.preventDefault()
-                setAppliedQuery(query.trim())
+                const value = query.trim()
+                setAppliedQuery(value)
+                updateUrlQuery(value)
               }}
             >
               <div className="min-w-0 flex-1">

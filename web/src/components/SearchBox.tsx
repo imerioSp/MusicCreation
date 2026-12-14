@@ -19,7 +19,8 @@ export function SearchBox({ className = '' }: { className?: string }) {
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const value = String(new FormData(event.currentTarget).get('q') || '').trim()
-    if (value) router.push(buildSearchHref(scope, value))
+    // Anche la query vuota naviga: così la ricerca già applicata viene pulita.
+    router.push(buildSearchHref(scope, value))
   }
 
   return (
