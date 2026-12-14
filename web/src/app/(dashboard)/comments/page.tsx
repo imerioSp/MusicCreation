@@ -15,15 +15,20 @@ import { ReplyEditor } from '@/components/ui/ReplyEditor'
 import { Tabs } from '@/components/ui/Tabs'
 import { Timeline } from '@/components/ui/Timeline'
 import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
+import { ToneSelector } from '@/components/ui/ToneSelector'
 import {
   COMMENT_TABS,
+  COMMENT_TONES,
   buildCommentsQuery,
   commentAuditEvents,
   commentCan,
+  commentDraftBody,
   replyCounter,
   safeExternalUrl,
+  toneLabel,
   type CommentAction,
   type CommentTab,
+  type CommentTone,
 } from '@/lib/comments-model'
 import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
@@ -73,6 +78,7 @@ export default function CommentsPage() {
   const [detail, setDetail] = useState<any>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [reply, setReply] = useState('')
+  const [tone, setTone] = useState<CommentTone>('auto')
   const [pendingAction, setPendingAction] = useState('')
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null)
   const [actionError, setActionError] = useState('')
@@ -156,17 +162,20 @@ export default function CommentsPage() {
     if (!selectedId) {
       setDetail(null)
       setReply('')
+      setTone('auto')
       return
     }
     // Svuota subito la bozza: niente testo del commento precedente sul nuovo id.
     setReply('')
+    setTone('auto')
     void loadDetail(selectedId)
   }, [selectedId, loadDetail])
 
   useEffect(() => {
     if (!detail?.id || !isSameSelection(detail.id, selectedId)) return
     setReply(String(detail.reply_text || ''))
-  }, [detail?.id, detail?.reply_text, selectedId])
+    setTone((detail.tone as CommentTone) || 'auto')
+  }, [detail?.id, detail?.reply_text, detail?.tone, selectedId])
 
   const selected = items.find((item) => String(item.id) === String(selectedId)) || detail
   const externalUrl = selected ? safeExternalUrl(selected.url) : null
@@ -187,17 +196,23 @@ export default function CommentsPage() {
     setPendingAction(action)
     setActionError('')
     let result: any = { ok: true }
-    // Approvare invia il testo già salvato: se l'editor è cambiato, salvo prima la bozza.
-    if (action === 'approve' && reply.trim() !== String(detail?.reply_text || '').trim()) {
-      result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/draft`, { reply_text: reply.trim() })
+    // Approvare invia il testo già salvato: se editor o tono sono cambiati, salvo prima la bozza.
+    const toneChanged = tone !== String(detail?.tone || 'auto')
+    if (action === 'approve' && (reply.trim() !== String(detail?.reply_text || '').trim() || toneChanged)) {
+      result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/draft`, commentDraftBody(reply, tone))
     }
     if (result.ok) {
-      const body = action === 'draft' ? { reply_text: reply.trim() } : undefined
+      const body = action === 'draft' ? commentDraftBody(reply, tone) : undefined
       result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/${action}`, body)
     }
     setPendingAction('')
     if (result.ok) {
-      setToast({ tone: 'success', message: result.data?.already ? 'Azione già eseguita.' : SUCCESS_MESSAGE[action] })
+      const message = result.data?.already
+        ? 'Azione già eseguita.'
+        : action === 'draft'
+          ? `Bozza salvata · tono ${toneLabel(result.data?.tone || tone)}.`
+          : SUCCESS_MESSAGE[action]
+      setToast({ tone: 'success', message })
       setConfirmAction(null)
       await load()
       // Ricarica il dettaglio solo se l'utente è ancora su quel commento.
@@ -259,6 +274,15 @@ export default function CommentsPage() {
           <p className="text-sm text-mc-text-2">{selected.reason_it}</p>
         </section>
       )}
+
+      <ToneSelector
+        options={COMMENT_TONES}
+        value={tone}
+        onChange={(id) => setTone(id as CommentTone)}
+        legend="Tono della risposta"
+        name="comment-tone"
+        disabled={Boolean(pendingAction)}
+      />
 
       <ReplyEditor
         value={reply}
