@@ -57,7 +57,7 @@ class TestBabelRequirement(_OnlyLowerBoundMixin, unittest.TestCase):
         self.assertEqual(len(babel_lines), 1, "Babel deve essere dichiarato una sola volta")
 
     def test_babel_keeps_only_lower_bound(self):
-        self.assert_only_lower_bound("babel", "2.14.0")
+        self.assert_only_lower_bound("babel", "2.19.0")
 
 
 class TestNumpyRequirement(_OnlyLowerBoundMixin, unittest.TestCase):
