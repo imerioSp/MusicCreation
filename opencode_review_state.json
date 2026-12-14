@@ -7,23 +7,23 @@
   "total_reviews": 24,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 30,
-      "successes": 30,
+      "runs": 32,
+      "successes": 32,
       "failures": 0,
-      "tests_passed": 26,
+      "tests_passed": 28,
       "avg_duration_s": 14.4,
-      "last_used_at": "2026-12-09T11:36:51.537270+00:00",
+      "last_used_at": "2026-12-14T13:19:15.957709+00:00",
       "last_error_at": "2026-12-09T07:21:10.814034+00:00",
       "last_error": "auto-apply recommended tests failed"
     },
     "meta/muse-ember-1.1": {
-      "runs": 1,
+      "runs": 4,
       "successes": 0,
-      "failures": 1,
+      "failures": 4,
       "tests_passed": 0,
       "avg_duration_s": 60.0,
-      "last_used_at": "2026-12-09T11:34:33.728343+00:00",
-      "last_error_at": "2026-12-09T11:34:33.728343+00:00",
+      "last_used_at": "2026-12-14T13:16:54.365852+00:00",
+      "last_error_at": "2026-12-14T13:16:54.365852+00:00",
       "last_error": "timeout dopo 60s su meta/muse-ember-1.1"
     },
     "opencode-go/glm-5.3-flash": {
@@ -37,33 +37,33 @@
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
     },
     "opencode/beam-free": {
-      "runs": 7,
+      "runs": 8,
       "successes": 1,
-      "failures": 6,
+      "failures": 7,
       "tests_passed": 1,
-      "avg_duration_s": 34.2,
-      "last_used_at": "2026-12-09T07:17:16.083181+00:00",
-      "last_error_at": "2026-12-09T07:17:16.083181+00:00",
+      "avg_duration_s": 33.7,
+      "last_used_at": "2026-12-14T13:16:56.503968+00:00",
+      "last_error_at": "2026-12-14T13:16:56.503968+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/big-pickle": {
-      "runs": 18,
+      "runs": 19,
       "successes": 11,
-      "failures": 7,
+      "failures": 8,
       "tests_passed": 11,
-      "avg_duration_s": 126.3,
-      "last_used_at": "2026-12-08T16:40:02.582596+00:00",
-      "last_error_at": "2026-12-08T16:40:02.582596+00:00",
+      "avg_duration_s": 126.1,
+      "last_used_at": "2026-12-14T13:13:44.377753+00:00",
+      "last_error_at": "2026-12-14T13:13:44.377753+00:00",
       "last_error": "timeout dopo 60s su opencode/big-pickle"
     },
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 51,
-      "successes": 39,
-      "failures": 12,
-      "tests_passed": 39,
-      "avg_duration_s": 116.0,
-      "last_used_at": "2026-12-08T16:41:19.249588+00:00",
-      "last_error_at": "2026-12-08T16:41:19.249588+00:00",
+      "runs": 53,
+      "successes": 40,
+      "failures": 13,
+      "tests_passed": 40,
+      "avg_duration_s": 115.9,
+      "last_used_at": "2026-12-14T13:12:44.324780+00:00",
+      "last_error_at": "2026-12-14T13:12:44.324780+00:00",
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/flint-40b-free": {
@@ -77,13 +77,13 @@
       "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
-      "runs": 8,
+      "runs": 9,
       "successes": 0,
-      "failures": 8,
+      "failures": 9,
       "tests_passed": 0,
       "avg_duration_s": 1.8,
-      "last_used_at": "2026-12-08T16:41:20.477712+00:00",
-      "last_error_at": "2026-12-08T16:41:20.477712+00:00",
+      "last_used_at": "2026-12-14T13:16:55.421918+00:00",
+      "last_error_at": "2026-12-14T13:16:55.421918+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
@@ -259,5 +259,5 @@
   },
   "last_selection_reason": "priorità OpenCode free | score 38.17 (storico 1/4 ok)",
   "last_conflict_check_at": "2026-12-09T11:38:13.309884+00:00",
-  "last_pr_watch_at": "2026-12-13T21:04:49.927361+00:00"
+  "last_pr_watch_at": "2026-12-14T13:20:34.933333+00:00"
 }
