@@ -1672,8 +1672,8 @@
     "sender_email": "hello@email.hamericas.com",
     "sample_subject": "🎁 Quest'anno il regalo ai bimbi lo facciamo noi",
     "reason": "Newsletter promozionale regali per bambini, non operativa né transazionale",
-    "unsubscribe_url": "https://click.email.hamericas.com/subscription_center.aspx?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJtaWQiOiI1MzYwMDM2MzQiLCJzIjoiNjkyNjc3MTMiLCJsaWQiOiIxMTM5IiwiaiI6IjQ2OTk5MCIsImpiIjoiMTAwMDQiLCJkIjoiNTEwMDEyIn0.kSxtoumvprz8nC812FbdcXiMCZdc9DbrWbO4efIBXGc",
-    "unsubscribe_mailto": "mailto:leave-AFM3VJTOY3TENABPGZCBPFDOGE.510012@leave.email.hamericas.com",
+    "unsubscribe_url": "",
+    "unsubscribe_mailto": "",
     "one_click": true
   },
   {
@@ -1698,7 +1698,7 @@
     "sender_email": "newsletter@saal-digital.it",
     "sample_subject": "Regali personalizzati, consegnati in fretta ✨",
     "reason": "Newsletter promozionale Natale con codici sconto, distinta dalle email transazionali di fattura/ordine Saal Digital",
-    "unsubscribe_url": "https://b-services.saal-digital.net/websiteservice/api/notificationprofile/unsubscribe?Cul=it_IT&AccessKey=UT3LpjEQP8ky2uFNDk6VU43C1tiTlBW4Ztm2xhsS0yJZpF7esPy2ZdvMvPtzgHqA",
+    "unsubscribe_url": "",
     "unsubscribe_mailto": "",
     "one_click": true
   }
