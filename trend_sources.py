@@ -11,7 +11,8 @@ import os
 import re
 import time
 import urllib.parse
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
+from defusedxml.common import DefusedXmlException
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -214,7 +215,7 @@ def parse_rss_items_last_n_days(
         return []
     try:
         root = ET.fromstring(xml_text)
-    except ET.ParseError:
+    except (ET.ParseError, DefusedXmlException):
         return []
 
     out: list[dict[str, str]] = []
@@ -297,7 +298,7 @@ def parse_google_trends_rising_7d(
         return []
     try:
         root = ET.fromstring(xml_text)
-    except ET.ParseError:
+    except (ET.ParseError, DefusedXmlException):
         return []
 
     scored: list[tuple[int, dict[str, str]]] = []
