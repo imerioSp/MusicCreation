@@ -486,29 +486,54 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
     return item, already, None, from_status
 
 
-def _restore_retry_state(url: str, proposal_id: str, platforms: list[str], commit_prefix: str) -> None:
+def _restore_retry_state(
+    url: str,
+    proposal_id: str,
+    platforms: list[str],
+    commit_prefix: str,
+    reason: str = "invio non riuscito",
+) -> bool:
+    """Riporta a `error` le piattaforme rimaste in `dispatching` dopo un dispatch fallito.
+
+    Ritorna True se lo stato è stato ripristinato (o non c'era nulla da ripristinare),
+    False se la scrittura sul repository è fallita: in quel caso il chiamante non deve
+    promettere un retry immediato, perché la piattaforma risulterebbe ancora in corso.
+    """
     def _mut(items):
         for item in items:
             if item.get("id") != proposal_id:
                 continue
             attempts = item.get("platform_attempts") if isinstance(item.get("platform_attempts"), dict) else {}
             outcomes = item.get("last_outcomes") if isinstance(item.get("last_outcomes"), dict) else {}
+            touched = []
             for plat in platforms:
                 prev = attempts.get(plat) if isinstance(attempts.get(plat), dict) else {}
                 if str(prev.get("state") or "") != "dispatching":
                     continue
-                detail = str(prev.get("detail") or "invio non riuscito")[:200]
+                detail = str(reason or prev.get("detail") or "invio non riuscito")[:200]
                 attempts[plat] = {"state": "error", "at": _now_iso(), "detail": detail, "request_id": prev.get("request_id", "")}
                 outcomes[plat] = f"errore: {detail}"
+                touched.append(plat)
             item["platform_attempts"] = attempts
             item["last_outcomes"] = outcomes
-            return (item, False), True
+            if touched:
+                _append_audit(
+                    item,
+                    "retry_failed",
+                    from_status=str(item.get("status") or ""),
+                    to_status=str(item.get("status") or ""),
+                    platforms=touched,
+                    detail=str(reason or "")[:200],
+                )
+            return (item, False), bool(touched)
         return (None, False), False
 
     try:
         _mutate(url, _mut, f"{commit_prefix} retry-failed {proposal_id}")
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[retry] ripristino stato fallito per {proposal_id}: {exc}")
+        return False
+    return True
 
 
 def _retry_proposal(
@@ -561,7 +586,11 @@ def _retry_proposal(
     skipped = already_ok + [p for p in in_flight if p not in already_ok]
     candidates = [p for p in selected if p not in skipped]
     if not candidates:
-        return current, True, None, [], skipped
+        # Un invio è già in corso: no-op idempotente, nessun nuovo job.
+        if in_flight:
+            return current, True, None, [], skipped
+        # Niente da inviare (tutte già riuscite): messaggio esplicito, stato invariato.
+        return current, True, "no_candidates", [], skipped
 
     claim_key = _idem_key(url, proposal_id, tuple(candidates))
     acquired, _claim_state = _claim("proposal_retry", claim_key, ttl_seconds=_RETRY_CLAIM_TTL)
@@ -600,12 +629,23 @@ def _retry_proposal(
     try:
         disp = wh._http_post(dispatch_url, headers=wh._gh_headers(), json={"ref": "main", "inputs": inputs}, timeout=10)
     except Exception:
-        _restore_retry_state(url, proposal_id, candidates, commit_prefix)
+        _restore_retry_state(
+            url, proposal_id, candidates, commit_prefix, "invio non riuscito: errore di rete"
+        )
         _release_claim("proposal_retry", claim_key)
         raise
     if disp.status_code not in (200, 201, 202, 204):
-        _restore_retry_state(url, proposal_id, candidates, commit_prefix)
+        restored = _restore_retry_state(
+            url,
+            proposal_id,
+            candidates,
+            commit_prefix,
+            f"invio non riuscito (HTTP {disp.status_code})",
+        )
         _release_claim("proposal_retry", claim_key)
+        if not restored:
+            # Stato non ripristinato: non prometto un retry immediato (risulterebbe in corso).
+            return current, False, f"dispatch_failed_state_pending:{disp.status_code}", candidates, skipped
         return current, False, f"dispatch_failed:{disp.status_code}", candidates, skipped
     _complete_claim("proposal_retry", claim_key)
     return marked, False, None, candidates, skipped
@@ -943,6 +983,8 @@ def internal_social_proposals():
 def _action_error_response(err: str):
     if err == "not_found":
         return _err("not_found", 404)
+    if err == "no_candidates":
+        return _err(err, 409)
     if err.startswith("invalid_state:"):
         return _err(err, 409)
     if err.startswith("invalid_platforms:"):
