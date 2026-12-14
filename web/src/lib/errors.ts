@@ -10,6 +10,9 @@ export function humanError(error?: string | null): { message: string; detail?: s
   if (code === 'not_found' || code === 'http_404') return result('Elemento non trovato: forse è già stato gestito.')
   if (code === 'invalid_json') return result('Risposta non valida dal servizio. Riprova.')
   if (code === 'invalid_tone') return result('Tono non valido: scegli un tono tra quelli disponibili.')
+  if (code === 'no_candidates') return result('Nessuna piattaforma da riprovare: risultano tutte già pubblicate o un invio è già in corso.')
+  if (code === 'dispatch_failed') return result('Invio non partito: il servizio di pubblicazione ha rifiutato la richiesta. Lo stato è stato ripristinato, puoi riprovare.')
+  if (code === 'dispatch_failed_state_pending') return result('Invio non partito e stato non ripristinato: attendi qualche minuto prima di riprovare.')
   if (code === 'already') return result('Elemento già gestito: nessuna nuova azione.')
   return result('Azione non riuscita. Riprova.')
 }
