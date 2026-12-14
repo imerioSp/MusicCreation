@@ -85,6 +85,13 @@ describe('comments GUI bridge routes', () => {
     expect(internalPostMock).toHaveBeenCalledWith('/api/internal/comments/c1/draft', { reply_text: 'Grazie!', tone: 'amichevole' })
   })
 
+  it('forwards the explicit auto tone, the UI default', async () => {
+    internalPostMock.mockResolvedValue({ ok: true, data: { status: 'draft', tone: 'auto' } })
+    const res = await actionPost(post('/api/gui/comments/c1/draft', { reply_text: 'Grazie!', tone: 'auto' }), { params: Promise.resolve({ id: 'c1', action: 'draft' }) })
+    expect(res.status).toBe(200)
+    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/comments/c1/draft', { reply_text: 'Grazie!', tone: 'auto' })
+  })
+
   it('rejects an unknown draft tone before calling the bot', async () => {
     const res = await actionPost(post('/api/gui/comments/c1/draft', { reply_text: 'Grazie!', tone: 'sarcastico' }), { params: Promise.resolve({ id: 'c1', action: 'draft' }) })
     expect(res.status).toBe(400)
