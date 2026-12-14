@@ -82,6 +82,20 @@ export function replyLength(text: string): number {
   return Array.from(text || '').length
 }
 
+/** Etichetta leggibile del tono; un id ignoto ricade su «Automatico». */
+export function toneLabel(id?: string | null): string {
+  return COMMENT_TONES.find((entry) => entry.id === id)?.label ?? COMMENT_TONES[0].label
+}
+
+/**
+ * Body del salvataggio bozza: il tono è sempre uno di quelli ammessi dal backend,
+ * `auto` quando manca o non è riconosciuto.
+ */
+export function commentDraftBody(replyText: string, tone?: string | null): { reply_text: string; tone: CommentTone } {
+  const known = COMMENT_TONE_IDS.includes(String(tone) as CommentTone)
+  return { reply_text: String(replyText || '').trim(), tone: known ? (tone as CommentTone) : 'auto' }
+}
+
 export function replyCounter(text: string, max = REPLY_MAX): { length: number; max: number; text: string; over: boolean } {
   const length = replyLength(text)
   return { length, max, text: `${length} / ${max} caratteri`, over: length > max }
