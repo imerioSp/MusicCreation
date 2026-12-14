@@ -2,9 +2,7 @@ name: Generate Viral Ideas
 
 on:
   workflow_dispatch:
-  schedule:
-    # Ogni giorno alle 09:00 UTC (10:00/11:00 ora italiana)
-    - cron: '0 9 * * *'
+  # schedule disattivato su richiesta (era '0 9 * * *', ogni giorno alle 09:00 UTC)
 
 permissions:
   contents: write

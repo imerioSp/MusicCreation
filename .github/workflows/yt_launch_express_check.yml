@@ -3,8 +3,8 @@ name: YouTube Launch Express Check (48h / 7d / 30d)
 on:
   workflow_dispatch:
   schedule:
-    # Ogni 12 ore: 09:00 e 21:00 UTC (10:00 e 22:00 CET)
-    - cron: '0 9,21 * * *'
+    # Una volta a settimana: lunedì 09:00 UTC (10:00 CET)
+    - cron: '0 9 * * 1'
 
 permissions:
   contents: write
