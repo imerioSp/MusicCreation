@@ -16,6 +16,22 @@ from api import opencode_commands as occ
 from api import webhook as wh
 
 
+class TestGeminiApiUrlAllowlist(unittest.TestCase):
+    def test_accepts_official_https_endpoint(self):
+        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
+        self.assertTrue(ocr._is_allowed_gemini_api_url(url))
+
+    def test_rejects_other_scheme_host_userinfo_or_port(self):
+        for url in (
+            "http://generativelanguage.googleapis.com/v1beta/models/x:generateContent",
+            "https://evil.example/v1beta/models/x:generateContent",
+            "https://user:pass@generativelanguage.googleapis.com/v1beta/models/x:generateContent",
+            "https://generativelanguage.googleapis.com:8443/v1beta/models/x:generateContent",
+            "not a url",
+        ):
+            self.assertFalse(ocr._is_allowed_gemini_api_url(url), url)
+
+
 class TestOpenCodeIntegration(unittest.TestCase):
     def setUp(self):
         self.client = wh.app.test_client()

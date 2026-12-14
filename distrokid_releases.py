@@ -39,7 +39,7 @@ def title_hash(title: str, length: int = 10) -> str:
     norm = normalize_release_title(title)
     if not norm:
         return "0" * length
-    return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:length]
+    return hashlib.sha1(norm.encode("utf-8"), usedforsecurity=False).hexdigest()[:length]
 
 
 def make_release_key(artist: str, title: str, spotify_url: str = "") -> str:
