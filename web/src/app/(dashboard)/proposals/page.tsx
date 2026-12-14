@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
+import { ProposalStepper } from '@/components/ProposalStepper'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -18,6 +19,7 @@ import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import type { SafeActionResult } from '@/components/SafeAction'
 import { isCurrentToken, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
+import { isUnauthorized, notifySessionExpired } from '@/lib/session-expiry'
 import {
   PROPOSAL_BUCKETS,
   filterProposals,
@@ -131,6 +133,12 @@ export default function ProposalsPage() {
         const cursor = String(json.data?.next_cursor || '')
         if (cursor) next[spec.key] = cursor
       } else {
+        if (isUnauthorized(json.error)) {
+          // Sessione scaduta: un solo avviso, senza accumulare errori dei bucket successivi.
+          notifySessionExpired()
+          setLoading(false)
+          return
+        }
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
       }
     }
@@ -166,6 +174,11 @@ export default function ProposalsPage() {
         const cursor = String(json.data?.next_cursor || '')
         if (cursor) next[spec.key] = cursor
       } else {
+        if (isUnauthorized(json.error)) {
+          notifySessionExpired()
+          setLoadingMore(false)
+          return
+        }
         // Tieni il cursore attuale: il bottone può ritentare la stessa pagina.
         next[spec.key] = cursors[spec.key]
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
@@ -248,6 +261,7 @@ export default function ProposalsPage() {
 
   const detail = selected ? (
     <div className="space-y-4">
+      <ProposalStepper status={selected.status} />
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="min-w-0 break-words font-medium text-mc-text">{selected.title}</h3>
         <StatusBadge status={selected.status} />

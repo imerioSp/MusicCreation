@@ -11,6 +11,8 @@ import { FilterBar } from '@/components/ui/FilterBar'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
 import { PlatformBadge } from '@/components/ui/PlatformBadge'
+import { PlatformStatusList } from '@/components/PlatformStatusList'
+import { ProposalStepper } from '@/components/ProposalStepper'
 import { ProposalRow } from '@/components/ui/ProposalRow'
 import { ReplyEditor } from '@/components/ui/ReplyEditor'
 import { SkeletonList } from '@/components/ui/Skeleton'
@@ -46,6 +48,31 @@ describe('Badge e KPI', () => {
     const markup = html(<PlatformBadge platform="youtube" />)
     expect(markup).toContain('YouTube')
     expect(markup).toContain('aria-hidden="true"')
+  })
+
+  it('PlatformStatusList mostra esito per piattaforma e riepilogo Parziale', () => {
+    const markup = html(
+      <PlatformStatusList
+        item={{ eligible_platforms: ['tiktok', 'instagram'], last_outcomes: { tiktok: 'OK', instagram: 'errore: token' } }}
+      />,
+    )
+    expect(markup).toContain('Parziale (1 di 2)')
+    expect(markup).toContain('TikTok')
+    expect(markup).toContain('Instagram')
+    expect(markup).toContain('Pubblicata')
+    expect(markup).toContain('Errore')
+    expect(markup).toContain('1 di 2 completate')
+  })
+
+  it('ProposalStepper segna il passo corrente e mostra Parziale', () => {
+    const markup = html(<ProposalStepper status="partial" />)
+    expect(markup).toContain('Stato della proposta')
+    expect(markup).toContain('Parziale')
+    expect(markup).toContain('aria-current="step"')
+  })
+
+  it('ProposalStepper non compare per una proposta ignorata', () => {
+    expect(html(<ProposalStepper status="ignored" />)).toBe('')
   })
 
   it('KpiCard dice "Non disponibile" invece di un trattino', () => {

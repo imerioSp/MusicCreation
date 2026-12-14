@@ -32,6 +32,7 @@ import {
 } from '@/lib/comments-model'
 import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
+import { isUnauthorized, notifySessionExpired } from '@/lib/session-expiry'
 import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 import { platformLabel } from '@/lib/platforms'
 
@@ -136,6 +137,7 @@ export default function CommentsPage() {
       } else {
         setErr(json.error || 'Errore')
         if (!cursor) setItems([])
+        if (isUnauthorized(json.error)) notifySessionExpired()
       }
       setLoading(false)
       setLoadingMore(false)
@@ -154,6 +156,7 @@ export default function CommentsPage() {
     // Scarta la risposta se è arrivata una richiesta più recente o se la selezione è cambiata.
     if (!isCurrentToken(detailToken.current, token) || !isSameSelection(id, selectedIdRef.current)) return
     if (json.ok) setDetail(json.data)
+    else if (isUnauthorized(json.error)) notifySessionExpired()
     else setToast({ tone: 'error', message: humanError(json.error).message })
     setDetailLoading(false)
   }, [])
@@ -218,6 +221,13 @@ export default function CommentsPage() {
       // Ricarica il dettaglio solo se l'utente è ancora su quel commento.
       if (isSameSelection(targetId, selectedIdRef.current)) await loadDetail(targetId)
     } else {
+      if (isUnauthorized(result.error)) {
+        // La bozza (reply/tono) e la selezione restano: si riprende dopo il login.
+        setConfirmAction(null)
+        setActionError('')
+        notifySessionExpired()
+        return
+      }
       const message = humanError(result.error).message
       setActionError(message)
       setToast({ tone: 'error', message })

@@ -4,6 +4,8 @@ import { outcomeSummary, platformOutcomes } from '@/lib/platforms'
 const STATE_CLASS = { ok: 'badge-ok', error: 'badge-error', pending: 'badge-neutral' } as const
 const STATE_ICON = { ok: '✓', error: '■', pending: '…' } as const
 const STATE_LABEL = { ok: 'Pubblicata', error: 'Errore', pending: 'In attesa' } as const
+const SUMMARY_CLASS = { ok: 'badge-ok', error: 'badge-error', pending: 'badge-pending', neutral: 'badge-neutral' } as const
+const SUMMARY_ICON = { ok: '✓', error: '■', pending: '◐', neutral: '…' } as const
 
 export function PlatformStatusList({ item, onRetry }: { item: any; onRetry?: (platform: string) => void }) {
   const outcomes = platformOutcomes(item)
@@ -13,7 +15,9 @@ export function PlatformStatusList({ item, onRetry }: { item: any; onRetry?: (pl
     <div className="mt-2 rounded-lg border border-slate-800 bg-slate-900/50 p-2">
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
         <span className="font-medium text-slate-300">Piattaforme</span>
-        {summary.partial && <span className="badge badge-pending"><span aria-hidden="true">◐</span> {summary.label}</span>}
+        <span className={`badge ${SUMMARY_CLASS[summary.tone]}`}>
+          <span aria-hidden="true">{SUMMARY_ICON[summary.tone]}</span> {summary.label}
+        </span>
         <span>{summary.done} di {summary.total} completate</span>
       </div>
       <ul className="mt-1 space-y-1">

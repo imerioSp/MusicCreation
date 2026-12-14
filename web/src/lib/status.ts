@@ -70,3 +70,27 @@ const TONE_CLASS: Record<StatusTone, string> = {
 export function statusBadgeClass(status?: string | null): string {
   return TONE_CLASS[statusInfo(status).tone]
 }
+
+export type ProposalStepState = 'done' | 'now' | 'todo' | 'error' | 'partial'
+export type ProposalStep = { id: string; label: string; state: ProposalStepState; icon: string }
+
+/**
+ * Stepper del dettaglio proposta: In attesa → Approvata → Pubblicata,
+ * con le varianti Errore e Parziale sull'ultimo passo.
+ * Gli stati chiusi (ignorata, rifiutata, spam) non hanno uno stepper di pubblicazione.
+ */
+export function proposalSteps(status?: string | null): ProposalStep[] {
+  const key = String(status || 'pending').trim().toLowerCase()
+  const base = (states: ProposalStepState[], label = 'Pubblicata'): ProposalStep[] => [
+    { id: 'pending', label: 'In attesa', state: states[0] ?? 'todo', icon: states[0] === 'done' ? '✓' : '1' },
+    { id: 'approved', label: 'Approvata', state: states[1] ?? 'todo', icon: states[1] === 'done' ? '✓' : '2' },
+    { id: 'published', label, state: states[2] ?? 'todo', icon: states[2] === 'done' ? '✓' : states[2] === 'error' ? '!' : states[2] === 'partial' ? '◐' : '3' },
+  ]
+
+  if (['ignored', 'discarded', 'rejected', 'spam', 'skipped'].includes(key)) return []
+  if (key.includes('error') || key.includes('failed')) return base(['done', 'done', 'error'], 'Errore in pubblicazione')
+  if (key.includes('partial')) return base(['done', 'done', 'partial'], 'Parziale')
+  if (key.startsWith('applied') || key === 'sent') return base(['done', 'done', 'done'])
+  if (key.startsWith('approved')) return base(['done', 'now', 'todo'])
+  return base(['now', 'todo', 'todo'])
+}

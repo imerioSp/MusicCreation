@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { ConfirmDialog } from './ConfirmDialog'
 import { humanError } from '@/lib/errors'
+import { isUnauthorized, notifySessionExpired } from '@/lib/session-expiry'
 
 export type SafeActionResult = { ok: boolean; error?: string }
 
@@ -34,7 +35,11 @@ export function SafeAction({ label, confirmTitle, confirmLabel, preview, onRun, 
     setPending(false)
     onDone?.(result)
     if (result.ok) setOpen(false)
-    else setError(humanError(result.error).message)
+    // 401: chiudi la conferma e apri il re-login senza perdere bozza e selezione.
+    else if (isUnauthorized(result.error)) {
+      setOpen(false)
+      notifySessionExpired()
+    } else setError(humanError(result.error).message)
   }
 
   return (
