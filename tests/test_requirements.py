@@ -19,42 +19,54 @@ def _lines_for_package(package):
     return [line for line in _requirement_lines() if re.match(pattern, line, re.IGNORECASE)]
 
 
-class TestBabelRequirement(unittest.TestCase):
+def _version_tuple(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+class _OnlyLowerBoundMixin:
+    def assert_only_lower_bound(self, package, minimum):
+        package_lines = _lines_for_package(package)
+        self.assertEqual(len(package_lines), 1, f"{package} deve essere dichiarato una sola volta")
+
+        requirement = package_lines[0].replace(" ", "")
+        match = re.fullmatch(
+            rf"{re.escape(package)}(?:\[[^\]]+\])?>=(\d+(?:\.\d+)*)",
+            requirement,
+            re.IGNORECASE,
+        )
+        self.assertIsNotNone(
+            match,
+            f"{package} deve avere solo il lower bound (>={minimum}), senza upper bound: {requirement}",
+        )
+
+        declared = _version_tuple(match.group(1))
+        expected = _version_tuple(minimum)
+        size = max(len(declared), len(expected))
+        declared += (0,) * (size - len(declared))
+        expected += (0,) * (size - len(expected))
+        self.assertGreaterEqual(
+            declared,
+            expected,
+            f"{package} non deve scendere sotto {minimum}: {requirement}",
+        )
+
+
+class TestBabelRequirement(_OnlyLowerBoundMixin, unittest.TestCase):
     def test_babel_is_declared(self):
         babel_lines = _lines_for_package("babel")
         self.assertEqual(len(babel_lines), 1, "Babel deve essere dichiarato una sola volta")
 
     def test_babel_keeps_only_lower_bound(self):
-        babel_lines = _lines_for_package("babel")
-        self.assertEqual(len(babel_lines), 1, "Babel deve essere dichiarato una sola volta")
-
-        requirement = babel_lines[0].replace(" ", "")
-        self.assertIn(">=2.14.0", requirement)
-        self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
-        self.assertNotRegex(
-            requirement,
-            r"(?:<|==|~=|!=)",
-            "La scelta B prevede solo il lower bound Babel>=2.14.0, senza upper bound",
-        )
+        self.assert_only_lower_bound("babel", "2.14.0")
 
 
-class TestNumpyRequirement(unittest.TestCase):
+class TestNumpyRequirement(_OnlyLowerBoundMixin, unittest.TestCase):
     def test_numpy_is_declared(self):
         numpy_lines = _lines_for_package("numpy")
         self.assertEqual(len(numpy_lines), 1, "NumPy deve essere dichiarato una sola volta")
 
     def test_numpy_keeps_only_lower_bound(self):
-        numpy_lines = _lines_for_package("numpy")
-        self.assertEqual(len(numpy_lines), 1, "NumPy deve essere dichiarato una sola volta")
-
-        requirement = numpy_lines[0].replace(" ", "")
-        self.assertIn(">=2.5.5", requirement)
-        self.assertNotIn(",", requirement, "Non devono esserci vincoli aggiuntivi/upper bound")
-        self.assertNotRegex(
-            requirement,
-            r"(?:<|==|~=|!=)",
-            "La scelta B prevede solo il lower bound numpy>=2.5.5, senza upper bound",
-        )
+        self.assert_only_lower_bound("numpy", "2.5.5")
 
 
 if __name__ == "__main__":
