@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import time
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -818,6 +819,25 @@ def _get_gemini_code_fallback_models() -> list[str]:
     return list(GEMINI_CODE_FALLBACK_MODELS)
 
 
+_GEMINI_API_HOST = "generativelanguage.googleapis.com"
+
+
+def _is_allowed_gemini_api_url(url: str) -> bool:
+    """Solo HTTPS verso l'host ufficiale Gemini, senza userinfo o porte strane."""
+    try:
+        parsed = urllib.parse.urlparse(str(url or ""))
+        port = parsed.port
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname == _GEMINI_API_HOST
+        and not parsed.username
+        and not parsed.password
+        and port in (None, 443)
+    )
+
+
 def _call_gemini_direct_api(
     prompt: str,
     *,
@@ -853,6 +873,10 @@ def _call_gemini_direct_api(
             "https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_id}:generateContent"
         )
+        if not _is_allowed_gemini_api_url(url):
+            last_err = f"URL Gemini non consentita: {url}"
+            print(f"⚠️ [Gemini Direct API] {last_err}")
+            continue
         payload = {
             "contents": [{"parts": [{"text": direct_prompt}]}],
             "generationConfig": {
@@ -872,7 +896,8 @@ def _call_gemini_direct_api(
         print(f"✨ [Gemini Direct API] Fallback diretto su {model_id} [profilo: {prof_name}]")
         t0 = time.monotonic()
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            # L'URL è già validato da _is_allowed_gemini_api_url: solo https verso l'host ufficiale.
+            with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
             dur = round(time.monotonic() - t0, 1)
             parts = (

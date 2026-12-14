@@ -72,7 +72,7 @@ def load_quality_history(history_file: str | Path | None = None) -> dict[str, An
 
 def _prompt_fingerprint(prompt_text: str) -> str:
     clean = re.sub(r"\s+", " ", str(prompt_text or "").strip())[:1200]
-    return hashlib.sha1(clean.encode("utf-8", errors="ignore")).hexdigest()[:12]
+    return hashlib.sha1(clean.encode("utf-8", errors="ignore"), usedforsecurity=False).hexdigest()[:12]
 
 
 def evaluate_text_quality(
