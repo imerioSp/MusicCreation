@@ -1,5 +1,5 @@
 google-genai>=3.9.0
-google-api-python-client>=2.203.0
+google-api-python-client>=2.204.1
 google-auth>=2.63.1
 google-auth-oauthlib>=1.5.0
 # Pillow <12.0 richiesto da moviepy 2.2.1 (pillow>=9.2.0,<12.0).
