@@ -140,6 +140,15 @@ in entrambi i casi è la stessa semantica del flusso Telegram, non una nuova.
   dalle piattaforme;
 - `apply_social_audit.yml` passa `RETRY_PLATFORMS` a `social_apply.py`, che
   salta la proposta se la sua piattaforma non è tra quelle richieste.
+- se non resta nulla da ritentare (tutte le piattaforme già riuscite) la
+  risposta è `409 no_candidates`, con stato e audit invariati e nessun job
+  creato; un retry richiesto mentre un invio è già in corso resta un no-op
+  `already: true`.
+- se il dispatch fallisce, le piattaforme marcate `dispatching` tornano a
+  `error` con il motivo leggibile (es. `invio non riuscito (HTTP 500)`) e un
+  evento `retry_failed` in audit: la proposta non resta bloccata e il retry è
+  possibile subito. Se il ripristino dello stato non riesce, la risposta è
+  `dispatch_failed_state_pending:<status>` e invita ad attendere.
 
 ## 5. Cursor e archivio
 

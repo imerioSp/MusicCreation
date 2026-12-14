@@ -97,12 +97,19 @@ class TestRetryPerPlatform(unittest.TestCase):
         m_post.assert_called_once()
         self.assertEqual(m_post.call_args.kwargs["json"]["inputs"], {"proposal_id": "p2", "platforms": "instagram"})
 
-    def test_retry_with_all_platforms_ok_does_not_dispatch(self):
+    def test_retry_with_all_platforms_ok_returns_explicit_error_and_keeps_state(self):
         self.item["last_outcomes"] = {"tiktok": "OK", "instagram": "OK"}
-        out, m_post = self._post([])
-        self.assertEqual(out.status_code, 200)
-        self.assertTrue(out.get_json()["data"]["already"])
+        with self._no_kv(), \
+             patch.object(internal_api, "_get_proposal", side_effect=lambda *_a: self.item), \
+             patch.object(internal_api, "_mutate") as m_mutate, \
+             patch("api.webhook._http_post") as m_post:
+            out = self.client.post("/api/internal/social/proposals/p2/retry", headers=AUTH, json={})
+        self.assertEqual(out.status_code, 409)
+        self.assertEqual(out.get_json()["error"], "no_candidates")
         m_post.assert_not_called()
+        m_mutate.assert_not_called()
+        self.assertNotIn("platform_attempts", self.item)
+        self.assertNotIn("audit_log", self.item)
 
     def test_double_retry_does_not_dispatch_twice(self):
         out1, _ = self._post([MagicMock(status_code=204)])
@@ -116,9 +123,22 @@ class TestRetryPerPlatform(unittest.TestCase):
         out1, _ = self._post([MagicMock(status_code=500)])
         self.assertEqual(out1.status_code, 502)
         self.assertEqual(self.item["platform_attempts"]["instagram"]["state"], "error")
+        self.assertIn("HTTP 500", self.item["platform_attempts"]["instagram"]["detail"])
+        self.assertTrue(self.item["last_outcomes"]["instagram"].startswith("errore:"))
+        self.assertEqual(self.item["audit_log"][-1]["action"], "retry_failed")
         out2, m_post2 = self._post([MagicMock(status_code=204)])
         self.assertEqual(out2.status_code, 200)
         m_post2.assert_called_once()
+
+    def test_retry_dispatch_failure_without_state_restore_reports_pending(self):
+        with self._no_kv(), \
+             patch.object(internal_api, "_get_proposal", side_effect=lambda *_a: self.item), \
+             patch.object(internal_api, "_mutate", side_effect=self._fake_mutate), \
+             patch.object(internal_api, "_restore_retry_state", return_value=False), \
+             patch("api.webhook._http_post", return_value=MagicMock(status_code=500)):
+            out = self.client.post("/api/internal/social/proposals/p2/retry", headers=AUTH, json={})
+        self.assertEqual(out.status_code, 502)
+        self.assertTrue(out.get_json()["error"].startswith("dispatch_failed_state_pending:500"))
 
     def test_retry_without_platform_metadata_uses_generic_platform(self):
         self.item = {"id": "p3", "status": "error"}
