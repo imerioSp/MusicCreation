@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -26,6 +27,7 @@ import {
 } from '@/lib/comments-model'
 import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
+import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 import { platformLabel } from '@/lib/platforms'
 
 type ConfirmAction = 'approve' | 'ignore' | 'spam'
@@ -51,14 +53,17 @@ async function jpost(url: string, body?: unknown) {
 }
 
 export default function CommentsPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlQuery = readSearchQuery(searchParams.toString())
   const [tab, setTab] = useState<CommentTab>('todo')
   const [platforms, setPlatforms] = useState<string[]>([])
   const [channel, setChannel] = useState('')
   const [category, setCategory] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [query, setQuery] = useState('')
-  const [appliedQuery, setAppliedQuery] = useState('')
+  const [query, setQuery] = useState(urlQuery)
+  const [appliedQuery, setAppliedQuery] = useState(urlQuery)
   const [items, setItems] = useState<any[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -96,6 +101,18 @@ export default function CommentsPage() {
     const timer = setTimeout(() => setToast(null), 5000)
     return () => clearTimeout(timer)
   }, [toast])
+
+  // Ricerca globale della topbar: l'URL (?q=…) resta la fonte della ricerca applicata,
+  // anche quando cambia da un link, dai pulsanti indietro/avanti o da «Azzera filtri».
+  useEffect(() => {
+    setQuery(urlQuery)
+    setAppliedQuery(urlQuery)
+  }, [urlQuery])
+
+  /** Allinea l'URL alla ricerca (q vuota = parametro rimosso). */
+  function updateUrlQuery(value: string) {
+    router.replace(withSearchQuery('comments', searchParams.toString(), value), { scroll: false })
+  }
 
   const load = useCallback(
     async (cursor?: string) => {
@@ -200,6 +217,7 @@ export default function CommentsPage() {
     setTo('')
     setQuery('')
     setAppliedQuery('')
+    updateUrlQuery('')
   }
 
   const detailView = selected ? (
@@ -355,7 +373,9 @@ export default function CommentsPage() {
               className="flex items-end gap-2 sm:col-span-2 lg:col-span-4"
               onSubmit={(event) => {
                 event.preventDefault()
-                setAppliedQuery(query.trim())
+                const value = query.trim()
+                setAppliedQuery(value)
+                updateUrlQuery(value)
               }}
             >
               <div className="min-w-0 flex-1">
@@ -378,13 +398,25 @@ export default function CommentsPage() {
           </div>
         </FilterBar>
 
+        {appliedQuery && (
+          <p aria-live="polite" className="sr-only">
+            {loading ? 'Ricerca in corso…' : `${items.length} risultati per «${appliedQuery}»${nextCursor ? ', altri disponibili' : ''}`}
+          </p>
+        )}
         {err && <ErrorBanner error={err} onRetry={() => load()} />}
         {loading && items.length === 0 && <SkeletonList rows={4} />}
         {!loading && !err && items.length === 0 && (
-          <EmptyState
-            title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
-            description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
-          />
+          appliedQuery ? (
+            <EmptyState
+              title="Nessun commento trovato"
+              description={`Nessun commento corrisponde a «${appliedQuery}». Prova un’altra parola o azzera i filtri.`}
+            />
+          ) : (
+            <EmptyState
+              title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
+              description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
+            />
+          )
         )}
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
@@ -20,6 +21,7 @@ import { humanError } from '@/lib/errors'
 import {
   PROPOSAL_BUCKETS,
   filterProposals,
+  mergeProposals,
   normalizeProposals,
   proposalAuditEvents,
   proposalBucketCounts,
@@ -28,6 +30,7 @@ import {
   type ProposalBucket,
   type ProposalSource,
 } from '@/lib/proposals-model'
+import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 
 type SourceTab = 'all' | ProposalSource
 
@@ -52,17 +55,55 @@ async function jpost(url: string, body?: unknown) {
   return fetch(url, init).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
 }
 
-type FetchSpec = { url: string; source: ProposalSource; typeLabel: string; ytType?: string }
+type FetchSpec = { key: string; path: string; params?: Record<string, string>; source: ProposalSource; typeLabel: string; ytType?: string }
+
+/** Dimensione pagina per sorgente: 200 come il default legacy del backend. */
+const PAGE_LIMIT = 200
+
+/** Sorgenti caricate per la tab attiva (una FetchSpec per endpoint). */
+function proposalSpecs(source: SourceTab): FetchSpec[] {
+  const specs: FetchSpec[] = []
+  if (source === 'all' || source === 'social') specs.push({ key: 'social', path: '/api/gui/social/proposals', source: 'social', typeLabel: 'Social' })
+  if (source === 'all' || source === 'youtube') {
+    for (const type of ['audit', 'schedule', 'playlist']) {
+      specs.push({ key: `youtube:${type}`, path: '/api/gui/youtube/proposals', params: { type }, source: 'youtube', typeLabel: `YouTube ${type}`, ytType: type })
+    }
+  }
+  if (source === 'all' || source === 'mail') specs.push({ key: 'mail', path: '/api/gui/mail/pending', source: 'mail', typeLabel: 'Mail' })
+  if (source === 'all' || source === 'music') specs.push({ key: 'music', path: '/api/gui/music/ideas', source: 'music', typeLabel: 'Musica' })
+  return specs
+}
+
+/**
+ * URL di una pagina: mantiene la query attiva e aggiunge cursore e limite per le
+ * sorgenti paginabili (la posta restituisce già tutto in un colpo).
+ */
+function specUrl(spec: FetchSpec, query: string, cursor?: string): string {
+  const params = new URLSearchParams(spec.params)
+  if (spec.key !== 'mail') {
+    params.set('limit', String(PAGE_LIMIT))
+    if (query) params.set('q', query)
+    if (cursor) params.set('cursor', cursor)
+  }
+  const qs = params.toString()
+  return qs ? `${spec.path}?${qs}` : spec.path
+}
 
 export default function ProposalsPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlQuery = readSearchQuery(searchParams.toString())
   const [source, setSource] = useState<SourceTab>('all')
   const [items, setItems] = useState<NormalizedProposal[]>([])
+  const [cursors, setCursors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [err, setErr] = useState('')
+  const [errFromMore, setErrFromMore] = useState(false)
   const [buckets, setBuckets] = useState<ProposalBucket[]>([])
   const [archiveOnly, setArchiveOnly] = useState(false)
-  const [query, setQuery] = useState('')
-  const [appliedQuery, setAppliedQuery] = useState('')
+  const [query, setQuery] = useState(urlQuery)
+  const [appliedQuery, setAppliedQuery] = useState(urlQuery)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
@@ -71,34 +112,89 @@ export default function ProposalsPage() {
   const load = useCallback(async () => {
     const token = nextToken(listToken.current)
     setLoading(true)
+    setLoadingMore(false)
+    // Niente dati della tab/ricerca precedente mentre arriva la nuova risposta.
+    setItems([])
+    setCursors({})
     setErr('')
-    const specs: FetchSpec[] = []
-    if (source === 'all' || source === 'social') specs.push({ url: '/api/gui/social/proposals', source: 'social', typeLabel: 'Social' })
-    if (source === 'all' || source === 'youtube') {
-      for (const type of ['audit', 'schedule', 'playlist']) {
-        specs.push({ url: `/api/gui/youtube/proposals?type=${type}`, source: 'youtube', typeLabel: `YouTube ${type}`, ytType: type })
-      }
-    }
-    if (source === 'all' || source === 'mail') specs.push({ url: '/api/gui/mail/pending', source: 'mail', typeLabel: 'Mail' })
-    if (source === 'all' || source === 'music') specs.push({ url: '/api/gui/music/ideas?limit=200', source: 'music', typeLabel: 'Musica' })
-
-    const results = await Promise.all(specs.map(async (spec) => ({ spec, json: await jget(spec.url) })))
+    setErrFromMore(false)
+    const specs = proposalSpecs(source)
+    const results = await Promise.all(specs.map(async (spec) => ({ spec, json: await jget(specUrl(spec, appliedQuery)) })))
     // Ignora il risultato se nel frattempo è partita una richiesta più recente (tab o filtri cambiati).
     if (!isCurrentToken(listToken.current, token)) return
     const collected: NormalizedProposal[] = []
     const errors: string[] = []
+    const next: Record<string, string> = {}
     for (const { spec, json } of results) {
-      if (json.ok) collected.push(...normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType }))
-      else errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
+      if (json.ok) {
+        collected.push(...normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType }))
+        const cursor = String(json.data?.next_cursor || '')
+        if (cursor) next[spec.key] = cursor
+      } else {
+        errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
+      }
     }
     setItems(sortProposals(collected))
+    setCursors(next)
     if (errors.length > 0) setErr(errors.join(' '))
     setLoading(false)
-  }, [source])
+  }, [source, appliedQuery])
+
+  const loadMore = useCallback(async () => {
+    const entries = Object.entries(cursors)
+    if (entries.length === 0 || loadingMore) return
+    const token = nextToken(listToken.current)
+    setLoadingMore(true)
+    setErr('')
+    setErrFromMore(false)
+    const specs = proposalSpecs(source)
+    const results = await Promise.all(
+      entries.map(async ([key, cursor]) => {
+        const spec = specs.find((entry) => entry.key === key)
+        return spec ? { spec, json: await jget(specUrl(spec, appliedQuery, cursor)) } : null
+      }),
+    )
+    if (!isCurrentToken(listToken.current, token)) return
+    const collected: NormalizedProposal[] = []
+    const errors: string[] = []
+    const next: Record<string, string> = {}
+    for (const result of results) {
+      if (!result) continue
+      const { spec, json } = result
+      if (json.ok) {
+        collected.push(...normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType }))
+        const cursor = String(json.data?.next_cursor || '')
+        if (cursor) next[spec.key] = cursor
+      } else {
+        // Tieni il cursore attuale: il bottone può ritentare la stessa pagina.
+        next[spec.key] = cursors[spec.key]
+        errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
+      }
+    }
+    setItems((previous) => sortProposals(mergeProposals(previous, collected)))
+    setCursors(next)
+    if (errors.length > 0) {
+      setErr(errors.join(' '))
+      setErrFromMore(true)
+    }
+    setLoadingMore(false)
+  }, [cursors, source, appliedQuery, loadingMore])
 
   useEffect(() => {
     void load()
   }, [load])
+
+  // Ricerca globale della topbar: l'URL (?q=…) resta la fonte della ricerca applicata,
+  // anche quando cambia da un link, dai pulsanti indietro/avanti o da «Azzera filtri».
+  useEffect(() => {
+    setQuery(urlQuery)
+    setAppliedQuery(urlQuery)
+  }, [urlQuery])
+
+  /** Allinea l'URL alla ricerca (q vuota = parametro rimosso). */
+  function updateUrlQuery(value: string) {
+    router.replace(withSearchQuery('proposals', searchParams.toString(), value), { scroll: false })
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -113,6 +209,7 @@ export default function ProposalsPage() {
   const selected = items.find((item) => item.key === selectedKey) || null
   const filtered = filterProposals(items, { buckets, query: appliedQuery, archiveOnly })
   const counts = useMemo(() => proposalBucketCounts(items, { archiveOnly, query: appliedQuery }), [items, archiveOnly, appliedQuery])
+  const hasMore = Object.keys(cursors).length > 0
 
   async function runAction(action: ProposalAction, platforms?: string[], actionNote?: string): Promise<SafeActionResult> {
     if (!selected) return { ok: false, error: 'not_found' }
@@ -209,6 +306,7 @@ export default function ProposalsPage() {
             setArchiveOnly(false)
             setQuery('')
             setAppliedQuery('')
+            updateUrlQuery('')
           }}
           resultCount={filtered.length}
           dirty={buckets.length > 0 || archiveOnly || Boolean(appliedQuery)}
@@ -220,7 +318,9 @@ export default function ProposalsPage() {
               className="flex min-w-0 flex-1 items-end gap-2"
               onSubmit={(event) => {
                 event.preventDefault()
-                setAppliedQuery(query.trim())
+                const value = query.trim()
+                setAppliedQuery(value)
+                updateUrlQuery(value)
               }}
             >
               <div className="min-w-0 flex-1">
@@ -246,10 +346,17 @@ export default function ProposalsPage() {
           </div>
         </FilterBar>
 
-        {err && <ErrorBanner error={err} onRetry={load} />}
+        {err && <ErrorBanner error={err} onRetry={() => (errFromMore ? void loadMore() : void load())} />}
         {loading && <SkeletonList rows={4} />}
         {!loading && !err && items.length === 0 && (
-          <EmptyState title="Nessuna proposta" description="Non ci sono proposte per questa sorgente." />
+          appliedQuery ? (
+            <EmptyState
+              title="Nessuna proposta trovata"
+              description={`Nessuna proposta corrisponde a «${appliedQuery}». Prova un’altra parola o azzera i filtri.`}
+            />
+          ) : (
+            <EmptyState title="Nessuna proposta" description="Non ci sono proposte per questa sorgente." />
+          )
         )}
         {!loading && items.length > 0 && filtered.length === 0 && (
           <EmptyState title="Nessun risultato" description={archiveOnly ? 'Nessuna proposta archiviata con questi filtri.' : 'Prova ad attivare Archivio o ad azzerare i filtri.'} />
@@ -275,6 +382,27 @@ export default function ProposalsPage() {
             />
           ))}
         </div>
+
+        <p aria-live="polite" className="sr-only">
+          {loadingMore
+            ? 'Caricamento altre proposte…'
+            : hasMore
+              ? `${items.length} proposte caricate, altre disponibili`
+              : items.length > 0
+                ? 'Tutte le proposte sono state caricate'
+                : ''}
+        </p>
+
+        {!loading && hasMore && (
+          <div className="mt-4">
+            <Button variant="secondary" className="w-full" loading={loadingMore} loadingLabel="Caricamento…" onClick={() => void loadMore()}>
+              Carica altri
+            </Button>
+          </div>
+        )}
+        {!loading && !loadingMore && !hasMore && items.length > 0 && (
+          <p className="mt-4 text-center text-xs text-mc-text-3">Fine lista.</p>
+        )}
       </div>
 
       <Drawer open={Boolean(selected)} onClose={() => setSelectedKey(null)} title={selected?.title || 'Dettaglio proposta'} side="right" widthClass="w-full max-w-xl">
