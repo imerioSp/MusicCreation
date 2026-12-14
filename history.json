@@ -1467,5 +1467,69 @@
     "evidence": "'Tchiki' di Aya Nakamura è rimasto stabile al 7º posto nella Spotify Daily Chart Francia tra il 9 e l'11 dicembre 2026 e tra i suoni più utilizzati su TikTok Europa.",
     "id": "1797123806_3",
     "status": "proposed"
+  },
+  {
+    "channel": "ItPhonk",
+    "priority": "MEDIA",
+    "title": "Il Posto Fisso Funk / Phonk",
+    "summary": "Traccia Brazilian Phonk / Italian Funk a 138 BPM che trasforma l'iconica frase cult di Checco Zalone 'Il posto fisso è sacro' in un banger aggressivo con campionamento vocale immediato nei primi 3 secondi.",
+    "prompt": "Brazilian Phonk, Italian Funk, 138 BPM, aggressive 808 sub bass, distorted cowbell leads, authentic Brazilian phonk drum bounce, unmistakable vocal drop at 0-3 seconds stating 'Il posto fisso... è sacro!', energetic drift phonk build-up, punchy snare rolls, crisp high-end, dark club sound",
+    "genre": "Brazilian Phonk / Funk",
+    "market": "Italia",
+    "trend_window": "2026-12-07..2026-12-14",
+    "platforms": [
+      "TikTok",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "Italia"
+    ],
+    "evidence": "Google Year in Search 2026 evidenzia Checco Zalone tra i termini in forte ascesa nelle ricerche italiane l'11 dicembre 2026, innescato da una nuova ondata di clip virali e suoni TikTok con le sue battute cult.",
+    "id": "1797209043_1",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project",
+    "priority": "MEDIA",
+    "title": "Chocolate Pringles",
+    "summary": "Brano Eurodance / Meme Dance a 145 BPM dedicato al trend TikTok dello snack ibrido 'Chocolate Pringles' (cioccolato fuso colato direttamente nel tubo di patatine), con hook esplosivo a 0-3 secondi.",
+    "prompt": "Eurodance, Meme Dance, 145 BPM, high-energy saw synth leads, driving 4x4 kick, bouncing electro bassline, instant comedic vocal chop screaming 'Chocolate Pringles!' within the first 3 seconds, massive sugar-rush drop, hyperpop sound effects, euphoric festival EDM chorus",
+    "genre": "Eurodance / Meme Dance",
+    "market": "USA / Europa",
+    "trend_window": "2026-12-07..2026-12-14",
+    "platforms": [
+      "TikTok",
+      "YouTube"
+    ],
+    "regions": [
+      "USA",
+      "Europa"
+    ],
+    "evidence": "Il trend food 'Chocolate Pringles' ha registrato un'impennata di upload e reaction virali su TikTok e YouTube Shorts tra il 7 e il 12 dicembre 2026 trainato da review e sfide ASMR.",
+    "id": "1797209043_2",
+    "status": "proposed"
+  },
+  {
+    "channel": "spim ai project (Traduzioni)",
+    "priority": "MEDIA",
+    "title": "YES (AI Multilingual Version: IT/CS/ES/EN/DE/FR)",
+    "summary": "Adattamento dance multilingua monolingua (priorità versioni dedicate IT e CS) della nuova hit virale 'YES' di mvrk e Quevedo, convertita in un format pop/dance ritmato per short-form e YouTube.",
+    "prompt": "Pop / Dance, Latin Urban Dance, 126 BPM, punchy four-on-the-floor beat with subtle dembow undertones, rhythmic synth pluck, vocal hook with repetitive dynamic chant 'YES YES YES', polished vocal localization, infectious club-ready groove",
+    "genre": "Pop / Dance",
+    "market": "Europa / Globale",
+    "trend_window": "2026-12-07..2026-12-14",
+    "platforms": [
+      "Apple Music",
+      "YouTube",
+      "Spotify"
+    ],
+    "regions": [
+      "Europa",
+      "Italia"
+    ],
+    "evidence": "La collaborazione 'YES' di mvrk e Quevedo, uscita l'11 dicembre 2026, è entrata direttamente ai vertici delle classifiche Apple Music ed è subito diventata trend di remix su YouTube e TikTok.",
+    "id": "1797209043_3",
+    "status": "proposed"
   }
 ]
