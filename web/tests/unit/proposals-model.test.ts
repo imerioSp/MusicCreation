@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterProposals,
   isArchived,
+  mergeProposals,
   normalizeProposal,
   normalizeProposals,
   proposalBucketCounts,
@@ -99,5 +100,19 @@ describe('proposte: normalizzazione e filtri', () => {
     expect(counts.applied).toBe(0)
     // Il chip attivo non azzera gli altri: il filtro per gruppo non entra nel conteggio.
     expect(proposalBucketCounts([social, youtube], { query: '' }).pending).toBe(1)
+  })
+
+  it('unisce le pagine successive senza duplicati, tenendo la versione più recente', () => {
+    const updated = normalizeProposal('social', {
+      id: 's1',
+      title: 'Honey Butter Chips',
+      status: 'approved',
+      channel: 'spim',
+      created_at: '2026-12-10T10:00:00Z',
+    })
+    const merged = mergeProposals([social, youtube], [social, updated])
+    expect(merged).toHaveLength(2)
+    expect(merged.find((item) => item.key === social.key)?.status).toBe('approved')
+    expect(merged.find((item) => item.key === youtube.key)?.status).toBe('applied_all')
   })
 })

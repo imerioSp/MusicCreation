@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -14,18 +15,24 @@ import { ReplyEditor } from '@/components/ui/ReplyEditor'
 import { Tabs } from '@/components/ui/Tabs'
 import { Timeline } from '@/components/ui/Timeline'
 import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
+import { ToneSelector } from '@/components/ui/ToneSelector'
 import {
   COMMENT_TABS,
+  COMMENT_TONES,
   buildCommentsQuery,
   commentAuditEvents,
   commentCan,
+  commentDraftBody,
   replyCounter,
   safeExternalUrl,
+  toneLabel,
   type CommentAction,
   type CommentTab,
+  type CommentTone,
 } from '@/lib/comments-model'
 import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@/lib/async-guard'
 import { humanError } from '@/lib/errors'
+import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 import { platformLabel } from '@/lib/platforms'
 
 type ConfirmAction = 'approve' | 'ignore' | 'spam'
@@ -51,14 +58,17 @@ async function jpost(url: string, body?: unknown) {
 }
 
 export default function CommentsPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlQuery = readSearchQuery(searchParams.toString())
   const [tab, setTab] = useState<CommentTab>('todo')
   const [platforms, setPlatforms] = useState<string[]>([])
   const [channel, setChannel] = useState('')
   const [category, setCategory] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [query, setQuery] = useState('')
-  const [appliedQuery, setAppliedQuery] = useState('')
+  const [query, setQuery] = useState(urlQuery)
+  const [appliedQuery, setAppliedQuery] = useState(urlQuery)
   const [items, setItems] = useState<any[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -68,6 +78,7 @@ export default function CommentsPage() {
   const [detail, setDetail] = useState<any>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [reply, setReply] = useState('')
+  const [tone, setTone] = useState<CommentTone>('auto')
   const [pendingAction, setPendingAction] = useState('')
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null)
   const [actionError, setActionError] = useState('')
@@ -96,6 +107,18 @@ export default function CommentsPage() {
     const timer = setTimeout(() => setToast(null), 5000)
     return () => clearTimeout(timer)
   }, [toast])
+
+  // Ricerca globale della topbar: l'URL (?q=…) resta la fonte della ricerca applicata,
+  // anche quando cambia da un link, dai pulsanti indietro/avanti o da «Azzera filtri».
+  useEffect(() => {
+    setQuery(urlQuery)
+    setAppliedQuery(urlQuery)
+  }, [urlQuery])
+
+  /** Allinea l'URL alla ricerca (q vuota = parametro rimosso). */
+  function updateUrlQuery(value: string) {
+    router.replace(withSearchQuery('comments', searchParams.toString(), value), { scroll: false })
+  }
 
   const load = useCallback(
     async (cursor?: string) => {
@@ -139,17 +162,20 @@ export default function CommentsPage() {
     if (!selectedId) {
       setDetail(null)
       setReply('')
+      setTone('auto')
       return
     }
     // Svuota subito la bozza: niente testo del commento precedente sul nuovo id.
     setReply('')
+    setTone('auto')
     void loadDetail(selectedId)
   }, [selectedId, loadDetail])
 
   useEffect(() => {
     if (!detail?.id || !isSameSelection(detail.id, selectedId)) return
     setReply(String(detail.reply_text || ''))
-  }, [detail?.id, detail?.reply_text, selectedId])
+    setTone((detail.tone as CommentTone) || 'auto')
+  }, [detail?.id, detail?.reply_text, detail?.tone, selectedId])
 
   const selected = items.find((item) => String(item.id) === String(selectedId)) || detail
   const externalUrl = selected ? safeExternalUrl(selected.url) : null
@@ -170,17 +196,23 @@ export default function CommentsPage() {
     setPendingAction(action)
     setActionError('')
     let result: any = { ok: true }
-    // Approvare invia il testo già salvato: se l'editor è cambiato, salvo prima la bozza.
-    if (action === 'approve' && reply.trim() !== String(detail?.reply_text || '').trim()) {
-      result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/draft`, { reply_text: reply.trim() })
+    // Approvare invia il testo già salvato: se editor o tono sono cambiati, salvo prima la bozza.
+    const toneChanged = tone !== String(detail?.tone || 'auto')
+    if (action === 'approve' && (reply.trim() !== String(detail?.reply_text || '').trim() || toneChanged)) {
+      result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/draft`, commentDraftBody(reply, tone))
     }
     if (result.ok) {
-      const body = action === 'draft' ? { reply_text: reply.trim() } : undefined
+      const body = action === 'draft' ? commentDraftBody(reply, tone) : undefined
       result = await jpost(`/api/gui/comments/${encodeURIComponent(targetId)}/${action}`, body)
     }
     setPendingAction('')
     if (result.ok) {
-      setToast({ tone: 'success', message: result.data?.already ? 'Azione già eseguita.' : SUCCESS_MESSAGE[action] })
+      const message = result.data?.already
+        ? 'Azione già eseguita.'
+        : action === 'draft'
+          ? `Bozza salvata · tono ${toneLabel(result.data?.tone || tone)}.`
+          : SUCCESS_MESSAGE[action]
+      setToast({ tone: 'success', message })
       setConfirmAction(null)
       await load()
       // Ricarica il dettaglio solo se l'utente è ancora su quel commento.
@@ -200,6 +232,7 @@ export default function CommentsPage() {
     setTo('')
     setQuery('')
     setAppliedQuery('')
+    updateUrlQuery('')
   }
 
   const detailView = selected ? (
@@ -241,6 +274,15 @@ export default function CommentsPage() {
           <p className="text-sm text-mc-text-2">{selected.reason_it}</p>
         </section>
       )}
+
+      <ToneSelector
+        options={COMMENT_TONES}
+        value={tone}
+        onChange={(id) => setTone(id as CommentTone)}
+        legend="Tono della risposta"
+        name="comment-tone"
+        disabled={Boolean(pendingAction)}
+      />
 
       <ReplyEditor
         value={reply}
@@ -355,7 +397,9 @@ export default function CommentsPage() {
               className="flex items-end gap-2 sm:col-span-2 lg:col-span-4"
               onSubmit={(event) => {
                 event.preventDefault()
-                setAppliedQuery(query.trim())
+                const value = query.trim()
+                setAppliedQuery(value)
+                updateUrlQuery(value)
               }}
             >
               <div className="min-w-0 flex-1">
@@ -378,13 +422,25 @@ export default function CommentsPage() {
           </div>
         </FilterBar>
 
+        {appliedQuery && (
+          <p aria-live="polite" className="sr-only">
+            {loading ? 'Ricerca in corso…' : `${items.length} risultati per «${appliedQuery}»${nextCursor ? ', altri disponibili' : ''}`}
+          </p>
+        )}
         {err && <ErrorBanner error={err} onRetry={() => load()} />}
         {loading && items.length === 0 && <SkeletonList rows={4} />}
         {!loading && !err && items.length === 0 && (
-          <EmptyState
-            title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
-            description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
-          />
+          appliedQuery ? (
+            <EmptyState
+              title="Nessun commento trovato"
+              description={`Nessun commento corrisponde a «${appliedQuery}». Prova un’altra parola o azzera i filtri.`}
+            />
+          ) : (
+            <EmptyState
+              title={tab === 'todo' ? 'Nessun commento da gestire' : 'Nessun commento in questa coda'}
+              description={tab === 'todo' ? 'La inbox è vuota. 🎉' : 'Cambia tab o azzera i filtri.'}
+            />
+          )
         )}
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

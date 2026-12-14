@@ -146,6 +146,14 @@ describe('Filtri e tab', () => {
     expect(markup).toContain('checked=""')
   })
 
+  it('ToneSelector disabilitato blocca i radio durante il salvataggio', () => {
+    const markup = html(
+      <ToneSelector options={[{ id: 'auto', label: 'Automatico' }]} value="auto" onChange={noop} disabled />,
+    )
+    expect(markup).toContain('<fieldset')
+    expect(markup).toContain('disabled=""')
+  })
+
   it('ReplyEditor associa label e contatore, con azioni e limite', () => {
     const markup = html(
       <ReplyEditor value="Grazie!" onChange={noop} onSaveDraft={noop} onApprove={noop} onIgnore={noop} onSpam={noop} platform="YouTube" />,
