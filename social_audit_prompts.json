@@ -1,69 +1,73 @@
 {
-  "version": 3,
-  "last_updated": "2026-12-07 02:18 UTC",
+  "version": 4,
+  "last_updated": "2026-12-14 09:23 UTC",
   "guidelines": {
     "itphonk": {
       "tiktok": [
-        "Apri con hook <=90 char su meme Phonk/Funk virale e titolo breve, es. Huss Huss Huss Funk.",
-        "Collega l'use-case esatto: gym edit, car edit o clip gaming ad alta intensita.",
-        "Inserisci micro-CTA per salvataggi o commenti sul prossimo meme/sample da campionare.",
-        "Scegli 3-5 hashtag ultra-specifici: #italianphonk #brazilianfunk #phonkitaly.",
-        "Mantieni titoli brevi, riconoscibili e coerenti col genere Phonk/Funk."
+        "Apri con hook <=90 char: esclamazione italiana breve tipo Eh La Madonna + Funk/Phonk.",
+        "Collega subito a gym edit, car edit o gaming intenso e cita energia del drop.",
+        "Usa titoli puliti e non ripetitivi, es. Delicatissimo Funk / Phonk, evita doppioni vuoti.",
+        "Chiudi con micro-CTA: salva per il gym o commenta il prossimo meme da campionare.",
+        "Aggiungi 3-5 hashtag verticali: #italianphonk #brazilianfunk #phonkitaly."
       ],
       "instagram": [
-        "Prima riga <90 char con keyword meme cult italiano, sound energico e genere Phonk/Funk.",
-        "Chiudi con DM-Share CTA mirata a gym/car: 'Invia questo Reel a chi fa PR di panca'.",
-        "Aggiungi invito chiaro a usare l'audio trend o salvare la traccia.",
-        "In coda usa 3-5 hashtag verticali: #italianphonk #brazilianfunk #phonkitaly.",
-        "Mantieni copy coerente col meme Phonk e community gym/car ad alta energia."
+        "Prima riga <90 char con esclamazione cult italiana e genere Funk/Phonk, es. L'Accendiamo?.",
+        "Mostra use-case gym/car nei primi secondi e sound energico riconoscibile.",
+        "CTA DM mirata: Invia a chi fa PR di panca e invito a salvare o usare l'audio.",
+        "Titoli brevi e coerenti, evita ripetizioni tipo Stacca Stacca Funk / Phonk.",
+        "In coda 3-5 hashtag verticali: #italianphonk #brazilianfunk #phonkitaly."
       ]
     },
     "spim": {
       "tiktok": [
-        "Nei primi 90 char metti meme food/dance virale e genere Eurodance/Techno Remix.",
-        "Usa titoli brevi e diretti in italiano, es. Crumbl Cookie o Chicken Potato Song.",
-        "Per multilingua privilegia AI Multilingual compatta IT/CS/ES/EN/DE/F con adattamento dance.",
-        "Copy ironico con domanda secca che stimola dibattito nei commenti sul meme.",
-        "Inserisci 3-5 hashtag di nicchia su food viral e dance, es. #eurodance #technoremix."
+        "Nei primi 90 char unisci meme food breve e genere, es. Crumbl Cookie Eurodance 150 BPM.",
+        "Angolo gym rave o matrimonio virale: collega il meme a un contesto dance immediato.",
+        "Titolo corto e pulito in italiano, evita suffissi lunghi multilingua nel hook.",
+        "Copy ironico con domanda secca per accendere dibattito e commenti sul meme.",
+        "Usa 3-5 hashtag di nicchia food/dance: #eurodance #technoremix #gymrave."
       ],
       "instagram": [
-        "Hook <90 char sull'assurdita del concept meme o remix dance virale approvato.",
-        "Corpo di 2 righe con keyword SEO: musica remix, trend virali, sound dance.",
-        "CTA doppia: invia il reel nei DM a un amico ossessionato dal trend e ascolta in bio.",
-        "In fondo usa 3-5 hashtag puliti su genere e concept, tipo #eurodance #technoremix.",
-        "Mantieni titoli meme food/dance riconoscibili e coerenti col concept del brano."
+        "Hook <90 char su meme food/dance assurdo, es. Candy Salad o Tanghulu + remix.",
+        "Corpo 2 righe SEO: musica remix, trend virali, sound dance e BPM se rilevante.",
+        "CTA doppia: invia nei DM a un amico ossessionato dal trend e ascolta in bio.",
+        "Titoli riconoscibili e coerenti col concept, evita nomi generici poco memorabili.",
+        "In fondo 3-5 hashtag puliti su genere e concept: #eurodance #technoremix."
       ]
     }
   },
   "previous_snapshot": {
-    "version": 2,
+    "version": 3,
     "guidelines": {
       "itphonk": {
         "tiktok": [
-          "Hook nei primi 90 char con titolo meme virale italiano ('Ma E Del Mestiere', 'Saluta Antonio') + genere Italian Phonk / Brazilian Funk.",
-          "Associa sempre l'use-case esatto per la nicchia: gym edit, car edit o clip gaming ad alta intensita.",
-          "Inserisci micro-CTA diretta per salvataggi o commenti chiedendo quale meme/sample campionare nel prossimo brano.",
-          "Usa 3-5 hashtag ultra-specifici (#italianphonk, #brazilianfunk, #phonkitaly) evitando tag generici come #fyp o #viral."
+          "Apri con hook <=90 char su meme Phonk/Funk virale e titolo breve, es. Huss Huss Huss Funk.",
+          "Collega l'use-case esatto: gym edit, car edit o clip gaming ad alta intensita.",
+          "Inserisci micro-CTA per salvataggi o commenti sul prossimo meme/sample da campionare.",
+          "Scegli 3-5 hashtag ultra-specifici: #italianphonk #brazilianfunk #phonkitaly.",
+          "Mantieni titoli brevi, riconoscibili e coerenti col genere Phonk/Funk."
         ],
         "instagram": [
-          "Prima riga <90 caratteri con keyword ricercabili sul meme cult italiano campionato e sound energico.",
-          "Chiudi con DM-Share CTA ad alta conversione mirata a community gym/car ('Invia questo Reel a chi fa PR di panca').",
-          "Aggiungi invito chiaro all'audio trend per riutilizzarlo nei propri video o salvare la traccia.",
-          "Usa esattamente 3-5 hashtag verticali in coda escludendo tassativamente #reels, #explorepage e #instagood."
+          "Prima riga <90 char con keyword meme cult italiano, sound energico e genere Phonk/Funk.",
+          "Chiudi con DM-Share CTA mirata a gym/car: 'Invia questo Reel a chi fa PR di panca'.",
+          "Aggiungi invito chiaro a usare l'audio trend o salvare la traccia.",
+          "In coda usa 3-5 hashtag verticali: #italianphonk #brazilianfunk #phonkitaly.",
+          "Mantieni copy coerente col meme Phonk e community gym/car ad alta energia."
         ]
       },
       "spim": {
         "tiktok": [
-          "Includi nei primi 90 char titolo meme/food trend virale (es. Buldak, Crumbl Cookie) e genere preciso (Eurodance / Techno Remix).",
-          "Evita traduzioni ceche e multilingue complesse nei titoli; privilegia adattamenti dance diretti in italiano.",
-          "Usa copy ironico e domanda secca orientata al dibattito nei commenti per stimolare la discussione sul meme.",
-          "Inserisci da 3 a 5 hashtag di nicchia focalizzati su food viral trend e meme dance (es. #eurodance, #technoremix)."
+          "Nei primi 90 char metti meme food/dance virale e genere Eurodance/Techno Remix.",
+          "Usa titoli brevi e diretti in italiano, es. Crumbl Cookie o Chicken Potato Song.",
+          "Per multilingua privilegia AI Multilingual compatta IT/CS/ES/EN/DE/F con adattamento dance.",
+          "Copy ironico con domanda secca che stimola dibattito nei commenti sul meme.",
+          "Inserisci 3-5 hashtag di nicchia su food viral e dance, es. #eurodance #technoremix."
         ],
         "instagram": [
-          "Hook rapido <90 char focalizzato sull'assurdita del concept meme o remix dance virale approvato.",
-          "Corpo di 2 righe con parole chiave SEO organiche legate a musica remix, trend virali e sound dance.",
-          "CTA doppia: invia il reel nei DM a un amico ossessionato dal trend e ascolta il brano completo al link in bio.",
-          "Aggiungi in fondo 3-5 hashtag puliti sul genere e concept (niente tag spam o generici)."
+          "Hook <90 char sull'assurdita del concept meme o remix dance virale approvato.",
+          "Corpo di 2 righe con keyword SEO: musica remix, trend virali, sound dance.",
+          "CTA doppia: invia il reel nei DM a un amico ossessionato dal trend e ascolta in bio.",
+          "In fondo usa 3-5 hashtag puliti su genere e concept, tipo #eurodance #technoremix.",
+          "Mantieni titoli meme food/dance riconoscibili e coerenti col concept del brano."
         ]
       }
     }
