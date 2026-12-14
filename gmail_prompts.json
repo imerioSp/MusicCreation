@@ -1,18 +1,18 @@
 {
-  "version": 8,
-  "last_updated": "2026-12-07 01:58 UTC",
+  "version": 9,
+  "last_updated": "2026-12-14 09:03 UTC",
   "digest_guidelines": [
-    "Metti in cima avvisi critici: deploy falliti, disconnessioni social, sicurezza, scadenze.",
-    "Per email importanti: 2-3 righe con importi, date, errori e link Gmail <a href>.",
-    "Raggruppa offerte di lavoro e newsletter promo in righe compatte; mantieni alert LinkedIn pertinenti.",
-    "Evidenzia curatori approvati/inviati con artista, playlist, contatto e link Gmail <a href>.",
-    "Priorità a curatori approvati e brand mantenuti; declassa curatori cestinati e promo non operative.",
-    "Non riproporre email cestinate; segnala servizi essenziali senza proporre unsubscribe."
+    "In cima: deploy falliti, sicurezza, disconnessioni, scadenze; 2-3 righe con importi/date/errori e link Gmail <a href>.",
+    "Evidenzia curatori approvati/inviati con artista, playlist, contatto e link Gmail <a href>; priorità a quelli in lista.",
+    "Non riproporre curatori cestinati o playlist generiche simili; verifica playlist e contatto, non solo nome curatore.",
+    "Raggruppa offerte lavoro LinkedIn pertinenti e newsletter promo in righe compatte; declassa promo non operative.",
+    "Per NEXTO, Neon Collective, Techno Addict Global: valuta singola playlist/contatto, esiti contrastanti approvati/cestinati.",
+    "Segnala servizi essenziali/transazionali senza proporre unsubscribe; mantieni brand graditi in evidenza."
   ],
   "billing_guidelines": [
     "Confronta prezzi in Euro per IT/EU; evidenzia differenze web diretto vs store mobile.",
     "Inserisci link HTML <a href> verificati a pagine prezzi/alternative ufficiali.",
-    "Segnala costi nascosti, abbonamenti e condizioni con link <a href> diretti.",
+    "Segnala costi nascosti, abbonamenti, rinnovi e condizioni con link <a href> diretti.",
     "Non proporre unsubscribe per servizi transazionali/essenziali; mantieni brand graditi."
   ],
   "curator_guidelines": {
@@ -22,65 +22,70 @@
       "Ryan Park",
       "Akuma Records",
       "SXLVXRMANE",
-      "Brazilian Funk",
-      "Drift Phonk"
+      "Lithuanian Phonk",
+      "Melovrant"
     ],
     "spim": [
       "Kaur Piirsalu",
       "Felicity Records",
       "Spooky Mysterious Stranger",
-      "Bella P."
+      "Bella P.",
+      "TuneUp",
+      "MERCILESS",
+      "GAR"
     ]
   },
   "unsubscribe_guidelines": [
-    "Proponi unsubscribe per servizi promozionali non operativi già cestinati, non per brand/categorie mantenute.",
-    "Non proporre AI/SaaS, loyalty, retail, viaggi, mobilità, eventi, recruiting o sci se simili ai mantenuti.",
-    "Proponi unsubscribe per fintech/mutui/assicurazioni/utility solo se promo non transazionali e non mantenute.",
-    "Proponi unsubscribe per newsletter fuori genere, sondaggi e promo Black Friday/Cyber Week non di brand graditi.",
-    "Non proporre mai unsubscribe per servizi transazionali/essenziali: DistroKid, GitHub, Vercel, banche, tracking ordini.",
+    "Proponi unsubscribe per promo generiche non operative: eventi/teatro, ospitalità, mostre, ristoranti non graditi.",
+    "Proponi unsubscribe per fintech/mutui/assicurazioni/utility promo non transazionali: Segugio, MutuiOnline, SOStariffe, Octopus.",
+    "Proponi unsubscribe per loyalty/viaggi/retail generici non graditi: Flying Blue, RIU, Etsy Sellers, Vogue, Deliveroo, Spreadshirt.",
+    "Proponi unsubscribe per newsletter fuori genere o SaaS marketing: K-pop Radar, Zernio, Pinterest, Google Play promo carte regalo.",
+    "Non proporre mai unsubscribe per transazionali/essenziali: DistroKid, GitHub, Vercel, banche, ordini, fatture Saal Digital.",
     "Mantieni brand graditi: Colmar, Amazon, LinkedIn, Buffer, TikTok, AI Song Contest, Enilive, QC Spa, Pescaria, Caffitaly.",
-    "Mantieni anche: Milano Sample Sale, SkiArea, Electrip, TechCompenso, ScraperAPI, Notion, Virgin Active, Google AI Studio."
+    "Mantieni anche: Milano Sample Sale, SkiArea, Electrip, TechCompenso, ScraperAPI, Notion, Virgin Active, Google AI Studio, Hamericas."
   ],
   "previous_snapshot": {
-    "version": 7,
-    "last_updated": "2026-12-02 22:28 UTC",
+    "version": 8,
+    "last_updated": "2026-12-07 01:58 UTC",
     "digest_guidelines": [
       "Metti in cima avvisi critici: deploy falliti, disconnessioni social, sicurezza, scadenze.",
       "Per email importanti: 2-3 righe con importi, date, errori e link Gmail <a href>.",
-      "Raggruppa offerte di lavoro e newsletter promo in righe compatte.",
-      "Evidenzia curatori approvati (ItPhonk/spim) con artista, playlist, contatto e link Gmail <a href>.",
-      "Priorità a curatori già approvati/inviati e a brand mantenuti dall'utente."
+      "Raggruppa offerte di lavoro e newsletter promo in righe compatte; mantieni alert LinkedIn pertinenti.",
+      "Evidenzia curatori approvati/inviati con artista, playlist, contatto e link Gmail <a href>.",
+      "Priorità a curatori approvati e brand mantenuti; declassa curatori cestinati e promo non operative.",
+      "Non riproporre email cestinate; segnala servizi essenziali senza proporre unsubscribe."
     ],
     "billing_guidelines": [
       "Confronta prezzi in Euro per IT/EU; evidenzia differenze web diretto vs store mobile.",
       "Inserisci link HTML <a href> verificati a pagine prezzi/alternative ufficiali.",
-      "Segnala costi nascosti, abbonamenti e condizioni con link <a href> diretti."
+      "Segnala costi nascosti, abbonamenti e condizioni con link <a href> diretti.",
+      "Non proporre unsubscribe per servizi transazionali/essenziali; mantieni brand graditi."
     ],
     "curator_guidelines": {
       "itphonk": [
         "ORAYTONES",
         "Victor Bendo Selections",
         "Ryan Park",
-        "Twisco Phonk",
-        "LD Music",
-        "ONLY STOP AT FAILURE",
-        "stateofbass"
+        "Akuma Records",
+        "SXLVXRMANE",
+        "Brazilian Funk",
+        "Drift Phonk"
       ],
       "spim": [
-        "Techno Addict Global",
-        "Timothy Tunes",
         "Kaur Piirsalu",
-        "Felicity Records"
+        "Felicity Records",
+        "Spooky Mysterious Stranger",
+        "Bella P."
       ]
     },
     "unsubscribe_guidelines": [
-      "Proponi unsubscribe per viaggi, hotel, autonoleggi, sci, retail, fedeltà, mobilità (Bolt) e promo Black Friday/Cyber Monday.",
-      "Includi piattaforme promo musicali (LISTN, Nova Wave, One Submit, SongTools) e sondaggi fintech non operativi.",
-      "Rimuovi eventi marketing (Cloudflare), badge engagement (DEV), AI newsletter non operative e ChatGPT promo.",
-      "Proponi unsubscribe per recruitment generico non richiesto; mantieni alert LinkedIn pertinenti e Premium.",
-      "Non proporre mai servizi transazionali/essenziali (DistroKid, GitHub, Vercel, banche, tracking ordini).",
-      "Non disiscrivere brand mantenuti: Colmar, Amazon, LinkedIn, Buffer, TikTok, AI Song Contest, Enilive, QC Spa, Pescaria, Caffitaly.",
-      "Evita promo non operative di streaming (Mediaset Infinity), fintech (Satispay/MutuiOnline), eventi e retail benessere."
+      "Proponi unsubscribe per servizi promozionali non operativi già cestinati, non per brand/categorie mantenute.",
+      "Non proporre AI/SaaS, loyalty, retail, viaggi, mobilità, eventi, recruiting o sci se simili ai mantenuti.",
+      "Proponi unsubscribe per fintech/mutui/assicurazioni/utility solo se promo non transazionali e non mantenute.",
+      "Proponi unsubscribe per newsletter fuori genere, sondaggi e promo Black Friday/Cyber Week non di brand graditi.",
+      "Non proporre mai unsubscribe per servizi transazionali/essenziali: DistroKid, GitHub, Vercel, banche, tracking ordini.",
+      "Mantieni brand graditi: Colmar, Amazon, LinkedIn, Buffer, TikTok, AI Song Contest, Enilive, QC Spa, Pescaria, Caffitaly.",
+      "Mantieni anche: Milano Sample Sale, SkiArea, Electrip, TechCompenso, ScraperAPI, Notion, Virgin Active, Google AI Studio."
     ]
   }
 }
