@@ -4,7 +4,7 @@ export function humanError(error?: string | null): { message: string; detail?: s
   if (!raw) return { message: 'Azione non riuscita. Riprova.' }
   const code = raw.split(':')[0].trim().toLowerCase()
   const result = (message: string) => ({ message, detail: raw })
-  if (code === 'unauthorized' || code === 'http_401') return result('Sessione scaduta: ricarica la pagina e accedi di nuovo.')
+  if (code === 'unauthorized' || code === 'http_401') return result('Sessione scaduta: accedi di nuovo per continuare.')
   if (code === 'upstream_timeout' || code === 'timeout') return result('Il servizio ha impiegato troppo tempo. Riprova.')
   if (code === 'upstream_unreachable' || code === 'upstream_error' || code === 'http_502') return result('Il servizio non ha risposto. Riprova tra poco.')
   if (code === 'not_found' || code === 'http_404') return result('Elemento non trovato: forse è già stato gestito.')

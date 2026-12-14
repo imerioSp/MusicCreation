@@ -44,13 +44,23 @@ export function platformOutcomes(item: any): PlatformOutcome[] {
   })
 }
 
-export type OutcomeSummary = { total: number; done: number; failed: number; partial: boolean; label: string }
+export type OutcomeSummary = { total: number; done: number; failed: number; partial: boolean; label: string; tone: 'ok' | 'error' | 'pending' | 'neutral' }
 
-/** Riepilogo tipo "Parziale (2 di 3)". */
+/** Riepilogo leggibile: "Parziale (2 di 3)", "Completata (3 di 3)", "Fallita (0 di 3)". */
 export function outcomeSummary(outcomes: PlatformOutcome[]): OutcomeSummary {
   const total = outcomes.length
   const done = outcomes.filter((o) => o.state === 'ok').length
   const failed = outcomes.filter((o) => o.state === 'error').length
   const partial = total > 0 && done > 0 && done < total
-  return { total, done, failed, partial, label: partial ? `Parziale (${done} di ${total})` : '' }
+  if (total === 0) return { total, done, failed, partial: false, label: '', tone: 'neutral' }
+  if (done === total) return { total, done, failed, partial: false, label: `Completata (${done} di ${total})`, tone: 'ok' }
+  if (failed === total) return { total, done, failed, partial: false, label: `Fallita (0 di ${total})`, tone: 'error' }
+  if (partial) return { total, done, failed, partial, label: `Parziale (${done} di ${total})`, tone: 'pending' }
+  if (failed > 0) return { total, done, failed, partial: false, label: `Errore (${done} di ${total})`, tone: 'error' }
+  return { total, done, failed, partial: false, label: `In attesa (0 di ${total})`, tone: 'neutral' }
+}
+
+/** Piattaforme da reinviare: solo quelle in errore, mai quelle già riuscite. */
+export function retryPlatforms(outcomes: PlatformOutcome[]): string[] {
+  return outcomes.filter((o) => o.state === 'error').map((o) => o.platform)
 }

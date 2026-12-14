@@ -1,6 +1,6 @@
 'use client'
 import { proposalActions, type ProposalKind } from '@/lib/actions'
-import { platformOutcomes } from '@/lib/platforms'
+import { platformOutcomes, retryPlatforms } from '@/lib/platforms'
 import { itemPreview, itemTitle } from '@/lib/preview'
 import { PlatformStatusList } from './PlatformStatusList'
 import { SafeAction, type SafeActionResult } from './SafeAction'
@@ -82,7 +82,8 @@ type ActionBarProps = {
 export function ActionBar({ item, kind, onRun, onDone, note }: ActionBarProps) {
   const actions = proposalActions(item?.status, kind)
   if (actions.length === 0) return <p className="text-xs text-slate-400">Nessuna azione disponibile per questo stato.</p>
-  const failedPlatforms = platformOutcomes(item).filter((o) => o.state === 'error').map((o) => o.platform)
+  const outcomes = platformOutcomes(item)
+  const failedPlatforms = retryPlatforms(outcomes)
   return (
     <div className="flex flex-wrap items-center gap-2">
       {actions.map((a) => {
@@ -109,6 +110,14 @@ export function ActionBar({ item, kind, onRun, onDone, note }: ActionBarProps) {
           )
         }
         if (a.id === 'retry') {
+          if (outcomes.length > 0 && failedPlatforms.length === 0) {
+            return (
+              <button key={a.id} type="button" className="btn-secondary" disabled title="Tutte le piattaforme sono già riuscite.">
+                {a.label}
+                <span className="sr-only">: tutte le piattaforme sono già riuscite.</span>
+              </button>
+            )
+          }
           return (
             <SafeAction
               key={a.id}
