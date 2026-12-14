@@ -46,7 +46,7 @@ def _norm_key(text: str) -> str:
 
 
 def _short_id(raw: str) -> str:
-    return "ds" + hashlib.sha1(raw.encode("utf-8", errors="ignore")).hexdigest()[:10]
+    return "ds" + hashlib.sha1(raw.encode("utf-8", errors="ignore"), usedforsecurity=False).hexdigest()[:10]
 
 
 def _detect_artist(folder_name: str, file_name: str = "", extra_text: str = "") -> str:

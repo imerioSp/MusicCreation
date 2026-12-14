@@ -44,6 +44,19 @@ class TestTrendSources7Days(unittest.TestCase):
         self.assertEqual(items[0]["title"], "Nuovo meme virale su TikTok Italia")
         self.assertEqual(items[0]["date"], "2026-11-29")
 
+    def test_parse_rss_rejects_entity_expansion(self):
+        bomb = """<?xml version="1.0"?>
+        <!DOCTYPE rss [<!ENTITY boom "boom">]>
+        <rss version="2.0"><channel><item><title>&boom;</title></item></channel></rss>"""
+        self.assertEqual(
+            ts.parse_rss_items_last_n_days(bomb, platform="TikTok", region="Italia", country_label="IT"),
+            [],
+        )
+        self.assertEqual(
+            ts.parse_google_trends_rising_7d(bomb, region="Italia", country_label="IT"),
+            [],
+        )
+
     def test_parse_apple_music_and_format_dossier_covers_all_platforms_and_regions(self):
         apple_payload = {
             "feed": {
