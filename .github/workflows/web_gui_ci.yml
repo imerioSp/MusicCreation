@@ -42,7 +42,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://user:pass@localhost:5432/musiccreation?schema=public
       GUI_SESSION_SECRET: test-session-secret-test-session-secret
-      GUI_ADMIN_PASSWORD_HASH: $2a$10$7EqJtq98hPqEX7fNZaFWoOa6r8Yv6dF1Y8lF1m3Qnq0eYw7nq7W2a
+      GUI_ADMIN_PASSWORD_HASH: $2a$10$in7bq6Cf6Z7faQnaaMEK7u.FagfJT2gAxpVuAtmfyLjGbN/ehnkqu
+      E2E_ADMIN_PASSWORD: e2e-password
       BOT_API_BASE_URL: https://example.invalid
       INTERNAL_API_SECRET: test-internal-secret
     steps:
