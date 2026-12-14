@@ -133,8 +133,13 @@ export default function ProposalsPage() {
         const cursor = String(json.data?.next_cursor || '')
         if (cursor) next[spec.key] = cursor
       } else {
+        if (isUnauthorized(json.error)) {
+          // Sessione scaduta: un solo avviso, senza accumulare errori dei bucket successivi.
+          notifySessionExpired()
+          setLoading(false)
+          return
+        }
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
-        if (isUnauthorized(json.error)) notifySessionExpired()
       }
     }
     setItems(sortProposals(collected))
@@ -169,10 +174,14 @@ export default function ProposalsPage() {
         const cursor = String(json.data?.next_cursor || '')
         if (cursor) next[spec.key] = cursor
       } else {
+        if (isUnauthorized(json.error)) {
+          notifySessionExpired()
+          setLoadingMore(false)
+          return
+        }
         // Tieni il cursore attuale: il bottone può ritentare la stessa pagina.
         next[spec.key] = cursors[spec.key]
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
-        if (isUnauthorized(json.error)) notifySessionExpired()
       }
     }
     setItems((previous) => sortProposals(mergeProposals(previous, collected)))

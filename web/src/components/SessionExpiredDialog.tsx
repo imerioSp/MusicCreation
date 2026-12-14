@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Modal } from './ui/Modal'
 
 type SessionExpiredDialogProps = {
@@ -21,6 +21,15 @@ export function SessionExpiredDialog({ open, onClose, onLoggedIn }: SessionExpir
   const passwordRef = useRef<HTMLInputElement | null>(null)
   const formId = useId()
   const descriptionId = useId()
+
+  // Alla chiusura non resta né la password né l'errore: riaprendo si riparte puliti.
+  useEffect(() => {
+    if (!open) {
+      setPassword('')
+      setError('')
+      setLoading(false)
+    }
+  }, [open])
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
