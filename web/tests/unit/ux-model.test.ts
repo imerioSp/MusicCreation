@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { outcomeSummary, platformOutcomes } from '@/lib/platforms'
+import { outcomeSummary, platformOutcomes, retryPlatforms } from '@/lib/platforms'
 import { proposalActions } from '@/lib/actions'
-import { statusInfo } from '@/lib/status'
+import { proposalSteps, statusInfo } from '@/lib/status'
 
 describe('mappa stati', () => {
   it('traduce gli stati tecnici in etichette utente', () => {
@@ -43,6 +43,70 @@ describe('esito per piattaforma', () => {
 
   it('restituisce lista vuota se la proposta non ha piattaforme', () => {
     expect(platformOutcomes({})).toEqual([])
+  })
+
+  it('riepiloga tutte OK, tutte KO e caso misto', () => {
+    const allOk = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram'],
+      last_outcomes: { tiktok: 'OK', instagram: 'OK' },
+    })
+    expect(outcomeSummary(allOk)).toMatchObject({ done: 2, failed: 0, partial: false, label: 'Completata (2 di 2)', tone: 'ok' })
+
+    const allKo = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram'],
+      last_outcomes: { tiktok: 'errore: token', instagram: 'errore: timeout' },
+    })
+    expect(outcomeSummary(allKo)).toMatchObject({ done: 0, failed: 2, partial: false, label: 'Fallita (0 di 2)', tone: 'error' })
+
+    const mixed = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram'],
+      last_outcomes: { tiktok: 'OK', instagram: 'errore: token' },
+    })
+    expect(outcomeSummary(mixed)).toMatchObject({ done: 1, failed: 1, partial: true, label: 'Parziale (1 di 2)', tone: 'pending' })
+  })
+
+  it('il retry reinvia solo le piattaforme in errore', () => {
+    const mixed = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram', 'youtube_short'],
+      last_outcomes: { tiktok: 'OK', instagram: 'errore: token', youtube_short: 'OK' },
+    })
+    expect(retryPlatforms(mixed)).toEqual(['instagram'])
+
+    const allKo = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram'],
+      last_outcomes: { tiktok: 'errore', instagram: 'errore' },
+    })
+    expect(retryPlatforms(allKo)).toEqual(['tiktok', 'instagram'])
+
+    const allOk = platformOutcomes({
+      eligible_platforms: ['tiktok', 'instagram'],
+      last_outcomes: { tiktok: 'OK', instagram: 'OK' },
+    })
+    expect(retryPlatforms(allOk)).toEqual([])
+  })
+})
+
+describe('stepper del dettaglio proposta', () => {
+  it('mostra Parziale sull’ultimo passo con etichetta e stato dedicati', () => {
+    const steps = proposalSteps('partial')
+    expect(steps.map((s) => s.label)).toEqual(['In attesa', 'Approvata', 'Parziale'])
+    expect(steps.map((s) => s.state)).toEqual(['done', 'done', 'partial'])
+    expect(steps[2].icon).toBe('◐')
+    expect(statusInfo('partial').label).toBe('Parziale')
+  })
+
+  it('distingue Errore, Pubblicata, Approvata e In attesa', () => {
+    const errorSteps = proposalSteps('error')
+    expect(errorSteps[errorSteps.length - 1]).toMatchObject({ label: 'Errore in pubblicazione', state: 'error' })
+    expect(proposalSteps('applied_all').map((s) => s.state)).toEqual(['done', 'done', 'done'])
+    expect(proposalSteps('approved').map((s) => s.state)).toEqual(['done', 'now', 'todo'])
+    expect(proposalSteps('pending').map((s) => s.state)).toEqual(['now', 'todo', 'todo'])
+  })
+
+  it('gli stati chiusi non hanno stepper di pubblicazione', () => {
+    for (const status of ['ignored', 'rejected', 'spam', 'discarded']) {
+      expect(proposalSteps(status)).toEqual([])
+    }
   })
 })
 
