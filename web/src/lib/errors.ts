@@ -9,6 +9,7 @@ export function humanError(error?: string | null): { message: string; detail?: s
   if (code === 'upstream_unreachable' || code === 'upstream_error' || code === 'http_502') return result('Il servizio non ha risposto. Riprova tra poco.')
   if (code === 'not_found' || code === 'http_404') return result('Elemento non trovato: forse è già stato gestito.')
   if (code === 'invalid_json') return result('Risposta non valida dal servizio. Riprova.')
+  if (code === 'invalid_tone') return result('Tono non valido: scegli un tono tra quelli disponibili.')
   if (code === 'already') return result('Elemento già gestito: nessuna nuova azione.')
   return result('Azione non riuscita. Riprova.')
 }

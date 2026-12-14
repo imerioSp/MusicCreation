@@ -131,6 +131,18 @@ export function sortProposals(items: NormalizedProposal[]): NormalizedProposal[]
 }
 
 /**
+ * Unisce una nuova pagina alla precedente senza duplicati: il cursor a offset
+ * può ripetere un elemento se durante lo scorrimento ne arriva uno in testa.
+ * In caso di chiave ripetuta vince la versione più recente.
+ */
+export function mergeProposals(previous: NormalizedProposal[], incoming: NormalizedProposal[]): NormalizedProposal[] {
+  const byKey = new Map<string, NormalizedProposal>()
+  for (const item of previous) byKey.set(item.key, item)
+  for (const item of incoming) byKey.set(item.key, item)
+  return [...byKey.values()]
+}
+
+/**
  * Conteggi dei chip sullo stesso insieme che la lista può mostrare:
  * archivio incluso o escluso e testo cercato. Il filtro per gruppo non si applica,
  * così ogni chip mostra quante proposte troverebbe se lo attivassi.

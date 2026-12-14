@@ -3,10 +3,12 @@ import {
   buildCommentsQuery,
   commentAuditEvents,
   commentCan,
+  commentDraftBody,
   replyCounter,
   REPLY_MAX,
   safeExternalUrl,
   statusesForTab,
+  toneLabel,
 } from '@/lib/comments-model'
 
 describe('inbox commenti: tab e query', () => {
@@ -84,5 +86,22 @@ describe('inbox commenti: azioni e bozza', () => {
     expect(safeExternalUrl('data:text/html,<b>x</b>')).toBeNull()
     expect(safeExternalUrl('/relativo')).toBeNull()
     expect(safeExternalUrl(undefined)).toBeNull()
+  })
+})
+
+describe('inbox commenti: tono della bozza', () => {
+  it('passa il tono scelto nel body del draft', () => {
+    expect(commentDraftBody('  Grazie!  ', 'amichevole')).toEqual({ reply_text: 'Grazie!', tone: 'amichevole' })
+  })
+
+  it('usa auto come default e per un tono sconosciuto', () => {
+    expect(commentDraftBody('ok')).toEqual({ reply_text: 'ok', tone: 'auto' })
+    expect(commentDraftBody('ok', 'sarcastico').tone).toBe('auto')
+  })
+
+  it('etichetta i toni noti e ricade su Automatico', () => {
+    expect(toneLabel('ironico')).toBe('Ironico')
+    expect(toneLabel('boh')).toBe('Automatico')
+    expect(toneLabel(undefined)).toBe('Automatico')
   })
 })
