@@ -171,7 +171,7 @@ class TestCloudflareFluxImage(unittest.TestCase):
                     fallback_fn=lambda: (gemini, "gemini-3.1-flash-lite-image"),
                 )
         self.assertIs(resp, gemini)
-        self.assertEqual(sum("cloudflare.com" in u for u in urls), 1)
+        self.assertEqual(sum(urllib.parse.urlparse(u).hostname == "api.cloudflare.com" for u in urls), 1)
 
     def test_direct_generate_image_records_circuit_breaker(self):
         with patch.dict(os.environ, self._env(FREE_AI_BREAKER_IN_TEST="1"), clear=False):
