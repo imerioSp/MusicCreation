@@ -62,6 +62,12 @@ from youtube.audit_text import (
     _has_unwanted_parenthetical_cues,
     sanitize_rules,
 )
+from youtube.monetization_policy import (
+    RISK_INFO,
+    RISK_OK,
+    analyze_video_monetization,
+    build_monetization_prompt_block,
+)
 from youtube.text import format_channel_keywords as _format_channel_keywords, strip_parenthetical_cues
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
@@ -576,7 +582,7 @@ def _get_static_video_audit_system_prompt() -> str:
     )
 
 
-def generate_proposal_for_video(v, prompts_cfg):
+def generate_proposal_for_video(v, prompts_cfg, monetization=None):
     ch_rules = prompts_cfg["guidelines"].get(v["channel"], [])
     thumb_rules = prompts_cfg["guidelines"].get("thumbnails", [])
 
@@ -606,6 +612,10 @@ def generate_proposal_for_video(v, prompts_cfg):
     fewshot_seo = build_fewshot_block(channel_key=v["channel"])
     if fewshot_seo:
         prompt = f"{prompt}\n\n{fewshot_seo}"
+    if monetization is not None:
+        monetization_block = build_monetization_prompt_block(monetization)
+        if monetization_block:
+            prompt = f"{prompt}\n\n{monetization_block}"
     sys_vid = _get_static_video_audit_system_prompt()
 
     def _run_prop():
@@ -904,6 +914,17 @@ def build_proposal_html(p, is_photo: bool) -> str:
         "",
         f"💡 <b>Perché:</b> {html.escape(clip_text(new.get('rationale', ''), rat_lim))}",
     ]
+
+    mon = p.get("monetization") or {}
+    if mon.get("risk") not in (None, RISK_OK, RISK_INFO):
+        mon_icon = "⛔" if mon.get("risk") == "no_ads" else "⚠️"
+        top_cats = "; ".join(
+            str(f.get("category") or "") for f in (mon.get("findings") or [])[:3] if f.get("category")
+        )
+        lines.append(
+            f"{mon_icon} <b>Monetizzazione:</b> {html.escape(str(mon.get('risk')))}"
+            + (f" • {html.escape(clip_text(top_cats, 160))}" if top_cats else "")
+        )
 
     if not is_photo:
         if cur.get("diagnostic_flags"):
@@ -1594,7 +1615,15 @@ def main():
             break
         try:
             _t_vid = time.monotonic()
-            prop = _call_with_timeout(generate_proposal_for_video, _per_video_timeout_s, v, prompts_cfg)
+            monetization = analyze_video_monetization(v)
+            if monetization.risk not in (RISK_OK, RISK_INFO):
+                print(
+                    f"[Monetization] {v.get('video_id')}: rischio {monetization.risk} "
+                    f"({len(monetization.findings)} segnali, {monetization.checked_rules} regole verificate)."
+                )
+            prop = _call_with_timeout(
+                generate_proposal_for_video, _per_video_timeout_s, v, prompts_cfg, monetization
+            )
             pid = f"{batch_id}_{v['video_id']}"
             thumb_path = None
             if prop.suggest_new_thumbnail and prop.thumbnail_prompt and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 60):
@@ -1633,6 +1662,7 @@ def main():
                 "preview_thumb_path": thumb_path,
                 "current": v,
                 "proposed": prop_dict,
+                "monetization": monetization.to_dict(),
             }
             proposals.append(record)
             created.append(record)
