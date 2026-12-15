@@ -47,10 +47,16 @@ def main(argv: list[str] | None = None) -> int:
 
     raw = b""
     mime = ""
-    if resp.candidates:
-        inline = resp.candidates[0].content.parts[0].inline_data
-        raw, mime = inline.data or b"", inline.mime_type or ""
+    candidates = getattr(resp, "candidates", None) or []
+    if candidates:
+        parts = getattr(getattr(candidates[0], "content", None), "parts", None) or []
+        inline = getattr(parts[0], "inline_data", None) if parts else None
+        if inline is not None:
+            raw, mime = inline.data or b"", inline.mime_type or ""
     ext = {"image/jpeg": ".jpg", "image/webp": ".webp"}.get(mime, ".png")
+    if not raw:
+        print("Generazione immagine fallita: nessun dato immagine nella risposta", file=sys.stderr)
+        return 1
     if args.out:
         out = Path(args.out)
         if not out.suffix:

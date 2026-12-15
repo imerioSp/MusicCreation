@@ -142,6 +142,67 @@ class TestCloudflareFluxImage(unittest.TestCase):
         self.assertEqual(raw, FAKE_PNG)
         self.assertEqual(mime, "image/png")
 
+    def test_cloudflare_error_payload_is_not_masked_as_quality_issue(self):
+        reply = {
+            "success": False,
+            "errors": [{"code": 8007, "message": "Input prompt contains NSFW content."}],
+            "result": {},
+        }
+        with patch.dict(os.environ, self._env(), clear=False):
+            with patch("free_ai_router._http_post_json", return_value=reply):
+                with self.assertRaises(ValueError) as ctx:
+                    far._call_cloudflare_image(user_content="prompt innocuo")
+        self.assertIn("Cloudflare AI senza immagine", str(ctx.exception))
+        self.assertIn("NSFW", str(ctx.exception))
+        self.assertNotIn("Qualità immagine", str(ctx.exception))
+
+    def test_generate_image_with_fallback_does_not_retry_cloudflare(self):
+        urls = []
+
+        def fake_post(url, **kwargs):
+            urls.append(url)
+            raise RuntimeError("HTTP 500")
+
+        gemini = MagicMock(text="gemini-img")
+        with patch.dict(os.environ, self._env(), clear=False):
+            with patch("free_ai_router._http_post_json", side_effect=fake_post):
+                resp = far.generate_image(
+                    "Cover",
+                    fallback_fn=lambda: (gemini, "gemini-3.1-flash-lite-image"),
+                )
+        self.assertIs(resp, gemini)
+        self.assertEqual(sum("cloudflare.com" in u for u in urls), 1)
+
+    def test_direct_generate_image_records_circuit_breaker(self):
+        with patch.dict(os.environ, self._env(FREE_AI_BREAKER_IN_TEST="1"), clear=False):
+            with patch("free_ai_router._http_post_json", side_effect=RuntimeError("HTTP 503")):
+                with self.assertRaises(RuntimeError):
+                    far.generate_image("Cover")
+        rec = far._PROVIDER_CIRCUIT.get("cloudflare_image") or {}
+        self.assertGreaterEqual(int(rec.get("consecutive_errors") or 0), 1)
+
+    def test_base_url_must_be_https_cloudflare(self):
+        for bad in ("http://api.cloudflare.com/x", "https://evil.example/x", "https://user:pw@api.cloudflare.com/x"):
+            with patch.dict(os.environ, {"CLOUDFLARE_AI_BASE_URL": bad}, clear=False):
+                self.assertEqual(far.get_cloudflare_ai_base_url(), "")
+        with patch.dict(os.environ, {"CLOUDFLARE_AI_BASE_URL": "https://api.cloudflare.com/client/v4/accounts/a/ai/v1"}, clear=False):
+            self.assertTrue(far.get_cloudflare_ai_base_url().startswith("https://api.cloudflare.com/"))
+
+    def test_model_id_rejects_path_injection(self):
+        for bad in ("../other", "@cf/../../x", "@cf/model?x=1", "@cf\\model", "@cf//model", ""):
+            with self.assertRaises(ValueError):
+                far._validate_cloudflare_model_id(bad)
+        self.assertEqual(
+            far._validate_cloudflare_model_id("@cf/black-forest-labs/flux-1-schnell"),
+            "@cf/black-forest-labs/flux-1-schnell",
+        )
+
+    def test_extractor_rejects_oversized_image(self):
+        huge = base64.b64encode(b"\x00" * 100).decode("ascii")
+        with patch.object(far, "CLOUDFLARE_IMAGE_MAX_BYTES", 10):
+            with self.assertRaises(ValueError):
+                far._extract_cloudflare_image_payload({"result": {"image": huge}})
+
 
 if __name__ == "__main__":
     unittest.main()

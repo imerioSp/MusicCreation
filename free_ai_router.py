@@ -8,6 +8,7 @@ import time
 import uuid
 from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 
@@ -24,6 +25,9 @@ _META_VALID_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "m
 
 CLOUDFLARE_AI_BASE_URL_TEMPLATE = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
 CLOUDFLARE_IMAGE_DEFAULT_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+CLOUDFLARE_AI_ALLOWED_HOST = "api.cloudflare.com"
+CLOUDFLARE_IMAGE_MAX_BYTES = 30 * 1024 * 1024
+_CLOUDFLARE_MODEL_ID_RE = re.compile(r"^[A-Za-z0-9@][A-Za-z0-9@._:/-]*$")
 
 
 def get_meta_muse_api_key() -> str:
@@ -86,14 +90,36 @@ def get_cloudflare_account_id() -> str:
     )
 
 
+def _is_allowed_cloudflare_base_url(url: str) -> bool:
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname == CLOUDFLARE_AI_ALLOWED_HOST
+        and not parsed.username
+        and not parsed.password
+        and not parsed.query
+        and not parsed.fragment
+    )
+
+
 def get_cloudflare_ai_base_url() -> str:
-    explicit = os.environ.get("CLOUDFLARE_AI_BASE_URL", "").strip()
+    explicit = os.environ.get("CLOUDFLARE_AI_BASE_URL", "").strip().rstrip("/")
     if explicit:
-        return explicit.rstrip("/")
+        return explicit if _is_allowed_cloudflare_base_url(explicit) else ""
     account_id = get_cloudflare_account_id()
     if account_id:
         return CLOUDFLARE_AI_BASE_URL_TEMPLATE.format(account_id=account_id)
     return ""
+
+
+def _validate_cloudflare_model_id(model_id: str) -> str:
+    clean = str(model_id or "").strip()
+    if not clean or ".." in clean or "\\" in clean or "//" in clean or not _CLOUDFLARE_MODEL_ID_RE.match(clean):
+        raise ValueError(f"Model ID Cloudflare non valido: {clean[:80]!r}")
+    return clean
 
 
 def get_cloudflare_image_model() -> str:
@@ -1644,16 +1670,26 @@ def _extract_cloudflare_image_payload(data: dict) -> tuple[bytes, str]:
         candidate = candidate.strip()
         if not candidate:
             continue
+        max_bytes = int(CLOUDFLARE_IMAGE_MAX_BYTES)
+        max_b64_len = ((max_bytes + 2) // 3) * 4 + 4
         if candidate.startswith("data:"):
+            if len(candidate) > max_b64_len + 128:
+                raise ValueError(f"Immagine Cloudflare troppo grande (oltre {max_bytes} byte)")
             raw, cand_mime = _decode_media_from_data_uri(candidate)
             if raw:
+                if len(raw) > max_bytes:
+                    raise ValueError(f"Immagine Cloudflare troppo grande (oltre {max_bytes} byte)")
                 return raw, cand_mime or _sniff_image_mime(raw)
             continue
+        if len(candidate) > max_b64_len:
+            raise ValueError(f"Immagine Cloudflare troppo grande (oltre {max_bytes} byte)")
         try:
             raw = base64.b64decode(candidate, validate=False)
         except Exception:
             continue
         if raw:
+            if len(raw) > max_bytes:
+                raise ValueError(f"Immagine Cloudflare troppo grande (oltre {max_bytes} byte)")
             return raw, _sniff_image_mime(raw)
     return b"", ""
 
@@ -1662,7 +1698,7 @@ def _cloudflare_run_url(model_id: str) -> str:
     base = get_cloudflare_ai_base_url()
     if base.endswith("/v1"):
         base = base[:-3]
-    return f"{base}/run/{model_id}"
+    return f"{base}/run/{_validate_cloudflare_model_id(model_id)}"
 
 
 def _call_cloudflare_image(
@@ -1686,6 +1722,14 @@ def _call_cloudflare_image(
     try:
         data = _http_post_json(url, headers=headers, payload=payload, timeout=timeout)
         raw_bytes, mime = _extract_cloudflare_image_payload(data)
+        if not raw_bytes:
+            error_items = data.get("errors") or []
+            error_msgs = [
+                str(item.get("message") if isinstance(item, dict) else item)
+                for item in error_items
+            ]
+            detail = "; ".join(m for m in error_msgs if m)[:200] or "risposta senza immagine"
+            raise ValueError(f"Cloudflare AI senza immagine: {detail}")
         lat = time.monotonic() - t0
         valid, w, h, issues = _validate_image_quality(raw_bytes)
         q_score, q_issues = ai_quality_tracker.evaluate_media_quality(
@@ -1705,6 +1749,7 @@ def _call_cloudflare_image(
         if not valid:
             raise ValueError(f"Qualità immagine Cloudflare insufficiente ({', '.join(q_issues)})")
         record_runtime_health("cloudflare_ai", model, ok=True, latency_s=lat)
+        _record_provider_circuit("cloudflare_image", ok=True)
         return UnifiedAIResponse(
             "",
             provider="cloudflare_ai",
@@ -1715,6 +1760,7 @@ def _call_cloudflare_image(
     except Exception as exc:
         lat = time.monotonic() - t0
         record_runtime_health("cloudflare_ai", model, ok=False, latency_s=lat)
+        _record_provider_circuit("cloudflare_image", ok=False, error_msg=str(exc))
         if "Qualità immagine Cloudflare insufficiente" not in str(exc):
             ai_quality_tracker.record_run(
                 task_kind="image_gen",
@@ -1737,20 +1783,13 @@ def generate_image(
     timeout: int = 0,
     fallback_fn=None,
 ) -> UnifiedAIResponse:
-    """Genera un'immagine via Cloudflare FLUX, opzionalmente con fallback Gemini.
+    """Genera un'immagine via Cloudflare FLUX, opzionalmente con fallback.
 
-    Riusabile da altri script: se ``fallback_fn`` è fornita, su errore Cloudflare
-    passa alla cascata free/Gemini; altrimenti rilancia l'eccezione.
+    Riusabile da altri script: con ``fallback_fn`` usa la cascata del router
+    (Cloudflare -> Meta Muse/OpenRouter free -> Gemini) senza ritentare Cloudflare
+    due volte; senza fallback chiama solo Cloudflare e rilancia l'eccezione.
     """
-    try:
-        return _call_cloudflare_image(
-            user_content=prompt,
-            model_id=model_id,
-            timeout=timeout or _env_int("CLOUDFLARE_IMAGE_TIMEOUT_SEC", 90, min_val=15),
-        )
-    except Exception:
-        if fallback_fn is None:
-            raise
+    if fallback_fn is not None:
         resp, _ = generate_with_free_cascade(
             fallback_fn,
             model="gemini-3.1-flash-lite-image",
@@ -1758,6 +1797,11 @@ def generate_image(
             task_kind="image_gen",
         )
         return resp
+    return _call_cloudflare_image(
+        user_content=prompt,
+        model_id=model_id,
+        timeout=timeout or _env_int("CLOUDFLARE_IMAGE_TIMEOUT_SEC", 90, min_val=15),
+    )
 
 
 def generate_with_free_cascade(
@@ -1798,12 +1842,10 @@ def generate_with_free_cascade(
                     user_content=user_content,
                     timeout=_env_int("CLOUDFLARE_IMAGE_TIMEOUT_SEC", 90, min_val=15),
                 )
-                _record_provider_circuit("cloudflare_image", ok=True)
                 print(f"🎨 [Cloudflare AI] Immagine generata via {resp.model_used}")
                 return resp, resp.model_used
             except Exception as exc:
                 err_s = str(exc)
-                _record_provider_circuit("cloudflare_image", ok=False, error_msg=err_s)
                 errors.append(f"cloudflare/{cf_model}: {err_s[:110]}")
                 print(f"🟡 [Cloudflare AI] {cf_model} non riuscito ({err_s[:110]}), passo al fallback...")
         else:
