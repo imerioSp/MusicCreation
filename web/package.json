@@ -13,7 +13,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
-    "@prisma/client": "^5.22.0",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^2.4.3",
     "iron-session": "^8.0.4",
     "next": "15.5.29",
