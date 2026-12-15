@@ -2,7 +2,7 @@ import base64
 import json
 import os
 import tempfile
-import time
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -91,8 +91,24 @@ class TestInfraBlock4(unittest.TestCase):
     def test_gh_read_json_many_runs_truly_in_parallel_and_preserves_order(self):
         ec.clear_read_cache()
 
+        # Ogni chiamata resta in volo finché non sono partite tutte: se le
+        # richieste fossero sequenziali il contatore non supererebbe 1. Non
+        # dipendiamo dal tempo, quindi il test non è flaky su CI lente.
+        lock = threading.Lock()
+        in_flight = 0
+        max_in_flight = 0
+        all_started = threading.Event()
+
         def slow_get(url, headers=None, timeout=8):
-            time.sleep(0.08)
+            nonlocal in_flight, max_in_flight
+            with lock:
+                in_flight += 1
+                max_in_flight = max(max_in_flight, in_flight)
+                if in_flight == len(specs):
+                    all_started.set()
+            all_started.wait(timeout=5)
+            with lock:
+                in_flight -= 1
             fname = url.rsplit("/", 1)[-1]
             encoded = base64.b64encode(json.dumps({"file": fname}).encode("utf-8")).decode("utf-8")
             resp = MagicMock()
@@ -101,14 +117,11 @@ class TestInfraBlock4(unittest.TestCase):
             return resp
 
         specs = [(f"f{i}.json", {}) for i in range(6)]
-        t0 = time.monotonic()
         with patch.object(ec._HTTP_SESSION, "get", side_effect=slow_get):
             out = ec._gh_read_json_many("imerioSp", "MusicCreation", specs, {"Authorization": "Bearer x"}, max_workers=6)
-        elapsed = time.monotonic() - t0
 
         self.assertEqual([x["file"] for x in out], [f"f{i}.json" for i in range(6)])
-        # 6 chiamate da 0.08s in sequenza = 0.48s; in parallelo devono chiudere ben sotto 0.35s
-        self.assertLess(elapsed, 0.35)
+        self.assertEqual(max_in_flight, len(specs), "Le chiamate non sono partite tutte in parallelo")
 
     @patch("yt_catalog_apply.tg_post_safe")
     @patch("yt_catalog_apply.apply_single")
