@@ -4,6 +4,8 @@ import {
   commentAuditEvents,
   commentCan,
   commentDraftBody,
+  draftSavedToast,
+  normalizeCommentTone,
   replyCounter,
   REPLY_MAX,
   safeExternalUrl,
@@ -103,5 +105,23 @@ describe('inbox commenti: tono della bozza', () => {
     expect(toneLabel('ironico')).toBe('Ironico')
     expect(toneLabel('boh')).toBe('Automatico')
     expect(toneLabel(undefined)).toBe('Automatico')
+  })
+
+  it('normalizza il tono dal dettaglio sui valori canonici', () => {
+    for (const id of ['auto', 'amichevole', 'professionale', 'ironico', 'entusiasta'] as const) {
+      expect(normalizeCommentTone(id)).toBe(id)
+    }
+    expect(normalizeCommentTone('sarcastico')).toBe('auto')
+    expect(normalizeCommentTone(undefined)).toBe('auto')
+    expect(normalizeCommentTone(null)).toBe('auto')
+    expect(normalizeCommentTone('')).toBe('auto')
+  })
+
+  it('nel toast usa il tono dell’API, mai quello locale', () => {
+    expect(draftSavedToast('ironico')).toBe('Bozza salvata · tono Ironico.')
+    expect(draftSavedToast('auto')).toBe('Bozza salvata · tono Automatico.')
+    expect(draftSavedToast(undefined)).toBe('Bozza salvata · tono non indicato.')
+    expect(draftSavedToast(null)).toBe('Bozza salvata · tono non indicato.')
+    expect(draftSavedToast('sarcastico')).toBe('Bozza salvata · tono non indicato.')
   })
 })

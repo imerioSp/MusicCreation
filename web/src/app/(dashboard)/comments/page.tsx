@@ -23,9 +23,10 @@ import {
   commentAuditEvents,
   commentCan,
   commentDraftBody,
+  draftSavedToast,
+  normalizeCommentTone,
   replyCounter,
   safeExternalUrl,
-  toneLabel,
   type CommentAction,
   type CommentTab,
   type CommentTone,
@@ -177,7 +178,7 @@ export default function CommentsPage() {
   useEffect(() => {
     if (!detail?.id || !isSameSelection(detail.id, selectedId)) return
     setReply(String(detail.reply_text || ''))
-    setTone((detail.tone as CommentTone) || 'auto')
+    setTone(normalizeCommentTone(detail.tone))
   }, [detail?.id, detail?.reply_text, detail?.tone, selectedId])
 
   const selected = items.find((item) => String(item.id) === String(selectedId)) || detail
@@ -213,7 +214,7 @@ export default function CommentsPage() {
       const message = result.data?.already
         ? 'Azione già eseguita.'
         : action === 'draft'
-          ? `Bozza salvata · tono ${toneLabel(result.data?.tone || tone)}.`
+          ? draftSavedToast(result.data?.tone)
           : SUCCESS_MESSAGE[action]
       setToast({ tone: 'success', message })
       setConfirmAction(null)
