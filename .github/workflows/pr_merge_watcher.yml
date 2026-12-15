@@ -18,6 +18,9 @@ on:
         type: string
 
 permissions:
+  # Servono per pushare lo stato su main e mergiare le PR. Il workflow gira solo
+  # su schedule/dispatch, mai su codice di una pull request. Il default del repo
+  # è "read" e il token non può approvare PR (impostazioni verificate con gh api).
   contents: write
   pull-requests: write
 
@@ -50,7 +53,8 @@ jobs:
       - name: Install OpenCode CLI
         run: |
           if ! command -v opencode >/dev/null 2>&1; then
-            curl -fsSL https://opencode.ai/install | bash || npm install -g opencode-ai@latest
+            # Versione pinnata (niente installer "latest"): aggiornarla deliberatamente.
+            npm install -g opencode-ai@1.19.6
           fi
           if [ -d "$HOME/.opencode/bin" ]; then
             echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"

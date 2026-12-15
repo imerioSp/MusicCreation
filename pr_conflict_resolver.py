@@ -361,7 +361,7 @@ def resolve_single_pr_conflict(
     comment_lines = [
         f"### 🔧 OpenCode Conflict Resolver (`{used_model}`)",
         f"- **Conflitti risolti con `{base_ref}`:** `{', '.join(conflicted_files[:12])}`",
-        f"- **Suite unit test:** ✅ Verde (0 token AI)",
+        "- **Suite unit test:** ✅ Verde (0 token AI)",
         f"- **Riepilogo:** {report['summary_it']}",
     ]
     if report.get("applied_fixes"):

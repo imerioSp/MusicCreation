@@ -202,12 +202,15 @@ def main():
     try:
         dest = send_reply_to_platform(snapshot)
     except Exception as exc:
+        # Il nome della eccezione sparisce alla fine del blocco except: la lambda
+        # viene eseguita subito, ma meglio catturare il testo prima.
+        err = str(exc)[:280]
         _update_reply(
             REPLY_ID,
             lambda t: t.update(
                 send_state="error",
                 send_state_at=_now_iso(),
-                send_error=str(exc)[:280],
+                send_error=err,
             ),
         )
         raise
