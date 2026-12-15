@@ -1,7 +1,7 @@
 import json
 import tempfile
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import unittest
 from unittest.mock import patch, MagicMock
 
@@ -182,6 +182,36 @@ class TestSmartScheduler(unittest.TestCase):
             )
             self.assertEqual(iso_utc, "2026-11-26T21:00:00Z")
             self.assertTrue(label.startswith("Gio 26/11 22:00"))
+
+    def test_fallback_loop_is_bounded_when_every_slot_conflicts(self):
+        now = datetime(2026, 1, 5, 10, 0, tzinfo=timezone.utc)
+        booked = [now + timedelta(hours=h) for h in (1, 8, 15)]
+        with patch.object(ss, "has_schedule_conflict", return_value=True):
+            iso_utc, label = ss.compute_best_schedule(
+                "youtube",
+                artist="spim ai project",
+                market="Italian",
+                now_utc=now,
+                booked_datetimes_utc=booked,
+                search_days=1,
+            )
+        self.assertTrue(iso_utc)
+        self.assertTrue(label)
+
+    def test_release_sync_short_avoids_booked_slot(self):
+        anchor = datetime(2026, 1, 10, 18, 0, tzinfo=timezone.utc)
+        booked_short = anchor + timedelta(hours=6)
+        with patch.object(ss, "compute_best_schedule", return_value=("2026-01-10T18:00:00Z", "Sab 10/01 19:00 CET")):
+            res = ss.compute_release_day_sync_schedule(
+                now_utc=anchor,
+                booked_by_platform={"youtube_short": [booked_short]},
+            )
+        short_dt = ss.parse_utc_iso(res["youtube_short"]["iso_utc"])
+        self.assertIsNotNone(short_dt)
+        self.assertGreaterEqual(
+            abs((short_dt - booked_short).total_seconds()), ss.YT_MIN_GAP_HOURS * 3600
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

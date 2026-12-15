@@ -135,6 +135,13 @@ class TestSendCommentReplyIdempotent(unittest.TestCase):
         self.assertEqual(len(sent), 1)
         self.assertEqual(self.items()[0]["send_state"], "unknown_sent")
 
+    def test_missing_raw_comment_id_raises_clear_error(self):
+        with patch.object(scr.yac, "get_youtube_service") as get_yt:
+            with self.assertRaises(ValueError) as ctx:
+                scr.send_reply_to_platform({"id": "r1", "platform": "youtube", "reply_text": "Ciao"})
+        self.assertIn("raw_comment_id", str(ctx.exception))
+        get_yt.assert_not_called()
+
     def test_unapproved_reply_is_not_sent(self):
         items = self.items()
         items[0]["status"] = "pending"
