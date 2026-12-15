@@ -74,7 +74,7 @@ describe('MobileNav', () => {
 
   it('mostra le scorciatoie, segna l’attiva e apre il menu con Altro', () => {
     const onMore = vi.fn()
-    render(<MobileNav onMore={onMore} />)
+    render(<MobileNav onMore={onMore} menuOpen={false} />)
 
     expect(screen.getByRole('navigation', { name: 'Navigazione rapida' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Video/ }).getAttribute('aria-current')).toBe('page')

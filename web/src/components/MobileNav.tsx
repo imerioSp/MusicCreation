@@ -43,6 +43,7 @@ export function MobileNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
         onClick={onMore}
         aria-haspopup="dialog"
         aria-expanded={menuOpen}
+        aria-controls="app-sidebar"
         className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs text-mc-text-2"
       >
         <span aria-hidden="true" className="text-base">
