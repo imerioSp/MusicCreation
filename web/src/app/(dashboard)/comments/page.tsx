@@ -35,7 +35,9 @@ import { isCurrentToken, isSameSelection, nextToken, type RequestToken } from '@
 import { humanError } from '@/lib/errors'
 import { isUnauthorized, notifySessionExpired } from '@/lib/session-expiry'
 import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
+import { formatDateTime } from '@/lib/format'
 import { platformLabel } from '@/lib/platforms'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 
 type ConfirmAction = 'approve' | 'ignore' | 'spam'
 
@@ -67,6 +69,8 @@ export default function CommentsPage() {
   const [platforms, setPlatforms] = useState<string[]>([])
   const [channel, setChannel] = useState('')
   const [category, setCategory] = useState('')
+  // Il campo categoria è testo libero: si applica dopo la pausa, non a ogni tasto.
+  const debouncedCategory = useDebouncedValue(category, 300)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [query, setQuery] = useState(urlQuery)
@@ -128,7 +132,7 @@ export default function CommentsPage() {
       if (cursor) setLoadingMore(true)
       else setLoading(true)
       setErr('')
-      const qs = buildCommentsQuery({ tab, platforms, channel, category, from, to, q: appliedQuery, cursor, limit: 50 })
+      const qs = buildCommentsQuery({ tab, platforms, channel, category: debouncedCategory, from, to, q: appliedQuery, cursor, limit: 50 })
       const json = await jget(`/api/gui/comments?${qs}`)
       if (!isCurrentToken(listToken.current, token)) return
       if (json.ok) {
@@ -143,7 +147,7 @@ export default function CommentsPage() {
       setLoading(false)
       setLoadingMore(false)
     },
-    [tab, platforms, channel, category, from, to, appliedQuery],
+    [tab, platforms, channel, debouncedCategory, from, to, appliedQuery],
   )
 
   useEffect(() => {
@@ -255,7 +259,7 @@ export default function CommentsPage() {
             <PlatformBadge platform={selected.platform || 'mail'} />
             {selected.channel && <span>Canale {selected.channel}</span>}
             {selected.category && <span>Categoria {selected.category}</span>}
-            {selected.created_at && <span>{String(selected.created_at)}</span>}
+            {selected.created_at && <span>{formatDateTime(selected.created_at)}</span>}
           </div>
         </div>
         <StatusBadge status={selected.status} />
@@ -472,7 +476,7 @@ export default function CommentsPage() {
                   platform: item.platform || 'mail',
                   excerpt: item.original_comment || '',
                   videoTitle: item.video_id ? `Video ${item.video_id}` : '',
-                  age: item.created_at || '',
+                  age: formatDateTime(item.created_at),
                   category: item.category || '',
                   status: item.status,
                   unread: String(item.status) === 'pending',

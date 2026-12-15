@@ -74,14 +74,21 @@ describe('MobileNav', () => {
 
   it('mostra le scorciatoie, segna l’attiva e apre il menu con Altro', () => {
     const onMore = vi.fn()
-    render(<MobileNav onMore={onMore} />)
+    const { rerender } = render(<MobileNav onMore={onMore} menuOpen={false} />)
 
     expect(screen.getByRole('navigation', { name: 'Navigazione rapida' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Video/ }).getAttribute('aria-current')).toBe('page')
     const more = screen.getByRole('button', { name: /Altro/ })
-    expect(more.getAttribute('aria-controls')).toBe('app-sidebar')
+    // Il drawer esiste solo da aperto: aria-controls compare insieme a lui.
+    expect(more.getAttribute('aria-expanded')).toBe('false')
+    expect(more.getAttribute('aria-controls')).toBeNull()
     fireEvent.click(more)
     expect(onMore).toHaveBeenCalledTimes(1)
+
+    rerender(<MobileNav onMore={onMore} menuOpen />)
+    const openMore = screen.getByRole('button', { name: /Altro/ })
+    expect(openMore.getAttribute('aria-expanded')).toBe('true')
+    expect(openMore.getAttribute('aria-controls')).toBe('app-sidebar')
   })
 })
 

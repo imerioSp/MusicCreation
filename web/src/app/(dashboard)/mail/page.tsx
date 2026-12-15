@@ -57,7 +57,7 @@ function MailSection({
   return (
     <section className="card">
       <h2 className="mb-3 font-medium">{title}</h2>
-      {pending.length === 0 && <p className="text-sm text-mc-text-3">{query ? 'Nessun elemento corrisponde alla ricerca.' : 'Nessun elemento pending.'}</p>}
+      {pending.length === 0 && <p className="text-sm text-mc-text-3">{query ? 'Nessun elemento corrisponde alla ricerca.' : 'Nessun elemento in attesa.'}</p>}
       <div className="space-y-3">
         {shown.map((it: any) => (
           <div key={it.id} className="border-b border-mc-border pb-3 last:border-0 last:pb-0">
@@ -112,16 +112,16 @@ export default function MailPage() {
   const replies: any[] = (data?.replies || []).filter((r: any) => matchesQuery(r, query))
 
   return (
-    <Shell title="Mail / Pending">
+    <Shell title="Mail in attesa">
       <ToastRegion toasts={toast ? [{ id: 'mail', ...toast }] : []} onDismiss={() => setToast(null)} />
       {err && <ErrorBanner error={err} onRetry={load} />}
       {loading && <SkeletonList />}
       {!loading && data && (
         <div className="space-y-4">
-          <MailSection title="Mail pending" kind="mail" items={data?.mails || []} query={query} onRun={(item, a) => act('mail', item, a)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
-          <MailSection title="Unsubscribe pending" kind="unsub" items={data?.unsubs || []} query={query} onRun={(item, a) => act('unsub', item, a)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
+          <MailSection title="Mail in attesa" kind="mail" items={data?.mails || []} query={query} onRun={(item, a) => act('mail', item, a)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
+          <MailSection title="Disiscrizioni in attesa" kind="unsub" items={data?.unsubs || []} query={query} onRun={(item, a) => act('unsub', item, a)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
           <section className="card">
-            <h2 className="mb-1 font-medium">Reply pending (solo lettura)</h2>
+            <h2 className="mb-1 font-medium">Risposte in attesa (solo lettura)</h2>
             <p className="mb-3 text-xs text-mc-text-3">
               È la stessa coda che gestisci in <Link href="/comments">Commenti</Link>: qui è solo in lettura, l’invio lo fa il job automatico.
             </p>
@@ -139,7 +139,7 @@ export default function MailPage() {
                   <p className="mt-1 text-xs text-mc-text-3">Nessuna azione disponibile.</p>
                 </div>
               ))}
-              {replies.length === 0 && <EmptyState>{query ? 'Nessuna risposta corrisponde alla ricerca.' : 'Nessuna risposta pending.'}</EmptyState>}
+              {replies.length === 0 && <EmptyState>{query ? 'Nessuna risposta corrisponde alla ricerca.' : 'Nessuna risposta in attesa.'}</EmptyState>}
             </div>
             <ShowMore shown={Math.min(repliesVisible, replies.length)} total={replies.length} onMore={() => setRepliesVisible((value) => value + PAGE_SIZE)} />
           </section>
