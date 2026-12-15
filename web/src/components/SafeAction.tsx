@@ -31,15 +31,22 @@ export function SafeAction({ label, confirmTitle, confirmLabel, preview, onRun, 
   async function run() {
     setPending(true)
     setError('')
-    const result = await onRun()
-    setPending(false)
-    onDone?.(result)
-    if (result.ok) setOpen(false)
-    // 401: chiudi la conferma e apri il re-login senza perdere bozza e selezione.
-    else if (isUnauthorized(result.error)) {
-      setOpen(false)
-      notifySessionExpired()
-    } else setError(humanError(result.error).message)
+    try {
+      const result = await onRun()
+      if (result.ok) setOpen(false)
+      // 401: chiudi la conferma e apri il re-login senza perdere bozza e selezione.
+      else if (isUnauthorized(result.error)) {
+        setOpen(false)
+        notifySessionExpired()
+      } else setError(humanError(result.error).message)
+      onDone?.(result)
+    } catch (cause) {
+      // Eccezione (es. rete): il dialog non resta bloccato su "Invio…".
+      const raw = cause instanceof Error ? cause.message : String(cause)
+      setError(humanError(raw).message)
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
