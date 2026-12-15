@@ -5,13 +5,20 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Drawer } from './ui/Drawer'
 
-const items = [
+/**
+ * Voci comuni a sidebar desktop e menu mobile. Ogni pagina ha la sua voce:
+ * Mail, Social e YouTube non sono più raggiungibili solo dalla dashboard.
+ */
+export const NAV_ITEMS = [
   ['Dashboard', '/dashboard', '▦'],
   ['Commenti', '/comments', '◍'],
   ['Proposte', '/proposals', '≡'],
   ['Musica', '/music', '♫'],
   ['Release', '/releases', '↑'],
   ['Video', '/videos', '▶'],
+  ['Mail', '/mail', '✉'],
+  ['Social', '/social', '⤴'],
+  ['YouTube', '/youtube', '▷'],
   ['Token/Costi', '/tokens', '€'],
   ['Lavori', '/jobs', '⏱'],
   ['Sicurezza', '/security', '⛊'],
@@ -20,7 +27,7 @@ const items = [
 function NavLinks({ path, onNavigate, collapsed = false }: { path: string; onNavigate?: () => void; collapsed?: boolean }) {
   return (
     <nav aria-label="Sezioni principali" className="space-y-1">
-      {items.map(([label, href, icon]) => {
+      {NAV_ITEMS.map(([label, href, icon]) => {
         const active = path === href || (href !== '/dashboard' && path.startsWith(href + '/'))
         return (
           <Link
@@ -60,7 +67,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
 
   return (
     <>
-      <aside className="hidden shrink-0 flex-col border-r border-mc-border bg-mc-bg p-4 lg:flex lg:w-[72px] xl:w-[248px]">
+      {/* `sticky` + altezza schermo: la sidebar resta ferma mentre il contenuto scorre. */}
+      <aside className="hidden shrink-0 flex-col border-r border-mc-border bg-mc-bg p-4 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[72px] lg:overflow-y-auto xl:w-[248px]">
         <div className="mb-6 text-center xl:text-left">
           <div className="text-lg font-semibold">
             <span aria-hidden="true" className="xl:hidden">

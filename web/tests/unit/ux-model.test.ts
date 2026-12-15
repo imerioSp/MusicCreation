@@ -12,6 +12,12 @@ describe('mappa stati', () => {
     expect(statusInfo('ignored').label).toBe('Ignorata')
   })
 
+  it('usa la stessa etichetta per ignored, discarded e rejected', () => {
+    for (const status of ['ignored', 'discarded', 'rejected']) {
+      expect(statusInfo(status).label).toBe('Ignorata')
+    }
+  })
+
   it('non mostra mai un codice grezzo sconosciuto', () => {
     const info = statusInfo('weird_state_xyz')
     expect(info.label).not.toContain('weird')
@@ -114,6 +120,13 @@ describe('matrice azioni per stato', () => {
   it('pending ammette approva e ignora', () => {
     const ids = proposalActions('pending', 'social').map((a) => a.id)
     expect(ids).toEqual(['approve', 'ignore'])
+  })
+
+  it('l’azione di scarto si chiama sempre «Ignora»', () => {
+    for (const kind of ['mail', 'unsub', 'social', 'youtube', 'music'] as const) {
+      const ignore = proposalActions('pending', kind).find((a) => a.id === 'ignore')
+      expect(ignore?.label).toBe('Ignora')
+    }
   })
 
   it('errore e parziale ammettono riprova e rimanda, non approva', () => {

@@ -3,19 +3,21 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+/** Scorciatoie della barra mobile: il resto delle sezioni è nel menu «Altro». */
 const items = [
-  ['Panoramica', '/dashboard', '▦'],
+  ['Home', '/dashboard', '▦'],
   ['Commenti', '/comments', '◍'],
   ['Proposte', '/proposals', '≡'],
+  ['Mail', '/mail', '✉'],
   ['Video', '/videos', '▶'],
 ] as const
 
-export function MobileNav({ onMore }: { onMore: () => void }) {
+export function MobileNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: boolean }) {
   const path = usePathname()
   return (
     <nav
       aria-label="Navigazione rapida"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-mc-border bg-mc-bg pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-mc-border bg-mc-bg pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {items.map(([label, href, icon]) => {
         const active = path === href || (href !== '/dashboard' && path.startsWith(href + '/'))
@@ -39,7 +41,8 @@ export function MobileNav({ onMore }: { onMore: () => void }) {
       <button
         type="button"
         onClick={onMore}
-        aria-controls="app-sidebar"
+        aria-haspopup="dialog"
+        aria-expanded={menuOpen}
         className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-xs text-mc-text-2"
       >
         <span aria-hidden="true" className="text-base">

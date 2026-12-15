@@ -12,6 +12,24 @@ describe('ricerca globale', () => {
     expect(buildSearchHref('proposals', 'neon nights')).toBe('/proposals?q=neon%20nights')
   })
 
+  it('copre anche le sezioni aggiunte alla navigazione', () => {
+    expect(SEARCH_SCOPES.map((entry) => entry.id)).toEqual([
+      'video',
+      'comments',
+      'proposals',
+      'music',
+      'releases',
+      'social',
+      'youtube',
+      'mail',
+    ])
+    expect(buildSearchHref('music', 'luna')).toBe('/music?q=luna')
+    expect(buildSearchHref('releases', 'ep')).toBe('/releases?q=ep')
+    expect(buildSearchHref('social', 'tiktok')).toBe('/social?q=tiktok')
+    expect(buildSearchHref('youtube', 'short')).toBe('/youtube?q=short')
+    expect(buildSearchHref('mail', 'fattura')).toBe('/mail?q=fattura')
+  })
+
   it('taglia gli spazi e non aggiunge una q vuota', () => {
     expect(buildSearchHref('comments', '  honey  ')).toBe('/comments?q=honey')
     expect(buildSearchHref('proposals', '   ')).toBe('/proposals')

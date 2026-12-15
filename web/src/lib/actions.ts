@@ -45,7 +45,8 @@ export function proposalActions(status: string | null | undefined, kind: Proposa
 
   if (s === 'pending') {
     actions.push({ id: 'approve', label: approveLabel(kind), tone: 'primary', supported: true })
-    actions.push({ id: 'ignore', label: kind === 'mail' || kind === 'unsub' ? 'Rifiuta' : 'Ignora', tone: 'secondary', supported: true })
+    // Etichetta unica: lo stato backend è `ignored` per mail, social, YouTube e musica.
+    actions.push({ id: 'ignore', label: 'Ignora', tone: 'secondary', supported: true })
     return actions
   }
 

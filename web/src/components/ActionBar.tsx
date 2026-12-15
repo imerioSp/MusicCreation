@@ -13,16 +13,16 @@ export function ActionPreview({ item, kind, action }: { item: any; kind: Proposa
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-slate-200">{itemTitle(item)}</span>
+        <span className="font-medium text-mc-text">{itemTitle(item)}</span>
         <StatusBadge status={item?.status} />
       </div>
-      {kind === 'mail' && <div className="text-xs text-slate-400">Destinatario: {String(item?.to_email || item?.from || 'non indicato')}</div>}
-      {text && <div className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-900/60 p-2 text-xs text-slate-300">{text}</div>}
+      {kind === 'mail' && <div className="text-xs text-mc-text-3">Destinatario: {String(item?.to_email || item?.from || 'non indicato')}</div>}
+      {text && <div className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-mc-border bg-mc-surface-2 p-2 text-xs text-mc-text-2">{text}</div>}
       <PlatformStatusList item={item} />
       {action === 'approve' && kind === 'mail' && (
-        <p className="text-xs text-slate-400">Qui approvi soltanto: l’invio effettivo avviene nel prossimo job.</p>
+        <p className="text-xs text-mc-text-3">Qui approvi soltanto: l’invio effettivo avviene nel prossimo job.</p>
       )}
-      {action === 'ignore' && <p className="text-xs text-slate-400">L’elemento verrà archiviato come ignorato o rifiutato.</p>}
+      {action === 'ignore' && <p className="text-xs text-mc-text-3">L’elemento verrà archiviato come ignorato.</p>}
     </div>
   )
 }
@@ -32,7 +32,7 @@ function RetryPreview({ item }: { item: any }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-slate-200">{itemTitle(item)}</span>
+        <span className="font-medium text-mc-text">{itemTitle(item)}</span>
         <StatusBadge status={item?.status} />
       </div>
       {failed.length > 0 ? (
@@ -42,14 +42,14 @@ function RetryPreview({ item }: { item: any }) {
             {failed.map((f) => (
               <li key={f.platform}>
                 <span className="font-medium">{f.label}</span>
-                {f.detail && <span className="block break-words text-xs text-slate-400">{f.detail}</span>}
+                {f.detail && <span className="block break-words text-xs text-mc-text-3">{f.detail}</span>}
               </li>
             ))}
           </ul>
-          <p className="text-xs text-slate-400">Le piattaforme già riuscite non verranno ripetute.</p>
+          <p className="text-xs text-mc-text-3">Le piattaforme già riuscite non verranno ripetute.</p>
         </>
       ) : (
-        <p className="text-xs text-slate-400">Nessun esito per piattaforma disponibile: il backend riproverà solo le parti mancanti.</p>
+        <p className="text-xs text-mc-text-3">Nessun esito per piattaforma disponibile: il backend riproverà solo le parti mancanti.</p>
       )}
     </div>
   )
@@ -59,12 +59,12 @@ function ReapprovePreview({ item, note }: { item: any; note?: string }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium text-slate-200">{itemTitle(item)}</span>
+        <span className="font-medium text-mc-text">{itemTitle(item)}</span>
         <StatusBadge status={item?.status} />
       </div>
       <p>La proposta torna <strong>In attesa</strong> e rientra nella coda di approvazione.</p>
-      {note && <p className="rounded-md border border-slate-700 bg-slate-900 p-2 text-xs">Nota: {note}</p>}
-      <p className="text-xs text-slate-400">Non viene pubblicata adesso: dovrai approvarla di nuovo.</p>
+      {note && <p className="rounded-md border border-mc-border-strong bg-mc-surface-2 p-2 text-xs">Nota: {note}</p>}
+      <p className="text-xs text-mc-text-3">Non viene pubblicata adesso: dovrai approvarla di nuovo.</p>
     </div>
   )
 }
@@ -81,7 +81,7 @@ type ActionBarProps = {
 /** Matrice azioni per stato + azioni sicure (anteprima, conferma, in corso, esito, riprova). */
 export function ActionBar({ item, kind, onRun, onDone, note }: ActionBarProps) {
   const actions = proposalActions(item?.status, kind)
-  if (actions.length === 0) return <p className="text-xs text-slate-400">Nessuna azione disponibile per questo stato.</p>
+  if (actions.length === 0) return <p className="text-xs text-mc-text-3">Nessuna azione disponibile per questo stato.</p>
   const outcomes = platformOutcomes(item)
   const failedPlatforms = retryPlatforms(outcomes)
   return (
@@ -100,8 +100,8 @@ export function ActionBar({ item, kind, onRun, onDone, note }: ActionBarProps) {
             <SafeAction
               key={a.id}
               label={a.label}
-              confirmTitle={a.id === 'approve' ? (kind === 'mail' ? 'Approva risposta' : 'Conferma approvazione') : 'Conferma rifiuto'}
-              confirmLabel={a.id === 'approve' ? a.label : 'Conferma'}
+              confirmTitle={a.id === 'approve' ? (kind === 'mail' ? 'Approva risposta' : 'Conferma approvazione') : 'Ignorare l’elemento?'}
+              confirmLabel={a.label}
               variant={a.tone === 'primary' ? 'primary' : 'secondary'}
               preview={<ActionPreview item={item} kind={kind} action={a.id} />}
               onRun={() => onRun(a.id)}
