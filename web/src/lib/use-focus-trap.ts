@@ -5,6 +5,18 @@ import { useEffect, useRef } from 'react'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+/**
+ * Pila dei trap aperti: con dialog annidati (es. conferma dentro un Drawer)
+ * solo il livello in cima gestisce Esc e Tab, così la chiusura non si propaga
+ * al contenitore sottostante.
+ */
+const trapStack: number[] = []
+let trapSequence = 0
+
+function isTopTrap(id: number): boolean {
+  return trapStack[trapStack.length - 1] === id
+}
+
 type FocusTrapOptions = {
   initialFocusRef?: React.RefObject<HTMLElement | null>
   closeOnEsc?: boolean
@@ -32,6 +44,8 @@ export function useFocusTrap(
     const root = rootRef.current
     if (!root) return
     const rootEl = root
+    const trapId = ++trapSequence
+    trapStack.push(trapId)
 
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const previousOverflow = document.body.style.overflow
@@ -46,6 +60,8 @@ export function useFocusTrap(
     first.focus()
 
     function onKeyDown(event: KeyboardEvent) {
+      // Solo il dialog in cima alla pila reagisce: niente doppia chiusura.
+      if (!isTopTrap(trapId)) return
       if (event.key === 'Escape' && closeOnEsc && onCloseRef.current) {
         event.preventDefault()
         onCloseRef.current()
@@ -75,6 +91,8 @@ export function useFocusTrap(
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      const index = trapStack.indexOf(trapId)
+      if (index >= 0) trapStack.splice(index, 1)
       document.body.style.overflow = previousOverflow
       trigger?.focus?.()
     }
