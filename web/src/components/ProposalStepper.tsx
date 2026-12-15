@@ -10,10 +10,19 @@ const CIRCLE: Record<ProposalStepState, string> = {
 
 const TEXT: Record<ProposalStepState, string> = {
   done: 'text-mc-ok',
-  now: 'text-mc-text',
+  now: 'font-semibold text-mc-text',
   todo: 'text-mc-text-3',
   error: 'text-mc-bad',
   partial: 'text-mc-warn',
+}
+
+/** Lo stato non è affidato solo al colore: ogni passo lo dice anche a parole. */
+const STATE_LABEL: Record<ProposalStepState, string> = {
+  done: 'completato',
+  now: 'in corso',
+  todo: 'da fare',
+  error: 'errore',
+  partial: 'parziale',
 }
 
 /** Stepper In attesa → Approvata → Pubblicata con varianti Errore e Parziale. */
@@ -29,10 +38,17 @@ export function ProposalStepper({ status }: { status?: string | null }) {
           aria-current={step.state === 'now' || step.state === 'error' || step.state === 'partial' ? 'step' : undefined}
         >
           {index > 0 && <span aria-hidden="true" className="h-px w-6 bg-mc-border-strong" />}
-          <span aria-hidden="true" className={`grid h-6 w-6 place-items-center rounded-full border text-xs ${CIRCLE[step.state]}`}>
+          <span
+            aria-hidden="true"
+            className={`grid h-6 w-6 place-items-center rounded-full border text-xs ${CIRCLE[step.state]} ${
+              step.state === 'now' ? 'ring-2 ring-mc-info ring-offset-2 ring-offset-mc-bg' : ''
+            }`}
+          >
             {step.icon}
           </span>
-          <span className={TEXT[step.state]}>{step.label}</span>
+          <span className={TEXT[step.state]}>
+            {step.label} <span className="sr-only">({STATE_LABEL[step.state]})</span>
+          </span>
         </li>
       ))}
     </ol>
