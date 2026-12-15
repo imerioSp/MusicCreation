@@ -3,6 +3,6 @@ google-api-python-client>=2.204.1
 google-auth>=2.63.1
 pydantic>=2.14.4
 requests>=2.34.2
-Babel>=2.14.0
+Babel>=2.19.0
 tzdata>=2026.6
 defusedxml>=0.7.1
