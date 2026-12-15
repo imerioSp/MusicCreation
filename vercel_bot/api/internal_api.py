@@ -1370,20 +1370,26 @@ def internal_comment_action(comment_id: str, action: str):
 
         # Un commento approvato ma mai dispacciato (errore o crash) può essere
         # ridispacciato in modo controllato; uno già dispacciato è un no-op.
-        # "sending" è il claim del job di invio: scade dopo il TTL, così la GUI può riprovare.
+        # Un claim in corso scaduto NON si reinvia in automatico: l'effetto esterno
+        # potrebbe essere già avvenuto, quindi passa a unknown_sent per la verifica
+        # manuale. Il reinvio è possibile solo con force_resend esplicito.
+        force_resend = body.get("force_resend") is True
         redispatch = False
         in_flight_states = ("dispatching", "dispatched", "sending")
         if action == "approve":
             if status == "sent":
                 return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True})
             if status == "approved":
-                if send_state == "error":
+                if send_state == "unknown_sent":
+                    if not force_resend:
+                        return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True, "pending": True, "manual_review": True, "send_state": send_state})
                     redispatch = True
-                elif send_state == "dispatching" and _send_dispatching_is_stale(current):
+                elif send_state == "error":
                     redispatch = True
-                elif send_state == "sending" and _send_dispatching_is_stale(current):
-                    redispatch = True
-                elif send_state == "dispatched" and current.get("send_requested_at") and _send_dispatching_is_stale(current):
+                elif send_state in in_flight_states and _send_dispatching_is_stale(current):
+                    if not force_resend:
+                        _mark_comment_send_state(comment_id, "unknown_sent")
+                        return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True, "pending": True, "manual_review": True, "send_state": "unknown_sent"})
                     redispatch = True
                 else:
                     return _ok({"id": comment_id, "action": action, "status": status, "from_status": status, "already": True, "pending": send_state in in_flight_states})

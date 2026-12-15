@@ -16,6 +16,11 @@ PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
 # Un claim "sending" più vecchio di così è considerato orfano (run morto) e può essere riacquisito.
 CLAIM_TTL_SECONDS = int(os.environ.get("SEND_REPLY_CLAIM_TTL_SECONDS", "900"))
 IN_FLIGHT_SEND_STATES = {"sending"}
+UNCERTAIN_SEND_STATE = "unknown_sent"
+
+
+class SendStateUncertain(RuntimeError):
+    """Claim scaduto o esito esterno incerto: serve una verifica manuale, non un reinvio."""
 
 
 def _now_iso() -> str:
@@ -80,13 +85,28 @@ def _claim_reply(reply_id: str, request_id: str) -> dict | None:
             raise ValueError(f"Risposta {reply_id} non approvata (stato: {target.get('status')}), invio annullato.")
 
         state = str(target.get("send_state") or "").strip().lower()
+        if state == UNCERTAIN_SEND_STATE:
+            raise SendStateUncertain(
+                f"Risposta {reply_id} in stato {UNCERTAIN_SEND_STATE}: l'invio esterno è incerto, "
+                "verifica il commento sulla piattaforma prima di forzare un nuovo invio."
+            )
         if state in IN_FLIGHT_SEND_STATES:
             requested = _parse_iso(target.get("send_requested_at"))
             age = (datetime.now(timezone.utc) - requested).total_seconds() if requested else None
-            if age is not None and age < CLAIM_TTL_SECONDS:
+            if age is None or age < CLAIM_TTL_SECONDS:
                 raise RuntimeError(
                     f"Invio già in corso per {reply_id} (request {target.get('send_request_id') or '?'})."
                 )
+            # Conservativo: un claim scaduto potrebbe aver già inviato il commento.
+            # Non lo riacquisiamo in automatico: lo marchiamo per la verifica manuale.
+            target["send_state"] = UNCERTAIN_SEND_STATE
+            target["send_state_at"] = _now_iso()
+            target["send_error"] = "claim 'sending' scaduto: esito dell'invio esterno non verificabile"
+            yac.save_json(PENDING_REPLIES_FILE, items)
+            raise SendStateUncertain(
+                f"Risposta {reply_id}: claim scaduto senza esito salvato, stato portato a {UNCERTAIN_SEND_STATE}. "
+                "Verifica il commento sulla piattaforma prima di forzare un nuovo invio."
+            )
 
         now = _now_iso()
         target["send_state"] = "sending"

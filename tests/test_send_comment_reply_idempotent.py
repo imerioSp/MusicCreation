@@ -84,7 +84,7 @@ class TestSendCommentReplyIdempotent(unittest.TestCase):
                 scr.main()
         send.assert_not_called()
 
-    def test_stale_sending_claim_is_reclaimed(self):
+    def test_stale_sending_claim_is_marked_unknown_and_not_resent(self):
         items = self.items()
         items[0].update({
             "send_state": "sending",
@@ -92,10 +92,48 @@ class TestSendCommentReplyIdempotent(unittest.TestCase):
             "send_requested_at": (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(),
         })
         self.state_file.write_text(json.dumps(items), encoding="utf-8")
-        with patch.object(scr, "send_reply_to_platform", return_value="YouTube") as send:
-            scr.main()
-        send.assert_called_once()
-        self.assertEqual(self.items()[0]["send_state"], "sent")
+        with patch.object(scr, "send_reply_to_platform") as send:
+            with self.assertRaises(scr.SendStateUncertain):
+                scr.main()
+        send.assert_not_called()
+        item = self.items()[0]
+        self.assertEqual(item["send_state"], "unknown_sent")
+        self.assertEqual(item["status"], "approved")
+
+    def test_unknown_sent_blocks_resend(self):
+        items = self.items()
+        items[0]["send_state"] = "unknown_sent"
+        self.state_file.write_text(json.dumps(items), encoding="utf-8")
+        with patch.object(scr, "send_reply_to_platform") as send:
+            with self.assertRaises(scr.SendStateUncertain):
+                scr.main()
+        send.assert_not_called()
+
+    def test_crash_after_send_before_save_is_not_resent(self):
+        sent = []
+
+        def _send_then_crash(_rec):
+            sent.append("sent")
+            raise SystemExit(1)  # simula il processo morto: non passa da except Exception
+
+        with patch.object(scr, "send_reply_to_platform", side_effect=_send_then_crash):
+            with self.assertRaises(SystemExit):
+                scr.main()
+
+        # Il claim "sending" resta su disco, come dopo un crash prima del salvataggio.
+        item = self.items()[0]
+        self.assertEqual(item["send_state"], "sending")
+        self.assertEqual(item["status"], "approved")
+
+        # Al run successivo, dopo il TTL, il claim scaduto non deve produrre un secondo invio.
+        item["send_requested_at"] = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        self.state_file.write_text(json.dumps([item]), encoding="utf-8")
+        with patch.object(scr, "send_reply_to_platform") as send:
+            with self.assertRaises(scr.SendStateUncertain):
+                scr.main()
+        send.assert_not_called()
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(self.items()[0]["send_state"], "unknown_sent")
 
     def test_unapproved_reply_is_not_sent(self):
         items = self.items()
