@@ -79,8 +79,10 @@ describe('MobileNav', () => {
     expect(screen.getByRole('navigation', { name: 'Navigazione rapida' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Video/ }).getAttribute('aria-current')).toBe('page')
     const more = screen.getByRole('button', { name: /Altro/ })
-    // Il drawer esiste solo da aperto: aria-controls compare insieme a lui.
+    // Il menu «Altro» apre il drawer: lo stato è annunciato con haspopup/expanded.
+    expect(more.getAttribute('aria-haspopup')).toBe('dialog')
     expect(more.getAttribute('aria-expanded')).toBe('false')
+    // Il drawer esiste solo da aperto: aria-controls compare insieme a lui.
     expect(more.getAttribute('aria-controls')).toBeNull()
     fireEvent.click(more)
     expect(onMore).toHaveBeenCalledTimes(1)
