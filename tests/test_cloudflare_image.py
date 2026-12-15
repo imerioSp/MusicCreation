@@ -1,6 +1,7 @@
 import base64
 import os
 import unittest
+import urllib.parse
 from contextlib import redirect_stdout
 from io import StringIO
 from unittest.mock import MagicMock, patch
@@ -93,7 +94,7 @@ class TestCloudflareFluxImage(unittest.TestCase):
 
         def fake_post(url, **kwargs):
             seen_urls.append(url)
-            if "cloudflare.com" in url:
+            if urllib.parse.urlparse(url).hostname == "api.cloudflare.com":
                 raise RuntimeError("HTTP 503")
             return meta_img_reply
 
@@ -112,8 +113,8 @@ class TestCloudflareFluxImage(unittest.TestCase):
                         task_kind="image_gen",
                     )
         self.assertEqual(used, "meta/muse-image-1.0")
-        self.assertIn("cloudflare.com", seen_urls[0])
-        self.assertIn("api.meta.ai", seen_urls[1])
+        self.assertEqual(urllib.parse.urlparse(seen_urls[0]).hostname, "api.cloudflare.com")
+        self.assertEqual(urllib.parse.urlparse(seen_urls[1]).hostname, "api.meta.ai")
 
     def test_no_credentials_skips_cloudflare(self):
         with patch.dict(os.environ, self._env(CLOUDFLARE_API_TOKEN="", CLOUDFLARE_ACCOUNT_ID=""), clear=False):
