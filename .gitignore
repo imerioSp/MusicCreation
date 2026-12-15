@@ -19,6 +19,8 @@ rclone.conf
 # Refresh token YouTube generato da youtube_auth.py (mai in repo)
 yt_refresh_token_*.txt
 .pytest_cache/
+.coverage
+htmlcov/
 .opencode_review_report.json
 .cache/
 

@@ -27,6 +27,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt flask
+          pip install -r requirements-test.txt
           pip install -e ./vercel_bot
           pip install ruff==0.17.7 mypy==2.4.1
       - name: Ruff (lint Python, bloccante)
@@ -45,4 +46,8 @@ jobs:
           META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
           META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
           META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
-        run: python -m unittest discover -s tests -v
+        # Soglia 65%: copertura misurata su questo commit ~69% (main.py ~57%).
+        # Il margine evita rossi casuali quando cambiano dipendenze opzionali.
+        run: |
+          python -m coverage run --source=. --omit='tests/*' -m unittest discover -s tests -v
+          python -m coverage report --fail-under=65

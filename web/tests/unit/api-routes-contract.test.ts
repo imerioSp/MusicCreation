@@ -47,6 +47,12 @@ const postReq = (path: string, body?: unknown) =>
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+const rawPostReq = (path: string, raw: string) =>
+  new NextRequest(`http://localhost:3000${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: raw,
+  })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -253,3 +259,74 @@ describe('bridge routes: azioni POST', () => {
     expect(auditMock).not.toHaveBeenCalled()
   })
 })
+
+describe('bridge routes: contratti negativi', () => {
+  it.each([
+    ['stato abbonamento', () => subscriptionStatus(rawPostReq('/x', '{non-json'), params({ id: 's1' }))],
+    ['idea musicale (rate)', () => musicIdeaAction(rawPostReq('/x', '{non-json'), params({ id: 'i1', action: 'rate' }))],
+    ['traduzione', () => musicTranslate(rawPostReq('/x', '{non-json'))],
+    ['refresh link', () => refreshLink(rawPostReq('/x', '{non-json'))],
+  ])('%s: JSON invalido → 400 invalid_body senza chiamare il bot', async (_name, call) => {
+    const res = await call()
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toBe('invalid_body')
+    expect(internalPostMock).not.toHaveBeenCalled()
+  })
+
+  it('azione mail: JSON invalido non manda in crash (body ignorato)', async () => {
+    const res = await mailAction(rawPostReq('/x', '{non-json'), params({ kind: 'mail', id: 'm1', action: 'approve' }))
+    expect(res.status).toBe(200)
+    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/mail/mail/m1/approve', {})
+  })
+
+  const routeModules: Array<[string, () => Promise<Record<string, unknown>>, string[]]> = [
+    ['auth/logout', () => import('@/app/api/gui/auth/logout/route'), ['POST']],
+    ['auth/me', () => import('@/app/api/gui/auth/me/route'), ['GET']],
+    ['dashboard', () => import('@/app/api/gui/dashboard/route'), ['GET']],
+    ['jobs', () => import('@/app/api/gui/jobs/route'), ['GET']],
+    ['costs/subscriptions/[id]/status', () => import('@/app/api/gui/costs/subscriptions/[id]/status/route'), ['POST']],
+    ['mail/[kind]/[id]/[action]', () => import('@/app/api/gui/mail/[kind]/[id]/[action]/route'), ['POST']],
+    ['music/translate', () => import('@/app/api/gui/music/translate/route'), ['POST']],
+    ['tokens/status', () => import('@/app/api/gui/tokens/status/route'), ['GET']],
+    ['youtube/audit/run', () => import('@/app/api/gui/youtube/audit/run/route'), ['POST']],
+  ]
+
+  it.each(routeModules)('%s espone solo i metodi HTTP previsti', async (_name, load, methods) => {
+    const mod = await load()
+    for (const verb of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+      if (methods.includes(verb)) expect(typeof mod[verb]).toBe('function')
+      else expect(mod[verb]).toBeUndefined()
+    }
+  })
+
+  it.each(readonlyRouteCalls())('%s: upstream con shape inattesa non manda in crash', async (_name, call) => {
+    internalGetMock.mockResolvedValue({ ok: true })
+    const res = await call()
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
+  })
+
+  it.each([
+    ['stato abbonamento', () => subscriptionStatus(postReq('/x', { status: 'active' }), params({ id: 's1' }))],
+    ['traduzione', () => musicTranslate(postReq('/x', { title: 'Ciao' }))],
+  ])('%s: errore upstream senza codice → 502 upstream_error', async (_name, call) => {
+    internalPostMock.mockResolvedValue({ ok: false, error: '' })
+    const res = await call()
+    expect(res.status).toBe(502)
+    expect((await res.json()).error).toBe('upstream_error')
+  })
+})
+
+function readonlyRouteCalls(): Array<[string, () => Promise<Response>]> {
+  return [
+    ['costs/subscriptions', () => subscriptions()],
+    ['curators', () => curators()],
+    ['dashboard', () => dashboard()],
+    ['jobs', () => jobs()],
+    ['mail/pending', () => mailPending()],
+    ['releases', () => releases()],
+    ['releases/catalog', () => releasesCatalog()],
+    ['security/webhook', () => securityStatus()],
+    ['tokens/status', () => tokensStatus()],
+  ]
+}

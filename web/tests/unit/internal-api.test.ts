@@ -18,6 +18,17 @@ describe('internal-api client contract', () => {
     const { INTERNAL_API_TIMEOUT_MS } = await import('@/lib/internal-api')
     expect(INTERNAL_API_TIMEOUT_MS).toBeGreaterThanOrEqual(30_000)
   })
+  it('reports a config error instead of a fake session expiry when the secret is missing', async () => {
+    delete process.env.INTERNAL_API_SECRET
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const { internalGet } = await import('@/lib/internal-api')
+    const r = await internalGet('/api/internal/health')
+    expect(r.ok).toBe(false)
+    expect(r.error).toBe('config_error:INTERNAL_API_SECRET')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('returns error on non-ok response', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({ ok: false, error: 'unauthorized' }) })
     vi.stubGlobal('fetch', fetchMock)
