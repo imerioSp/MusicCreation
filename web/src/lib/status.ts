@@ -89,8 +89,9 @@ export function proposalSteps(status?: string | null): ProposalStep[] {
   ]
 
   if (['ignored', 'discarded', 'rejected', 'spam', 'skipped'].includes(key)) return []
+  // `applied_with_errors` contiene «error» ma è uno stato Parziale: va controllato prima.
+  if (key.includes('partial') || key === 'applied_with_errors') return base(['done', 'done', 'partial'], 'Parziale')
   if (key.includes('error') || key.includes('failed')) return base(['done', 'done', 'error'], 'Errore in pubblicazione')
-  if (key.includes('partial')) return base(['done', 'done', 'partial'], 'Parziale')
   if (key.startsWith('applied') || key === 'sent') return base(['done', 'done', 'done'])
   if (key.startsWith('approved')) return base(['done', 'now', 'todo'])
   return base(['now', 'todo', 'todo'])
