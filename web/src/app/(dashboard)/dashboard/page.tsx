@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { isCurrentToken, nextToken, type RequestToken } from '@/lib/async-guard'
 import Link from 'next/link'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
@@ -50,6 +51,8 @@ export default function DashboardPage() {
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [videoStats, setVideoStats] = useState<VideoStats | null>(null)
   const [videoErr, setVideoErr] = useState('')
+  // Una sola coda alla volta: le risposte di una card aperta prima vengono scartate.
+  const queueToken = useRef<RequestToken>({ current: 0 })
 
   async function loadDashboard() {
     const j = await jget('/api/gui/dashboard')
@@ -67,20 +70,21 @@ export default function DashboardPage() {
 
   async function loadItems(key: CardKey) {
     const card = CARDS.find((c) => c.key === key); if (!card) return
+    const token = nextToken(queueToken.current)
     setLoadingItems(true); setListErr('')
     let j: any
-    if (card.kind === 'mail' || card.kind === 'reply' || card.kind === 'unsub') {
-      j = await jget('/api/gui/mail/pending')
-      if (j.ok) {
-        const map: any = { mails: j.data?.mails || [], replies: j.data?.replies || [], unsubs: j.data?.unsubs || [] }
-        setItems(map[key] || [])
-      } else { setListErr(j.error || 'Errore caricamento'); setItems([]) }
-    } else if (card.kind === 'social') {
-      j = await jget('/api/gui/social/proposals')
-      if (j.ok) setItems(j.data?.items || []); else { setListErr(j.error || 'Errore caricamento'); setItems([]) }
+    if (card.kind === 'mail' || card.kind === 'reply' || card.kind === 'unsub') j = await jget('/api/gui/mail/pending')
+    else if (card.kind === 'social') j = await jget('/api/gui/social/proposals')
+    else j = await jget('/api/gui/youtube/proposals?type=' + (card.ytType || 'audit'))
+    // Una card aperta dopo ha già la sua richiesta: questa risposta è vecchia.
+    if (!isCurrentToken(queueToken.current, token)) return
+    if (!j.ok) {
+      setListErr(j.error || 'Errore caricamento'); setItems([])
+    } else if (card.kind === 'mail' || card.kind === 'reply' || card.kind === 'unsub') {
+      const map: any = { mails: j.data?.mails || [], replies: j.data?.replies || [], unsubs: j.data?.unsubs || [] }
+      setItems(map[key] || [])
     } else {
-      j = await jget('/api/gui/youtube/proposals?type=' + (card.ytType || 'audit'))
-      if (j.ok) setItems(j.data?.items || []); else { setListErr(j.error || 'Errore caricamento'); setItems([]) }
+      setItems(j.data?.items || [])
     }
     setLoadingItems(false)
   }
@@ -92,6 +96,8 @@ export default function DashboardPage() {
     void loadItems(key)
   }
   function closeDrawer() {
+    // Invalida la richiesta in corso: se arriva dopo la chiusura viene scartata.
+    nextToken(queueToken.current)
     setSelected(null)
     setItems([])
     setListErr('')
