@@ -1,10 +1,10 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
 describe('internal-api client contract', () => {
   beforeEach(() => { vi.resetModules(); process.env.BOT_API_BASE_URL = 'https://bot.example.com'; process.env.INTERNAL_API_SECRET = 'secret' })
+  afterEach(() => { vi.unstubAllGlobals() })
   it('sends secret header on GET', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, data: { x: 1 } }) })
-    // @ts-ignore
-    global.fetch = fetchMock
+    vi.stubGlobal('fetch', fetchMock)
     const { internalGet } = await import('@/lib/internal-api')
     const r = await internalGet('/api/internal/health')
     expect(r.ok).toBe(true)
@@ -20,8 +20,7 @@ describe('internal-api client contract', () => {
   })
   it('returns error on non-ok response', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({ ok: false, error: 'unauthorized' }) })
-    // @ts-ignore
-    global.fetch = fetchMock
+    vi.stubGlobal('fetch', fetchMock)
     const { internalGet } = await import('@/lib/internal-api')
     const r = await internalGet('/api/internal/health')
     expect(r.ok).toBe(false)
