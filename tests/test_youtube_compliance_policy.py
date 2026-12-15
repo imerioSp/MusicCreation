@@ -1,0 +1,129 @@
+import unittest
+
+from tests.support._test_env import install_test_env
+
+install_test_env()
+
+import youtube.compliance_policy as cp
+
+
+def _video(**over):
+    base = {
+        "channel": "itphonk",
+        "video_id": "vid123",
+        "title": "Phonk mix italiano",
+        "description": "Musica phonk. Contenuti generati con AI. #phonk #musica",
+        "tags": ["phonk", "italian phonk"],
+        "category_id": "10",
+        "default_language": "it",
+        "default_audio_language": "it",
+        "privacy_status": "public",
+        "publish_at": "",
+        "contains_synthetic_media": True,
+        "made_for_kids": False,
+        "embeddable": True,
+        "thumbnail_url": "https://i.ytimg.com/vi/vid123/maxresdefault.jpg",
+        "is_short": False,
+    }
+    base.update(over)
+    return base
+
+
+def _ids(video):
+    return {v.rule_id for v in cp.analyze_video_compliance(video)}
+
+
+class TestComplianceRules(unittest.TestCase):
+    def test_clean_video_has_no_violations(self):
+        self.assertEqual(cp.analyze_video_compliance(_video()), [])
+
+    def test_clickbait_title(self):
+        ids = _ids(_video(title="NON CREDERAI A QUESTO!!! INCREDIBILE ASSURDO"))
+        self.assertIn("title_clickbait_extreme", ids)
+
+    def test_scam_contact_is_p0(self):
+        viols = cp.analyze_video_compliance(
+            _video(title="Guadagna 500€ subito su WhatsApp", description="Scrivimi su WhatsApp per raddoppiare i soldi")
+        )
+        p0 = [v for v in viols if v.severity == "P0"]
+        self.assertTrue(p0)
+        self.assertIn("title_scam_contact", {v.rule_id for v in p0})
+        self.assertIn("description_scam_contact", {v.rule_id for v in p0})
+
+    def test_shortened_links_and_copyright_disclaimer(self):
+        ids = _ids(_video(description="Download: https://bit.ly/xyz\nNo copyright infringement intended"))
+        self.assertIn("description_shortened_links", ids)
+        self.assertIn("description_copyright_disclaimer", ids)
+
+    def test_tags_duplicates_limits_and_stuffing(self):
+        tags = ["phonk"] * 3 + [f"phonk variante {i}" for i in range(24)] + ["x" * 120]
+        ids = _ids(_video(tags=tags))
+        self.assertIn("tags_duplicates", ids)
+        self.assertIn("tags_limits", ids)
+        self.assertIn("tags_keyword_stuffing", ids)
+
+    def test_missing_thumbnail_language_and_category(self):
+        ids = _ids(_video(
+            thumbnail_url="https://i.ytimg.com/vi/vid123/default.jpg",
+            default_language=None,
+            default_audio_language=None,
+            category_id="22",
+        ))
+        self.assertIn("thumbnail_missing_custom", ids)
+        self.assertIn("metadata_language_missing", ids)
+        self.assertIn("metadata_category_not_music", ids)
+
+    def test_kids_and_embeddable_status(self):
+        ids = _ids(_video(made_for_kids=True, embeddable=False))
+        self.assertIn("status_made_for_kids", ids)
+        self.assertIn("status_not_embeddable", ids)
+
+    def test_ai_disclosure_missing_only_without_declaration(self):
+        ids = _ids(_video(contains_synthetic_media=False, description="Musica phonk #phonk"))
+        self.assertIn("description_ai_disclosure_missing", ids)
+        ids_ok = _ids(_video(contains_synthetic_media=False, description="Musica phonk generata con AI #phonk"))
+        self.assertNotIn("description_ai_disclosure_missing", ids_ok)
+
+    def test_hashtag_spam(self):
+        desc = " ".join(f"#tag{i % 3}" for i in range(40))
+        ids = _ids(_video(description=desc))
+        self.assertIn("description_hashtag_spam", ids)
+
+    def test_analyze_catalog_maps_by_video_id(self):
+        out = cp.analyze_catalog([_video(video_id="a"), _video(video_id="b", title="!!! SHOCK !!!")])
+        self.assertEqual(set(out), {"a", "b"})
+        self.assertEqual(out["a"], [])
+        self.assertTrue(out["b"])
+
+
+class TestComplianceAction(unittest.TestCase):
+    def _viols(self, video):
+        return cp.analyze_video_compliance(video)
+
+    def test_delete_only_for_public_p0(self):
+        video = _video(title="Guadagna 500€ su WhatsApp")
+        viols = self._viols(video)
+        self.assertEqual(cp.select_action(video, viols), "delete")
+
+    def test_private_or_scheduled_video_is_never_deleted(self):
+        for over in ({"privacy_status": "private"}, {"publish_at": "2026-01-01T10:00:00Z"}):
+            video = _video(title="Guadagna 500€ su WhatsApp", **over)
+            self.assertNotEqual(cp.select_action(video, self._viols(video)), "delete")
+            self.assertFalse(cp.can_delete(video))
+
+    def test_meta_action_for_fixable_metadata(self):
+        video = _video(tags=["dup", "dup"])
+        self.assertEqual(cp.select_action(video, self._viols(video)), "meta")
+
+    def test_none_action_without_violations(self):
+        self.assertEqual(cp.select_action(_video(), []), "none")
+
+    def test_summarize_counts_by_severity(self):
+        viols = self._viols(_video(title="Guadagna 500€ su WhatsApp", thumbnail_url=""))
+        counts = cp.summarize_violations(viols)
+        self.assertGreaterEqual(counts["P0"], 1)
+        self.assertGreaterEqual(counts["P2"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -40,7 +40,7 @@ COMMAND_CATALOG = [
     # YouTube & Social
     {"cmd": "ytcheck", "cat": "yt", "short": "🚨 Check 48h/7g", "desc": "Check Express lanci YT (48h / 7gg / 30gg)", "menu_desc": "🚨 Check Express lanci YT (48h/7g/30g)", "quick": True},
     {"cmd": "ytcomment", "cat": "yt", "short": "💬 YT Commenti", "desc": "Controlla nuovi commenti YT/IG/TikTok e genera risposte SMM", "menu_desc": "💬 Controlla commenti YT/IG/TikTok", "quick": True},
-    {"cmd": "ytaudit", "cat": "yt", "short": "🎬 YT Audit", "desc": "Audit SEO catalogo YT (+ privati 24h)", "menu_desc": "🎬 Audit SEO catalogo YouTube", "quick": True},
+    {"cmd": "ytaudit", "cat": "yt", "short": "🎬 YT Audit", "desc": "Audit SEO catalogo YT (+ privati 24h); /ytaudit full = conformità su tutto il catalogo", "menu_desc": "🎬 Audit SEO o conformità YouTube", "quick": True},
     {"cmd": "ytplaylists", "cat": "yt", "short": "📂 YT Playlist", "desc": "Audit e riordino playlist YouTube", "menu_desc": "📂 Audit e riordino playlist YT", "quick": True},
     {"cmd": "ytstats", "cat": "yt", "short": "📊 YT Stats", "desc": "Metriche apprendimento YouTube Audit", "menu_desc": "📊 Metriche YouTube Audit", "quick": True},
     {"cmd": "scheduled", "cat": "yt", "short": "📅 Programmati", "desc": "Post programmati IG/TikTok/YT con riprogrammazione 1-tap", "menu_desc": "📅 Post programmati IG/TikTok/YT", "quick": True},

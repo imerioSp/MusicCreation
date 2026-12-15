@@ -227,13 +227,25 @@ def handle_ytstats_command(chat_id):
         _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /ytstats: {str(e)[:150]}"})
 
 
-def handle_ytaudit_command(chat_id):
+def handle_ytaudit_command(chat_id, text=""):
     try:
-        r = _wh()._http_post(_wh().YT_AUDIT_DISPATCH_URL, headers=_wh()._gh_headers(), json={"ref": "main"}, timeout=10)
+        is_full = any(a.lower() == "full" for a in str(text or "").split()[1:])
+        payload = {"ref": "main"}
+        if is_full:
+            payload["inputs"] = {"mode": "full"}
+        r = _wh()._http_post(_wh().YT_AUDIT_DISPATCH_URL, headers=_wh()._gh_headers(), json=payload, timeout=10)
         if r.status_code == 204:
+            msg = (
+                "🔎 <b>Audit completo di conformità YouTube avviato!</b>\n"
+                "Controllo TUTTI i video di spim ai project e ItPhonk (titolo, descrizione, tag, copertina, stato) "
+                "e riceverai su Telegram solo le proposte per i video con violazioni."
+                if is_full else
+                "🎬 <b>Audit Catalogo YouTube avviato!</b>\n"
+                "Sto scansionando spim ai project e ItPhonk, riceverai le proposte su Telegram."
+            )
             _wh().tg_post("sendMessage", {
                 "chat_id": chat_id,
-                "text": "🎬 <b>Audit Catalogo YouTube avviato!</b>\nSto scansionando spim ai project e ItPhonk, riceverai le proposte su Telegram.",
+                "text": msg,
                 "parse_mode": "HTML",
             })
         else:

@@ -13,6 +13,11 @@ on:
         required: false
         default: "8"
         type: string
+      mode:
+        description: "Modalità audit: seo (default) o full (conformità su tutto il catalogo)"
+        required: false
+        default: "seo"
+        type: string
   schedule:
     # Ogni lunedi alle 08:30 UTC (09:30/10:30 ora italiana)
     - cron: '30 8 * * 1'
@@ -43,6 +48,7 @@ jobs:
         env:
           YT_AUDIT_TIME_BUDGET_S: "540"
           YT_AUDIT_MAX_PROPOSALS: ${{ github.event.inputs.max_proposals || '8' }}
+          YT_AUDIT_MODE: ${{ github.event.inputs.mode || 'seo' }}
           CONTINUATION_HOP: ${{ github.event.inputs.continuation_hop || '0' }}
           MAX_CONTINUATION_HOPS: "4"
           YT_AUDIT_PER_VIDEO_TIMEOUT_S: "150"
@@ -74,11 +80,12 @@ jobs:
           GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
           NEXT_HOP: ${{ steps.run_yt_audit.outputs.next_hop }}
           REM_PROPS: ${{ steps.run_yt_audit.outputs.remaining_proposals || '8' }}
+          MODE: ${{ github.event.inputs.mode || 'seo' }}
         run: |
-          echo "🔄 Avvio continuazione automatica YouTube Catalog Audit (hop=${NEXT_HOP}, rem=${REM_PROPS})..."
+          echo "🔄 Avvio continuazione automatica YouTube Catalog Audit (hop=${NEXT_HOP}, rem=${REM_PROPS}, mode=${MODE})..."
           curl -fsSL -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/yt_catalog_audit.yml/dispatches" \
-            -d "{\"ref\":\"main\",\"inputs\":{\"continuation_hop\":\"${NEXT_HOP}\",\"max_proposals\":\"${REM_PROPS}\"}}"
+            -d "{\"ref\":\"main\",\"inputs\":{\"continuation_hop\":\"${NEXT_HOP}\",\"max_proposals\":\"${REM_PROPS}\",\"mode\":\"${MODE}\"}}"
