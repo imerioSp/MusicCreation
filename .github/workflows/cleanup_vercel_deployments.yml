@@ -52,7 +52,8 @@ jobs:
           VERCEL_PROJECT_IDS: ${{ github.event.inputs.project_ids || vars.VERCEL_PROJECT_IDS || '' }}
           MIN_AGE_DAYS: ${{ github.event.inputs.min_age_days || '3' }}
           KEEP_LATEST_PROD: ${{ github.event.inputs.keep_latest_prod || '2' }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          # Gli run schedulati simulano sempre; l'eliminazione reale solo da workflow_dispatch con dry_run=false.
+          DRY_RUN: ${{ github.event.inputs.dry_run || (github.event_name == 'schedule' && 'true' || 'false') }}
           NOTIFY_IF_EMPTY: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

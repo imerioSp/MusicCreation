@@ -1,6 +1,9 @@
 import re
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REQUIREMENTS_PATH = Path(__file__).resolve().parents[1] / "requirements.txt"
 
@@ -67,6 +70,27 @@ class TestNumpyRequirement(_OnlyLowerBoundMixin, unittest.TestCase):
 
     def test_numpy_keeps_only_lower_bound(self):
         self.assert_only_lower_bound("numpy", "2.5.5")
+
+
+class TestDependabotBumps(_OnlyLowerBoundMixin, unittest.TestCase):
+    """La guardia deve accettare i bump Dependabot (solo lower bound più alto) e rifiutare gli upper bound."""
+
+    def _assert_on_requirements(self, package, minimum, line):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "requirements.txt"
+            path.write_text(line + "\n", encoding="utf-8")
+            with mock.patch.object(sys.modules[__name__], "REQUIREMENTS_PATH", path):
+                self.assert_only_lower_bound(package, minimum)
+
+    def test_babel_bump_is_accepted(self):
+        self._assert_on_requirements("babel", "2.14.0", "Babel>=2.19.0")
+
+    def test_numpy_bump_is_accepted(self):
+        self._assert_on_requirements("numpy", "2.5.5", "numpy>=2.6.0")
+
+    def test_upper_bound_is_rejected(self):
+        with self.assertRaises(AssertionError):
+            self._assert_on_requirements("babel", "2.14.0", "Babel>=2.19.0,<3")
 
 
 if __name__ == "__main__":
