@@ -267,6 +267,13 @@ export default function CommentsPage() {
         </div>
       )}
 
+      {selected.send_state === 'unknown_sent' && (
+        <div role="alert" className="rounded-md border border-mc-warn bg-[var(--mc-warn-bg)] p-2 text-sm text-mc-warn">
+          Invio esterno incerto: il commento potrebbe essere già stato pubblicato. Verifica sulla piattaforma prima di
+          forzare un nuovo invio: non viene reinviato automaticamente.
+        </div>
+      )}
+
       <section>
         <h3 className="mb-1 text-sm font-medium text-mc-text">Commento originale</h3>
         <blockquote className="rounded-md border-l-2 border-mc-border-strong bg-mc-surface-2 p-3 text-sm text-mc-text-2">
