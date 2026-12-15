@@ -48,7 +48,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
+          # vitest 5 richiede node ^22.12 || ^24 || >=26: con node 20 il reporter
+          # andava in crash (Map.groupBy) nascondendo l'errore vero dei test.
+          node-version: '22'
       - name: Install
         run: npm ci --no-audit --no-fund
       - name: Prisma generate
@@ -58,9 +60,19 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Audit (high)
-        # Non bloccante: l'unico advisory high e postcss incluso in next 15, la fix richiede next 16 (major).
+        # Non bloccante SOLO finché next resta 15: l'unico advisory high è postcss
+        # incluso in next 15 e la fix richiede next 16 (major). Con next 16 togliere
+        # continue-on-error: lo step "Audit gate (next 16)" qui sotto fallisce finché resta.
         continue-on-error: true
         run: npm audit --audit-level=high
+      - name: Audit gate (next 16)
+        # Promemoria eseguibile: quando next passa a 16 l'audit deve tornare bloccante.
+        run: |
+          NEXT_MAJOR=$(node -p "require('./package.json').dependencies.next.replace(/[^0-9].*/,'')")
+          if [ "$NEXT_MAJOR" -ge 16 ]; then
+            echo "next >= 16: rimuovere continue-on-error dallo step Audit (high)." >&2
+            exit 1
+          fi
       - name: Unit tests
         run: npm run test
       - name: Build
