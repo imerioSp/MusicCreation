@@ -1,5 +1,8 @@
+import fcntl
 import html
 import os
+import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import notify_buffer as nb
@@ -9,6 +12,101 @@ import yt_audit_common as yac
 
 REPLY_ID = os.environ.get("REPLY_ID", "").strip()
 PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
+
+# Un claim "sending" più vecchio di così è considerato orfano (run morto) e può essere riacquisito.
+CLAIM_TTL_SECONDS = int(os.environ.get("SEND_REPLY_CLAIM_TTL_SECONDS", "900"))
+IN_FLIGHT_SEND_STATES = {"sending"}
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _parse_iso(value) -> datetime | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+@contextmanager
+def _state_lock():
+    """Lock esclusivo sul file di stato: rende atomico il read-claim-write tra processi."""
+    lock_path = f"{PENDING_REPLIES_FILE}.lock"
+    parent = os.path.dirname(lock_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(lock_path, "a+", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+def _request_id() -> str:
+    return os.environ.get("GITHUB_RUN_ID", "").strip() or uuid.uuid4().hex
+
+
+def _load_items() -> list:
+    items = yac.load_json(PENDING_REPLIES_FILE, [])
+    return items if isinstance(items, list) else []
+
+
+def _find(items: list, reply_id: str) -> dict | None:
+    return next((x for x in items if isinstance(x, dict) and x.get("id") == reply_id), None)
+
+
+def _claim_reply(reply_id: str, request_id: str) -> dict | None:
+    """Prende il claim (send_state=sending + request id) prima di inviare.
+
+    Ritorna lo snapshot da inviare, oppure None se la risposta è già stata inviata.
+    Solleva se lo stato non è inviabile o se un altro run ha già il claim attivo.
+    """
+    with _state_lock():
+        items = _load_items()
+        target = _find(items, reply_id)
+        if not target:
+            raise ValueError(f"Risposta {reply_id} non trovata.")
+        if target.get("status") == "sent":
+            return None
+        if target.get("status") != "approved":
+            raise ValueError(f"Risposta {reply_id} non approvata (stato: {target.get('status')}), invio annullato.")
+
+        state = str(target.get("send_state") or "").strip().lower()
+        if state in IN_FLIGHT_SEND_STATES:
+            requested = _parse_iso(target.get("send_requested_at"))
+            age = (datetime.now(timezone.utc) - requested).total_seconds() if requested else None
+            if age is not None and age < CLAIM_TTL_SECONDS:
+                raise RuntimeError(
+                    f"Invio già in corso per {reply_id} (request {target.get('send_request_id') or '?'})."
+                )
+
+        now = _now_iso()
+        target["send_state"] = "sending"
+        target["send_request_id"] = request_id
+        target["send_requested_at"] = now
+        target["send_state_at"] = now
+        yac.save_json(PENDING_REPLIES_FILE, items)
+        return dict(target)
+
+
+def _update_reply(reply_id: str, mutator) -> dict | None:
+    """Applica una modifica al singolo record sotto lock e salva subito."""
+    with _state_lock():
+        items = _load_items()
+        target = _find(items, reply_id)
+        if not target:
+            return None
+        mutator(target)
+        yac.save_json(PENDING_REPLIES_FILE, items)
+        return dict(target)
 
 
 def send_reply_to_platform(rec: dict) -> str:
@@ -72,25 +170,39 @@ def send_reply_to_platform(rec: dict) -> str:
 
 
 def main():
-    items = yac.load_json(PENDING_REPLIES_FILE, [])
-    target = next((x for x in items if x.get("id") == REPLY_ID), None)
-    if not target:
-        raise ValueError(f"Risposta {REPLY_ID} non trovata.")
-    if target.get("status") == "sent":
+    request_id = _request_id()
+    snapshot = _claim_reply(REPLY_ID, request_id)
+    if snapshot is None:
         print(f"Risposta {REPLY_ID} gia inviata.")
         return
-    if target.get("status") != "approved":
-        raise ValueError(f"Risposta {REPLY_ID} non approvata (stato: {target.get('status')}), invio annullato.")
 
-    dest = send_reply_to_platform(target)
-    target["status"] = "sent"
-    target["sent_at"] = datetime.now(timezone.utc).isoformat()
-    yac.save_json(PENDING_REPLIES_FILE, items)
+    try:
+        dest = send_reply_to_platform(snapshot)
+    except Exception as exc:
+        _update_reply(
+            REPLY_ID,
+            lambda t: t.update(
+                send_state="error",
+                send_state_at=_now_iso(),
+                send_error=str(exc)[:280],
+            ),
+        )
+        raise
+
+    def _mark_sent(t: dict) -> None:
+        t["status"] = "sent"
+        t["send_state"] = "sent"
+        t["send_state_at"] = _now_iso()
+        t["sent_at"] = _now_iso()
+        t.pop("send_error", None)
+
+    if _update_reply(REPLY_ID, _mark_sent) is None:
+        print(f"[!] Risposta {REPLY_ID} sparita dallo stato dopo l'invio: stato 'sent' non salvato.")
 
     send_telegram_resilient(
         f"✅ <b>Risposta inviata su {html.escape(dest)}!</b>\n"
-        f"👤 <b>A:</b> {html.escape(target.get('author', ''))}\n"
-        f"💬 <code>{html.escape(target.get('reply_text', ''))}</code>",
+        f"👤 <b>A:</b> {html.escape(snapshot.get('author', ''))}\n"
+        f"💬 <code>{html.escape(snapshot.get('reply_text', ''))}</code>",
         log_prefix="CommentReply",
     )
 

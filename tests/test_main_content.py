@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,6 +10,34 @@ from tests.support._main_fixtures import m
 
 
 class TestMainContent(unittest.TestCase):
+    def test_short_schedule_uses_policy_with_long_video_booked(self):
+        booked = [datetime(2026, 12, 16, 15, 0, tzinfo=timezone.utc)]
+        calls = []
+
+        def _fake_schedule(platform, **kwargs):
+            calls.append((platform, kwargs))
+            if platform == "youtube":
+                return "2026-12-16T17:00:00Z", "Mer 16/12 18:00 CET"
+            return "2026-12-17T16:30:00Z", "Gio 17/12 17:30 CET"
+
+        with patch.object(
+            m.smart_scheduler,
+            "analyze_youtube_channel_schedule",
+            return_value={"best_hour": 19, "best_weekdays": [4], "booked_datetimes": booked},
+        ), patch.object(m.smart_scheduler, "compute_best_schedule", side_effect=_fake_schedule):
+            out = m._compute_youtube_publish_schedule(object(), "spim ai project", "Italian", timezone.utc)
+
+        self.assertEqual(out["long_utc"], "2026-12-16T17:00:00Z")
+        self.assertEqual(out["short_utc"], "2026-12-17T16:30:00Z")
+        self.assertEqual(calls[0][0], "youtube")
+        self.assertEqual(calls[1][0], "youtube_short")
+        self.assertEqual(
+            calls[1][1]["booked_datetimes_utc"],
+            booked + [datetime(2026, 12, 16, 17, 0, tzinfo=timezone.utc)],
+        )
+        self.assertEqual(calls[1][1]["preferred_local_hour"], 19)
+        self.assertEqual(calls[1][1]["preferred_weekdays"], [4])
+
     def test_call_with_retry_raises_after_exhaustion(self):
         with self.assertRaises(RuntimeError):
             m._call_with_retry(lambda: 1 / 0, label="div0", retries=2, delays=(0, 0))
