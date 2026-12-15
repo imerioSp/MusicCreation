@@ -7,9 +7,8 @@ on:
       - 'web/**'
       - '.github/workflows/web_gui_ci.yml'
   pull_request:
-    paths:
-      - 'web/**'
-      - '.github/workflows/web_gui_ci.yml'
+    # Nessun filtro di path: il check 'web-gui' è richiesto dal ruleset su main,
+    # quindi deve essere riportato su ogni PR (anche solo Python o docs).
 
 permissions:
   contents: read
