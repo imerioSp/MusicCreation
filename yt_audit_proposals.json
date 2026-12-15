@@ -17078,5 +17078,87 @@
       "pinned_comment": "Arabic version or original? Which Sigma Boy remix do you prefer?"
     },
     "saved_at": "2026-12-15T05:27:36.158094+00:00"
+  },
+  {
+    "id": "b1797312242_-mgp9bH2QV8",
+    "batch_id": "b1797312242",
+    "channel": "itphonk",
+    "video_id": "-mgp9bH2QV8",
+    "status": "pending",
+    "prompt_version": 15,
+    "created_at": "2026-12-15T05:28:11.569522+00:00",
+    "preview_thumb_path": null,
+    "current": {
+      "channel": "itphonk",
+      "video_id": "-mgp9bH2QV8",
+      "title": "10000 Daura #Shorts",
+      "description": "10000 Daura — ItPhonk. Musica generata con AI.\n\n#brazilianphonk #itphonk #italianphonk #gymmusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
+      "tags": [
+        "10000 Daura",
+        "ItPhonk",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-12T20:00:29Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/-mgp9bH2QV8/maxresdefault.jpg",
+      "duration_s": 13,
+      "is_short": true,
+      "views": 4,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 1.67,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 0.0,
+      "avg_view_duration_s": 0.0,
+      "watch_minutes": 0.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "no_analytics",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo generico senza hook/genere -> basso CTR mobile; hook meme + Brazilian Phonk -> più click e ricerca mirata.",
+      "new_title": "10000 DAURA 😱 BASSI ASSURDI BRAZILIAN PHONK #Shorts",
+      "new_description": "10000 Daura è il Brazilian Phonk perfetto per gym, car edit e TikTok: bassi potenti e drop virale in pochi secondi.\nMusica generata con AI — ItPhonk.\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #phonk #shorts",
+      "new_tags": [
+        "10000 Daura",
+        "10000 Daura phonk",
+        "brazilian phonk",
+        "italian phonk",
+        "itphonk",
+        "phonk gym",
+        "phonk car edit",
+        "tiktok phonk",
+        "funk phonk",
+        "bass boosted phonk",
+        "shorts phonk",
+        "ai music phonk"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "italianphonk",
+        "phonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "La usate in palestra o per i car edit? 🔥"
+    },
+    "saved_at": "2026-12-15T05:28:11.574638+00:00"
   }
 ]
