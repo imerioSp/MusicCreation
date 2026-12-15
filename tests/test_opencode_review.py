@@ -342,7 +342,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         ok, msg = ocr.merge_pull_request("42", max_wait_s=30, poll_interval_s=5)
         self.assertTrue(ok)
         self.assertEqual(mock_cmd.call_args_list[0].args[0][:3], ["gh", "pr", "update-branch"])
-        self.assertEqual(mock_cmd.call_args_list[1].args[0], ["gh", "pr", "merge", "42", "--squash", "--delete-branch"])
+        self.assertEqual(mock_cmd.call_args_list[1].args[0], ["gh", "pr", "merge", "42", "--squash", "--delete-branch", "--admin"])
 
     @patch("opencode_reviewer.merge_pull_request", return_value=(True, "merged"))
     @patch("opencode_reviewer._run_cmd")

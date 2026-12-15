@@ -45,6 +45,28 @@ updates:
           - "minor"
           - "patch"
 
+  # Dipendenze npm della dashboard (web/package.json)
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Rome"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "javascript"
+    groups:
+      web-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
   # Workflow GitHub Actions (.github/workflows/*.yml)
   - package-ecosystem: "github-actions"
     directory: "/"
