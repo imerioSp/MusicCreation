@@ -46,9 +46,9 @@ export function ProposalStepper({ status }: { status?: string | null }) {
           >
             {step.icon}
           </span>
-          <span className={TEXT[step.state]}>
-            {step.label} <span className="sr-only">({STATE_LABEL[step.state]})</span>
-          </span>
+          {/* L'etichetta resta un nodo esatto («Parziale»): lo stato extra è un secondo span. */}
+          <span className={TEXT[step.state]}>{step.label}</span>
+          <span className="sr-only">({STATE_LABEL[step.state]})</span>
         </li>
       ))}
     </ol>
