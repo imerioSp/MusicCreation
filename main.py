@@ -1,6 +1,8 @@
 import colorsys
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+import fcntl
 import io
 import json
 import os
@@ -970,9 +972,26 @@ def _upload_single_video(
     return video_id
 
 
+@contextmanager
+def _history_lock():
+    """Lock esclusivo su history.json: più job (o upload paralleli) non devono perdere update."""
+    lock_path = f"{HISTORY_FILE}.lock"
+    with open(lock_path, "a+", encoding="utf-8") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
 def _record_youtube_ids_in_history(video_ids, song_data, channel_label, published_at=""):
     if not video_ids:
         return
+    with _history_lock():
+        _record_youtube_ids_in_history_locked(video_ids, song_data, channel_label, published_at)
+
+
+def _record_youtube_ids_in_history_locked(video_ids, song_data, channel_label, published_at=""):
     history = load_json_safe(HISTORY_FILE, [])
     if not isinstance(history, list):
         history = []
@@ -1286,6 +1305,11 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
                 enable_monetization=True,
             )
             uploaded_video_ids.append(video_id)
+            # Registra subito l'id: un crash dopo l'upload non deve causare un secondo upload al retry.
+            try:
+                _record_youtube_ids_in_history([video_id], song_data, channel_label, published_at=yt_long_utc)
+            except Exception as he:
+                print(f"[!] Impossibile registrare {video_id} in history.json: {he}")
             pl_assigned = None
             if _quota_ok(60, f"playlist:{video_id}"):
                 pl_assigned = _add_video_to_best_playlist(youtube, video_id, song_data, channel_label)
@@ -1370,7 +1394,7 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
         links_path = os.path.join(OUTPUT_DIR, "youtube_links.txt")
         with open(links_path, "w", encoding="utf-8") as f:
             f.write("\n".join(uploaded_links) + "\n")
-    _record_youtube_ids_in_history(uploaded_video_ids, song_data, channel_label, published_at=yt_long_utc)
+
 
 
 # ============================================================

@@ -38,8 +38,39 @@ export async function getSession() {
 
 export async function requireAdmin() {
   const session = await getSession()
-  if (!session || session.user.role !== 'ADMIN') return null
+  if (!session?.user || session.user.role !== 'ADMIN') return null
   return session
+}
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000
+const LOGIN_MAX_ATTEMPTS = 5
+
+/** Chiave pseudonima per IP: il rate limit vive su AuditLog, condiviso tra istanze. */
+function loginIpKey(ip: string): string {
+  return `login_ip:${hashToken(ip)}`
+}
+
+export async function isLoginRateLimited(ip: string): Promise<boolean> {
+  const count = await prisma.auditLog.count({
+    where: {
+      action: 'login_failed',
+      entityId: loginIpKey(ip),
+      createdAt: { gte: new Date(Date.now() - LOGIN_WINDOW_MS) },
+    },
+  })
+  return count >= LOGIN_MAX_ATTEMPTS
+}
+
+export async function recordLoginFailure(ip: string): Promise<void> {
+  await prisma.auditLog.create({
+    data: { action: 'login_failed', entityType: 'auth', entityId: loginIpKey(ip) },
+  })
+}
+
+export async function clearLoginFailures(ip: string): Promise<void> {
+  await prisma.auditLog.deleteMany({
+    where: { action: 'login_failed', entityId: loginIpKey(ip) },
+  })
 }
 
 export async function destroySession() {

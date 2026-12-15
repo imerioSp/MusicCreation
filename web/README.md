@@ -3,7 +3,7 @@
 GUI admin Next.js (App Router + TS) per MusicCreation.
 
 ## Setup locale
-1. `cp .env.example .env` e imposta `DATABASE_URL`, `GUI_SESSION_SECRET`, `GUI_ADMIN_PASSWORD_HASH`, `BOT_API_BASE_URL`, `INTERNAL_API_SECRET`. Per la vista Video servono anche `NOTION_TOKEN` e `NOTION_DATABASE_ID` (sola lettura; nessun valore nel repo).
+1. `cp .env.example .env` e imposta `DATABASE_URL`, `GUI_ADMIN_PASSWORD_HASH`, `BOT_API_BASE_URL`, `INTERNAL_API_SECRET`. Per la vista Video servono anche `NOTION_TOKEN` e `NOTION_DATABASE_ID` (sola lettura; nessun valore nel repo).
 2. `npm install`
 3. `npx prisma migrate deploy`
 4. `npm run dev`

@@ -308,20 +308,46 @@ class TestCommentsMonitor(unittest.TestCase):
         )
 
 class TestCommentsMonitorQueuePolicy(unittest.TestCase):
+    def test_truncate_html_closes_open_tags_without_splitting_them(self):
+        text = "<b>" + ("x" * 5000) + "</b>"
+        out = cm._truncate_html(text, limit=100)
+        self.assertLessEqual(len(out), 120)
+        self.assertTrue(out.startswith("<b>"))
+        self.assertTrue(out.endswith("</b>"))
+        self.assertNotIn("<b><", out)
+
+    def test_truncate_html_does_not_cut_inside_a_tag(self):
+        text = "a" * 95 + "<code>ciao</code>"
+        out = cm._truncate_html(text, limit=100)
+        self.assertNotIn("<code", out)
+        self.assertEqual(out.count("<code>"), 0)
+
+    def test_send_telegram_html_skips_without_credentials(self):
+        with patch.object(cm, "TELEGRAM_TOKEN", ""), \
+             patch.object(cm, "TELEGRAM_CHAT_ID", ""), \
+             patch.object(cm.requests, "post") as post:
+            self.assertFalse(cm.send_telegram_html("<b>x</b>"))
+        post.assert_not_called()
+
     def test_prune_keeps_open_replies_and_caps_only_terminal(self):
         pending = [{"id": f"old{i}", "status": "sent"} for i in range(120)]
+        pending += [{"id": f"err{i}", "status": "error"} for i in range(120)]
+        pending += [{"id": f"fail{i}", "status": "failed"} for i in range(10)]
         pending += [
             {"id": "wait", "status": "pending"},
             {"id": "appr", "status": "approved"},
-            {"id": "err", "status": "error"},
+            {"id": "manual", "status": "unknown_sent"},
         ]
         out = cm._prune_pending_replies(pending)
         ids = [x["id"] for x in out]
-        for keep in ("wait", "appr", "err"):
+        for keep in ("wait", "appr", "manual"):
             self.assertIn(keep, ids)
-        self.assertEqual(sum(1 for x in out if x["status"] == "sent"), cm.MAX_TERMINAL_REPLIES_KEPT)
+        # error/failed sono terminali e rientrano nello stesso cap: la coda non cresce senza fine.
+        terminal = [x for x in out if x["status"] in cm.TERMINAL_REPLY_STATES]
+        self.assertEqual(len(terminal), cm.MAX_TERMINAL_REPLIES_KEPT)
+        self.assertEqual(sum(1 for x in out if x["status"] == "failed"), 10)
         # Le risposte in attesa restano in coda dopo le concluse, nell'ordine originale.
-        self.assertEqual(ids[-3:], ["wait", "appr", "err"])
+        self.assertEqual(ids[-3:], ["wait", "appr", "manual"])
 
     @patch("comments_monitor.send_telegram_html")
     @patch("comments_monitor.build_fan_request_idea", return_value=None)

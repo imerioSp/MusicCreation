@@ -55,6 +55,10 @@ class TestOpenCodeAgentsMetaMuse(unittest.TestCase):
         }
         state = {}
         with patch.dict(os.environ, env, clear=False):
+            # Hermetic vs runner env: OPENCODE_CONFIG_CONTENT esportata dal
+            # runner (es. con provider meta gia presente) non deve inquinare
+            # l'asserzione sul fallback: la rimuoviamo dal contesto patchato.
+            os.environ.pop("OPENCODE_CONFIG_CONTENT", None)
             ok, used, _out, _dur = ocr.run_opencode_with_fallback(
                 "Review PR diff",
                 ["opencode/deepseek-v4.1-flash-free"],

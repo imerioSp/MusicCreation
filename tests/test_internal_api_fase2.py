@@ -369,5 +369,40 @@ class TestCommentsInbox(unittest.TestCase):
         self.assertEqual(resp.status_code, 400)
 
 
+class TestMusicTranslateDispatch(unittest.TestCase):
+    def setUp(self):
+        internal_api._CLAIMS.clear()
+        self.client = wh.app.test_client()
+
+    def _post(self):
+        return self.client.post(
+            "/api/internal/music/translate",
+            headers=AUTH,
+            json={"idea_id": "i1", "title": "Titolo", "prompt": "testo"},
+        )
+
+    def test_double_translate_dispatches_once(self):
+        with _no_kv(), patch(
+            "api.webhook.trigger_autonomous_translation_workflow", return_value=(True, "spim ai project")
+        ) as trigger:
+            first = self._post()
+            second = self._post()
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertTrue(second.get_json()["data"]["already"])
+        trigger.assert_called_once()
+
+    def test_translate_failure_releases_claim_for_retry(self):
+        with _no_kv(), patch(
+            "api.webhook.trigger_autonomous_translation_workflow",
+            side_effect=[(False, ""), (True, "spim ai project")],
+        ) as trigger:
+            first = self._post()
+            second = self._post()
+        self.assertEqual(first.status_code, 502)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(trigger.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

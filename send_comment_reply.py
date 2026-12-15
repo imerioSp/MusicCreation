@@ -131,9 +131,12 @@ def _update_reply(reply_id: str, mutator) -> dict | None:
 
 def send_reply_to_platform(rec: dict) -> str:
     plat = rec.get("platform", "youtube")
-    text = rec.get("reply_text", "").strip()
+    text = str(rec.get("reply_text") or "").strip()
     if not text:
         raise ValueError("Testo risposta vuoto.")
+    raw_comment_id = str(rec.get("raw_comment_id") or "").strip()
+    if not raw_comment_id:
+        raise ValueError(f"Risposta {rec.get('id') or '?'} senza raw_comment_id: impossibile rispondere al commento.")
 
     if plat == "youtube":
         yt = yac.get_youtube_service(rec.get("channel", "spim"))
@@ -143,7 +146,7 @@ def send_reply_to_platform(rec: dict) -> str:
             part="snippet",
             body={
                 "snippet": {
-                    "parentId": rec["raw_comment_id"],
+                    "parentId": raw_comment_id,
                     "textOriginal": text[:1000],
                 }
             },
@@ -177,7 +180,7 @@ def send_reply_to_platform(rec: dict) -> str:
             {
                 "input": {
                     "postId": rec.get("post_id", ""),
-                    "parentCommentId": rec.get("raw_comment_id", ""),
+                    "parentCommentId": raw_comment_id,
                     "text": text[:400],
                 }
             },

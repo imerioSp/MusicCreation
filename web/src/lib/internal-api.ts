@@ -18,6 +18,11 @@ function timeoutSignal(): AbortSignal | undefined {
 }
 
 async function runFetch<T>(url: string, init: RequestInit): Promise<ApiResult<T>> {
+  if (!SECRET) {
+    // Config mancante, non una sessione scaduta: il bot risponderebbe 401 e la GUI
+    // mostrerebbe un messaggio fuorviante.
+    return { ok: false, error: 'config_error:INTERNAL_API_SECRET' }
+  }
   try {
     const signal = timeoutSignal()
     const res = await fetch(url, signal ? { ...init, signal } : init)

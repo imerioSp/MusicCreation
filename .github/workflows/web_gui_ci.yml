@@ -40,7 +40,6 @@ jobs:
         working-directory: web
     env:
       DATABASE_URL: postgresql://user:pass@localhost:5432/musiccreation?schema=public
-      GUI_SESSION_SECRET: test-session-secret-test-session-secret
       GUI_ADMIN_PASSWORD_HASH: $2a$10$in7bq6Cf6Z7faQnaaMEK7u.FagfJT2gAxpVuAtmfyLjGbN/ehnkqu
       E2E_ADMIN_PASSWORD: e2e-password
       BOT_API_BASE_URL: https://example.invalid

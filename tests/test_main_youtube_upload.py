@@ -107,7 +107,7 @@ class TestPhase6UploadYouTube(unittest.TestCase):
 
         calls["upload"].assert_not_called()
         calls["comment"].assert_not_called()
-        calls["history"].assert_called_once_with([], self.song, "ItPhonk", published_at=self.schedule[0])
+        calls["history"].assert_not_called()
 
     def test_failed_upload_does_not_stop_the_next_one(self):
         upload = MagicMock(side_effect=[RuntimeError("boom"), "vid2"])

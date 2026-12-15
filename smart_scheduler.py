@@ -169,16 +169,45 @@ def compute_release_day_sync_schedule(
         }
 
     # YouTube: stesso giorno ma >= 6h di distanza (policy vincolante).
-    yt_short_dt = anchor_dt + timedelta(hours=6)
-    # Se lo short finisce nel giorno dopo, mantienilo comunque a +6h (gap rispettato).
+    yt_short_dt = _next_free_slot(
+        anchor_dt + timedelta(hours=6),
+        all_other_tracks_utc + [anchor_dt],
+        tz,
+        min_gap_hours=YT_MIN_GAP_HOURS,
+        max_per_day=YT_MAX_PER_DAY,
+    )
+
+    social_chosen: list[datetime] = []
+
+    def _social_slot(platform: str, offset_minutes: int) -> datetime:
+        booked = list(booked_map.get(platform) or []) + social_chosen
+        slot = _next_free_slot(
+            anchor_dt + timedelta(minutes=offset_minutes),
+            booked,
+            tz,
+            min_gap_hours=0.25,
+            max_per_day=YT_MAX_PER_DAY,
+        )
+        social_chosen.append(slot)
+        return slot
+
+    tiktok_dt = _social_slot("tiktok", 30)
+    instagram_dt = _social_slot("instagram", 45)
+    threads_dt = _social_slot("threads", 60)
+    waterfall3_dt = _next_free_slot(
+        anchor_dt + timedelta(days=3), all_other_tracks_utc + [anchor_dt, yt_short_dt], tz
+    )
+    waterfall7_dt = _next_free_slot(
+        anchor_dt + timedelta(days=7), all_other_tracks_utc + [anchor_dt, yt_short_dt], tz
+    )
     return {
         "youtube": {"iso_utc": anchor_iso, "label": anchor_lbl},
         "youtube_short": _fmt(yt_short_dt),
-        "tiktok": _fmt(anchor_dt + timedelta(minutes=30)),
-        "instagram": _fmt(anchor_dt + timedelta(minutes=45)),
-        "threads": _fmt(anchor_dt + timedelta(minutes=60)),
-        "waterfall_day3": _fmt(anchor_dt + timedelta(days=3)),
-        "waterfall_day7": _fmt(anchor_dt + timedelta(days=7)),
+        "tiktok": _fmt(tiktok_dt),
+        "instagram": _fmt(instagram_dt),
+        "threads": _fmt(threads_dt),
+        "waterfall_day3": _fmt(waterfall3_dt),
+        "waterfall_day7": _fmt(waterfall7_dt),
     }
 
 
@@ -501,6 +530,30 @@ def has_schedule_conflict(
     return False
 
 
+def _next_free_slot(
+    candidate_utc: datetime,
+    booked_datetimes_utc: list[datetime],
+    tz,
+    min_gap_hours: float = YT_MIN_GAP_HOURS,
+    max_per_day: int = YT_MAX_PER_DAY,
+    step_minutes: int = 30,
+    max_steps: int = 96,
+) -> datetime:
+    """Sposta lo slot di ``step_minutes`` finché non viola gap/cap, con limite massimo."""
+    candidate = candidate_utc
+    for _ in range(max(1, max_steps)):
+        if not has_schedule_conflict(
+            candidate, booked_datetimes_utc, min_gap_hours=min_gap_hours, tz=tz, max_per_day=max_per_day
+        ):
+            return candidate
+        candidate += timedelta(minutes=step_minutes)
+    print(
+        f"[Scheduler] Nessuno slot libero entro {max_steps} passi da {candidate_utc.isoformat()}: "
+        "uso l'ultimo candidato (verificare il calendario)."
+    )
+    return candidate
+
+
 def compute_best_schedule(
     platform: str,
     artist: str = "spim ai project",
@@ -616,8 +669,18 @@ def compute_best_schedule(
             latest_booked = max(booked_utc)
             min_after = max(earliest_utc, latest_booked + timedelta(seconds=min_gap_sec))
             chosen_local = min_after.astimezone(tz).replace(second=0, microsecond=0)
-            while has_schedule_conflict(chosen_local.astimezone(timezone.utc), booked_utc, min_gap_hours=min_gap_hours, tz=tz, max_per_day=max_per_day):
+            max_fallback_steps = 24 * 31  # al massimo un mese di tentativi orari
+            steps = 0
+            while steps < max_fallback_steps and has_schedule_conflict(
+                chosen_local.astimezone(timezone.utc), booked_utc, min_gap_hours=min_gap_hours, tz=tz, max_per_day=max_per_day
+            ):
                 chosen_local += timedelta(hours=1)
+                steps += 1
+            if steps >= max_fallback_steps:
+                print(
+                    "[Scheduler] Fallback non riuscito entro 31 giorni dal backlog: "
+                    "uso lo slot dopo l'ultimo programmato, verificare il calendario."
+                )
 
     chosen_utc = chosen_local.astimezone(timezone.utc)
     iso_utc = chosen_utc.strftime("%Y-%m-%dT%H:%M:%SZ")

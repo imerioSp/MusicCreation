@@ -32,7 +32,7 @@ MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
 # Le risposte concluse vengono archiviate a rotazione; quelle ancora in attesa non si toccano.
 MAX_TERMINAL_REPLIES_KEPT = 100
-TERMINAL_REPLY_STATES = {"sent", "discarded", "spam"}
+TERMINAL_REPLY_STATES = {"sent", "discarded", "spam", "error", "failed"}
 
 SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
 
@@ -471,19 +471,62 @@ def build_fan_idea_telegram_card(idea: dict) -> tuple[str, dict]:
     return text, kb
 
 
-def send_telegram_html(text: str, reply_markup: dict | None = None):
+_HTML_TAG_RE = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9-]*)(?:\s[^>]*)?(/?)>")
+_HTML_VOID_TAGS = {"br", "hr", "img"}
+
+
+def _truncate_html(text: str, limit: int = 3900) -> str:
+    """Tronca senza spezzare tag/entità e chiude i tag HTML rimasti aperti."""
+    raw = str(text or "")
+    if len(raw) <= limit:
+        return raw
+    cut = raw[:limit]
+    # Non tagliare dentro un tag aperto.
+    if cut.rfind("<") > cut.rfind(">"):
+        cut = cut[: cut.rfind("<")]
+    # Non tagliare dentro un'entità HTML (&...;).
+    amp, semi = cut.rfind("&"), cut.rfind(";")
+    if amp > semi and ";" not in cut[amp:]:
+        cut = cut[:amp]
+
+    open_tags: list[str] = []
+    for match in _HTML_TAG_RE.finditer(cut):
+        closing, name, self_closing = match.group(1), match.group(2).lower(), match.group(3)
+        if self_closing or name in _HTML_VOID_TAGS:
+            continue
+        if closing:
+            if name in open_tags:
+                while open_tags and open_tags.pop() != name:
+                    pass
+        else:
+            open_tags.append(name)
+    closures = "".join(f"</{name}>" for name in reversed(open_tags))
+    return f"{cut}…{closures}"
+
+
+def send_telegram_html(text: str, reply_markup: dict | None = None) -> bool:
+    """Invia un messaggio HTML; senza credenziali o su errore di rete non solleva."""
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        print("[!] Telegram non configurato (token/chat_id): notifica saltata.")
+        return False
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
-        "text": text[:3900],
+        "text": _truncate_html(text),
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
     if reply_markup:
         payload["reply_markup"] = reply_markup
-    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
-    if not r.ok:
-        payload.pop("parse_mode", None)
-        requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", json=payload, timeout=15)
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    try:
+        r = requests.post(url, json=payload, timeout=15)
+        if not r.ok:
+            payload.pop("parse_mode", None)
+            requests.post(url, json=payload, timeout=15)
+    except requests.RequestException as e:
+        print(f"[!] Invio Telegram fallito: {e}")
+        return False
+    return True
 
 
 def _parse_iso_utc(raw: str) -> datetime | None:
