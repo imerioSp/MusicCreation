@@ -34,6 +34,7 @@ export function Shell({ title, children }: { title: string; children: React.Reac
               aria-label="Apri menu"
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
+              aria-controls={menuOpen ? 'app-sidebar' : undefined}
               onClick={() => setMenuOpen(true)}
             >
               <span aria-hidden="true">☰</span>

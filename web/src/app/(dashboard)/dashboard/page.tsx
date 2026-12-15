@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { Shell } from '@/components/Shell'
-import { ErrorBanner, SkeletonList } from '@/components/States'
+import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Drawer } from '@/components/ui/Drawer'
 import { KpiCard } from '@/components/ui/KpiCard'
@@ -21,12 +21,12 @@ type CardKey = 'mails' | 'unsubs' | 'yt_audit' | 'yt_schedule' | 'yt_playlist' |
 type CardDef = { key: CardKey; label: string; pendingKey: string; kind: 'mail' | 'unsub' | 'yt' | 'social'; ytType?: 'audit' | 'schedule' | 'playlist' }
 
 const CARDS: CardDef[] = [
-  { key: 'mails', label: 'Mail pending', pendingKey: 'mails', kind: 'mail' },
-  { key: 'unsubs', label: 'Unsub pending', pendingKey: 'unsubs', kind: 'unsub' },
-  { key: 'yt_audit', label: 'Proposte YT', pendingKey: 'yt_proposals', kind: 'yt', ytType: 'audit' },
-  { key: 'yt_schedule', label: 'Schedule YT', pendingKey: 'yt_schedule', kind: 'yt', ytType: 'schedule' },
-  { key: 'yt_playlist', label: 'Playlist YT', pendingKey: 'yt_playlist', kind: 'yt', ytType: 'playlist' },
-  { key: 'social', label: 'Proposte Social', pendingKey: 'social', kind: 'social' },
+  { key: 'mails', label: 'Mail in attesa', pendingKey: 'mails', kind: 'mail' },
+  { key: 'unsubs', label: 'Disiscrizioni in attesa', pendingKey: 'unsubs', kind: 'unsub' },
+  { key: 'yt_audit', label: 'Proposte YouTube', pendingKey: 'yt_proposals', kind: 'yt', ytType: 'audit' },
+  { key: 'yt_schedule', label: 'Programmazione YouTube', pendingKey: 'yt_schedule', kind: 'yt', ytType: 'schedule' },
+  { key: 'yt_playlist', label: 'Playlist YouTube', pendingKey: 'yt_playlist', kind: 'yt', ytType: 'playlist' },
+  { key: 'social', label: 'Proposte social', pendingKey: 'social', kind: 'social' },
 ]
 
 function proposalKind(card: CardDef): ProposalKind {
@@ -55,6 +55,7 @@ export default function DashboardPage() {
   const queueToken = useRef<RequestToken>({ current: 0 })
 
   async function loadDashboard() {
+    setErr('')
     const j = await jget('/api/gui/dashboard')
     if (j.ok) setData(j.data); else setErr(j.error || 'Errore')
   }
@@ -168,8 +169,11 @@ export default function DashboardPage() {
         toasts={toast ? [{ id: 'dashboard', ...toast }] : []}
         onDismiss={() => setToast(null)}
       />
-      {err && <ErrorBanner error={err} onRetry={loadDashboard} />}
+      {err && <ErrorBanner error={err} onRetry={() => void loadDashboard()} />}
 
+      <p role="status" className="sr-only">
+        {data ? 'Dati della dashboard aggiornati.' : err ? 'Dati della dashboard non disponibili.' : 'Caricamento dati della dashboard…'}
+      </p>
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {CARDS.map((c) => {
           const count = (p as any)[c.pendingKey]
@@ -178,6 +182,7 @@ export default function DashboardPage() {
               key={c.key}
               label={c.label}
               value={count ?? null}
+              loading={!data}
               tone={typeof count === 'number' && count > 0 ? 'warn' : 'neutral'}
               onClick={() => openDrawer(c.key)}
             />
@@ -191,13 +196,19 @@ export default function DashboardPage() {
           <Link href="/videos" className="text-sm">Apri elenco</Link>
         </div>
         {videoErr ? (
-          <p className="mt-2 text-sm text-mc-text-3">
-            {videoErr === 'notion_not_configured'
-              ? 'Notion non è configurato: aggiungi NOTION_TOKEN e NOTION_DATABASE_ID su Vercel per vedere i contatori.'
-              : 'Contatori video non disponibili in questo momento.'}
-          </p>
+          videoErr === 'notion_not_configured' ? (
+            <div className="mt-2">
+              <EmptyState title="Notion non configurato" description="Aggiungi NOTION_TOKEN e NOTION_DATABASE_ID su Vercel per vedere i contatori." />
+            </div>
+          ) : (
+            <div className="mt-2">
+              <ErrorBanner error={videoErr} onRetry={() => void loadVideoStats()} />
+            </div>
+          )
         ) : !videoStats ? (
-          <p className="mt-2 text-sm text-mc-text-3">Caricamento…</p>
+          <div className="mt-2">
+            <SkeletonList rows={1} label="Caricamento contatori video…" />
+          </div>
         ) : (
           <>
             <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -230,6 +241,7 @@ export default function DashboardPage() {
               </div>
             ))}
             {!data && <div className="text-mc-text-2">Caricamento…</div>}
+            {data && (data?.runs || []).length === 0 && <EmptyState>Nessun lavoro recente.</EmptyState>}
           </div>
         </div>
         <div className="card">
@@ -242,6 +254,7 @@ export default function DashboardPage() {
               </div>
             ))}
             {!data && <div className="text-mc-text-2">Caricamento…</div>}
+            {data && (data?.recent || []).length === 0 && <EmptyState>Nessuna idea o brano recente.</EmptyState>}
           </div>
         </div>
       </div>
@@ -250,7 +263,7 @@ export default function DashboardPage() {
         <Drawer open onClose={closeDrawer} title={`Coda: ${selectedCard.label}`} side="right" widthClass="w-full max-w-xl">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="text-xs text-mc-text-3">
-              Elementi pending: <span className="rounded-full bg-mc-surface-3 px-2 py-0.5 text-mc-text">{(p as any)[selectedCard.pendingKey] ?? 'non disponibile'}</span>
+              Elementi in attesa: <span className="rounded-full bg-mc-surface-3 px-2 py-0.5 text-mc-text">{(p as any)[selectedCard.pendingKey] ?? 'non disponibile'}</span>
             </span>
             <button type="button" className="btn-secondary ml-auto" onClick={() => loadItems(selectedCard.key)}>
               Aggiorna
@@ -259,7 +272,7 @@ export default function DashboardPage() {
           <div className="flex-1">
             {listErr && <ErrorBanner error={listErr} onRetry={() => loadItems(selectedCard.key)} />}
             {loadingItems && <SkeletonList />}
-            {!loadingItems && !listErr && items.length === 0 && <div className="text-sm text-mc-text-2">Nessun elemento in coda.</div>}
+            {!loadingItems && !listErr && items.length === 0 && <EmptyState>Nessun elemento in coda.</EmptyState>}
             {!loadingItems && !listErr && items.length > 0 && <div>{items.map(renderItem)}</div>}
           </div>
         </Drawer>

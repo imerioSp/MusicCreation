@@ -6,8 +6,10 @@ import { Shell } from '@/components/Shell'
 import { SafeAction, type SafeActionResult } from '@/components/SafeAction'
 import { StatusBadge } from '@/components/StatusBadge'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
+import { ToastRegion, type ToastItem } from '@/components/ui/Toast'
 import { flowLink, type FlowLink } from '@/lib/flow'
 import { readSearchQuery } from '@/lib/global-search'
+import { humanError } from '@/lib/errors'
 
 function ReleasePreview({ item }: { item: any }) {
   return (
@@ -33,8 +35,10 @@ export default function ReleasesPage() {
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [nextStep, setNextStep] = useState<FlowLink | null>(null)
+  /** Stato del lancio per riga: il toast da solo sparisce e non dice quale release. */
+  const [launching, setLaunching] = useState<Record<string, 'running' | 'done' | 'error'>>({})
 
   const load = useCallback(async (cursor?: string) => {
     if (cursor) setLoadingMore(true)
@@ -59,11 +63,19 @@ export default function ReleasesPage() {
   }, [urlQuery])
 
   useEffect(() => { void load() }, [load])
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) }, [toast])
 
   async function launch(id: string): Promise<SafeActionResult> {
+    setLaunching((previous) => ({ ...previous, [id]: 'running' }))
     const j = await fetch(`/api/gui/releases/${encodeURIComponent(id)}/launch`, { method: 'POST' }).then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
-    if (j.ok) { setToast('Release avviata: controlla lo stato qui sotto.'); await load(); return { ok: true } }
+    if (j.ok) {
+      setLaunching((previous) => ({ ...previous, [id]: 'done' }))
+      setToast({ tone: 'success', message: 'Release avviata: controlla lo stato qui sotto.' })
+      await load()
+      return { ok: true }
+    }
+    setLaunching((previous) => ({ ...previous, [id]: 'error' }))
+    setToast({ tone: 'error', message: humanError(j.error).message })
     return { ok: false, error: j.error || 'Errore' }
   }
 
@@ -71,7 +83,7 @@ export default function ReleasesPage() {
 
   return (
     <Shell title="Release (DistroBot)">
-      <div aria-live="polite" className="sr-only">{toast}</div>
+      <ToastRegion toasts={toast ? [{ id: 'releases', ...toast }] : []} onDismiss={() => setToast(null)} />
       {err && <ErrorBanner error={err} onRetry={() => load()} />}
       {nextStep && (
         <div role="status" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-mc-border-strong bg-mc-surface-2 px-3 py-2 text-sm">
@@ -97,14 +109,20 @@ export default function ReleasesPage() {
                 {it.youtube_url && <a href={it.youtube_url} target="_blank" rel="noreferrer">YouTube ↗</a>}
               </div>
             </div>
-            <SafeAction
-              label="Lancia release"
-              confirmTitle="Lancia release"
-              confirmLabel="Lancia release"
-              preview={<ReleasePreview item={it} />}
-              onRun={() => launch(it.id)}
-              onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore'); else setNextStep(publicationStep) }}
-            />
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              <SafeAction
+                label="Lancia release"
+                confirmTitle="Lancia release"
+                confirmLabel="Lancia release"
+                preview={<ReleasePreview item={it} />}
+                disabled={launching[it.id] === 'running'}
+                onRun={() => launch(it.id)}
+                onDone={(r) => { if (r.ok) setNextStep(publicationStep) }}
+              />
+              {launching[it.id] === 'running' && <span role="status" className="text-xs text-mc-text-3">Lancio in corso…</span>}
+              {launching[it.id] === 'done' && <span role="status" className="text-xs text-mc-ok">Release avviata.</span>}
+              {launching[it.id] === 'error' && <span role="status" className="text-xs text-mc-bad">Lancio non riuscito: riprova dal pulsante.</span>}
+            </div>
           </article>
         ))}
       </div>

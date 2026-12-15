@@ -85,6 +85,7 @@ export default function YouTubePage() {
           tabs={kinds.map(([k, label]) => ({ id: k, label }))}
           active={kind}
           onChange={(id) => setKind(id as Kind)}
+          panelId="youtube-panel"
         />
         <div className="ml-auto">
           <SafeAction
@@ -98,34 +99,36 @@ export default function YouTubePage() {
           />
         </div>
       </div>
-      {loading && <SkeletonList />}
-      {!loading && !err && items.length === 0 && <EmptyState>{urlQuery ? 'Nessuna proposta corrisponde alla ricerca.' : 'Nessuna proposta per questo tipo.'}</EmptyState>}
-      <div className="space-y-3">
-        {items.map((it: any) => (
-          <article key={it.id} className="card">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="break-words font-medium">{itemTitle(it)}</h2>
-                <div className="mt-1 text-xs text-mc-text-3">
-                  {itemSource(it) && <span>{itemSource(it)} · </span>}
-                  {itemWhen(it) || 'data non disponibile'}
+      <div id="youtube-panel" role="tabpanel" aria-labelledby={`tab-${kind}`} tabIndex={0} aria-busy={loading || undefined}>
+        {loading && <SkeletonList />}
+        {!loading && !err && items.length === 0 && <EmptyState>{urlQuery ? 'Nessuna proposta corrisponde alla ricerca.' : 'Nessuna proposta per questo tipo.'}</EmptyState>}
+        <div className="space-y-3">
+          {items.map((it: any) => (
+            <article key={it.id} className="card">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="break-words font-medium">{itemTitle(it)}</h2>
+                  <div className="mt-1 text-xs text-mc-text-3">
+                    {itemSource(it) && <span>{itemSource(it)} · </span>}
+                    {itemWhen(it) || 'data non disponibile'}
+                  </div>
                 </div>
+                <StatusBadge status={it.status} />
               </div>
-              <StatusBadge status={it.status} />
-            </div>
-            <div className="mt-3">
-              <ActionBar item={it} kind="youtube" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
-            </div>
-          </article>
-        ))}
-      </div>
-      {nextCursor && !loading && (
-        <div className="mt-4">
-          <button type="button" className="btn-secondary w-full" disabled={loadingMore} onClick={() => void load(kind, nextCursor)}>
-            {loadingMore ? 'Caricamento…' : 'Carica altri'}
-          </button>
+              <div className="mt-3">
+                <ActionBar item={it} kind="youtube" onRun={(action, platforms) => act(it.id, action, platforms)} onDone={(result) => { if (!result.ok) setToast({ tone: 'error', message: humanError(result.error).message }) }} />
+              </div>
+            </article>
+          ))}
         </div>
-      )}
+        {nextCursor && !loading && (
+          <div className="mt-4">
+            <button type="button" className="btn-secondary w-full" disabled={loadingMore} onClick={() => void load(kind, nextCursor)}>
+              {loadingMore ? 'Caricamento…' : 'Carica altri'}
+            </button>
+          </div>
+        )}
+      </div>
     </Shell>
   )
 }

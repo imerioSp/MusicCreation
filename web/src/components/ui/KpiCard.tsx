@@ -38,9 +38,17 @@ export function KpiCard({ label, value, delta, hint, tone = 'neutral', loading =
     </>
   )
   const className = `block w-full rounded-xl border bg-mc-surface p-4 text-left ${TONE_CLASS[tone]}`
+  // In caricamento il nome accessibile non deve annunciare «non disponibile».
+  const stateLabel = loading ? 'in caricamento' : available ? value : 'non disponibile'
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={`${className} hover:border-mc-brand`} aria-label={`${label}: ${available ? value : 'non disponibile'}. Apri elenco`}>
+      <button
+        type="button"
+        onClick={onClick}
+        className={`${className} hover:border-mc-brand`}
+        aria-busy={loading || undefined}
+        aria-label={`${label}: ${stateLabel}. Apri elenco`}
+      >
         {content}
       </button>
     )

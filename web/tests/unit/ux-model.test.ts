@@ -101,6 +101,13 @@ describe('stepper del dettaglio proposta', () => {
     expect(statusInfo('partial').label).toBe('Parziale')
   })
 
+  it('applied_with_errors resta Parziale, non Errore', () => {
+    expect(statusInfo('applied_with_errors').label).toBe('Parziale')
+    const steps = proposalSteps('applied_with_errors')
+    expect(steps.map((s) => s.state)).toEqual(['done', 'done', 'partial'])
+    expect(steps[2].label).toBe('Parziale')
+  })
+
   it('distingue Errore, Pubblicata, Approvata e In attesa', () => {
     const errorSteps = proposalSteps('error')
     expect(errorSteps[errorSteps.length - 1]).toMatchObject({ label: 'Errore in pubblicazione', state: 'error' })
