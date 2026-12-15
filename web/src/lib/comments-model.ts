@@ -88,12 +88,31 @@ export function toneLabel(id?: string | null): string {
 }
 
 /**
+ * Normalizza un tono ricevuto dall'esterno (dettaglio, API) sui valori canonici:
+ * un id mancante o sconosciuto ricade su `auto`, così il radio non resta su un
+ * valore che il backend non riconosce.
+ */
+export function normalizeCommentTone(value?: string | null): CommentTone {
+  const id = String(value ?? '')
+  return COMMENT_TONE_IDS.includes(id as CommentTone) ? (id as CommentTone) : 'auto'
+}
+
+/**
+ * Messaggio del toast dopo il salvataggio bozza: mostra il tono restituito
+ * dall'API e, se manca o non è riconosciuto, un'etichetta neutra (mai il tono
+ * scelto in locale, che potrebbe non essere quello applicato).
+ */
+export function draftSavedToast(apiTone?: string | null): string {
+  const label = COMMENT_TONES.find((entry) => entry.id === apiTone)?.label
+  return label ? `Bozza salvata · tono ${label}.` : 'Bozza salvata · tono non indicato.'
+}
+
+/**
  * Body del salvataggio bozza: il tono è sempre uno di quelli ammessi dal backend,
  * `auto` quando manca o non è riconosciuto.
  */
 export function commentDraftBody(replyText: string, tone?: string | null): { reply_text: string; tone: CommentTone } {
-  const known = COMMENT_TONE_IDS.includes(String(tone) as CommentTone)
-  return { reply_text: String(replyText || '').trim(), tone: known ? (tone as CommentTone) : 'auto' }
+  return { reply_text: String(replyText || '').trim(), tone: normalizeCommentTone(tone) }
 }
 
 export function replyCounter(text: string, max = REPLY_MAX): { length: number; max: number; text: string; over: boolean } {
