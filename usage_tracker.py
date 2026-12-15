@@ -70,7 +70,7 @@ class RunUsageTracker:
 
         _prov = str(getattr(resp, "provider", "") or "").lower()
         _mlow = m.lower()
-        if _prov in ("openrouter_free", "opencode_free") or _mlow.endswith(":free") or _mlow.endswith("-free") or _mlow == "openrouter/free" or _mlow.startswith("opencode/"):
+        if _prov in ("openrouter_free", "opencode_free", "cloudflare_ai") or _mlow.endswith(":free") or _mlow.endswith("-free") or _mlow == "openrouter/free" or _mlow.startswith("opencode/"):
             cost_usd = 0.0
 
         bucket = self.by_model.setdefault(m, {
