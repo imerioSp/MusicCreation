@@ -16,9 +16,10 @@ const MAP: Record<string, StatusInfo> = {
   applied_with_errors: { label: 'Parziale', tone: 'pending', icon: '◐' },
   partial: { label: 'Parziale', tone: 'pending', icon: '◐' },
   sent: { label: 'Inviata', tone: 'ok', icon: '✓✓' },
+  // Etichetta unica per l'azione «Ignora»: il backend usa ignored, discarded o rejected.
   ignored: { label: 'Ignorata', tone: 'neutral', icon: '⊘' },
-  discarded: { label: 'Rifiutata', tone: 'neutral', icon: '⊘' },
-  rejected: { label: 'Rifiutata', tone: 'neutral', icon: '⊘' },
+  discarded: { label: 'Ignorata', tone: 'neutral', icon: '⊘' },
+  rejected: { label: 'Ignorata', tone: 'neutral', icon: '⊘' },
   skipped: { label: 'Saltata', tone: 'neutral', icon: '⊘' },
   spam: { label: 'Spam', tone: 'neutral', icon: '⛊' },
   draft: { label: 'Bozza', tone: 'info', icon: '✎' },

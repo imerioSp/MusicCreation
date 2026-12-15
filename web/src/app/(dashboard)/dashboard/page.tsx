@@ -16,12 +16,12 @@ import type { ProposalKind } from '@/lib/actions'
 import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
 import { CHANNELS, type VideoStats } from '@/lib/video-model'
 
-type CardKey = 'mails' | 'replies' | 'unsubs' | 'yt_audit' | 'yt_schedule' | 'yt_playlist' | 'social'
-type CardDef = { key: CardKey; label: string; pendingKey: string; kind: 'mail' | 'unsub' | 'reply' | 'yt' | 'social'; ytType?: 'audit' | 'schedule' | 'playlist' }
+// «Reply pending» non è qui: è la stessa coda gestita in Commenti (e dal job di invio).
+type CardKey = 'mails' | 'unsubs' | 'yt_audit' | 'yt_schedule' | 'yt_playlist' | 'social'
+type CardDef = { key: CardKey; label: string; pendingKey: string; kind: 'mail' | 'unsub' | 'yt' | 'social'; ytType?: 'audit' | 'schedule' | 'playlist' }
 
 const CARDS: CardDef[] = [
   { key: 'mails', label: 'Mail pending', pendingKey: 'mails', kind: 'mail' },
-  { key: 'replies', label: 'Reply pending', pendingKey: 'replies', kind: 'reply' },
   { key: 'unsubs', label: 'Unsub pending', pendingKey: 'unsubs', kind: 'unsub' },
   { key: 'yt_audit', label: 'Proposte YT', pendingKey: 'yt_proposals', kind: 'yt', ytType: 'audit' },
   { key: 'yt_schedule', label: 'Schedule YT', pendingKey: 'yt_schedule', kind: 'yt', ytType: 'schedule' },
@@ -73,15 +73,15 @@ export default function DashboardPage() {
     const token = nextToken(queueToken.current)
     setLoadingItems(true); setListErr('')
     let j: any
-    if (card.kind === 'mail' || card.kind === 'reply' || card.kind === 'unsub') j = await jget('/api/gui/mail/pending')
+    if (card.kind === 'mail' || card.kind === 'unsub') j = await jget('/api/gui/mail/pending')
     else if (card.kind === 'social') j = await jget('/api/gui/social/proposals')
     else j = await jget('/api/gui/youtube/proposals?type=' + (card.ytType || 'audit'))
     // Una card aperta dopo ha già la sua richiesta: questa risposta è vecchia.
     if (!isCurrentToken(queueToken.current, token)) return
     if (!j.ok) {
       setListErr(j.error || 'Errore caricamento'); setItems([])
-    } else if (card.kind === 'mail' || card.kind === 'reply' || card.kind === 'unsub') {
-      const map: any = { mails: j.data?.mails || [], replies: j.data?.replies || [], unsubs: j.data?.unsubs || [] }
+    } else if (card.kind === 'mail' || card.kind === 'unsub') {
+      const map: any = { mails: j.data?.mails || [], unsubs: j.data?.unsubs || [] }
       setItems(map[key] || [])
     } else {
       setItems(j.data?.items || [])
@@ -137,15 +137,15 @@ export default function DashboardPage() {
     const meta = [it.id ? String(it.id) : '', itemSource(it), itemWhen(it)].filter(Boolean).join(' · ')
     const text = itemPreview(it)
     return (
-      <div key={String(it.id || title)} className="border-b border-slate-800 py-3 last:border-0">
+      <div key={String(it.id || title)} className="border-b border-mc-border py-3 last:border-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="break-words text-sm font-medium">{title}</div>
-            {meta && <div className="mt-1 break-words text-xs text-slate-400">{meta}</div>}
+            {meta && <div className="mt-1 break-words text-xs text-mc-text-3">{meta}</div>}
           </div>
           <StatusBadge status={it.status} />
         </div>
-        {text && <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-slate-400">{text}</p>}
+        {text && <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-mc-text-3">{text}</p>}
         <PlatformStatusList item={it} />
         <div className="mt-2">
           <ActionBar
@@ -191,21 +191,21 @@ export default function DashboardPage() {
           <Link href="/videos" className="text-sm">Apri elenco</Link>
         </div>
         {videoErr ? (
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-mc-text-3">
             {videoErr === 'notion_not_configured'
               ? 'Notion non è configurato: aggiungi NOTION_TOKEN e NOTION_DATABASE_ID su Vercel per vedere i contatori.'
               : 'Contatori video non disponibili in questo momento.'}
           </p>
         ) : !videoStats ? (
-          <p className="mt-2 text-sm text-slate-400">Caricamento…</p>
+          <p className="mt-2 text-sm text-mc-text-3">Caricamento…</p>
         ) : (
           <>
             <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <div><div className="text-xs text-slate-400">Totale video</div><div className="text-2xl font-semibold">{videoStats.total}</div></div>
+              <div><div className="text-xs text-mc-text-3">Totale video</div><div className="text-2xl font-semibold">{videoStats.total}</div></div>
               {CHANNELS.map((c) => (
-                <div key={c.slug}><div className="text-xs text-slate-400">{c.label}</div><div className="text-2xl font-semibold">{videoStats.byChannel[c.slug] ?? 0}</div></div>
+                <div key={c.slug}><div className="text-xs text-mc-text-3">{c.label}</div><div className="text-2xl font-semibold">{videoStats.byChannel[c.slug] ?? 0}</div></div>
               ))}
-              <div><div className="text-xs text-slate-400">Pubblicati</div><div className="text-2xl font-semibold">{videoStats.byPublicationStatus['Pubblicato'] ?? 0}</div></div>
+              <div><div className="text-xs text-mc-text-3">Pubblicati</div><div className="text-2xl font-semibold">{videoStats.byPublicationStatus['Pubblicato'] ?? 0}</div></div>
             </div>
             {Object.keys(videoStats.byPublicationStatus).length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -214,7 +214,7 @@ export default function DashboardPage() {
                 ))}
               </div>
             )}
-            {videoStats.truncated && <p className="mt-2 text-xs text-slate-400">Contatori calcolati sui video più recenti.</p>}
+            {videoStats.truncated && <p className="mt-2 text-xs text-mc-text-3">Contatori calcolati sui video più recenti.</p>}
           </>
         )}
       </div>
