@@ -160,6 +160,31 @@ export function buildNotionFilter(filters: VideoFilters = {}): any | undefined {
   return and.length === 1 ? and[0] : { and }
 }
 
+/**
+ * Difesa sul confine API (IME-174): la dashboard non deve crashare se la
+ * risposta è ok ma manca `byChannel`, `byPublicationStatus` o un altro campo
+ * (per esempio con una GUI nuova su un backend vecchio). I campi assenti o di
+ * tipo errato diventano valori vuoti sicuri, quelli validi restano.
+ */
+export function normalizeVideoStats(input: unknown): VideoStats {
+  const raw = input && typeof input === 'object' && !Array.isArray(input) ? (input as Record<string, unknown>) : {}
+  const counts = (value: unknown): Record<string, number> => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+    const out: Record<string, number> = {}
+    for (const [key, count] of Object.entries(value as Record<string, unknown>)) {
+      if (typeof count === 'number' && Number.isFinite(count)) out[key] = count
+    }
+    return out
+  }
+  return {
+    total: typeof raw.total === 'number' && Number.isFinite(raw.total) ? raw.total : 0,
+    truncated: raw.truncated === true,
+    byChannel: counts(raw.byChannel),
+    byPublicationStatus: counts(raw.byPublicationStatus),
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '',
+  }
+}
+
 /** Contatori per la dashboard (task T6). */
 export function summarizeVideos(items: VideoRecord[], truncated = false): VideoStats {
   const byChannel: Record<string, number> = {}
