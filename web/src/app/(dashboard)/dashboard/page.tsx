@@ -14,7 +14,7 @@ import type { SafeActionResult } from '@/components/SafeAction'
 import { humanError } from '@/lib/errors'
 import type { ProposalKind } from '@/lib/actions'
 import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
-import { CHANNELS, type VideoStats } from '@/lib/video-model'
+import { CHANNELS, normalizeVideoStats, type VideoStats } from '@/lib/video-model'
 
 // «Reply pending» non è qui: è la stessa coda gestita in Commenti (e dal job di invio).
 type CardKey = 'mails' | 'unsubs' | 'yt_audit' | 'yt_schedule' | 'yt_playlist' | 'social'
@@ -61,7 +61,7 @@ export default function DashboardPage() {
   }
   async function loadVideoStats() {
     const j = await jget('/api/gui/videos/stats')
-    if (j.ok) { setVideoStats(j.data); setVideoErr('') }
+    if (j.ok) { setVideoStats(normalizeVideoStats(j.data)); setVideoErr('') }
     else { setVideoStats(null); setVideoErr(j.error || 'Errore') }
   }
   useEffect(() => { loadDashboard(); loadVideoStats() }, [])
