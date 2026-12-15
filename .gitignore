@@ -21,3 +21,6 @@ yt_refresh_token_*.txt
 .pytest_cache/
 .opencode_review_report.json
 .cache/
+
+# Build info di TypeScript (generato da tsc --incremental)
+*.tsbuildinfo

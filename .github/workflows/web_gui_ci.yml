@@ -59,9 +59,19 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Audit (high)
-        # Non bloccante: l'unico advisory high e postcss incluso in next 15, la fix richiede next 16 (major).
+        # Non bloccante SOLO finché next resta 15: l'unico advisory high è postcss
+        # incluso in next 15 e la fix richiede next 16 (major). Con next 16 togliere
+        # continue-on-error: lo step "Audit gate (next 16)" qui sotto fallisce finché resta.
         continue-on-error: true
         run: npm audit --audit-level=high
+      - name: Audit gate (next 16)
+        # Promemoria eseguibile: quando next passa a 16 l'audit deve tornare bloccante.
+        run: |
+          NEXT_MAJOR=$(node -p "require('./package.json').dependencies.next.replace(/[^0-9].*/,'')")
+          if [ "$NEXT_MAJOR" -ge 16 ]; then
+            echo "next >= 16: rimuovere continue-on-error dallo step Audit (high)." >&2
+            exit 1
+          fi
       - name: Unit tests
         run: npm run test
       - name: Build
