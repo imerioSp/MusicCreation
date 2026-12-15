@@ -22,6 +22,9 @@ META_MUSE_DEFAULT_MODEL = "muse-ember-1.1"
 META_MUSE_DEFAULT_IMAGE_MODEL = "muse-image-1.0"
 _META_VALID_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max")
 
+CLOUDFLARE_AI_BASE_URL_TEMPLATE = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+CLOUDFLARE_IMAGE_DEFAULT_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+
 
 def get_meta_muse_api_key() -> str:
     return (
@@ -66,6 +69,43 @@ def get_meta_muse_reasoning_effort(task_kind: str = "text") -> str:
     if norm_tk in TRIAGE_TASK_KINDS:
         return "low"
     return "medium"
+
+
+def get_cloudflare_api_token() -> str:
+    return (
+        os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+        or os.environ.get("CLOUDFLARE_API_KEY", "").strip()
+        or os.environ.get("CF_API_TOKEN", "").strip()
+    )
+
+
+def get_cloudflare_account_id() -> str:
+    return (
+        os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+        or os.environ.get("CF_ACCOUNT_ID", "").strip()
+    )
+
+
+def get_cloudflare_ai_base_url() -> str:
+    explicit = os.environ.get("CLOUDFLARE_AI_BASE_URL", "").strip()
+    if explicit:
+        return explicit.rstrip("/")
+    account_id = get_cloudflare_account_id()
+    if account_id:
+        return CLOUDFLARE_AI_BASE_URL_TEMPLATE.format(account_id=account_id)
+    return ""
+
+
+def get_cloudflare_image_model() -> str:
+    return os.environ.get("CLOUDFLARE_IMAGE_MODEL", "").strip() or CLOUDFLARE_IMAGE_DEFAULT_MODEL
+
+
+def is_cloudflare_image_enabled() -> bool:
+    flag = os.environ.get("CLOUDFLARE_IMAGE_ENABLED", "1").strip().lower()
+    if flag in ("0", "false", "no", "off"):
+        return False
+    return bool(get_cloudflare_api_token() and get_cloudflare_ai_base_url())
+
 
 OPENCODE_GO_FALLBACK_MODELS = [
     "glm-5.3-flash",
@@ -1570,6 +1610,156 @@ def _call_meta_muse_image(
         raise
 
 
+def _sniff_image_mime(raw_bytes: bytes) -> str:
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return "image/webp"
+    return "image/png"
+
+
+def _extract_cloudflare_image_payload(data: dict) -> tuple[bytes, str]:
+    """Estrae l'immagine dalla risposta Workers AI (result.image in base64) o OpenAI-compatibile."""
+    raw_bytes, mime = _extract_openrouter_media_payload(data, "image_gen")
+    if raw_bytes:
+        return raw_bytes, mime or _sniff_image_mime(raw_bytes)
+
+    candidates: list[str] = []
+    result = data.get("result")
+    if isinstance(result, dict):
+        if result.get("image"):
+            candidates.append(str(result["image"]))
+        for item in result.get("data") or []:
+            if isinstance(item, dict) and item.get("b64_json"):
+                candidates.append(str(item["b64_json"]))
+    if data.get("image"):
+        candidates.append(str(data["image"]))
+    for item in data.get("data") or []:
+        if isinstance(item, dict) and item.get("b64_json"):
+            candidates.append(str(item["b64_json"]))
+
+    for candidate in candidates:
+        candidate = candidate.strip()
+        if not candidate:
+            continue
+        if candidate.startswith("data:"):
+            raw, cand_mime = _decode_media_from_data_uri(candidate)
+            if raw:
+                return raw, cand_mime or _sniff_image_mime(raw)
+            continue
+        try:
+            raw = base64.b64decode(candidate, validate=False)
+        except Exception:
+            continue
+        if raw:
+            return raw, _sniff_image_mime(raw)
+    return b"", ""
+
+
+def _cloudflare_run_url(model_id: str) -> str:
+    base = get_cloudflare_ai_base_url()
+    if base.endswith("/v1"):
+        base = base[:-3]
+    return f"{base}/run/{model_id}"
+
+
+def _call_cloudflare_image(
+    *,
+    user_content: Any,
+    model_id: str = "",
+    timeout: int = 90,
+) -> UnifiedAIResponse:
+    model = model_id or get_cloudflare_image_model()
+    prompt_str = user_content if isinstance(user_content, str) else json.dumps(user_content, ensure_ascii=False)
+    url = _cloudflare_run_url(model)
+    headers = {
+        "Authorization": f"Bearer {get_cloudflare_api_token()}",
+        "Content-Type": "application/json",
+    }
+    payload: dict[str, Any] = {
+        "prompt": prompt_str,
+        "steps": _env_int("CLOUDFLARE_IMAGE_STEPS", 4, min_val=1),
+    }
+    t0 = time.monotonic()
+    try:
+        data = _http_post_json(url, headers=headers, payload=payload, timeout=timeout)
+        raw_bytes, mime = _extract_cloudflare_image_payload(data)
+        lat = time.monotonic() - t0
+        valid, w, h, issues = _validate_image_quality(raw_bytes)
+        q_score, q_issues = ai_quality_tracker.evaluate_media_quality(
+            media_kind="image_gen", ok=valid, byte_size=len(raw_bytes), width=w, height=h, latency_s=lat, issues=issues
+        )
+        ai_quality_tracker.record_run(
+            task_kind="image_gen",
+            provider="cloudflare_ai",
+            model_id=model,
+            prompt_profile="cloudflare_flux",
+            prompt_text=prompt_str,
+            ok=valid,
+            quality_score=q_score,
+            latency_s=lat,
+            issues=q_issues,
+        )
+        if not valid:
+            raise ValueError(f"Qualità immagine Cloudflare insufficiente ({', '.join(q_issues)})")
+        record_runtime_health("cloudflare_ai", model, ok=True, latency_s=lat)
+        return UnifiedAIResponse(
+            "",
+            provider="cloudflare_ai",
+            model_used=f"cloudflare/{model}",
+            media_bytes=raw_bytes,
+            media_mime_type=mime or "image/png",
+        )
+    except Exception as exc:
+        lat = time.monotonic() - t0
+        record_runtime_health("cloudflare_ai", model, ok=False, latency_s=lat)
+        if "Qualità immagine Cloudflare insufficiente" not in str(exc):
+            ai_quality_tracker.record_run(
+                task_kind="image_gen",
+                provider="cloudflare_ai",
+                model_id=model,
+                prompt_profile="cloudflare_flux",
+                prompt_text=prompt_str,
+                ok=False,
+                quality_score=0.0,
+                latency_s=lat,
+                issues=["api_error"],
+            )
+        raise
+
+
+def generate_image(
+    prompt: str,
+    *,
+    model_id: str = "",
+    timeout: int = 0,
+    fallback_fn=None,
+) -> UnifiedAIResponse:
+    """Genera un'immagine via Cloudflare FLUX, opzionalmente con fallback Gemini.
+
+    Riusabile da altri script: se ``fallback_fn`` è fornita, su errore Cloudflare
+    passa alla cascata free/Gemini; altrimenti rilancia l'eccezione.
+    """
+    try:
+        return _call_cloudflare_image(
+            user_content=prompt,
+            model_id=model_id,
+            timeout=timeout or _env_int("CLOUDFLARE_IMAGE_TIMEOUT_SEC", 90, min_val=15),
+        )
+    except Exception:
+        if fallback_fn is None:
+            raise
+        resp, _ = generate_with_free_cascade(
+            fallback_fn,
+            model="gemini-3.1-flash-lite-image",
+            contents=prompt,
+            task_kind="image_gen",
+        )
+        return resp
+
+
 def generate_with_free_cascade(
     gemini_call_fn,
     *,
@@ -1599,6 +1789,25 @@ def generate_with_free_cascade(
 
     supported, user_content = _serialize_contents_to_openai_user_content(contents)
     errors: list[str] = []
+
+    if supported and media_kind == "image_gen" and is_cloudflare_image_enabled():
+        cf_model = get_cloudflare_image_model()
+        if not _is_provider_circuit_open("cloudflare_image"):
+            try:
+                resp = _call_cloudflare_image(
+                    user_content=user_content,
+                    timeout=_env_int("CLOUDFLARE_IMAGE_TIMEOUT_SEC", 90, min_val=15),
+                )
+                _record_provider_circuit("cloudflare_image", ok=True)
+                print(f"🎨 [Cloudflare AI] Immagine generata via {resp.model_used}")
+                return resp, resp.model_used
+            except Exception as exc:
+                err_s = str(exc)
+                _record_provider_circuit("cloudflare_image", ok=False, error_msg=err_s)
+                errors.append(f"cloudflare/{cf_model}: {err_s[:110]}")
+                print(f"🟡 [Cloudflare AI] {cf_model} non riuscito ({err_s[:110]}), passo al fallback...")
+        else:
+            errors.append("cloudflare_image: circuit_open")
 
     if is_meta_muse_enabled() and supported:
         if not media_kind:
