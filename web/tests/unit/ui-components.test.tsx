@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/Modal'
 import { PlatformBadge } from '@/components/ui/PlatformBadge'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
 import { ProposalStepper } from '@/components/ProposalStepper'
+import { NAV_ITEMS } from '@/components/Sidebar'
 import { ProposalRow } from '@/components/ui/ProposalRow'
 import { ReplyEditor } from '@/components/ui/ReplyEditor'
 import { SkeletonList } from '@/components/ui/Skeleton'
@@ -40,6 +41,13 @@ describe('Button', () => {
     expect(markup).toContain('aria-label="Chiudi menu"')
     expect(markup).toContain('title="Chiudi menu"')
     expect(markup).toContain('btn-icon')
+  })
+})
+
+describe('Navigazione', () => {
+  it('il menu include Mail, Social e YouTube', () => {
+    const hrefs = NAV_ITEMS.map(([, href]) => href)
+    expect(hrefs).toEqual(expect.arrayContaining(['/mail', '/social', '/youtube']))
   })
 })
 

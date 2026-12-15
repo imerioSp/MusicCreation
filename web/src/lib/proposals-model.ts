@@ -166,9 +166,10 @@ const AUDIT_LABELS: Record<string, string> = {
   apply: 'Approvata',
   approve: 'Approvata',
   ignore: 'Ignorata',
+  discard: 'Ignorata',
   reapprove: 'Rimandata in approvazione',
   retry: 'Nuovo tentativo di pubblicazione',
-  reject: 'Rifiutata',
+  reject: 'Ignorata',
   rate: 'Voto salvato',
 }
 

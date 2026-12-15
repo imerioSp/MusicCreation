@@ -1,9 +1,11 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Shell } from '@/components/Shell'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
 import { StatusBadge } from '@/components/StatusBadge'
 import { CHANNELS, LANGUAGES, PUBLICATION_STATUSES, type VideoRecord } from '@/lib/video-model'
+import { readSearchQuery } from '@/lib/global-search'
 
 type DetailState = { loading?: boolean; error?: string; data?: VideoRecord }
 
@@ -15,6 +17,8 @@ function formatDate(value?: string | null): string {
 }
 
 export default function VideosPage() {
+  const searchParams = useSearchParams()
+  const urlQuery = readSearchQuery(searchParams.toString())
   const [items, setItems] = useState<VideoRecord[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -59,11 +63,12 @@ export default function VideosPage() {
 
   useEffect(() => { void load() }, [load])
 
-  // Ricerca globale della topbar: /videos?q=... riempie il filtro.
+  // Ricerca globale della topbar: /videos?q=... riempie il filtro e resta allineata
+  // anche quando la query cambia senza rimontare la pagina.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('q')
-    if (q) { setSearch(q); setAppliedSearch(q) }
-  }, [])
+    setSearch(urlQuery)
+    setAppliedSearch(urlQuery)
+  }, [urlQuery])
 
   async function toggleDetail(video: VideoRecord) {
     if (openId === video.id) { setOpenId(null); return }
@@ -118,7 +123,7 @@ export default function VideosPage() {
         </div>
       </form>
 
-      <div aria-live="polite" className="mb-3 text-sm text-slate-400">
+      <div aria-live="polite" className="mb-3 text-sm text-mc-text-3">
         {loading ? 'Caricamento video…' : `${items.length} video caricati${nextCursor ? ' (altri disponibili)' : ''}`}
       </div>
 
@@ -136,7 +141,7 @@ export default function VideosPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="break-words font-medium">{video.youtubeTitle || video.name || 'Video senza titolo'}</h2>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mc-text-3">
                     <span>{video.channelLabel}</span>
                     <span aria-hidden="true">·</span>
                     <span>{video.language || 'Lingua non indicata'}</span>
@@ -163,26 +168,26 @@ export default function VideosPage() {
               </div>
 
               {open && (
-                <div id={`video-detail-${video.id}`} className="mt-3 border-t border-slate-800 pt-3 text-sm">
-                  {detail?.loading && <div className="text-slate-400">Caricamento dettaglio…</div>}
+                <div id={`video-detail-${video.id}`} className="mt-3 border-t border-mc-border pt-3 text-sm">
+                  {detail?.loading && <div className="text-mc-text-3">Caricamento dettaglio…</div>}
                   {detail?.error && <ErrorBanner error={detail.error} onRetry={() => { setDetails((d) => { const next = { ...d }; delete next[video.id]; return next }); void toggleDetail(video) }} />}
                   <dl className="grid gap-2 sm:grid-cols-2">
-                    <div><dt className="text-xs text-slate-400">Record</dt><dd className="break-words">{shown.name || '—'}</dd></div>
-                    <div><dt className="text-xs text-slate-400">Video ID</dt><dd className="break-words">{shown.videoId || '—'}</dd></div>
-                    <div><dt className="text-xs text-slate-400">Canale</dt><dd>{shown.channelLabel}</dd></div>
-                    <div><dt className="text-xs text-slate-400">Monetizzazione</dt><dd><StatusBadge status={shown.monetizationStatus || 'da verificare'} /></dd></div>
-                    <div><dt className="text-xs text-slate-400">Data programmazione</dt><dd>{formatDate(shown.scheduledAt)}</dd></div>
-                    <div><dt className="text-xs text-slate-400">Data pubblicazione</dt><dd>{formatDate(shown.publishedAt)}</dd></div>
+                    <div><dt className="text-xs text-mc-text-3">Record</dt><dd className="break-words">{shown.name || '—'}</dd></div>
+                    <div><dt className="text-xs text-mc-text-3">Video ID</dt><dd className="break-words">{shown.videoId || '—'}</dd></div>
+                    <div><dt className="text-xs text-mc-text-3">Canale</dt><dd>{shown.channelLabel}</dd></div>
+                    <div><dt className="text-xs text-mc-text-3">Monetizzazione</dt><dd><StatusBadge status={shown.monetizationStatus || 'da verificare'} /></dd></div>
+                    <div><dt className="text-xs text-mc-text-3">Data programmazione</dt><dd>{formatDate(shown.scheduledAt)}</dd></div>
+                    <div><dt className="text-xs text-mc-text-3">Data pubblicazione</dt><dd>{formatDate(shown.publishedAt)}</dd></div>
                   </dl>
                   {shown.description && (
                     <div className="mt-3">
-                      <div className="text-xs text-slate-400">Descrizione</div>
-                      <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">{shown.description}</p>
+                      <div className="text-xs text-mc-text-3">Descrizione</div>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-mc-text">{shown.description}</p>
                     </div>
                   )}
                   {shown.tags.length > 0 && (
                     <div className="mt-3">
-                      <div className="text-xs text-slate-400">Tag</div>
+                      <div className="text-xs text-mc-text-3">Tag</div>
                       <div className="mt-1 flex flex-wrap gap-2">
                         {shown.tags.map((tag) => <span key={tag} className="badge badge-neutral">{tag}</span>)}
                       </div>
@@ -190,8 +195,8 @@ export default function VideosPage() {
                   )}
                   {shown.notes && (
                     <div className="mt-3">
-                      <div className="text-xs text-slate-400">Note</div>
-                      <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">{shown.notes}</p>
+                      <div className="text-xs text-mc-text-3">Note</div>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-mc-text">{shown.notes}</p>
                     </div>
                   )}
                 </div>

@@ -32,8 +32,8 @@ export function Shell({ title, children }: { title: string; children: React.Reac
               type="button"
               className="btn-secondary btn-icon lg:hidden"
               aria-label="Apri menu"
+              aria-haspopup="dialog"
               aria-expanded={menuOpen}
-              aria-controls="app-sidebar"
               onClick={() => setMenuOpen(true)}
             >
               <span aria-hidden="true">☰</span>
@@ -59,7 +59,7 @@ export function Shell({ title, children }: { title: string; children: React.Reac
           {children}
         </main>
       </div>
-      <MobileNav onMore={() => setMenuOpen(true)} />
+      <MobileNav onMore={() => setMenuOpen(true)} menuOpen={menuOpen} />
       <SessionExpiredDialog
         open={sessionExpired}
         onClose={() => setSessionExpired(false)}

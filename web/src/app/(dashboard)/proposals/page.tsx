@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ActionBar, type ProposalAction } from '@/components/ActionBar'
 import { PlatformStatusList } from '@/components/PlatformStatusList'
@@ -33,6 +34,7 @@ import {
   type ProposalSource,
 } from '@/lib/proposals-model'
 import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
+import { proposalFollowUp, type FlowLink } from '@/lib/flow'
 
 type SourceTab = 'all' | ProposalSource
 
@@ -109,6 +111,7 @@ export default function ProposalsPage() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
+  const [nextStep, setNextStep] = useState<FlowLink | null>(null)
   const listToken = useRef<RequestToken>({ current: 0 })
 
   const load = useCallback(async () => {
@@ -255,13 +258,22 @@ export default function ProposalsPage() {
     }
     setToast({ tone: 'success', message: json.data?.already ? 'Azione già eseguita.' : 'Azione completata.' })
     setSelectedKey(null)
+    setNextStep(proposalFollowUp(selected.kind))
     await load()
     return { ok: true }
   }
 
+  const followUp = selected ? proposalFollowUp(selected.kind) : null
+
   const detail = selected ? (
     <div className="space-y-4">
       <ProposalStepper status={selected.status} />
+      {followUp && (
+        <p className="text-sm">
+          <Link href={followUp.href}>{followUp.label} →</Link>{' '}
+          <span className="text-xs text-mc-text-3">{followUp.hint}</span>
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="min-w-0 break-words font-medium text-mc-text">{selected.title}</h3>
         <StatusBadge status={selected.status} />
@@ -306,11 +318,20 @@ export default function ProposalsPage() {
         onChange={(id) => {
           setSource(id as SourceTab)
           setSelectedKey(null)
+          setNextStep(null)
         }}
         panelId="proposals-panel"
       />
 
       <div id="proposals-panel" role="tabpanel" aria-labelledby={`tab-${source}`} tabIndex={0} className="mt-4">
+        {nextStep && (
+          <div role="status" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-mc-border-strong bg-mc-surface-2 px-3 py-2 text-sm">
+            <span>Fase successiva:</span>
+            <Link href={nextStep.href} className="font-medium">{nextStep.label} →</Link>
+            <span className="text-xs text-mc-text-3">{nextStep.hint}</span>
+            <button type="button" className="btn-ghost ml-auto" onClick={() => setNextStep(null)}>Chiudi</button>
+          </div>
+        )}
         <FilterBar
           chips={PROPOSAL_BUCKETS.map((bucket) => ({ id: bucket.id, label: bucket.label, count: counts[bucket.id] }))}
           active={buckets}

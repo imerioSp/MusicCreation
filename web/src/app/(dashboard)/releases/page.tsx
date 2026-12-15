@@ -1,20 +1,24 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { Shell } from '@/components/Shell'
 import { SafeAction, type SafeActionResult } from '@/components/SafeAction'
 import { StatusBadge } from '@/components/StatusBadge'
 import { EmptyState, ErrorBanner, SkeletonList } from '@/components/States'
+import { flowLink, type FlowLink } from '@/lib/flow'
+import { readSearchQuery } from '@/lib/global-search'
 
 function ReleasePreview({ item }: { item: any }) {
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2"><span className="font-medium text-slate-200">{item.title || item.id}</span><StatusBadge status={item.status} /></div>
-      <div className="text-xs text-slate-400">Canale: {item.channel || 'non indicato'}</div>
+      <div className="flex flex-wrap items-center gap-2"><span className="font-medium text-mc-text">{item.title || item.id}</span><StatusBadge status={item.status} /></div>
+      <div className="text-xs text-mc-text-3">Canale: {item.channel || 'non indicato'}</div>
       <div className="flex flex-wrap gap-3 text-xs">
         {item.spotify_url && <a href={item.spotify_url} target="_blank" rel="noreferrer">Spotify ↗</a>}
         {item.youtube_url && <a href={item.youtube_url} target="_blank" rel="noreferrer">YouTube ↗</a>}
       </div>
-      <p className="rounded-lg border border-amber-800 bg-amber-950/30 p-2 text-xs text-amber-200">
+      <p className="rounded-lg border border-mc-warn bg-[var(--mc-warn-bg)] p-2 text-xs text-mc-warn">
         L’azione avvia il workflow di pubblicazione della release. Non si può annullare da qui: controlla brano, canale e stato prima di confermare.
       </p>
     </div>
@@ -22,19 +26,39 @@ function ReleasePreview({ item }: { item: any }) {
 }
 
 export default function ReleasesPage() {
+  const searchParams = useSearchParams()
+  const urlQuery = readSearchQuery(searchParams.toString())
   const [items, setItems] = useState<any[]>([])
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [toast, setToast] = useState('')
+  const [nextStep, setNextStep] = useState<FlowLink | null>(null)
 
-  async function load() {
-    setLoading(true); setErr('')
-    const j = await fetch('/api/gui/releases').then((r) => r.json()).catch((e) => ({ ok: false, error: String(e) }))
-    if (j.ok) setItems(j.data?.items || [])
-    else setErr(j.error || 'Errore')
+  const load = useCallback(async (cursor?: string) => {
+    if (cursor) setLoadingMore(true)
+    else setLoading(true)
+    setErr('')
+    const params = new URLSearchParams({ limit: '200' })
+    if (urlQuery) params.set('q', urlQuery)
+    if (cursor) params.set('cursor', cursor)
+    const j = await fetch(`/api/gui/releases?${params.toString()}`)
+      .then((r) => r.json())
+      .catch((e) => ({ ok: false, error: String(e) }))
+    if (j.ok) {
+      const list = j.data?.items || []
+      setItems((previous) => (cursor ? [...previous, ...list] : list))
+      setNextCursor(j.data?.next_cursor || null)
+    } else {
+      setErr(j.error || 'Errore')
+      if (!cursor) setItems([])
+    }
     setLoading(false)
-  }
-  useEffect(() => { load() }, [])
+    setLoadingMore(false)
+  }, [urlQuery])
+
+  useEffect(() => { void load() }, [load])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t) }, [toast])
 
   async function launch(id: string): Promise<SafeActionResult> {
@@ -43,12 +67,22 @@ export default function ReleasesPage() {
     return { ok: false, error: j.error || 'Errore' }
   }
 
+  const publicationStep = flowLink('publication')
+
   return (
     <Shell title="Release (DistroBot)">
       <div aria-live="polite" className="sr-only">{toast}</div>
-      {err && <ErrorBanner error={err} onRetry={load} />}
+      {err && <ErrorBanner error={err} onRetry={() => load()} />}
+      {nextStep && (
+        <div role="status" className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-mc-border-strong bg-mc-surface-2 px-3 py-2 text-sm">
+          <span>Release avviata. Fase successiva:</span>
+          <Link href={nextStep.href} className="font-medium">{nextStep.label} →</Link>
+          <span className="text-xs text-mc-text-3">{nextStep.hint}</span>
+          <button type="button" className="btn-ghost ml-auto" onClick={() => setNextStep(null)}>Chiudi</button>
+        </div>
+      )}
       {loading && <SkeletonList />}
-      {!loading && !err && items.length === 0 && <EmptyState>Nessuna release trovata.</EmptyState>}
+      {!loading && !err && items.length === 0 && <EmptyState>{urlQuery ? 'Nessuna release corrisponde alla ricerca.' : 'Nessuna release trovata.'}</EmptyState>}
       <div className="space-y-3">
         {items.map((it: any) => (
           <article key={it.id || it.title} className="card flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -57,7 +91,7 @@ export default function ReleasesPage() {
                 <h2 className="truncate font-medium">{it.title || it.id}</h2>
                 <StatusBadge status={it.status} />
               </div>
-              <div className="mt-1 text-xs text-slate-400">{it.channel || 'Canale non indicato'}</div>
+              <div className="mt-1 text-xs text-mc-text-3">{it.channel || 'Canale non indicato'}</div>
               <div className="mt-1 flex flex-wrap gap-3 text-xs">
                 {it.spotify_url && <a href={it.spotify_url} target="_blank" rel="noreferrer">Spotify ↗</a>}
                 {it.youtube_url && <a href={it.youtube_url} target="_blank" rel="noreferrer">YouTube ↗</a>}
@@ -69,11 +103,18 @@ export default function ReleasesPage() {
               confirmLabel="Lancia release"
               preview={<ReleasePreview item={it} />}
               onRun={() => launch(it.id)}
-              onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore') }}
+              onDone={(r) => { if (!r.ok) setErr(r.error || 'Errore'); else setNextStep(publicationStep) }}
             />
           </article>
         ))}
       </div>
+      {nextCursor && !loading && (
+        <div className="mt-4">
+          <button type="button" className="btn-secondary w-full" disabled={loadingMore} onClick={() => void load(nextCursor)}>
+            {loadingMore ? 'Caricamento…' : 'Carica altri'}
+          </button>
+        </div>
+      )}
     </Shell>
   )
 }
