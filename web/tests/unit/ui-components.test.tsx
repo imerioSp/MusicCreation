@@ -77,6 +77,9 @@ describe('Badge e KPI', () => {
     expect(markup).toContain('Stato della proposta')
     expect(markup).toContain('Parziale')
     expect(markup).toContain('aria-current="step"')
+    // Lo stato è scritto a parole, non affidato solo al colore.
+    expect(markup).toContain('(parziale)')
+    expect(markup).toContain('(completato)')
   })
 
   it('ProposalStepper non compare per una proposta ignorata', () => {
@@ -92,6 +95,13 @@ describe('Badge e KPI', () => {
     const markup = html(<KpiCard label="Da gestire" loading />)
     expect(markup).toContain('skeleton')
     expect(markup).not.toContain('Non disponibile')
+  })
+
+  it('KpiCard cliccabile in caricamento annuncia «in caricamento», non «non disponibile»', () => {
+    const markup = html(<KpiCard label="Mail in attesa" loading onClick={() => {}} />)
+    expect(markup).toContain('aria-busy="true"')
+    expect(markup).toContain('Mail in attesa: in caricamento')
+    expect(markup).not.toContain('non disponibile')
   })
 })
 

@@ -123,7 +123,7 @@ export default function MusicPage() {
       </section>
       <section className="card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-medium">Idee / History</h2>
+          <h2 className="font-medium">Idee / Storico</h2>
           <Link href={proposalStep.href} className="text-sm">{proposalStep.label} →</Link>
         </div>
         {loading && <SkeletonList />}
