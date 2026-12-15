@@ -49,7 +49,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
+          # vitest 5 richiede node ^22.12 || ^24 || >=26: con node 20 il reporter
+          # andava in crash (Map.groupBy) nascondendo l'errore vero dei test.
+          node-version: '22'
       - name: Install
         run: npm ci --no-audit --no-fund
       - name: Prisma generate
