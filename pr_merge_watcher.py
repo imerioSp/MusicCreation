@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -324,6 +325,12 @@ def _update_branch_if_behind(pr_num: str) -> tuple[bool, str]:
         return False, f"update-branch errore: {e}"
 
 
+def _refresh_pr_details(pr_num: str) -> dict | None:
+    """Rilegge i dettagli di una PR dopo l'update del branch (gh pr view)."""
+    refreshed = list_pending_prs(str(pr_num))
+    return refreshed[0] if refreshed else None
+
+
 def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: list[str]) -> dict:
     """Valuta una singola PR aperta: merge se pronta, risolve conflitti se in conflitto, oppure tenta fix/guida."""
     pr_num = str(pr.get("number") or "")
@@ -394,7 +401,7 @@ def process_single_pr(pr: dict, state: dict, opencode_bin: str, avail_models: li
                     "manual_steps": build_default_manual_guide(pr, f"BEHIND: {upd_msg}"),
                 }
             time.sleep(10)
-            refreshed = ocr.get_single_pr_details(pr_num)
+            refreshed = _refresh_pr_details(pr_num)
             if refreshed:
                 m_state = str(refreshed.get("mergeStateStatus") or m_state).upper()
                 mergeable = str(refreshed.get("mergeable") or mergeable).upper()

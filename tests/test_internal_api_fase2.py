@@ -1,5 +1,6 @@
 """Contratti backend fase 2: cursor/archivio, commenti, nota reapprove, retry."""
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
@@ -322,6 +323,46 @@ class TestCommentsInbox(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.get_json()["data"]["already"])
         post.assert_not_called()
+
+    def test_fresh_sending_claim_is_pending_noop(self):
+        item = dict(
+            self.items[0],
+            status="approved",
+            send_state="sending",
+            send_requested_at=datetime.now(timezone.utc).isoformat(),
+        )
+        resp, post = self._action(item, "approve")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()["data"]
+        self.assertTrue(data["already"])
+        self.assertTrue(data["pending"])
+        post.assert_not_called()
+
+    def test_stale_sending_claim_requires_manual_review(self):
+        old = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        item = dict(self.items[0], status="approved", send_state="sending", send_requested_at=old)
+        resp, post = self._action(item, "approve")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()["data"]
+        self.assertTrue(data["already"])
+        self.assertTrue(data["manual_review"])
+        self.assertEqual(data["send_state"], "unknown_sent")
+        post.assert_not_called()
+        self.assertEqual(self.item["send_state"], "unknown_sent")
+
+    def test_unknown_sent_is_not_resent_without_force(self):
+        item = dict(self.items[0], status="approved", send_state="unknown_sent")
+        resp, post = self._action(item, "approve")
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.get_json()["data"]["manual_review"])
+        post.assert_not_called()
+
+    def test_unknown_sent_can_be_resent_with_explicit_force(self):
+        item = dict(self.items[0], status="approved", send_state="unknown_sent")
+        resp, post = self._action(item, "approve", {"force_resend": True})
+        self.assertEqual(resp.status_code, 200)
+        post.assert_called_once()
+        self.assertEqual(self.item["send_state"], "dispatched")
 
     def test_unknown_action_is_rejected(self):
         resp, _ = self._action(dict(self.items[0]), "publish")

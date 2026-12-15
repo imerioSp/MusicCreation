@@ -1178,6 +1178,44 @@ def _build_chapters_and_lyrics_block(song_data: dict, audio_path: str = "", incl
     return "\n\n".join(parts).strip()
 
 
+def _compute_youtube_publish_schedule(youtube, channel_label, market, tz):
+    """Calcola gli orari 16:9 e Short rispettando gap minimo e cap giornaliero condivisi.
+
+    Lo Short è schedulato con la stessa policy del video 16:9 (6h di distanza, max 3 al
+    giorno per canale): il backlog considerato include anche lo slot appena scelto per il 16:9.
+    """
+    yt_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
+    best_hour = yt_sched["best_hour"]
+    best_days = yt_sched["best_weekdays"]
+    booked_yt = yt_sched["booked_datetimes"]
+    if booked_yt:
+        print(f"-> Rilevati {len(booked_yt)} video gia programmati nel backlog YouTube {channel_label}.")
+
+    yt_long_utc, yt_long_lbl = smart_scheduler.compute_best_schedule(
+        "youtube",
+        artist=channel_label,
+        market=market,
+        preferred_local_hour=best_hour,
+        preferred_weekdays=best_days,
+        booked_datetimes_utc=booked_yt,
+    )
+    yt_long_dt = datetime.fromisoformat(yt_long_utc.replace("Z", "+00:00"))
+    yt_short_utc, yt_short_lbl = smart_scheduler.compute_best_schedule(
+        "youtube_short",
+        artist=channel_label,
+        market=market,
+        preferred_local_hour=best_hour,
+        preferred_weekdays=best_days,
+        booked_datetimes_utc=list(booked_yt) + [yt_long_dt],
+    )
+    return {
+        "long_utc": yt_long_utc,
+        "long_label": yt_long_lbl,
+        "short_utc": yt_short_utc,
+        "short_label": yt_short_lbl,
+    }
+
+
 def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="private", audio_path=""):
     print("\n=== PHASE 6: Upload Automatico su YouTube ===")
     if not created_videos:
@@ -1194,27 +1232,9 @@ def phase_6_upload_youtube(created_videos, song_data, thumbnails=None, privacy="
     base_desc = song_data["youtube_description"].strip()
     has_hashtags = "#" in base_desc
     tz = smart_scheduler.resolve_timezone(MARKET)
-    yt_sched = smart_scheduler.analyze_youtube_channel_schedule(youtube, tz=tz)
-    best_hour = yt_sched["best_hour"]
-    best_days = yt_sched["best_weekdays"]
-    booked_yt = yt_sched["booked_datetimes"]
-    if booked_yt:
-        print(f"-> Rilevati {len(booked_yt)} video gia programmati nel backlog YouTube {channel_label}.")
-
-    yt_long_utc, yt_long_lbl = smart_scheduler.compute_best_schedule(
-        "youtube",
-        artist=channel_label,
-        market=MARKET,
-        preferred_local_hour=best_hour,
-        preferred_weekdays=best_days,
-        booked_datetimes_utc=booked_yt,
-    )
-    yt_long_dt = datetime.fromisoformat(yt_long_utc.replace("Z", "+00:00"))
-    yt_short_dt = yt_long_dt + timedelta(minutes=30)
-    yt_short_utc = yt_short_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-    day_names = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
-    s_loc = yt_short_dt.astimezone(tz)
-    yt_short_lbl = f"{day_names[s_loc.weekday()]} {s_loc.strftime('%d/%m %H:%M %Z')}"
+    yt_sched = _compute_youtube_publish_schedule(youtube, channel_label, MARKET, tz)
+    yt_long_utc, yt_long_lbl = yt_sched["long_utc"], yt_sched["long_label"]
+    yt_short_utc, yt_short_lbl = yt_sched["short_utc"], yt_sched["short_label"]
     print(f"-> Programmazione ottimale calcolata: Video 16:9 {yt_long_lbl} | Short 18s {yt_short_lbl}")
 
     atomic_write_json(os.path.join(OUTPUT_DIR, "schedule_info.json"), {

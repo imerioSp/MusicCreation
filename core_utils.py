@@ -1,10 +1,14 @@
 import json
+import logging
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 
 from state_paths import get_state_dir, state_path  # noqa: F401  (re-export per compatibilità)
+
+_log = logging.getLogger(__name__)
 
 LANG_NAME_TO_CODE = {
     # Nomi estesi e codici a tre lettere -> codice ISO 639-1
@@ -44,13 +48,29 @@ YT_QUOTA_COSTS = {
 
 
 def load_json_safe(path: str | os.PathLike, default):
-    """Legge un JSON in modo sicuro restituendo `default` se assente o corrotto."""
+    """Legge un JSON in modo sicuro restituendo `default` se assente o corrotto.
+
+    Se il file esiste ma non è JSON valido, lo mette da parte come ``*.corrupt-<ts>.bak``
+    e logga un warning: così lo stato corrotto non sparisce in silenzio al salvataggio
+    successivo e resta ispezionabile.
+    """
     p = Path(path)
     if not p.is_file():
         return default
     try:
         return json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
+    except Exception as exc:
+        backup = p.with_name(f"{p.name}.corrupt-{int(time.time())}.bak")
+        try:
+            p.replace(backup)
+        except OSError:
+            backup = None
+        _log.warning(
+            "JSON non valido in %s (%s): restituisco il default%s",
+            p,
+            exc,
+            f", backup in {backup}" if backup else "",
+        )
         return default
 
 

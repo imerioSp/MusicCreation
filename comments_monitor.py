@@ -30,6 +30,9 @@ HISTORY_FILE = state_path("history.json")
 MODEL = ai_config.TEXT_MODEL
 MAX_REPLIES_PER_RUN = int(os.environ.get("MAX_COMMENT_REPLIES_PER_RUN", "8"))
 NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1", "true", "yes")
+# Le risposte concluse vengono archiviate a rotazione; quelle ancora in attesa non si toccano.
+MAX_TERMINAL_REPLIES_KEPT = 100
+TERMINAL_REPLY_STATES = {"sent", "discarded", "spam"}
 
 SPAM_PATTERNS = ("http://", "https://", "t.me/", "wa.me/", "sub4sub", "check my channel", "telegram.me/")
 
@@ -544,6 +547,20 @@ def prioritize_golden_hour_comments(
     return [x[3] for x in scored]
 
 
+def _prune_pending_replies(pending: list) -> list:
+    """Limita solo le risposte concluse: quelle in attesa non vanno mai troncate."""
+    kept_reversed = []
+    terminal_kept = 0
+    for item in reversed(pending):
+        status = str(item.get("status") or "").strip().lower() if isinstance(item, dict) else ""
+        if status in TERMINAL_REPLY_STATES:
+            terminal_kept += 1
+            if terminal_kept > MAX_TERMINAL_REPLIES_KEPT:
+                continue
+        kept_reversed.append(item)
+    return list(reversed(kept_reversed))
+
+
 def main():
     seen_map = yac.load_json(SEEN_COMMENTS_FILE, {})
     seen_order = list(dict.fromkeys(seen_map.get("ids", [])))
@@ -587,19 +604,26 @@ def main():
     fan_ideas_added = 0
     incoming = prioritize_golden_hour_comments(incoming, history_items)
 
-    for idx, c in enumerate(incoming, start=1):
-        for k_id in (c["id"], c.get("raw_comment_id", "")):
+    def _mark_seen(comment: dict) -> None:
+        for k_id in (comment.get("id"), comment.get("raw_comment_id", "")):
             if k_id and k_id not in seen_ids:
                 seen_ids.add(k_id)
                 seen_order.append(k_id)
 
+    for idx, c in enumerate(incoming, start=1):
+        # Cap per-run: oltre il limite NON marchiamo seen, così il commento
+        # viene rivalutato al prossimo run invece di essere perso.
         if proposed_count >= MAX_REPLIES_PER_RUN:
+            print(f"[SMM] Cap {MAX_REPLIES_PER_RUN} risposte/run raggiunto: commento {c['id']} rimandato al prossimo run.")
             continue
         if _is_obvious_spam_or_empty(c.get("text", "")):
+            _mark_seen(c)
             print(f"[SMM] Pre-filtro salto commento {c['id']}: testo breve/emoji o link spam.")
             continue
 
         decision = evaluate_comment_with_smm(c)
+        # Marchiamo seen solo dopo la valutazione: un errore lascia il commento riprovabile.
+        _mark_seen(c)
         if not decision.should_reply or not decision.reply_text.strip():
             print(f"[SMM] Salto commento {c['id']} ({decision.category}): {decision.reason_it}")
             continue
@@ -625,7 +649,7 @@ def main():
         pending.append(record)
         proposed_count += 1
         # Salva stato prima della notifica per evitare duplicati se Telegram fallisce.
-        yac.save_json(PENDING_REPLIES_FILE, pending[-100:] if len(pending) > 100 else pending)
+        yac.save_json(PENDING_REPLIES_FILE, _prune_pending_replies(pending))
         yac.save_json(SEEN_COMMENTS_FILE, seen_map)
 
         plat_icon = {"youtube": "▶️ YouTube", "instagram": "📸 Instagram", "tiktok": "🎵 TikTok"}.get(c["platform"], c["platform"])
@@ -669,9 +693,7 @@ def main():
 
     seen_map["ids"] = seen_order[-1000:]
     yac.save_json(SEEN_COMMENTS_FILE, seen_map)
-    if len(pending) > 100:
-        pending = pending[-100:]
-    yac.save_json(PENDING_REPLIES_FILE, pending)
+    yac.save_json(PENDING_REPLIES_FILE, _prune_pending_replies(pending))
     _ut.log_and_persist()
     if proposed_count == 0 and NOTIFY_IF_EMPTY:
         send_telegram_html(

@@ -1,4 +1,7 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from tests.support._test_env import install_test_env
@@ -303,6 +306,68 @@ class TestCommentsMonitor(unittest.TestCase):
             mock_yt.comments.return_value.list.call_args_list[1].kwargs.get("pageToken"),
             "PAGE_2",
         )
+
+class TestCommentsMonitorQueuePolicy(unittest.TestCase):
+    def test_prune_keeps_open_replies_and_caps_only_terminal(self):
+        pending = [{"id": f"old{i}", "status": "sent"} for i in range(120)]
+        pending += [
+            {"id": "wait", "status": "pending"},
+            {"id": "appr", "status": "approved"},
+            {"id": "err", "status": "error"},
+        ]
+        out = cm._prune_pending_replies(pending)
+        ids = [x["id"] for x in out]
+        for keep in ("wait", "appr", "err"):
+            self.assertIn(keep, ids)
+        self.assertEqual(sum(1 for x in out if x["status"] == "sent"), cm.MAX_TERMINAL_REPLIES_KEPT)
+        # Le risposte in attesa restano in coda dopo le concluse, nell'ordine originale.
+        self.assertEqual(ids[-3:], ["wait", "appr", "err"])
+
+    @patch("comments_monitor.send_telegram_html")
+    @patch("comments_monitor.build_fan_request_idea", return_value=None)
+    @patch("comments_monitor._ut")
+    @patch("comments_monitor.evaluate_comment_with_smm")
+    @patch("comments_monitor.fetch_buffer_new_comments", return_value=[])
+    @patch("comments_monitor.fetch_youtube_new_comments")
+    def test_cap_per_run_leaves_extra_comments_unseen(
+        self, mock_fetch_yt, _mock_buffer, mock_eval, _mock_usage, _mock_fan, _mock_tg
+    ):
+        incoming = [
+            {
+                "id": f"yt_c{i}",
+                "raw_comment_id": f"c{i}",
+                "platform": "youtube",
+                "channel": "spim",
+                "artist": "spim ai project",
+                "author": "Utente",
+                "text": f"Domanda numero {i}?",
+            }
+            for i in range(3)
+        ]
+        mock_fetch_yt.side_effect = lambda ch, _seen: list(incoming) if ch == "itphonk" else []
+        mock_eval.return_value = cm.CommentReplyDecision(
+            should_reply=True,
+            category="question",
+            reason_it="domanda",
+            reply_text="Ciao!",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            seen_file = Path(tmp) / "seen_comments.json"
+            pending_file = Path(tmp) / "pending_comment_replies.json"
+            history_file = Path(tmp) / "history.json"
+            with patch.object(cm, "SEEN_COMMENTS_FILE", str(seen_file)), \
+                 patch.object(cm, "PENDING_REPLIES_FILE", str(pending_file)), \
+                 patch.object(cm, "HISTORY_FILE", str(history_file)), \
+                 patch.object(cm, "MAX_REPLIES_PER_RUN", 1), \
+                 patch.object(cm, "NOTIFY_IF_EMPTY", False):
+                cm.main()
+
+            self.assertEqual(mock_eval.call_count, 1)
+            seen_ids = json.loads(seen_file.read_text(encoding="utf-8"))["ids"]
+            self.assertIn("yt_c0", seen_ids)
+            self.assertNotIn("yt_c1", seen_ids)
+            self.assertNotIn("yt_c2", seen_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

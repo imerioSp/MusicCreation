@@ -27,6 +27,20 @@ def _pr(number: int, **overrides) -> dict:
 
 
 class TestPrMergeWatcher(unittest.TestCase):
+    @patch("pr_merge_watcher.time.sleep")
+    @patch("pr_merge_watcher._refresh_pr_details")
+    @patch("pr_merge_watcher._update_branch_if_behind", return_value=(True, "branch aggiornato"))
+    @patch("pr_merge_watcher.ocr._inspect_other_ci_checks", return_value=([], []))
+    @patch("pr_merge_watcher.ocr.approve_pull_request", return_value=(True, "approved"))
+    @patch("pr_merge_watcher.ocr.merge_pull_request", return_value=(True, "merged"))
+    def test_behind_branch_sleeps_and_then_merges(
+        self, _mock_merge, _mock_approve, _mock_ci, _mock_update, mock_details, mock_sleep
+    ):
+        mock_details.return_value = _pr(42, mergeStateStatus="CLEAN")
+        res = pmw.process_single_pr(_pr(42, mergeStateStatus="BEHIND"), {}, "", [])
+        mock_sleep.assert_called_once_with(10)
+        self.assertEqual(res["action"], "merged")
+
     @patch("pr_merge_watcher.ocr.merge_pull_request", return_value=(True, "PR mergiata su main"))
     @patch("pr_merge_watcher.ocr.approve_pull_request", return_value=(True, "approved"))
     def test_process_single_pr_merges_ready_pr(self, mock_approve, mock_merge):
