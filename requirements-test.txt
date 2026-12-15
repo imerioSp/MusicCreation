@@ -1,0 +1,5 @@
+# Dipendenze usate solo dai test (locali e CI), non a runtime.
+# coverage serve per la soglia minima in .github/workflows/tests.yml;
+# pytest è il runner usato in locale per gli stessi test unittest.
+coverage>=7.0
+pytest>=8.0

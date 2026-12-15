@@ -92,21 +92,25 @@ class TestInfraBlock4(unittest.TestCase):
         ec.clear_read_cache()
 
         # Ogni chiamata resta in volo finché non sono partite tutte: se le
-        # richieste fossero sequenziali il contatore non supererebbe 1. Non
-        # dipendiamo dal tempo, quindi il test non è flaky su CI lente.
+        # richieste fossero sequenziali il contatore non supererebbe 1. La
+        # barriera è deterministica (nessuna attesa arbitraria di 5s): il
+        # timeout scatta solo se il codice è davvero sequenziale, non se la CI
+        # è lenta.
+        specs = [(f"f{i}.json", {}) for i in range(6)]
         lock = threading.Lock()
         in_flight = 0
         max_in_flight = 0
-        all_started = threading.Event()
+        all_started = threading.Barrier(len(specs), timeout=30)
 
         def slow_get(url, headers=None, timeout=8):
             nonlocal in_flight, max_in_flight
             with lock:
                 in_flight += 1
                 max_in_flight = max(max_in_flight, in_flight)
-                if in_flight == len(specs):
-                    all_started.set()
-            all_started.wait(timeout=5)
+            try:
+                all_started.wait()
+            except threading.BrokenBarrierError:
+                self.fail("Le chiamate non sono partite in parallelo entro 30s")
             with lock:
                 in_flight -= 1
             fname = url.rsplit("/", 1)[-1]
@@ -116,7 +120,6 @@ class TestInfraBlock4(unittest.TestCase):
             resp.json.return_value = {"content": encoded}
             return resp
 
-        specs = [(f"f{i}.json", {}) for i in range(6)]
         with patch.object(ec._HTTP_SESSION, "get", side_effect=slow_get):
             out = ec._gh_read_json_many("imerioSp", "MusicCreation", specs, {"Authorization": "Bearer x"}, max_workers=6)
 

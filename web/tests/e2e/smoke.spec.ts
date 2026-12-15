@@ -14,9 +14,10 @@ test('unauthenticated dashboard redirects to login', async ({ page }) => {
 const adminPassword = process.env.E2E_ADMIN_PASSWORD
 
 test.describe('sessione scaduta', () => {
-  test.skip(!adminPassword, 'E2E_ADMIN_PASSWORD non impostata: login non testabile')
-
   test('401 su un’azione: dialogo di re-login, dati conservati e ripresa', async ({ page, context }) => {
+    // Non saltare in silenzio: senza password il test di sessione non è
+    // verificabile e la suite E2E deve dirlo apertamente.
+    expect(adminPassword, 'E2E_ADMIN_PASSWORD non impostata: impossibile testare login e sessione').toBeTruthy()
     await page.goto('/login')
     await page.getByLabel('Password').fill(adminPassword!)
     await page.getByRole('button', { name: 'Entra' }).click()

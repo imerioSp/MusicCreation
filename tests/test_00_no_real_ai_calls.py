@@ -1,10 +1,11 @@
 import os
+import socket
 import unittest
 
 try:
-    from support._ai_guard import install_ai_guard
+    from support._ai_guard import _is_local_address, install_ai_guard
 except ImportError:
-    from tests.support._ai_guard import install_ai_guard
+    from tests.support._ai_guard import _is_local_address, install_ai_guard
 
 install_ai_guard()
 
@@ -31,6 +32,34 @@ class TestNoRealAICalls(unittest.TestCase):
         with self.assertRaises(RuntimeError) as ctx:
             client.models.generate_content(model="gemini-3.8-flash", contents="ping")
         self.assertIn("BLOCCATO", str(ctx.exception))
+
+
+class TestNoRealNetworkCalls(unittest.TestCase):
+    def test_external_connection_is_blocked(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            socket.create_connection(("203.0.113.1", 80), timeout=0.01)
+        self.assertIn("BLOCCATO", str(ctx.exception))
+
+    def test_raw_socket_connect_is_blocked(self):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            with self.assertRaises(RuntimeError) as ctx:
+                sock.connect(("203.0.113.1", 80))
+            self.assertIn("BLOCCATO", str(ctx.exception))
+        finally:
+            sock.close()
+
+    def test_external_dns_lookup_is_blocked(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            socket.getaddrinfo("example.com", 80)
+        self.assertIn("BLOCCATO", str(ctx.exception))
+
+    def test_loopback_and_unix_addresses_stay_allowed(self):
+        self.assertTrue(_is_local_address(("127.0.0.1", 80)))
+        self.assertTrue(_is_local_address(("::1", 80, 0, 0)))
+        self.assertTrue(_is_local_address("/tmp/socket.sock"))
+        self.assertFalse(_is_local_address(("203.0.113.1", 80)))
+        self.assertFalse(_is_local_address(("example.com", 443)))
 
 
 if __name__ == "__main__":
