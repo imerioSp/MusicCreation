@@ -281,6 +281,46 @@ class TestApplyDelete(unittest.TestCase):
         yt.videos().delete.assert_not_called()
 
     @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_delete_404_on_delete_is_already_deleted(self, mock_get_yt):
+        # 404 sulla delete vera: il video è già sparito, nessun errore.
+        yt = self._yt_with_live_status()
+        yt.videos().delete.return_value.execute.side_effect = HttpError(
+            MagicMock(status=404, reason="Not Found"), b"not found"
+        )
+        mock_get_yt.return_value = yt
+        self.assertEqual(yca_apply.apply_single(self._delete_proposal(), "delete"), ["Già eliminato"])
+
+    @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_delete_reraises_non_404_http_errors(self, mock_get_yt):
+        # Errore non-404 sulla lettura dello stato: deve propagare, non diventare "Già eliminato".
+        yt = MagicMock()
+        yt.videos.return_value.list.return_value.execute.side_effect = HttpError(
+            MagicMock(status=500, reason="Server Error"), b"boom"
+        )
+        mock_get_yt.return_value = yt
+        with self.assertRaises(HttpError):
+            yca_apply.apply_single(self._delete_proposal(), "delete")
+        yt.videos().delete.assert_not_called()
+
+        # Errore non-404 sulla delete: deve propagare.
+        yt = self._yt_with_live_status()
+        yt.videos().delete.return_value.execute.side_effect = HttpError(
+            MagicMock(status=403, reason="Forbidden"), b"denied"
+        )
+        mock_get_yt.return_value = yt
+        with self.assertRaises(HttpError):
+            yca_apply.apply_single(self._delete_proposal(), "delete")
+
+    @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_delete_blocks_unparseable_publish_at(self, mock_get_yt):
+        # publishAt illeggibile: fail-closed come per un video programmato.
+        yt = self._yt_with_live_status(privacy="public", publish_at="non-una-data")
+        mock_get_yt.return_value = yt
+        with self.assertRaises(RuntimeError):
+            yca_apply.apply_single(self._delete_proposal(), "delete")
+        yt.videos().delete.assert_not_called()
+
+    @patch("yt_catalog_apply.get_youtube_service")
     def test_apply_delete_requires_explicit_double_confirmation(self, mock_get_yt):
         mock_get_yt.return_value = self._yt_with_live_status()
         for over in (
@@ -295,6 +335,32 @@ class TestApplyDelete(unittest.TestCase):
     def test_quota_cost_for_delete(self):
         guard = YouTubeQuotaGuard()
         self.assertEqual(guard.estimate_proposal_cost(self._delete_proposal(), "delete"), 50)
+
+
+class TestHttpErrorStatus(unittest.TestCase):
+    """_http_error_status: legge resp.status, poi status_code, e converte a int."""
+
+    def test_prefers_resp_status(self):
+        err = HttpError(MagicMock(status=404, reason="Not Found"), b"")
+        self.assertEqual(yca_apply._http_error_status(err), 404)
+
+    def test_coerces_string_status_to_int(self):
+        err = HttpError(MagicMock(status="429", reason="Too Many Requests"), b"")
+        self.assertEqual(yca_apply._http_error_status(err), 429)
+
+    def test_falls_back_to_status_code(self):
+        err = Exception("no resp")
+        err.status_code = "500"
+        self.assertEqual(yca_apply._http_error_status(err), 500)
+
+    def test_non_int_status_code_returns_none(self):
+        for bad in ("boom", ["x"], object()):
+            err = Exception("no resp")
+            err.status_code = bad
+            self.assertIsNone(yca_apply._http_error_status(err), repr(bad))
+
+    def test_missing_status_returns_none(self):
+        self.assertIsNone(yca_apply._http_error_status(Exception("niente stato")))
 
 
 class TestTelegramFlow(unittest.TestCase):
