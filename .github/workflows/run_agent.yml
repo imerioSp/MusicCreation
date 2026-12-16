@@ -54,10 +54,6 @@ jobs:
       - name: Run Creative Agent
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
-          META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
-          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
-          META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -134,6 +130,7 @@ jobs:
           IDEA_ID: ${{ github.event.inputs.idea_id || '' }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
           DRIVE_URL: ${{ steps.upload_drive.outputs.drive_url }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           python release_links.py || true
           git config user.name "github-actions[bot]"

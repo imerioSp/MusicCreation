@@ -56,6 +56,8 @@ model AuditLog {
   @@index([action, createdAt])
 }
 
+/// Riservato: traccia run di job/workflow. Non ancora letto/scritto dall'app
+/// (nessun endpoint lo usa); resta per la roadmap, non rimuoverlo senza migrazione.
 model JobRun {
   id          String    @id @default(cuid())
   kind        String
@@ -71,6 +73,8 @@ model JobRun {
   @@index([status, requestedAt])
 }
 
+/// Riservato: cache di snapshot esterni. Non ancora usato dall'app;
+/// documentato qui invece di introdurre una migrazione distruttiva.
 model CachedSnapshot {
   id        String   @id @default(cuid())
   source    String   @unique
@@ -81,6 +85,8 @@ model CachedSnapshot {
   @@index([fetchedAt])
 }
 
+/// Riservato: storico dei refresh OAuth dei canali. Non ancora usato dall'app;
+/// resta per la roadmap finché non c'è una migrazione che ne rimuova le tabelle.
 model OAuthRefreshEvent {
   id          String   @id @default(cuid())
   channel     String

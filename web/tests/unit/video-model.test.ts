@@ -4,6 +4,7 @@ import {
   channelLabel,
   channelSlug,
   mapNotionPage,
+  normalizeVideoStats,
   summarizeVideos,
   type VideoRecord,
 } from '@/lib/video-model'
@@ -86,5 +87,22 @@ describe('video-model', () => {
     expect(stats.byChannel).toEqual({ spim: 2, itphonk: 1 })
     expect(stats.byPublicationStatus).toEqual({ Pubblicato: 2, Bozza: 1 })
     expect(stats.truncated).toBe(false)
+  })
+
+  it('normalizes a stats response without byChannel instead of crashing', () => {
+    const stats = normalizeVideoStats({ total: 4, truncated: false, byPublicationStatus: { Bozza: 4 }, updatedAt: 'now' })
+    expect(stats.byChannel).toEqual({})
+    expect(stats.byPublicationStatus).toEqual({ Bozza: 4 })
+    expect(stats.total).toBe(4)
+  })
+
+  it('falls back to safe values for an invalid stats payload', () => {
+    expect(normalizeVideoStats(undefined)).toEqual({ total: 0, truncated: false, byChannel: {}, byPublicationStatus: {}, updatedAt: '' })
+    expect(normalizeVideoStats('boom')).toEqual({ total: 0, truncated: false, byChannel: {}, byPublicationStatus: {}, updatedAt: '' })
+    const stats = normalizeVideoStats({ total: 'x', truncated: 'yes', byChannel: { spim: 'due', itphonk: 3 }, byPublicationStatus: null })
+    expect(stats.total).toBe(0)
+    expect(stats.truncated).toBe(false)
+    expect(stats.byChannel).toEqual({ itphonk: 3 })
+    expect(stats.byPublicationStatus).toEqual({})
   })
 })

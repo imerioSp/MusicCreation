@@ -16,7 +16,11 @@ async function login(page: Page) {
 }
 
 test.describe('IME-141 e IME-142', () => {
-  test.skip(!adminPassword, 'E2E_ADMIN_PASSWORD non impostata: login non testabile')
+  // Non saltare in silenzio: senza password i test di login non sono
+  // verificabili e la suite E2E deve fallire apertamente.
+  test.beforeAll(() => {
+    if (!adminPassword) throw new Error('E2E_ADMIN_PASSWORD non impostata: impossibile testare login e sessione')
+  })
 
   test('IME-142: lo stato Parziale compare nel dettaglio e nello stepper', async ({ page }) => {
     await login(page)

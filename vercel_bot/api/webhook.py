@@ -235,7 +235,7 @@ def webhook():
                 handle_ideas_command(chat_id)
                 tracked_cmd = cmd
             elif cmd == "/ytaudit":
-                handle_ytaudit_command(chat_id)
+                handle_ytaudit_command(chat_id, text)
                 tracked_cmd = cmd
             elif cmd == "/ytstats":
                 handle_ytstats_command(chat_id)

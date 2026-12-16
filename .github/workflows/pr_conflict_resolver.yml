@@ -23,6 +23,8 @@ on:
         type: string
 
 permissions:
+  # Servono per pushare lo stato su main e mergiare le PR (solo se auto_merge=1).
+  # Il workflow gira solo su schedule/dispatch, mai su codice di una pull request.
   contents: write
   pull-requests: write
 
@@ -55,7 +57,8 @@ jobs:
       - name: Install OpenCode CLI
         run: |
           if ! command -v opencode >/dev/null 2>&1; then
-            curl -fsSL https://opencode.ai/install | bash || npm install -g opencode-ai@latest
+            # Versione pinnata (niente installer "latest"): aggiornarla deliberatamente.
+            npm install -g opencode-ai@1.19.6
           fi
           if [ -d "$HOME/.opencode/bin" ]; then
             echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
@@ -69,10 +72,6 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
-          META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
-          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
-          META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
@@ -84,6 +83,8 @@ jobs:
           python -u pr_conflict_resolver.py
 
       - name: Persist updated model stats on main
+        env:
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           rm -f .opencode_review_report.json
           CUR_BRANCH=$(git rev-parse --abbrev-ref HEAD)
