@@ -17309,5 +17309,146 @@
       ]
     },
     "saved_at": "2026-12-16T18:19:46.153529+00:00"
+  },
+  {
+    "id": "b1797444861_6XtX48cFmHc",
+    "batch_id": "b1797444861",
+    "channel": "itphonk",
+    "video_id": "6XtX48cFmHc",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:20:16.680810+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "6XtX48cFmHc",
+      "title": "MANGIO AL MCDONALD'S 🍔 Italian Phonk Meme #Shorts",
+      "description": "Ascolta 'Mangio al McDonald's', la hit meme Brazilian Funk x Italian Phonk perfetta per bass test, car edits e gaming clips!\n\n▶ Ascolta altri brani ItPhonk: https://www.youtube.com/@ItPhonkMusic?sub_confirmation=1\n⚠️ Brano creato con strumenti di IA (ItPhonk / SpImAiProject Record).\n\n#ItalianPhonk #BrazilianFunk #ItPhonk #Shorts",
+      "tags": [
+        "bass boosted phonk",
+        "brazilian funk",
+        "corro a mangiare al mc",
+        "drift phonk",
+        "italian phonk",
+        "itphonk",
+        "mangio al mcdonalds",
+        "meme italiani",
+        "phonk italiano",
+        "phonk meme",
+        "phonk workout",
+        "tiktok meme italia"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-01-15T22:22:46Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/6XtX48cFmHc/maxresdefault.jpg",
+      "duration_s": 51,
+      "is_short": true,
+      "views": 1502,
+      "likes": 18,
+      "comments": 0,
+      "views_per_day": 4.49,
+      "engagement_rate": 0.012,
+      "avg_view_pct": 17.9,
+      "avg_view_duration_s": 9.0,
+      "watch_minutes": 102.0,
+      "subscribers_gained": 2,
+      "net_subscribers": 2,
+      "shares": 1,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Mancanza esplicita AI disclosure a norma -> Inserimento dicitura sintetica conforme per garantire piena compliance YouTube.",
+      "new_title": "MANGIO AL MCDONALD'S 🍔 Italian Phonk Meme #Shorts",
+      "new_description": "Ascolta 'Mangio al McDonald's', la hit meme Brazilian Funk x Italian Phonk perfetta per bass test, car edits e gaming clips!\n▶ Ascolta altri brani ItPhonk: https://www.youtube.com/@ItPhonkMusic?sub_confirmation=1\n⚠️ Brano creato con strumenti di IA (ItPhonk / SpImAiProject Record). Contenuti sintetici generati con intelligenza artificiale.\n\n#ItalianPhonk #BrazilianFunk #ItPhonk #Shorts",
+      "new_tags": [
+        "mangio al mcdonalds",
+        "italian phonk",
+        "brazilian funk",
+        "phonk meme",
+        "phonk italiano",
+        "itphonk",
+        "corro a mangiare al mc",
+        "drift phonk",
+        "bass boosted phonk",
+        "phonk workout",
+        "tiktok meme italia",
+        "meme italiani"
+      ],
+      "new_hashtags": [
+        "ItalianPhonk",
+        "BrazilianFunk",
+        "ItPhonk",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Cosa ordini di solito al Mc quando parte questo drop? Scrivilo qui sotto! 👇🍔"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:20:16.687763+00:00"
   }
 ]
