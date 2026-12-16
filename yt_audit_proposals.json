@@ -6560,87 +6560,6 @@
     }
   },
   {
-    "id": "b1795943200_CVGUIYgv7E4",
-    "batch_id": "b1795943200",
-    "channel": "spim",
-    "video_id": "CVGUIYgv7E4",
-    "status": "approved_batch_meta",
-    "prompt_version": 13,
-    "created_at": "2026-11-29T09:09:02.322975+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "spim",
-      "video_id": "CVGUIYgv7E4",
-      "title": "I Love Spaghetti 🍝 | Viva gli Spaghetti (multilingua) #shorts",
-      "description": "🍝 I Love Spaghetti: canzone multilingua dedicata agli spaghetti.\n🔔 Altri video: https://www.youtube.com/playlist?list=PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk\n#shorts #AIMusic\n\nViva gli spaghetti! Amo gli spaghetti! I Love Spaghetti!  \n¡Viva los espaguetis! ¡Amo los espaguetis!  \nVive les spaghettis ! J'adore les spaghettis !  \nEs lebe die Spaghetti! Ich liebe Spaghetti!  \nViva os espaguetes! Amo os espaguetes!  \nДа здравствуют спагетти! Я люблю спагетти!  \nスパゲッティ万歳！スパゲッティが大好き！  \n意大利面万岁！我爱意大利面！  \nعاش السباغيتي! أنا أحب السباغيتي!\n\n#panda #animals #food #animalfood #pandachef #spaghettisong",
-      "tags": [
-        "i love spaghetti",
-        "spaghetti song",
-        "viva gli spaghetti",
-        "canzone spaghetti",
-        "funny song",
-        "meme song",
-        "spim ai project"
-      ],
-      "category_id": "10",
-      "default_language": "en",
-      "default_audio_language": "en",
-      "published_at": "2025-02-27T18:52:28Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/CVGUIYgv7E4/maxresdefault.jpg",
-      "duration_s": 28,
-      "is_short": true,
-      "views": 394,
-      "likes": 15,
-      "comments": 2,
-      "views_per_day": 0.62,
-      "engagement_rate": 0.0635,
-      "diagnostic_flags": [
-        "sleeping_gem"
-      ]
-    },
-    "proposed": {
-      "rationale": "Titolo generico e senza artista -> CTR basso. Aggiungo keyword early, multilingua e artista per CTR/SEO.",
-      "new_title": "I Love Spaghetti 🍝 (Multilingua) – spim AI Project | Viva gli Spaghetti #Shorts",
-      "new_description": "🍝 I Love Spaghetti: multilingual spaghetti song by spim AI Project, featuring Viva gli Spaghetti and versions in Italian, English, French, German, Portuguese, Russian, Japanese, Chinese and Arabic.\n🔔 Other videos: https://www.youtube.com/playlist?list=PLrbZeSg5vspRHxz05iz4mTyFPqkI7kTjk\n\nViva gli spaghetti! Amo gli spaghetti! I Love Spaghetti!\n¡Viva los espaguetis! ¡Amo los espaguetis!\nVive les spaghettis ! J'adore les spaghettis !\nEs lebe die Spaghetti! Ich liebe Spaghetti!\nViva os espaguetes! Amo os espaguetes!\nДа здравствуют спагетти! Я люблю спагетти!\nスパゲッティ万歳！スパゲッティが大好き！\n意大利面万岁！我爱意大利面！\nعاش السباغيتي! أنا أحب السباغيتي!\n\n#Shorts #AIMusic #SpaghettiSong #Multilingua #PandaChef",
-      "new_tags": [
-        "i love spaghetti",
-        "viva gli spaghetti",
-        "spaghetti song",
-        "canzone spaghetti",
-        "multilingual song",
-        "multilingua",
-        "spim ai project",
-        "ai music",
-        "meme song",
-        "funny song",
-        "panda chef",
-        "spaghetti meme"
-      ],
-      "new_hashtags": [
-        "Shorts",
-        "AIMusic",
-        "SpaghettiSong",
-        "Multilingua",
-        "PandaChef"
-      ],
-      "category_id": "10",
-      "default_language": "en",
-      "default_audio_language": "en",
-      "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
-      "thumbnail_title_text": "",
-      "thumbnail_hook": "",
-      "thumbnail_badge": "",
-      "pinned_comment": "Qual è la tua versione preferita? 🍝"
-    }
-  },
-  {
     "id": "b1795943200_MxZpNJAzjoU",
     "batch_id": "b1795943200",
     "channel": "spim",
@@ -9856,10 +9775,10 @@
     "source": "express_check",
     "channel": "spim",
     "video_id": "dhxBHuOft_U",
-    "status": "pending",
+    "status": "expired",
     "prompt_version": 13,
     "created_at": "2026-12-01T14:54:02.336848+00:00",
-    "preview_thumb_path": "yt_audit_previews/exp48h_1796136842_dhxBHuOft_U.jpg",
+    "preview_thumb_path": null,
     "express_check": {
       "stage": "48h",
       "label": "48H",
@@ -9878,21 +9797,6 @@
       "channel": "spim",
       "video_id": "dhxBHuOft_U",
       "title": "Chamoy Pickle (150 BPM Eurodance) – spim AI",
-      "description": "The viral Chamoy Pickle crunch turns into a high-energy 150 BPM Eurodance rave anthem by spim AI! Massive 90s supersaws, punchy kicks, and snack-fueled festival drops.\n\n⏱️ Timestamps:\n0:00 Intro\n0:18 Chorus - Drop 1\n0:37 Verse 1\n0:55 Pre-Chorus\n1:14 Chorus - Drop 2\n1:32 Verse 2\n1:51 Bridge\n2:09 Chorus - Final Drop\n2:27 Outro\n\n🎤 Lyrics:\nChamoy pickle crunch, sour sweet punch!\nDripping red chamoy, pickle pickle boy!\nONE, TWO, THREE, CRUNCH!\n\nChamoy pickle crunch, sour sweet punch!\nDripping red chamoy, pickle pickle boy!\nChamoy pickle crunch, sour sweet punch!\nDripping red chamoy, pickle pickle boy!\nBOY! BOY! PICKLE BOY!\n\nWalked into the corner store, eyes upon the prize\nGiant neon jumbo pouch twice my head in size\nCut the top and pour the dust, Takis inside the crunch!\n\n#ChamoyPickle #Eurodance #PickleTok #MemeMusic\n\nLinks:\nhttps://youtube.com/shorts/zxldfeF-ecU\n\n⏱️ Sezioni / Capitoli:\n0:00 Intro\n0:55 Chorus - Drop 1\n1:51 Verse 1",
-      "tags": [
-        "150 bpm eurodance",
-        "chamoy pickle",
-        "chamoy pickle eurodance",
-        "chamoy pickle remix",
-        "chamoy pickle song",
-        "eurodance meme",
-        "hard dance meme",
-        "hypertechno rave",
-        "pickletok song",
-        "rave meme music",
-        "spim ai",
-        "viral snack song"
-      ],
       "category_id": "10",
       "default_language": "en",
       "default_audio_language": "en",
@@ -9903,7 +9807,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/dhxBHuOft_U/maxresdefault.jpg",
       "duration_s": 166,
       "is_short": false,
       "views": 3,
@@ -9911,32 +9814,10 @@
       "comments": 0,
       "views_per_day": 1.76,
       "engagement_rate": 0.0,
-      "diagnostic_flags": [
-        "express_48h_underperforming"
-      ],
       "express_stage": "48h"
     },
     "proposed": {
-      "rationale": "Titolo poco keyword-first e cover generica -> CTR basso. Specifico English Eurodance e visual rave -> più clic e SEO.",
       "new_title": "Chamoy Pickle (English Eurodance) – spim AI",
-      "new_description": "Chamoy Pickle English Eurodance by spim AI: a viral 150 BPM meme rave anthem with 90s supersaws, punchy kicks and snack-fueled festival drops.\n\n⏱️ Timestamps:\n0:00 Intro\n0:18 Chorus - Drop 1\n0:37 Verse 1\n0:55 Pre-Chorus\n1:14 Chorus - Drop 2\n1:32 Verse 2\n1:51 Bridge\n2:09 Chorus - Final Drop\n2:27 Outro\n\n🎤 Lyrics:\nChamoy pickle crunch, sour sweet punch!\nDripping red chamoy, pickle pickle boy!\nONE, TWO, THREE, CRUNCH!\n\nChamoy pickle crunch, sour sweet punch!\nDripping red chamoy, pickle pickle boy!\nChamoy pickle crunch, sour sweet punch!\nDripping red chamoy, pickle pickle boy!\nBOY! BOY! PICKLE BOY!\n\nWalked into the corner store, eyes upon the prize\nGiant neon jumbo pouch twice my head in size\nCut the top and pour the dust, Takis inside the crunch!\n\nLinks:\nhttps://youtube.com/shorts/zxldfeF-ecU\n\n#ChamoyPickle #Eurodance #PickleTok #MemeMusic",
-      "new_tags": [
-        "chamoy pickle",
-        "chamoy pickle english",
-        "chamoy pickle eurodance",
-        "english eurodance",
-        "150 bpm eurodance",
-        "spim ai",
-        "pickletok song",
-        "viral snack song",
-        "meme rave music",
-        "hard dance meme",
-        "hypertechno rave",
-        "90s supersaw eurodance",
-        "chamoy pickle song",
-        "chamoy pickle ai",
-        "chamoy pickle meme"
-      ],
       "new_hashtags": [
         "ChamoyPickle",
         "Eurodance",
@@ -9947,7 +9828,6 @@
       "default_language": "en",
       "default_audio_language": "en",
       "suggest_new_thumbnail": true,
-      "thumbnail_prompt": "Close-up of an oversized neon jumbo pickle pouch bursting with chamoy and Takis, iconic pickle boy character on the right third, shot on 35mm f/1.8 with bokeh, dramatic cinematic rim light, saturated dual-tone electric lime and hot magenta palette, dark high-contrast rave festival atmosphere, left third clean and dark for overlay, lower-right corner free, zero text.",
       "thumbnail_title_text": "CHAMOY PICKLE",
       "thumbnail_hook": "150 BPM DROP",
       "thumbnail_badge": "SPIM AI",
@@ -9960,7 +9840,7 @@
     "source": "express_check",
     "channel": "itphonk",
     "video_id": "I0IFuTU4-n8",
-    "status": "pending",
+    "status": "expired",
     "prompt_version": 13,
     "created_at": "2026-12-01T14:54:02.336848+00:00",
     "preview_thumb_path": null,
@@ -9982,21 +9862,6 @@
       "channel": "itphonk",
       "video_id": "I0IFuTU4-n8",
       "title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
-      "description": "STACCA STACCA! Ci stanno tracciando: il Brazilian Phonk più aggressivo con 136 BPM e bassi 808 distruttivi per workout e gym edits. Ascolta ora!\n\nArriva il Brazilian Phonk più aggressivo, spietato e distruttivo d'Italia. 136 BPM di pura energia, cowbell metallici, percussioni baile funk martellanti e bassi 808 capaci di far tremare qualsiasi impianto audio. Pensato per nuovi massimali in palestra, drift notturni e video virali. Alza il volume al massimo prima che rintraccino anche te!\n\nAscolta le migliori tracce su Spotify e iscriviti a ItPhonk per non perdere i prossimi drop virali.\n\n#brazilianphonk #phonk #italianphonk #gymphonk #bassboosted",
-      "tags": [
-        "baile funk phonk",
-        "bass boosted",
-        "brazilian phonk",
-        "ci stanno tracciando",
-        "drift phonk",
-        "gym phonk",
-        "italian phonk",
-        "itphonk",
-        "phonk",
-        "phonk workout",
-        "stacca stacca",
-        "workout music"
-      ],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
@@ -10007,7 +9872,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/I0IFuTU4-n8/maxresdefault.jpg",
       "duration_s": 158,
       "is_short": false,
       "views": 13,
@@ -10015,29 +9879,10 @@
       "comments": 0,
       "views_per_day": 1.95,
       "engagement_rate": 0.0,
-      "diagnostic_flags": [
-        "express_7d_underperforming"
-      ],
       "express_stage": "7d"
     },
     "proposed": {
-      "rationale": "Titolo con hook oltre i 40 caratteri e descrizione priva di link streaming sopra la piega. -> CTR e ranking su query Brazilian Phonk e gym workout attesi in crescita.",
       "new_title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
-      "new_description": "STACCA STACCA! Il Brazilian Phonk più aggressivo con 136 BPM e bassi 808 distruttivi per workout in palestra e gym edits. Ascolta ora!\n\nArriva il Brazilian Phonk più aggressivo, spietato e distruttivo d'Italia. 136 BPM di pura energia, cowbell metallici, percussioni baile funk martellanti e bassi 808 capaci di far tremare qualsiasi impianto audio. Pensato per nuovi massimali in palestra, drift notturni e video virali. Alza il volume al massimo prima che rintraccino anche te!\n\nAscolta le migliori tracce su Spotify e iscriviti a ItPhonk per non perdere i prossimi drop virali.\n\n#phonk #brazilianphonk #italianphonk #gymphonk #bassboosted",
-      "new_tags": [
-        "brazilian phonk",
-        "italian phonk",
-        "stacca stacca",
-        "bass boosted",
-        "gym phonk",
-        "phonk workout",
-        "drift phonk",
-        "baile funk phonk",
-        "itphonk",
-        "phonk",
-        "ci stanno tracciando",
-        "workout music"
-      ],
       "new_hashtags": [
         "phonk",
         "brazilianphonk",
@@ -10049,7 +9894,6 @@
       "default_language": "it",
       "default_audio_language": "it",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "STACCA STACCA",
       "thumbnail_hook": "BASSI ASSURDI",
       "thumbnail_badge": "ITPHONK",
@@ -10062,7 +9906,7 @@
     "source": "express_check",
     "channel": "spim",
     "video_id": "-qhR7RZHglw",
-    "status": "pending",
+    "status": "expired",
     "prompt_version": 13,
     "created_at": "2026-12-01T14:54:02.336848+00:00",
     "preview_thumb_path": null,
@@ -10084,21 +9928,6 @@
       "channel": "spim",
       "video_id": "-qhR7RZHglw",
       "title": "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
-      "description": "The viral Swedish Candy Eurodance anthem! High-energy 90s dance beats dedicated to sour Bubs and Swedish candy lovers everywhere.\n\nProduced at 140 BPM with classic bubblegum eurodance supersaws and energetic rave vibes.\n\n#SwedishCandy #Eurodance #Shorts #Bubs #CandyTok",
-      "tags": [
-        "90s dance anthem",
-        "bubs and skulls",
-        "bubs candy",
-        "candytok song",
-        "eurodance meme",
-        "hyperpop eurodance",
-        "sour bubs",
-        "spim ai",
-        "swedish candy eurodance",
-        "swedish candy song",
-        "sweet tooth rave",
-        "viral candy song"
-      ],
       "category_id": "10",
       "default_language": "en",
       "default_audio_language": "en",
@@ -10109,7 +9938,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/-qhR7RZHglw/maxresdefault.jpg",
       "duration_s": 182,
       "is_short": true,
       "views": 14,
@@ -10117,32 +9945,10 @@
       "comments": 0,
       "views_per_day": 2.21,
       "engagement_rate": 0.0,
-      "diagnostic_flags": [
-        "express_7d_underperforming"
-      ],
       "express_stage": "7d"
     },
     "proposed": {
-      "rationale": "Titolo già coerente ma debole su query 'Bubs Candy'; descrizione priva di hook semantico nei primi 150 caratteri. Allineamento a ricerche reali e hashtag mirati per alzare CTR e indicizzazione Shorts.",
       "new_title": "BUBS & SKULLS (Swedish Candy Eurodance) – spim ai #Shorts",
-      "new_description": "BUBS & SKULLS is the viral Swedish Candy Eurodance anthem by spim ai. High-energy 90s dance beats for sour Bubs and candy lovers everywhere.\n\nProduced at 140 BPM with classic bubblegum eurodance supersaws and energetic rave vibes.\n\nStream on Spotify and all platforms. Credits: spim ai project.\n\n#SwedishCandy #Eurodance #Shorts #BubsCandy #CandyTok",
-      "new_tags": [
-        "bubs and skulls",
-        "bubs candy",
-        "swedish candy eurodance",
-        "swedish candy song",
-        "eurodance meme",
-        "spim ai",
-        "candytok song",
-        "sour bubs",
-        "90s dance anthem",
-        "hyperpop eurodance",
-        "sweet tooth rave",
-        "viral candy song",
-        "swedish eurodance",
-        "bubs candy song",
-        "candy eurodance"
-      ],
       "new_hashtags": [
         "SwedishCandy",
         "Eurodance",
@@ -10154,7 +9960,6 @@
       "default_language": "en",
       "default_audio_language": "en",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "",
       "thumbnail_hook": "",
       "thumbnail_badge": "",
@@ -10826,92 +10631,6 @@
     "applied_at": "2026-12-02T21:58:55.430431+00:00"
   },
   {
-    "id": "b1796239706_Z7M5feOfbbA",
-    "batch_id": "b1796239706",
-    "channel": "spim",
-    "video_id": "Z7M5feOfbbA",
-    "status": "approved_batch_meta",
-    "prompt_version": 13,
-    "created_at": "2026-12-02T19:28:56.755266+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "spim",
-      "video_id": "Z7M5feOfbbA",
-      "title": "SODA POP (Versione Italiana) – Saja Boys (K-Pop Demon Hunters AI Cover)",
-      "description": "Ascolta la versione italiana ufficiale di SODA POP dei Saja Boys (K-Pop Demon Hunters AI Cover). Adattamento completo in italiano dance/pop con testo sincronizzato.\n\n▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE\nCredits originale: Saja Boys (KPop Demon Hunters) - https://youtu.be/983bBbJx0Mk?si=GtTJrQjRPPxWByHB\n\n⚠️ Versione non ufficiale realizzata con AI a scopo di intrattenimento. Tutti i diritti appartengono ai rispettivi proprietari.\n\nTesto completo:\nHey, hey\nHey, hey\nHey\n\nNon ti voglio, ho bisogno di te\nSì, ho bisogno che tu mi riempia\nAnche se bevo e bevo\nNon sono mai sazio\nHo la sensazione che, oh, sì (Sì)\nTu potresti essere tutto ciò\nDi cui ho bisogno (Bisogno), un sapore così dolce (Dolce)\nOgni sorso mi fa desiderare di più, sì\n\nSembri uno snack, perché sei fatto/a così (Woo)\nNe prendo un gran morso, ne voglio un altro, sì\nVoglio, voglio, voglio tutto di te\nSenza di te è tutto così banale, banale, banale\nQuando sei tra le mie braccia, ti tengo così forte (Così forte)\nNon posso lasciarti andare, no, no, non stanotte\n\nGuardami adesso, non c’è tempo\nSei mio/a e lo sai già\nPerché ho bisogno che tu abbia bisogno di me\nSono vuoto, tu mi nutri, così rinfrescante\nLa mia piccola soda pop\n\nSei tutto ciò a cui riesco a pensare\nBevo fino all’ultima goccia\nSei la mia soda pop\nLa mia piccola soda pop\nRinfrescami, sei così sexy\nVersamene ancora, non mi fermerò\nSei la mia soda pop\nLa mia\n\n#SodaPop #KPopDemonHunters #VersioneItaliana #AICover #SajaBoys",
-      "tags": [
-        "canzoni kpop in italiano",
-        "kpop demon hunters",
-        "kpop demon hunters soda pop",
-        "saja boys",
-        "saja boys soda pop",
-        "soda pop ai cover",
-        "soda pop italian lyrics",
-        "soda pop italiano",
-        "soda pop testo italiano",
-        "soda pop traduzione",
-        "soda pop versione italiana",
-        "spim ai project"
-      ],
-      "category_id": "10",
-      "default_language": "it",
-      "default_audio_language": "it",
-      "published_at": "2025-08-16T14:11:58Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/Z7M5feOfbbA/hqdefault.jpg",
-      "duration_s": 194,
-      "is_short": false,
-      "views": 12939,
-      "likes": 102,
-      "comments": 8,
-      "views_per_day": 27.34,
-      "engagement_rate": 0.011,
-      "diagnostic_flags": [
-        "cannibalization:vs_2r2u0MUSdNg"
-      ]
-    },
-    "proposed": {
-      "rationale": "Cannibalizzazione e titolo generico: aggiungo Dance Pop e pulisco i versi -> migliore CTR e SEO long-tail.",
-      "new_title": "SODA POP (Versione Italiana Dance Pop) – Saja Boys (K-Pop Demon Hunters AI Cover)",
-      "new_description": "Ascolta SODA POP in versione italiana dance pop dei Saja Boys, AI cover del franchise K-Pop Demon Hunters. Testo completo e tutte le versioni qui sotto.\n\n▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE\n\nCredito originale: Saja Boys - KPop Demon Hunters - https://youtu.be/983bBbJx0Mk?si=GtTJrQjRPPxWByHB\n\n⚠️ Versione non ufficiale realizzata con AI a scopo di intrattenimento. Tutti i diritti appartengono ai rispettivi proprietari.\n\nTesto:\nHey, hey\nHey, hey\nHey\n\nNon ti voglio, ho bisogno di te\nSì, ho bisogno che tu mi riempia\nAnche se bevo e bevo\nNon sono mai sazio\nHo la sensazione che, oh, sì\nTu potresti essere tutto ciò\nDi cui ho bisogno, un sapore così dolce\nOgni sorso mi fa desiderare di più, sì\n\nSembri uno snack, perché sei fatto così\nNe prendo un gran morso, ne voglio un altro, sì\nVoglio, voglio, voglio tutto di te\nSenza di te è tutto così banale, banale, banale\nQuando sei tra le mie bra\n\n#SodaPop #SajaBoys #KPopDemonHunters #VersioneItaliana",
-      "new_tags": [
-        "soda pop versione italiana",
-        "soda pop italiano",
-        "soda pop dance pop",
-        "saja boys soda pop",
-        "saja boys ita",
-        "kpop demon hunters soda pop",
-        "kpop demon hunters italiano",
-        "canzoni kpop italiano",
-        "soda pop testo italiano",
-        "soda pop traduzione",
-        "spim ai project",
-        "soda pop ai cover",
-        "kpop dance pop italiano"
-      ],
-      "new_hashtags": [
-        "SodaPop",
-        "SajaBoys",
-        "KPopDemonHunters",
-        "VersioneItaliana"
-      ],
-      "category_id": "10",
-      "default_language": "it",
-      "default_audio_language": "it",
-      "suggest_new_thumbnail": true,
-      "thumbnail_prompt": "Cinematic 16:9 music cover, huge right-third foreground close-up of an original Saja Boys-inspired K-pop boy performer holding a glowing soda cup, confident smirk, glossy dark hair, 35mm f/1.8 bokeh, dramatic magenta-cyan rim light, saturated pop-dance palette, dark indigo left third clean high-contrast negative space for text, bottom-right corner free of subjects and timestamp safe zone, zero text, no logos, no generic graphics.",
-      "thumbnail_title_text": "SODA POP IT",
-      "thumbnail_hook": "BALLA ORA",
-      "thumbnail_badge": "SPIM AI",
-      "pinned_comment": "Quale verso italiano ti conquista di più? Scrivilo nei commenti!"
-    }
-  },
-  {
     "id": "b1796239706_MONnJa4nPG4",
     "batch_id": "b1796239706",
     "channel": "spim",
@@ -11171,92 +10890,6 @@
       "thumbnail_hook": "",
       "thumbnail_badge": "",
       "pinned_comment": "Líbí se vám tato česká verze? Napište do komentářů!"
-    }
-  },
-  {
-    "id": "b1796239706_LIB8-gpmJqE",
-    "batch_id": "b1796239706",
-    "channel": "spim",
-    "video_id": "LIB8-gpmJqE",
-    "status": "approved_batch_meta",
-    "prompt_version": 13,
-    "created_at": "2026-12-02T19:35:45.888682+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "spim",
-      "video_id": "LIB8-gpmJqE",
-      "title": "TAKEDOWN (Versiunea Română) – HUNTR/X Demon Hunters (AI Cover)",
-      "description": "Ascultă versiunea adaptată în limba română a piesei TAKEDOWN de HUNTR/X (KPop Demon Hunters), o reinterpretare K-Pop / Dance realizată cu inteligență artificială.\n\n▶ Toate versiunile și playlist-ul oficial: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE\nCredits piesă originală: https://youtu.be/l8Dr7vzMSVE?si=6tpJR_WaFYWpWxJx\n\n⚠️ Versiune neoficială creată cu IA: piesa originală aparține HUNTR/X (KPop Demon Hunters). Toate drepturile rezervate titularilor legali. Proiect fan-made creat pentru divertisment.\n\nVersuri / Lyrics:\nDă-l jos, dă-l jos\nDă-l jos, jos, jos, jos (HUNTR/X girls to the world)\nDă-l jos, dă-l jos\nDă-l jos, jos, jos, jos (e o doborâre)\n\nAtât de dulce, plăcut la vedere, dar îngrozitor în interior\nToată viața răspândești minciuni, dar nu te poți ascunde, iubito, frumoasă încercare\nSunt pe cale să schimb vibe-ul ăsta, în sfârșit mi-am deschis ochii\nE timpul să te alung înapoi, în noapte\n\nPentru că îți văd adevărata față, și e urâtă ca păcatul\nE momentul să te pui la locul tău, pentru că ești putred pe dinăuntru\nCând tiparele tale încep să iasă la iveală\nÎmi face ura să vrea să țâșnească din vene\nNu cred că ești pregătit pentru doborâre\n\nTe voi frânge în bucăți într-o lume a durerii, pentru că sunteți toți la fel\nDa, e doborârea\nUn demon fără sentimente nu merită să trăiască, e atât de evident\nMă voi echipa și te voi doborî (whoa-oh, da-da-da, down)\nE o doborâre (whoa-oh, da-da-da, down)\nO să-o iau jos (whoa-oh, da-da-da, down)\nE o doborâre (whoa-oh, da-da-da, down)\nIa-o jos\n\n#Takedown #KPopDemonHunters #HUNTRX #AICover #VersiuneaRomana",
-      "tags": [
-        "huntr x takedown",
-        "huntrx takedown",
-        "kpop demon hunters",
-        "kpop demon hunters romana",
-        "spim ai project",
-        "takedown ai cover",
-        "takedown in romana",
-        "takedown kpop",
-        "takedown romanian lyrics",
-        "takedown traducere",
-        "takedown versiunea in romana",
-        "takedown versuri romana"
-      ],
-      "category_id": "10",
-      "default_language": "ro",
-      "default_audio_language": "ro",
-      "published_at": "2025-10-13T19:38:34Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/LIB8-gpmJqE/hqdefault.jpg",
-      "duration_s": 218,
-      "is_short": false,
-      "views": 3299,
-      "likes": 34,
-      "comments": 4,
-      "views_per_day": 7.95,
-      "engagement_rate": 0.0164,
-      "diagnostic_flags": []
-    },
-    "proposed": {
-      "rationale": "Il titolo manca del sottogenere K-Pop/Dance e del diacritico 'în', riducendo match su query romene. L'adeguamento al format canale alza CTR mobile e indicizzazione SEO.",
-      "new_title": "TAKEDOWN (Versiunea în Română / K-Pop Dance) – HUNTR/X (KPop Demon Hunters AI Cover)",
-      "new_description": "Ascultă TAKEDOWN (Versiunea în Română), reinterpretare K-Pop Dance AI di HUNTR/X tratta da KPop Demon Hunters. Versiune neoficială creată cu AI.\n\n▶ Toate versiunile și playlist-ul oficial: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE\nCredits piesă originală: https://youtu.be/l8Dr7vzMSVE?si=6tpJR_WaFYWpWxJx\n\n⚠️ Versiune neoficială creată cu IA: piesa originală aparține HUNTR/X (KPop Demon Hunters). Toate drepturile rezervate titularilor legali. Proiect fan-made creat pentru divertisment.\n\nVersuri / Lyrics:\nDă-l jos, dă-l jos\nDă-l jos, jos, jos, jos\nDă-l jos, dă-l jos\nDă-l jos, jos, jos, jos\n\nAtât de dulce, plăcut la vedere, dar îngrozitor în interior\nToată viața răspândești minciuni, dar nu te poți ascunde, iubito, frumoasă încercare\nSunt pe cale să schimb vibe-ul ăsta, în sfârșit mi-am deschis ochii\nE timpul să te alung înapoi, în noapte\n\nPentru că îți văd adevărata față, și e urâtă ca păcatul\n\n#takedown #kpopdemonhunters #versiunainromana #huntrx #aikpopcover",
-      "new_tags": [
-        "takedown",
-        "kpop demon hunters",
-        "kpop demon hunters romana",
-        "versiunea în română",
-        "takedown versiunea în română",
-        "huntr x takedown",
-        "huntrx takedown",
-        "takedown ai cover",
-        "kpop dance română",
-        "spim ai project",
-        "takedown traducere română",
-        "takedown versuri română",
-        "kpop demon hunters ai cover",
-        "takedown lyrics română"
-      ],
-      "new_hashtags": [
-        "takedown",
-        "kpopdemonhunters",
-        "versiunainromana",
-        "huntrx",
-        "aikpopcover"
-      ],
-      "category_id": "10",
-      "default_language": "ro",
-      "default_audio_language": "ro",
-      "suggest_new_thumbnail": true,
-      "thumbnail_prompt": "Iconic K-Pop Demon Hunters HUNTR/X female idol in foreground right, 35mm f/1.8 bokeh, dramatic cinematic rim lighting, high-contrast dual-tone neon dark palette, dark empty left third for overlay text, bottom right corner free, zero text, no generic graphics.",
-      "thumbnail_title_text": "TAKEDOWN ROMÂNĂ",
-      "thumbnail_hook": "VERSIONE ROMÂNĂ",
-      "thumbnail_badge": "KPOP",
-      "pinned_comment": "Care este părerea ta despre această versiune românească? Scrie în comentarii!"
     }
   },
   {
@@ -11817,93 +11450,6 @@
       "thumbnail_hook": "",
       "thumbnail_badge": "",
       "pinned_comment": "أي أغنية تريدها بالعربية بعد سيغما بوي؟ 👇"
-    }
-  },
-  {
-    "id": "b1796244622_QcPmVefGQZU",
-    "batch_id": "b1796244622",
-    "channel": "spim",
-    "video_id": "QcPmVefGQZU",
-    "status": "approved_all",
-    "prompt_version": 13,
-    "created_at": "2026-12-02T20:52:08.478667+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "spim",
-      "video_id": "QcPmVefGQZU",
-      "title": "Sigma Boy 🇸🇦 النسخة العربية | Arabic Remix #shorts",
-      "description": "🇸🇦 Sigma Boy بالعربية: كلمات وترجمة النسخة العربية (الأصل: Betsy & Maria).\n🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n#SigmaBoy #النسخةالعربية #AICover #shorts\n\nArabic Version of Sigma Boy (Arab Mix)",
-      "tags": [
-        "Sigma Boy بالعربية",
-        "Sigma Boy arabic version",
-        "Sigma Boy النسخة العربية",
-        "Sigma Boy",
-        "Sigma Boy lyrics",
-        "Betsy & Maria Sigma Boy",
-        "Sigma Boy ai cover",
-        "ai cover",
-        "spim ai project",
-        "sigma boy arabic",
-        "سيغما بوي",
-        "arabic remix"
-      ],
-      "category_id": "10",
-      "default_language": "en",
-      "default_audio_language": "ar",
-      "published_at": "2025-01-23T21:31:10Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/QcPmVefGQZU/maxresdefault.jpg",
-      "duration_s": 16,
-      "is_short": true,
-      "views": 9431,
-      "likes": 105,
-      "comments": 10,
-      "views_per_day": 13.91,
-      "engagement_rate": 0.0164,
-      "diagnostic_flags": []
-    },
-    "proposed": {
-      "rationale": "Titolo generico senza subgenre chiaro e senza artista; aggiunta subgenre e artista migliora CTR e SEO.",
-      "new_title": "Sigma Boy (Arabic Remix) – Betsy & Maria (AI Cover) #Shorts",
-      "new_description": "Sigma Boy Arabic Remix by Betsy & Maria – AI Cover versione araba. Guarda la playlist completa: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc #SigmaBoy #ArabicRemix #AICover #Shorts #spimai",
-      "new_tags": [
-        "Sigma Boy",
-        "Sigma Boy Arabic Remix",
-        "Sigma Boy Arabic version",
-        "Betsy & Maria",
-        "AI Cover",
-        "spim ai project",
-        "Arabic Remix",
-        "Sigma Boy lyrics",
-        "Arabic music",
-        "Viral Shorts",
-        "Music AI Cover",
-        "Shorts Remix",
-        "Sigma Boy Arab Mix",
-        "AI Music",
-        "Remix"
-      ],
-      "new_hashtags": [
-        "SigmaBoy",
-        "ArabicRemix",
-        "AICover",
-        "Shorts",
-        "spimai"
-      ],
-      "category_id": "10",
-      "default_language": "en",
-      "default_audio_language": "ar",
-      "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
-      "thumbnail_title_text": "",
-      "thumbnail_hook": "",
-      "thumbnail_badge": "",
-      "pinned_comment": "ما رأيك في هذه النسخة العربية؟"
     }
   },
   {
@@ -16297,8 +15843,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:14:54.659974+00:00"
+    }
   },
   {
     "id": "b1797444861_ENeLdrf5Rek",
@@ -16490,8 +16035,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:15:11.475222+00:00"
+    }
   },
   {
     "id": "b1797444861_I0IFuTU4-n8",
@@ -16641,8 +16185,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:15:40.030719+00:00"
+    }
   },
   {
     "id": "b1797444861_xVZdKt-IaUY",
@@ -16814,8 +16357,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:17:31.874662+00:00"
+    }
   },
   {
     "id": "b1797444861_vS0vBa7mhk0",
@@ -16971,8 +16513,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:18:51.084415+00:00"
+    }
   },
   {
     "id": "b1797444861_9V0C1l0FykQ",
@@ -17162,8 +16703,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:19:34.764030+00:00"
+    }
   },
   {
     "id": "b1797444861_GyTa9Xvyeok",
@@ -17307,8 +16847,7 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:19:46.153529+00:00"
+    }
   },
   {
     "id": "b1797444861_6XtX48cFmHc",
@@ -17448,7 +16987,6 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    },
-    "saved_at": "2026-12-16T18:20:16.687763+00:00"
+    }
   }
 ]
