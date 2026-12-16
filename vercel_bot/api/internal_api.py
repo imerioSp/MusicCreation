@@ -849,9 +849,15 @@ def internal_music_translate():
         return _deny()
     body = _json_body()
     idea = {"title": str(body.get("title") or ""), "prompt": str(body.get("prompt") or ""), "genre": str(body.get("genre") or "Pop / Dance"), "market": str(body.get("market") or "Italian"), "summary": str(body.get("summary") or "")[:1000], "artist_name": str(body.get("artist_name") or "spim ai project"), "id": str(body.get("idea_id") or "")}
+    claim_key = _request_idem_key(body, "music_translate", idea)
+    acquired, _state = _claim("music_translate", claim_key, ttl_seconds=900)
+    if not acquired:
+        return _ok({"dispatched": True, "already": True, "artist_name": idea["artist_name"]})
     ok, artist_name = wh.trigger_autonomous_translation_workflow(idea)
     if not ok:
+        _release_claim("music_translate", claim_key)
         return _err("dispatch_failed", 502)
+    _complete_claim("music_translate", claim_key)
     return _ok({"dispatched": True, "artist_name": artist_name})
 
 

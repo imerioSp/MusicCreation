@@ -1,0 +1,15 @@
+# Lint Python minimo ma bloccante in CI (job "test" di tests.yml).
+# Set volutamente ristretto: errori che rompono il codice, senza toccare
+# centinaia di violazioni preesistenti (F401, F811, I001, UP, B023, ...).
+# Allargare regola per regola, risolvendo prima le violazioni esistenti.
+target-version = "py311"
+line-length = 120
+
+[lint]
+select = [
+  "E9",  # errori di sintassi/IO
+  "F63", # stringhe di formato invalide
+  "F7",  # errori di sintassi nelle istruzioni
+  "F82", # nomi non definiti
+  "F541", # f-string senza placeholder
+]

@@ -5,6 +5,8 @@ import html
 import json
 import os
 import time
+from datetime import datetime, timezone
+
 import requests
 
 from api.webhook_constants import *
@@ -23,6 +25,101 @@ from api.command_usage import (
 def _wh():
     from api import webhook
     return webhook
+
+def _ytaudit_markup(p: dict) -> list[list[dict]]:
+    """Tastiera standard della card audit (usata per ripristinarla dopo un annulla)."""
+    pid = p.get("id")
+    rows = [[
+        {"text": "✅ Approva tutto", "callback_data": f"ytaudit_all:{pid}"},
+        {"text": "📝 Solo SEO e Config", "callback_data": f"ytaudit_meta:{pid}"},
+    ]]
+    second_row = []
+    if p.get("preview_thumb_path"):
+        second_row.append({"text": "🖼️ Solo cover", "callback_data": f"ytaudit_thumb:{pid}"})
+    second_row += [
+        {"text": "⏭️ Ignora", "callback_data": f"ytaudit_ignore:{pid}"},
+        {"text": "❌ Rifiuta", "callback_data": f"ytaudit_reject:{pid}"},
+    ]
+    rows.append(second_row)
+    if str(p.get("action") or "").strip().lower() == "delete":
+        rows.append([{"text": "🗑️ Elimina (doppia conferma)", "callback_data": f"ytaudit_delete:{pid}"}])
+    return rows
+
+
+def handle_ytaudit_delete_callback(action, idea_id, call_id, chat_id, message_id) -> None:
+    """Doppia conferma per l'eliminazione: la prima pressione non modifica nulla."""
+    try:
+        proposals = _wh()._gh_get_json_content(_wh().YT_PROPOSALS_URL) or []
+        target = next(
+            (x for x in proposals if isinstance(x, dict) and str(x.get("id") or "") == str(idea_id)),
+            None,
+        )
+        if not target:
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta non trovata."})
+            return
+        if str(target.get("action") or "").strip().lower() != "delete":
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Questa proposta non prevede eliminazione."})
+            return
+
+        if action == "ytaudit_delete":
+            if str(target.get("status") or "") != "pending":
+                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita."})
+                return
+            _wh().tg_post("editMessageReplyMarkup", {
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": {"inline_keyboard": [[
+                    {"text": "⚠️ Confermo eliminazione", "callback_data": f"ytaudit_delete_confirm:{idea_id}"},
+                    {"text": "↩️ Annulla", "callback_data": f"ytaudit_delete_cancel:{idea_id}"},
+                ]]},
+            })
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Seconda conferma richiesta."})
+            return
+
+        if action == "ytaudit_delete_cancel":
+            _wh().tg_post("editMessageReplyMarkup", {
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "reply_markup": {"inline_keyboard": _ytaudit_markup(target)},
+            })
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Eliminazione annullata."})
+            return
+
+        def _mut_del(items):
+            for item in items:
+                if str(item.get("id") or "") == str(idea_id):
+                    if str(item.get("status") or "") != "pending" or str(item.get("action") or "").strip().lower() != "delete":
+                        return (item, True), False
+                    item["status"] = "approved_delete"
+                    item["delete_confirmed_at"] = datetime.now(timezone.utc).isoformat()
+                    return (item, False), True
+            return (None, False), False
+
+        item, already = _wh()._mutate_github_json_with_retry(
+            _wh().YT_PROPOSALS_URL, _mut_del, f"YT audit delete confirm {idea_id}"
+        )
+        if not item:
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta non trovata."})
+            return
+        if already:
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Proposta già gestita."})
+            _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+            return
+
+        disp = _wh()._http_post(
+            _wh().YT_APPLY_DISPATCH_URL,
+            headers=_wh()._gh_headers(),
+            json={"ref": "main", "inputs": {"target_id": idea_id, "apply_mode": "delete"}},
+            timeout=10,
+        )
+        if disp.status_code == 204:
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Eliminazione avviata!"})
+            _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
+        else:
+            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore avvio workflow (HTTP {disp.status_code})."})
+    except Exception as e:
+        _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+
 
 def handle_callback(call):
     call_id = call["id"]
@@ -219,6 +316,10 @@ def handle_callback(call):
                 _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
         except Exception as e:
             _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
+        return
+
+    if action in ("ytaudit_delete", "ytaudit_delete_confirm", "ytaudit_delete_cancel"):
+        handle_ytaudit_delete_callback(action, idea_id, call_id, chat_id, message_id)
         return
 
     if action.startswith("ytaudit_"):
