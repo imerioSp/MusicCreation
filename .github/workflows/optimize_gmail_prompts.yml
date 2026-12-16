@@ -39,6 +39,8 @@ jobs:
         run: python optimize_gmail_prompts.py
 
       - name: Commit updated gmail_prompts.json
+        env:
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
