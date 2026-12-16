@@ -126,6 +126,8 @@ jobs:
 
       - name: Persist state-only updates on main (when no PR was opened)
         if: github.event_name != 'pull_request' && github.event.inputs.mode != 'pr'
+        env:
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           rm -f .opencode_review_report.json
           CUR_BRANCH=$(git rev-parse --abbrev-ref HEAD)

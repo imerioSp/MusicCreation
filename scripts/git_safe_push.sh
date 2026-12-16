@@ -7,6 +7,14 @@ BRANCH="${2:-$(git rev-parse --abbrev-ref HEAD)}"
 if [ -z "$BRANCH" ] || [ "$BRANCH" = "HEAD" ]; then
   BRANCH="main"
 fi
+
+# Se GIT_PUSH_TOKEN è impostato (es. token del bot con bypass sul ruleset di main),
+# usa quel token per push/fetch su origin al posto del GITHUB_TOKEN del checkout.
+if [ -n "${GIT_PUSH_TOKEN:-}" ]; then
+  git config --local --unset-all "http.https://github.com/.extraheader" >/dev/null 2>&1 || true
+  git remote set-url origin "https://x-access-token:${GIT_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY:-imerioSp/MusicCreation}.git"
+fi
+
 MAX_ATTEMPTS="${GIT_SAFE_PUSH_RETRIES:-6}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

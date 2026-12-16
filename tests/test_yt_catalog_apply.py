@@ -59,6 +59,23 @@ class TestYtCatalogApply(unittest.TestCase):
         mock_yt.thumbnails().set.assert_not_called()
 
     @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_single_keeps_ai_flag_active_and_preserves_made_for_kids(self, mock_get_yt):
+        mock_yt = MagicMock()
+        mock_yt.videos().list().execute.return_value = {
+            "items": [{
+                "id": "vid1",
+                "snippet": {"title": "Old", "description": "Old", "categoryId": "10"},
+                "status": {"privacyStatus": "public", "madeForKids": True, "containsSyntheticMedia": False},
+            }]
+        }
+        mock_get_yt.return_value = mock_yt
+
+        yca.apply_single(_sample_proposal(), "meta")
+        status = mock_yt.videos().update.call_args.kwargs["body"]["status"]
+        self.assertTrue(status["containsSyntheticMedia"])
+        self.assertTrue(status["madeForKids"])
+
+    @patch("yt_catalog_apply.get_youtube_service")
     def test_apply_channel_meta_normalizes_language_names(self, mock_get_yt):
         mock_yt = MagicMock()
         mock_get_yt.return_value = mock_yt
