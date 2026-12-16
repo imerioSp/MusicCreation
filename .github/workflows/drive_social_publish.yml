@@ -28,10 +28,6 @@ jobs:
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
-          META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
-          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
-          META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
           BUFFER_API_ITPHONK: ${{ secrets.BUFFER_API_ITPHONK }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -46,6 +42,8 @@ jobs:
           python -u -c "from drive_social_apply import run_drive_social_apply; print(run_drive_social_apply(prioritize_translations=True, include_youtube=True))"
       - name: Persist Drive social state
         if: always()
+        env:
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

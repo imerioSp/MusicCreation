@@ -27,14 +27,23 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt flask
+          pip install -r requirements-test.txt
           pip install -e ./vercel_bot
+          pip install ruff==0.17.7 mypy==2.4.1
+      - name: Ruff (lint Python, bloccante)
+        run: ruff check .
+      - name: mypy (type-check, non bloccante finché la baseline non è a zero)
+        # Baseline al primo inserimento: 74 errori su vercel_bot/ e scripts/.
+        # Diventa bloccante quando la baseline è a zero (togliere continue-on-error).
+        continue-on-error: true
+        run: mypy --ignore-missing-imports vercel_bot/ scripts/
       - name: Run unittest suite (zero AI tokens)
         env:
           TESTING: "1"
           OPENCODE_LLM_ROUTER: "0"
           GOOGLE_API_KEY: "test-key-no-ai-calls"
-          META_MUSE_API_KEY: ${{ secrets.META_MUSE_API_KEY }}
-          META_MUSE_ENABLED: ${{ vars.META_MUSE_ENABLED || '0' }}
-          META_MUSE_MODEL: ${{ vars.META_MUSE_MODEL || 'muse-ember-1.1' }}
-          META_MUSE_IMAGE_ENABLED: ${{ vars.META_MUSE_IMAGE_ENABLED || '0' }}
-        run: python -m unittest discover -s tests -v
+        # Soglia 65%: copertura misurata su questo commit ~69% (main.py ~57%).
+        # Il margine evita rossi casuali quando cambiano dipendenze opzionali.
+        run: |
+          python -m coverage run --source=. --omit='tests/*' -m unittest discover -s tests -v
+          python -m coverage report --fail-under=65

@@ -70,15 +70,20 @@ export default function VideosPage() {
     setAppliedSearch(urlQuery)
   }, [urlQuery])
 
-  async function toggleDetail(video: VideoRecord) {
-    if (openId === video.id) { setOpenId(null); return }
-    setOpenId(video.id)
-    if (details[video.id]?.data || details[video.id]?.loading) return
+  /** Carica il dettaglio senza toccare l'apertura: anche il retry resta nel pannello. */
+  async function loadDetail(video: VideoRecord) {
     setDetails((d) => ({ ...d, [video.id]: { loading: true } }))
     const json = await fetch(`/api/gui/videos/${encodeURIComponent(video.id)}`)
       .then((r) => r.json())
       .catch((e) => ({ ok: false, error: String(e) }))
     setDetails((d) => ({ ...d, [video.id]: json.ok ? { data: json.data } : { error: json.error || 'Errore' } }))
+  }
+
+  async function toggleDetail(video: VideoRecord) {
+    if (openId === video.id) { setOpenId(null); return }
+    setOpenId(video.id)
+    if (details[video.id]?.data || details[video.id]?.loading) return
+    await loadDetail(video)
   }
 
   function resetFilters() {
@@ -170,7 +175,7 @@ export default function VideosPage() {
               {open && (
                 <div id={`video-detail-${video.id}`} className="mt-3 border-t border-mc-border pt-3 text-sm">
                   {detail?.loading && <div className="text-mc-text-3">Caricamento dettaglio…</div>}
-                  {detail?.error && <ErrorBanner error={detail.error} onRetry={() => { setDetails((d) => { const next = { ...d }; delete next[video.id]; return next }); void toggleDetail(video) }} />}
+                  {detail?.error && <ErrorBanner error={detail.error} onRetry={() => void loadDetail(video)} />}
                   <dl className="grid gap-2 sm:grid-cols-2">
                     <div><dt className="text-xs text-mc-text-3">Record</dt><dd className="break-words">{shown.name || '—'}</dd></div>
                     <div><dt className="text-xs text-mc-text-3">Video ID</dt><dd className="break-words">{shown.videoId || '—'}</dd></div>
@@ -185,7 +190,7 @@ export default function VideosPage() {
                       <p className="mt-1 whitespace-pre-wrap break-words text-mc-text">{shown.description}</p>
                     </div>
                   )}
-                  {shown.tags.length > 0 && (
+                  {shown.tags?.length > 0 && (
                     <div className="mt-3">
                       <div className="text-xs text-mc-text-3">Tag</div>
                       <div className="mt-1 flex flex-wrap gap-2">
