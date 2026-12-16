@@ -253,6 +253,69 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertEqual(len(tags), 500)
         self.assertTrue(tags.endswith("…"))
 
+    def test_format_violations_constraints_is_compliance_only(self):
+        vio = MagicMock()
+        vio.severity = "P1"
+        vio.rule_id = "clickbait_title"
+        vio.field = "title"
+        vio.evidence = "Titolo sensazionalistico"
+        vio.advice = "Rendi il titolo aderente al contenuto"
+        out = yca._format_violations_constraints([vio])
+        self.assertIn("MODALITA COMPLIANCE", out)
+        self.assertIn("Correggi esclusivamente le violazioni elencate", out)
+        self.assertIn("clickbait_title", out)
+        self.assertIn("Non proporre l'eliminazione", out)
+        self.assertEqual(yca._format_violations_constraints(None), "")
+        self.assertEqual(yca._format_violations_constraints([]), "")
+
+    @patch.object(yca, "build_fewshot_block", return_value="FEWSHOT_SEO")
+    @patch.object(yca.client.models, "generate_content")
+    def test_generate_proposal_skips_seo_fewshot_in_compliance_mode(self, mock_gen, _mock_fewshot):
+        fake_json = json.dumps({
+            "rationale": "Corregge la violazione",
+            "new_title": "Titolo conforme",
+            "new_description": "Descrizione conforme #phonk",
+            "new_tags": ["phonk"],
+            "new_hashtags": ["phonk"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "suggest_new_thumbnail": False,
+        })
+        mock_resp = MagicMock()
+        mock_resp.text = fake_json
+        mock_gen.return_value = mock_resp
+        video = {
+            "channel": "itphonk",
+            "video_id": "abc123",
+            "is_short": True,
+            "title": "Titolo",
+            "description": "Descrizione",
+            "tags": [],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 300,
+            "views_per_day": 15.0,
+            "likes": 20,
+            "engagement_rate": 0.06,
+        }
+        prompts_cfg = {"guidelines": {"itphonk": [], "thumbnails": []}}
+        vio = MagicMock()
+        vio.severity = "P2"
+        vio.rule_id = "tag_stuffing"
+        vio.field = "tags"
+        vio.evidence = "troppi tag"
+        vio.advice = "riduci i tag"
+
+        yca.generate_proposal_for_video(video, prompts_cfg, violations=[vio])
+        prompt = mock_gen.call_args.kwargs["contents"]
+        self.assertNotIn("FEWSHOT_SEO", prompt)
+        self.assertIn("MODALITA COMPLIANCE", prompt)
+
+        yca.generate_proposal_for_video(video, prompts_cfg)
+        self.assertIn("FEWSHOT_SEO", mock_gen.call_args.kwargs["contents"])
+
     def test_build_proposal_html_stays_under_telegram_photo_limit(self):
         proposal = {
             "id": "b1_vid1",

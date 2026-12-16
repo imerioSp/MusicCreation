@@ -595,11 +595,13 @@ def _get_static_video_audit_system_prompt() -> str:
 
 
 def _format_violations_constraints(violations: list[Violation] | None) -> str:
-    """Blocco di vincoli per l'AI: corregge le violazioni senza cambiare il senso del video."""
+    """Blocco di vincoli per l'AI: rende il video conforme senza cambiarne il senso."""
     if not violations:
         return ""
     lines = [
-        "VIOLAZIONI DI CONFORMITA YOUTUBE RILEVATE (correggile nei metadati proposti, senza cambiare il senso del video):"
+        "MODALITA COMPLIANCE: lo scopo di questa proposta e rendere il video conforme alle regole YouTube.",
+        "Correggi esclusivamente le violazioni elencate qui sotto; non proporre ottimizzazioni SEO/CTR non necessarie e mantieni invariato cio che e gia conforme.",
+        "VIOLAZIONI DI CONFORMITA YOUTUBE RILEVATE (correggile nei metadati proposti, senza cambiare il senso del video):",
     ]
     for vio in violations[:10]:
         lines.append(
@@ -639,7 +641,8 @@ def generate_proposal_for_video(v, prompts_cfg, monetization=None, violations: l
         },
     )
 
-    fewshot_seo = build_fewshot_block(channel_key=v["channel"])
+    # In full mode (violazioni presenti) gli esempi SEO spingerebbero fuori dalla sola compliance.
+    fewshot_seo = "" if violations else build_fewshot_block(channel_key=v["channel"])
     if fewshot_seo:
         prompt = f"{prompt}\n\n{fewshot_seo}"
     if monetization is not None:
