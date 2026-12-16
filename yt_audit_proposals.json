@@ -16160,5 +16160,144 @@
       "thumbnail_badge": "",
       "pinned_comment": "Which language version is your favourite? 🇮🇹🇬🇧🇫🇷🇩🇪🇵🇹"
     }
+  },
+  {
+    "id": "b1797444861_PLBhfyRIGSM",
+    "batch_id": "b1797444861",
+    "channel": "itphonk",
+    "video_id": "PLBhfyRIGSM",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:14:54.649298+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “phonk” in 9/12 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "PLBhfyRIGSM",
+      "title": "ENRICO PAPI FUNK 😂🔥 Brazilian Phonk IT #Shorts",
+      "description": "Enrico Papi Funk in Brazilian Phonk per gym, car edit e trend TikTok: bassi assurdi e drop virale da usare nei tuoi Shorts.\n\nMusica generata con AI — ItPhonk.\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #itphonk #shorts",
+      "tags": [
+        "Brazilian Phonk",
+        "Enrico Papi Funk",
+        "Enrico Papi Phonk",
+        "ItPhonk",
+        "Italian Phonk",
+        "car edit phonk",
+        "drift phonk",
+        "funk brasileiro",
+        "meme phonk",
+        "phonk gym",
+        "phonk shorts",
+        "tiktok phonk"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-09T18:00:16Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/PLBhfyRIGSM/maxresdefault.jpg",
+      "duration_s": 13,
+      "is_short": true,
+      "views": 166,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 23.68,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 65.3,
+      "avg_view_duration_s": 8.0,
+      "watch_minutes": 6.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 1,
+      "bottleneck_diagnosis": "balanced",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Tag stuffing ridotto per evitare penalizzazione; titolo ottimizzato con hook meme e contesto gym per CTR mobile. Descrizione ristrutturata per snippet SEO e hashtag mirati. ",
+      "new_title": "ENRICO PAPI FUNK 😂🔥 Brazilian Phonk Gym #Shorts",
+      "new_description": "Enrico Papi Funk in Brazilian Phonk per gym, car edit e trend TikTok: bassi assurdi e drop virale.\n\n#brazilianphonk #italianphonk #itphonk #shorts",
+      "new_tags": [
+        "Brazilian Phonk",
+        "Enrico Papi Funk",
+        "Italian Phonk",
+        "ItPhonk",
+        "Car Edit",
+        "Drift Phonk",
+        "Funk Brasileiro",
+        "Meme Music",
+        "Gym Music",
+        "TikTok Trends",
+        "Shorts Music",
+        "AI Generated Music"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "italianphonk",
+        "itphonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quale momento del drop ti ha colpito di più? 🎧"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:14:54.659974+00:00"
   }
 ]
