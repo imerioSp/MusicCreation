@@ -58,6 +58,8 @@ jobs:
           python -u drive_social_audit.py
       - name: Persist proposals state
         if: always()
+        env:
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

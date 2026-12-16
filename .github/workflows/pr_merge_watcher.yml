@@ -78,6 +78,8 @@ jobs:
           python -u pr_merge_watcher.py
 
       - name: Persist updated OpenCode state on main
+        env:
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           rm -f .opencode_review_report.json
           CUR_BRANCH=$(git rev-parse --abbrev-ref HEAD)

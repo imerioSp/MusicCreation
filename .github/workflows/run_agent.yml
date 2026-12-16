@@ -130,6 +130,7 @@ jobs:
           IDEA_ID: ${{ github.event.inputs.idea_id || '' }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || 'spim ai project' }}
           DRIVE_URL: ${{ steps.upload_drive.outputs.drive_url }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           python release_links.py || true
           git config user.name "github-actions[bot]"
