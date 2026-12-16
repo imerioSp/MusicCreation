@@ -16492,5 +16492,156 @@
       ]
     },
     "saved_at": "2026-12-16T18:15:11.475222+00:00"
+  },
+  {
+    "id": "b1797444861_I0IFuTU4-n8",
+    "batch_id": "b1797444861",
+    "channel": "itphonk",
+    "video_id": "I0IFuTU4-n8",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:15:40.024149+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1797444861_I0IFuTU4-n8.jpg",
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “phonk” in 7/12 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "I0IFuTU4-n8",
+      "title": "STACCA STACCA! ⚠️ Brazilian Phonk (Bass Boosted Gym Workout)",
+      "description": "STACCA STACCA! Ci stanno tracciando: il Brazilian Phonk più aggressivo con 136 BPM e bassi 808 distruttivi per workout e gym edits. Ascolta ora!\n\nArriva il Brazilian Phonk più aggressivo, spietato e distruttivo d'Italia. 136 BPM di pura energia, cowbell metallici, percussioni baile funk martellanti e bassi 808 capaci di far tremare qualsiasi impianto audio. Pensato per nuovi massimali in palestra, drift notturni e video virali. Alza il volume al massimo prima che rintraccino anche te!\n\nAscolta le migliori tracce su Spotify e iscriviti a ItPhonk per non perdere i prossimi drop virali.\n\n#brazilianphonk #phonk #italianphonk #gymphonk #bassboosted",
+      "tags": [
+        "baile funk phonk",
+        "bass boosted",
+        "brazilian phonk",
+        "ci stanno tracciando",
+        "drift phonk",
+        "gym phonk",
+        "italian phonk",
+        "itphonk",
+        "phonk",
+        "phonk workout",
+        "stacca stacca",
+        "workout music"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-11-24T23:00:09Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/I0IFuTU4-n8/maxresdefault.jpg",
+      "duration_s": 158,
+      "is_short": false,
+      "views": 17,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.78,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 8.8,
+      "avg_view_duration_s": 13.0,
+      "watch_minutes": 2.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "low_sample",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Mancava dichiarazione AI e tag ripetitivi; aggiunta disclosure e tag diversificati migliorerà SEO e CTR.",
+      "new_title": "STACCA STACCA! ⚠️ Brazilian Phonk Gym Workout",
+      "new_description": "STACCA STACCA! Ci stanno tracciando: il Brazilian Phonk più aggressivo con 136 BPM e bassi 808 distruttivi per workout e gym edits. Ascolta ora! Contenuto generato con AI. Arriva il Brazilian Phonk più aggressivo, spietato e distruttivo d'Italia. 136 BPM di pura energia, cowbell metallici, percussioni baile funk martellanti e bassi 808 capaci di far tremare qualsiasi impianto audio. Pensato per nuovi massimali in palestra, drift notturni e video virali. Alza il volume al massimo prima che rintraccino anche te! Ascolta le migliori tracce su Spotify e iscriviti a ItPhonk per non perdere i prossimi drop virali. #brazilianphonk #phonk #italianphonk #gymphonk #bassboosted",
+      "new_tags": [
+        "baile funk",
+        "brazilian phonk",
+        "bass boosted",
+        "gym workout music",
+        "drift music",
+        "italian phonk",
+        "itphonk",
+        "workout phonk",
+        "high bpm phonk",
+        "808 bass",
+        "viral gym edits",
+        "tiktok phonk",
+        "car edit music"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "phonk",
+        "italianphonk",
+        "gymphonk",
+        "bassboosted"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "A muscular silhouette wearing headphones on the right third, dramatic rim lighting, neon purple and blue dual‑tone palette, dark empty left third, 35mm f/1.8 bokeh, cinematic lighting, lower‑right corner free, no text",
+      "thumbnail_title_text": "STACCA STACCA",
+      "thumbnail_hook": "BASSI ASSURDI",
+      "thumbnail_badge": "ITPHONK",
+      "pinned_comment": "Quale esercizio spingi con questo beat? 💪"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:15:40.030719+00:00"
   }
 ]
