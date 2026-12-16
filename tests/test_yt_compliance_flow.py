@@ -1,6 +1,9 @@
 import os
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
+
+from googleapiclient.errors import HttpError
 
 from tests.support._test_env import ensure_vercel_bot_on_path, install_test_env
 
@@ -209,17 +212,77 @@ class TestApplyDelete(unittest.TestCase):
         p.update(over)
         return p
 
+    @staticmethod
+    def _yt_with_live_status(*, found=True, privacy="public", publish_at=""):
+        yt = MagicMock()
+        if found:
+            yt.videos.return_value.list.return_value.execute.return_value = {
+                "items": [
+                    {
+                        "id": "vid1",
+                        "snippet": {"title": "Titolo live"},
+                        "status": {"privacyStatus": privacy, "publishAt": publish_at},
+                    }
+                ]
+            }
+        else:
+            yt.videos.return_value.list.return_value.execute.return_value = {"items": []}
+        return yt
+
     @patch("yt_catalog_apply.get_youtube_service")
-    def test_apply_delete_calls_youtube_delete(self, mock_get_yt):
-        mock_yt = MagicMock()
+    def test_apply_delete_reads_live_status_and_calls_youtube_delete(self, mock_get_yt):
+        mock_yt = self._yt_with_live_status()
         mock_get_yt.return_value = mock_yt
         parts = yca_apply.apply_single(self._delete_proposal(), "delete")
         self.assertEqual(parts, ["Eliminato"])
+        mock_yt.videos().list.assert_called_once_with(part="status,snippet", id="vid1")
         mock_yt.videos().delete.assert_called_once_with(id="vid1")
 
     @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_delete_allows_public_video_with_past_publish_at(self, mock_get_yt):
+        past = (datetime.now(timezone.utc) - timedelta(days=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        mock_yt = self._yt_with_live_status(privacy="public", publish_at=past)
+        mock_get_yt.return_value = mock_yt
+        self.assertEqual(yca_apply.apply_single(self._delete_proposal(), "delete"), ["Eliminato"])
+        mock_yt.videos().delete.assert_called_once_with(id="vid1")
+
+    @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_delete_blocks_private_unlisted_and_scheduled_live(self, mock_get_yt):
+        future = (datetime.now(timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        # Lo snapshot della proposta dice "pubblico, non programmato": deve contare solo lo stato live.
+        stale_snapshot = {"privacy_status": "public", "publish_at": ""}
+        for privacy, publish_at in (
+            ("private", ""),
+            ("private", future),
+            ("unlisted", ""),
+            ("public", future),
+        ):
+            mock_yt = self._yt_with_live_status(privacy=privacy, publish_at=publish_at)
+            mock_get_yt.return_value = mock_yt
+            with self.assertRaises(RuntimeError, msg=f"{privacy}/{publish_at}"):
+                yca_apply.apply_single(self._delete_proposal(current=stale_snapshot), "delete")
+            mock_yt.videos().delete.assert_not_called()
+
+    @patch("yt_catalog_apply.get_youtube_service")
+    def test_apply_delete_treats_missing_video_as_already_deleted(self, mock_get_yt):
+        # Video assente dalla risposta di videos().list.
+        yt = self._yt_with_live_status(found=False)
+        mock_get_yt.return_value = yt
+        self.assertEqual(yca_apply.apply_single(self._delete_proposal(), "delete"), ["Già eliminato"])
+        yt.videos().delete.assert_not_called()
+
+        # videos().list risponde 404: stesso esito, senza errore.
+        yt = MagicMock()
+        yt.videos.return_value.list.return_value.execute.side_effect = HttpError(
+            MagicMock(status=404, reason="Not Found"), b"not found"
+        )
+        mock_get_yt.return_value = yt
+        self.assertEqual(yca_apply.apply_single(self._delete_proposal(), "delete"), ["Già eliminato"])
+        yt.videos().delete.assert_not_called()
+
+    @patch("yt_catalog_apply.get_youtube_service")
     def test_apply_delete_requires_explicit_double_confirmation(self, mock_get_yt):
-        mock_get_yt.return_value = MagicMock()
+        mock_get_yt.return_value = self._yt_with_live_status()
         for over in (
             {"status": "pending"},
             {"delete_confirmed_at": ""},
@@ -228,16 +291,6 @@ class TestApplyDelete(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 yca_apply.apply_single(self._delete_proposal(**over), "delete")
         mock_get_yt.return_value.videos().delete.assert_not_called()
-
-    @patch("yt_catalog_apply.get_youtube_service")
-    def test_apply_delete_blocks_private_and_scheduled(self, mock_get_yt):
-        mock_get_yt.return_value = MagicMock()
-        for current in (
-            {"privacy_status": "private", "publish_at": ""},
-            {"privacy_status": "public", "publish_at": "2026-12-20T10:00:00Z"},
-        ):
-            with self.assertRaises(RuntimeError):
-                yca_apply.apply_single(self._delete_proposal(current=current), "delete")
 
     def test_quota_cost_for_delete(self):
         guard = YouTubeQuotaGuard()

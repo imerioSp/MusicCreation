@@ -70,11 +70,16 @@ from youtube.monetization_policy import (
 )
 from youtube.text import format_channel_keywords as _format_channel_keywords, strip_parenthetical_cues
 from youtube.compliance_policy import (
+    METADATA_DESCRIPTION_LIMIT,
+    METADATA_TAGS_LIMIT,
+    METADATA_TITLE_LIMIT,
+    UNTRUSTED_METADATA_INSTRUCTION,
     Violation,
     analyze_video_compliance,
     compliance_priority,
     select_action,
     summarize_violations,
+    wrap_untrusted_metadata,
 )
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
@@ -607,6 +612,8 @@ def _format_violations_constraints(violations: list[Violation] | None) -> str:
 def generate_proposal_for_video(v, prompts_cfg, monetization=None, violations: list[Violation] | None = None):
     ch_rules = prompts_cfg["guidelines"].get(v["channel"], [])
     thumb_rules = prompts_cfg["guidelines"].get("thumbnails", [])
+    raw_tags = v.get("tags") or []
+    tags_text = ", ".join(str(t) for t in raw_tags) if isinstance(raw_tags, (list, tuple)) else str(raw_tags)
 
     prompt = prompt_registry.render_user_prompt(
         "yt_catalog_audit.channel_meta",
@@ -615,9 +622,10 @@ def generate_proposal_for_video(v, prompts_cfg, monetization=None, violations: l
             "v1": '' if v['is_short'] else 'LINEE GUIDA COPERTINE: ' + json.dumps(thumb_rules, ensure_ascii=False, separators=(',', ':')),
             "v2": v['channel'],
             "v3": 'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false, mantieni #Shorts)' if v['is_short'] else 'Video 16:9 standard',
-            "v4": v['title'],
-            "v5": v['description'][:1000],
-            "v6": v['tags'],
+            # Metadati del video = dati non fidati: sanitizzati, troncati e delimitati prima del prompt.
+            "v4": wrap_untrusted_metadata("TITOLO_VIDEO", v['title'], METADATA_TITLE_LIMIT),
+            "v5": wrap_untrusted_metadata("DESCRIZIONE_VIDEO", v['description'], METADATA_DESCRIPTION_LIMIT),
+            "v6": wrap_untrusted_metadata("TAG_VIDEO", tags_text, METADATA_TAGS_LIMIT),
             "v7": v['category_id'],
             "v8": v['default_language'],
             "v9": v['default_audio_language'],
@@ -641,6 +649,7 @@ def generate_proposal_for_video(v, prompts_cfg, monetization=None, violations: l
     constraints = _format_violations_constraints(violations)
     if constraints:
         prompt = f"{prompt}\n\n{constraints}"
+    prompt = f"{prompt}\n\n{UNTRUSTED_METADATA_INSTRUCTION}"
     sys_vid = _get_static_video_audit_system_prompt()
 
     def _run_prop():

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import smart_scheduler
 import yt_monetization
 
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
 from youtube.text import format_mm_ss as _format_mm_ss, strip_parenthetical_cues
@@ -295,6 +296,17 @@ def _build_clean_update_snippet(snippet: dict, new: dict, include_lang: bool = T
     return out
 
 
+def _http_error_status(err: Exception) -> int | None:
+    """Estrae il codice HTTP da un HttpError di googleapiclient, se presente."""
+    status = getattr(getattr(err, "resp", None), "status", None)
+    if status is None:
+        status = getattr(err, "status_code", None)
+    try:
+        return int(status) if status is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
 def apply_delete(p: dict) -> list[str]:
     """Elimina un video solo con proposta esplicitamente approvata e doppia conferma registrata."""
     video_id = str(p.get("video_id") or "").strip()
@@ -306,15 +318,40 @@ def apply_delete(p: dict) -> list[str]:
         raise RuntimeError(f"Eliminazione non approvata: status={p.get('status')!r}.")
     if not p.get("delete_confirmed_at"):
         raise RuntimeError("Eliminazione senza conferma doppia registrata.")
-    current = p.get("current") or {}
-    if str(current.get("privacy_status") or "public").lower() != "public":
-        raise RuntimeError("Eliminazione bloccata: video privato o non pubblico.")
-    if str(current.get("publish_at") or "").strip():
-        raise RuntimeError("Eliminazione bloccata: video programmato.")
     yt = get_youtube_service(p["channel"])
     if not yt:
         raise RuntimeError(f"Credenziali YouTube mancanti per {p['channel']}.")
-    yt.videos().delete(id=video_id).execute()
+
+    # Guardia sullo stato reale: lo snapshot nella proposta può essere vecchio o non veritiero.
+    try:
+        live_resp = yt.videos().list(part="status,snippet", id=video_id).execute()
+    except HttpError as e:
+        if _http_error_status(e) == 404:
+            return ["Già eliminato"]
+        raise
+    items = live_resp.get("items") if isinstance(live_resp, dict) else []
+    items = items if isinstance(items, list) else []
+    if not items:
+        # Video non trovato: consideralo già eliminato, senza errore.
+        return ["Già eliminato"]
+    first = items[0] if isinstance(items[0], dict) else {}
+    live_status = first.get("status") if isinstance(first.get("status"), dict) else {}
+
+    privacy = str(live_status.get("privacyStatus") or "").strip().lower()
+    if privacy != "public":
+        raise RuntimeError(f"Eliminazione bloccata: video non pubblico (privacyStatus={privacy or 'assente'}).")
+    publish_at = str(live_status.get("publishAt") or "").strip()
+    if publish_at:
+        pub_dt = smart_scheduler.parse_utc_iso(publish_at)
+        if pub_dt is None or pub_dt > datetime.now(timezone.utc):
+            raise RuntimeError(f"Eliminazione bloccata: video programmato (publishAt={publish_at}).")
+
+    try:
+        yt.videos().delete(id=video_id).execute()
+    except HttpError as e:
+        if _http_error_status(e) == 404:
+            return ["Già eliminato"]
+        raise
     return ["Eliminato"]
 
 
