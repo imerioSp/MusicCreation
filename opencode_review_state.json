@@ -7,12 +7,12 @@
   "total_reviews": 24,
   "model_stats": {
     "gemini-api/gemini-3.8-flash": {
-      "runs": 32,
-      "successes": 32,
+      "runs": 34,
+      "successes": 34,
       "failures": 0,
-      "tests_passed": 28,
+      "tests_passed": 30,
       "avg_duration_s": 14.4,
-      "last_used_at": "2026-12-14T13:19:15.957709+00:00",
+      "last_used_at": "2026-12-16T16:50:04.972713+00:00",
       "last_error_at": "2026-12-09T07:21:10.814034+00:00",
       "last_error": "auto-apply recommended tests failed"
     },
@@ -37,33 +37,33 @@
       "last_error": "timeout dopo 60s su opencode-go/glm-5.3-flash"
     },
     "opencode/beam-free": {
-      "runs": 8,
+      "runs": 9,
       "successes": 1,
-      "failures": 7,
+      "failures": 8,
       "tests_passed": 1,
-      "avg_duration_s": 33.7,
-      "last_used_at": "2026-12-14T13:16:56.503968+00:00",
-      "last_error_at": "2026-12-14T13:16:56.503968+00:00",
+      "avg_duration_s": 33.3,
+      "last_used_at": "2026-12-16T16:49:51.680006+00:00",
+      "last_error_at": "2026-12-16T16:49:51.680006+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/big-pickle": {
-      "runs": 19,
+      "runs": 20,
       "successes": 11,
-      "failures": 8,
+      "failures": 9,
       "tests_passed": 11,
-      "avg_duration_s": 126.1,
-      "last_used_at": "2026-12-14T13:13:44.377753+00:00",
-      "last_error_at": "2026-12-14T13:13:44.377753+00:00",
+      "avg_duration_s": 125.9,
+      "last_used_at": "2026-12-16T16:47:33.469383+00:00",
+      "last_error_at": "2026-12-16T16:47:33.469383+00:00",
       "last_error": "timeout dopo 60s su opencode/big-pickle"
     },
     "opencode/deepseek-v4.1-flash-free": {
-      "runs": 53,
-      "successes": 40,
-      "failures": 13,
-      "tests_passed": 40,
-      "avg_duration_s": 115.9,
-      "last_used_at": "2026-12-14T13:12:44.324780+00:00",
-      "last_error_at": "2026-12-14T13:12:44.324780+00:00",
+      "runs": 55,
+      "successes": 41,
+      "failures": 14,
+      "tests_passed": 41,
+      "avg_duration_s": 115.8,
+      "last_used_at": "2026-12-16T16:46:31.731785+00:00",
+      "last_error_at": "2026-12-16T16:46:31.731785+00:00",
       "last_error": "timeout dopo 60s su opencode/deepseek-v4.1-flash-free"
     },
     "opencode/flint-40b-free": {
@@ -77,23 +77,23 @@
       "last_error": "timeout dopo 60s su opencode/flint-40b-free"
     },
     "opencode/glm-5.3-flash-free": {
-      "runs": 9,
+      "runs": 10,
       "successes": 0,
-      "failures": 9,
+      "failures": 10,
       "tests_passed": 0,
       "avg_duration_s": 1.8,
-      "last_used_at": "2026-12-14T13:16:55.421918+00:00",
-      "last_error_at": "2026-12-14T13:16:55.421918+00:00",
+      "last_used_at": "2026-12-16T16:46:33.359535+00:00",
+      "last_error_at": "2026-12-16T16:46:33.359535+00:00",
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/hy4-flash-free": {
-      "runs": 7,
+      "runs": 8,
       "successes": 0,
-      "failures": 7,
+      "failures": 8,
       "tests_passed": 0,
-      "avg_duration_s": 101.2,
-      "last_used_at": "2026-12-09T11:35:33.894283+00:00",
-      "last_error_at": "2026-12-09T11:35:33.894283+00:00",
+      "avg_duration_s": 100.6,
+      "last_used_at": "2026-12-16T16:48:49.764314+00:00",
+      "last_error_at": "2026-12-16T16:48:49.764314+00:00",
       "last_error": "timeout dopo 60s su opencode/hy4-flash-free"
     },
     "opencode/iceman-free": {
@@ -127,13 +127,13 @@
       "last_error": "\u001b[91m\u001b[1mError: \u001b[0m{\n  \"name\": \"UnknownError\",\n  \"data\": {\n    \"message\": \"Unexpected server error. Check server logs for details.\",\n    \"r"
     },
     "opencode/mimo-v2.6-flash-free": {
-      "runs": 7,
+      "runs": 8,
       "successes": 0,
-      "failures": 7,
+      "failures": 8,
       "tests_passed": 0,
-      "avg_duration_s": 101.2,
-      "last_used_at": "2026-12-09T11:36:34.014255+00:00",
-      "last_error_at": "2026-12-09T11:36:34.014255+00:00",
+      "avg_duration_s": 100.6,
+      "last_used_at": "2026-12-16T16:49:49.850292+00:00",
+      "last_error_at": "2026-12-16T16:49:49.850292+00:00",
       "last_error": "timeout dopo 60s su opencode/mimo-v2.6-flash-free"
     },
     "opencode/nemotron-3.5-lightning-free": {
@@ -258,6 +258,6 @@
     }
   },
   "last_selection_reason": "priorità OpenCode free | score 38.17 (storico 1/4 ok)",
-  "last_conflict_check_at": "2026-12-09T11:38:13.309884+00:00",
+  "last_conflict_check_at": "2026-12-16T16:50:08.229168+00:00",
   "last_pr_watch_at": "2026-12-14T13:20:34.933333+00:00"
 }

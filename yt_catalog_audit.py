@@ -1,3 +1,4 @@
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from functools import lru_cache
 import sys
 import threading
@@ -444,10 +445,10 @@ OTTIMIZZAZIONI PERDENTI:
 {json.dumps(losses, ensure_ascii=False, separators=(",", ":"))}
 
 PROPOSTE APPROVATE:
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'mode': p['status']} for p in approved], ensure_ascii=False, separators=(',', ':'))}
+{json.dumps([{'ch': p['channel'], 'title': (p.get('proposed') or {}).get('new_title', ''), 'mode': p.get('status')} for p in approved], ensure_ascii=False, separators=(',', ':'))}
 
 PROPOSTE SCARTATE (evita questo stile):
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'why': p['proposed']['rationale']} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
+{json.dumps([{'ch': p['channel'], 'title': (p.get('proposed') or {}).get('new_title', ''), 'why': (p.get('proposed') or {}).get('rationale', '')} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
 
 Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientate al CTR e alla ricerca organica.
 """
@@ -595,11 +596,13 @@ def _get_static_video_audit_system_prompt() -> str:
 
 
 def _format_violations_constraints(violations: list[Violation] | None) -> str:
-    """Blocco di vincoli per l'AI: corregge le violazioni senza cambiare il senso del video."""
+    """Blocco di vincoli per l'AI: rende il video conforme senza cambiarne il senso."""
     if not violations:
         return ""
     lines = [
-        "VIOLAZIONI DI CONFORMITA YOUTUBE RILEVATE (correggile nei metadati proposti, senza cambiare il senso del video):"
+        "MODALITA COMPLIANCE: lo scopo di questa proposta e rendere il video conforme alle regole YouTube.",
+        "Correggi esclusivamente le violazioni elencate qui sotto; non proporre ottimizzazioni SEO/CTR non necessarie e mantieni invariato cio che e gia conforme.",
+        "VIOLAZIONI DI CONFORMITA YOUTUBE RILEVATE (correggile nei metadati proposti, senza cambiare il senso del video):",
     ]
     for vio in violations[:10]:
         lines.append(
@@ -639,7 +642,8 @@ def generate_proposal_for_video(v, prompts_cfg, monetization=None, violations: l
         },
     )
 
-    fewshot_seo = build_fewshot_block(channel_key=v["channel"])
+    # In full mode (violazioni presenti) gli esempi SEO spingerebbero fuori dalla sola compliance.
+    fewshot_seo = "" if violations else build_fewshot_block(channel_key=v["channel"])
     if fewshot_seo:
         prompt = f"{prompt}\n\n{fewshot_seo}"
     if monetization is not None:
@@ -1514,6 +1518,42 @@ def _atomic_write_json(path: Path, payload: object) -> None:
     tmp.replace(path)
 
 
+CATALOG_CACHE_FILE = Path("yt_audit_catalog_cache.json")
+CATALOG_CACHE_TTL_S = int(os.environ.get("YT_AUDIT_CATALOG_CACHE_TTL_S", "21600"))
+
+
+def _load_catalog_cache(hop: int) -> list:
+    """Catalogo del hop precedente, se fresco: evita di rileggere YouTube a ogni continuazione."""
+    if hop <= 0 or not CATALOG_CACHE_FILE.is_file():
+        return []
+    try:
+        data = json.loads(CATALOG_CACHE_FILE.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"[Hop] Cache catalogo illeggibile ({exc}), rileggo da YouTube.")
+        return []
+    videos = data.get("videos") if isinstance(data, dict) else None
+    try:
+        age_s = time.time() - float(data.get("saved_at")) if isinstance(data, dict) else None
+    except (TypeError, ValueError):
+        age_s = None
+    if not isinstance(videos, list) or not videos or age_s is None or age_s > CATALOG_CACHE_TTL_S:
+        return []
+    print(
+        f"[Hop] Catalogo riusato dalla cache del hop precedente "
+        f"({len(videos)} video, {age_s / 60:.0f} min fa): salto scansione e arricchimento."
+    )
+    return videos
+
+
+def _save_catalog_cache(videos: list) -> None:
+    if not videos:
+        return
+    try:
+        _atomic_write_json(CATALOG_CACHE_FILE, {"saved_at": time.time(), "videos": videos})
+    except Exception as exc:
+        print(f"[Hop] Impossibile salvare la cache del catalogo: {exc}")
+
+
 def save_proposal_incremental(
     proposal: dict,
     *,
@@ -1609,6 +1649,36 @@ def _call_with_timeout(fn, timeout_s: float, *args, **kwargs):
     return box.get("result")
 
 
+_RATE_LIMIT_MARKERS = ("429", "rate limit", "resource_exhausted", "too many requests")
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    """True per gli errori di rate limit del router AI (HTTP 429 / RESOURCE_EXHAUSTED)."""
+    if any(marker in str(exc).lower() for marker in _RATE_LIMIT_MARKERS):
+        return True
+    status = getattr(exc, "status_code", None)
+    if status is None:
+        status = getattr(getattr(exc, "resp", None), "status", None)
+    try:
+        return int(status) == 429
+    except (TypeError, ValueError):
+        return False
+
+
+def _call_with_rate_limit_retry(fn, *, deadline_mono: float, attempts: int = 3, base_delay_s: float = 5.0):
+    """Riprova solo sugli errori di rate limit, con backoff e senza sforare il budget globale."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as exc:
+            remaining = deadline_mono - time.monotonic()
+            if attempt >= attempts or remaining <= 0 or not _is_rate_limit_error(exc):
+                raise
+            delay = min(base_delay_s * (2 ** (attempt - 1)), remaining)
+            print(f"[AI Retry] Rate limit (tentativo {attempt}/{attempts}), riprovo tra {delay:.0f}s: {exc}")
+            time.sleep(delay)
+
+
 
 def _git_push_incremental(files: list[str], commit_message: str) -> bool:
     """
@@ -1624,7 +1694,7 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
     if not existing:
         return False
 
-    def _run(cmd: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
+    def _run(cmd: list[str], timeout: int = 8) -> subprocess.CompletedProcess:
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
 
     try:
@@ -1643,17 +1713,20 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
             print(f"[Incremental Push] git commit fallito: {c_res.stderr.strip()[:200]}")
             return False
 
-        for attempt in range(1, 4):
-            f_res = _run(["git", "fetch", "origin", "main"], timeout=30)
-            r_res = _run(["git", "rebase", "--autostash", "origin/main"], timeout=30) if f_res.returncode == 0 else f_res
-            p_res = _run(["bash", "scripts/git_safe_push.sh", "main", "origin"], timeout=30) if r_res.returncode == 0 else r_res
+        # Best effort: timeout corti e pochi tentativi, un push lento non deve mangiare il budget
+        # dell'audit. Se fallisce, il commit locale resta e verrà ripreso dal push successivo o
+        # dal salvataggio finale.
+        for attempt in range(1, 3):
+            f_res = _run(["git", "fetch", "origin", "main"], timeout=8)
+            r_res = _run(["git", "rebase", "--autostash", "origin/main"], timeout=8) if f_res.returncode == 0 else f_res
+            p_res = _run(["bash", "scripts/git_safe_push.sh", "main", "origin"], timeout=10) if r_res.returncode == 0 else r_res
             if p_res.returncode == 0:
                 print(f"[Incremental Push] Salvata e pushata su main: {commit_message}")
                 return True
-            _run(["git", "rebase", "--abort"], timeout=15)
-            time.sleep(attempt * 2)
+            _run(["git", "rebase", "--abort"], timeout=5)
+            time.sleep(1)
 
-        print(f"[Incremental Push] Push fallito dopo 3 tentativi per: {commit_message}")
+        print(f"[Incremental Push] Push fallito dopo 2 tentativi (non bloccante) per: {commit_message}")
         return False
     except Exception as exc:
         print(f"[Incremental Push] Errore: {exc}")
@@ -1662,6 +1735,9 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
 
 def main():
     _per_video_timeout_s = float(os.environ.get("YT_AUDIT_PER_VIDEO_TIMEOUT_S", "150") or 150)
+    _hop = workflow_handoff.get_continuation_hop()
+    _max_hops = workflow_handoff.get_max_continuation_hops(default=4)
+    _cached_catalog = _load_catalog_cache(_hop)
     _audit_state = {"saved": 0}
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
@@ -1685,29 +1761,39 @@ def main():
             if not yt:
                 continue
             yt_services[ch] = yt
+            if _cached_catalog:
+                continue
             vids = fetch_full_catalog(yt, ch)
             print(f"[Info] Scansionati {len(vids)} video su {ch}.")
             full_catalog.extend(vids)
         except Exception as e:
             print(f"[!] Errore scansione catalogo {ch}: {e}")
 
-    an_count, _an_perm = ytac.enrich_catalog_with_analytics(full_catalog)
-    if an_count:
-        print(f"[YT Analytics] Arricchiti {an_count} video del catalogo con retention e iscritti.")
-    diag_stats = annotate_catalog_diagnostics(full_catalog)
-    an_diag = apply_analytics_diagnostics(full_catalog)
-    if any(an_diag.values()):
-        print(f"[Analytics Diagnostics] {an_diag}")
-    if any(diag_stats.values()):
-        print(f"[Diagnostics] {diag_stats}")
+    if _cached_catalog:
+        full_catalog = list(_cached_catalog)
+        diag_stats = {}
+        an_diag = {}
+    else:
+        an_count, _an_perm = ytac.enrich_catalog_with_analytics(full_catalog)
+        if an_count:
+            print(f"[YT Analytics] Arricchiti {an_count} video del catalogo con retention e iscritti.")
+        diag_stats = annotate_catalog_diagnostics(full_catalog)
+        an_diag = apply_analytics_diagnostics(full_catalog)
+        if any(an_diag.values()):
+            print(f"[Analytics Diagnostics] {an_diag}")
+        if any(diag_stats.values()):
+            print(f"[Diagnostics] {diag_stats}")
     catalog_by_id = {v["video_id"]: v for v in full_catalog}
 
-    try:
-        meta_msg = evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg)
-        if meta_msg:
-            tg_post("sendMessage", payload={"chat_id": TELEGRAM_CHAT_ID, "text": meta_msg})
-    except Exception as e:
-        print(f"[!] Errore meta-ottimizzazione prompt (proseguo con l'audit): {e}")
+    if _hop > 0:
+        print(f"[Hop] Continuazione {_hop}/{_max_hops}: salto la meta-ottimizzazione del prompt.")
+    else:
+        try:
+            meta_msg = evaluate_and_self_optimize(catalog_by_id, history, proposals, prompts_cfg)
+            if meta_msg:
+                tg_post("sendMessage", payload={"chat_id": TELEGRAM_CHAT_ID, "text": meta_msg})
+        except Exception as e:
+            print(f"[!] Errore meta-ottimizzazione prompt (proseguo con l'audit): {e}")
 
     recent_ids = {
         h["video_id"] for h in history if days_since(h.get("applied_at", "")) < COOLDOWN_DAYS
@@ -1763,8 +1849,6 @@ def main():
             yt_services.get(ch_k), ch_k, ch_vids_all, proposals
         )
 
-    _hop = workflow_handoff.get_continuation_hop()
-    _max_hops = workflow_handoff.get_max_continuation_hops(default=4)
     _is_testing = os.environ.get("TESTING", "").strip() == "1"
     _env_bud = os.environ.get("YT_AUDIT_TIME_BUDGET_S", "").strip()
     _env_max = os.environ.get("YT_AUDIT_MAX_PROPOSALS", "").strip()
@@ -1774,102 +1858,161 @@ def main():
     _paused_for_time = False
     _paused_phase = ""
 
-    for _item in selected_items:
-        ch = _item["channel"]
-        v = _item["video"]
-        _item_violations = _item.get("violations")
-        _item_action = str(_item.get("action") or "")
+    # Generazione AI in parallelo (attesa di rete), un solo scrittore per stato, push e Telegram.
+    _workers = max(1, int(os.environ.get("YT_AUDIT_WORKERS", "3") or 3))
+    _deadline_mono = _audit_start_mono + _audit_budget_s
+    _retry_base_delay_s = float(os.environ.get("YT_AUDIT_RETRY_BASE_DELAY_S", "5") or 5)
 
-        _audit_elapsed_s = time.monotonic() - _audit_start_mono
-        if _audit_budget_reached(_audit_elapsed_s, _audit_state["saved"], _audit_budget_s, _audit_max_props):
-            print(f"[Audit Budget] Limite raggiunto ({_audit_state['saved']}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
-            if _audit_elapsed_s >= _audit_budget_s and _audit_state["saved"] < _audit_max_props:
-                _paused_for_time = True
-                _paused_phase = f"video:{v.get('video_id', '')}"
-            break
-        try:
-            _t_vid = time.monotonic()
-            monetization = analyze_video_monetization(v)
-            if monetization.risk not in (RISK_OK, RISK_INFO):
-                print(
-                    f"[Monetization] {v.get('video_id')}: rischio {monetization.risk} "
-                    f"({len(monetization.findings)} segnali, {monetization.checked_rules} regole verificate)."
-                )
-            prop = _call_with_timeout(
+    def _proposal_worker(_item):
+        _v = _item["video"]
+        _violations = _item.get("violations")
+        _action = str(_item.get("action") or "")
+        _monetization = analyze_video_monetization(_v)
+        _prop = _call_with_rate_limit_retry(
+            lambda: _call_with_timeout(
                 generate_proposal_for_video,
                 _per_video_timeout_s,
-                v,
+                _v,
                 prompts_cfg,
-                monetization,
-                violations=_item_violations,
+                _monetization,
+                violations=_violations,
+            ),
+            deadline_mono=_deadline_mono,
+            base_delay_s=_retry_base_delay_s,
+        )
+        _thumb = None
+        if (
+            _action in ("", "meta", "thumb")
+            and _prop.suggest_new_thumbnail
+            and _prop.thumbnail_prompt
+            and time.monotonic() < (_deadline_mono - 60)
+        ):
+            _thumb = _call_with_timeout(
+                generate_preview_thumbnail,
+                min(90.0, _per_video_timeout_s),
+                _prop.thumbnail_prompt,
+                f"{batch_id}_{_v['video_id']}",
+                title_text=_prop.thumbnail_title_text or _prop.new_title,
+                hook_text=_prop.thumbnail_hook,
+                badge_text=_prop.thumbnail_badge,
             )
-            pid = f"{batch_id}_{v['video_id']}"
-            thumb_path = None
-            if _item_action in ("", "meta", "thumb") and prop.suggest_new_thumbnail and prop.thumbnail_prompt and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 60):
-                thumb_path = _call_with_timeout(
-                    generate_preview_thumbnail,
-                    min(90.0, _per_video_timeout_s),
-                    prop.thumbnail_prompt,
-                    pid,
-                    title_text=prop.thumbnail_title_text or prop.new_title,
-                    hook_text=prop.thumbnail_hook,
-                    badge_text=prop.thumbnail_badge,
-                )
+        return _prop, _thumb, _monetization
 
-            prop_dict = prop.model_dump()
-            if str(v.get("privacy_status") or "").lower() == "private" and not v.get("publish_at"):
-                sched_st = channel_sched_state.get(ch) or {}
-                pub_utc, pub_lbl = propose_schedule_for_private_video(
-                    v,
-                    ch,
-                    sched_st.setdefault("booked_datetimes", []),
-                    best_hour=sched_st.get("best_hour"),
-                    best_weekdays=sched_st.get("best_weekdays"),
+    _queue = list(selected_items)
+    _next_idx = 0
+    _futures: dict = {}
+    with ThreadPoolExecutor(max_workers=_workers, thread_name_prefix="yt-audit") as _pool:
+        def _submit_next():
+            nonlocal _next_idx
+            while (
+                _next_idx < len(_queue)
+                and len(_futures) < _workers
+                and _audit_state["saved"] + len(_futures) < _audit_max_props
+                and not _audit_budget_reached(
+                    time.monotonic() - _audit_start_mono,
+                    _audit_state["saved"],
+                    _audit_budget_s,
+                    _audit_max_props,
                 )
-                if pub_utc:
-                    prop_dict["publish_at"] = pub_utc
-                    prop_dict["publish_label"] = pub_lbl
+            ):
+                _it = _queue[_next_idx]
+                _next_idx += 1
+                _futures[_pool.submit(_proposal_worker, _it)] = (_it, time.monotonic())
 
-            if _is_full_mode:
-                record = build_compliance_record(
-                    v,
-                    prop_dict,
-                    _item_violations or [],
-                    _item_action,
-                    pid=pid,
-                    batch_id=batch_id,
-                    thumb_path=thumb_path,
-                    prompts_cfg=prompts_cfg,
+        _submit_next()
+        while _futures:
+            _done, _ = wait(list(_futures), return_when=FIRST_COMPLETED)
+            for _fut in _done:
+                _item, _t_vid = _futures.pop(_fut)
+                ch = _item["channel"]
+                v = _item["video"]
+                _item_violations = _item.get("violations")
+                _item_action = str(_item.get("action") or "")
+                try:
+                    prop, thumb_path, monetization = _fut.result()
+                except Exception as e:
+                    print(f"[!] Errore proposta per {v.get('video_id')}: {e}")
+                    continue
+                try:
+                    if monetization.risk not in (RISK_OK, RISK_INFO):
+                        print(
+                            f"[Monetization] {v.get('video_id')}: rischio {monetization.risk} "
+                            f"({len(monetization.findings)} segnali, {monetization.checked_rules} regole verificate)."
+                        )
+                    pid = f"{batch_id}_{v['video_id']}"
+                    prop_dict = prop.model_dump()
+                    if str(v.get("privacy_status") or "").lower() == "private" and not v.get("publish_at"):
+                        sched_st = channel_sched_state.get(ch) or {}
+                        pub_utc, pub_lbl = propose_schedule_for_private_video(
+                            v,
+                            ch,
+                            sched_st.setdefault("booked_datetimes", []),
+                            best_hour=sched_st.get("best_hour"),
+                            best_weekdays=sched_st.get("best_weekdays"),
+                        )
+                        if pub_utc:
+                            prop_dict["publish_at"] = pub_utc
+                            prop_dict["publish_label"] = pub_lbl
+
+                    if _is_full_mode:
+                        record = build_compliance_record(
+                            v,
+                            prop_dict,
+                            _item_violations or [],
+                            _item_action,
+                            pid=pid,
+                            batch_id=batch_id,
+                            thumb_path=thumb_path,
+                            prompts_cfg=prompts_cfg,
+                        )
+                    else:
+                        record = {
+                            "id": pid,
+                            "batch_id": batch_id,
+                            "channel": ch,
+                            "video_id": v["video_id"],
+                            "status": "pending",
+                            "prompt_version": prompts_cfg.get("version", 1),
+                            "created_at": datetime.now(timezone.utc).isoformat(),
+                            "preview_thumb_path": thumb_path,
+                            "current": v,
+                            "proposed": prop_dict,
+                        }
+                    record["monetization"] = monetization.to_dict()
+                    proposals.append(record)
+                    created.append(record)
+                    save_proposal_incremental(record, proposals_file=PROPOSALS_FILE)
+                    _audit_state["saved"] += 1
+                    _push_files = [str(PROPOSALS_FILE)]
+                    if thumb_path and Path(thumb_path).is_file():
+                        _push_files.append(str(thumb_path))
+                    try:
+                        _git_push_incremental(_push_files, f"Incremental YT audit proposal {pid}")
+                    except Exception as push_err:
+                        print(f"[Incremental Push] Errore non fatale: {push_err}")
+                    send_proposal_card(record)
+                    print(
+                        f"[Audit Progress] Proposta {_audit_state['saved']}/{_audit_max_props} ({pid}) "
+                        f"in {time.monotonic() - _t_vid:.1f}s (tot {time.monotonic() - _audit_start_mono:.0f}s/{_audit_budget_s:.0f}s)"
+                    )
+                except Exception as e:
+                    print(f"[!] Errore proposta per {v['video_id']}: {e}")
+
+            _audit_elapsed_s = time.monotonic() - _audit_start_mono
+            if _audit_budget_reached(_audit_elapsed_s, _audit_state["saved"], _audit_budget_s, _audit_max_props):
+                print(
+                    f"[Audit Budget] Limite raggiunto ({_audit_state['saved']}/{_audit_max_props} proposte, "
+                    f"{_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita."
                 )
-            else:
-                record = {
-                    "id": pid,
-                    "batch_id": batch_id,
-                    "channel": ch,
-                    "video_id": v["video_id"],
-                    "status": "pending",
-                    "prompt_version": prompts_cfg.get("version", 1),
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                    "preview_thumb_path": thumb_path,
-                    "current": v,
-                    "proposed": prop_dict,
-                }
-            record["monetization"] = monetization.to_dict()
-            proposals.append(record)
-            created.append(record)
-            save_proposal_incremental(record, proposals_file=PROPOSALS_FILE)
-            _audit_state["saved"] += 1
-            _push_files = [str(PROPOSALS_FILE)]
-            if thumb_path and Path(thumb_path).is_file():
-                _push_files.append(str(thumb_path))
-            _git_push_incremental(_push_files, f"Incremental YT audit proposal {pid}")
-            send_proposal_card(record)
-            print(
-                f"[Audit Progress] Proposta {_audit_state['saved']}/{_audit_max_props} ({pid}) "
-                f"in {time.monotonic() - _t_vid:.1f}s (tot {time.monotonic() - _audit_start_mono:.0f}s/{_audit_budget_s:.0f}s)"
-            )
-        except Exception as e:
-            print(f"[!] Errore proposta per {v['video_id']}: {e}")
+                if _audit_elapsed_s >= _audit_budget_s and _audit_state["saved"] < _audit_max_props:
+                    _paused_for_time = True
+                    _next_item = _queue[_next_idx] if _next_idx < len(_queue) else None
+                    _paused_phase = f"video:{_next_item['video'].get('video_id', '')}" if _next_item else ""
+                for _pending_fut in _futures:
+                    _pending_fut.cancel()
+                _futures.clear()
+                break
+            _submit_next()
 
     if not _is_full_mode and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 90):
         _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
@@ -1929,6 +2072,9 @@ def main():
         _next_hop = _hop + 1
         _rem_props = max(1, _audit_max_props - _audit_state["saved"])
         if _next_hop <= _max_hops:
+            # Solo se ci sarà davvero un hop successivo: quello riusa catalogo
+            # e prompt già letti invece di rifare scansione e meta-ottimizzazione.
+            _save_catalog_cache(full_catalog)
             workflow_handoff.write_github_handoff_outputs(
                 needs_continue=True,
                 next_hop=_next_hop,
