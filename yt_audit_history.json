@@ -1556,7 +1556,11 @@
     "applied_at": "2026-12-02T21:57:47.453970+00:00",
     "views_before": 871741,
     "views_per_day_before": 1257.19,
-    "evaluated": false
+    "evaluated": true,
+    "views_after": 872728,
+    "incremental_views": 987,
+    "views_per_day_after": 70.21,
+    "delta_vpd_pct": -94.4
   },
   {
     "proposal_id": "b1796244622_2ej5cOQrNPk",
@@ -1571,7 +1575,11 @@
     "applied_at": "2026-12-02T21:58:15.181828+00:00",
     "views_before": 19231,
     "views_per_day_before": 29.7,
-    "evaluated": false
+    "evaluated": true,
+    "views_after": 19266,
+    "incremental_views": 35,
+    "views_per_day_after": 2.49,
+    "delta_vpd_pct": -91.6
   },
   {
     "proposal_id": "b1796236249_Ox4T2lu1obs",
@@ -1586,7 +1594,11 @@
     "applied_at": "2026-12-02T21:58:55.430449+00:00",
     "views_before": 277,
     "views_per_day_before": 23.0,
-    "evaluated": false
+    "evaluated": true,
+    "views_after": 359,
+    "incremental_views": 82,
+    "views_per_day_after": 5.83,
+    "delta_vpd_pct": -74.7
   },
   {
     "proposal_id": "b1796236249_6NNFh-nbFMI",
@@ -1601,7 +1613,11 @@
     "applied_at": "2026-12-02T21:59:19.883176+00:00",
     "views_before": 0,
     "views_per_day_before": 0.0,
-    "evaluated": false
+    "evaluated": true,
+    "views_after": 260,
+    "incremental_views": 260,
+    "views_per_day_after": 18.5,
+    "delta_vpd_pct": 184900.0
   },
   {
     "proposal_id": "b1796236249_mCcFSkgImT0",
@@ -1617,7 +1633,11 @@
     "applied_at": "2026-12-02T21:59:51.154162+00:00",
     "views_before": 0,
     "views_per_day_before": 0.0,
-    "evaluated": false
+    "evaluated": true,
+    "views_after": 68,
+    "incremental_views": 68,
+    "views_per_day_after": 4.84,
+    "delta_vpd_pct": 48300.0
   },
   {
     "proposal_id": "b1796316181_TzwnoLsJ5Vs",
