@@ -16299,5 +16299,198 @@
       ]
     },
     "saved_at": "2026-12-16T18:14:54.659974+00:00"
+  },
+  {
+    "id": "b1797444861_ENeLdrf5Rek",
+    "batch_id": "b1797444861",
+    "channel": "spim",
+    "video_id": "ENeLdrf5Rek",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:15:11.466010+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1797444861_ENeLdrf5Rek.jpg",
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "title_clickbait_extreme",
+        "category": "clickbait",
+        "severity": "P1",
+        "field": "title",
+        "evidence": "titolo quasi tutto in maiuscolo: SIGMA BOY NË SHQIP (POP DANCE AI COVER) – BETSY & MARIA",
+        "advice": "Riduci maiuscole, emoji e promesse esagerate; il titolo deve descrivere il video.",
+        "source": "https://support.google.com/youtube/answer/6162278",
+        "fixable": true
+      },
+      {
+        "rule_id": "description_link_flood",
+        "category": "unsafe_links",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "23 link nella descrizione (limite prudenziale 8)",
+        "advice": "Riduci i link della descrizione ai soli canali/crediti pertinenti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “sigma” in 11/13 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "ENeLdrf5Rek",
+      "title": "SIGMA BOY NË SHQIP (POP DANCE AI COVER) – BETSY & MARIA",
+      "description": "🇦🇱 Dëgjoni versionin zyrtar AI në shqip të hitit viral 'Sigma Boy' (Pop Dance) nga Betsy & Maria me tekst të plotë.\n▶ Të gjitha versionet multilingua: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n\nKënga origjinale: Betsy & Maria - Sigma Boy (Original: https://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz )\nCredits: @betsyofficial @MariaIankovskaia\n⚠️ Përpunim fan-made me Inteligjencë Artificiale për qëllime argëtimi nga SPIM AI. Të gjitha të drejtat u përkasin autorëve origjinalë.\n\nTeksti i këngës (Lyrics):\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nÇdo vajzë don me kërce me ty.\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nUnë jam ajo që do ta ndjekësh për një vit.\n\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nÇdo vajzë don me kërce me ty.\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nUnë jam ajo që do ta ndjekësh për një vit.\n\nBetsy, Jared, zemër, si vera.\nBetsy, vera si vapa e madhe.\nPrandaj djaloshi i ëmbël do të kërcejë dhe do të digjet.\n\nOh djalë, hyp në Bentley-n tem, futu në beauty box-in tem.\nTi je Sigma djalë, por unë dua lotët e tu.\nE kuptove?\n\nSigma, Sigma djalë,\nKthehu te tavolina,\nNxjerri lekt!\nPo i blej krejt Skittles,\nSnickers do të jetë i imi, djalë.\n\nSigma, Sigma djalë,\nJam ikona e ikonave tua.\nTë gjithë andërrojnë për mu si për Bitcoin, e kuptove?\n\nSigma, Sigma djalë,\nPor ti s’je imi, hesht si një i humbur.\nShikon në zbrazëti, oh, çfarë\nShikim i zjarrtë!\n\n#SigmaBoy #VersioniShqip #SigmaBoyAlbanian #AICover\n\nLinks:\nhttps://youtu.be/-j0TfoP50Qs\nhttps://youtu.be/ikceSQ_KsgM\nhttps://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nhttps://youtu.be/lWQzH9ZZrFI\nhttps://youtu.be/i87ZRVBl650\nhttps://youtu.be/R3f8QjPXLsQ\nhttps://youtu.be/GTwg7cLbRl4\nhttps://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nhttps://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nhttps://youtu.be/MONnJa4nPG4\nhttps://youtu.be/5ctZMvZNUwU?si=Tj91zYkXgiHSFpnb\nhttps://youtu.be/2I2nKgT-gTQ?si=tHmx741Yu-S8fzCc\nhttps://youtu.be/Xez3Rm0rJcA?si=jBxL1b5JnyoGpWX4\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "tags": [
+        "betsy maria sigma boy",
+        "pop dance ai cover",
+        "sigma boy albanian",
+        "sigma boy betsy and maria",
+        "sigma boy dance remix",
+        "sigma boy kosove",
+        "sigma boy lyrics albanian",
+        "sigma boy ne shqip",
+        "sigma boy tekst shqip",
+        "sigma boy versioni shqip",
+        "sigma djale",
+        "sigma djale kenga",
+        "spim ai"
+      ],
+      "category_id": "10",
+      "default_language": "sq",
+      "default_audio_language": "sq",
+      "published_at": "2025-02-03T19:24:57Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/ENeLdrf5Rek/hqdefault.jpg",
+      "duration_s": 186,
+      "is_short": false,
+      "views": 13211,
+      "likes": 61,
+      "comments": 24,
+      "views_per_day": 19.4,
+      "engagement_rate": 0.0137,
+      "avg_view_pct": 34.4,
+      "avg_view_duration_s": 64.0,
+      "watch_minutes": 3304.0,
+      "subscribers_gained": 3,
+      "net_subscribers": 2,
+      "shares": 3,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Titolo tutto maiuscolo e troppi link/keyword stuffing riducono CTR e SEO -> Titolo normalizzato, link ridotti, tag diversificati per migliorare CTR/retention.",
+      "new_title": "SIGMA BOY (Pop Dance AI Cover) – spim ai project",
+      "new_description": "Ascolta la versione albanese AI del brano virale \"Sigma Boy\" in stile Pop Dance, creata da SPIM AI Project. Playlist multilingua: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc | Originale: https://youtu.be/sr-_Pfw-Hnc | Credits: @betsyofficial @MariaIankovskaia. Contenuto generato con intelligenza artificiale. Testo: Sigma, Sigma djalë, Sigma djalë, Sigma djalë Çdo vajzë don me kërce me ty. Sigma, Sigma djalë, Sigma djalë, Sigma djalë Unë jam ajo që do ta ndjekësh për një vit. Betsy, Jared, zemër, si vera. Betsy, vera si vapa e madhe. Prandaj djaloshi i ëmbël do të kërcejë dhe do të digjet. Oh djalë, hyp në Bentle… #SigmaBoy #PopDance #AICover #AlbanianVersion #spimAIProject\n\nLinks:\nhttps://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz\nhttps://youtu.be/-j0TfoP50Qs\nhttps://youtu.be/ikceSQ_KsgM\nhttps://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nhttps://youtu.be/lWQzH9ZZrFI\nhttps://youtu.be/i87ZRVBl650\nhttps://youtu.be/R3f8QjPXLsQ\nhttps://youtu.be/GTwg7cLbRl4\nhttps://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nhttps://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nhttps://youtu.be/MONnJa4nPG4\nhttps://youtu.be/5ctZMvZNUwU?si=Tj91zYkXgiHSFpnb\nhttps://youtu.be/2I2nKgT-gTQ?si=tHmx741Yu-S8fzCc\nhttps://youtu.be/Xez3Rm0rJcA?si=jBxL1b5JnyoGpWX4\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "new_tags": [
+        "sigma boy",
+        "pop dance",
+        "ai cover",
+        "albanian version",
+        "betsy maria",
+        "spim ai project",
+        "music cover",
+        "dance remix",
+        "viral song",
+        "fan made",
+        "sigma boy lyrics",
+        "sigma boy shqip",
+        "ai music",
+        "spim",
+        "music 2024"
+      ],
+      "new_hashtags": [
+        "SigmaBoy",
+        "PopDance",
+        "AICover",
+        "AlbanianVersion",
+        "spimAIProject"
+      ],
+      "category_id": "10",
+      "default_language": "sq",
+      "default_audio_language": "sq",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic sigma boy character in foreground right, 35mm f/1.8 bokeh, dramatic cinematic rim lighting, dual-tone high-contrast neon/dark palette, left third dark and empty for mobile overlay, bottom-right corner free, zero text",
+      "thumbnail_title_text": "SIGMA BOY",
+      "thumbnail_hook": "POP DANCE AI",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Çfarë mendoni për këtë version AI?"
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        },
+        {
+          "rule_id": "meta_links_excessive",
+          "category": "Metadata",
+          "title": "Molti link nella descrizione",
+          "severity": "info",
+          "field": "description",
+          "match": "23",
+          "advice": "Tieni solo link utili e verificati: troppi link abbassano la fiducia.",
+          "remediation": "metadata",
+          "source": "https://support.google.com/youtube/answer/2801973",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [
+        "description"
+      ],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:15:11.475222+00:00"
   }
 ]
