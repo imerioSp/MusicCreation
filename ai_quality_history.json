@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-14T08:57:55.465027+00:00",
+  "updated_at": "2026-12-16T05:54:49.183405+00:00",
   "model_quality": {
     "code_review|gemini|gemini-api/gemini-3.8-flash": {
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 61,
-      "ok_runs": 60,
+      "runs": 62,
+      "ok_runs": 61,
       "schema_failures": 0,
       "quality_rejections": 1,
-      "avg_quality": 91.8,
-      "avg_latency_s": 12.2,
-      "last_used_at": "2026-12-09T11:36:51.537304+00:00",
+      "avg_quality": 93.3,
+      "avg_latency_s": 11.71,
+      "last_used_at": "2026-12-16T05:54:49.183405+00:00",
       "last_error_at": "2026-12-06T02:11:07.051245+00:00",
       "consecutive_schema_failures": 0,
       "schema_banned_until": ""
@@ -599,6 +599,21 @@
       "avg_latency_s": 10.97,
       "last_used_at": "2026-12-14T08:57:55.465027+00:00",
       "last_error_at": ""
+    },
+    "code_review|openrouter_free|openrouter/meta/muse-ember-1.1:free": {
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/meta/muse-ember-1.1:free",
+      "runs": 1,
+      "ok_runs": 0,
+      "schema_failures": 0,
+      "consecutive_schema_failures": 0,
+      "schema_banned_until": "",
+      "quality_rejections": 1,
+      "avg_quality": 0.0,
+      "avg_latency_s": 60.0,
+      "last_used_at": "2026-12-16T05:54:28.097191+00:00",
+      "last_error_at": "2026-12-16T05:54:28.097191+00:00"
     }
   },
   "prompt_quality": {
@@ -771,13 +786,13 @@
       "task_kind": "code_review",
       "prompt_profile": "gemini_native",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 60,
-      "avg_quality": 91.8,
+      "runs": 61,
+      "avg_quality": 93.3,
       "schema_failures": 0,
       "low_quality_runs": 1,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-09T11:36:51.537304+00:00",
+      "last_used_at": "2026-12-16T05:54:49.183405+00:00",
       "last_issues": []
     },
     "code_review|open_weights_general|opencode/iceman-free": {
@@ -1198,41 +1213,24 @@
       "trimmed_runs": 0,
       "last_used_at": "2026-12-14T08:57:55.465027+00:00",
       "last_issues": []
+    },
+    "code_review|meta_muse|openrouter/meta/muse-ember-1.1:free": {
+      "task_kind": "code_review",
+      "prompt_profile": "meta_muse",
+      "model_id": "openrouter/meta/muse-ember-1.1:free",
+      "runs": 1,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 1,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-16T05:54:28.097191+00:00",
+      "last_issues": [
+        "opencode_failed"
+      ]
     }
   },
   "recent_runs": [
-    {
-      "timestamp": "2026-12-04T07:11:16.691917+00:00",
-      "task_kind": "code_review",
-      "provider": "openrouter_free",
-      "model_id": "openrouter/openrouter/free",
-      "prompt_profile": "open_weights_general",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": false,
-      "quality_score": 0.0,
-      "latency_s": 60.1,
-      "issues": [
-        "opencode_failed"
-      ],
-      "fallback_from": ""
-    },
-    {
-      "timestamp": "2026-12-04T07:11:39.573406+00:00",
-      "task_kind": "code_review",
-      "provider": "gemini",
-      "model_id": "gemini-api/gemini-3.8-flash",
-      "prompt_profile": "gemini_native",
-      "prompt_hash": "da39a3ee5e6b",
-      "prompt_chars": 0,
-      "prompt_trimmed": false,
-      "ok": true,
-      "quality_score": 96.0,
-      "latency_s": 16.0,
-      "issues": [],
-      "fallback_from": ""
-    },
     {
       "timestamp": "2026-12-04T07:11:42.326964+00:00",
       "task_kind": "code_review",
@@ -3143,6 +3141,38 @@
       "ok": true,
       "quality_score": 96.0,
       "latency_s": 10.97,
+      "issues": [],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-16T05:54:28.097191+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/meta/muse-ember-1.1:free",
+      "prompt_profile": "meta_muse",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 60.0,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-16T05:54:49.183405+00:00",
+      "task_kind": "code_review",
+      "provider": "gemini",
+      "model_id": "gemini-api/gemini-3.8-flash",
+      "prompt_profile": "gemini_native",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 10.8,
       "issues": [],
       "fallback_from": ""
     }
