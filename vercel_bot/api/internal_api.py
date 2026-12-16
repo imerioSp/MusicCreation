@@ -10,6 +10,7 @@ import json
 import os
 import threading
 import time
+import uuid
 from typing import Any
 
 from flask import Response, jsonify, request
@@ -483,6 +484,88 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
         return None, False, "not_found", from_status
     if not already and str(item.get("status") or "").strip().lower() != "pending":
         return item, False, f"invalid_state:{item.get('status')}", from_status
+    return item, already, None, from_status
+
+
+_REPUBLISH_STATES = {"applied", "sent"}
+_REPUBLISH_STRIP = {
+    "id",
+    "status",
+    "created_at",
+    "updated_at",
+    "approved_at",
+    "applied_at",
+    "sent_at",
+    "published_at",
+    "retry_requested_at",
+    "reapproved_at",
+    "reapproved_note",
+    "republished_to",
+    "republished_from",
+    "republished_at",
+    "last_outcomes",
+    "platform_attempts",
+    "previous_attempts",
+    "audit_log",
+    "error",
+}
+
+
+def _republish_proposal(url: str, proposal_id: str, commit_prefix: str, body: dict):
+    """Duplica una proposta già pubblicata in una nuova `pending`.
+
+    Non è un rimando: l'originale resta pubblicata e intoccata (sola lettura).
+    La conferma esplicita (`confirm: true`) è obbligatoria e il doppio invio è
+    idempotente grazie al legame `republished_to` sull'originale.
+    """
+    if body.get("confirm") is not True:
+        return None, False, "confirmation_required", ""
+    current = _get_proposal(url, proposal_id)
+    if not current:
+        return None, False, "not_found", ""
+    from_status = str(current.get("status") or "").strip().lower()
+    if from_status not in _REPUBLISH_STATES:
+        return current, False, f"invalid_state:{from_status}", from_status
+
+    def _mut(items):
+        for item in items:
+            if item.get("id") != proposal_id:
+                continue
+            cur = str(item.get("status") or "").strip().lower()
+            if cur not in _REPUBLISH_STATES:
+                return (item, False), False
+            existing_id = str(item.get("republished_to") or "")
+            if existing_id:
+                for other in items:
+                    if other.get("id") == existing_id:
+                        return (other, True), False
+            suffix = uuid.uuid4().hex[:8]
+            duplicate = {key: value for key, value in item.items() if key not in _REPUBLISH_STRIP}
+            duplicate.update({
+                "id": f"{proposal_id}-r{suffix}",
+                "status": "pending",
+                "created_at": _now_iso(),
+                "updated_at": _now_iso(),
+                "republished_from": proposal_id,
+            })
+            if item.get("dedup_key"):
+                duplicate["dedup_key"] = f"{item['dedup_key']}-r{suffix}"
+            items.append(duplicate)
+            item["republished_to"] = duplicate["id"]
+            item["republished_at"] = _now_iso()
+            _append_audit(
+                item,
+                "republish",
+                from_status=cur,
+                to_status="pending",
+                detail=f"duplicato {duplicate['id']}",
+            )
+            return (duplicate, False), True
+        return (None, False), False
+
+    item, already = _mutate(url, _mut, f"{commit_prefix} republish {proposal_id}")
+    if not item:
+        return None, False, "not_found", from_status
     return item, already, None, from_status
 
 
@@ -995,6 +1078,8 @@ def _action_error_response(err: str):
         return _err(err, 409)
     if err.startswith("invalid_platforms:"):
         return _err(err, 400)
+    if err == "confirmation_required":
+        return _err(err, 400)
     return _err(err, 502)
 
 
@@ -1013,6 +1098,11 @@ def internal_social_proposal_action(proposal_id: str, action: str):
             if err:
                 return _action_error_response(err)
             return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already, "note": str(body.get("note") or "").strip()[:500]})
+        if action == "republish":
+            item, already, err, from_status = _republish_proposal(SOCIAL_PROPOSALS_URL, proposal_id, "social", body)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": (item or {}).get("id"), "action": action, "status": (item or {}).get("status"), "from_status": from_status, "already": already})
         if action == "retry":
             item, already, err, platforms, skipped = _retry_proposal(
                 SOCIAL_PROPOSALS_URL, proposal_id, "social", SOCIAL_APPLY_DISPATCH_URL, body
@@ -1064,6 +1154,11 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
             if err:
                 return _action_error_response(err)
             return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already, "note": str(body.get("note") or "").strip()[:500]})
+        if action == "republish":
+            item, already, err, from_status = _republish_proposal(url, proposal_id, prefix, body)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": (item or {}).get("id"), "action": action, "status": (item or {}).get("status"), "from_status": from_status, "already": already})
         if action == "retry":
             item, already, err, platforms, skipped = _retry_proposal(
                 url, proposal_id, prefix, dispatch_url, body
