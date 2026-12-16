@@ -1862,5 +1862,21 @@
     "views_before": 13211,
     "views_per_day_before": 19.4,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1797444861_GyTa9Xvyeok",
+    "kind": "video",
+    "channel": "itphonk",
+    "video_id": "GyTa9Xvyeok",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 16,
+    "applied_at": "2026-12-16T19:14:50.978135+00:00",
+    "deleted": false,
+    "views_before": 148,
+    "views_per_day_before": 7.4,
+    "evaluated": false
   }
 ]
