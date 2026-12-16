@@ -341,9 +341,20 @@ def handle_callback(call):
             def _mut_yt(proposals):
                 matched = 0
                 for item in proposals:
-                    is_match = (
-                        item.get("batch_id") == idea_id and item.get("status") == "pending"
-                    ) if "batch" in action else (item.get("id") == idea_id and item.get("status") == "pending")
+                    if "batch" in action:
+                        # Le proposte nate per l'eliminazione seguono solo il flusso delete dedicato.
+                        is_match = (
+                            item.get("batch_id") == idea_id
+                            and item.get("status") == "pending"
+                            and item.get("action") != "delete"
+                        )
+                    else:
+                        # Come nei rami batch, le proposte delete seguono solo il flusso dedicato.
+                        is_match = (
+                            item.get("id") == idea_id
+                            and item.get("status") == "pending"
+                            and item.get("action") != "delete"
+                        )
                     if is_match:
                         item["status"] = new_status
                         if new_status in ("rejected", "ignored"):

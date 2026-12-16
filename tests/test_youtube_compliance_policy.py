@@ -125,5 +125,33 @@ class TestComplianceAction(unittest.TestCase):
         self.assertGreaterEqual(counts["P2"], 1)
 
 
+class TestUntrustedMetadata(unittest.TestCase):
+    def test_sanitize_removes_control_chars_and_truncates(self):
+        raw = "Titolo\x00 con\ncontrollo\x07 " + ("x" * 300)
+        out = cp.sanitize_untrusted_metadata(raw, 50)
+        self.assertNotIn("\x00", out)
+        self.assertNotIn("\x07", out)
+        self.assertNotIn("\n", out)
+        self.assertEqual(len(out), 50)
+        self.assertTrue(out.endswith("…"))
+
+    def test_sanitize_strips_bidi_and_zero_width(self):
+        self.assertEqual(cp.sanitize_untrusted_metadata("a\u202eb\u200bc", 100), "a b c")
+
+    def test_wrap_uses_explicit_delimiter(self):
+        out = cp.wrap_untrusted_metadata("Titolo video", "ciao\x00 mondo", 100)
+        self.assertTrue(out.startswith("<<<TITOLO_VIDEO\n"))
+        self.assertTrue(out.endswith("\nTITOLO_VIDEO>>>"))
+        self.assertIn("ciao mondo", out)
+
+    def test_violation_evidence_is_sanitized(self):
+        video = _video(title="\x00\x07NON CREDERAI A QUESTO!!! INCREDIBILE ASSURDO\n" + ("x" * 300))
+        viols = cp.analyze_video_compliance(video)
+        self.assertTrue(viols)
+        for vio in viols:
+            self.assertLessEqual(len(vio.evidence), 180)
+            self.assertFalse(any(ord(c) < 32 for c in vio.evidence), vio.evidence)
+
+
 if __name__ == "__main__":
     unittest.main()
