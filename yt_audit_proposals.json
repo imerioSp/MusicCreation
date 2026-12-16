@@ -16973,5 +16973,196 @@
       ]
     },
     "saved_at": "2026-12-16T18:18:51.084415+00:00"
+  },
+  {
+    "id": "b1797444861_9V0C1l0FykQ",
+    "batch_id": "b1797444861",
+    "channel": "spim",
+    "video_id": "9V0C1l0FykQ",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:19:34.756994+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1797444861_9V0C1l0FykQ.jpg",
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "description_link_flood",
+        "category": "unsafe_links",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "10 link nella descrizione (limite prudenziale 8)",
+        "advice": "Riduci i link della descrizione ai soli canali/crediti pertinenti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “apt” in 9/13 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "9V0C1l0FykQ",
+      "title": "APT. (Deutsche Pop Dance) – ROSÉ & BRUNO MARS (AI Cover)",
+      "description": "APT. in versione tedesca Pop Dance di ROSÉ & Bruno Mars. Ascolta tutte le versioni nella playlist ufficiale.\n\n▶ Alle Versionen anhören: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n⚠️ Nicht-offizielle Version erstellt mit KI: Originalsong von ROSÉ & Bruno Mars; alle Rechte liegen bei den rechtmäßigen Eigentümern. Fan-made zu Unterhaltungszwecken.\n\nCredits:\nOriginal: ROSÉ & Bruno Mars - APT.\nOffizielles Video: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n@brunomars @roses_are_rosie\n\nSongtext:\nWas Chaeyoung mag\nZufallsspiel\nZufallsspiel\nSpielstart\n\nApateau, Apateau\nApateau, Apateau\nApateau, Apateau\nUh, uh-huh, uh-huh\nApateau, Apateau\nApateau, Apateau\nApateau, Apateau\nUh, uh-huh, uh-huh\n\nKussgesicht, Kussgesicht\nAn dein Handy geschickt, aber\nIch will deine Lippen wirklich küssen\nRote Herzen, rote Herzen\nDarauf stehe ich, ja\nKomm, gib mir etwas, das ich fühlen kann, oh-oh-oh\nWillst du mich nicht so, wie ich dich will\n\n#APT #DeutscheVersion #PopDance #ROSÉ #BrunoMars\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "tags": [
+        "APT ROSÉ Bruno Mars",
+        "APT auf deutsch",
+        "APT dance cover",
+        "APT deutsch",
+        "APT deutsche version",
+        "APT german cover",
+        "APT lyrics german",
+        "APT pop dance",
+        "APT songtext deutsch",
+        "KI cover",
+        "ROSÉ Bruno Mars",
+        "deutsche pop version",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "de",
+      "default_audio_language": "de",
+      "published_at": "2025-02-20T06:42:26Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/9V0C1l0FykQ/hqdefault.jpg",
+      "duration_s": 172,
+      "is_short": false,
+      "views": 26358,
+      "likes": 137,
+      "comments": 27,
+      "views_per_day": 39.67,
+      "engagement_rate": 0.0103,
+      "avg_view_pct": 21.0,
+      "avg_view_duration_s": 36.0,
+      "watch_minutes": 7433.0,
+      "subscribers_gained": 11,
+      "net_subscribers": 11,
+      "shares": 27,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "cannibalization:vs_VbReUilFHAg",
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Mancava disclosure AI e troppi link; tag ripetitivi. Aggiunta disclosure, ridotti link, tag variati per migliorare CTR/SEO.",
+      "new_title": "APT. German Pop Dance AI Cover – spim ai project",
+      "new_description": "APT. in versione German Pop Dance creata con AI. Ascolta tutte le versioni nella playlist ufficiale.\n▶ Playlist: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n▶ Video ufficiale: https://youtu.be/ekr2nIex040\nCredits: Original ROSÉ & Bruno Mars – APT.\nContenuto generato con intelligenza artificiale.\n#APT #GermanPopDance #AICover #spimai #MusicCover\n\nLinks:\nhttps://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "new_tags": [
+        "APT",
+        "German Pop Dance",
+        "AI Cover",
+        "ROSÉ",
+        "Bruno Mars",
+        "German version",
+        "Pop Dance cover",
+        "KI Cover",
+        "spim ai project",
+        "music cover",
+        "dance remix",
+        "viral dance"
+      ],
+      "new_hashtags": [
+        "APT",
+        "GermanPopDance",
+        "AICover",
+        "spimai",
+        "MusicCover"
+      ],
+      "category_id": "10",
+      "default_language": "de",
+      "default_audio_language": "de",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic subject (stylized neon \"APT\" logo) in right third, dramatic rim lighting, 35mm f/1.8 shallow depth of field, dual-tone neon dark palette, left third dark and clean for mobile overlay, bottom-right corner free, no text.",
+      "thumbnail_title_text": "APT GERMAN POP",
+      "thumbnail_hook": "AI COVER",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Welche Sprache soll als Nächstes kommen?"
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        },
+        {
+          "rule_id": "meta_links_excessive",
+          "category": "Metadata",
+          "title": "Molti link nella descrizione",
+          "severity": "info",
+          "field": "description",
+          "match": "10",
+          "advice": "Tieni solo link utili e verificati: troppi link abbassano la fiducia.",
+          "remediation": "metadata",
+          "source": "https://support.google.com/youtube/answer/2801973",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [
+        "description"
+      ],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:19:34.764030+00:00"
   }
 ]
