@@ -17164,5 +17164,150 @@
       ]
     },
     "saved_at": "2026-12-16T18:19:34.764030+00:00"
+  },
+  {
+    "id": "b1797444861_GyTa9Xvyeok",
+    "batch_id": "b1797444861",
+    "channel": "itphonk",
+    "video_id": "GyTa9Xvyeok",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:19:46.146497+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "GyTa9Xvyeok",
+      "title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
+      "description": "Signora I Limoni Funk: il meme cult italiano diventa Brazilian Phonk e Baile Funk a 138 BPM con 808 distorti e campanacci drift. Metti le cuffie al massimo o fai tremare le casse dell'auto con il beat più pesante del momento.\n\nProduzione: Gemini Music Lab\nStile: Brazilian Phonk / Italian Meme Phonk\n\n👉 Ascolta il brano completo: https://youtu.be/AfCZp35GMFA\n🔥 Altri brani Phonk & Funk su ItPhonk — iscriviti per non perdere il prossimo drop!\n\n#SignoraILimoni #BrazilianPhonk #MemeItaliani #Phonk #Shorts",
+      "tags": [
+        "808 bass",
+        "baile funk",
+        "bailephonk",
+        "bass boosted",
+        "brazilian phonk",
+        "drift phonk",
+        "gym phonk",
+        "italian meme phonk",
+        "meme italiani",
+        "phonk italia",
+        "signora i limoni",
+        "signora limoni funk",
+        "signorailimoni",
+        "viral tiktok"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-11-26T18:30:38Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/GyTa9Xvyeok/maxresdefault.jpg",
+      "duration_s": 19,
+      "is_short": true,
+      "views": 148,
+      "likes": 3,
+      "comments": 0,
+      "views_per_day": 7.4,
+      "engagement_rate": 0.0203,
+      "avg_view_pct": 47.0,
+      "avg_view_duration_s": 8.0,
+      "watch_minutes": 10.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 1,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Manca dichiarazione AI in descrizione -> aggiunta per conformità; troppi hashtag riducono SEO -> ridotti a 4 mirati. Titolo già conforme a hook, genere e #Shorts. Descrizione ristrutturata per above‑the‑fold e link essenziali. Tag mantenuti pertinenti.",
+      "new_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
+      "new_description": "Il meme cult 'Signora I Limoni' diventa Brazilian Phonk a 138 BPM con 808 distorti e campanacci drift. Ascolta il brano completo: https://youtu.be/AfCZp35GMFA\nLink: https://youtu.be/AfCZp35GMFA\nContenuto generato con AI.\n#phonk #italianphonk #brazilianphonk #shorts",
+      "new_tags": [
+        "808 bass",
+        "baile funk",
+        "bailephonk",
+        "bass boosted",
+        "brazilian phonk",
+        "drift phonk",
+        "gym phonk",
+        "italian meme phonk",
+        "meme italiani",
+        "phonk italia",
+        "signora i limoni",
+        "signora limoni funk",
+        "signorailimoni",
+        "viral tiktok"
+      ],
+      "new_hashtags": [
+        "phonk",
+        "italianphonk",
+        "brazilianphonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quale parte del beat ti fa ballare di più? 🎧"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:19:46.153529+00:00"
   }
 ]
