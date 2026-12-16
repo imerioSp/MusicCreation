@@ -60,6 +60,12 @@ export function statusInfo(status?: string | null): StatusInfo {
   return { label: 'Stato sconosciuto', tone: 'neutral', icon: '•', detail: key }
 }
 
+/** Stati che indicano un lavoro ancora in corso (job avviato o invio in corso). */
+export function isInProgressStatus(status?: string | null): boolean {
+  const key = String(status || '').trim().toLowerCase()
+  return key === 'in_progress' || key === 'queued' || key === 'running' || key === 'dispatching'
+}
+
 const TONE_CLASS: Record<StatusTone, string> = {
   pending: 'badge-pending',
   ok: 'badge-ok',
