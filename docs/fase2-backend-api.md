@@ -116,6 +116,13 @@ La nota (max 500 caratteri) finisce in `reapproved_note` e nel campo `detail`
 dell'evento `reapprove` di `audit_log`; i bridge GUI social/YouTube la validano e
 la inoltrano al backend.
 
+Se la proposta porta esiti di un tentativo precedente (`partial`,
+`applied_with_errors` o comunque `last_outcomes`/`platform_attempts` valorizzati),
+il rimando li sposta in `previous_attempts` (ultime 10 voci, con stato di
+provenienza e nota) e azzera i campi attivi: il retry successivo ragiona solo
+sull'esecuzione corrente e non salta piattaforme per esiti vecchi (decisione
+IME-144 #4, D-13).
+
 ## 3. "Approva e invia": verità dell'etichetta
 
 L'approvazione di una mail cambia solo lo stato: l'invio vero lo fa il job

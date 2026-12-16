@@ -172,6 +172,7 @@ def _get_proposal(url: str, proposal_id: str):
 _RETRY_STATES = {"error", "failed", "partial", "applied_with_errors"}
 _REAPPROVE_STATES = {"ignored", "rejected", "discarded", "error", "failed", "partial", "applied_with_errors"}
 _AUDIT_LOG_MAX = 25
+_PREVIOUS_ATTEMPTS_MAX = 10
 _RETRY_CLAIM_TTL = 900
 
 
@@ -450,6 +451,33 @@ def _dispatch_inputs(commit_prefix: str, proposal_id: str, platforms: list[str] 
     return inputs
 
 
+def _archive_active_attempts(item: dict, from_status: str, note: str = "") -> None:
+    """D-13: al rimando gli esiti della pubblicazione precedente diventano storico.
+
+    ``last_outcomes``/``platform_attempts`` vengono spostati in
+    ``previous_attempts`` e azzerati: il retry successivo deve ragionare solo
+    sull'esecuzione corrente, non saltare piattaforme per esiti vecchi.
+    """
+    outcomes = item.get("last_outcomes") if isinstance(item.get("last_outcomes"), dict) else {}
+    attempts = item.get("platform_attempts") if isinstance(item.get("platform_attempts"), dict) else {}
+    if outcomes or attempts:
+        history = item.get("previous_attempts") if isinstance(item.get("previous_attempts"), list) else []
+        history = [entry for entry in history if isinstance(entry, dict)]
+        history.append({
+            "at": _now_iso(),
+            "from_status": from_status,
+            "note": note,
+            "last_outcomes": dict(outcomes),
+            "platform_attempts": {
+                key: dict(value) if isinstance(value, dict) else value
+                for key, value in attempts.items()
+            },
+        })
+        item["previous_attempts"] = history[-_PREVIOUS_ATTEMPTS_MAX:]
+    item["last_outcomes"] = {}
+    item["platform_attempts"] = {}
+
+
 def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: dict):
     current = _get_proposal(url, proposal_id)
     if not current:
@@ -471,6 +499,7 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
                 return (item, True), False
             if cur not in _REAPPROVE_STATES:
                 return (item, False), False
+            _archive_active_attempts(item, cur, note)
             item["status"] = "pending"
             item["reapproved_at"] = _now_iso()
             item["reapproved_note"] = note
