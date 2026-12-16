@@ -1846,5 +1846,21 @@
     "views_before": 48,
     "views_per_day_before": 6.74,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1797444861_ENeLdrf5Rek",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "ENeLdrf5Rek",
+    "applied_mode": "meta",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 16,
+    "applied_at": "2026-12-16T19:14:12.013566+00:00",
+    "deleted": false,
+    "views_before": 13211,
+    "views_per_day_before": 19.4,
+    "evaluated": false
   }
 ]
