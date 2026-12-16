@@ -444,10 +444,10 @@ OTTIMIZZAZIONI PERDENTI:
 {json.dumps(losses, ensure_ascii=False, separators=(",", ":"))}
 
 PROPOSTE APPROVATE:
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'mode': p['status']} for p in approved], ensure_ascii=False, separators=(',', ':'))}
+{json.dumps([{'ch': p['channel'], 'title': (p.get('proposed') or {}).get('new_title', ''), 'mode': p.get('status')} for p in approved], ensure_ascii=False, separators=(',', ':'))}
 
 PROPOSTE SCARTATE (evita questo stile):
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'why': p['proposed']['rationale']} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
+{json.dumps([{'ch': p['channel'], 'title': (p.get('proposed') or {}).get('new_title', ''), 'why': (p.get('proposed') or {}).get('rationale', '')} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
 
 Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientate al CTR e alla ricerca organica.
 """

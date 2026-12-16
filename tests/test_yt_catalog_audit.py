@@ -134,6 +134,33 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertAlmostEqual(history[-1]["views_per_day_after"], 5.0, delta=0.2)
         self.assertEqual(prompts_cfg["guidelines"]["itphonk"], ["regola v1"])
 
+    @patch.object(yca.ai_config, "generate_with_fallback")
+    @patch.object(yca.ai_config, "build_genai_config", return_value=MagicMock())
+    def test_meta_optimize_handles_rejected_without_rationale(self, _mock_build, mock_gen):
+        mock_resp = MagicMock()
+        mock_resp.text = json.dumps({
+            "itphonk": ["regola itphonk aggiornata"],
+            "spim": ["regola spim aggiornata"],
+            "thumbnails": ["regola cover aggiornata"],
+            "change_summary": "Linee guida aggiornate.",
+        })
+        mock_gen.return_value = (mock_resp, "test-model")
+        # Proposte scartate di vecchio schema: "proposed" senza "rationale".
+        proposals = [
+            {"id": f"old_{i}", "channel": "spim", "status": "rejected", "proposed": {"new_title": f"Titolo {i}"}}
+            for i in range(4)
+        ]
+        prompts_cfg = {
+            "version": 1,
+            "last_updated": "init",
+            "guidelines": {"itphonk": ["a"], "spim": ["b"], "thumbnails": ["c"]},
+        }
+        with patch.object(yca._UT, "record_response"):
+            msg = yca.evaluate_and_self_optimize({}, [], proposals, prompts_cfg)
+        self.assertIn("Audit Prompt aggiornato", msg)
+        self.assertEqual(prompts_cfg["version"], 2)
+        self.assertEqual(prompts_cfg["guidelines"]["itphonk"], ["regola itphonk aggiornata"])
+
     @patch.object(yca.client.models, "generate_content")
     def test_generate_proposal_forces_no_thumbnail_for_shorts_and_preserves_links(self, mock_gen):
         fake_json = json.dumps({
