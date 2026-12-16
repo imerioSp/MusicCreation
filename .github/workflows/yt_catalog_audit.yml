@@ -51,7 +51,7 @@ jobs:
           YT_AUDIT_MODE: ${{ github.event.inputs.mode || 'seo' }}
           CONTINUATION_HOP: ${{ github.event.inputs.continuation_hop || '0' }}
           MAX_CONTINUATION_HOPS: "4"
-          YT_AUDIT_PER_VIDEO_TIMEOUT_S: "150"
+          YT_AUDIT_PER_VIDEO_TIMEOUT_S: "90"
           YT_AUDIT_PUSH_EACH_PROPOSAL: "1"
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -66,6 +66,8 @@ jobs:
 
       - name: Commit audit state & previews
         if: always()
+        # Un push bloccato non deve far fallire il run: proposte e riepilogo sono già su Telegram.
+        continue-on-error: true
         env:
           GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
@@ -74,6 +76,7 @@ jobs:
           git add yt_audit_proposals.json yt_audit_history.json yt_audit_prompts.json
           [ -d yt_audit_previews ] && git add -A yt_audit_previews/
           [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          [ -f yt_audit_catalog_cache.json ] && git add yt_audit_catalog_cache.json
           bash scripts/git_safe_push.sh "Weekly YouTube catalog audit proposals & prompt update"
 
       - name: Continue YouTube audit on fresh runner if paused
