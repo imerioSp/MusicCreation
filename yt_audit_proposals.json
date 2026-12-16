@@ -16816,5 +16816,162 @@
       ]
     },
     "saved_at": "2026-12-16T18:17:31.874662+00:00"
+  },
+  {
+    "id": "b1797444861_vS0vBa7mhk0",
+    "batch_id": "b1797444861",
+    "channel": "spim",
+    "video_id": "vS0vBa7mhk0",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:18:51.077667+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "metadata_language_mismatch",
+        "category": "metadata",
+        "severity": "P2",
+        "field": "metadata",
+        "evidence": "lang_mismatch:atteso=it(attuale=pt/pt)",
+        "advice": "Allinea le lingue dichiarate al titolo/audio del video.",
+        "source": "https://support.google.com/youtube/answer/1311392",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "vS0vBa7mhk0",
+      "title": "APT. (Versão Portuguesa Pop) – ROSÉ & Bruno Mars AI Cover #Shorts",
+      "description": "APT. versão portuguesa pop cantada por ROSÉ & Bruno Mars em cover AI. Ascolta la versione italiana e scopri altre cover su playlist. https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC #APT #VersãoPortuguesa #AICover #Shorts #Pop",
+      "tags": [
+        "AI cover",
+        "AI music",
+        "APT",
+        "Bruno Mars",
+        "Dance",
+        "K-pop",
+        "Meme",
+        "Pop",
+        "Portuguese pop",
+        "ROSÉ",
+        "Shorts",
+        "Versão Portuguesa"
+      ],
+      "category_id": "10",
+      "default_language": "pt",
+      "default_audio_language": "pt",
+      "published_at": "2025-02-26T23:00:50Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/vS0vBa7mhk0/maxresdefault.jpg",
+      "duration_s": 22,
+      "is_short": true,
+      "views": 746,
+      "likes": 7,
+      "comments": 2,
+      "views_per_day": 1.13,
+      "engagement_rate": 0.0228,
+      "avg_view_pct": 171.5,
+      "avg_view_duration_s": 37.0,
+      "watch_minutes": 24.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "weak_packaging_ctr",
+      "diagnostic_flags": [
+        "lang_mismatch:atteso=it(attuale=pt/pt)",
+        "cannibalization:vs_z6PpPg-xcmg",
+        "low_ctr_high_retention"
+      ]
+    },
+    "proposed": {
+      "rationale": "Lingua metadata corretta a italiano e aggiunta disclosure AI; titolo e descrizione ottimizzati per CTR mobile.",
+      "new_title": "APT. (Versione Pop Portoghese) – ROSÉ & Bruno Mars AI Cover #Shorts",
+      "new_description": "APT. versione pop portoghese cantata da ROSÉ & Bruno Mars in cover AI. Contenuto generato con intelligenza artificiale. Ascolta la versione italiana e scopri altre cover nella playlist: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC #APT #PortuguesePop #AICover #Shorts #Pop",
+      "new_tags": [
+        "AI cover",
+        "AI music",
+        "APT",
+        "ROSÉ",
+        "Bruno Mars",
+        "Portuguese pop",
+        "Pop cover",
+        "Dance",
+        "Meme",
+        "Shorts",
+        "Italian AI music",
+        "spim ai project"
+      ],
+      "new_hashtags": [
+        "APT",
+        "PortuguesePop",
+        "AICover",
+        "Shorts",
+        "Pop"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quale altra canzone vorresti sentire in versione portoghese?"
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:18:51.084415+00:00"
   }
 ]
