@@ -349,7 +349,12 @@ def handle_callback(call):
                             and item.get("action") != "delete"
                         )
                     else:
-                        is_match = item.get("id") == idea_id and item.get("status") == "pending"
+                        # Come nei rami batch, le proposte delete seguono solo il flusso dedicato.
+                        is_match = (
+                            item.get("id") == idea_id
+                            and item.get("status") == "pending"
+                            and item.get("action") != "delete"
+                        )
                     if is_match:
                         item["status"] = new_status
                         if new_status in ("rejected", "ignored"):

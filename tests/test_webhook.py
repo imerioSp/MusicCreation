@@ -211,6 +211,32 @@ class TestWebhook(unittest.TestCase):
     @patch("api.webhook.requests.post")
     @patch("api.webhook.requests.put")
     @patch("api.webhook.requests.get")
+    def test_ytaudit_single_delete_proposal_not_approved_by_generic_callback(self, mock_get, mock_put, mock_post, mock_tg):
+        import base64, json as _json
+        proposals = [{"id": "b7_v1", "batch_id": "b7", "status": "pending", "action": "delete"}]
+        mock_get.return_value.json.return_value = {
+            "sha": "sha777",
+            "content": base64.b64encode(_json.dumps(proposals).encode("utf-8")).decode("utf-8"),
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+
+        update = {
+            "callback_query": {
+                "id": "cb_yt_8",
+                "from": {"id": 42},
+                "message": {"chat": {"id": 10}, "message_id": 57},
+                "data": "ytaudit_all:b7_v1",
+            }
+        }
+        resp = self.client.post("/api/webhook", json=update)
+        self.assertEqual(resp.status_code, 200)
+        mock_put.assert_not_called()
+        mock_post.assert_not_called()
+
+    @patch("api.webhook.tg_post")
+    @patch("api.webhook.requests.post")
+    @patch("api.webhook.requests.put")
+    @patch("api.webhook.requests.get")
     def test_ytaudit_reject_does_not_dispatch(self, mock_get, mock_put, mock_post, mock_tg):
         import base64, json as _json
         proposals = [{"id": "b1_v2", "batch_id": "b1", "status": "pending"}]
