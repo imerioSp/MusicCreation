@@ -903,7 +903,7 @@ def internal_releases():
             continue
         if not (item.get("youtube_url") or item.get("spotify_url") or item.get("status") == "released"):
             continue
-        out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "spotify_url": item.get("spotify_url"), "youtube_url": item.get("youtube_url"), "channel": item.get("channel") or item.get("artist")})
+        out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "spotify_url": item.get("spotify_url"), "youtube_url": item.get("youtube_url"), "channel": item.get("channel") or item.get("artist"), "release_status": item.get("release_status"), "release_platforms": item.get("release_platforms") or {}, "release_updated_at": item.get("release_updated_at")})
     filtered = _filter_items(out, text_fields=("title", "id", "channel", "artist"), platform_field=None, category_field=None)
     # Default legacy: prima della paginazione l'endpoint restituiva fino a 200.
     page, meta = _paginate(filtered, page_size=_MAX_PAGE_SIZE)
@@ -914,7 +914,9 @@ def internal_release_launch(release_id: str):
     if not _authorized():
         return _deny()
     claim_key = _idem_key("release_launch", release_id)
-    acquired, _state = _claim("release_launch", claim_key, ttl_seconds=1800)
+    # 10 minuti = timeout del workflow: oltre, la release è comunque finita e un
+    # retry (es. release parziale) deve poter ripartire.
+    acquired, _state = _claim("release_launch", claim_key, ttl_seconds=600)
     if not acquired:
         return _ok({"dispatched": True, "already": True, "id": release_id})
     try:
@@ -922,7 +924,7 @@ def internal_release_launch(release_id: str):
         if disp.status_code != 204:
             _release_claim("release_launch", claim_key)
             return _err(f"dispatch_failed:{disp.status_code}", 502)
-        _complete_claim("release_launch", claim_key, ttl_seconds=1800)
+        _complete_claim("release_launch", claim_key, ttl_seconds=600)
         return _ok({"dispatched": True, "id": release_id})
     except Exception as e:
         _release_claim("release_launch", claim_key)

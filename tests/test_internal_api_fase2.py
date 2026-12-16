@@ -104,6 +104,23 @@ class TestLegacyListDefaults(unittest.TestCase):
             data = self.client.get("/api/internal/releases", headers=AUTH).get_json()["data"]
         self.assertEqual(len(data["items"]), 60)
 
+    def test_releases_expose_release_status_and_platforms(self):
+        items = [{
+            "id": "r1",
+            "title": "Brano",
+            "status": "released",
+            "youtube_url": "https://youtu.be/x",
+            "release_status": "partial",
+            "release_platforms": {"youtube": {"state": "ok"}, "instagram": {"state": "error"}},
+            "release_updated_at": "2026-12-16T10:00:00Z",
+        }]
+        with patch.object(internal_api, "_load_json", return_value=items):
+            data = self.client.get("/api/internal/releases", headers=AUTH).get_json()["data"]
+        release = data["items"][0]
+        self.assertEqual(release["release_status"], "partial")
+        self.assertEqual(release["release_platforms"]["instagram"]["state"], "error")
+        self.assertEqual(release["release_updated_at"], "2026-12-16T10:00:00Z")
+
     def test_curators_default_returns_all(self):
         with patch.object(internal_api, "_load_json", return_value=self.many):
             data = self.client.get("/api/internal/curators", headers=AUTH).get_json()["data"]

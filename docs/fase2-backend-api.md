@@ -178,7 +178,26 @@ paginazione, così i bridge esistenti non perdono dati. **50** per le liste nuov
 o già paginabili (commenti, idee musicali). `limit` esplicito resta onorato fino
 a 200; per leggere oltre si usa `next_cursor`.
 
-## 6. Test
+## 6. Release F4: stato per piattaforma e idempotenza
+
+`POST /api/internal/releases/:id/launch` è protetto da un claim atomico per
+release (KV con fallback in-process, 10 minuti = timeout del workflow): un
+doppio lancio non crea due workflow e risponde `already: true`.
+
+Il launcher persiste in `history.json`:
+
+- `release_status`: `published` (tutte le piattaforme ok), `partial` (alcune
+  ok, alcune in errore) o `error` (nessuna riuscita);
+- `release_platforms`: esito per piattaforma (`youtube`, `youtube_short`,
+  `instagram`, `tiktok`, `threads`, `buffer`) con `state` (`ok`/`error`),
+  `detail` e `at`;
+- `release_updated_at`.
+
+`release_launched_at` viene scritto solo quando tutto è riuscito. Su una release
+`partial` il retry salta le piattaforme già `ok`, così non si ripubblicano.
+`GET /api/internal/releases` espone questi campi per la GUI.
+
+## 7. Test
 
 ```bash
 python3 -m pytest -q tests/test_internal_api_fase2.py \
