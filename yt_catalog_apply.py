@@ -295,9 +295,34 @@ def _build_clean_update_snippet(snippet: dict, new: dict, include_lang: bool = T
     return out
 
 
+def apply_delete(p: dict) -> list[str]:
+    """Elimina un video solo con proposta esplicitamente approvata e doppia conferma registrata."""
+    video_id = str(p.get("video_id") or "").strip()
+    if not video_id:
+        raise RuntimeError("Eliminazione senza video_id.")
+    if str(p.get("action") or "").strip().lower() != "delete":
+        raise RuntimeError(f"Eliminazione non ammessa: action={p.get('action')!r}.")
+    if str(p.get("status") or "").strip().lower() != "approved_delete":
+        raise RuntimeError(f"Eliminazione non approvata: status={p.get('status')!r}.")
+    if not p.get("delete_confirmed_at"):
+        raise RuntimeError("Eliminazione senza conferma doppia registrata.")
+    current = p.get("current") or {}
+    if str(current.get("privacy_status") or "public").lower() != "public":
+        raise RuntimeError("Eliminazione bloccata: video privato o non pubblico.")
+    if str(current.get("publish_at") or "").strip():
+        raise RuntimeError("Eliminazione bloccata: video programmato.")
+    yt = get_youtube_service(p["channel"])
+    if not yt:
+        raise RuntimeError(f"Credenziali YouTube mancanti per {p['channel']}.")
+    yt.videos().delete(id=video_id).execute()
+    return ["Eliminato"]
+
+
 def apply_single(p, mode):
     if p.get("kind") == "channel_meta":
         return apply_channel_meta(p)
+    if mode == "delete":
+        return apply_delete(p)
     yt = get_youtube_service(p["channel"])
     if not yt:
         raise RuntimeError(f"Credenziali YouTube mancanti per {p['channel']}.")
@@ -409,6 +434,12 @@ def main():
     elif APPLY_MODE == "batch_meta":
         targets = [p for p in proposals if p.get("batch_id") == TARGET_ID and p.get("status") == "approved_batch_meta"]
         effective_mode = "meta"
+    elif APPLY_MODE == "delete":
+        targets = [
+            p for p in proposals
+            if p.get("id") == TARGET_ID and p.get("status") == "approved_delete"
+        ]
+        effective_mode = "delete"
     else:
         targets = [p for p in proposals if p.get("id") == TARGET_ID]
         effective_mode = APPLY_MODE
@@ -439,11 +470,17 @@ def main():
                 "applied_parts": parts,
                 "prompt_version": p.get("prompt_version", 1),
                 "applied_at": datetime.now(timezone.utc).isoformat(),
+                "deleted": effective_mode == "delete",
                 "views_before": (p.get("current") or {}).get("views", 0),
                 "views_per_day_before": (p.get("current") or {}).get("views_per_day", 0.0),
                 "evaluated": is_channel_meta,
             })
-            if is_channel_meta:
+            if effective_mode == "delete":
+                results.append(
+                    f"🗑️ <code>{html.escape(str(p['video_id']))}</code> eliminato"
+                    f" ({html.escape(str((p.get('current') or {}).get('title') or '')[:80])})"
+                )
+            elif is_channel_meta:
                 results.append(f"✅ 🏛️ Canale <b>{html.escape(str(p['channel']))}</b> ({' + '.join(parts)})")
             else:
                 pin_txt = (p.get("proposed") or {}).get("pinned_comment", "").strip()
