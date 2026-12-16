@@ -171,12 +171,43 @@ paginazione, così i bridge esistenti non perdono dati. **50** per le liste nuov
 o già paginabili (commenti, idee musicali). `limit` esplicito resta onorato fino
 a 200; per leggere oltre si usa `next_cursor`.
 
-## 6. Test
+## 6. Azioni multiple e "Rigenera" bozza
+
+### Bulk (B-01)
+
+`POST /api/internal/social/proposals/bulk` e
+`POST /api/internal/youtube/proposals/:kind/bulk` eseguono un'azione su più
+proposte (max 20 id, duplicati ignorati):
+
+```json
+{ "action": "ignore", "ids": ["p1", "p2"], "confirm": true }
+```
+
+Azioni ammesse: `apply`, `ignore`, `reapprove`, `republish`. La conferma è
+obbligatoria. Ogni item riusa la funzione singola, quindi eredita la sua
+idempotenza (claim di dispatch compreso): un doppio bulk non invia due volte.
+La risposta elenca per ogni id `ok`, `already`, `status` ed `error`; un errore
+non ferma gli altri item. "Assegna" non è incluso: non esiste ancora un campo
+assegnatario nel contratto delle proposte.
+
+### Rigenera bozza (B-02)
+
+`POST /api/internal/comments/:id/regenerate` con `{ "confirm": true }` marca il
+commento con `regenerate_requested` e avvia il workflow del monitor commenti.
+Il monitor rigenera la bozza con lo stesso valutatore SMM, archivia la vecchia
+in `previous_drafts` (ultime 10) e azzera il flag. Se la valutazione non produce
+testo, la vecchia bozza resta e il motivo finisce in `regenerate_error`.
+La richiesta è idempotente: finché il flag è presente un secondo invio risponde
+`already: true` senza un nuovo dispatch. Massimo 5 rigenerazioni per run.
+
+## 7. Test
 
 ```bash
 python3 -m pytest -q tests/test_internal_api_fase2.py \
   tests/test_internal_api_retry_reapprove.py \
-  tests/test_internal_api_hardening.py
+  tests/test_internal_api_hardening.py \
+  tests/test_internal_api_bulk_regenerate.py \
+  tests/test_comments_monitor.py
 cd web && npx vitest run tests/unit/comments-routes.test.ts && npx tsc --noEmit
 ```
 

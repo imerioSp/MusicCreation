@@ -604,11 +604,71 @@ def _prune_pending_replies(pending: list) -> list:
     return list(reversed(kept_reversed))
 
 
+def _regenerate_requested_replies(pending: list, *, max_items: int = 5) -> int:
+    """Rigenera le bozze richieste dalla GUI (B-02).
+
+    Per ogni item con ``regenerate_requested`` richiama lo stesso valutatore SMM
+    del monitor. La vecchia bozza finisce in ``previous_drafts``; se la nuova
+    valutazione non produce testo, il motivo resta in ``regenerate_error``.
+    Ritorna quanti item sono stati processati.
+    """
+    processed = 0
+    for item in pending:
+        if not isinstance(item, dict) or not item.get("regenerate_requested"):
+            continue
+        if processed >= max_items:
+            break
+        processed += 1
+        item["regenerate_requested"] = False
+        original = str(item.get("original_comment") or "").strip()
+        if not original:
+            item["regenerate_error"] = "commento originale mancante"
+            continue
+        comment = {
+            "id": str(item.get("raw_comment_id") or item.get("id") or ""),
+            "raw_comment_id": str(item.get("raw_comment_id") or ""),
+            "platform": str(item.get("platform") or "youtube"),
+            "channel": str(item.get("channel") or ""),
+            "artist": str(item.get("artist") or ""),
+            "text": original,
+            "author": str(item.get("author") or "Utente"),
+            "video_id": str(item.get("video_id") or ""),
+            "post_id": str(item.get("post_id") or ""),
+            "url": str(item.get("url") or ""),
+        }
+        try:
+            decision = evaluate_comment_with_smm(comment)
+        except Exception as exc:
+            item["regenerate_error"] = f"valutazione fallita: {str(exc)[:180]}"
+            continue
+        old_text = str(item.get("reply_text") or "").strip()
+        if old_text:
+            history = item.get("previous_drafts") if isinstance(item.get("previous_drafts"), list) else []
+            history.append({
+                "reply_text": old_text,
+                "tone": item.get("tone"),
+                "at": datetime.now(timezone.utc).isoformat(),
+            })
+            item["previous_drafts"] = history[-10:]
+        if decision.should_reply and decision.reply_text.strip():
+            item["reply_text"] = decision.reply_text.strip()
+            item["category"] = decision.category
+            item["reason_it"] = decision.reason_it
+            item["tone"] = "auto"
+            item["regenerated_at"] = datetime.now(timezone.utc).isoformat()
+            item.pop("regenerate_error", None)
+        else:
+            item["regenerate_error"] = decision.reason_it or "nessuna bozza proposta"
+    return processed
+
+
 def main():
     seen_map = yac.load_json(SEEN_COMMENTS_FILE, {})
     seen_order = list(dict.fromkeys(seen_map.get("ids", [])))
     seen_ids = set(seen_order)
     pending = yac.load_json(PENDING_REPLIES_FILE, [])
+    if _regenerate_requested_replies(pending):
+        yac.save_json(PENDING_REPLIES_FILE, _prune_pending_replies(pending))
     for _p in pending:
         if isinstance(_p, dict) and _p.get("raw_comment_id"):
             _rcid = str(_p["raw_comment_id"])
