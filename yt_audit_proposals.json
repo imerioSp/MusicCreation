@@ -16643,5 +16643,178 @@
       ]
     },
     "saved_at": "2026-12-16T18:15:40.030719+00:00"
+  },
+  {
+    "id": "b1797444861_xVZdKt-IaUY",
+    "batch_id": "b1797444861",
+    "channel": "itphonk",
+    "video_id": "xVZdKt-IaUY",
+    "status": "pending",
+    "prompt_version": 16,
+    "created_at": "2026-12-16T18:17:31.867029+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1797444861_xVZdKt-IaUY.jpg",
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “phonk” in 11/15 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "xVZdKt-IaUY",
+      "title": "SALUTA ANTONIO 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+      "description": "Brazilian Phonk brutale a 136 BPM per gym workout, drift car edits e trend TikTok. Alza il volume e senti i subwoofer tremare.\n\n⏱️ Sezioni / Capitoli:\n0:00 Intro\n0:24 Chorus\n0:47 Verse 1\n1:11 Pre-Chorus\n1:34 Verse 2\n1:58 Bridge\n2:22 Outro\n\n🎤 Testo / Lyrics:\nSaluta Antonio! Fai ciao con la mano!\nTrema la cassa, ti ribalta il piano!\nSaluta Antonio! Fai ciao con la manina!\nBassi pesanti fino a domattina!\nCiao con la ma- ma- manina!\nSaluta, saluta!\nCiao con la ma- ma- manina!\nEntro nel club con la visuale scura,\nPhonk brasiliano che ti fa paura.\nTutti che guardano quando accelero,\nFumo sul drift, se passo azzero!\nNon c'è rispetto per chi fa il gradasso,\nSolo potenza pura dentro al basso!\n\n#phonk #brazilianphonk #italianphonk #salutaantonio #driftphonk\n\nLinks:\nhttps://youtube.com/shorts/qC12N5Rna_c",
+      "tags": [
+        "136 bpm phonk",
+        "bass boosted phonk",
+        "brazilian funk",
+        "brazilian phonk",
+        "drift phonk",
+        "f# minor phonk",
+        "gym phonk",
+        "italian meme funk",
+        "italian phonk",
+        "meme funk",
+        "phonk car edit",
+        "phonk italia",
+        "saluta antonio",
+        "saluta antonio phonk",
+        "viral phonk"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-11-29T15:00:38Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/xVZdKt-IaUY/maxresdefault.jpg",
+      "duration_s": 166,
+      "is_short": false,
+      "views": 17,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 0.99,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 5.5,
+      "avg_view_duration_s": 9.0,
+      "watch_minutes": 2.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "low_sample",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo già conforme ma tag sovraccarichi di 'phonk' e manca disclosure AI; correzione tag e aggiunta disclosure migliorano SEO e conformità.",
+      "new_title": "SALUTA ANTONIO 👋 Brazilian Phonk (Bass Boosted Car Edit)",
+      "new_description": "Brazilian Phonk brutale a 136 BPM per gym, drift car edits e trend TikTok. Alza il volume e senti i subwoofer tremare. https://youtube.com/shorts/qC12N5Rna_c\nContenuto generato con AI.\n#phonk #brazilianphonk #italianphonk #driftphonk #gymphonk",
+      "new_tags": [
+        "brazilian phonk",
+        "bass boosted",
+        "car edit",
+        "drift phonk",
+        "gym phonk",
+        "italian meme funk",
+        "italian phonk",
+        "meme funk",
+        "viral phonk",
+        "136 bpm",
+        "f# minor",
+        "saluta antonio",
+        "phonk italia",
+        "subwoofer",
+        "high energy"
+      ],
+      "new_hashtags": [
+        "phonk",
+        "brazilianphonk",
+        "italianphonk",
+        "driftphonk",
+        "gymphonk"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic subject in right third with sharp rim light, 35mm f/1.8 bokeh, dramatic cinematic rim lighting, dual-tone high-contrast neon/dark palette, left third dark and empty for mobile overlay, bottom-right corner clear, zero text.",
+      "thumbnail_title_text": "SALUTA ANTONIO",
+      "thumbnail_hook": "BASSI ASSURDI",
+      "thumbnail_badge": "ITPHONK",
+      "pinned_comment": "Quale parte ti fa tremare di più? 🎧"
+    },
+    "monetization": {
+      "risk": "limited_ads",
+      "findings": [
+        {
+          "rule_id": "ads_tobacco",
+          "category": "Tobacco-related content",
+          "title": "Tabacco o vaping",
+          "severity": "limited_ads",
+          "field": "description",
+          "match": "Fumo",
+          "advice": "Non promuovere tabacco o vaping.",
+          "remediation": "metadata",
+          "source": "https://support.google.com/youtube/answer/6162278",
+          "self_cert": "Tobacco-related content"
+        }
+      ],
+      "self_certification": {
+        "Tobacco-related content": "limited_ads"
+      },
+      "metadata_fixable": [
+        "description"
+      ],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-16T18:17:31.874662+00:00"
   }
 ]
