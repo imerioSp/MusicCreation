@@ -968,7 +968,7 @@ def build_proposal_html(p, is_photo: bool) -> str:
 
     lines = [
         f"{ch_badge} | <b>{html.escape(kind)}</b> | {seo_txt}",
-        f"🔗 {vid_url} • 👁 {cur.get('views', 0)} ({cur.get('views_per_day', 0)}/gg)",
+        f"🔗 {html.escape(vid_url)} • 👁 {html.escape(str(cur.get('views', 0)))} ({html.escape(str(cur.get('views_per_day', 0)))}/gg)",
         *compliance_lines,
         "",
         "<b>🔧 Modifiche proposte:</b>",
@@ -1520,10 +1520,90 @@ def _atomic_write_json(path: Path, payload: object) -> None:
 
 CATALOG_CACHE_FILE = Path("yt_audit_catalog_cache.json")
 CATALOG_CACHE_TTL_S = int(os.environ.get("YT_AUDIT_CATALOG_CACHE_TTL_S", "21600"))
+# Solo i campi del catalogo pubblico che servono all'hop: niente analytics privati
+# (retention, iscritti netti, watch time) e niente video privati/non elencati, perché
+# il file viene committato su un repo pubblico.
+CATALOG_CACHE_FIELDS = (
+    "channel",
+    "video_id",
+    "title",
+    "description",
+    "tags",
+    "category_id",
+    "default_language",
+    "default_audio_language",
+    "published_at",
+    "privacy_status",
+    "publish_at",
+    "contains_synthetic_media",
+    "paid_product_placement",
+    "made_for_kids",
+    "embeddable",
+    "thumbnail_url",
+    "duration_s",
+    "is_short",
+    "views",
+    "likes",
+    "comments",
+    "views_per_day",
+    "engagement_rate",
+)
+CATALOG_CACHE_STR_LIMITS = {
+    "channel": 40,
+    "video_id": 40,
+    "title": 200,
+    "description": 5000,
+    "thumbnail_url": 500,
+}
+CATALOG_CACHE_MAX_TAGS = 500
+CATALOG_CACHE_MAX_TAG_LEN = 100
+
+
+def _valid_catalog_cache_item(item: object) -> bool:
+    """Valida una voce della cache: dict, video_id stringa, campi noti con tipi e limiti."""
+    if not isinstance(item, dict):
+        return False
+    vid = item.get("video_id")
+    if not isinstance(vid, str) or not vid.strip():
+        return False
+    for key, limit in CATALOG_CACHE_STR_LIMITS.items():
+        val = item.get(key)
+        if val is None:
+            continue
+        if not isinstance(val, str) or len(val) > limit:
+            return False
+    for key in ("privacy_status", "default_language", "default_audio_language", "published_at", "publish_at", "category_id"):
+        val = item.get(key)
+        if val is not None and not isinstance(val, str):
+            return False
+    tags = item.get("tags")
+    if tags is not None:
+        if not isinstance(tags, list) or len(tags) > CATALOG_CACHE_MAX_TAGS:
+            return False
+        if any(not isinstance(t, str) or len(t) > CATALOG_CACHE_MAX_TAG_LEN for t in tags):
+            return False
+    for key in ("views", "likes", "comments", "duration_s"):
+        val = item.get(key)
+        if val is not None and not isinstance(val, int):
+            return False
+    for key in ("views_per_day", "engagement_rate"):
+        val = item.get(key)
+        if val is not None and not isinstance(val, (int, float)):
+            return False
+    for key in ("is_short", "contains_synthetic_media", "paid_product_placement", "made_for_kids", "embeddable"):
+        val = item.get(key)
+        if val is not None and not isinstance(val, bool):
+            return False
+    return True
+
+
+def _project_catalog_cache_item(item: dict) -> dict:
+    """Tiene solo le chiavi note: scarta campi iniettati o analytics non necessari all'hop."""
+    return {k: item[k] for k in CATALOG_CACHE_FIELDS if k in item}
 
 
 def _load_catalog_cache(hop: int) -> list:
-    """Catalogo del hop precedente, se fresco: evita di rileggere YouTube a ogni continuazione."""
+    """Catalogo del hop precedente, se fresco e valido: evita di rileggere YouTube a ogni continuazione."""
     if hop <= 0 or not CATALOG_CACHE_FILE.is_file():
         return []
     try:
@@ -1538,18 +1618,44 @@ def _load_catalog_cache(hop: int) -> list:
         age_s = None
     if not isinstance(videos, list) or not videos or age_s is None or age_s > CATALOG_CACHE_TTL_S:
         return []
+    valid: list = []
+    discarded = 0
+    for item in videos:
+        if _valid_catalog_cache_item(item):
+            valid.append(_project_catalog_cache_item(item))
+        else:
+            discarded += 1
+    if discarded:
+        print(f"[Hop] Cache catalogo: scartati {discarded} video non validi.")
+    if not valid:
+        return []
     print(
         f"[Hop] Catalogo riusato dalla cache del hop precedente "
-        f"({len(videos)} video, {age_s / 60:.0f} min fa): salto scansione e arricchimento."
+        f"({len(valid)} video, {age_s / 60:.0f} min fa): salto scansione e arricchimento."
     )
-    return videos
+    return valid
 
 
 def _save_catalog_cache(videos: list) -> None:
-    if not videos:
+    """Salva solo video pubblici e campi utili all'hop: il file finisce su un repo pubblico."""
+    total = len(videos or [])
+    safe = [
+        _project_catalog_cache_item(v)
+        for v in videos or []
+        if isinstance(v, dict)
+        and str(v.get("privacy_status") or "").lower() == "public"
+        and _valid_catalog_cache_item(v)
+    ]
+    if len(safe) != total:
+        print(
+            f"[Hop] Cache catalogo: {len(safe)}/{total} video salvati "
+            "(esclusi i non pubblici o le voci non valide; gli analytics non necessari all'hop vengono rimossi)."
+        )
+    if not safe:
+        print("[Hop] Cache catalogo non salvata: nessun video pubblico valido da riusare.")
         return
     try:
-        _atomic_write_json(CATALOG_CACHE_FILE, {"saved_at": time.time(), "videos": videos})
+        _atomic_write_json(CATALOG_CACHE_FILE, {"saved_at": time.time(), "videos": safe})
     except Exception as exc:
         print(f"[Hop] Impossibile salvare la cache del catalogo: {exc}")
 
@@ -1618,6 +1724,15 @@ def _audit_budget_reached(elapsed_s, saved, budget_s, max_props):
     return elapsed_s >= budget_s or saved >= max_props
 
 
+def _clamp_workers(raw) -> int:
+    """Numero di worker AI in [1, 8]: oltre non si guadagna e si rischia il rate limit."""
+    try:
+        n = int(raw)
+    except (TypeError, ValueError):
+        n = 3
+    return max(1, min(8, n))
+
+
 _TIMED_OUT_CALLS = 0
 
 
@@ -1667,27 +1782,41 @@ def _is_rate_limit_error(exc: Exception) -> bool:
 
 def _call_with_rate_limit_retry(fn, *, deadline_mono: float, attempts: int = 3, base_delay_s: float = 5.0):
     """Riprova solo sugli errori di rate limit, con backoff e senza sforare il budget globale."""
+    last_exc = None
     for attempt in range(1, attempts + 1):
+        # Ricontrolla la deadline prima di ogni tentativo: dopo uno sleep non si parte più fuori budget.
+        if deadline_mono - time.monotonic() <= 0:
+            raise TimeoutError("Budget tempo esaurito prima del tentativo AI") from last_exc
         try:
             return fn()
         except Exception as exc:
+            last_exc = exc
             remaining = deadline_mono - time.monotonic()
             if attempt >= attempts or remaining <= 0 or not _is_rate_limit_error(exc):
                 raise
             delay = min(base_delay_s * (2 ** (attempt - 1)), remaining)
             print(f"[AI Retry] Rate limit (tentativo {attempt}/{attempts}), riprovo tra {delay:.0f}s: {exc}")
             time.sleep(delay)
+    if last_exc is not None:
+        raise last_exc
 
+
+
+_PUSH_STATE = {"disabled": False}
 
 
 def _git_push_incremental(files: list[str], commit_message: str) -> bool:
     """
     Se YT_AUDIT_PUSH_EACH_PROPOSAL=1 (e non siamo in TESTING=1), committa e pusha subito
     i file indicati su origin/main così il bot Telegram riconosce la proposta nell'istante in cui arriva.
+    Dopo il primo fallimento si disattiva per il resto del run: lo stato locale resta
+    e lo salva la push finale, senza sprecare minuti su ogni proposta.
     """
     if os.environ.get("TESTING", "").strip() == "1":
         return False
     if os.environ.get("YT_AUDIT_PUSH_EACH_PROPOSAL", "").strip() != "1":
+        return False
+    if _PUSH_STATE["disabled"]:
         return False
 
     existing = [str(f) for f in files if f and Path(f).is_file()]
@@ -1711,6 +1840,7 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
         c_res = _run(["git", "commit", "-m", commit_message])
         if c_res.returncode != 0:
             print(f"[Incremental Push] git commit fallito: {c_res.stderr.strip()[:200]}")
+            _PUSH_STATE["disabled"] = True
             return False
 
         # Best effort: timeout corti e pochi tentativi, un push lento non deve mangiare il budget
@@ -1727,9 +1857,12 @@ def _git_push_incremental(files: list[str], commit_message: str) -> bool:
             time.sleep(1)
 
         print(f"[Incremental Push] Push fallito dopo 2 tentativi (non bloccante) per: {commit_message}")
+        _PUSH_STATE["disabled"] = True
+        print("[Incremental Push] Disattivata per il resto del run: lo stato locale resta per la push finale.")
         return False
     except Exception as exc:
         print(f"[Incremental Push] Errore: {exc}")
+        _PUSH_STATE["disabled"] = True
         return False
 
 
@@ -1738,6 +1871,7 @@ def main():
     _hop = workflow_handoff.get_continuation_hop()
     _max_hops = workflow_handoff.get_max_continuation_hops(default=4)
     _cached_catalog = _load_catalog_cache(_hop)
+    _PUSH_STATE["disabled"] = False
     _audit_state = {"saved": 0}
     proposals = load_json(PROPOSALS_FILE, [])
     history = load_json(HISTORY_FILE, [])
@@ -1859,7 +1993,7 @@ def main():
     _paused_phase = ""
 
     # Generazione AI in parallelo (attesa di rete), un solo scrittore per stato, push e Telegram.
-    _workers = max(1, int(os.environ.get("YT_AUDIT_WORKERS", "3") or 3))
+    _workers = _clamp_workers(os.environ.get("YT_AUDIT_WORKERS", "3"))
     _deadline_mono = _audit_start_mono + _audit_budget_s
     _retry_base_delay_s = float(os.environ.get("YT_AUDIT_RETRY_BASE_DELAY_S", "5") or 5)
 
@@ -1901,7 +2035,8 @@ def main():
     _queue = list(selected_items)
     _next_idx = 0
     _futures: dict = {}
-    with ThreadPoolExecutor(max_workers=_workers, thread_name_prefix="yt-audit") as _pool:
+    _pool = ThreadPoolExecutor(max_workers=_workers, thread_name_prefix="yt-audit")
+    try:
         def _submit_next():
             nonlocal _next_idx
             while (
@@ -2013,6 +2148,10 @@ def main():
                 _futures.clear()
                 break
             _submit_next()
+    finally:
+        # Non aspettare future non cancellabili: stato e riepilogo si salvano subito,
+        # i worker in corso finiscono al massimo col loro timeout.
+        _pool.shutdown(wait=False, cancel_futures=True)
 
     if not _is_full_mode and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 90):
         _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
