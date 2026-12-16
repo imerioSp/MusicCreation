@@ -62,7 +62,25 @@ from youtube.audit_text import (
     _has_unwanted_parenthetical_cues,
     sanitize_rules,
 )
+from youtube.monetization_policy import (
+    RISK_INFO,
+    RISK_OK,
+    analyze_video_monetization,
+    build_monetization_prompt_block,
+)
 from youtube.text import format_channel_keywords as _format_channel_keywords, strip_parenthetical_cues
+from youtube.compliance_policy import (
+    METADATA_DESCRIPTION_LIMIT,
+    METADATA_TAGS_LIMIT,
+    METADATA_TITLE_LIMIT,
+    UNTRUSTED_METADATA_INSTRUCTION,
+    Violation,
+    analyze_video_compliance,
+    compliance_priority,
+    select_action,
+    summarize_violations,
+    wrap_untrusted_metadata,
+)
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "").strip()
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
@@ -426,10 +444,10 @@ OTTIMIZZAZIONI PERDENTI:
 {json.dumps(losses, ensure_ascii=False, separators=(",", ":"))}
 
 PROPOSTE APPROVATE:
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'mode': p['status']} for p in approved], ensure_ascii=False, separators=(',', ':'))}
+{json.dumps([{'ch': p['channel'], 'title': (p.get('proposed') or {}).get('new_title', ''), 'mode': p.get('status')} for p in approved], ensure_ascii=False, separators=(',', ':'))}
 
 PROPOSTE SCARTATE (evita questo stile):
-{json.dumps([{'ch': p['channel'], 'title': p['proposed']['new_title'], 'why': p['proposed']['rationale']} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
+{json.dumps([{'ch': p['channel'], 'title': (p.get('proposed') or {}).get('new_title', ''), 'why': (p.get('proposed') or {}).get('rationale', '')} for p in rejected], ensure_ascii=False, separators=(',', ':'))}
 
 Aggiorna le linee guida mantenendole concrete, brevi (<160 caratteri) e orientate al CTR e alla ricerca organica.
 """
@@ -576,9 +594,28 @@ def _get_static_video_audit_system_prompt() -> str:
     )
 
 
-def generate_proposal_for_video(v, prompts_cfg):
+def _format_violations_constraints(violations: list[Violation] | None) -> str:
+    """Blocco di vincoli per l'AI: rende il video conforme senza cambiarne il senso."""
+    if not violations:
+        return ""
+    lines = [
+        "MODALITA COMPLIANCE: lo scopo di questa proposta e rendere il video conforme alle regole YouTube.",
+        "Correggi esclusivamente le violazioni elencate qui sotto; non proporre ottimizzazioni SEO/CTR non necessarie e mantieni invariato cio che e gia conforme.",
+        "VIOLAZIONI DI CONFORMITA YOUTUBE RILEVATE (correggile nei metadati proposti, senza cambiare il senso del video):",
+    ]
+    for vio in violations[:10]:
+        lines.append(
+            f"- [{vio.severity}] {vio.rule_id} ({vio.field}): {vio.evidence[:130]} -> {vio.advice[:110]}"
+        )
+    lines.append("Non proporre l'eliminazione: la decisione spetta all'utente su Telegram.")
+    return "\n".join(lines)
+
+
+def generate_proposal_for_video(v, prompts_cfg, monetization=None, violations: list[Violation] | None = None):
     ch_rules = prompts_cfg["guidelines"].get(v["channel"], [])
     thumb_rules = prompts_cfg["guidelines"].get("thumbnails", [])
+    raw_tags = v.get("tags") or []
+    tags_text = ", ".join(str(t) for t in raw_tags) if isinstance(raw_tags, (list, tuple)) else str(raw_tags)
 
     prompt = prompt_registry.render_user_prompt(
         "yt_catalog_audit.channel_meta",
@@ -587,9 +624,10 @@ def generate_proposal_for_video(v, prompts_cfg):
             "v1": '' if v['is_short'] else 'LINEE GUIDA COPERTINE: ' + json.dumps(thumb_rules, ensure_ascii=False, separators=(',', ':')),
             "v2": v['channel'],
             "v3": 'YouTube Short (NON proporre nuova copertina: suggest_new_thumbnail=false, mantieni #Shorts)' if v['is_short'] else 'Video 16:9 standard',
-            "v4": v['title'],
-            "v5": v['description'][:1000],
-            "v6": v['tags'],
+            # Metadati del video = dati non fidati: sanitizzati, troncati e delimitati prima del prompt.
+            "v4": wrap_untrusted_metadata("TITOLO_VIDEO", v['title'], METADATA_TITLE_LIMIT),
+            "v5": wrap_untrusted_metadata("DESCRIZIONE_VIDEO", v['description'], METADATA_DESCRIPTION_LIMIT),
+            "v6": wrap_untrusted_metadata("TAG_VIDEO", tags_text, METADATA_TAGS_LIMIT),
             "v7": v['category_id'],
             "v8": v['default_language'],
             "v9": v['default_audio_language'],
@@ -603,9 +641,18 @@ def generate_proposal_for_video(v, prompts_cfg):
         },
     )
 
-    fewshot_seo = build_fewshot_block(channel_key=v["channel"])
+    # In full mode (violazioni presenti) gli esempi SEO spingerebbero fuori dalla sola compliance.
+    fewshot_seo = "" if violations else build_fewshot_block(channel_key=v["channel"])
     if fewshot_seo:
         prompt = f"{prompt}\n\n{fewshot_seo}"
+    if monetization is not None:
+        monetization_block = build_monetization_prompt_block(monetization)
+        if monetization_block:
+            prompt = f"{prompt}\n\n{monetization_block}"
+    constraints = _format_violations_constraints(violations)
+    if constraints:
+        prompt = f"{prompt}\n\n{constraints}"
+    prompt = f"{prompt}\n\n{UNTRUSTED_METADATA_INSTRUCTION}"
     sys_vid = _get_static_video_audit_system_prompt()
 
     def _run_prop():
@@ -895,15 +942,50 @@ def build_proposal_html(p, is_photo: bool) -> str:
     elif drive_ctx.get("folder_name"):
         changes.append(f"• <b>Drive:</b> 📂 {html.escape(clip_text(drive_ctx['folder_name'], 38))}")
 
+    compliance_lines: list[str] = []
+    _viols = p.get("violations") or []
+    _action = str(p.get("action") or "").strip().lower()
+    if _viols:
+        _sev = summarize_violations(_viols)
+        compliance_lines = [
+            "",
+            f"⚠️ <b>Conformità:</b> P0 {_sev.get('P0', 0)} · P1 {_sev.get('P1', 0)} · P2 {_sev.get('P2', 0)}",
+        ]
+        for _vio in _viols[:6]:
+            compliance_lines.append(
+                f"• <b>{html.escape(str(_vio.get('severity') or ''))}</b> "
+                f"<code>{html.escape(str(_vio.get('rule_id') or ''))}</code> "
+                f"({html.escape(str(_vio.get('field') or ''))}): "
+                f"{html.escape(clip_text(str(_vio.get('evidence') or ''), 110))}"
+            )
+        if len(_viols) > 6:
+            compliance_lines.append(f"<i>… e altre {len(_viols) - 6} violazioni minori.</i>")
+        if _action == "delete":
+            compliance_lines.append("🗑️ <b>Azione proposta: eliminazione</b> (serve doppia conferma).")
+        elif _action == "none":
+            compliance_lines.append("ℹ️ Nessuna fix automatica sicura: serve revisione manuale.")
+
     lines = [
         f"{ch_badge} | <b>{html.escape(kind)}</b> | {seo_txt}",
         f"🔗 {vid_url} • 👁 {cur.get('views', 0)} ({cur.get('views_per_day', 0)}/gg)",
+        *compliance_lines,
         "",
         "<b>🔧 Modifiche proposte:</b>",
         *changes,
         "",
         f"💡 <b>Perché:</b> {html.escape(clip_text(new.get('rationale', ''), rat_lim))}",
     ]
+
+    mon = p.get("monetization") or {}
+    if mon.get("risk") not in (None, RISK_OK, RISK_INFO):
+        mon_icon = "⛔" if mon.get("risk") == "no_ads" else "⚠️"
+        top_cats = "; ".join(
+            str(f.get("category") or "") for f in (mon.get("findings") or [])[:3] if f.get("category")
+        )
+        lines.append(
+            f"{mon_icon} <b>Monetizzazione:</b> {html.escape(str(mon.get('risk')))}"
+            + (f" • {html.escape(clip_text(top_cats, 160))}" if top_cats else "")
+        )
 
     if not is_photo:
         if cur.get("diagnostic_flags"):
@@ -922,10 +1004,8 @@ def build_proposal_html(p, is_photo: bool) -> str:
     return _join_within_limit(lines, 1000 if is_photo else 3850)
 
 
-def send_proposal_card(p):
-    has_photo = bool(p.get("preview_thumb_path") and os.path.exists(p["preview_thumb_path"]))
-    text = build_proposal_html(p, is_photo=has_photo)
-
+def build_proposal_buttons(p: dict, has_photo: bool) -> list[list[dict]]:
+    """Tastiera inline standard della card; riga extra di eliminazione per le proposte delete."""
     buttons = [
         [
             {"text": "✅ Approva tutto", "callback_data": f"ytaudit_all:{p['id']}"},
@@ -938,7 +1018,16 @@ def send_proposal_card(p):
     second_row.append({"text": "⏭️ Ignora", "callback_data": f"ytaudit_ignore:{p['id']}"})
     second_row.append({"text": "❌ Rifiuta", "callback_data": f"ytaudit_reject:{p['id']}"})
     buttons.append(second_row)
-    markup = {"inline_keyboard": buttons}
+    if str(p.get("action") or "").strip().lower() == "delete":
+        buttons.append([{"text": "🗑️ Elimina (doppia conferma)", "callback_data": f"ytaudit_delete:{p['id']}"}])
+    return buttons
+
+
+def send_proposal_card(p):
+    has_photo = bool(p.get("preview_thumb_path") and os.path.exists(p["preview_thumb_path"]))
+    text = build_proposal_html(p, is_photo=has_photo)
+
+    markup = {"inline_keyboard": build_proposal_buttons(p, has_photo)}
 
     if has_photo:
         with open(p["preview_thumb_path"], "rb") as f:
@@ -963,6 +1052,98 @@ def send_proposal_card(p):
                 "disable_web_page_preview": True,
             },
         )
+
+
+def build_compliance_record(v, prop_dict, violations, action, *, pid, batch_id, thumb_path, prompts_cfg):
+    """Record di proposta per l'audit full: schema esteso con ``action`` e ``violations``."""
+    return {
+        "id": pid,
+        "batch_id": batch_id,
+        "channel": v["channel"],
+        "video_id": v["video_id"],
+        "status": "pending",
+        "prompt_version": prompts_cfg.get("version", 1),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "preview_thumb_path": thumb_path,
+        "audit_mode": "full",
+        "action": action,
+        "violations": [x.to_dict() for x in violations],
+        "current": v,
+        "proposed": prop_dict,
+    }
+
+
+def build_compliance_queue(full_catalog, recent_ids, pending_ids, *, max_total=None, max_per_channel=None):
+    """Valuta le regole su TUTTO il catalogo e seleziona i video con violazioni, fair per canale."""
+    max_total = MAX_TOTAL_PROPOSALS if max_total is None else max_total
+    max_per_channel = MAX_PROPOSALS_PER_CHANNEL if max_per_channel is None else max_per_channel
+    stats = {
+        "checked": 0,
+        "compliant": 0,
+        "violating": 0,
+        "by_severity": {"P0": 0, "P1": 0, "P2": 0},
+        "skipped_cooldown": 0,
+        "selected": 0,
+    }
+    per_channel: dict[str, list[dict]] = {"itphonk": [], "spim": []}
+    for v in full_catalog or []:
+        stats["checked"] += 1
+        vid = str(v.get("video_id") or "")
+        if vid in recent_ids or vid in pending_ids:
+            stats["skipped_cooldown"] += 1
+            continue
+        violations = analyze_video_compliance(v)
+        if not violations:
+            stats["compliant"] += 1
+            continue
+        stats["violating"] += 1
+        for sev, n in summarize_violations(violations).items():
+            stats["by_severity"][sev] = stats["by_severity"].get(sev, 0) + n
+        action = select_action(v, violations)
+        per_channel.setdefault(str(v.get("channel") or ""), []).append({
+            "channel": v["channel"],
+            "video": v,
+            "violations": violations,
+            "action": action,
+            "score": compliance_priority(violations) + min(opportunity_score(v), 99),
+        })
+
+    for queue in per_channel.values():
+        queue.sort(key=lambda it: it["score"], reverse=True)
+        del queue[max_per_channel:]
+
+    selected: list[dict] = []
+    max_depth = max((len(q) for q in per_channel.values()), default=0)
+    for idx in range(max_depth):
+        for ch in ("itphonk", "spim"):
+            if idx < len(per_channel.get(ch, [])):
+                selected.append(per_channel[ch][idx])
+                if len(selected) >= max_total:
+                    stats["selected"] = len(selected)
+                    return selected, stats
+    stats["selected"] = len(selected)
+    return selected, stats
+
+
+def build_compliance_summary_html(stats: dict, *, paused: bool = False) -> str:
+    """Riepilogo Telegram di fine sweep di conformità."""
+    sev = stats.get("by_severity") or {}
+    lines = [
+        "🔎 <b>Audit conformità YouTube completato</b>",
+        f"• Video controllati: <b>{stats.get('checked', 0)}</b>",
+        f"• Conformi: <b>{stats.get('compliant', 0)}</b>",
+        (
+            f"• Con violazioni: <b>{stats.get('violating', 0)}</b> "
+            f"(P0 <b>{sev.get('P0', 0)}</b> · P1 <b>{sev.get('P1', 0)}</b> · P2 <b>{sev.get('P2', 0)}</b>)"
+        ),
+        f"• Proposte create: <b>{stats.get('proposals', 0)}</b>",
+        f"• Saltati per cooldown: {stats.get('skipped_cooldown', 0)}",
+    ]
+    if stats.get("skipped_budget"):
+        lines.append(f"• Non processati (budget, limite o errore): {stats['skipped_budget']}")
+    if paused:
+        lines.append("⏳ Budget tempo esaurito: continuazione automatica nel prossimo run.")
+    return "\n".join(lines)
 
 
 CHANNEL_COOLDOWN_DAYS = int(os.environ.get("CHANNEL_AUDIT_COOLDOWN_DAYS", "30"))
@@ -1543,28 +1724,40 @@ def main():
     batch_id = f"b{int(time.time())}"
     created = []
 
-    per_channel_queues = {}
-    for ch in ("itphonk", "spim"):
-        ch_cands = [
-            v for v in full_catalog
-            if v["channel"] == ch
-            and v["video_id"] not in recent_ids
-            and v["video_id"] not in pending_ids
-            and opportunity_score(v) > 0
-        ]
-        ch_cands.sort(key=lambda x: (1 if str(x.get("privacy_status") or "").lower() == "private" else 0, opportunity_score(x)), reverse=True)
-        per_channel_queues[ch] = ch_cands[:MAX_PROPOSALS_PER_CHANNEL]
+    _audit_mode = os.environ.get("YT_AUDIT_MODE", "seo").strip().lower()
+    _is_full_mode = _audit_mode == "full"
+    _compliance_stats: dict = {}
 
-    selected_videos = []
-    max_depth = max((len(q) for q in per_channel_queues.values()), default=0)
-    for idx in range(max_depth):
+    if _is_full_mode:
+        selected_items, _compliance_stats = build_compliance_queue(full_catalog, recent_ids, pending_ids)
+        print(
+            f"[Compliance Sweep] controllati {_compliance_stats['checked']}, "
+            f"conformi {_compliance_stats['compliant']}, con violazioni {_compliance_stats['violating']}, "
+            f"selezionati {_compliance_stats['selected']}."
+        )
+    else:
+        per_channel_queues = {}
         for ch in ("itphonk", "spim"):
-            if idx < len(per_channel_queues[ch]):
-                selected_videos.append((ch, per_channel_queues[ch][idx]))
-                if len(selected_videos) >= MAX_TOTAL_PROPOSALS:
-                    break
-        if len(selected_videos) >= MAX_TOTAL_PROPOSALS:
-            break
+            ch_cands = [
+                v for v in full_catalog
+                if v["channel"] == ch
+                and v["video_id"] not in recent_ids
+                and v["video_id"] not in pending_ids
+                and opportunity_score(v) > 0
+            ]
+            ch_cands.sort(key=lambda x: (1 if str(x.get("privacy_status") or "").lower() == "private" else 0, opportunity_score(x)), reverse=True)
+            per_channel_queues[ch] = ch_cands[:MAX_PROPOSALS_PER_CHANNEL]
+
+        selected_items = []
+        max_depth = max((len(q) for q in per_channel_queues.values()), default=0)
+        for idx in range(max_depth):
+            for ch in ("itphonk", "spim"):
+                if idx < len(per_channel_queues[ch]):
+                    selected_items.append({"channel": ch, "video": per_channel_queues[ch][idx], "violations": None, "action": ""})
+                    if len(selected_items) >= MAX_TOTAL_PROPOSALS:
+                        break
+            if len(selected_items) >= MAX_TOTAL_PROPOSALS:
+                break
 
     channel_sched_state = {}
     for ch_k in ("itphonk", "spim"):
@@ -1584,7 +1777,12 @@ def main():
     _paused_for_time = False
     _paused_phase = ""
 
-    for ch, v in selected_videos:
+    for _item in selected_items:
+        ch = _item["channel"]
+        v = _item["video"]
+        _item_violations = _item.get("violations")
+        _item_action = str(_item.get("action") or "")
+
         _audit_elapsed_s = time.monotonic() - _audit_start_mono
         if _audit_budget_reached(_audit_elapsed_s, _audit_state["saved"], _audit_budget_s, _audit_max_props):
             print(f"[Audit Budget] Limite raggiunto ({_audit_state['saved']}/{_audit_max_props} proposte, {_audit_elapsed_s:.0f}s/{_audit_budget_s:.0f}s): chiusura pulita.")
@@ -1594,10 +1792,23 @@ def main():
             break
         try:
             _t_vid = time.monotonic()
-            prop = _call_with_timeout(generate_proposal_for_video, _per_video_timeout_s, v, prompts_cfg)
+            monetization = analyze_video_monetization(v)
+            if monetization.risk not in (RISK_OK, RISK_INFO):
+                print(
+                    f"[Monetization] {v.get('video_id')}: rischio {monetization.risk} "
+                    f"({len(monetization.findings)} segnali, {monetization.checked_rules} regole verificate)."
+                )
+            prop = _call_with_timeout(
+                generate_proposal_for_video,
+                _per_video_timeout_s,
+                v,
+                prompts_cfg,
+                monetization,
+                violations=_item_violations,
+            )
             pid = f"{batch_id}_{v['video_id']}"
             thumb_path = None
-            if prop.suggest_new_thumbnail and prop.thumbnail_prompt and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 60):
+            if _item_action in ("", "meta", "thumb") and prop.suggest_new_thumbnail and prop.thumbnail_prompt and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 60):
                 thumb_path = _call_with_timeout(
                     generate_preview_thumbnail,
                     min(90.0, _per_video_timeout_s),
@@ -1622,18 +1833,31 @@ def main():
                     prop_dict["publish_at"] = pub_utc
                     prop_dict["publish_label"] = pub_lbl
 
-            record = {
-                "id": pid,
-                "batch_id": batch_id,
-                "channel": ch,
-                "video_id": v["video_id"],
-                "status": "pending",
-                "prompt_version": prompts_cfg.get("version", 1),
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "preview_thumb_path": thumb_path,
-                "current": v,
-                "proposed": prop_dict,
-            }
+            if _is_full_mode:
+                record = build_compliance_record(
+                    v,
+                    prop_dict,
+                    _item_violations or [],
+                    _item_action,
+                    pid=pid,
+                    batch_id=batch_id,
+                    thumb_path=thumb_path,
+                    prompts_cfg=prompts_cfg,
+                )
+            else:
+                record = {
+                    "id": pid,
+                    "batch_id": batch_id,
+                    "channel": ch,
+                    "video_id": v["video_id"],
+                    "status": "pending",
+                    "prompt_version": prompts_cfg.get("version", 1),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "preview_thumb_path": thumb_path,
+                    "current": v,
+                    "proposed": prop_dict,
+                }
+            record["monetization"] = monetization.to_dict()
             proposals.append(record)
             created.append(record)
             save_proposal_incremental(record, proposals_file=PROPOSALS_FILE)
@@ -1650,15 +1874,30 @@ def main():
         except Exception as e:
             print(f"[!] Errore proposta per {v['video_id']}: {e}")
 
-    if (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 90):
+    if not _is_full_mode and (time.monotonic() - _audit_start_mono) < (_audit_budget_s - 90):
         _run_channel_meta_audit(full_catalog, proposals, prompts_cfg, batch_id, created, yt_services=yt_services)
-    else:
+    elif not _is_full_mode:
         print("[Audit Budget] Budget residuo ridotto: salto _run_channel_meta_audit per chiudere in sicurezza.")
         if not _paused_for_time and _audit_state["saved"] < _audit_max_props:
             _paused_for_time = True
             _paused_phase = "channel_meta_audit"
 
-    if created:
+    if _is_full_mode:
+        _compliance_stats = dict(_compliance_stats)
+        _compliance_stats["proposals"] = _audit_state["saved"]
+        _compliance_stats["skipped_budget"] = max(
+            0, int(_compliance_stats.get("violating", 0)) - int(_compliance_stats["proposals"])
+        )
+        tg_post(
+            "sendMessage",
+            payload={
+                "chat_id": TELEGRAM_CHAT_ID,
+                "text": build_compliance_summary_html(_compliance_stats, paused=_paused_for_time),
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
+        )
+    elif created:
         tg_post(
             "sendMessage",
             payload={

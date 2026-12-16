@@ -8,6 +8,12 @@ describe('humanError', () => {
     expect(detail).toBe('invalid_tone:sarcastico')
   })
 
+  it('distingue un errore di configurazione da una sessione scaduta', () => {
+    const { message } = humanError('config_error:INTERNAL_API_SECRET')
+    expect(message).toContain('Configurazione mancante')
+    expect(message).not.toContain('Sessione scaduta')
+  })
+
   it('traduce gli errori noti e lascia un messaggio generico per gli altri', () => {
     expect(humanError('upstream_timeout').message).toContain('troppo tempo')
     expect(humanError('qualcosa_di_nuovo').message).toBe('Azione non riuscita. Riprova.')

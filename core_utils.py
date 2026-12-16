@@ -44,6 +44,7 @@ YT_QUOTA_COSTS = {
     "playlists.insert": 50,
     "playlistItems.insert": 50,
     "commentThreads.insert": 50,
+    "videos.delete": 50,
 }
 
 
@@ -240,6 +241,8 @@ class YouTubeQuotaGuard:
             return YT_QUOTA_COSTS["channels.update"] + 2
 
         cost = 0
+        if mode == "delete":
+            cost += YT_QUOTA_COSTS["videos.delete"]
         if mode in ("all", "meta"):
             cost += YT_QUOTA_COSTS["videos.list"] + YT_QUOTA_COSTS["videos.update"]
             missing_srt = ((proposal.get("drive_context") or {}).get("missing_srt")) or []
