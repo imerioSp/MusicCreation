@@ -1898,5 +1898,22 @@
     "views_before": 148,
     "views_per_day_before": 7.4,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1797463341_yl8oqBWcNzU",
+    "kind": "video",
+    "channel": "itphonk",
+    "video_id": "yl8oqBWcNzU",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config",
+      "Copertina"
+    ],
+    "prompt_version": 17,
+    "applied_at": "2026-12-17T05:38:07.082649+00:00",
+    "deleted": false,
+    "views_before": 46,
+    "views_per_day_before": 2.84,
+    "evaluated": false
   }
 ]
