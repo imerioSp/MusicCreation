@@ -40,6 +40,7 @@ from yt_audit_common import (
     save_json,
     tg_post_safe,
 )
+from yt_audit.description import strip_new_urls
 from ai.fewshot import build_fewshot_block
 from ai.retry import call_with_retry as _shared_call_with_retry
 from youtube.audit_scoring import (
@@ -622,7 +623,8 @@ def _format_violations_constraints(violations: list[Violation] | None) -> str:
     ]
     for vio in violations[:10]:
         lines.append(
-            f"- [{vio.severity}] {vio.rule_id} ({vio.field}): {vio.evidence[:130]} -> {vio.advice[:110]}"
+            f"- [{vio.severity}] {vio.rule_id} ({vio.field}): "
+            f"{wrap_untrusted_metadata('EVIDENZA', vio.evidence, 130)} -> {vio.advice[:110]}"
         )
     lines.append("Non proporre l'eliminazione: la decisione spetta all'utente su Telegram.")
     return "\n".join(lines)
@@ -686,6 +688,10 @@ def _enforce_compliance_only(prop: VideoOptimizationProposal, v: dict, violation
     if "description" not in fields:
         prop.new_description = str(v.get("description") or "")
         prop.new_hashtags = []
+    else:
+        # In conformità l'AI non può introdurre link nuovi: restano solo quelli
+        # già presenti nella descrizione attuale.
+        prop.new_description = strip_new_urls(prop.new_description, v.get("description", ""))
     if "tags" not in fields:
         raw_tags = v.get("tags") or []
         prop.new_tags = [str(t) for t in raw_tags] if isinstance(raw_tags, (list, tuple)) else [str(raw_tags)]
