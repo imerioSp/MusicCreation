@@ -31,6 +31,26 @@ URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 _URL_TERMINATORS = frozenset(" \t\r\n<>\"')]}.,;:!?")
 
 
+def _trim_url(url: str) -> str:
+    """Toglie la punteggiatura finale che il regex può aver catturato insieme all'URL."""
+    return str(url or "").rstrip("".join(_URL_TERMINATORS))
+
+
+def strip_new_urls(text, original_description="") -> str:
+    """Rimuove i link che non erano già nella descrizione originale.
+
+    In modalità conformità l'AI non deve introdurre URL nuovi: i link già
+    presenti restano, quelli inventati vengono tolti. Il confronto ignora la
+    punteggiatura finale, così un link originale seguito da una virgola resta.
+    """
+    allowed = {_trim_url(u) for u in URL_RE.findall(str(original_description or ""))}
+    return URL_RE.sub(
+        lambda m: m.group(0) if _trim_url(m.group(0)) in allowed else "",
+        str(text or ""),
+    )
+
+
+
 def _url_present(body: str, url: str) -> bool:
     """True se ``url`` compare in ``body`` come link completo, non come prefisso di un URL piu lungo."""
     start = 0
