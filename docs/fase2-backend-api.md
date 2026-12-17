@@ -116,6 +116,23 @@ La nota (max 500 caratteri) finisce in `reapproved_note` e nel campo `detail`
 dell'evento `reapprove` di `audit_log`; i bridge GUI social/YouTube la validano e
 la inoltrano al backend.
 
+### Ripubblica (B-04)
+
+`POST /api/internal/social/proposals/:id/republish` e
+`POST /api/internal/youtube/proposals/:kind/:id/republish` duplicano una
+proposta già pubblicata (`applied`/`sent`) in una nuova proposta `pending`.
+Non è un rimando: l'originale resta pubblicata e in sola lettura.
+
+```json
+{ "confirm": true }
+```
+
+La conferma esplicita è obbligatoria (`confirmation_required` senza).
+L'idempotenza è garantita dal legame `republished_to` sull'originale: un secondo
+invio restituisce lo stesso duplicato con `already: true`, senza crearne un
+altro. Il duplicato non eredita esiti, tentativi né audit log, e ha un
+`dedup_key` distinto.
+
 ## 3. "Approva e invia": verità dell'etichetta
 
 L'approvazione di una mail cambia solo lo stato: l'invio vero lo fa il job
