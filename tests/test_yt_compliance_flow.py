@@ -295,6 +295,7 @@ class TestComplianceProposal(unittest.TestCase):
         with patch.dict(os.environ, {"YT_AUDIT_MODE": "full", "YT_AUDIT_WORKERS": "1"}, clear=False), \
              patch.object(yca, "AUDIT_BUDGET_SECONDS", 0.01), \
              patch.object(yca, "load_json", side_effect=_load_json), \
+             patch.object(yca, "cleanup_proposals_and_previews", return_value={}), \
              patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
              patch.object(yca, "fetch_full_catalog", side_effect=_catalog_for), \
              patch.object(yca.ytac, "enrich_catalog_with_analytics", return_value=(0, {})), \
