@@ -45,6 +45,20 @@ class TestStripNewUrls(unittest.TestCase):
         out = strip_new_urls("Vedi www.evil.example/x fine", "")
         self.assertNotIn("evil.example", out)
 
+    def test_detects_bare_domain_without_www(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Vedi evil.example/x fine", "")
+        self.assertNotIn("evil.example", out)
+
+    def test_keeps_bare_domain_present_in_original(self):
+        from yt_audit.description import strip_new_urls
+
+        orig = "Ascolta open.spotify.com/track/a"
+        out = strip_new_urls("Ascolta open.spotify.com/track/a e evil.example/x", orig)
+        self.assertIn("open.spotify.com/track/a", out)
+        self.assertNotIn("evil.example", out)
+
     def test_keeps_original_uppercase_and_bare_links(self):
         from yt_audit.description import strip_new_urls
 

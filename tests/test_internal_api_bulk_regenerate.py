@@ -58,9 +58,8 @@ class TestBulkProposalActions(unittest.TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertEqual(resp.get_json()["error"], "unknown_action")
 
-    def test_bulk_rejects_republish_until_single_endpoint_is_on_main(self):
-        # La funzione singola _republish_proposal arriva con la PR #211: fino ad
-        # allora il bulk non deve esporre l'azione (evita il riferimento indefinito).
+    def test_bulk_rejects_republish_not_supported(self):
+        # Il republish resta disponibile solo sull'endpoint singolo, non nel bulk.
         resp = self._post({"action": "republish", "ids": ["p1"], "confirm": True})
         self.assertEqual(resp.status_code, 400)
         self.assertEqual(resp.get_json()["error"], "unknown_action")

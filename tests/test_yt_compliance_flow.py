@@ -229,10 +229,16 @@ class TestComplianceProposal(unittest.TestCase):
         def _catalog_for(_yt, ch):
             return [v for v in catalog if v["channel"] == ch]
 
+        def _load_json(path, default=None):
+            if str(path) in (str(yca.PROPOSALS_FILE), str(yca.HISTORY_FILE)):
+                return []
+            return {"version": 1, "guidelines": {}}
+
+        saved = []
         with patch.dict(os.environ, {"YT_AUDIT_MODE": "full", "YT_AUDIT_MAX_PROPOSALS": "1"}, clear=False), \
              patch.object(yca, "MAX_TOTAL_PROPOSALS", 1), \
              patch.object(yca, "AUDIT_MAX_PROPOSALS", 1), \
-             patch.object(yca, "load_json", return_value=[]), \
+             patch.object(yca, "load_json", side_effect=_load_json), \
              patch.object(yca, "cleanup_proposals_and_previews", return_value={}), \
              patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
              patch.object(yca, "fetch_full_catalog", side_effect=_catalog_for), \
@@ -245,14 +251,16 @@ class TestComplianceProposal(unittest.TestCase):
              patch.object(yca, "get_recently_proposed_video_ids", return_value=set()), \
              patch.object(yca, "collect_channel_booked_datetimes", return_value={}), \
              patch.object(yca, "save_json"), \
-             patch.object(yca, "save_proposal_incremental"), \
+             patch.object(yca, "save_proposal_incremental", side_effect=lambda rec, **kw: saved.append(rec)), \
              patch.object(yca, "_git_push_incremental", return_value=False), \
              patch.object(yca, "tg_post"), \
              patch.object(yca, "_UT"):
             yca.main()
 
-        # YT_AUDIT_MAX_PROPOSALS=1 non deve tagliare la coda di conformita.
+        # YT_AUDIT_MAX_PROPOSALS=1 non deve tagliare la coda di conformita:
+        # in full il tetto e il catalogo stesso, non il limite per run.
         self.assertEqual(mock_generate.call_count, 3)
+        self.assertEqual(len(saved), 3)
         mock_meta.assert_not_called()
         mock_cache.assert_not_called()
 
