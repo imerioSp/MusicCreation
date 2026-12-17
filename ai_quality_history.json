@@ -49,16 +49,61 @@
       "task_kind": "code_review",
       "provider": "gemini",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 1,
-      "ok_runs": 1,
+      "runs": 2,
+      "ok_runs": 2,
       "schema_failures": 0,
       "consecutive_schema_failures": 0,
       "schema_banned_until": "",
       "quality_rejections": 0,
       "avg_quality": 96.0,
-      "avg_latency_s": 6.4,
-      "last_used_at": "2026-12-16T16:55:45.432339+00:00",
+      "avg_latency_s": 7.7,
+      "last_used_at": "2026-12-17T00:00:11.255753+00:00",
       "last_error_at": ""
+    },
+    "code_review|openrouter_free|openrouter/baidu/ernie-5.5-flash-preview:free": {
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "runs": 1,
+      "ok_runs": 0,
+      "schema_failures": 0,
+      "consecutive_schema_failures": 0,
+      "schema_banned_until": "",
+      "quality_rejections": 1,
+      "avg_quality": 0.0,
+      "avg_latency_s": 1.6,
+      "last_used_at": "2026-12-16T23:59:51.100512+00:00",
+      "last_error_at": "2026-12-16T23:59:51.100512+00:00"
+    },
+    "code_review|openrouter_free|openrouter/cohere/north-mini-code:free": {
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/cohere/north-mini-code:free",
+      "runs": 1,
+      "ok_runs": 0,
+      "schema_failures": 0,
+      "consecutive_schema_failures": 0,
+      "schema_banned_until": "",
+      "quality_rejections": 1,
+      "avg_quality": 0.0,
+      "avg_latency_s": 1.6,
+      "last_used_at": "2026-12-16T23:59:52.740233+00:00",
+      "last_error_at": "2026-12-16T23:59:52.740233+00:00"
+    },
+    "code_review|openrouter_free|openrouter/~recursive/flint-latest:free": {
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/~recursive/flint-latest:free",
+      "runs": 1,
+      "ok_runs": 0,
+      "schema_failures": 0,
+      "consecutive_schema_failures": 0,
+      "schema_banned_until": "",
+      "quality_rejections": 1,
+      "avg_quality": 0.0,
+      "avg_latency_s": 1.6,
+      "last_used_at": "2026-12-16T23:59:54.385067+00:00",
+      "last_error_at": "2026-12-16T23:59:54.385067+00:00"
     }
   },
   "prompt_quality": {
@@ -111,14 +156,59 @@
       "task_kind": "code_review",
       "prompt_profile": "gemini_native",
       "model_id": "gemini-api/gemini-3.8-flash",
-      "runs": 1,
+      "runs": 2,
       "avg_quality": 96.0,
       "schema_failures": 0,
       "low_quality_runs": 0,
       "high_latency_runs": 0,
       "trimmed_runs": 0,
-      "last_used_at": "2026-12-16T16:55:45.432339+00:00",
+      "last_used_at": "2026-12-17T00:00:11.255753+00:00",
       "last_issues": []
+    },
+    "code_review|deepseek_glm_flash|openrouter/baidu/ernie-5.5-flash-preview:free": {
+      "task_kind": "code_review",
+      "prompt_profile": "deepseek_glm_flash",
+      "model_id": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "runs": 1,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 1,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-16T23:59:51.100512+00:00",
+      "last_issues": [
+        "opencode_failed"
+      ]
+    },
+    "code_review|compact_stealth|openrouter/cohere/north-mini-code:free": {
+      "task_kind": "code_review",
+      "prompt_profile": "compact_stealth",
+      "model_id": "openrouter/cohere/north-mini-code:free",
+      "runs": 1,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 1,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-16T23:59:52.740233+00:00",
+      "last_issues": [
+        "opencode_failed"
+      ]
+    },
+    "code_review|compact_stealth|openrouter/~recursive/flint-latest:free": {
+      "task_kind": "code_review",
+      "prompt_profile": "compact_stealth",
+      "model_id": "openrouter/~recursive/flint-latest:free",
+      "runs": 1,
+      "avg_quality": 0.0,
+      "schema_failures": 0,
+      "low_quality_runs": 1,
+      "high_latency_runs": 0,
+      "trimmed_runs": 0,
+      "last_used_at": "2026-12-16T23:59:54.385067+00:00",
+      "last_issues": [
+        "opencode_failed"
+      ]
     }
   },
   "recent_runs": [
@@ -187,7 +277,73 @@
       "latency_s": 6.4,
       "issues": [],
       "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-16T23:59:51.100512+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "prompt_profile": "deepseek_glm_flash",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 1.6,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-16T23:59:52.740233+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/cohere/north-mini-code:free",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 1.6,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-16T23:59:54.385067+00:00",
+      "task_kind": "code_review",
+      "provider": "openrouter_free",
+      "model_id": "openrouter/~recursive/flint-latest:free",
+      "prompt_profile": "compact_stealth",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": false,
+      "quality_score": 0.0,
+      "latency_s": 1.6,
+      "issues": [
+        "opencode_failed"
+      ],
+      "fallback_from": ""
+    },
+    {
+      "timestamp": "2026-12-17T00:00:11.255753+00:00",
+      "task_kind": "code_review",
+      "provider": "gemini",
+      "model_id": "gemini-api/gemini-3.8-flash",
+      "prompt_profile": "gemini_native",
+      "prompt_hash": "da39a3ee5e6b",
+      "prompt_chars": 0,
+      "prompt_trimmed": false,
+      "ok": true,
+      "quality_score": 96.0,
+      "latency_s": 9.0,
+      "issues": [],
+      "fallback_from": ""
     }
   ],
-  "updated_at": "2026-12-16T16:55:45.432339+00:00"
+  "updated_at": "2026-12-17T00:00:11.255753+00:00"
 }
