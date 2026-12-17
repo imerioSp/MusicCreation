@@ -316,6 +316,74 @@ class TestYtCatalogAudit(unittest.TestCase):
         yca.generate_proposal_for_video(video, prompts_cfg)
         self.assertIn("FEWSHOT_SEO", mock_gen.call_args.kwargs["contents"])
 
+    @patch.object(yca.client.models, "generate_content")
+    def test_compliance_mode_uses_compliance_prompt_and_reverts_untouched_fields(self, mock_gen):
+        fake_json = json.dumps({
+            "rationale": "Tag duplicati rimossi",
+            "new_title": "Titolo SEO riscritto",
+            "new_description": "Descrizione SEO riscritta #viral",
+            "new_tags": ["phonk"],
+            "new_hashtags": ["viral"],
+            "category_id": "22",
+            "default_language": "en",
+            "default_audio_language": "en",
+            "suggest_new_thumbnail": True,
+            "thumbnail_prompt": "Neon car drift",
+            "thumbnail_title_text": "DRIFT",
+            "thumbnail_hook": "BASSI",
+            "thumbnail_badge": "ITPHONK",
+            "pinned_comment": "Ti piace?",
+        })
+        mock_resp = MagicMock()
+        mock_resp.text = fake_json
+        mock_gen.return_value = mock_resp
+
+        video = {
+            "channel": "itphonk",
+            "video_id": "abc123",
+            "is_short": True,
+            "privacy_status": "public",
+            "title": "Titolo attuale",
+            "description": "Descrizione attuale con link https://open.spotify.com/track/xyz",
+            "tags": ["old"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 300,
+            "views_per_day": 15.0,
+            "likes": 20,
+            "engagement_rate": 0.06,
+        }
+        prompts_cfg = {"guidelines": {"itphonk": ["REGOLA_SEO_CANALE"], "thumbnails": ["REGOLA_SEO_COVER"]}}
+        vio = MagicMock()
+        vio.severity = "P2"
+        vio.rule_id = "tag_stuffing"
+        vio.field = "tags"
+        vio.evidence = "troppi tag"
+        vio.advice = "riduci i tag"
+        vio.fixable = True
+
+        prop = yca.generate_proposal_for_video(video, prompts_cfg, violations=[vio])
+        prompt = mock_gen.call_args.kwargs["contents"]
+
+        # Nessun template o linea guida SEO nel prompt di conformita.
+        self.assertNotIn("YouTube Growth Strategist", prompt)
+        self.assertNotIn("APPLICA LE TECNICHE YOUTUBE SEO", prompt)
+        self.assertNotIn("REGOLA_SEO_CANALE", prompt)
+        self.assertNotIn("REGOLA_SEO_COVER", prompt)
+        self.assertIn("CORREZIONE DI CONFORMITA YOUTUBE", prompt)
+
+        # Solo i tag (campo violato) cambiano; tutto il resto torna ai valori attuali.
+        self.assertEqual(prop.new_tags, ["phonk"])
+        self.assertEqual(prop.new_title, "Titolo attuale")
+        self.assertEqual(prop.new_description, video["description"])
+        self.assertEqual(prop.category_id, "10")
+        self.assertEqual(prop.default_language, "it")
+        self.assertEqual(prop.default_audio_language, "it")
+        self.assertFalse(prop.suggest_new_thumbnail)
+        self.assertEqual(prop.thumbnail_prompt, "")
+        self.assertEqual(prop.pinned_comment, "")
+
     def test_build_proposal_html_stays_under_telegram_photo_limit(self):
         proposal = {
             "id": "b1_vid1",
