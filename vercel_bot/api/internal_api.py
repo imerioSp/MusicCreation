@@ -10,6 +10,7 @@ import json
 import os
 import threading
 import time
+import uuid
 from typing import Any
 
 from flask import Response, jsonify, request
@@ -30,6 +31,7 @@ wh = _WH()
 from api import kv_store
 from api.smart_links import build_public_catalog, get_cached_public_catalog
 from api.webhook_constants import (
+    COMMENTS_MONITOR_DISPATCH_URL,
     CURATORS_HISTORY_URL,
     PENDING_MAILS_URL,
     PENDING_REPLIES_URL,
@@ -484,6 +486,164 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
     if not already and str(item.get("status") or "").strip().lower() != "pending":
         return item, False, f"invalid_state:{item.get('status')}", from_status
     return item, already, None, from_status
+
+
+_REPUBLISH_STATES = {"applied", "sent"}
+_REPUBLISH_STRIP = {
+    "id",
+    "status",
+    "created_at",
+    "updated_at",
+    "approved_at",
+    "applied_at",
+    "sent_at",
+    "published_at",
+    "retry_requested_at",
+    "reapproved_at",
+    "reapproved_note",
+    "republished_to",
+    "republished_from",
+    "republished_at",
+    "last_outcomes",
+    "platform_attempts",
+    "previous_attempts",
+    "audit_log",
+    "error",
+}
+
+
+def _republish_proposal(url: str, proposal_id: str, commit_prefix: str, body: dict):
+    """Duplica una proposta già pubblicata in una nuova `pending`.
+
+    Non è un rimando: l'originale resta pubblicata e intoccata (sola lettura).
+    La conferma esplicita (`confirm: true`) è obbligatoria e il doppio invio è
+    idempotente grazie al legame `republished_to` sull'originale.
+    """
+    if body.get("confirm") is not True:
+        return None, False, "confirmation_required", ""
+    current = _get_proposal(url, proposal_id)
+    if not current:
+        return None, False, "not_found", ""
+    from_status = str(current.get("status") or "").strip().lower()
+    if from_status not in _REPUBLISH_STATES:
+        return current, False, f"invalid_state:{from_status}", from_status
+
+    def _mut(items):
+        for item in items:
+            if item.get("id") != proposal_id:
+                continue
+            cur = str(item.get("status") or "").strip().lower()
+            if cur not in _REPUBLISH_STATES:
+                return (item, False), False
+            existing_id = str(item.get("republished_to") or "")
+            if existing_id:
+                for other in items:
+                    if other.get("id") == existing_id:
+                        return (other, True), False
+            suffix = uuid.uuid4().hex[:8]
+            duplicate = {key: value for key, value in item.items() if key not in _REPUBLISH_STRIP}
+            duplicate.update({
+                "id": f"{proposal_id}-r{suffix}",
+                "status": "pending",
+                "created_at": _now_iso(),
+                "updated_at": _now_iso(),
+                "republished_from": proposal_id,
+            })
+            if item.get("dedup_key"):
+                duplicate["dedup_key"] = f"{item['dedup_key']}-r{suffix}"
+            items.append(duplicate)
+            item["republished_to"] = duplicate["id"]
+            item["republished_at"] = _now_iso()
+            _append_audit(
+                item,
+                "republish",
+                from_status=cur,
+                to_status="pending",
+                detail=f"duplicato {duplicate['id']}",
+            )
+            return (duplicate, False), True
+        return (None, False), False
+
+    item, already = _mutate(url, _mut, f"{commit_prefix} republish {proposal_id}")
+    if not item:
+        return None, False, "not_found", from_status
+    return item, already, None, from_status
+
+
+# "republish" entra qui quando l'endpoint Ripubblica (PR #211) sarà su main:
+# oggi la funzione singola non esiste ancora su questo branch.
+_BULK_ACTIONS = ("apply", "ignore", "reapprove")
+_BULK_MAX = 20
+
+
+def _bulk_proposal_action(
+    url: str,
+    ids: list[Any],
+    action: str,
+    prefix: str,
+    dispatch_url: str | None,
+    body: dict,
+) -> list[dict[str, Any]]:
+    """Esegue un'azione su più proposte, una alla volta.
+
+    Ogni item riusa la funzione singola, quindi eredita la sua idempotenza
+    (claim di dispatch compreso): un doppio invio non invia due volte.
+    Un errore su un item non ferma gli altri.
+    """
+    results: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in ids:
+        proposal_id = str(raw or "").strip()
+        if not proposal_id or proposal_id in seen:
+            continue
+        seen.add(proposal_id)
+        try:
+            if action in ("apply", "ignore"):
+                item, already, err = _apply_proposal(url, proposal_id, action, prefix, dispatch_url)
+            elif action == "reapprove":
+                item, already, err, _from = _reapprove_proposal(url, proposal_id, prefix, body)
+            else:
+                results.append({
+                    "id": proposal_id,
+                    "ok": False,
+                    "already": False,
+                    "status": None,
+                    "error": f"unsupported_action:{action}",
+                })
+            results.append({
+                "id": proposal_id,
+                "ok": err is None,
+                "already": bool(already),
+                "status": (item or {}).get("status"),
+                "error": err,
+            })
+        except Exception as exc:
+            results.append({
+                "id": proposal_id,
+                "ok": False,
+                "already": False,
+                "status": None,
+                "error": f"failed: {exc}",
+            })
+    return results
+
+
+def _bulk_request(body: dict):
+    """Valida il body di un bulk. Ritorna (action, ids, errore)."""
+    if body.get("confirm") is not True:
+        return "", [], "confirmation_required"
+    action = str(body.get("action") or "").strip().lower()
+    if action not in _BULK_ACTIONS:
+        return action, [], "unknown_action"
+    raw_ids = body.get("ids")
+    if not isinstance(raw_ids, list) or not raw_ids:
+        return action, [], "missing_ids"
+    ids = [str(item or "").strip() for item in raw_ids if str(item or "").strip()]
+    if not ids:
+        return action, [], "missing_ids"
+    if len(set(ids)) > _BULK_MAX:
+        return action, ids, f"too_many_ids:{_BULK_MAX}"
+    return action, ids, None
 
 
 def _restore_retry_state(
@@ -971,6 +1131,19 @@ def _apply_proposal(url: str, proposal_id: str, action: str, commit_prefix: str,
     return item, already, None
 
 
+def internal_social_proposals_bulk():
+    if not _authorized():
+        return _deny()
+    body = _json_body()
+    action, ids, err = _bulk_request(body)
+    if err:
+        return _err(err, 400)
+    results = _bulk_proposal_action(
+        SOCIAL_PROPOSALS_URL, ids, action, "social", SOCIAL_APPLY_DISPATCH_URL, body
+    )
+    return _ok({"action": action, "requested": len(set(ids)), "results": results})
+
+
 def internal_social_proposals():
     if not _authorized():
         return _deny()
@@ -995,6 +1168,8 @@ def _action_error_response(err: str):
         return _err(err, 409)
     if err.startswith("invalid_platforms:"):
         return _err(err, 400)
+    if err == "confirmation_required":
+        return _err(err, 400)
     return _err(err, 502)
 
 
@@ -1013,6 +1188,11 @@ def internal_social_proposal_action(proposal_id: str, action: str):
             if err:
                 return _action_error_response(err)
             return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already, "note": str(body.get("note") or "").strip()[:500]})
+        if action == "republish":
+            item, already, err, from_status = _republish_proposal(SOCIAL_PROPOSALS_URL, proposal_id, "social", body)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": (item or {}).get("id"), "action": action, "status": (item or {}).get("status"), "from_status": from_status, "already": already})
         if action == "retry":
             item, already, err, platforms, skipped = _retry_proposal(
                 SOCIAL_PROPOSALS_URL, proposal_id, "social", SOCIAL_APPLY_DISPATCH_URL, body
@@ -1064,6 +1244,11 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
             if err:
                 return _action_error_response(err)
             return _ok({"id": proposal_id, "action": action, "status": "pending", "from_status": from_status, "already": already, "note": str(body.get("note") or "").strip()[:500]})
+        if action == "republish":
+            item, already, err, from_status = _republish_proposal(url, proposal_id, prefix, body)
+            if err:
+                return _action_error_response(err)
+            return _ok({"id": (item or {}).get("id"), "action": action, "status": (item or {}).get("status"), "from_status": from_status, "already": already})
         if action == "retry":
             item, already, err, platforms, skipped = _retry_proposal(
                 url, proposal_id, prefix, dispatch_url, body
@@ -1074,6 +1259,22 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
         return _err("unknown_action", 400)
     except Exception as e:
         return _err(f"failed: {e}", 500)
+
+
+def internal_youtube_proposals_bulk(kind: str):
+    if not _authorized():
+        return _deny()
+    mapping = {"schedule": (YT_SCHEDULE_PROPOSALS_URL, YT_SCHEDULE_APPLY_DISPATCH_URL, "yt_schedule"), "playlist": (YT_PLAYLIST_PROPOSALS_URL, YT_PLAYLIST_APPLY_DISPATCH_URL, "yt_playlist"), "audit": (YT_PROPOSALS_URL, YT_APPLY_DISPATCH_URL, "yt_audit")}
+    conf = mapping.get(kind)
+    if not conf:
+        return _err("unknown_kind", 400)
+    url, dispatch_url, prefix = conf
+    body = _json_body()
+    action, ids, err = _bulk_request(body)
+    if err:
+        return _err(err, 400)
+    results = _bulk_proposal_action(url, ids, action, prefix, dispatch_url, body)
+    return _ok({"action": action, "requested": len(set(ids)), "results": results})
 
 
 def internal_youtube_audit_run():
@@ -1197,7 +1398,7 @@ def internal_mail_action(kind: str, item_id: str, action: str):
 
 # --- Inbox commenti: riusa lo stato di pending_comment_replies.json e il job
 # --- send_comment_reply.yml già esistente (nessuna nuova logica di invio).
-_COMMENT_ACTIONS = ("draft", "approve", "ignore", "spam")
+_COMMENT_ACTIONS = ("draft", "approve", "ignore", "spam", "regenerate")
 _COMMENT_APPROVE_FROM = {"pending", "draft", "error", "failed"}
 _COMMENT_AUDIT_FIELDS = ("author", "original_comment", "reply_text", "id", "reason_it", "video_id", "url", "tone")
 # Deve restare allineato a COMMENT_TONES in web/src/lib/comments-model.ts.
@@ -1328,6 +1529,50 @@ def internal_comment_action(comment_id: str, action: str):
         if not current:
             return _err("not_found", 404)
         status = _comment_status(current)
+
+        if action == "regenerate":
+            if body.get("confirm") is not True:
+                return _err("confirmation_required", 400)
+            if status in ("approved", "sent"):
+                return _err(f"invalid_state:{status}", 409)
+            if current.get("regenerate_requested"):
+                return _ok({"id": comment_id, "action": action, "status": status, "already": True, "regenerate_requested": True})
+            claim_key = _idem_key("comment_regenerate", comment_id)
+            acquired, _state = _claim("comment_regenerate", claim_key, ttl_seconds=600)
+            if not acquired:
+                return _ok({"id": comment_id, "action": action, "status": status, "already": True, "regenerate_requested": True})
+
+            def _regenerate(items):
+                for item in items:
+                    if str(item.get("id")) != str(comment_id):
+                        continue
+                    prev = _comment_status(item)
+                    item["regenerate_requested"] = True
+                    item["regenerate_requested_at"] = _now_iso()
+                    item["updated_at"] = _now_iso()
+                    _append_audit(item, "regenerate", from_status=prev, to_status=prev, request_id=req_id)
+                    return (item, False), True
+                return (None, False), False
+
+            try:
+                item, _already = _mutate_comment(comment_id, _regenerate, f"Request comment regeneration {comment_id}")
+                if not item:
+                    _release_claim("comment_regenerate", claim_key)
+                    return _err("not_found", 404)
+                disp = wh._http_post(
+                    COMMENTS_MONITOR_DISPATCH_URL,
+                    headers=wh._gh_headers(),
+                    json={"ref": "main", "inputs": {"notify_if_empty": "false"}},
+                    timeout=10,
+                )
+                if disp.status_code not in (200, 201, 202, 204):
+                    _release_claim("comment_regenerate", claim_key)
+                    return _err(f"dispatch_failed:{disp.status_code}", 502)
+                _complete_claim("comment_regenerate", claim_key, ttl_seconds=600)
+            except Exception as e:
+                _release_claim("comment_regenerate", claim_key)
+                return _err(f"failed: {e}", 500)
+            return _ok({"id": comment_id, "action": action, "status": _comment_status(item), "already": False, "regenerate_requested": True})
 
         if action == "draft":
             text = str(body.get("reply_text") or "").strip()
@@ -1525,7 +1770,9 @@ def register_internal_routes(app):
     app.add_url_rule("/api/internal/music/translate", "internal_music_translate", internal_music_translate, methods=["POST"])
     app.add_url_rule("/api/internal/releases/<release_id>/launch", "internal_release_launch", internal_release_launch, methods=["POST"])
     app.add_url_rule("/api/internal/social/proposals/<proposal_id>/<action>", "internal_social_proposal_action", internal_social_proposal_action, methods=["POST"])
+    app.add_url_rule("/api/internal/social/proposals/bulk", "internal_social_proposals_bulk", internal_social_proposals_bulk, methods=["POST"])
     app.add_url_rule("/api/internal/youtube/proposals/<kind>/<proposal_id>/<action>", "internal_youtube_proposal_action", internal_youtube_proposal_action, methods=["POST"])
+    app.add_url_rule("/api/internal/youtube/proposals/<kind>/bulk", "internal_youtube_proposals_bulk", internal_youtube_proposals_bulk, methods=["POST"])
     app.add_url_rule("/api/internal/youtube/audit/run", "internal_youtube_audit_run", internal_youtube_audit_run, methods=["POST"])
     app.add_url_rule("/api/internal/tokens/refresh-link", "internal_tokens_refresh_link", internal_tokens_refresh_link, methods=["POST"])
     app.add_url_rule("/api/internal/costs/subscriptions/<sub_id>/status", "internal_costs_subscription_status", internal_costs_subscription_status, methods=["POST"])

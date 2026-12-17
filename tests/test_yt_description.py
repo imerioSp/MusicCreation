@@ -7,6 +7,57 @@ from yt_description import (
 )
 
 
+class TestStripNewUrls(unittest.TestCase):
+    def test_keeps_original_links_and_drops_invented_ones(self):
+        from yt_audit.description import strip_new_urls
+
+        orig = "Ascolta: https://open.spotify.com/track/abc123"
+        text = (
+            "Ascolta: https://open.spotify.com/track/abc123\n"
+            "Scarica: https://evil.example/payload"
+        )
+        out = strip_new_urls(text, orig)
+        self.assertIn("https://open.spotify.com/track/abc123", out)
+        self.assertNotIn("evil.example", out)
+
+    def test_drops_all_links_when_original_has_none(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Testo https://evil.example/x fine", "")
+        self.assertEqual(out, "Testo  fine")
+
+    def test_ignores_trailing_punctuation_when_comparing(self):
+        from yt_audit.description import strip_new_urls
+
+        url = "https://a.com/1"
+        out = strip_new_urls(f"Ascolta {url}.", f"Orig {url}")
+        self.assertEqual(out, f"Ascolta {url}.")
+
+    def test_detects_uppercase_scheme(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Vedi HTTPS://evil.example/x fine", "")
+        self.assertNotIn("evil.example", out)
+
+    def test_detects_bare_www_domain(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Vedi www.evil.example/x fine", "")
+        self.assertNotIn("evil.example", out)
+
+    def test_keeps_original_uppercase_and_bare_links(self):
+        from yt_audit.description import strip_new_urls
+
+        orig = "HTTPS://good.example/a e www.good.example/b"
+        out = strip_new_urls(
+            "HTTPS://good.example/a e www.good.example/b e https://evil.example/x",
+            orig,
+        )
+        self.assertIn("HTTPS://good.example/a", out)
+        self.assertIn("www.good.example/b", out)
+        self.assertNotIn("evil.example", out)
+
+
 class TestSanitizeYoutubeDescription(unittest.TestCase):
     def test_removes_angle_brackets_and_strips(self):
         out = sanitize_youtube_description("  <b>Testo</b> >  ")

@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import tempfile
 import threading
 import time
@@ -80,7 +81,8 @@ class TestYtAuditSpeed(unittest.TestCase):
             _p("load_json", side_effect=_load_json)
             _p("cleanup_proposals_and_previews", return_value={})
             _p("get_youtube_service", return_value=MagicMock())
-            _p("fetch_full_catalog", side_effect=_fetch)
+            fetch_mock = MagicMock(side_effect=_fetch)
+            _p("fetch_full_catalog", fetch_mock)
             stack.enter_context(patch.object(yca.ytac, "enrich_catalog_with_analytics", return_value=(0, {})))
             _p("annotate_catalog_diagnostics", return_value={})
             _p("apply_analytics_diagnostics", return_value={})
@@ -108,7 +110,7 @@ class TestYtAuditSpeed(unittest.TestCase):
                 "YT_AUDIT_RETRY_BASE_DELAY_S": "0",
             }))
             yca.main()
-        return {"saved": saved, "cards": cards, "push": push_mock, "meta": meta_mock, "handoff": handoff}
+        return {"saved": saved, "cards": cards, "push": push_mock, "meta": meta_mock, "handoff": handoff, "fetch": fetch_mock}
 
     def test_parallel_generation_runs_concurrently_and_saves_all(self):
         catalog = [_video("v1"), _video("v2", "spim"), _video("v3")]
@@ -175,14 +177,13 @@ class TestYtAuditSpeed(unittest.TestCase):
         self.cache_path.write_text(
             json.dumps({"saved_at": time.time(), "videos": cached}), encoding="utf-8"
         )
-        fetch = MagicMock()
-        with patch.object(yca, "fetch_full_catalog", fetch):
-            out = self._run_main(
-                catalog=cached,
-                generate=MagicMock(return_value=_prop()),
-                hop=1,
-            )
-        fetch.assert_not_called()
+        out = self._run_main(
+            catalog=cached,
+            generate=MagicMock(return_value=_prop()),
+            hop=1,
+        )
+        # Asserisce sul mock interno (quello che il codice usa davvero), non su un patch esterno.
+        out["fetch"].assert_not_called()
         out["meta"].assert_not_called()
         self.assertEqual(len(out["saved"]), 1)
 
@@ -211,12 +212,129 @@ class TestYtAuditSpeed(unittest.TestCase):
     def test_catalog_cache_requires_continuation_and_freshness(self):
         with patch.object(yca, "CATALOG_CACHE_FILE", self.cache_path):
             self.assertEqual(yca._load_catalog_cache(0), [])
-            yca._save_catalog_cache([{"video_id": "v1"}])
-            self.assertEqual(yca._load_catalog_cache(1), [{"video_id": "v1"}])
+            yca._save_catalog_cache([_video("v1")])
+            self.assertEqual(yca._load_catalog_cache(1), [_video("v1")])
             data = json.loads(self.cache_path.read_text(encoding="utf-8"))
             data["saved_at"] = time.time() - yca.CATALOG_CACHE_TTL_S - 10
             self.cache_path.write_text(json.dumps(data), encoding="utf-8")
             self.assertEqual(yca._load_catalog_cache(1), [])
+
+    def test_catalog_cache_excludes_private_and_analytics_fields(self):
+        videos = [
+            {
+                **_video("pub"),
+                "avg_view_pct": 42.0,
+                "net_subscribers": 7,
+                "bottleneck_diagnosis": "weak_packaging_ctr",
+                "campo_iniettato": "x",
+            },
+            {**_video("priv", "spim"), "privacy_status": "private"},
+            {**_video("unl"), "privacy_status": "unlisted"},
+        ]
+        with patch.object(yca, "CATALOG_CACHE_FILE", self.cache_path):
+            yca._save_catalog_cache(videos)
+            data = json.loads(self.cache_path.read_text(encoding="utf-8"))
+            self.assertEqual([v["video_id"] for v in data["videos"]], ["pub"])
+            self.assertEqual(yca._load_catalog_cache(1), [_video("pub")])
+
+    def test_catalog_cache_discards_invalid_items(self):
+        payload = {
+            "saved_at": time.time(),
+            "videos": [
+                _video("ok"),
+                "non-un-dict",
+                {"channel": "itphonk"},  # senza video_id
+                {**_video("titolo-lungo"), "title": "x" * 500},
+                {**_video("tags-rotte"), "tags": "non-una-lista"},
+            ],
+        }
+        self.cache_path.write_text(json.dumps(payload), encoding="utf-8")
+        with patch.object(yca, "CATALOG_CACHE_FILE", self.cache_path):
+            self.assertEqual([v["video_id"] for v in yca._load_catalog_cache(1)], ["ok"])
+
+    def test_worker_count_is_capped_at_8(self):
+        catalog = [_video(f"v{i}") for i in range(10)]
+        lock = threading.Lock()
+        active = {"now": 0, "max": 0}
+
+        def _generate(v, *_args, **_kwargs):
+            with lock:
+                active["now"] += 1
+                active["max"] = max(active["max"], active["now"])
+            time.sleep(0.03)
+            with lock:
+                active["now"] -= 1
+            return _prop(v["video_id"])
+
+        self._run_main(catalog=catalog, generate=_generate, workers=100)
+        self.assertLessEqual(active["max"], 8)
+        self.assertGreaterEqual(active["max"], 3)
+
+    def test_clamp_workers_bounds(self):
+        self.assertEqual(yca._clamp_workers("100"), 8)
+        self.assertEqual(yca._clamp_workers("0"), 1)
+        self.assertEqual(yca._clamp_workers("abc"), 3)
+        self.assertEqual(yca._clamp_workers("4"), 4)
+
+    def test_retry_does_not_start_after_deadline(self):
+        calls = []
+        clock = {"t": 100.0}
+
+        def _mono():
+            return clock["t"]
+
+        def _sleep(s):
+            clock["t"] += s
+
+        def _fn():
+            calls.append(clock["t"])
+            clock["t"] += 1.0
+            raise Exception("429 Too Many Requests")
+
+        with patch.object(yca.time, "monotonic", _mono), patch.object(yca.time, "sleep", _sleep):
+            with self.assertRaises(Exception):
+                yca._call_with_rate_limit_retry(_fn, deadline_mono=105.0, attempts=5, base_delay_s=2.0)
+        # t=100 tentativo, sleep 2; t=103 tentativo, sleep 1; t=105 deadline: niente terzo tentativo.
+        self.assertEqual(len(calls), 2)
+
+    def test_retry_skips_when_deadline_already_expired(self):
+        fn = MagicMock()
+        with self.assertRaises(TimeoutError):
+            yca._call_with_rate_limit_retry(fn, deadline_mono=time.monotonic() - 1)
+        fn.assert_not_called()
+
+    def test_slow_incremental_push_times_out_and_disables_push(self):
+        state_file = Path(self._tmpdir.name) / "yt_audit_proposals.json"
+        state_file.write_text("[]", encoding="utf-8")
+        yca._PUSH_STATE["disabled"] = False
+        self.addCleanup(lambda: yca._PUSH_STATE.__setitem__("disabled", False))
+        with patch.dict(os.environ, {"TESTING": "", "YT_AUDIT_PUSH_EACH_PROPOSAL": "1"}), patch.object(
+            yca.subprocess, "run", side_effect=subprocess.TimeoutExpired(cmd="git", timeout=8)
+        ) as run_mock:
+            self.assertFalse(yca._git_push_incremental([str(state_file)], "prima"))
+            self.assertTrue(yca._PUSH_STATE["disabled"])
+            calls_after_first = run_mock.call_count
+            self.assertFalse(yca._git_push_incremental([str(state_file)], "seconda"))
+            self.assertEqual(run_mock.call_count, calls_after_first)
+
+    def test_inflight_proposals_are_discarded_when_budget_is_reached(self):
+        catalog = [_video("v1"), _video("v2"), _video("v3")]
+        release = threading.Event()
+
+        def _generate(v, *_args, **_kwargs):
+            if v["video_id"] == "v1":
+                time.sleep(0.25)
+                return _prop("primo")
+            release.wait(timeout=10)
+            return _prop(v["video_id"])
+
+        handoff = MagicMock()
+        try:
+            out = self._run_main(catalog=catalog, generate=_generate, budget=0.2, workers=3, handoff=handoff)
+        finally:
+            release.set()
+        self.assertEqual([r["video_id"] for r in out["saved"]], ["v1"])
+        self.assertTrue(handoff.call_args.kwargs["needs_continue"])
 
     def test_rate_limit_detection(self):
         self.assertTrue(yca._is_rate_limit_error(Exception("HTTP 429 Too Many Requests")))
