@@ -487,7 +487,9 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
     return item, already, None, from_status
 
 
-_BULK_ACTIONS = ("apply", "ignore", "reapprove", "republish")
+# "republish" entra qui quando l'endpoint Ripubblica (PR #211) sarà su main:
+# oggi la funzione singola non esiste ancora su questo branch.
+_BULK_ACTIONS = ("apply", "ignore", "reapprove")
 _BULK_MAX = 20
 
 
@@ -518,7 +520,13 @@ def _bulk_proposal_action(
             elif action == "reapprove":
                 item, already, err, _from = _reapprove_proposal(url, proposal_id, prefix, body)
             else:
-                item, already, err, _from = _republish_proposal(url, proposal_id, prefix, body)
+                results.append({
+                    "id": proposal_id,
+                    "ok": False,
+                    "already": False,
+                    "status": None,
+                    "error": f"unsupported_action:{action}",
+                })
             results.append({
                 "id": proposal_id,
                 "ok": err is None,
