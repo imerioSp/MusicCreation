@@ -28,6 +28,10 @@ AI_DISCLOSURE_MARKERS = (
 
 URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 
+# Per strip_new_urls: schema opzionale e case-insensitive, così vengono visti
+# anche "HTTPS://..." e i domini nudi "www.esempio/x".
+_LINK_RE = re.compile(r"(?:https?://|www\.)[^\s<>\"')]+", re.IGNORECASE)
+
 _URL_TERMINATORS = frozenset(" \t\r\n<>\"')]}.,;:!?")
 
 
@@ -43,8 +47,8 @@ def strip_new_urls(text, original_description="") -> str:
     presenti restano, quelli inventati vengono tolti. Il confronto ignora la
     punteggiatura finale, così un link originale seguito da una virgola resta.
     """
-    allowed = {_trim_url(u) for u in URL_RE.findall(str(original_description or ""))}
-    return URL_RE.sub(
+    allowed = {_trim_url(u) for u in _LINK_RE.findall(str(original_description or ""))}
+    return _LINK_RE.sub(
         lambda m: m.group(0) if _trim_url(m.group(0)) in allowed else "",
         str(text or ""),
     )

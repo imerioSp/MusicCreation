@@ -33,6 +33,30 @@ class TestStripNewUrls(unittest.TestCase):
         out = strip_new_urls(f"Ascolta {url}.", f"Orig {url}")
         self.assertEqual(out, f"Ascolta {url}.")
 
+    def test_detects_uppercase_scheme(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Vedi HTTPS://evil.example/x fine", "")
+        self.assertNotIn("evil.example", out)
+
+    def test_detects_bare_www_domain(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Vedi www.evil.example/x fine", "")
+        self.assertNotIn("evil.example", out)
+
+    def test_keeps_original_uppercase_and_bare_links(self):
+        from yt_audit.description import strip_new_urls
+
+        orig = "HTTPS://good.example/a e www.good.example/b"
+        out = strip_new_urls(
+            "HTTPS://good.example/a e www.good.example/b e https://evil.example/x",
+            orig,
+        )
+        self.assertIn("HTTPS://good.example/a", out)
+        self.assertIn("www.good.example/b", out)
+        self.assertNotIn("evil.example", out)
+
 
 class TestSanitizeYoutubeDescription(unittest.TestCase):
     def test_removes_angle_brackets_and_strips(self):
