@@ -10893,91 +10893,6 @@
     }
   },
   {
-    "id": "b1796239706_9V0C1l0FykQ",
-    "batch_id": "b1796239706",
-    "channel": "spim",
-    "video_id": "9V0C1l0FykQ",
-    "status": "approved_batch_meta",
-    "prompt_version": 13,
-    "created_at": "2026-12-02T19:36:47.059814+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "spim",
-      "video_id": "9V0C1l0FykQ",
-      "title": "APT. AUF DEUTSCH – ROSÉ & BRUNO MARS (Deutsche Pop Version)",
-      "description": "Deutsche Version von APT. (Pop Dance) im Original von ROSÉ & Bruno Mars mit deutschem Songtext.\n▶ Alle Versionen anhören: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n⚠️ Nicht-offizielle Version erstellt mit KI: Originalsong von ROSÉ & Bruno Mars; alle Rechte liegen bei den rechtmäßigen Eigentümern. Fan-made zu Unterhaltungszwecken.\n\nCredits:\nOriginal: ROSÉ & Bruno Mars - APT.\nOffizielles Video: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n@brunomars @roses_are_rosie\n\nSongtext:\nWas Chaeyoung mag  \nZufallsspiel  \nZufallsspiel  \nSpielstart\n\nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh  \nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh\n\nKussgesicht, Kussgesicht  \nAn dein Handy geschickt, aber  \nIch will deine Lippen wirklich küssen (uh, uh-huh, uh-huh)  \nRote Herzen, rote Herzen  \nDarauf stehe ich, ja  \nKomm, gib mir etwas, das ich fühlen kann, oh-oh-oh  \nWillst du mich nicht so, wie ich dich will, Baby?  \nBrauchst du mich nicht so, wie ich dich jetzt brauche?  \nSchlaf morgen, aber heute Nacht dreh durch  \nAlles, was du tun musst, ist, dich mit mir zu treffen bei\n\nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh  \nApateau, Apateau  \nApateau, Apateau  \nApateau, Apateau  \nUh, uh-huh, uh-huh\n\nIst egal (egal), ist egal (egal)  \nIst egal (egal), wie du es magst (ooh)  \nVerwandle dieses Apateau in einen Club (uh, uh-huh, uh-huh)  \nIch rede von trinken, tanzen\n\n#Apt #DeutscheVersion #RoseBrunoMars #GermanCover\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
-      "tags": [
-        "APT auf deutsch",
-        "APT bruno mars",
-        "APT deutsche version",
-        "APT german cover",
-        "APT german lyrics",
-        "APT remix",
-        "APT rose deutsch",
-        "APT songtext deutsch",
-        "ROSE Bruno Mars APT",
-        "deutsche covers",
-        "spim ai",
-        "spim ai project"
-      ],
-      "category_id": "10",
-      "default_language": "de",
-      "default_audio_language": "de",
-      "published_at": "2025-02-20T06:42:26Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/9V0C1l0FykQ/hqdefault.jpg",
-      "duration_s": 172,
-      "is_short": false,
-      "views": 26113,
-      "likes": 135,
-      "comments": 27,
-      "views_per_day": 40.14,
-      "engagement_rate": 0.0103,
-      "diagnostic_flags": []
-    },
-    "proposed": {
-      "rationale": "Titolo attuale poco incisivo su mobile e descrizione con parentesi nei testi che diluiscono le keyword. -> CTR più alto su smartphone e indicizzazione semantica mirata su query tedesche.",
-      "new_title": "APT. (Deutsche Pop Dance) – ROSÉ & BRUNO MARS (AI Cover)",
-      "new_description": "APT. in versione tedesca Pop Dance di ROSÉ & Bruno Mars. Ascolta tutte le versioni nella playlist ufficiale.\n\n▶ Alle Versionen anhören: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n⚠️ Nicht-offizielle Version erstellt mit KI: Originalsong von ROSÉ & Bruno Mars; alle Rechte liegen bei den rechtmäßigen Eigentümern. Fan-made zu Unterhaltungszwecken.\n\nCredits:\nOriginal: ROSÉ & Bruno Mars - APT.\nOffizielles Video: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n@brunomars @roses_are_rosie\n\nSongtext:\nWas Chaeyoung mag\nZufallsspiel\nZufallsspiel\nSpielstart\n\nApateau, Apateau\nApateau, Apateau\nApateau, Apateau\nUh, uh-huh, uh-huh\nApateau, Apateau\nApateau, Apateau\nApateau, Apateau\nUh, uh-huh, uh-huh\n\nKussgesicht, Kussgesicht\nAn dein Handy geschickt, aber\nIch will deine Lippen wirklich küssen\nRote Herzen, rote Herzen\nDarauf stehe ich, ja\nKomm, gib mir etwas, das ich fühlen kann, oh-oh-oh\nWillst du mich nicht so, wie ich dich will\n\n#APT #DeutscheVersion #PopDance #ROSÉ #BrunoMars\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
-      "new_tags": [
-        "APT deutsch",
-        "APT deutsche version",
-        "APT ROSÉ Bruno Mars",
-        "APT german cover",
-        "APT songtext deutsch",
-        "APT pop dance",
-        "spim ai project",
-        "KI cover",
-        "APT auf deutsch",
-        "ROSÉ Bruno Mars",
-        "deutsche pop version",
-        "APT lyrics german",
-        "APT dance cover"
-      ],
-      "new_hashtags": [
-        "APT",
-        "DeutscheVersion",
-        "PopDance",
-        "ROSÉ",
-        "BrunoMars"
-      ],
-      "category_id": "10",
-      "default_language": "de",
-      "default_audio_language": "de",
-      "suggest_new_thumbnail": true,
-      "thumbnail_prompt": "Stylized female K-pop idol icon in foreground right, holding a neon pink microphone, 35mm f/1.8 bokeh, dramatic cinematic rim light, vivid pink and electric blue dual-tone high contrast palette, dark empty left third for text, bottom right corner free, zero text, apartment balcony night background, saturated pop mood",
-      "thumbnail_title_text": "APT DEUTSCH",
-      "thumbnail_hook": "POP DANCE",
-      "thumbnail_badge": "DEUTSCH",
-      "pinned_comment": "Welche Zeile ist dein Favorit in der deutschen Version? Schreib es in die Kommentare!"
-    }
-  },
-  {
     "id": "b1796239706_kWwq7Wm17ws",
     "batch_id": "b1796239706",
     "channel": "spim",
@@ -12061,100 +11976,6 @@
     }
   },
   {
-    "id": "b1796749438_xVZdKt-IaUY",
-    "batch_id": "b1796749438",
-    "channel": "itphonk",
-    "video_id": "xVZdKt-IaUY",
-    "status": "approved_meta",
-    "prompt_version": 14,
-    "created_at": "2026-12-08T17:06:41.695357+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "itphonk",
-      "video_id": "xVZdKt-IaUY",
-      "title": "Saluta Antonio 👋 Brazilian Phonk (Bass Boosted Car Edit)",
-      "description": "Saluta Antonio in versione Brazilian Phonk brutale a 136 BPM con bassi 808 devastanti per gym workout e drift car edits. Alza il volume e senti tremare i subwoofer.\n\nProduzione: Brazilian Phonk / Italian Meme Funk fusion.\nBPM: 136 | Key: F# Minor\n\n⏱️ Sezioni / Capitoli:\n0:00 Intro\n0:24 Chorus\n0:47 Verse 1\n1:11 Pre-Chorus\n1:34 Verse 2\n1:58 Bridge\n2:22 Outro\n\n🎤 Testo / Lyrics:\n[Intro]\n\"Saluta Antonio! Fai ciao con la manina!\"\n\"Fai ciao... fai ciao... fai ciao...\"\n\"Vai, saluta!\"\n\n[Chorus]\nSaluta Antonio! Fai ciao con la mano!\nTrema la cassa, ti ribalta il piano!\nSaluta Antonio! Fai ciao con la manina!\nBassi pesanti fino a domattina!\n\"Ciao con la ma- ma- manina!\"\n\"Saluta, saluta!\"\n\"Ciao con la ma- ma- manina!\"\n\n[Verse 1]\nEntro nel club con la visuale scura,\nPhonk brasiliano che ti fa paura.\nTutti che guardano quando accelero,\nFumo sul drift, se passo azzero!\nNon c'è rispetto per chi fa il gradasso,\nSolo potenza pura dentro al basso!\n\n#phonk #brazilianphonk #salutaantonio #italianphonk #bassboosted\n\nLinks:\nhttps://youtube.com/shorts/qC12N5Rna_c",
-      "tags": [
-        "bass boosted phonk",
-        "brazilian phonk",
-        "drift phonk",
-        "gym phonk",
-        "italian phonk",
-        "itphonk",
-        "meme funk",
-        "phonk car edit",
-        "phonk italia",
-        "saluta antonio",
-        "saluta antonio funk",
-        "saluta antonio phonk"
-      ],
-      "category_id": "10",
-      "default_language": "it",
-      "default_audio_language": "it",
-      "published_at": "2026-11-29T15:00:38Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/xVZdKt-IaUY/maxresdefault.jpg",
-      "duration_s": 166,
-      "is_short": false,
-      "views": 15,
-      "likes": 0,
-      "comments": 0,
-      "views_per_day": 1.65,
-      "engagement_rate": 0.0,
-      "avg_view_pct": 5.5,
-      "avg_view_duration_s": 9.0,
-      "watch_minutes": 2.0,
-      "subscribers_gained": 0,
-      "net_subscribers": 0,
-      "shares": 0,
-      "bottleneck_diagnosis": "low_sample",
-      "diagnostic_flags": []
-    },
-    "proposed": {
-      "rationale": "Titolo poco incisivo e descrizione priva di hook virale -> ottimizzando hook, keyword e CTA si alza CTR e retention.",
-      "new_title": "SALUTA ANTONIO 👋 Brazilian Phonk (Bass Boosted Car Edit)",
-      "new_description": "Brazilian Phonk brutale a 136 BPM per gym workout, drift car edits e trend TikTok. Alza il volume e senti i subwoofer tremare.\n\n⏱️ Sezioni / Capitoli:\n0:00 Intro\n0:24 Chorus\n0:47 Verse 1\n1:11 Pre-Chorus\n1:34 Verse 2\n1:58 Bridge\n2:22 Outro\n\n🎤 Testo / Lyrics:\nSaluta Antonio! Fai ciao con la mano!\nTrema la cassa, ti ribalta il piano!\nSaluta Antonio! Fai ciao con la manina!\nBassi pesanti fino a domattina!\nCiao con la ma- ma- manina!\nSaluta, saluta!\nCiao con la ma- ma- manina!\nEntro nel club con la visuale scura,\nPhonk brasiliano che ti fa paura.\nTutti che guardano quando accelero,\nFumo sul drift, se passo azzero!\nNon c'è rispetto per chi fa il gradasso,\nSolo potenza pura dentro al basso!\n\n#phonk #brazilianphonk #italianphonk #salutaantonio #driftphonk\n\nLinks:\nhttps://youtube.com/shorts/qC12N5Rna_c",
-      "new_tags": [
-        "brazilian phonk",
-        "italian phonk",
-        "drift phonk",
-        "gym phonk",
-        "bass boosted phonk",
-        "meme funk",
-        "saluta antonio",
-        "saluta antonio phonk",
-        "phonk car edit",
-        "phonk italia",
-        "brazilian funk",
-        "italian meme funk",
-        "136 bpm phonk",
-        "f# minor phonk",
-        "viral phonk"
-      ],
-      "new_hashtags": [
-        "phonk",
-        "brazilianphonk",
-        "italianphonk",
-        "salutaantonio",
-        "driftphonk"
-      ],
-      "category_id": "10",
-      "default_language": "it",
-      "default_audio_language": "it",
-      "suggest_new_thumbnail": true,
-      "thumbnail_prompt": "Iconic character waving hand on right third, dramatic rim lighting, 35mm f/1.8 shallow depth of field, neon dark dual-tone palette high contrast, left third clean dark for overlay, bottom right corner free, no text",
-      "thumbnail_title_text": "SALUTA ANTONIO",
-      "thumbnail_hook": "BASSI ASSURDI",
-      "thumbnail_badge": "ITPHONK",
-      "pinned_comment": "Quale parte ti fa tremare di più? 🎧"
-    }
-  },
-  {
     "id": "b1796749438_meXGrCfMznQ",
     "batch_id": "b1796749438",
     "channel": "spim",
@@ -12300,100 +12121,6 @@
       "thumbnail_hook": "BASSI ASSURDI",
       "thumbnail_badge": "ITPHONK",
       "pinned_comment": "Quale esercizio fai in palestra con questo brano? Scrivicelo qui sotto!"
-    }
-  },
-  {
-    "id": "b1796749438_vS0vBa7mhk0",
-    "batch_id": "b1796749438",
-    "channel": "spim",
-    "video_id": "vS0vBa7mhk0",
-    "status": "approved_meta",
-    "prompt_version": 14,
-    "created_at": "2026-12-08T17:13:29.741425+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "spim",
-      "video_id": "vS0vBa7mhk0",
-      "title": "APT. (Versão Portuguesa Pop) – ROSÉ & Bruno Mars (AI Cover) #Shorts",
-      "description": "APT. versão portuguesa pop cantada por ROSÉ & Bruno Mars em cover AI. 🎶\n\n🇵🇹 Playlist com outras versões: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n#APT #VersãoPortuguesa #AICover #Shorts",
-      "tags": [
-        "AI cover",
-        "AI music",
-        "APT.",
-        "Bruno Mars",
-        "Portuguese pop",
-        "Portuguese version",
-        "ROSÉ",
-        "Versão Portuguesa",
-        "cover song",
-        "music cover",
-        "shorts music",
-        "spim ai project"
-      ],
-      "category_id": "10",
-      "default_language": "pt",
-      "default_audio_language": "pt",
-      "published_at": "2025-02-26T23:00:50Z",
-      "privacy_status": "public",
-      "publish_at": "",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/vS0vBa7mhk0/maxresdefault.jpg",
-      "duration_s": 22,
-      "is_short": true,
-      "views": 746,
-      "likes": 7,
-      "comments": 2,
-      "views_per_day": 1.15,
-      "engagement_rate": 0.0228,
-      "avg_view_pct": 171.5,
-      "avg_view_duration_s": 37.0,
-      "watch_minutes": 24.0,
-      "subscribers_gained": 0,
-      "net_subscribers": 0,
-      "shares": 0,
-      "bottleneck_diagnosis": "weak_packaging_ctr",
-      "diagnostic_flags": [
-        "cannibalization:vs_z6PpPg-xcmg",
-        "low_ctr_high_retention"
-      ]
-    },
-    "proposed": {
-      "rationale": "Titolo troppo generico e sovrapposizione con video gemello → bassa CTR e cannibalizzazione. Ottimizzando keyword e hook aumenteremo il CTR e il posizionamento SEO.",
-      "new_title": "APT. (Versão Portuguesa Pop) – ROSÉ & Bruno Mars AI Cover #Shorts",
-      "new_description": "APT. versão portuguesa pop cantada por ROSÉ & Bruno Mars em cover AI. Ascolta la versione italiana e scopri altre cover su playlist. https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC #APT #VersãoPortuguesa #AICover #Shorts #Pop",
-      "new_tags": [
-        "AI cover",
-        "APT",
-        "Versão Portuguesa",
-        "ROSÉ",
-        "Bruno Mars",
-        "Pop",
-        "Shorts",
-        "AI music",
-        "Portuguese pop",
-        "K-pop",
-        "Dance",
-        "Meme"
-      ],
-      "new_hashtags": [
-        "APT",
-        "Versão Portuguesa",
-        "AICover",
-        "Shorts",
-        "Pop"
-      ],
-      "category_id": "10",
-      "default_language": "pt",
-      "default_audio_language": "pt",
-      "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
-      "thumbnail_title_text": "",
-      "thumbnail_hook": "",
-      "thumbnail_badge": "",
-      "pinned_comment": "Qual è la tua versione preferita di APT?"
     }
   },
   {
@@ -13377,80 +13104,6 @@
       "thumbnail_hook": "",
       "thumbnail_badge": "",
       "pinned_comment": "La ballate anche voi? Quale versione preferite: italiana o originale?"
-    }
-  },
-  {
-    "id": "b1796821323_PLBhfyRIGSM",
-    "batch_id": "b1796821323",
-    "channel": "itphonk",
-    "video_id": "PLBhfyRIGSM",
-    "status": "approved_meta",
-    "prompt_version": 14,
-    "created_at": "2026-12-09T13:05:53.131002+00:00",
-    "preview_thumb_path": null,
-    "current": {
-      "channel": "itphonk",
-      "video_id": "PLBhfyRIGSM",
-      "title": "Enrico Papi Phonk #Shorts",
-      "description": "Enrico Papi Phonk — ItPhonk. Musica generata con AI.\n\n#brazilianphonk #itphonk #italianphonk #gymmusic\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).",
-      "tags": [
-        "Enrico Papi Phonk",
-        "ItPhonk",
-        "Shorts"
-      ],
-      "category_id": "10",
-      "default_language": "it",
-      "default_audio_language": "it",
-      "published_at": "2026-12-09T12:42:51Z",
-      "privacy_status": "private",
-      "publish_at": "2026-12-09T18:00:00Z",
-      "contains_synthetic_media": false,
-      "paid_product_placement": false,
-      "made_for_kids": false,
-      "embeddable": true,
-      "thumbnail_url": "https://i9.ytimg.com/vi/PLBhfyRIGSM/maxresdefault.jpg?sqp=CNCh5dgG&rs=AOn4CLAqPCNH0P-YtvMwWCIAGKt8A6E5Fw",
-      "duration_s": 13,
-      "is_short": true,
-      "views": 0,
-      "likes": 0,
-      "comments": 0,
-      "views_per_day": 0.0,
-      "engagement_rate": 0.0,
-      "diagnostic_flags": []
-    },
-    "proposed": {
-      "rationale": "Titolo generico senza hook meme né genere reale -> CTR basso su Shorts. Hook ALL CAPS + Brazilian Phonk -> CTR e SEO migliorati.",
-      "new_title": "ENRICO PAPI FUNK 😂🔥 Brazilian Phonk IT #Shorts",
-      "new_description": "Enrico Papi Funk in Brazilian Phonk per gym, car edit e trend TikTok: bassi assurdi e drop virale da usare nei tuoi Shorts.\n\nMusica generata con AI — ItPhonk.\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #itphonk #shorts",
-      "new_tags": [
-        "Enrico Papi Phonk",
-        "Enrico Papi Funk",
-        "Brazilian Phonk",
-        "Italian Phonk",
-        "ItPhonk",
-        "phonk gym",
-        "funk brasileiro",
-        "phonk shorts",
-        "meme phonk",
-        "drift phonk",
-        "car edit phonk",
-        "tiktok phonk"
-      ],
-      "new_hashtags": [
-        "brazilianphonk",
-        "italianphonk",
-        "itphonk",
-        "shorts"
-      ],
-      "category_id": "10",
-      "default_language": "it",
-      "default_audio_language": "it",
-      "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
-      "thumbnail_title_text": "",
-      "thumbnail_hook": "",
-      "thumbnail_badge": "",
-      "pinned_comment": "Lo usate in palestra o in car edit? 🔥"
     }
   },
   {
@@ -15712,7 +15365,7 @@
     "batch_id": "b1797444861",
     "channel": "itphonk",
     "video_id": "PLBhfyRIGSM",
-    "status": "pending",
+    "status": "approved_all",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:14:54.649298+00:00",
     "preview_thumb_path": null,
@@ -15850,10 +15503,10 @@
     "batch_id": "b1797444861",
     "channel": "spim",
     "video_id": "ENeLdrf5Rek",
-    "status": "pending",
+    "status": "applied_meta",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:15:11.466010+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1797444861_ENeLdrf5Rek.jpg",
+    "preview_thumb_path": null,
     "audit_mode": "full",
     "action": "meta",
     "violations": [
@@ -15892,22 +15545,6 @@
       "channel": "spim",
       "video_id": "ENeLdrf5Rek",
       "title": "SIGMA BOY NË SHQIP (POP DANCE AI COVER) – BETSY & MARIA",
-      "description": "🇦🇱 Dëgjoni versionin zyrtar AI në shqip të hitit viral 'Sigma Boy' (Pop Dance) nga Betsy & Maria me tekst të plotë.\n▶ Të gjitha versionet multilingua: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n\nKënga origjinale: Betsy & Maria - Sigma Boy (Original: https://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz )\nCredits: @betsyofficial @MariaIankovskaia\n⚠️ Përpunim fan-made me Inteligjencë Artificiale për qëllime argëtimi nga SPIM AI. Të gjitha të drejtat u përkasin autorëve origjinalë.\n\nTeksti i këngës (Lyrics):\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nÇdo vajzë don me kërce me ty.\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nUnë jam ajo që do ta ndjekësh për një vit.\n\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nÇdo vajzë don me kërce me ty.\nSigma, Sigma djalë, Sigma djalë, Sigma djalë\nUnë jam ajo që do ta ndjekësh për një vit.\n\nBetsy, Jared, zemër, si vera.\nBetsy, vera si vapa e madhe.\nPrandaj djaloshi i ëmbël do të kërcejë dhe do të digjet.\n\nOh djalë, hyp në Bentley-n tem, futu në beauty box-in tem.\nTi je Sigma djalë, por unë dua lotët e tu.\nE kuptove?\n\nSigma, Sigma djalë,\nKthehu te tavolina,\nNxjerri lekt!\nPo i blej krejt Skittles,\nSnickers do të jetë i imi, djalë.\n\nSigma, Sigma djalë,\nJam ikona e ikonave tua.\nTë gjithë andërrojnë për mu si për Bitcoin, e kuptove?\n\nSigma, Sigma djalë,\nPor ti s’je imi, hesht si një i humbur.\nShikon në zbrazëti, oh, çfarë\nShikim i zjarrtë!\n\n#SigmaBoy #VersioniShqip #SigmaBoyAlbanian #AICover\n\nLinks:\nhttps://youtu.be/-j0TfoP50Qs\nhttps://youtu.be/ikceSQ_KsgM\nhttps://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nhttps://youtu.be/lWQzH9ZZrFI\nhttps://youtu.be/i87ZRVBl650\nhttps://youtu.be/R3f8QjPXLsQ\nhttps://youtu.be/GTwg7cLbRl4\nhttps://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nhttps://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nhttps://youtu.be/MONnJa4nPG4\nhttps://youtu.be/5ctZMvZNUwU?si=Tj91zYkXgiHSFpnb\nhttps://youtu.be/2I2nKgT-gTQ?si=tHmx741Yu-S8fzCc\nhttps://youtu.be/Xez3Rm0rJcA?si=jBxL1b5JnyoGpWX4\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
-      "tags": [
-        "betsy maria sigma boy",
-        "pop dance ai cover",
-        "sigma boy albanian",
-        "sigma boy betsy and maria",
-        "sigma boy dance remix",
-        "sigma boy kosove",
-        "sigma boy lyrics albanian",
-        "sigma boy ne shqip",
-        "sigma boy tekst shqip",
-        "sigma boy versioni shqip",
-        "sigma djale",
-        "sigma djale kenga",
-        "spim ai"
-      ],
       "category_id": "10",
       "default_language": "sq",
       "default_audio_language": "sq",
@@ -15918,7 +15555,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/ENeLdrf5Rek/hqdefault.jpg",
       "duration_s": 186,
       "is_short": false,
       "views": 13211,
@@ -15932,32 +15568,10 @@
       "subscribers_gained": 3,
       "net_subscribers": 2,
       "shares": 3,
-      "bottleneck_diagnosis": "weak_intro_retention",
-      "diagnostic_flags": [
-        "low_retention_audio"
-      ]
+      "bottleneck_diagnosis": "weak_intro_retention"
     },
     "proposed": {
-      "rationale": "Titolo tutto maiuscolo e troppi link/keyword stuffing riducono CTR e SEO -> Titolo normalizzato, link ridotti, tag diversificati per migliorare CTR/retention.",
       "new_title": "SIGMA BOY (Pop Dance AI Cover) – spim ai project",
-      "new_description": "Ascolta la versione albanese AI del brano virale \"Sigma Boy\" in stile Pop Dance, creata da SPIM AI Project. Playlist multilingua: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc | Originale: https://youtu.be/sr-_Pfw-Hnc | Credits: @betsyofficial @MariaIankovskaia. Contenuto generato con intelligenza artificiale. Testo: Sigma, Sigma djalë, Sigma djalë, Sigma djalë Çdo vajzë don me kërce me ty. Sigma, Sigma djalë, Sigma djalë, Sigma djalë Unë jam ajo që do ta ndjekësh për një vit. Betsy, Jared, zemër, si vera. Betsy, vera si vapa e madhe. Prandaj djaloshi i ëmbël do të kërcejë dhe do të digjet. Oh djalë, hyp në Bentle… #SigmaBoy #PopDance #AICover #AlbanianVersion #spimAIProject\n\nLinks:\nhttps://youtu.be/sr-_Pfw-Hnc?si=TS1ywIy6UHkunDxz\nhttps://youtu.be/-j0TfoP50Qs\nhttps://youtu.be/ikceSQ_KsgM\nhttps://youtu.be/OHxnpTYhatA?si=CKfltm2NJJeyEAGk\nhttps://youtu.be/lWQzH9ZZrFI\nhttps://youtu.be/i87ZRVBl650\nhttps://youtu.be/R3f8QjPXLsQ\nhttps://youtu.be/GTwg7cLbRl4\nhttps://youtu.be/BZlg_fOSodI?si=6iXms36S67LlUwoo\nhttps://youtu.be/zhasjKemO8w?si=lj7N37FEJDWGbITX\nhttps://youtu.be/MONnJa4nPG4\nhttps://youtu.be/5ctZMvZNUwU?si=Tj91zYkXgiHSFpnb\nhttps://youtu.be/2I2nKgT-gTQ?si=tHmx741Yu-S8fzCc\nhttps://youtu.be/Xez3Rm0rJcA?si=jBxL1b5JnyoGpWX4\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
-      "new_tags": [
-        "sigma boy",
-        "pop dance",
-        "ai cover",
-        "albanian version",
-        "betsy maria",
-        "spim ai project",
-        "music cover",
-        "dance remix",
-        "viral song",
-        "fan made",
-        "sigma boy lyrics",
-        "sigma boy shqip",
-        "ai music",
-        "spim",
-        "music 2024"
-      ],
       "new_hashtags": [
         "SigmaBoy",
         "PopDance",
@@ -15969,7 +15583,6 @@
       "default_language": "sq",
       "default_audio_language": "sq",
       "suggest_new_thumbnail": true,
-      "thumbnail_prompt": "Iconic sigma boy character in foreground right, 35mm f/1.8 bokeh, dramatic cinematic rim lighting, dual-tone high-contrast neon/dark palette, left third dark and empty for mobile overlay, bottom-right corner free, zero text",
       "thumbnail_title_text": "SIGMA BOY",
       "thumbnail_hook": "POP DANCE AI",
       "thumbnail_badge": "SPIM AI",
@@ -16035,17 +15648,19 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    }
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/ENeLdrf5Rek/monetization",
+    "applied_at": "2026-12-16T19:14:12.013541+00:00"
   },
   {
     "id": "b1797444861_I0IFuTU4-n8",
     "batch_id": "b1797444861",
     "channel": "itphonk",
     "video_id": "I0IFuTU4-n8",
-    "status": "pending",
+    "status": "approved_meta",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:15:40.024149+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1797444861_I0IFuTU4-n8.jpg",
+    "preview_thumb_path": null,
     "audit_mode": "full",
     "action": "meta",
     "violations": [
@@ -16192,10 +15807,10 @@
     "batch_id": "b1797444861",
     "channel": "itphonk",
     "video_id": "xVZdKt-IaUY",
-    "status": "pending",
+    "status": "approved_meta",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:17:31.867029+00:00",
-    "preview_thumb_path": "yt_audit_previews/b1797444861_xVZdKt-IaUY.jpg",
+    "preview_thumb_path": null,
     "audit_mode": "full",
     "action": "meta",
     "violations": [
@@ -16364,7 +15979,7 @@
     "batch_id": "b1797444861",
     "channel": "spim",
     "video_id": "vS0vBa7mhk0",
-    "status": "pending",
+    "status": "approved_meta",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:18:51.077667+00:00",
     "preview_thumb_path": null,
@@ -16520,7 +16135,7 @@
     "batch_id": "b1797444861",
     "channel": "spim",
     "video_id": "9V0C1l0FykQ",
-    "status": "pending",
+    "status": "approved_all",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:19:34.756994+00:00",
     "preview_thumb_path": "yt_audit_previews/b1797444861_9V0C1l0FykQ.jpg",
@@ -16710,7 +16325,7 @@
     "batch_id": "b1797444861",
     "channel": "itphonk",
     "video_id": "GyTa9Xvyeok",
-    "status": "pending",
+    "status": "applied_meta",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:19:46.146497+00:00",
     "preview_thumb_path": null,
@@ -16732,23 +16347,6 @@
       "channel": "itphonk",
       "video_id": "GyTa9Xvyeok",
       "title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
-      "description": "Signora I Limoni Funk: il meme cult italiano diventa Brazilian Phonk e Baile Funk a 138 BPM con 808 distorti e campanacci drift. Metti le cuffie al massimo o fai tremare le casse dell'auto con il beat più pesante del momento.\n\nProduzione: Gemini Music Lab\nStile: Brazilian Phonk / Italian Meme Phonk\n\n👉 Ascolta il brano completo: https://youtu.be/AfCZp35GMFA\n🔥 Altri brani Phonk & Funk su ItPhonk — iscriviti per non perdere il prossimo drop!\n\n#SignoraILimoni #BrazilianPhonk #MemeItaliani #Phonk #Shorts",
-      "tags": [
-        "808 bass",
-        "baile funk",
-        "bailephonk",
-        "bass boosted",
-        "brazilian phonk",
-        "drift phonk",
-        "gym phonk",
-        "italian meme phonk",
-        "meme italiani",
-        "phonk italia",
-        "signora i limoni",
-        "signora limoni funk",
-        "signorailimoni",
-        "viral tiktok"
-      ],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
@@ -16759,7 +16357,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/GyTa9Xvyeok/maxresdefault.jpg",
       "duration_s": 19,
       "is_short": true,
       "views": 148,
@@ -16773,31 +16370,10 @@
       "subscribers_gained": 0,
       "net_subscribers": 0,
       "shares": 1,
-      "bottleneck_diagnosis": "weak_intro_retention",
-      "diagnostic_flags": [
-        "low_retention_audio"
-      ]
+      "bottleneck_diagnosis": "weak_intro_retention"
     },
     "proposed": {
-      "rationale": "Manca dichiarazione AI in descrizione -> aggiunta per conformità; troppi hashtag riducono SEO -> ridotti a 4 mirati. Titolo già conforme a hook, genere e #Shorts. Descrizione ristrutturata per above‑the‑fold e link essenziali. Tag mantenuti pertinenti.",
       "new_title": "SIGNORA I LIMONI 🍋 Brazilian Phonk Meme #Shorts",
-      "new_description": "Il meme cult 'Signora I Limoni' diventa Brazilian Phonk a 138 BPM con 808 distorti e campanacci drift. Ascolta il brano completo: https://youtu.be/AfCZp35GMFA\nLink: https://youtu.be/AfCZp35GMFA\nContenuto generato con AI.\n#phonk #italianphonk #brazilianphonk #shorts",
-      "new_tags": [
-        "808 bass",
-        "baile funk",
-        "bailephonk",
-        "bass boosted",
-        "brazilian phonk",
-        "drift phonk",
-        "gym phonk",
-        "italian meme phonk",
-        "meme italiani",
-        "phonk italia",
-        "signora i limoni",
-        "signora limoni funk",
-        "signorailimoni",
-        "viral tiktok"
-      ],
       "new_hashtags": [
         "phonk",
         "italianphonk",
@@ -16808,7 +16384,6 @@
       "default_language": "it",
       "default_audio_language": "it",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "",
       "thumbnail_hook": "",
       "thumbnail_badge": "",
@@ -16847,14 +16422,16 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    }
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/GyTa9Xvyeok/monetization",
+    "applied_at": "2026-12-16T19:14:50.978115+00:00"
   },
   {
     "id": "b1797444861_6XtX48cFmHc",
     "batch_id": "b1797444861",
     "channel": "itphonk",
     "video_id": "6XtX48cFmHc",
-    "status": "pending",
+    "status": "approved_all",
     "prompt_version": 16,
     "created_at": "2026-12-16T18:20:16.680810+00:00",
     "preview_thumb_path": null,
@@ -16960,6 +16537,1279 @@
       "self_certification": {},
       "metadata_fixable": [],
       "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1797463341_yl8oqBWcNzU",
+    "batch_id": "b1797463341",
+    "channel": "itphonk",
+    "video_id": "yl8oqBWcNzU",
+    "status": "applied_all",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:23:00.185424+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “phonk” in 9/14 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "yl8oqBWcNzU",
+      "title": "SIX SEVEN 🔥 Brazilian Funk Phonk 142 BPM | Gym Drift Edit",
+      "description": "SIX SEVEN Brazilian Phonk 142 BPM is the viral funk meme anthem for gym sets, car edits and TikTok trends. Full version with aggressive distorted 808s, cowbell rhythm and the hook everyone is screaming.\n\nSIX SEVEEEN — turn it up and comment your best six seven moment.\n\n⏱️ Sezioni / Capitoli:\n0:00 Intro\n0:18 Chorus\n0:37 Verse 1\n0:55 Pre-Chorus\n1:13 Verse 2\n1:31 BREAK\n1:50 Drop 2 — Drift Phonk\n2:08 Bridge\n2:26 Outro\n\n🎤 Testo / Lyrics:\n[Intro]\nSIX SEVEN!\nSIX SEVEEEN!\nSIX SEVEN, SIX SEVEN — MANDELA!\n\n[Chorus]\nSIX SEVEN, SIX SEVEN\nSIX SEVEN, SIX SEVEEEN\nEVERYBODY KNOW THE NUMBER, EVERYBODY SCREAM\nSIX SEVEN, SIX SEVEN — THE NUMBER OF THE MEME!\n\n[Verse 1]\nWoke up in the morning, what's the number on my mind?\nSIX SEVEN\nTeacher asked me one plus one, I said the only answer, right?\nSIX SEVEEEN\n\n[Pre-Chorus]\nIf you know it, you know it\nIf you got it, you throw it\nHands up, count it with me now —\n\n[Chorus]\nSIX SEVEN, SIX SEVEN\nSIX SEVEN, SIX SEVE\n\n#sixseven #brazilianphonk #phonk #italianphonk #funk\n\nLinks:\nhttps://youtube.com/shorts/H07OjNZEsy4",
+      "tags": [
+        "808 phonk",
+        "bass boosted phonk",
+        "brazilian funk",
+        "brazilian phonk",
+        "cowbell phonk",
+        "drift phonk",
+        "gym phonk",
+        "italian phonk",
+        "meme song",
+        "phonk 142 bpm",
+        "six seven",
+        "six seven funk",
+        "six seven meme",
+        "tiktok phonk"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2026-11-30T18:00:12Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/yl8oqBWcNzU/maxresdefault.jpg",
+      "duration_s": 165,
+      "is_short": false,
+      "views": 46,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 2.84,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 11.1,
+      "avg_view_duration_s": 18.0,
+      "watch_minutes": 14.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Mancava disclosure AI e tag ripetitivi; aggiunta disclosure e tag diversificati miglioreranno conformità e SEO.",
+      "new_title": "SIX SEVEN 🔥 Brazilian Phonk 142 BPM | Gym Drift Edit",
+      "new_description": "SIX SEVEN Brazilian Phonk 142 BPM is the viral funk meme anthem for gym sets, car edits and TikTok trends. Full version with aggressive distorted 808s, cowbell rhythm and the hook everyone is screaming. SIX SEVEEEN — turn it up and comment your best six seven moment. ⏱️ Sezioni / Capitoli: 0:00 Intro 0:18 Chorus 0:37 Verse 1 0:55 Pre-Chorus 1:13 Verse 2 1:31 BREAK 1:50 Drop 2 — Drift Phonk 2:08 Bridge 2:26 Outro 🎤 Testo / Lyrics: Intro SIX SEVEN! SIX SEVEEEN! SIX SEVEN, SIX SEVEN — MANDELA! Chorus SIX SEVEN, SIX SEVEN SIX SEVEN, SIX SEVEEEN EVERYBODY KNOW THE NUMBER, EVERYBODY SCREAM SIX SEVEN, SIX SEVEN — THE NUMBER OF THE MEME! Verse 1 Woke up in the morning, what's the number on my mind? SIX SEVEN Teacher asked me one plus one, I said the only answer, right? SIX SEVEEEN Pre-Chorus If you know it, you know it If you got it, you throw it Hands up, count it with me now — Chorus SIX SEVEN, SIX SEVEN SIX SEVEN, SIX SEVEEEN This video was created with AI assistance. #sixseven #brazilianphonk #phonk #italianphonk #funk\n\nLinks:\nhttps://youtube.com/shorts/H07OjNZEsy4",
+      "new_tags": [
+        "brazilian phonk",
+        "brazilian funk",
+        "drift phonk",
+        "gym phonk",
+        "142 bpm",
+        "six seven meme",
+        "meme song",
+        "cowbell phonk",
+        "808 bass",
+        "viral tiktok",
+        "italian phonk",
+        "funk edit",
+        "phonk 2024",
+        "aggressive 808",
+        "car edit"
+      ],
+      "new_hashtags": [
+        "sixseven",
+        "brazilianphonk",
+        "phonk",
+        "italianphonk",
+        "funk"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic neon-lit number \"6 7\" character in foreground right, 35mm f/1.8 lens, dramatic rim lighting, dual-tone high-contrast palette (deep purple & electric cyan), left third dark and empty for mobile overlay, bottom-right corner clear, no text",
+      "thumbnail_title_text": "SIX SEVEN",
+      "thumbnail_hook": "BASS DROP",
+      "thumbnail_badge": "BR PHONK",
+      "pinned_comment": "What’s your favorite SIX SEVEN moment? 👇"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/yl8oqBWcNzU/monetization",
+    "applied_at": "2026-12-17T05:38:07.082630+00:00"
+  },
+  {
+    "id": "b1797463341_AF0t3OoZ_HM",
+    "batch_id": "b1797463341",
+    "channel": "spim",
+    "video_id": "AF0t3OoZ_HM",
+    "status": "approved_meta",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:23:11.655698+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1797463341_AF0t3OoZ_HM.jpg",
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_copyright_disclaimer",
+        "category": "copyright",
+        "severity": "P1",
+        "field": "description",
+        "evidence": "disclaimer di riuso: “all rights belong to”",
+        "advice": "Togli il disclaimer di riuso: usa solo contenuti originali o licenziati.",
+        "source": "https://support.google.com/youtube/answer/2797466",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “toc” in 9/12 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "AF0t3OoZ_HM",
+      "title": "TOC TOC in English – Patrick Sébastien (AI TikTok Cover)",
+      "description": "Listen to the viral TOC TOC in English! Discover this English AI version of Patrick Sébastien's mega hit and viral TikTok dance sensation. \n\n▶ All Language Versions: https://www.youtube.com/playlist?list=PLcP_ZC_OIDx8\n\n⚠️ Disclaimer: Unofficial fan-made AI adaptation. Original song by Patrick Sébastien; all rights belong to their respective owners. Created for entertainment and meme culture purposes.\n\nEnjoy the iconic French earworm now with English lyrics for dance challenges, memes, and video edits!\n\nLyrics preview:\n\"Knock knock, knock knock\nSomeone's knocking at my door\nWho's there? Who's there?\nKnock knock, someone's knocking at my door...\"\n\n#TocToc #PatrickSebastien #EnglishCover #AICover",
+      "tags": [
+        "kicekela english",
+        "patrick sebastien ai",
+        "patrick sebastien toc toc english",
+        "spim ai project",
+        "toc toc ai cover",
+        "toc toc dance tiktok",
+        "toc toc english",
+        "toc toc english version",
+        "toc toc in english",
+        "toc toc lyrics english",
+        "toc toc patrick sebastien",
+        "toc toc song"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "published_at": "2026-10-23T23:00:32Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/AF0t3OoZ_HM/maxresdefault.jpg",
+      "duration_s": 271,
+      "is_short": false,
+      "views": 25536,
+      "likes": 93,
+      "comments": 21,
+      "views_per_day": 472.76,
+      "engagement_rate": 0.0078,
+      "avg_view_pct": 13.4,
+      "avg_view_duration_s": 36.0,
+      "watch_minutes": 12341.0,
+      "subscribers_gained": 15,
+      "net_subscribers": 12,
+      "shares": 71,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Eliminato disclaimer di riuso e diversificati i tag. Previsto aumento CTR e conformità monetizzazione.",
+      "new_title": "TOC TOC English Eurodance Meme Dance AI Cover – spim",
+      "new_description": "Listen to the viral TOC TOC English Eurodance Meme Dance AI Cover – a high‑energy AI version of Patrick Sébastien's hit for dance challenges and memes. ▶ All Language Versions: https://www.youtube.com/playlist?list=PLcP_ZC_OIDx8\nContent generated with artificial intelligence.\nLyrics preview: \"Knock knock, knock knock Someone's knocking at my door Who's there? Who's there? Knock knock, someone's knocking at my door...\"\n#TOCTOC #EurodanceMeme #AICover #spim #spimai",
+      "new_tags": [
+        "toc toc english",
+        "toc toc eurodance",
+        "toc toc meme dance",
+        "patrick sebastien cover",
+        "ai cover",
+        "english eurodance",
+        "meme dance",
+        "spim ai project",
+        "spim",
+        "viral tiktok dance",
+        "english cover",
+        "dance challenge"
+      ],
+      "new_hashtags": [
+        "TOCTOC",
+        "EurodanceMeme",
+        "AICover",
+        "spim",
+        "spimai"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "en",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "Iconic dancer in foreground right, 35mm f/1.8 bokeh, dramatic cinematic rim lighting, dual-tone high-contrast neon palette, left third dark and empty for mobile overlay, bottom-right corner clear, zero text",
+      "thumbnail_title_text": "TOC TOC EURODANCE",
+      "thumbnail_hook": "AI COVER",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Which dance move will you try first?"
+    },
+    "monetization": {
+      "risk": "limited_ads",
+      "findings": [
+        {
+          "rule_id": "ads_harmful",
+          "category": "Harmful acts and unreliable content",
+          "title": "Atti pericolosi o challenge",
+          "severity": "limited_ads",
+          "field": "description",
+          "match": "challenges",
+          "advice": "Non presentare atti pericolosi come sfide da imitare.",
+          "remediation": "metadata",
+          "source": "https://support.google.com/youtube/answer/6162278",
+          "self_cert": "Harmful acts and unreliable content"
+        },
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {
+        "Harmful acts and unreliable content": "limited_ads"
+      },
+      "metadata_fixable": [
+        "description"
+      ],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1797463341_kV7BXgQc-xw",
+    "batch_id": "b1797463341",
+    "channel": "itphonk",
+    "video_id": "kV7BXgQc-xw",
+    "status": "approved_all",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:24:02.315411+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “phonk” in 8/12 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "kV7BXgQc-xw",
+      "title": "CORRO A MANGIARE AL MC 🍔 Brazilian Phonk #Shorts",
+      "description": "Corro a mangiare al Mc su Brazilian Phonk: la traccia meme perfetta per gym, car edit e trend TikTok. ItPhonk - Musica generata con AI.\n\n⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #itphonk #shorts",
+      "tags": [
+        "Brazilian Phonk",
+        "Corro A Mangiare Al Mc",
+        "Corro al Mc Brazilian Phonk",
+        "Funk Brasileiro",
+        "Gym Phonk",
+        "ItPhonk",
+        "Italian Phonk",
+        "Italian Phonk Shorts",
+        "McDonald Phonk",
+        "Phonk Meme",
+        "Phonk Shorts",
+        "Shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-11T20:00:02Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/kV7BXgQc-xw/maxresdefault.jpg",
+      "duration_s": 13,
+      "is_short": true,
+      "views": 13,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 2.53,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 44.9,
+      "avg_view_duration_s": 5.0,
+      "watch_minutes": 0.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "low_sample",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Tag stuffing con “phonk” ripetuto in 8/12 tag riduce la disambiguazione SEO. Variando i tag si migliora il posizionamento long-tail e si evita keyword stuffing.",
+      "new_title": "CORRO A MANGIARE AL MC 🍔 Brazilian Phonk #Shorts",
+      "new_description": "Corro a mangiare al Mc su Brazilian Phonk: la traccia meme perfetta per gym, car edit e trend TikTok. ItPhonk - Musica generata con AI. ⚠️ Contenuto audio/visivo creato con strumenti di intelligenza artificiale (AI).\n\n#brazilianphonk #italianphonk #itphonk #shorts",
+      "new_tags": [
+        "Brazilian Phonk",
+        "Corro A Mangiare Al Mc",
+        "Funk Brasileiro",
+        "Gym Phonk",
+        "ItPhonk",
+        "Italian Phonk",
+        "McDonald Phonk",
+        "Phonk Meme",
+        "Shorts",
+        "Brazilian Funk",
+        "Car Edit",
+        "Meme Music"
+      ],
+      "new_hashtags": [
+        "brazilianphonk",
+        "italianphonk",
+        "itphonk",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quale ordine faresti al Mc con questo beat? 🍔👇"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1797463341_VbReUilFHAg",
+    "batch_id": "b1797463341",
+    "channel": "spim",
+    "video_id": "VbReUilFHAg",
+    "status": "approved_meta",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:24:39.941586+00:00",
+    "preview_thumb_path": "yt_audit_previews/b1797463341_VbReUilFHAg.jpg",
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "title_clickbait_extreme",
+        "category": "clickbait",
+        "severity": "P1",
+        "field": "title",
+        "evidence": "titolo quasi tutto in maiuscolo: APT. (VERSIUNEA ÎN ROMÂNĂ) – ROSÉ & BRUNO MARS",
+        "advice": "Riduci maiuscole, emoji e promesse esagerate; il titolo deve descrivere il video.",
+        "source": "https://support.google.com/youtube/answer/6162278",
+        "fixable": true
+      },
+      {
+        "rule_id": "description_link_flood",
+        "category": "unsafe_links",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "10 link nella descrizione (limite prudenziale 8)",
+        "advice": "Riduci i link della descrizione ai soli canali/crediti pertinenti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “apt” in 11/12 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "VbReUilFHAg",
+      "title": "APT. (VERSIUNEA ÎN ROMÂNĂ) – ROSÉ & BRUNO MARS",
+      "description": "Ascultă versiunea oficială adaptată în limba română (Pop Dance) a hitului mondial APT. de ROSÉ & Bruno Mars!\n▶ Ascultă toate versiunile multilingve: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\n⚠️ Versiune adaptată și creată cu tehnologie AI: piesa originală aparține artiștilor ROSÉ & Bruno Mars. Toate drepturile sunt rezervate deținătorilor legali. Proiect creat de fani, exclusiv în scop demonstrativ și de divertisment.\n\nOriginal credits: @brunomars @roses_are_rosie Bruno Mars, Rosé - APT.\nClip original: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n\nVersuri / Lyrics:\n\nJocul aleatoriu preferat al lui Chaeyoung  \nJoc aleatoriu  \nÎncepe jocul\n\nApartament, apartament  \nApartament, apartament  \nApartament, apartament  \nUh, uh-huh, uh-huh  \nApartament, apartament  \nApartament, apartament  \nApartament, apartament  \nUh, uh-huh, uh-huh\n\nFață de sărut, față de sărut  \nTrimisă pe telefonul tău, dar  \nÎncerc să-ți sărut buzele în realitate (Uh-huh, uh-huh)  \nInimi roșii, inimi roșii  \nAsta vreau, da  \nVino și dă-mi ceva ce pot simți, oh-oh, oh\n\nNu mă vrei așa cum te vreau eu, iubito?  \nNu ai nevoie de mine așa cum am eu nevoie de tine acum?  \nDormim mâine, dar în seara asta, să ne dezlănțuim  \nTot ce trebuie să faci este să mă întâlnești la\n\nApartament, apartament  \nApartament, apartament  \nApartament, apartament  \nUh, uh-huh, uh-huh  \nApartament, apartament  \nApartament, apartament  \nApartament, apartament  \nUh, uh-huh, uh-huh\n\n#Apt #VersiuneaRomana #RoseBrunoMars #AptInRomana #SpimAI\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "tags": [
+        "APT. ROSE Bruno Mars",
+        "APT. in romana",
+        "APT. romanian lyrics",
+        "APT. romanian version",
+        "APT. traducere",
+        "APT. versiunea in romana",
+        "APT. versuri",
+        "ROSE Bruno Mars APT",
+        "apartament apt",
+        "apt cover romana",
+        "apt pop dance cover",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "ro",
+      "default_audio_language": "ro",
+      "published_at": "2025-02-04T06:01:29Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/VbReUilFHAg/hqdefault.jpg",
+      "duration_s": 177,
+      "is_short": false,
+      "views": 381031,
+      "likes": 3866,
+      "comments": 778,
+      "views_per_day": 559.75,
+      "engagement_rate": 0.0204,
+      "avg_view_pct": 25.1,
+      "avg_view_duration_s": 44.0,
+      "watch_minutes": 26698.0,
+      "subscribers_gained": 101,
+      "net_subscribers": 87,
+      "shares": 101,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Titolo in maiuscolo eccessivo e tag ridondanti abbassano CTR e indicizzazione. Titolo bilanciato e tag variati migliorano CTR e SEO.",
+      "new_title": "Apt. Versiunea Română – Pop Dance AI Cover – spim ai project",
+      "new_description": "Ascultă versiunea română Pop Dance a hitului mondial Apt. interpretată de ROSÉ & Bruno Mars. Conținut generat cu inteligență artificială.\n\n▶ Ascultă toate versiunile multilingve: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\nClip original: https://youtu.be/ekr2nIex040?si=7fGAQt6PG83UGBaT\n\nOriginal credits: @brunomars @roses_are_rosie. Bruno Mars, Rosé - APT. Piesa originală aparține artiștilor ROSÉ & Bruno Mars. Toate drepturile sunt rezervate deținătorilor legali. Proiect creat de fani, exclusiv în scop demonstrativ și de divertisment.\n\nVersuri / Lyrics:\nJocul aleatoriu preferat al lui Chaeyoung\nJoc aleatoriu\nÎncepe jocul\nApartament, apartament\nApartament, apartament\nApartament, apartament\nUh, uh-huh, uh-huh\nApartament, apartament\nApartament, apartament\nApartament, apartament\nUh, uh-huh, uh-huh\nFață de sărut, față de sărut\nTrimisă pe telefonul tău, dar\nÎncerc să-ți sărut buzele în realitate\nInimi roșii, inimi roșii\nAsta vrea\n\n#AptRomana #PopDance #AICover #RoseBrunoMars #VersiuneaRomana\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
+      "new_tags": [
+        "apt versiunea romana",
+        "rosé bruno mars",
+        "pop dance cover",
+        "ai cover musica",
+        "traducere apt",
+        "versuri apt romana",
+        "apartament apt",
+        "spim ai project",
+        "hit mondial",
+        "dance meme",
+        "musica romaneasca",
+        "cover apt"
+      ],
+      "new_hashtags": [
+        "AptRomana",
+        "PopDance",
+        "AICover",
+        "RoseBrunoMars",
+        "VersiuneaRomana"
+      ],
+      "category_id": "10",
+      "default_language": "ro",
+      "default_audio_language": "ro",
+      "suggest_new_thumbnail": true,
+      "thumbnail_prompt": "A glowing smartphone held by a hand in the right third, 35mm f/1.8 bokeh, dramatic rim lighting, vivid neon pink and electric blue dual-tone palette, dark empty left third for text overlay, bottom-right corner free, cinematic film grain, 16:9, zero text",
+      "thumbnail_title_text": "APT ROMANA",
+      "thumbnail_hook": "VERSIONE AI",
+      "thumbnail_badge": "SPIM AI",
+      "pinned_comment": "Ti-a placut versiunea in romana? Scrie un emoji! 👇"
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        },
+        {
+          "rule_id": "meta_links_excessive",
+          "category": "Metadata",
+          "title": "Molti link nella descrizione",
+          "severity": "info",
+          "field": "description",
+          "match": "10",
+          "advice": "Tieni solo link utili e verificati: troppi link abbassano la fiducia.",
+          "remediation": "metadata",
+          "source": "https://support.google.com/youtube/answer/2801973",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [
+        "description"
+      ],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1797463341_HJzdKxbCey4",
+    "batch_id": "b1797463341",
+    "channel": "itphonk",
+    "video_id": "HJzdKxbCey4",
+    "status": "applied_all",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:24:44.229922+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "itphonk",
+      "video_id": "HJzdKxbCey4",
+      "title": "Allegria! Funk TV – Brazilian Phonk Drop (Tamborzao 132 BPM)",
+      "description": "Il drop tamborzao di Allegria! Funk TV è perfetto per gym, car edit e trend TikTok: 8 secondi di Brazilian Phonk a 132 BPM con 808 distorti e chitarra funk.\n\n🎧 Ascolta su Spotify: [link]\n🎧 Playlist Phonk: [link]\n\nAllegria! Allegria! Ehi!\nAllegria! Allegria! Ehi! Uh! Dai!\nAllegria! Uh! Allegria! Ehi!\nAllegria! Ehi! Allegria! Dai!\n\n#phonk #brazilianphonk #italianphonk #funk #tamborzao\n\nLinks:\nhttps://youtube.com/shorts/SsZA4shMCzE",
+      "tags": [
+        "132 BPM",
+        "8 Second Loop",
+        "808 Bass",
+        "Allegria Funk TV",
+        "Brazilian Funk",
+        "Brazilian Phonk",
+        "Drift Phonk",
+        "Funk Guitar",
+        "Funk TV",
+        "Italian Phonk",
+        "Loop",
+        "Phonk Drop",
+        "Phonk Italia",
+        "Tamborzao",
+        "TikTok Loop"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-08T18:00:38Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/HJzdKxbCey4/maxresdefault.jpg",
+      "duration_s": 72,
+      "is_short": false,
+      "views": 19,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 2.31,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 20.6,
+      "avg_view_duration_s": 14.0,
+      "watch_minutes": 5.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "low_sample",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Contenuto AI senza divulgazione in descrizione -> rischio segnalazione metadata AI su YouTube. Aggiunta riga di disclosure; titolo, tag e hashtag rimangono invariati.",
+      "new_title": "Allegria! Funk TV – Brazilian Phonk Drop (Tamborzao 132 BPM)",
+      "new_description": "Il drop tamborzao di Allegria! Funk TV è perfetto per gym, car edit e trend TikTok: 8 secondi di Brazilian Phonk a 132 BPM con 808 distorti e chitarra funk. 🎧 Ascolta su Spotify: [link] 🎧 Playlist Phonk: [link] Allegria! Allegria! Ehi! Allegria! Allegria! Ehi! Uh! Dai! Allegria! Uh! Allegria! Ehi! Allegria! Ehi! Allegria! Dai! #phonk #brazilianphonk #italianphonk #funk #tamborzao Links: https://youtube.com/shorts/SsZA4shMCzE\n\n⚠️ Brano generato con l'ausilio di strumenti di intelligenza artificiale (AI).",
+      "new_tags": [
+        "132 BPM",
+        "8 Second Loop",
+        "808 Bass",
+        "Allegria Funk TV",
+        "Brazilian Funk",
+        "Brazilian Phonk",
+        "Drift Phonk",
+        "Funk Guitar",
+        "Funk TV",
+        "Italian Phonk",
+        "Loop",
+        "Phonk Drop",
+        "Phonk Italia",
+        "Tamborzao",
+        "TikTok Loop"
+      ],
+      "new_hashtags": [
+        "phonk",
+        "brazilianphonk",
+        "italianphonk",
+        "funk",
+        "tamborzao"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": ""
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/HJzdKxbCey4/monetization",
+    "applied_at": "2026-12-17T05:38:39.381208+00:00"
+  },
+  {
+    "id": "b1797463341_xjHoHynjSw4",
+    "batch_id": "b1797463341",
+    "channel": "spim",
+    "video_id": "xjHoHynjSw4",
+    "status": "approved_all",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:24:58.871843+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "title_clickbait_extreme",
+        "category": "clickbait",
+        "severity": "P1",
+        "field": "title",
+        "evidence": "frasi clickbait: choc",
+        "advice": "Riduci maiuscole, emoji e promesse esagerate; il titolo deve descrivere il video.",
+        "source": "https://support.google.com/youtube/answer/6162278",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "xjHoHynjSw4",
+      "title": "Dubai Chocolat | Eurodance Meme Dance AI #Shorts",
+      "description": "Dubai Chocolat in versione Eurodance Meme Dance AI Cover di spim ai project. Uno Short dance virale sul cioccolato Dubai, ritmo energico e drop immediato.\n\nMusica generata con AI.\nContenuto audio/visivo creato con strumenti di intelligenza artificiale.\n\n#DubaiChocolat #Eurodance #MemeDance #Shorts #spimaiproject",
+      "tags": [
+        "AI music dance",
+        "Dubai Chocolat",
+        "Dubai Chocolat AI Cover",
+        "Dubai chocolate song",
+        "Eurodance AI",
+        "Eurodance Meme Dance",
+        "Meme Dance AI",
+        "cioccolato Dubai musica",
+        "dance meme Shorts",
+        "spim ai project",
+        "viral dance song"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2026-12-14T14:00:14Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/xjHoHynjSw4/maxresdefault.jpg",
+      "duration_s": 142,
+      "is_short": true,
+      "views": 5,
+      "likes": 0,
+      "comments": 0,
+      "views_per_day": 2.09,
+      "engagement_rate": 0.0,
+      "avg_view_pct": 1.7,
+      "avg_view_duration_s": 2.0,
+      "watch_minutes": 0.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "low_sample",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Titolo con maiuscole eccessive e hook debole riducono CTR su mobile. Parole chiave in testa e descrizione sopra la piega migliorano SEO e CTR atteso.",
+      "new_title": "DUBAI CHOCOLAT Eurodance Meme Dance AI Cover – spim #Shorts",
+      "new_description": "Dubai Chocolat Eurodance Meme Dance AI Cover di spim ai project. Ritmo energico e drop immediato. Musica AI generata per Short dance virale sul cioccolato Dubai. #DubaiChocolat #Eurodance #MemeDance #Shorts #spimaiproject",
+      "new_tags": [
+        "Dubai Chocolat",
+        "Dubai Chocolat AI Cover",
+        "Eurodance Meme Dance",
+        "Eurodance AI",
+        "Meme Dance AI",
+        "cioccolato Dubai musica",
+        "dance meme Shorts",
+        "spim ai project",
+        "viral dance song",
+        "Dubai chocolate song",
+        "AI music dance",
+        "Eurodance Meme Dance Short",
+        "cioccolato Dubai",
+        "spim",
+        "meme dance italiano"
+      ],
+      "new_hashtags": [
+        "DubaiChocolat",
+        "Eurodance",
+        "MemeDance",
+        "Shorts",
+        "spimaiproject"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Ti piace questa versione Eurodance di Dubai Chocolat? Scrivilo nei commenti!"
+    },
+    "monetization": {
+      "risk": "ok",
+      "findings": [],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": false,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1797463341_OMf3uUxvEdo",
+    "batch_id": "b1797463341",
+    "channel": "spim",
+    "video_id": "OMf3uUxvEdo",
+    "status": "approved_all",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:25:27.600670+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “boy” in 11/14 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "OMf3uUxvEdo",
+      "title": "Sigma Boy (Versione Italiana / Italian Dance) – Betsy & Maria #Shorts",
+      "description": "Sigma Boy in italiano: versione italiana Italian Dance di Betsy & Maria, con testo e traduzione. Scopri la cover AI spim e balla il drop.\n▶ Versione completa: https://youtu.be/-j0TfoP50Qs\n🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\nItalian Version of Sigma Boy.\nDancing video generated by kling.ai\n#SigmaBoy #VersioneItaliana #ItalianDance #AICover #Shorts",
+      "tags": [
+        "Betsy & Maria Sigma Boy",
+        "Italian Dance cover",
+        "Sigma Boy AI cover",
+        "Sigma Boy Italian Dance",
+        "Sigma Boy dance",
+        "Sigma Boy in italiano",
+        "Sigma Boy italian version",
+        "Sigma Boy lyrics",
+        "Sigma Boy short",
+        "Sigma Boy testo italiano",
+        "Sigma Boy traduzione italiana",
+        "Sigma Boy versione italiana",
+        "Versione Italiana",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "published_at": "2025-01-11T11:00:26Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/OMf3uUxvEdo/maxresdefault.jpg",
+      "duration_s": 16,
+      "is_short": true,
+      "views": 16679,
+      "likes": 285,
+      "comments": 21,
+      "views_per_day": 23.67,
+      "engagement_rate": 0.0234,
+      "avg_view_pct": 92.4,
+      "avg_view_duration_s": 14.0,
+      "watch_minutes": 338.0,
+      "subscribers_gained": 1,
+      "net_subscribers": 1,
+      "shares": 0,
+      "bottleneck_diagnosis": "weak_packaging_ctr",
+      "diagnostic_flags": [
+        "cannibalization:vs_txyp0TP83OM",
+        "low_ctr_high_retention"
+      ]
+    },
+    "proposed": {
+      "rationale": "Tag con 'boy' ripetuto in oltre metà dei metadati causano keyword stuffing e limitano la copertura long-tail. Aggiunta disclosure AI esplicita e titolo riorganizzato per CTR mobile e conformità YouTube.",
+      "new_title": "SIGMA BOY Versione Italiana Dance Hands-Up – spim #Shorts",
+      "new_description": "Sigma Boy in italiano: versione italiana dance di Betsy & Maria, con testo e traduzione. Scopri la cover AI spim e balla il drop. Contenuto generato con intelligenza artificiale. ▶ Versione completa: https://youtu.be/-j0TfoP50Qs 🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc Italian Version of Sigma Boy. Dancing video generated by kling.ai #SigmaBoy #ItalianDance #AICover #Shorts #VersioneItaliana",
+      "new_tags": [
+        "Sigma Boy",
+        "Italian Dance cover",
+        "AI cover",
+        "Versione Italiana Dance",
+        "Eurodance Hands Up",
+        "Betsy Maria",
+        "testo italiano",
+        "traduzione italiana",
+        "Sigma Boy short",
+        "spim ai project",
+        "meme dance",
+        "italiano cover",
+        "kling ai video",
+        "dance short"
+      ],
+      "new_hashtags": [
+        "SigmaBoy",
+        "ItalianDance",
+        "AICover",
+        "Shorts",
+        "VersioneItaliana"
+      ],
+      "category_id": "10",
+      "default_language": "it",
+      "default_audio_language": "it",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quale versione di Sigma Boy preferisci? Scrivicelo nei commenti!"
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1797463341_0VhR4aRT5kw",
+    "batch_id": "b1797463341",
+    "channel": "spim",
+    "video_id": "0VhR4aRT5kw",
+    "status": "approved_all",
+    "prompt_version": 17,
+    "created_at": "2026-12-16T23:25:37.454777+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “bonito” in 7/11 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "0VhR4aRT5kw",
+      "title": "Bonito Bonito (Version Française) – Thiago Navarro (AI Cover)",
+      "description": "Écoutez la version française officielle de Bonito Bonito, le hit viral TikTok de Thiago Navarro (Cafecito), avec paroles synchronisées en français.\n\n🎵 Chanson originale : « Bonito, Bonito » de Thiago Navarro Music (paroles : Anier Cruz Revilla)\n▶ Voir l'originale : https://www.youtube.com/watch?v=i5neBtAgc-c\n🇮🇹 Version italienne : https://www.youtube.com/watch?v=FOYYd_rqvKE\n🇬🇧 English version : https://youtu.be/P-8ypMl3PvQ\n\n⏱ CHAPITRES\n0:00 Intro\n0:21 Couplet 1\n0:42 Refrain – Qu'il est beau de vivre\n1:02 Couplet 2\n1:18 Pont\n1:32 Couplet 3\n1:45 Refrain final\n2:07 Outro\n\n#BonitoBonito #VersionFrancaise #ThiagoNavarro #TikTokFrance",
+      "tags": [
+        "bonito bonito ai cover",
+        "bonito bonito en francais",
+        "bonito bonito paroles",
+        "bonito bonito remix",
+        "bonito bonito traduction",
+        "bonito bonito version francaise",
+        "cafecito chanson tiktok",
+        "chanson virale tiktok francais",
+        "musique feel good francais",
+        "thiago navarro bonito bonito",
+        "thiago navarro francais"
+      ],
+      "category_id": "10",
+      "default_language": "fr",
+      "default_audio_language": "fr",
+      "published_at": "2026-11-23T17:30:10Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/0VhR4aRT5kw/maxresdefault.jpg",
+      "duration_s": 167,
+      "is_short": false,
+      "views": 917,
+      "likes": 10,
+      "comments": 0,
+      "views_per_day": 39.45,
+      "engagement_rate": 0.0109,
+      "avg_view_pct": 49.9,
+      "avg_view_duration_s": 83.0,
+      "watch_minutes": 897.0,
+      "subscribers_gained": 3,
+      "net_subscribers": 3,
+      "shares": 38,
+      "bottleneck_diagnosis": "balanced",
+      "diagnostic_flags": [
+        "cannibalization:vs_FOYYd_rqvKE"
+      ]
+    },
+    "proposed": {
+      "rationale": "Descrizione priva di disclosure AI e tag con keyword stuffing su “bonito”. -> Conformità YouTube ripristinata e indicizzazione più pulita.",
+      "new_title": "Bonito Bonito (Version Française) – Thiago Navarro (AI Cover)",
+      "new_description": "Écoutez la version française officielle de Bonito Bonito, le hit viral TikTok de Thiago Navarro (Cafecito), avec paroles synchronisées en français. 🎵 Chanson originale : « Bonito, Bonito » de Thiago Navarro Music (paroles : Anier Cruz Revilla) ▶ Voir l'originale : https://www.youtube.com/watch?v=i5neBtAgc-c 🇮🇹 Version italienne : https://www.youtube.com/watch?v=FOYYd_rqvKE 🇬🇧 English version : https://youtu.be/P-8ypMl3PvQ ⏱ CHAPITRES 0:00 Intro 0:21 Couplet 1 0:42 Refrain – Qu'il est beau de vivre 1:02 Couplet 2 1:18 Pont 1:32 Couplet 3 1:45 Refrain final 2:07 Outro #BonitoBonito #VersionFrancaise #ThiagoNavarro #TikTokFrance\n\nContenu généré avec intelligence artificielle.",
+      "new_tags": [
+        "bonito bonito version francaise",
+        "thiago navarro bonito bonito",
+        "cafecito chanson tiktok",
+        "chanson virale tiktok francais",
+        "musique feel good francais",
+        "bonito bonito paroles",
+        "ai cover francais",
+        "version francaise bonito",
+        "thiago navarro francais",
+        "bonito bonito traduction",
+        "chanson francaise tiktok",
+        "dance meme francais"
+      ],
+      "new_hashtags": [
+        "BonitoBonito",
+        "VersionFrancaise",
+        "ThiagoNavarro",
+        "TikTokFrance"
+      ],
+      "category_id": "10",
+      "default_language": "fr",
+      "default_audio_language": "fr",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": "Quel est votre passage préféré de la chanson ?"
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": true,
       "checked_rules": 22,
       "manual_checks": [
         {

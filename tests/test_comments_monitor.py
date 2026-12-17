@@ -395,5 +395,70 @@ class TestCommentsMonitorQueuePolicy(unittest.TestCase):
             self.assertNotIn("yt_c2", seen_ids)
 
 
+class TestRegenerateRequestedReplies(unittest.TestCase):
+    def _item(self):
+        return {
+            "id": "c_1",
+            "status": "draft",
+            "raw_comment_id": "raw1",
+            "platform": "youtube",
+            "channel": "spim",
+            "artist": "spim ai project",
+            "author": "Luca",
+            "original_comment": "Lo fate anche in spagnolo?",
+            "reply_text": "vecchia bozza",
+            "regenerate_requested": True,
+        }
+
+    @patch("comments_monitor.evaluate_comment_with_smm")
+    def test_regenerate_replaces_draft_and_keeps_history(self, mock_eval):
+        mock_eval.return_value = cm.CommentReplyDecision(
+            should_reply=True,
+            category="request_idea_lang",
+            reason_it="chiede una versione",
+            reply_text="Nuova bozza!",
+        )
+        pending = [self._item()]
+        processed = cm._regenerate_requested_replies(pending)
+        self.assertEqual(processed, 1)
+        item = pending[0]
+        self.assertEqual(item["reply_text"], "Nuova bozza!")
+        self.assertFalse(item["regenerate_requested"])
+        self.assertEqual(item["previous_drafts"][-1]["reply_text"], "vecchia bozza")
+        self.assertEqual(item["tone"], "auto")
+
+    @patch("comments_monitor.evaluate_comment_with_smm")
+    def test_regenerate_without_reply_keeps_old_draft_and_reason(self, mock_eval):
+        mock_eval.return_value = cm.CommentReplyDecision(
+            should_reply=False,
+            category="low_value",
+            reason_it="solo emoji",
+            reply_text="",
+        )
+        pending = [self._item()]
+        cm._regenerate_requested_replies(pending)
+        self.assertEqual(pending[0]["reply_text"], "vecchia bozza")
+        self.assertEqual(pending[0]["regenerate_error"], "solo emoji")
+        self.assertFalse(pending[0]["regenerate_requested"])
+
+    @patch("comments_monitor.evaluate_comment_with_smm", side_effect=RuntimeError("quota"))
+    def test_regenerate_error_does_not_loop(self, _mock_eval):
+        pending = [self._item()]
+        cm._regenerate_requested_replies(pending)
+        self.assertFalse(pending[0]["regenerate_requested"])
+        self.assertIn("quota", pending[0]["regenerate_error"])
+        self.assertEqual(pending[0]["reply_text"], "vecchia bozza")
+
+    @patch("comments_monitor.evaluate_comment_with_smm")
+    def test_regenerate_caps_items_per_run(self, mock_eval):
+        mock_eval.return_value = cm.CommentReplyDecision(
+            should_reply=True, category="question", reason_it="ok", reply_text="Ciao"
+        )
+        pending = [self._item() for _ in range(3)]
+        processed = cm._regenerate_requested_replies(pending, max_items=2)
+        self.assertEqual(processed, 2)
+        self.assertTrue(pending[2]["regenerate_requested"])
+
+
 if __name__ == "__main__":
     unittest.main()
