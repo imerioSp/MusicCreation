@@ -138,7 +138,8 @@ class TestComplianceProposal(unittest.TestCase):
         )
         self.assertEqual(stats["checked"], 4)
         self.assertEqual(stats["compliant"], 1)
-        self.assertEqual(stats["violating"], 2)
+        # Il video in cooldown viene comunque analizzato: il cooldown blocca solo la nuova proposta.
+        self.assertEqual(stats["violating"], 3)
         self.assertEqual(stats["skipped_cooldown"], 1)
         self.assertEqual(stats["selected"], 2)
         self.assertNotIn("cool", [it["video"]["video_id"] for it in selected])
@@ -204,6 +205,53 @@ class TestComplianceProposal(unittest.TestCase):
             if "Audit conformità" in str((c.kwargs.get("payload") or {}).get("text", ""))
         ]
         self.assertEqual(len(summary_calls), 1)
+
+    @patch.object(yca, "send_proposal_card")
+    @patch.object(yca, "generate_proposal_for_video")
+    def test_main_full_mode_ignores_proposal_cap_and_seo_prompt_update(self, mock_generate, _mock_card):
+        catalog = [
+            _video(video_id=f"bad{i}", title="Guadagna 500€ su WhatsApp")
+            for i in range(3)
+        ]
+        prop = MagicMock()
+        prop.model_dump.return_value = {"new_title": "fix", "rationale": "x"}
+        prop.suggest_new_thumbnail = False
+        prop.thumbnail_prompt = ""
+        prop.new_title = "fix"
+        mock_generate.return_value = prop
+        monetization = MagicMock()
+        monetization.risk = yca.RISK_OK
+        monetization.findings = []
+        monetization.checked_rules = 0
+        monetization.to_dict.return_value = {}
+
+        def _catalog_for(_yt, ch):
+            return [v for v in catalog if v["channel"] == ch]
+
+        with patch.dict(os.environ, {"YT_AUDIT_MODE": "full", "YT_AUDIT_MAX_PROPOSALS": "1"}, clear=False), \
+             patch.object(yca, "load_json", return_value=[]), \
+             patch.object(yca, "cleanup_proposals_and_previews", return_value={}), \
+             patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
+             patch.object(yca, "fetch_full_catalog", side_effect=_catalog_for), \
+             patch.object(yca.ytac, "enrich_catalog_with_analytics", return_value=(0, {})), \
+             patch.object(yca, "annotate_catalog_diagnostics", return_value={}), \
+             patch.object(yca, "apply_analytics_diagnostics", return_value={}), \
+             patch.object(yca, "evaluate_and_self_optimize") as mock_meta, \
+             patch.object(yca, "_load_catalog_cache") as mock_cache, \
+             patch.object(yca, "analyze_video_monetization", return_value=monetization), \
+             patch.object(yca, "get_recently_proposed_video_ids", return_value=set()), \
+             patch.object(yca, "collect_channel_booked_datetimes", return_value={}), \
+             patch.object(yca, "save_json"), \
+             patch.object(yca, "save_proposal_incremental"), \
+             patch.object(yca, "_git_push_incremental", return_value=False), \
+             patch.object(yca, "tg_post"), \
+             patch.object(yca, "_UT"):
+            yca.main()
+
+        # YT_AUDIT_MAX_PROPOSALS=1 non deve tagliare la coda di conformita.
+        self.assertEqual(mock_generate.call_count, 3)
+        mock_meta.assert_not_called()
+        mock_cache.assert_not_called()
 
 
 class TestApplyDelete(unittest.TestCase):
