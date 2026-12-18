@@ -117,9 +117,10 @@ export default function ProposalsPage() {
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [nextStep, setNextStep] = useState<FlowLink | null>(null)
   const listToken = useRef<RequestToken>({ current: 0 })
-  // Chiavi arrivate con «Carica altri» e la spec che le ha servite: il refresh
-  // silenzioso non le scarta e le pota quando la sorgente non ha più pagine.
-  const extraKeys = useRef<Map<string, string>>(new Map())
+  // Chiavi arrivate con «Carica altri», con la spec e il cursore della pagina che
+  // le ha servite: il refresh silenzioso rifetcha quelle pagine per accorgersi di
+  // una proposta eliminata oltre la prima e potarne la chiave.
+  const extraKeys = useRef<Map<string, { specKey: string; cursor: string }>>(new Map())
 
   const load = useCallback(async (options: { silent?: boolean } = {}) => {
     const silent = Boolean(options.silent)
@@ -161,14 +162,66 @@ export default function ProposalsPage() {
     if (silent) {
       // Refresh in background: unisce i dati freschi a quelli già caricati, senza
       // perdere le pagine aperte con «Carica altri» né far lampeggiare la lista.
-      // Scarta le proposte sparite dal backend e riallinea i cursori, così
-      // «Carica altri» non riparte da un offset vecchio.
-      for (const [key, specKey] of extraKeys.current) {
+      // Le pagine extra vengono rifetchate: una proposta eliminata oltre la prima
+      // pagina non resta in lista e i cursori restano allineati.
+      const specsByKey = new Map(specs.map((spec) => [spec.key, spec]))
+      const exhausted = new Set<string>()
+      const pages = new Map<string, { spec: FetchSpec; cursor: string }>()
+      for (const { specKey, cursor } of extraKeys.current.values()) {
+        // Sorgente in errore: conserva le pagine già caricate.
+        if (failed.has(specKey)) continue
         // Sorgente letta e ormai esaurita: le sue pagine extra non esistono più.
-        if (!failed.has(specKey) && !next[specKey]) extraKeys.current.delete(key)
+        if (!next[specKey]) {
+          exhausted.add(specKey)
+          continue
+        }
+        const spec = specsByKey.get(specKey)
+        if (spec) pages.set(`${specKey}\u0000${cursor}`, { spec, cursor })
+      }
+      const toRefetch = [...pages.values()]
+      const extraResults = toRefetch.length
+        ? await Promise.all(
+            toRefetch.map(async ({ spec, cursor }) => ({ spec, cursor, json: await jget(specUrl(spec, appliedQuery, cursor)) })),
+          )
+        : []
+      // Un'altra richiesta può essere partita durante i rifetch: scarta tutto.
+      if (!isCurrentToken(listToken.current, token)) return
+      for (const [key, owner] of extraKeys.current) if (exhausted.has(owner.specKey)) extraKeys.current.delete(key)
+      const refetched = new Map<string, { item: NormalizedProposal; cursor: string }[]>()
+      const tailCursors = new Map<string, string | null>()
+      const refetchFailed = new Set<string>()
+      for (const { spec, cursor: pageCursor, json } of extraResults) {
+        if (!json.ok) {
+          if (isUnauthorized(json.error)) {
+            notifySessionExpired()
+            return
+          }
+          // Errore temporaneo: conserva le chiavi e il cursore precedenti.
+          refetchFailed.add(spec.key)
+          continue
+        }
+        const page = normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType })
+        const loaded = refetched.get(spec.key) || []
+        for (const item of page) loaded.push({ item, cursor: pageCursor })
+        refetched.set(spec.key, loaded)
+        tailCursors.set(spec.key, String(json.data?.next_cursor || '') || null)
+      }
+      const extraFresh: NormalizedProposal[] = []
+      for (const [specKey, page] of refetched) {
+        // Una pagina della sorgente è fallita: non potare nulla a metà.
+        if (refetchFailed.has(specKey)) continue
+        for (const [key, owner] of extraKeys.current) if (owner.specKey === specKey) extraKeys.current.delete(key)
+        for (const { item, cursor } of page) {
+          extraKeys.current.set(item.key, { specKey, cursor })
+          extraFresh.push(item)
+        }
+        const tail = tailCursors.get(specKey)
+        if (tail) next[specKey] = tail
+        else delete next[specKey]
       }
       const extras = new Set(extraKeys.current.keys())
-      setItems((previous) => sortProposals(mergeProposalPage(previous, collected, extras)))
+      const incoming = mergeProposals(collected, extraFresh)
+      setItems((previous) => sortProposals(mergeProposalPage(previous, incoming, extras)))
       setCursors((previous) => {
         const merged = { ...next }
         // Una sorgente in errore non deve perdere il cursore che aveva.
@@ -194,7 +247,7 @@ export default function ProposalsPage() {
     const results = await Promise.all(
       entries.map(async ([key, cursor]) => {
         const spec = specs.find((entry) => entry.key === key)
-        return spec ? { spec, json: await jget(specUrl(spec, appliedQuery, cursor)) } : null
+        return spec ? { spec, cursor, json: await jget(specUrl(spec, appliedQuery, cursor)) } : null
       }),
     )
     if (!isCurrentToken(listToken.current, token)) return
@@ -203,11 +256,12 @@ export default function ProposalsPage() {
     const next: Record<string, string> = {}
     for (const result of results) {
       if (!result) continue
-      const { spec, json } = result
+      const { spec, cursor: usedCursor, json } = result
       if (json.ok) {
         const page = normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType })
         collected.push(...page)
-        for (const item of page) extraKeys.current.set(item.key, spec.key)
+        // Ricorda la pagina di provenienza: il refresh silenzioso la rifetcha.
+        for (const item of page) extraKeys.current.set(item.key, { specKey: spec.key, cursor: usedCursor })
         const cursor = String(json.data?.next_cursor || '')
         if (cursor) next[spec.key] = cursor
       } else {

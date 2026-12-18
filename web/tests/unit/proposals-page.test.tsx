@@ -187,4 +187,54 @@ describe('pagina proposte: refresh silenzioso', () => {
     expect(screen.getByText('Proposta pagina 2')).toBeTruthy()
     expect(screen.queryByText('Caricamento…')).toBeNull()
   })
+
+  it('una proposta eliminata oltre la prima pagina sparisce al refresh silenzioso', async () => {
+    let deleted = false
+    social = (url) => {
+      if (url.includes('cursor=s2')) {
+        return deleted
+          ? { ok: true, data: { items: [], next_cursor: null } }
+          : { ok: true, data: { items: [proposal('x1', 'Proposta pagina 2')], next_cursor: 's3' } }
+      }
+      return { ok: true, data: { items: [proposal('p1', 'Proposta prima pagina')], next_cursor: 's2' } }
+    }
+
+    render(<ProposalsPage />)
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Carica altri' }))
+    await flush()
+    expect(screen.getByText('Proposta pagina 2')).toBeTruthy()
+
+    // La proposta è sparita dal backend: il silent rifetcha la pagina extra e la pota.
+    deleted = true
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiorna' }))
+    await flush()
+    expect(screen.getByText('Proposta prima pagina')).toBeTruthy()
+    expect(screen.queryByText('Proposta pagina 2')).toBeNull()
+  })
+
+  it('una pagina extra non ricompare dopo cambio filtri e ritorno', async () => {
+    social = (url) => {
+      if (url.includes('cursor=s2')) return { ok: true, data: { items: [proposal('x1', 'Proposta pagina 2')], next_cursor: 's3' } }
+      return { ok: true, data: { items: [proposal('p1', 'Proposta prima pagina')], next_cursor: 's2' } }
+    }
+
+    render(<ProposalsPage />)
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Carica altri' }))
+    await flush()
+    expect(screen.getByText('Proposta pagina 2')).toBeTruthy()
+
+    // Cambio tab e ritorno: il cursore della pagina extra non deve sopravvivere,
+    // altrimenti il silent successivo la rifetcherebbe e la rimetterebbe in lista.
+    fireEvent.click(screen.getByRole('tab', { name: 'Social' }))
+    await flush()
+    fireEvent.click(screen.getByRole('tab', { name: 'Tutte' }))
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiorna' }))
+    await flush()
+
+    expect(screen.getByText('Proposta prima pagina')).toBeTruthy()
+    expect(screen.queryByText('Proposta pagina 2')).toBeNull()
+  })
 })
