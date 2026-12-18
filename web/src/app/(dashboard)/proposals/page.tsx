@@ -24,6 +24,7 @@ import { isUnauthorized, notifySessionExpired } from '@/lib/session-expiry'
 import {
   PROPOSAL_BUCKETS,
   filterProposals,
+  mergeProposalPage,
   mergeProposals,
   normalizeProposals,
   proposalAuditEvents,
@@ -116,6 +117,8 @@ export default function ProposalsPage() {
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [nextStep, setNextStep] = useState<FlowLink | null>(null)
   const listToken = useRef<RequestToken>({ current: 0 })
+  // Chiavi arrivate con «Carica altri»: il refresh silenzioso non deve scartarle.
+  const extraKeys = useRef<Set<string>>(new Set())
 
   const load = useCallback(async (options: { silent?: boolean } = {}) => {
     const silent = Boolean(options.silent)
@@ -126,6 +129,7 @@ export default function ProposalsPage() {
       // Niente dati della tab/ricerca precedente mentre arriva la nuova risposta.
       setItems([])
       setCursors({})
+      extraKeys.current.clear()
     }
     setErr('')
     setErrFromMore(false)
@@ -154,7 +158,10 @@ export default function ProposalsPage() {
     if (silent) {
       // Refresh in background: unisce i dati freschi a quelli già caricati, senza
       // perdere le pagine aperte con «Carica altri» né far lampeggiare la lista.
-      setItems((previous) => sortProposals(mergeProposals(previous, collected)))
+      // Scarta le proposte sparite dal backend e riallinea i cursori, così
+      // «Carica altri» non riparte da un offset vecchio.
+      setItems((previous) => sortProposals(mergeProposalPage(previous, collected, extraKeys.current)))
+      setCursors(next)
     } else {
       setItems(sortProposals(collected))
       setCursors(next)
@@ -199,6 +206,7 @@ export default function ProposalsPage() {
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
       }
     }
+    for (const item of collected) extraKeys.current.add(item.key)
     setItems((previous) => sortProposals(mergeProposals(previous, collected)))
     setCursors(next)
     if (errors.length > 0) {

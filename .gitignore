@@ -26,3 +26,6 @@ htmlcov/
 
 # Build info di TypeScript (generato da tsc --incremental)
 *.tsbuildinfo
+
+# Backup runtime dei file di stato corrotti: restano in locale, non in repo
+ai_quality_history.json.corrupt-*.bak

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   filterProposals,
   isArchived,
+  mergeProposalPage,
   mergeProposals,
   normalizeProposal,
   normalizeProposals,
@@ -114,5 +115,40 @@ describe('proposte: normalizzazione e filtri', () => {
     expect(merged).toHaveLength(2)
     expect(merged.find((item) => item.key === social.key)?.status).toBe('approved')
     expect(merged.find((item) => item.key === youtube.key)?.status).toBe('applied_all')
+  })
+})
+
+describe('proposte: refresh silenzioso', () => {
+  const proposal = (id: string, status: string) =>
+    normalizeProposal('social', {
+      id,
+      title: `Proposta ${id}`,
+      status,
+      channel: 'spim',
+      created_at: '2026-12-10T10:00:00Z',
+    })
+
+  it('aggiorna la prima pagina e scarta le proposte sparite dal backend', () => {
+    const p1 = proposal('p1', 'pending')
+    const p2 = proposal('p2', 'pending')
+    const freshP1 = proposal('p1', 'approved')
+    const p3 = proposal('p3', 'pending')
+
+    const merged = mergeProposalPage([p1, p2], [freshP1, p3])
+
+    // p2 non è più nella prima pagina (archiviata/eliminata), p3 è nuova.
+    expect(merged.map((item) => item.key)).toEqual([p1.key, p3.key])
+    expect(merged.find((item) => item.key === p1.key)?.status).toBe('approved')
+  })
+
+  it('conserva le proposte arrivate con «Carica altri»', () => {
+    const p1 = proposal('p1', 'pending')
+    const extra = proposal('x1', 'applied_all')
+    const freshP1 = proposal('p1', 'approved')
+
+    const merged = mergeProposalPage([p1, extra], [freshP1], new Set([extra.key]))
+
+    expect(merged.map((item) => item.key)).toEqual([p1.key, extra.key])
+    expect(merged.find((item) => item.key === p1.key)?.status).toBe('approved')
   })
 })

@@ -131,6 +131,28 @@ export function safeExternalUrl(value: unknown): string | null {
   }
 }
 
+/**
+ * Unisce la prima pagina appena riletta alla lista già mostrata, senza perdere
+ * le pagine aperte con «Carica altri»: aggiorna gli elementi esistenti per id,
+ * aggiunge i nuovi in coda e mantiene l'ordine per non far saltare la lista.
+ */
+export function mergeCommentPage<T extends { id: unknown }>(previous: T[], incoming: T[]): T[] {
+  const fresh = new Map(incoming.map((item) => [String(item.id), item]))
+  const seen = new Set<string>()
+  const merged = previous.map((item) => {
+    const key = String(item.id)
+    seen.add(key)
+    return fresh.get(key) ?? item
+  })
+  for (const item of incoming) {
+    const key = String(item.id)
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push(item)
+  }
+  return merged
+}
+
 export type CommentAuditEvent = {
   id: string
   title: string

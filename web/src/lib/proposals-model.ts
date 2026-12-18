@@ -131,6 +131,26 @@ export function sortProposals(items: NormalizedProposal[]): NormalizedProposal[]
 }
 
 /**
+ * Unisce la prima pagina fresca alla lista già caricata in un refresh
+ * silenzioso: aggiorna gli elementi esistenti, aggiunge i nuovi e scarta
+ * quelli spariti dal backend (archiviati o eliminati). Con `extraKeys` le
+ * pagine aperte con «Carica altri» restano visibili.
+ */
+export function mergeProposalPage(
+  previous: NormalizedProposal[],
+  incoming: NormalizedProposal[],
+  extraKeys: ReadonlySet<string> = new Set(),
+): NormalizedProposal[] {
+  const fresh = new Map(incoming.map((item) => [item.key, item]))
+  const previousKeys = new Set(previous.map((item) => item.key))
+  const merged = previous
+    .filter((item) => fresh.has(item.key) || extraKeys.has(item.key))
+    .map((item) => fresh.get(item.key) ?? item)
+  for (const item of incoming) if (!previousKeys.has(item.key)) merged.push(item)
+  return merged
+}
+
+/**
  * Unisce una nuova pagina alla precedente senza duplicati: il cursor a offset
  * può ripetere un elemento se durante lo scorrimento ne arriva uno in testa.
  * In caso di chiave ripetuta vince la versione più recente.

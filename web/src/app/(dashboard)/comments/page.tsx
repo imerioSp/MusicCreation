@@ -24,6 +24,7 @@ import {
   commentCan,
   commentDraftBody,
   draftSavedToast,
+  mergeCommentPage,
   normalizeCommentTone,
   replyCounter,
   safeExternalUrl,
@@ -140,8 +141,16 @@ export default function CommentsPage() {
       if (!isCurrentToken(listToken.current, token)) return
       if (json.ok) {
         const list: any[] = json.data?.items || []
-        setItems((previous) => (cursor ? [...previous, ...list] : list))
-        setNextCursor(json.data?.next_cursor || null)
+        if (silent) {
+          // Refresh in background: unisce la prima pagina a quella già vista,
+          // così chi ha aperto altre pagine non le perde a ogni giro.
+          setItems((previous) => mergeCommentPage(previous, list))
+          // Un cursore già avanzato resta valido: non riportarlo alla prima pagina.
+          setNextCursor((previous) => previous ?? (json.data?.next_cursor || null))
+        } else {
+          setItems((previous) => (cursor ? [...previous, ...list] : list))
+          setNextCursor(json.data?.next_cursor || null)
+        }
       } else {
         setErr(json.error || 'Errore')
         if (!cursor && !silent) setItems([])
