@@ -174,6 +174,7 @@ def _get_proposal(url: str, proposal_id: str):
 _RETRY_STATES = {"error", "failed", "partial", "applied_with_errors"}
 _REAPPROVE_STATES = {"ignored", "rejected", "discarded", "error", "failed", "partial", "applied_with_errors"}
 _AUDIT_LOG_MAX = 25
+_PREVIOUS_ATTEMPTS_MAX = 10
 _RETRY_CLAIM_TTL = 900
 
 
@@ -452,6 +453,33 @@ def _dispatch_inputs(commit_prefix: str, proposal_id: str, platforms: list[str] 
     return inputs
 
 
+def _archive_active_attempts(item: dict, from_status: str, note: str = "") -> None:
+    """D-13: al rimando gli esiti della pubblicazione precedente diventano storico.
+
+    ``last_outcomes``/``platform_attempts`` vengono spostati in
+    ``previous_attempts`` e azzerati: il retry successivo deve ragionare solo
+    sull'esecuzione corrente, non saltare piattaforme per esiti vecchi.
+    """
+    outcomes = item.get("last_outcomes") if isinstance(item.get("last_outcomes"), dict) else {}
+    attempts = item.get("platform_attempts") if isinstance(item.get("platform_attempts"), dict) else {}
+    if outcomes or attempts:
+        history = item.get("previous_attempts") if isinstance(item.get("previous_attempts"), list) else []
+        history = [entry for entry in history if isinstance(entry, dict)]
+        history.append({
+            "at": _now_iso(),
+            "from_status": from_status,
+            "note": note,
+            "last_outcomes": dict(outcomes),
+            "platform_attempts": {
+                key: dict(value) if isinstance(value, dict) else value
+                for key, value in attempts.items()
+            },
+        })
+        item["previous_attempts"] = history[-_PREVIOUS_ATTEMPTS_MAX:]
+    item["last_outcomes"] = {}
+    item["platform_attempts"] = {}
+
+
 def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: dict):
     current = _get_proposal(url, proposal_id)
     if not current:
@@ -473,6 +501,7 @@ def _reapprove_proposal(url: str, proposal_id: str, commit_prefix: str, body: di
                 return (item, True), False
             if cur not in _REAPPROVE_STATES:
                 return (item, False), False
+            _archive_active_attempts(item, cur, note)
             item["status"] = "pending"
             item["reapproved_at"] = _now_iso()
             item["reapproved_note"] = note
@@ -600,16 +629,9 @@ def _bulk_proposal_action(
         try:
             if action in ("apply", "ignore"):
                 item, already, err = _apply_proposal(url, proposal_id, action, prefix, dispatch_url)
-            elif action == "reapprove":
-                item, already, err, _from = _reapprove_proposal(url, proposal_id, prefix, body)
             else:
-                results.append({
-                    "id": proposal_id,
-                    "ok": False,
-                    "already": False,
-                    "status": None,
-                    "error": f"unsupported_action:{action}",
-                })
+                # _bulk_request ha già validato l'azione: qui resta solo reapprove.
+                item, already, err, _from = _reapprove_proposal(url, proposal_id, prefix, body)
             results.append({
                 "id": proposal_id,
                 "ok": err is None,
@@ -1034,7 +1056,7 @@ def internal_releases():
             continue
         if not (item.get("youtube_url") or item.get("spotify_url") or item.get("status") == "released"):
             continue
-        out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "spotify_url": item.get("spotify_url"), "youtube_url": item.get("youtube_url"), "channel": item.get("channel") or item.get("artist")})
+        out.append({"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "spotify_url": item.get("spotify_url"), "youtube_url": item.get("youtube_url"), "channel": item.get("channel") or item.get("artist"), "release_status": item.get("release_status"), "release_platforms": item.get("release_platforms") or {}, "release_updated_at": item.get("release_updated_at")})
     filtered = _filter_items(out, text_fields=("title", "id", "channel", "artist"), platform_field=None, category_field=None)
     # Default legacy: prima della paginazione l'endpoint restituiva fino a 200.
     page, meta = _paginate(filtered, page_size=_MAX_PAGE_SIZE)
@@ -1045,7 +1067,9 @@ def internal_release_launch(release_id: str):
     if not _authorized():
         return _deny()
     claim_key = _idem_key("release_launch", release_id)
-    acquired, _state = _claim("release_launch", claim_key, ttl_seconds=1800)
+    # 10 minuti = timeout del workflow: oltre, la release è comunque finita e un
+    # retry (es. release parziale) deve poter ripartire.
+    acquired, _state = _claim("release_launch", claim_key, ttl_seconds=600)
     if not acquired:
         return _ok({"dispatched": True, "already": True, "id": release_id})
     try:
@@ -1053,7 +1077,7 @@ def internal_release_launch(release_id: str):
         if disp.status_code != 204:
             _release_claim("release_launch", claim_key)
             return _err(f"dispatch_failed:{disp.status_code}", 502)
-        _complete_claim("release_launch", claim_key, ttl_seconds=1800)
+        _complete_claim("release_launch", claim_key, ttl_seconds=600)
         return _ok({"dispatched": True, "id": release_id})
     except Exception as e:
         _release_claim("release_launch", claim_key)
