@@ -145,7 +145,16 @@ def sanitize_untrusted_metadata(value: object, limit: int) -> str:
 def wrap_untrusted_metadata(label: str, value: object, limit: int) -> str:
     """Racchiude un metadato sanitizzato in un delimitatore esplicito per il prompt AI."""
     tag = re.sub(r"[^A-Z0-9_]+", "_", str(label or "").upper()).strip("_") or "DATO"
-    return f"<<<{tag}\n{sanitize_untrusted_metadata(value, limit)}\n{tag}>>>"
+    # Un tag di chiusura dentro il valore terminerebbe il blocco in anticipo.
+    # Lo neutralizziamo prima di sanitizzare/troncare, ignorando maiuscole e
+    # spazi tra il nome del tag e ">>>" (es. "EVIDENZA >>>", "evidenza>>>").
+    raw = re.sub(
+        rf"{re.escape(tag)}\s*>>>",
+        f"{tag}_>>>",
+        str(value or ""),
+        flags=re.IGNORECASE,
+    )
+    return f"<<<{tag}\n{sanitize_untrusted_metadata(raw, limit)}\n{tag}>>>"
 
 
 # --- rilevatori -----------------------------------------------------------------

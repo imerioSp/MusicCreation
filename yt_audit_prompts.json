@@ -1,53 +1,61 @@
 {
-  "version": 15,
-  "last_updated": "2026-12-14 09:24 UTC",
+  "version": 17,
+  "last_updated": "2026-12-16T23:22:20.770066+00:00",
   "previous_snapshot": {
-    "version": 14,
+    "version": 16,
     "guidelines": {
       "itphonk": [
-        "Shorts: Hook Meme ALL CAPS + emoji, genere reale (es. Brazilian Phonk), #Shorts; 45-65 car.",
-        "Long/Track: Hook o nome + emoji + Brazilian Phonk e contesto virale (es. Everybody Goes Out).",
-        "Primi 40 caratteri: hook meme chiaro + emoji per CTR nello shelf Shorts mobile.",
-        "Prime 2 righe descrizione: scenario virale d'uso (gym, car edit, trend TikTok) e link streaming.",
-        "Hashtag 3-5 mirati: #phonk #italianphonk #brazilianphonk #shorts, senza disperdere il rank."
+        "Hook meme in ALL CAPS + emoji entro i primi 40 caratteri.",
+        "Subito dopo il genere esatto: \"Brazilian Phonk\" o \"Italian Phonk\".",
+        "Aggiungi contesto d'uso (Gym, Car Edit, TikTok) o \"#Shorts\" per gli short.",
+        "Titolo ≤ 60 caratteri utili, evita troncature.",
+        "Riga 1 descrizione: scenario virale concreto + link streaming.",
+        "Riga 2 descrizione: solo link essenziali, niente hashtag extra.",
+        "Hashtag 3‑5 mirati (#phonk #italianphonk #brazilianphonk #shorts) coerenti col genere."
       ],
       "spim": [
-        "Titolo non troncato: [TRACCIA] (English [Subgenre reale]) – [Artista/Franchise AI Cover] – spim se pertinente.",
-        "Sostituisci 'in English' con ibrido reale: English Eurodance Hands-Up, English Eurodance Meme Dance.",
-        "Conserva franchise e lore (es. HUNTR/X, K-Pop Demon Hunters) con AI Cover esplicita.",
-        "Indica il subgenre reale (es. Italo Dance Remix) per i remix.",
-        "Lingue approvate complete: 'Versione Italiana', 'Versiunea în Română', 'Në Shqip', 'magyarul', 'Versión en Español'."
+        "Titolo apre con nome traccia in caps, poi ibrido \"English Eurodance Meme Dance\" o \"English Eurodance Hands‑Up\".",
+        "Inserisci \"AI Cover\" o \"AI\" solo dopo il genere se pertinente.",
+        "Chiudi con tag canale \"– spim\" o \"– spim ai project\".",
+        "Per short aggiungi \"#Shorts\" dopo il tag canale.",
+        "Evita \"Versione Italiana\" da sola; usa \"Versione Italiana Dance\" + genere.",
+        "Non usare nomi artisti come stile (es. \"Gigi D'Agostino Style\").",
+        "Mantieni titolo ≤ 60 caratteri utili, hook in testa."
       ],
       "thumbnails": [
         "Soggetto nel terzo destro con rim light netto; timestamp in safe zone bassa destra.",
-        "Terzo sinistro pulito e ad alto contrasto per overlay promozionale d'impatto.",
-        "Overlay testuale: 2-4 keyword sintetiche, altissima leggibilità mobile, font solidi.",
-        "Color grading tematico: neon/dark per Phonk; saturi e vivaci per dance e pop.",
-        "Visual coerente con lore/franchise e mood musicale, con elementi grafici pertinenti."
+        "Terzo sinistro pulito ad alto contrasto per overlay mobile leggibile.",
+        "Overlay 2‑4 keyword ALL CAPS che riprendono l'hook del titolo, font grandi solidi.",
+        "Color grading tematico: neon/dark per Phonk; saturi vivaci per Eurodance Meme Dance.",
+        "Un solo elemento grafico d'impatto coerente con lore/mood, niente testo ridondante."
       ]
     }
   },
   "guidelines": {
     "itphonk": [
-      "Shorts 45-65 car: hook meme ALL CAPS + emoji entro i primi 40 car, poi genere reale e #Shorts finale.",
-      "Replica format vincenti: hook meme + emoji + BRAZILIAN PHONK o Italian Phonk + #Shorts finale.",
-      "Long/Track: hook virale o nome traccia + emoji + Brazilian Phonk e contesto d'uso (gym, car edit, TikTok).",
-      "Prime 2 righe descrizione: scenario virale d'uso concreto e link streaming, senza hashtag dispersivi.",
-      "Hashtag 3-5 mirati (#phonk #italianphonk #brazilianphonk #shorts) coerenti col genere reale dichiarato."
+      "Hook meme in MAIUSCOLO + emoji nei primi 40 caratteri.",
+      "Subito dopo il genere esatto: “Brazilian Phonk” o “Italian Phonk”.",
+      "Aggiungi contesto d’uso (Gym, Car Edit, TikTok) o “#Shorts” per gli short.",
+      "Titolo ≤ 60 caratteri utili, niente troncature.",
+      "Riga 1 descrizione: scenario virale concreto + link streaming.",
+      "Riga 2 descrizione: solo link essenziali, zero hashtag extra.",
+      "Hashtag 3‑5 mirati (#phonk #italianphonk #brazilianphonk #shorts) coerenti col genere."
     ],
     "spim": [
-      "Titolo breve non troncato: [TRACCIA] (English Eurodance Meme Dance) – descrittore virale, max 60 car utili.",
-      "Usa ibrido reale English Eurodance Meme Dance o English Eurodance Hands-Up; evita 'in English' generico.",
-      "Evita 'Versione Italiana' da sola: abbinala a subgenre reale e hook meme, o sostituiscila con ibrido English.",
-      "Evita nomi di artisti reali come stile (es. Gigi D'Agostino Style): descrivi genere, ritmo e uso virale.",
-      "Metti franchise/AI Cover solo se pertinenti e dopo il hook; priorità a traccia, ibrido English e meme dance."
+      "Titolo apre con nome traccia in MAIUSCOLO, poi genere ibrido “English Eurodance Meme Dance” o “English Eurodance Hands‑Up”.",
+      "Inserisci “AI Cover” o “AI” solo dopo il genere se pertinente.",
+      "Chiudi con tag canale “– spim” o “– spim ai project”.",
+      "Per short aggiungi “#Shorts” dopo il tag canale.",
+      "Evita “Versione Italiana” da sola; usa “Versione Italiana Dance” + genere.",
+      "Non usare nomi artisti come stile (es. “Gigi D’Agostino Style”).",
+      "Mantieni titolo ≤ 60 caratteri utili, hook in testa."
     ],
     "thumbnails": [
-      "Soggetto nel terzo destro con rim light netto; timestamp in safe zone bassa destra, mai sul volto.",
-      "Terzo sinistro pulito ad alto contrasto per overlay promozionale leggibile su shelf mobile.",
-      "Overlay testuale 2-4 keyword ALL CAPS che rispecchiano hook meme del titolo, font solidi grandi.",
-      "Color grading tematico: neon/dark per Phonk; saturi vivaci per Eurodance Meme Dance e pop.",
-      "Visual coerente con lore e mood musicale; un solo elemento grafico d'impatto, niente testo ridondante."
+      "Soggetto nel terzo destro con rim light netto; timestamp in safe zone bassa destra.",
+      "Terzo sinistro pulito ad alto contrasto per overlay mobile leggibile.",
+      "Overlay 2‑4 keyword MAIUSCOLE che riprendono l’hook del titolo, font grandi solidi.",
+      "Color grading tematico: neon/dark per Phonk; saturi vivaci per Eurodance Meme Dance.",
+      "Un solo elemento grafico d’impatto coerente con lore/mood, niente testo ridondante."
     ]
   }
 }

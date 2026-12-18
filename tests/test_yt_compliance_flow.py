@@ -1,4 +1,5 @@
 import os
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
@@ -138,7 +139,8 @@ class TestComplianceProposal(unittest.TestCase):
         )
         self.assertEqual(stats["checked"], 4)
         self.assertEqual(stats["compliant"], 1)
-        self.assertEqual(stats["violating"], 2)
+        # Il video in cooldown viene comunque analizzato: il cooldown blocca solo la nuova proposta.
+        self.assertEqual(stats["violating"], 3)
         self.assertEqual(stats["skipped_cooldown"], 1)
         self.assertEqual(stats["selected"], 2)
         self.assertNotIn("cool", [it["video"]["video_id"] for it in selected])
@@ -204,6 +206,126 @@ class TestComplianceProposal(unittest.TestCase):
             if "Audit conformità" in str((c.kwargs.get("payload") or {}).get("text", ""))
         ]
         self.assertEqual(len(summary_calls), 1)
+
+    @patch.object(yca, "send_proposal_card")
+    @patch.object(yca, "generate_proposal_for_video")
+    def test_main_full_mode_ignores_proposal_cap_and_seo_prompt_update(self, mock_generate, _mock_card):
+        catalog = [
+            _video(video_id=f"bad{i}", title="Guadagna 500€ su WhatsApp")
+            for i in range(3)
+        ]
+        prop = MagicMock()
+        prop.model_dump.return_value = {"new_title": "fix", "rationale": "x"}
+        prop.suggest_new_thumbnail = False
+        prop.thumbnail_prompt = ""
+        prop.new_title = "fix"
+        mock_generate.return_value = prop
+        monetization = MagicMock()
+        monetization.risk = yca.RISK_OK
+        monetization.findings = []
+        monetization.checked_rules = 0
+        monetization.to_dict.return_value = {}
+
+        def _catalog_for(_yt, ch):
+            return [v for v in catalog if v["channel"] == ch]
+
+        def _load_json(path, default=None):
+            if str(path) in (str(yca.PROPOSALS_FILE), str(yca.HISTORY_FILE)):
+                return []
+            return {"version": 1, "guidelines": {}}
+
+        saved = []
+        with patch.dict(os.environ, {"YT_AUDIT_MODE": "full", "YT_AUDIT_MAX_PROPOSALS": "1"}, clear=False), \
+             patch.object(yca, "MAX_TOTAL_PROPOSALS", 1), \
+             patch.object(yca, "AUDIT_MAX_PROPOSALS", 1), \
+             patch.object(yca, "load_json", side_effect=_load_json), \
+             patch.object(yca, "cleanup_proposals_and_previews", return_value={}), \
+             patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
+             patch.object(yca, "fetch_full_catalog", side_effect=_catalog_for), \
+             patch.object(yca.ytac, "enrich_catalog_with_analytics", return_value=(0, {})), \
+             patch.object(yca, "annotate_catalog_diagnostics", return_value={}), \
+             patch.object(yca, "apply_analytics_diagnostics", return_value={}), \
+             patch.object(yca, "evaluate_and_self_optimize") as mock_meta, \
+             patch.object(yca, "_load_catalog_cache") as mock_cache, \
+             patch.object(yca, "analyze_video_monetization", return_value=monetization), \
+             patch.object(yca, "get_recently_proposed_video_ids", return_value=set()), \
+             patch.object(yca, "collect_channel_booked_datetimes", return_value={}), \
+             patch.object(yca, "save_json"), \
+             patch.object(yca, "save_proposal_incremental", side_effect=lambda rec, **kw: saved.append(rec)), \
+             patch.object(yca, "_git_push_incremental", return_value=False), \
+             patch.object(yca, "tg_post"), \
+             patch.object(yca, "_UT"):
+            yca.main()
+
+        # YT_AUDIT_MAX_PROPOSALS=1 non deve tagliare la coda di conformita:
+        # in full il tetto e il catalogo stesso, non il limite per run.
+        self.assertEqual(mock_generate.call_count, 3)
+        self.assertEqual(len(saved), 3)
+        mock_meta.assert_not_called()
+        mock_cache.assert_not_called()
+
+
+    @patch.object(yca, "send_proposal_card")
+    @patch.object(yca, "generate_proposal_for_video")
+    def test_main_full_mode_does_not_save_hop_cache(self, mock_generate, _mock_card):
+        catalog = [
+            _video(video_id=f"bad{i}", title="Guadagna 500€ su WhatsApp")
+            for i in range(3)
+        ]
+        prop = MagicMock()
+        prop.model_dump.return_value = {"new_title": "fix", "rationale": "x"}
+        prop.suggest_new_thumbnail = False
+        prop.thumbnail_prompt = ""
+        prop.new_title = "fix"
+
+        def _slow_generate(*_args, **_kwargs):
+            time.sleep(0.05)
+            return prop
+
+        mock_generate.side_effect = _slow_generate
+        monetization = MagicMock()
+        monetization.risk = yca.RISK_OK
+        monetization.findings = []
+        monetization.checked_rules = 0
+        monetization.to_dict.return_value = {}
+
+        def _catalog_for(_yt, ch):
+            return [v for v in catalog if v["channel"] == ch]
+
+        handoff = MagicMock()
+        saved = []
+
+        def _load_json(path, default=None):
+            if str(path) in (str(yca.PROPOSALS_FILE), str(yca.HISTORY_FILE)):
+                return []
+            return {"version": 1, "guidelines": {}}
+
+        with patch.dict(os.environ, {"YT_AUDIT_MODE": "full", "YT_AUDIT_WORKERS": "1"}, clear=False), \
+             patch.object(yca, "AUDIT_BUDGET_SECONDS", 0.01), \
+             patch.object(yca, "load_json", side_effect=_load_json), \
+             patch.object(yca, "cleanup_proposals_and_previews", return_value={}), \
+             patch.object(yca, "get_youtube_service", return_value=MagicMock()), \
+             patch.object(yca, "fetch_full_catalog", side_effect=_catalog_for), \
+             patch.object(yca.ytac, "enrich_catalog_with_analytics", return_value=(0, {})), \
+             patch.object(yca, "annotate_catalog_diagnostics", return_value={}), \
+             patch.object(yca, "apply_analytics_diagnostics", return_value={}), \
+             patch.object(yca, "_save_catalog_cache") as mock_save_cache, \
+             patch.object(yca.workflow_handoff, "get_continuation_hop", return_value=0), \
+             patch.object(yca.workflow_handoff, "get_max_continuation_hops", return_value=4), \
+             patch.object(yca.workflow_handoff, "write_github_handoff_outputs", handoff), \
+             patch.object(yca, "analyze_video_monetization", return_value=monetization), \
+             patch.object(yca, "collect_channel_booked_datetimes", return_value={}), \
+             patch.object(yca, "save_json"), \
+             patch.object(yca, "save_proposal_incremental", side_effect=lambda rec, **kw: saved.append(rec)), \
+             patch.object(yca, "_git_push_incremental", return_value=False), \
+             patch.object(yca, "tg_post"), \
+             patch.object(yca, "_UT"):
+            yca.main()
+
+        # Pausa per budget: in full la cache hop non va salvata (esclude i non pubblici).
+        self.assertEqual(len(saved), 1)
+        self.assertTrue(handoff.call_args.kwargs["needs_continue"])
+        mock_save_cache.assert_not_called()
 
 
 class TestApplyDelete(unittest.TestCase):
