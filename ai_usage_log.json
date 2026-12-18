@@ -2951,5 +2951,91 @@
         "cost_eur": 0.00044
       }
     }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-16T23:25:38.398799+00:00",
+    "calls": 14,
+    "input_tokens": 29194,
+    "output_tokens": 48050,
+    "cached_tokens": 0,
+    "total_tokens": 77244,
+    "cost_usd": 0.06196,
+    "cost_eur": 0.057,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 3,
+        "in_tokens": 8300,
+        "out_tokens": 4743,
+        "cached_tokens": 0,
+        "total_tokens": 13043,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "opencode/deepseek-v4.1-flash": {
+        "calls": 1,
+        "in_tokens": 667,
+        "out_tokens": 205,
+        "cached_tokens": 0,
+        "total_tokens": 872,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "gemini-3.1-flash-lite-image": {
+        "calls": 3,
+        "in_tokens": 638,
+        "out_tokens": 4747,
+        "cached_tokens": 0,
+        "total_tokens": 5385,
+        "cost_usd": 0.06196,
+        "kinds": [
+          "image"
+        ],
+        "cost_eur": 0.05701
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 5,
+        "in_tokens": 14169,
+        "out_tokens": 30451,
+        "cached_tokens": 0,
+        "total_tokens": 44620,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/z-ai/glm-5.3:free": {
+        "calls": 1,
+        "in_tokens": 2775,
+        "out_tokens": 5191,
+        "cached_tokens": 0,
+        "total_tokens": 7966,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/~z-ai/glm-latest:free": {
+        "calls": 1,
+        "in_tokens": 2645,
+        "out_tokens": 2713,
+        "cached_tokens": 0,
+        "total_tokens": 5358,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]

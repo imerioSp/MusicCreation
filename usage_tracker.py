@@ -4,6 +4,7 @@ import json
 from core_utils import atomic_write_json
 import os
 import requests
+import threading
 from state_paths import state_path
 
 USAGE_LOG_FILE = state_path("ai_usage_log.json")
@@ -37,6 +38,8 @@ class RunUsageTracker:
         self.started_at = datetime.now(timezone.utc)
         self.calls = []
         self.by_model = {}
+        # Gli audit paralleli chiamano record_response da più worker: serializza le mutazioni.
+        self._lock = threading.Lock()
 
     def record_response(self, model: str, resp, extra_kind: str = "text", search_grounded: bool = False):
         m = str(getattr(resp, "model_used", "") or model or "gemini").strip()
@@ -73,40 +76,43 @@ class RunUsageTracker:
         if _prov in ("openrouter_free", "opencode_free", "cloudflare_ai") or _mlow.endswith(":free") or _mlow.endswith("-free") or _mlow == "openrouter/free" or _mlow.startswith("opencode/"):
             cost_usd = 0.0
 
-        bucket = self.by_model.setdefault(m, {
-            "calls": 0,
-            "in_tokens": 0,
-            "out_tokens": 0,
-            "cached_tokens": 0,
-            "total_tokens": 0,
-            "cost_usd": 0.0,
-            "kinds": [],
-        })
-        bucket["calls"] += 1
-        bucket["in_tokens"] += in_tok
-        bucket["out_tokens"] += out_tok
-        bucket["cached_tokens"] += cached_tok
-        bucket["total_tokens"] += tot_tok
-        bucket["cost_usd"] += cost_usd
-        if extra_kind not in bucket["kinds"]:
-            bucket["kinds"].append(extra_kind)
+        with self._lock:
+            bucket = self.by_model.setdefault(m, {
+                "calls": 0,
+                "in_tokens": 0,
+                "out_tokens": 0,
+                "cached_tokens": 0,
+                "total_tokens": 0,
+                "cost_usd": 0.0,
+                "kinds": [],
+            })
+            bucket["calls"] += 1
+            bucket["in_tokens"] += in_tok
+            bucket["out_tokens"] += out_tok
+            bucket["cached_tokens"] += cached_tok
+            bucket["total_tokens"] += tot_tok
+            bucket["cost_usd"] += cost_usd
+            if extra_kind not in bucket["kinds"]:
+                bucket["kinds"].append(extra_kind)
 
-        self.calls.append({
-            "model": m,
-            "kind": extra_kind,
-            "in_tokens": in_tok,
-            "out_tokens": out_tok,
-            "total_tokens": tot_tok,
-            "cost_usd": round(cost_usd, 6),
-        })
+            self.calls.append({
+                "model": m,
+                "kind": extra_kind,
+                "in_tokens": in_tok,
+                "out_tokens": out_tok,
+                "total_tokens": tot_tok,
+                "cost_usd": round(cost_usd, 6),
+            })
 
     def summary(self) -> dict:
-        tot_calls = sum(b["calls"] for b in self.by_model.values())
-        tot_in = sum(b["in_tokens"] for b in self.by_model.values())
-        tot_out = sum(b["out_tokens"] for b in self.by_model.values())
-        tot_cached = sum(b["cached_tokens"] for b in self.by_model.values())
-        tot_tok = sum(b["total_tokens"] for b in self.by_model.values())
-        tot_usd = round(sum(b["cost_usd"] for b in self.by_model.values()), 5)
+        with self._lock:
+            by_model_snapshot = {k: dict(v, kinds=list(v.get("kinds") or [])) for k, v in self.by_model.items()}
+        tot_calls = sum(b["calls"] for b in by_model_snapshot.values())
+        tot_in = sum(b["in_tokens"] for b in by_model_snapshot.values())
+        tot_out = sum(b["out_tokens"] for b in by_model_snapshot.values())
+        tot_cached = sum(b["cached_tokens"] for b in by_model_snapshot.values())
+        tot_tok = sum(b["total_tokens"] for b in by_model_snapshot.values())
+        tot_usd = round(sum(b["cost_usd"] for b in by_model_snapshot.values()), 5)
         fx = _env_float("USD_TO_EUR_RATE", 0.92)
         tot_eur = round(tot_usd * fx, 5)
         return {
@@ -122,7 +128,7 @@ class RunUsageTracker:
             "fx_usd_to_eur": fx,
             "by_model": {
                 k: {**v, "cost_usd": round(v["cost_usd"], 5), "cost_eur": round(v["cost_usd"] * fx, 5)}
-                for k, v in self.by_model.items()
+                for k, v in by_model_snapshot.items()
             },
         }
 

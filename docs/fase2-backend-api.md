@@ -123,6 +123,23 @@ provenienza e nota) e azzera i campi attivi: il retry successivo ragiona solo
 sull'esecuzione corrente e non salta piattaforme per esiti vecchi (decisione
 IME-144 #4, D-13).
 
+### Ripubblica (B-04)
+
+`POST /api/internal/social/proposals/:id/republish` e
+`POST /api/internal/youtube/proposals/:kind/:id/republish` duplicano una
+proposta già pubblicata (`applied`/`sent`) in una nuova proposta `pending`.
+Non è un rimando: l'originale resta pubblicata e in sola lettura.
+
+```json
+{ "confirm": true }
+```
+
+La conferma esplicita è obbligatoria (`confirmation_required` senza).
+L'idempotenza è garantita dal legame `republished_to` sull'originale: un secondo
+invio restituisce lo stesso duplicato con `already: true`, senza crearne un
+altro. Il duplicato non eredita esiti, tentativi né audit log, e ha un
+`dedup_key` distinto.
+
 ## 3. "Approva e invia": verità dell'etichetta
 
 L'approvazione di una mail cambia solo lo stato: l'invio vero lo fa il job
@@ -197,12 +214,43 @@ Il launcher persiste in `history.json`:
 `partial` il retry salta le piattaforme già `ok`, così non si ripubblicano.
 `GET /api/internal/releases` espone questi campi per la GUI.
 
-## 7. Test
+## 7. Azioni multiple e "Rigenera" bozza
+
+### Bulk (B-01)
+
+`POST /api/internal/social/proposals/bulk` e
+`POST /api/internal/youtube/proposals/:kind/bulk` eseguono un'azione su più
+proposte (max 20 id, duplicati ignorati):
+
+```json
+{ "action": "ignore", "ids": ["p1", "p2"], "confirm": true }
+```
+
+Azioni ammesse: `apply`, `ignore`, `reapprove`. La conferma è
+obbligatoria. Ogni item riusa la funzione singola, quindi eredita la sua
+idempotenza (claim di dispatch compreso): un doppio bulk non invia due volte.
+La risposta elenca per ogni id `ok`, `already`, `status` ed `error`; un errore
+non ferma gli altri item. "Assegna" non è incluso: non esiste ancora un campo
+assegnatario nel contratto delle proposte.
+
+### Rigenera bozza (B-02)
+
+`POST /api/internal/comments/:id/regenerate` con `{ "confirm": true }` marca il
+commento con `regenerate_requested` e avvia il workflow del monitor commenti.
+Il monitor rigenera la bozza con lo stesso valutatore SMM, archivia la vecchia
+in `previous_drafts` (ultime 10) e azzera il flag. Se la valutazione non produce
+testo, la vecchia bozza resta e il motivo finisce in `regenerate_error`.
+La richiesta è idempotente: finché il flag è presente un secondo invio risponde
+`already: true` senza un nuovo dispatch. Massimo 5 rigenerazioni per run.
+
+## 8. Test
 
 ```bash
 python3 -m pytest -q tests/test_internal_api_fase2.py \
   tests/test_internal_api_retry_reapprove.py \
-  tests/test_internal_api_hardening.py
+  tests/test_internal_api_hardening.py \
+  tests/test_internal_api_bulk_regenerate.py \
+  tests/test_comments_monitor.py
 cd web && npx vitest run tests/unit/comments-routes.test.ts && npx tsc --noEmit
 ```
 
