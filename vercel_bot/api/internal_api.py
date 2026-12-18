@@ -629,9 +629,20 @@ def _bulk_proposal_action(
         try:
             if action in ("apply", "ignore"):
                 item, already, err = _apply_proposal(url, proposal_id, action, prefix, dispatch_url)
-            else:
-                # _bulk_request ha già validato l'azione: qui resta solo reapprove.
+            elif action == "reapprove":
                 item, already, err, _from = _reapprove_proposal(url, proposal_id, prefix, body)
+            else:
+                # Difesa in profondità: _bulk_request valida già l'azione, ma
+                # un'azione futura aggiunta a _BULK_ACTIONS senza handler non
+                # deve finire per errore nel ramo reapprove (fail-open).
+                results.append({
+                    "id": proposal_id,
+                    "ok": False,
+                    "already": False,
+                    "status": None,
+                    "error": "unsupported_action",
+                })
+                continue
             results.append({
                 "id": proposal_id,
                 "ok": err is None,

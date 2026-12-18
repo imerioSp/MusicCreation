@@ -130,7 +130,9 @@ UNTRUSTED_METADATA_INSTRUCTION = (
 )
 
 _CONTROL_CHARS_RE = re.compile(
-    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]"
+    # U+200D (ZWJ) è escluso: serve alle emoji composte e non può aggirare i
+    # delimitatori, perché il confronto dei tag usa uno scheletro che lo ignora.
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200c\u200e-\u200f\u202a-\u202e\u2066-\u2069\ufeff]"
 )
 
 
@@ -143,41 +145,61 @@ def sanitize_untrusted_metadata(value: object, limit: int) -> str:
     return text
 
 
-def _normalize_untrusted(value: object) -> str:
-    """NFKC e via ogni carattere invisibile (categoria Unicode Cf) prima dei confronti.
+# Filler Hangul e simili: categoria Lo (quindi \w) ma invisibili.
+_TAG_FILLERS = frozenset("\u115f\u1160\u3164\uffa0")
+# Caratteri ignorati nello scheletro usato solo per riconoscere i delimitatori:
+# invisibili (Cf) e segni combinanti (Mn/Me). Il testo mostrato non cambia.
+_SKELETON_SKIP_CATEGORIES = frozenset({"Cf", "Mn", "Me"})
 
-    La classe fissa di ``_CONTROL_CHARS_RE`` non copre tutti gli invisibili
-    (per esempio U+2060, U+00AD, U+180E, U+2063): con la categoria Cf la
-    neutralizzazione dei delimitatori non dipende da un elenco manuale.
+
+def _skeleton_with_offsets(text: str) -> tuple[str, list[int]]:
+    """Scheletro del testo per il confronto, con la posizione originale di ogni carattere.
+
+    NFKC è applicato carattere per carattere, così fullwidth e simili diventano
+    ASCII senza comporre accenti attraverso più caratteri.
     """
-    text = unicodedata.normalize("NFKC", str(value or ""))
-    return "".join(c for c in text if unicodedata.category(c) != "Cf")
+    chars: list[str] = []
+    offsets: list[int] = []
+    for index, char in enumerate(text):
+        for norm in unicodedata.normalize("NFKC", char):
+            if norm in _TAG_FILLERS or unicodedata.category(norm) in _SKELETON_SKIP_CATEGORIES:
+                continue
+            chars.append(norm)
+            offsets.append(index)
+    return "".join(chars), offsets
+
+
+def _tag_pattern(tag: str) -> str:
+    """Pattern del tag che tollera qualunque carattere non alfanumerico tra le lettere."""
+    return r"[^\w]*".join(re.escape(char) for char in tag)
+
+
+def _neutralize_span(text: str, pattern: str, replacement: str) -> str:
+    """Sostituisce le occorrenze trovate sullo scheletro, mantenendo il resto del testo intatto."""
+    skeleton, offsets = _skeleton_with_offsets(text)
+    spans = [
+        (offsets[match.start()], offsets[match.end() - 1] + 1)
+        for match in re.finditer(pattern, skeleton, flags=re.IGNORECASE)
+    ]
+    for start, end in reversed(spans):
+        text = text[:start] + replacement + text[end:]
+    return text
 
 
 def wrap_untrusted_metadata(label: str, value: object, limit: int) -> str:
     """Racchiude un metadato sanitizzato in un delimitatore esplicito per il prompt AI."""
     tag = re.sub(r"[^A-Z0-9_]+", "_", str(label or "").upper()).strip("_") or "DATO"
     # Un tag di chiusura dentro il valore terminerebbe il blocco in anticipo.
-    # Lo neutralizziamo prima di sanitizzare/troncare, ignorando maiuscole e
-    # qualunque carattere non alfanumerico tra il nome del tag e ">>>"
-    # (spazi, invisibili, accenti combinanti: es. "EVIDENZA >>>", "EVIDENZA\u200b>>>").
-    # NFKC + rimozione dei Cf va fatto prima del match, altrimenti varianti
-    # unicode possono aggirare la neutralizzazione.
-    normalized = _normalize_untrusted(value)
-    raw = re.sub(
-        rf"{re.escape(tag)}[^\w]*>>>",
-        f"{tag}_>>>",
-        normalized,
-        flags=re.IGNORECASE,
+    # Lo neutralizziamo ignorando maiuscole, invisibili, filler, accenti
+    # combinanti e spazi tra le lettere e prima di ">>>".
+    text = _neutralize_span(
+        str(value or ""), rf"{_tag_pattern(tag)}[^\w]*>>>", f"{tag}_>>>"
     )
     # Anche un tag di apertura annidato creerebbe un blocco finto.
-    raw = re.sub(
-        rf"<<<\s*{re.escape(tag)}",
-        f"[{tag}",
-        raw,
-        flags=re.IGNORECASE,
+    text = _neutralize_span(
+        text, rf"<<<[^\w]*{_tag_pattern(tag)}", f"[{tag}"
     )
-    return f"<<<{tag}\n{sanitize_untrusted_metadata(raw, limit)}\n{tag}>>>"
+    return f"<<<{tag}\n{sanitize_untrusted_metadata(text, limit)}\n{tag}>>>"
 
 
 # --- rilevatori -----------------------------------------------------------------

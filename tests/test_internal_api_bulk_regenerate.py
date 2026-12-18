@@ -91,6 +91,28 @@ class TestBulkProposalActions(unittest.TestCase):
         self.assertIn("boom", results[0]["error"])
         self.assertTrue(results[1]["ok"])
 
+    def test_bulk_reapprove_uses_reapprove_handler(self):
+        with patch.object(
+            internal_api,
+            "_reapprove_proposal",
+            return_value=({"id": "p1", "status": "pending"}, False, None, "error"),
+        ) as m_reapprove:
+            resp = self._post({"action": "reapprove", "ids": ["p1"], "confirm": True})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(m_reapprove.call_count, 1)
+        results = resp.get_json()["data"]["results"]
+        self.assertTrue(results[0]["ok"])
+        self.assertEqual(results[0]["id"], "p1")
+
+    def test_bulk_unknown_action_does_not_fall_back_to_reapprove(self):
+        with patch.object(internal_api, "_reapprove_proposal") as m_reapprove:
+            results = internal_api._bulk_proposal_action(
+                "url", ["p1"], "delete", "social", None, {}
+            )
+        m_reapprove.assert_not_called()
+        self.assertEqual(results[0]["error"], "unsupported_action")
+        self.assertFalse(results[0]["ok"])
+
     def test_youtube_bulk_uses_kind_mapping(self):
         with patch.object(internal_api, "_bulk_proposal_action", return_value=[]) as m_bulk:
             resp = self.client.post(
