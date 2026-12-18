@@ -92,9 +92,38 @@ class TestStripNewUrls(unittest.TestCase):
                 start = time.monotonic()
                 strip_new_urls(text, "")
                 elapsed = time.monotonic() - start
-                # Molto sopra i ~5 ms attuali, molto sotto gli 8,4 s misurati
-                # sulla versione quadratica a 5000 caratteri.
-                self.assertLess(elapsed, 2.0)
+                # Oggi ~6 ms a 5000 caratteri; la versione quadratica dava 8,4 s.
+                self.assertLess(elapsed, 0.5)
+
+    def test_domain_after_punctuation_or_uppercase_is_still_removed(self):
+        from yt_audit.description import strip_new_urls
+
+        for prefix in ("", " ", "(", ",", ":", "vai su "):
+            with self.subTest(prefix=prefix):
+                out = strip_new_urls(f"{prefix}evil.example.com fine", "")
+                self.assertNotIn("evil.example", out)
+        out = strip_new_urls("Evil.Example.COM fine", "")
+        self.assertNotIn("Evil.Example.COM", out)
+
+    def test_accented_label_before_domain_is_removed(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("caffè.example.com", "")
+        self.assertEqual(out, "")
+
+    def test_port_alone_is_a_link_signal(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("server evil.top:8080 attivo", "")
+        self.assertNotIn("evil.top", out)
+
+    def test_documents_tld_allowlist_limits(self):
+        from yt_audit.description import strip_new_urls
+
+        # Limite noto: TLD reale fuori allowlist e senza path/porta resta.
+        self.assertEqual(strip_new_urls("evil.tech", ""), "evil.tech")
+        # Limite noto: i TLD corti nell'allowlist tagliano parole come "Music.Me".
+        self.assertNotIn("Music.Me", strip_new_urls("Music.Me", ""))
 
     def test_keeps_original_uppercase_and_bare_links(self):
         from yt_audit.description import strip_new_urls
