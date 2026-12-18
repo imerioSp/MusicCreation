@@ -5,6 +5,7 @@ import {
   commentCan,
   commentDraftBody,
   draftSavedToast,
+  mergeCommentPage,
   normalizeCommentTone,
   replyCounter,
   REPLY_MAX,
@@ -123,5 +124,31 @@ describe('inbox commenti: tono della bozza', () => {
     expect(draftSavedToast(undefined)).toBe('Bozza salvata · tono non indicato.')
     expect(draftSavedToast(null)).toBe('Bozza salvata · tono non indicato.')
     expect(draftSavedToast('sarcastico')).toBe('Bozza salvata · tono non indicato.')
+  })
+})
+
+describe('inbox commenti: refresh silenzioso', () => {
+  it('aggiorna la prima pagina senza perdere quelle caricate con «Carica altri»', () => {
+    const loaded = [
+      { id: 'c1', status: 'pending' },
+      { id: 'c2', status: 'pending' },
+      { id: 'c3', status: 'pending' }, // arrivato dalla seconda pagina
+    ]
+
+    const merged = mergeCommentPage(loaded, [
+      { id: 'c1', status: 'sent' },
+      { id: 'c4', status: 'pending' },
+    ])
+
+    // c2 e c3 restano, c1 viene aggiornato, c4 si aggiunge in coda: nessun salto.
+    expect(merged.map((item) => item.id)).toEqual(['c1', 'c2', 'c3', 'c4'])
+    expect(merged[0].status).toBe('sent')
+    expect(merged[1].status).toBe('pending')
+  })
+
+  it('confronta gli id come stringhe: il JSON può tornarli numerici', () => {
+    const merged = mergeCommentPage([{ id: 42, status: 'pending' }], [{ id: '42', status: 'sent' }])
+    expect(merged).toHaveLength(1)
+    expect(merged[0].status).toBe('sent')
   })
 })
