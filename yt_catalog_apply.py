@@ -383,6 +383,9 @@ def apply_single(p, mode):
         for _k in ("uploadStatus", "failureReason", "rejectionReason"):
             status_body.pop(_k, None)
         status_body.setdefault("privacyStatus", status.get("privacyStatus", "public"))
+        # Catalogo di contenuti generati con AI: la disclosure "contenuto sintetico"
+        # deve risultare attiva anche se YouTube la restituisce assente o false.
+        status_body["containsSyntheticMedia"] = True
 
         scheduled_label_applied = ""
         existing_pub_dt = smart_scheduler.parse_utc_iso(status.get("publishAt", ""))

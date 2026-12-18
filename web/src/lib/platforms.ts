@@ -44,6 +44,17 @@ export function platformOutcomes(item: any): PlatformOutcome[] {
   })
 }
 
+/** True se una piattaforma è ancora in invio (dispatch in corso). */
+export function hasInProgressPlatform(item: any): boolean {
+  if (!item || typeof item !== 'object') return false
+  const attempts = item.platform_attempts
+  if (attempts && typeof attempts === 'object' && Object.values(attempts).some((attempt: any) => String(attempt?.state || '') === 'dispatching')) {
+    return true
+  }
+  const outcomes = item.last_outcomes
+  return Boolean(outcomes && typeof outcomes === 'object' && Object.values(outcomes).some((raw) => String(raw ?? '').toLowerCase().includes('in corso')))
+}
+
 export type OutcomeSummary = { total: number; done: number; failed: number; partial: boolean; label: string; tone: 'ok' | 'error' | 'pending' | 'neutral' }
 
 /** Riepilogo leggibile: "Parziale (2 di 3)", "Completata (3 di 3)", "Fallita (0 di 3)". */

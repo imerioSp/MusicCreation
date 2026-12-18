@@ -35,6 +35,9 @@ import {
 } from '@/lib/proposals-model'
 import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 import { proposalFollowUp, type FlowLink } from '@/lib/flow'
+import { hasInProgressPlatform } from '@/lib/platforms'
+import { isInProgressStatus } from '@/lib/status'
+import { useAutoRefresh } from '@/lib/use-auto-refresh'
 
 type SourceTab = 'all' | ProposalSource
 
@@ -114,13 +117,16 @@ export default function ProposalsPage() {
   const [nextStep, setNextStep] = useState<FlowLink | null>(null)
   const listToken = useRef<RequestToken>({ current: 0 })
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options: { silent?: boolean } = {}) => {
+    const silent = Boolean(options.silent)
     const token = nextToken(listToken.current)
-    setLoading(true)
-    setLoadingMore(false)
-    // Niente dati della tab/ricerca precedente mentre arriva la nuova risposta.
-    setItems([])
-    setCursors({})
+    if (!silent) {
+      setLoading(true)
+      setLoadingMore(false)
+      // Niente dati della tab/ricerca precedente mentre arriva la nuova risposta.
+      setItems([])
+      setCursors({})
+    }
     setErr('')
     setErrFromMore(false)
     const specs = proposalSpecs(source)
@@ -145,8 +151,14 @@ export default function ProposalsPage() {
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
       }
     }
-    setItems(sortProposals(collected))
-    setCursors(next)
+    if (silent) {
+      // Refresh in background: unisce i dati freschi a quelli già caricati, senza
+      // perdere le pagine aperte con «Carica altri» né far lampeggiare la lista.
+      setItems((previous) => sortProposals(mergeProposals(previous, collected)))
+    } else {
+      setItems(sortProposals(collected))
+      setCursors(next)
+    }
     if (errors.length > 0) setErr(errors.join(' '))
     setLoading(false)
   }, [source, appliedQuery])
@@ -226,6 +238,9 @@ export default function ProposalsPage() {
   const filtered = filterProposals(items, { buckets, query: appliedQuery, archiveOnly })
   const counts = useMemo(() => proposalBucketCounts(items, { archiveOnly, query: appliedQuery }), [items, archiveOnly, appliedQuery])
   const hasMore = Object.keys(cursors).length > 0
+  // D-08: auto-refresh solo se nella vista c'è almeno un elemento in corso.
+  const hasInProgress = filtered.some((item) => isInProgressStatus(item.status) || hasInProgressPlatform(item.raw))
+  const { refreshNow } = useAutoRefresh({ enabled: hasInProgress, onRefresh: () => load({ silent: true }) })
 
   async function runAction(action: ProposalAction, platforms?: string[], actionNote?: string): Promise<SafeActionResult> {
     if (!selected) return { ok: false, error: 'not_found' }
@@ -380,6 +395,17 @@ export default function ProposalsPage() {
             </button>
           </div>
         </FilterBar>
+
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={refreshNow}>
+            Aggiorna
+          </Button>
+          {hasInProgress && (
+            <span role="status" className="text-xs text-mc-text-3">
+              Aggiornamento automatico ogni 15 s
+            </span>
+          )}
+        </div>
 
         {err && <ErrorBanner error={err} onRetry={() => (errFromMore ? void loadMore() : void load())} />}
         {loading && <SkeletonList rows={4} />}

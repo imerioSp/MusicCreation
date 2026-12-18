@@ -37,6 +37,8 @@ import { isUnauthorized, notifySessionExpired } from '@/lib/session-expiry'
 import { readSearchQuery, withSearchQuery } from '@/lib/global-search'
 import { formatDateTime } from '@/lib/format'
 import { platformLabel } from '@/lib/platforms'
+import { isInProgressStatus } from '@/lib/status'
+import { useAutoRefresh } from '@/lib/use-auto-refresh'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 
 type ConfirmAction = 'approve' | 'ignore' | 'spam'
@@ -127,10 +129,11 @@ export default function CommentsPage() {
   }
 
   const load = useCallback(
-    async (cursor?: string) => {
+    async (cursor?: string, options: { silent?: boolean } = {}) => {
+      const silent = Boolean(options.silent)
       const token = nextToken(listToken.current)
       if (cursor) setLoadingMore(true)
-      else setLoading(true)
+      else if (!silent) setLoading(true)
       setErr('')
       const qs = buildCommentsQuery({ tab, platforms, channel, category: debouncedCategory, from, to, q: appliedQuery, cursor, limit: 50 })
       const json = await jget(`/api/gui/comments?${qs}`)
@@ -141,11 +144,13 @@ export default function CommentsPage() {
         setNextCursor(json.data?.next_cursor || null)
       } else {
         setErr(json.error || 'Errore')
-        if (!cursor) setItems([])
+        if (!cursor && !silent) setItems([])
         if (isUnauthorized(json.error)) notifySessionExpired()
       }
-      setLoading(false)
-      setLoadingMore(false)
+      if (!silent) {
+        setLoading(false)
+        setLoadingMore(false)
+      }
     },
     [tab, platforms, channel, debouncedCategory, from, to, appliedQuery],
   )
@@ -165,6 +170,12 @@ export default function CommentsPage() {
     else setToast({ tone: 'error', message: humanError(json.error).message })
     setDetailLoading(false)
   }, [])
+
+  /** Ricarica silenziosa di lista e dettaglio aperto: usata da [Aggiorna] e da D-08. */
+  const refreshInPlace = useCallback(async () => {
+    await load(undefined, { silent: true })
+    if (selectedIdRef.current) await loadDetail(selectedIdRef.current)
+  }, [load, loadDetail])
 
   useEffect(() => {
     if (!selectedId) {
@@ -187,6 +198,18 @@ export default function CommentsPage() {
 
   const selected = items.find((item) => String(item.id) === String(selectedId)) || detail
   const externalUrl = selected ? safeExternalUrl(selected.url) : null
+  // D-08: auto-refresh solo se nella vista c'è un invio ancora in corso.
+  const hasInProgress =
+    items.some((item) => String(item.send_state || '') === 'dispatching' || isInProgressStatus(item.status)) ||
+    String(detail?.send_state || '') === 'dispatching' ||
+    isInProgressStatus(detail?.status)
+  const { refreshNow } = useAutoRefresh({
+    enabled: hasInProgress,
+    // Non sovrapporre il refresh automatico a una richiesta già in corso.
+    onRefresh: () => {
+      if (!loading && !loadingMore && !detailLoading) return refreshInPlace()
+    },
+  })
 
   async function runAction(action: CommentAction) {
     if (!selectedId || pendingAction) return
@@ -443,6 +466,17 @@ export default function CommentsPage() {
             </form>
           </div>
         </FilterBar>
+
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={refreshNow}>
+            Aggiorna
+          </Button>
+          {hasInProgress && (
+            <span role="status" className="text-xs text-mc-text-3">
+              Aggiornamento automatico ogni 15 s
+            </span>
+          )}
+        </div>
 
         {appliedQuery && (
           <p aria-live="polite" className="sr-only">

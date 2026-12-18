@@ -134,6 +134,33 @@ class TestYtCatalogAudit(unittest.TestCase):
         self.assertAlmostEqual(history[-1]["views_per_day_after"], 5.0, delta=0.2)
         self.assertEqual(prompts_cfg["guidelines"]["itphonk"], ["regola v1"])
 
+    @patch.object(yca.ai_config, "generate_with_fallback")
+    @patch.object(yca.ai_config, "build_genai_config", return_value=MagicMock())
+    def test_meta_optimize_handles_rejected_without_rationale(self, _mock_build, mock_gen):
+        mock_resp = MagicMock()
+        mock_resp.text = json.dumps({
+            "itphonk": ["regola itphonk aggiornata"],
+            "spim": ["regola spim aggiornata"],
+            "thumbnails": ["regola cover aggiornata"],
+            "change_summary": "Linee guida aggiornate.",
+        })
+        mock_gen.return_value = (mock_resp, "test-model")
+        # Proposte scartate di vecchio schema: "proposed" senza "rationale".
+        proposals = [
+            {"id": f"old_{i}", "channel": "spim", "status": "rejected", "proposed": {"new_title": f"Titolo {i}"}}
+            for i in range(4)
+        ]
+        prompts_cfg = {
+            "version": 1,
+            "last_updated": "init",
+            "guidelines": {"itphonk": ["a"], "spim": ["b"], "thumbnails": ["c"]},
+        }
+        with patch.object(yca._UT, "record_response"):
+            msg = yca.evaluate_and_self_optimize({}, [], proposals, prompts_cfg)
+        self.assertIn("Audit Prompt aggiornato", msg)
+        self.assertEqual(prompts_cfg["version"], 2)
+        self.assertEqual(prompts_cfg["guidelines"]["itphonk"], ["regola itphonk aggiornata"])
+
     @patch.object(yca.client.models, "generate_content")
     def test_generate_proposal_forces_no_thumbnail_for_shorts_and_preserves_links(self, mock_gen):
         fake_json = json.dumps({
@@ -225,6 +252,242 @@ class TestYtCatalogAudit(unittest.TestCase):
         tags = prompt.split("<<<TAG_VIDEO\n", 1)[1].split("\nTAG_VIDEO>>>", 1)[0]
         self.assertEqual(len(tags), 500)
         self.assertTrue(tags.endswith("…"))
+
+    def test_format_violations_constraints_is_compliance_only(self):
+        vio = MagicMock()
+        vio.severity = "P1"
+        vio.rule_id = "clickbait_title"
+        vio.field = "title"
+        vio.evidence = "Titolo sensazionalistico"
+        vio.advice = "Rendi il titolo aderente al contenuto"
+        out = yca._format_violations_constraints([vio])
+        self.assertIn("MODALITA COMPLIANCE", out)
+        self.assertIn("Correggi esclusivamente le violazioni elencate", out)
+        self.assertIn("clickbait_title", out)
+        self.assertIn("<<<EVIDENZA\nTitolo sensazionalistico\nEVIDENZA>>>", out)
+        self.assertIn("Non proporre l'eliminazione", out)
+        self.assertEqual(yca._format_violations_constraints(None), "")
+        self.assertEqual(yca._format_violations_constraints([]), "")
+
+    @patch.object(yca, "build_fewshot_block", return_value="FEWSHOT_SEO")
+    @patch.object(yca.client.models, "generate_content")
+    def test_generate_proposal_skips_seo_fewshot_in_compliance_mode(self, mock_gen, _mock_fewshot):
+        fake_json = json.dumps({
+            "rationale": "Corregge la violazione",
+            "new_title": "Titolo conforme",
+            "new_description": "Descrizione conforme #phonk",
+            "new_tags": ["phonk"],
+            "new_hashtags": ["phonk"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "suggest_new_thumbnail": False,
+        })
+        mock_resp = MagicMock()
+        mock_resp.text = fake_json
+        mock_gen.return_value = mock_resp
+        video = {
+            "channel": "itphonk",
+            "video_id": "abc123",
+            "is_short": True,
+            "title": "Titolo",
+            "description": "Descrizione",
+            "tags": [],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 300,
+            "views_per_day": 15.0,
+            "likes": 20,
+            "engagement_rate": 0.06,
+        }
+        prompts_cfg = {"guidelines": {"itphonk": [], "thumbnails": []}}
+        vio = MagicMock()
+        vio.severity = "P2"
+        vio.rule_id = "tag_stuffing"
+        vio.field = "tags"
+        vio.evidence = "troppi tag"
+        vio.advice = "riduci i tag"
+
+        yca.generate_proposal_for_video(video, prompts_cfg, violations=[vio])
+        prompt = mock_gen.call_args.kwargs["contents"]
+        self.assertNotIn("FEWSHOT_SEO", prompt)
+        self.assertIn("MODALITA COMPLIANCE", prompt)
+
+        yca.generate_proposal_for_video(video, prompts_cfg)
+        self.assertIn("FEWSHOT_SEO", mock_gen.call_args.kwargs["contents"])
+
+    @patch.object(yca.client.models, "generate_content")
+    def test_compliance_mode_uses_compliance_prompt_and_reverts_untouched_fields(self, mock_gen):
+        fake_json = json.dumps({
+            "rationale": "Tag duplicati rimossi",
+            "new_title": "Titolo SEO riscritto",
+            "new_description": "Descrizione SEO riscritta #viral",
+            "new_tags": ["phonk"],
+            "new_hashtags": ["viral"],
+            "category_id": "22",
+            "default_language": "en",
+            "default_audio_language": "en",
+            "suggest_new_thumbnail": True,
+            "thumbnail_prompt": "Neon car drift",
+            "thumbnail_title_text": "DRIFT",
+            "thumbnail_hook": "BASSI",
+            "thumbnail_badge": "ITPHONK",
+            "pinned_comment": "Ti piace?",
+        })
+        mock_resp = MagicMock()
+        mock_resp.text = fake_json
+        mock_gen.return_value = mock_resp
+
+        video = {
+            "channel": "itphonk",
+            "video_id": "abc123",
+            "is_short": True,
+            "privacy_status": "public",
+            "title": "Titolo attuale",
+            "description": "Descrizione attuale con link https://open.spotify.com/track/xyz",
+            "tags": ["old"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 300,
+            "views_per_day": 15.0,
+            "likes": 20,
+            "engagement_rate": 0.06,
+        }
+        prompts_cfg = {"guidelines": {"itphonk": ["REGOLA_SEO_CANALE"], "thumbnails": ["REGOLA_SEO_COVER"]}}
+        vio = MagicMock()
+        vio.severity = "P2"
+        vio.rule_id = "tag_stuffing"
+        vio.field = "tags"
+        vio.evidence = "troppi tag"
+        vio.advice = "riduci i tag"
+        vio.fixable = True
+
+        prop = yca.generate_proposal_for_video(video, prompts_cfg, violations=[vio])
+        prompt = mock_gen.call_args.kwargs["contents"]
+
+        # Nessun template o linea guida SEO nel prompt di conformita.
+        self.assertNotIn("YouTube Growth Strategist", prompt)
+        self.assertNotIn("APPLICA LE TECNICHE YOUTUBE SEO", prompt)
+        self.assertNotIn("REGOLA_SEO_CANALE", prompt)
+        self.assertNotIn("REGOLA_SEO_COVER", prompt)
+        self.assertIn("CORREZIONE DI CONFORMITA YOUTUBE", prompt)
+
+        # Solo i tag (campo violato) cambiano; tutto il resto torna ai valori attuali.
+        self.assertEqual(prop.new_tags, ["phonk"])
+        self.assertEqual(prop.new_title, "Titolo attuale")
+        self.assertEqual(prop.new_description, video["description"])
+        self.assertEqual(prop.category_id, "10")
+        self.assertEqual(prop.default_language, "it")
+        self.assertEqual(prop.default_audio_language, "it")
+        self.assertFalse(prop.suggest_new_thumbnail)
+        self.assertEqual(prop.thumbnail_prompt, "")
+        self.assertEqual(prop.pinned_comment, "")
+
+    @patch.object(yca.client.models, "generate_content")
+    def test_compliance_mode_strips_new_urls_from_ai_description(self, mock_gen):
+        spotify = "https://open.spotify.com/track/xyz"
+        fake_json = json.dumps({
+            "rationale": "Rimuove il contatto dalla descrizione",
+            "new_title": "Titolo attuale",
+            "new_description": f"Ascolta {spotify}\nScarica https://evil.example/payload",
+            "new_tags": [],
+            "new_hashtags": [],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "suggest_new_thumbnail": False,
+        })
+        mock_resp = MagicMock()
+        mock_resp.text = fake_json
+        mock_gen.return_value = mock_resp
+        video = {
+            "channel": "itphonk",
+            "video_id": "abc123",
+            "is_short": False,
+            "privacy_status": "public",
+            "title": "Titolo",
+            "description": f"Descrizione attuale con link {spotify}",
+            "tags": [],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 300,
+            "views_per_day": 15.0,
+            "likes": 20,
+            "engagement_rate": 0.06,
+        }
+        vio = MagicMock()
+        vio.severity = "P2"
+        vio.rule_id = "contact_in_description"
+        vio.field = "description"
+        vio.evidence = "contatto nella descrizione"
+        vio.advice = "rimuovi il contatto"
+        vio.fixable = True
+
+        prop = yca.generate_proposal_for_video(
+            video, {"guidelines": {"itphonk": [], "thumbnails": []}}, violations=[vio]
+        )
+
+        self.assertIn(spotify, prop.new_description)
+        self.assertNotIn("evil.example", prop.new_description)
+
+    @patch.object(yca.client.models, "generate_content")
+    def test_compliance_filter_keeps_thumbnail_only_for_16x9_violation(self, mock_gen):
+        fake_json = json.dumps({
+            "rationale": "Corregge la copertina",
+            "new_title": "Titolo attuale",
+            "new_description": "Descrizione attuale",
+            "new_tags": ["old"],
+            "new_hashtags": [],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "suggest_new_thumbnail": True,
+            "thumbnail_prompt": "Neon car drift",
+            "thumbnail_title_text": "DRIFT",
+            "thumbnail_hook": "BASSI",
+            "thumbnail_badge": "ITPHONK",
+        })
+        mock_resp = MagicMock()
+        mock_resp.text = fake_json
+        mock_gen.return_value = mock_resp
+        video = {
+            "channel": "itphonk",
+            "video_id": "abc123",
+            "is_short": False,
+            "privacy_status": "public",
+            "title": "Titolo attuale",
+            "description": "Descrizione attuale",
+            "tags": ["old"],
+            "category_id": "10",
+            "default_language": "it",
+            "default_audio_language": "it",
+            "views": 300,
+            "views_per_day": 15.0,
+            "likes": 20,
+            "engagement_rate": 0.06,
+        }
+        prompts_cfg = {"guidelines": {"itphonk": [], "thumbnails": []}}
+        vio = MagicMock()
+        vio.severity = "P2"
+        vio.rule_id = "tag_stuffing"
+        vio.field = "tags"
+        vio.evidence = "troppi tag"
+        vio.advice = "riduci i tag"
+        vio.fixable = True
+
+        # Video 16:9 senza violazione sulla copertina: i campi thumbnail vanno azzerati.
+        prop = yca.generate_proposal_for_video(video, prompts_cfg, violations=[vio])
+        self.assertFalse(prop.suggest_new_thumbnail)
+        self.assertEqual(prop.thumbnail_prompt, "")
+
+        # Con una violazione sulla copertina i campi restano.
+        vio.field = "thumbnail"
+        prop = yca.generate_proposal_for_video(video, prompts_cfg, violations=[vio])
+        self.assertTrue(prop.suggest_new_thumbnail)
+        self.assertEqual(prop.thumbnail_prompt, "Neon car drift")
 
     def test_build_proposal_html_stays_under_telegram_photo_limit(self):
         proposal = {

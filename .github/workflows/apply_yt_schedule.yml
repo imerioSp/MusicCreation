@@ -40,6 +40,7 @@ jobs:
       - name: Commit updated schedule proposals
         env:
           INPUT_ID: ${{ github.event.inputs.proposal_id }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
