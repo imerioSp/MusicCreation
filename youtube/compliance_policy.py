@@ -16,6 +16,7 @@ Fonti:
 from __future__ import annotations
 
 import re
+import unicodedata
 import urllib.parse
 from dataclasses import asdict, dataclass
 from typing import Callable, Iterable
@@ -142,19 +143,38 @@ def sanitize_untrusted_metadata(value: object, limit: int) -> str:
     return text
 
 
+def _normalize_untrusted(value: object) -> str:
+    """NFKC e via ogni carattere invisibile (categoria Unicode Cf) prima dei confronti.
+
+    La classe fissa di ``_CONTROL_CHARS_RE`` non copre tutti gli invisibili
+    (per esempio U+2060, U+00AD, U+180E, U+2063): con la categoria Cf la
+    neutralizzazione dei delimitatori non dipende da un elenco manuale.
+    """
+    text = unicodedata.normalize("NFKC", str(value or ""))
+    return "".join(c for c in text if unicodedata.category(c) != "Cf")
+
+
 def wrap_untrusted_metadata(label: str, value: object, limit: int) -> str:
     """Racchiude un metadato sanitizzato in un delimitatore esplicito per il prompt AI."""
     tag = re.sub(r"[^A-Z0-9_]+", "_", str(label or "").upper()).strip("_") or "DATO"
     # Un tag di chiusura dentro il valore terminerebbe il blocco in anticipo.
     # Lo neutralizziamo prima di sanitizzare/troncare, ignorando maiuscole e
-    # spazi tra il nome del tag e ">>>" (es. "EVIDENZA >>>", "evidenza>>>").
-    # I caratteri di controllo/a larghezza zero vanno tolti prima del match,
-    # altrimenti "EVIDENZA\u200b>>>" aggira la neutralizzazione.
-    normalized = _CONTROL_CHARS_RE.sub("", str(value or ""))
+    # qualunque carattere non alfanumerico tra il nome del tag e ">>>"
+    # (spazi, invisibili, accenti combinanti: es. "EVIDENZA >>>", "EVIDENZA\u200b>>>").
+    # NFKC + rimozione dei Cf va fatto prima del match, altrimenti varianti
+    # unicode possono aggirare la neutralizzazione.
+    normalized = _normalize_untrusted(value)
     raw = re.sub(
-        rf"{re.escape(tag)}\s*>>>",
+        rf"{re.escape(tag)}[^\w]*>>>",
         f"{tag}_>>>",
         normalized,
+        flags=re.IGNORECASE,
+    )
+    # Anche un tag di apertura annidato creerebbe un blocco finto.
+    raw = re.sub(
+        rf"<<<\s*{re.escape(tag)}",
+        f"[{tag}",
+        raw,
         flags=re.IGNORECASE,
     )
     return f"<<<{tag}\n{sanitize_untrusted_metadata(raw, limit)}\n{tag}>>>"

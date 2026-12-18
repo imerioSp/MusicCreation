@@ -1,3 +1,4 @@
+import time
 import unittest
 
 from yt_description import (
@@ -79,6 +80,21 @@ class TestStripNewUrls(unittest.TestCase):
         self.assertNotIn("10.0.0.1", out)
         self.assertIn("Server", out)
         self.assertIn("fine", out)
+
+    def test_pathological_input_stays_fast(self):
+        from yt_audit.description import strip_new_urls
+
+        # Input non fidato che prima della correzione impiegava secondi:
+        # "a." ripetuto fa riprovare la regex da ogni posizione interna.
+        cases = ("a." * 2500, "a." * 2500 + "/", "a." * 2000 + "com")
+        for text in cases:
+            with self.subTest(length=len(text), tail=text[-4:]):
+                start = time.monotonic()
+                strip_new_urls(text, "")
+                elapsed = time.monotonic() - start
+                # Molto sopra i ~5 ms attuali, molto sotto gli 8,4 s misurati
+                # sulla versione quadratica a 5000 caratteri.
+                self.assertLess(elapsed, 2.0)
 
     def test_keeps_original_uppercase_and_bare_links(self):
         from yt_audit.description import strip_new_urls

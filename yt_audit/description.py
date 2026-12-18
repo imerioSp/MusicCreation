@@ -45,14 +45,18 @@ _IPV4_OCTET = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
 
 # Per strip_new_urls: schema opzionale e case-insensitive, così vengono visti
 # anche "HTTPS://...", i domini nudi "www.esempio/x" e "esempio/x", e gli IP
-# nudi. Un host senza schema conta come link solo con un TLD noto, una porta o
-# un path: così "Sig.Rossi" e "file.jpg" restano testo normale.
+# nudi. Un host senza schema conta come link solo con un TLD noto oppure con un
+# path (la porta da sola non basta): così "Sig.Rossi" e "file.jpg" restano
+# testo normale.
+# Il lookbehind `(?<![a-z0-9.-])` fa partire il match solo all'inizio di un
+# token: senza, su input come "a.a.a..." la regex riprova da ogni posizione
+# interna e il costo diventa quadratico (ReDoS su descrizioni non fidate).
 _LINK_RE = re.compile(
     r"(?:https?://|www\.)[^\s<>\"')]+"
     rf"|(?<![\d.]){_IPV4_OCTET}(?:\.{_IPV4_OCTET}){{3}}"
     r"(?::\d{1,5})?(?:/[^\s<>\"')]*)?(?![\d.])"
-    rf"|(?:[a-z0-9-]+\.)+(?:{_TLD_ALT})(?![a-z0-9-])(?::\d{{1,5}})?(?:/[^\s<>\"')]*)?"
-    r"|(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{1,5})?/[^\s<>\"')]*",
+    rf"|(?<![a-z0-9.-])(?:[a-z0-9-]+\.)+(?:{_TLD_ALT})(?![a-z0-9-])(?::\d{{1,5}})?(?:/[^\s<>\"')]*)?"
+    r"|(?<![a-z0-9.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{1,5})?/[^\s<>\"')]*",
     re.IGNORECASE,
 )
 
