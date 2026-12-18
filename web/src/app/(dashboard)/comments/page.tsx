@@ -95,6 +95,8 @@ export default function CommentsPage() {
   const [narrow, setNarrow] = useState(false)
   const selectedIdRef = useRef<string | null>(null)
   const listToken = useRef<RequestToken>({ current: 0 })
+  // True quando l'utente ha aperto altre pagine con «Carica altri».
+  const extraLoaded = useRef(false)
   const detailToken = useRef<RequestToken>({ current: 0 })
 
   // Aggiorna il ref insieme allo stato: le risposte async leggono sempre la selezione attuale.
@@ -133,8 +135,13 @@ export default function CommentsPage() {
     async (cursor?: string, options: { silent?: boolean } = {}) => {
       const silent = Boolean(options.silent)
       const token = nextToken(listToken.current)
-      if (cursor) setLoadingMore(true)
-      else if (!silent) setLoading(true)
+      if (cursor) {
+        setLoadingMore(true)
+        extraLoaded.current = true
+      } else if (!silent) {
+        setLoading(true)
+        extraLoaded.current = false
+      }
       setErr('')
       const qs = buildCommentsQuery({ tab, platforms, channel, category: debouncedCategory, from, to, q: appliedQuery, cursor, limit: 50 })
       const json = await jget(`/api/gui/comments?${qs}`)
@@ -142,13 +149,22 @@ export default function CommentsPage() {
       if (json.ok) {
         const list: any[] = json.data?.items || []
         if (silent) {
-          // Refresh in background: unisce la prima pagina a quella già vista,
-          // così chi ha aperto altre pagine non le perde a ogni giro.
-          setItems((previous) => mergeCommentPage(previous, list))
-          // Un cursore già avanzato resta valido: non riportarlo alla prima pagina.
-          setNextCursor((previous) => previous ?? (json.data?.next_cursor || null))
+          if (extraLoaded.current) {
+            // Refresh in background con pagine extra aperte: unisce la prima
+            // pagina a quella già vista senza perderle né duplicarle.
+            setItems((previous) => mergeCommentPage(previous, list))
+            // Un cursore già avanzato resta valido: non riportarlo alla prima pagina.
+            setNextCursor((previous) => previous ?? (json.data?.next_cursor || null))
+          } else {
+            // Nessuna pagina extra: la prima pagina è tutto, quindi si riallinea
+            // lista e cursore (niente commenti spariti, ordine del backend).
+            setItems(list)
+            setNextCursor(json.data?.next_cursor || null)
+          }
         } else {
-          setItems((previous) => (cursor ? [...previous, ...list] : list))
+          // Anche la pagina successiva passa dal merge: il cursor a offset può
+          // ripetere un elemento già in lista.
+          setItems((previous) => (cursor ? mergeCommentPage(previous, list) : list))
           setNextCursor(json.data?.next_cursor || null)
         }
       } else {
