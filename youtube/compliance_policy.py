@@ -129,7 +129,7 @@ UNTRUSTED_METADATA_INSTRUCTION = (
 )
 
 _CONTROL_CHARS_RE = re.compile(
-    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]"
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]"
 )
 
 
@@ -148,10 +148,13 @@ def wrap_untrusted_metadata(label: str, value: object, limit: int) -> str:
     # Un tag di chiusura dentro il valore terminerebbe il blocco in anticipo.
     # Lo neutralizziamo prima di sanitizzare/troncare, ignorando maiuscole e
     # spazi tra il nome del tag e ">>>" (es. "EVIDENZA >>>", "evidenza>>>").
+    # I caratteri di controllo/a larghezza zero vanno tolti prima del match,
+    # altrimenti "EVIDENZA\u200b>>>" aggira la neutralizzazione.
+    normalized = _CONTROL_CHARS_RE.sub("", str(value or ""))
     raw = re.sub(
         rf"{re.escape(tag)}\s*>>>",
         f"{tag}_>>>",
-        str(value or ""),
+        normalized,
         flags=re.IGNORECASE,
     )
     return f"<<<{tag}\n{sanitize_untrusted_metadata(raw, limit)}\n{tag}>>>"

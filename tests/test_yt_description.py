@@ -59,6 +59,27 @@ class TestStripNewUrls(unittest.TestCase):
         self.assertIn("open.spotify.com/track/a", out)
         self.assertNotIn("evil.example", out)
 
+    def test_keeps_honorific_and_filename(self):
+        from yt_audit.description import strip_new_urls
+
+        text = "Sig.Rossi suona bene, Cover file.jpg pronta"
+        self.assertEqual(strip_new_urls(text, ""), text)
+
+    def test_keeps_unknown_tld_without_path(self):
+        from yt_audit.description import strip_new_urls
+
+        text = "Il file report.notatld resta"
+        self.assertEqual(strip_new_urls(text, ""), text)
+
+    def test_hides_bare_ipv4(self):
+        from yt_audit.description import strip_new_urls
+
+        out = strip_new_urls("Server 192.168.1.10:8080/x e 10.0.0.1 fine", "")
+        self.assertNotIn("192.168.1.10", out)
+        self.assertNotIn("10.0.0.1", out)
+        self.assertIn("Server", out)
+        self.assertIn("fine", out)
+
     def test_keeps_original_uppercase_and_bare_links(self):
         from yt_audit.description import strip_new_urls
 

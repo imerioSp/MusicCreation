@@ -28,11 +28,31 @@ AI_DISCLOSURE_MARKERS = (
 
 URL_RE = re.compile(r"https?://[^\s<>\"')]+")
 
+# TLD riconosciuti per i domini nudi senza schema. Senza allowlist anche
+# parole legittime come "Sig.Rossi" o nomi file come "Cover file.jpg" venivano
+# scambiati per URL e rimossi dal testo.
+_KNOWN_TLDS = (
+    "com", "org", "net", "edu", "gov", "mil", "int", "info", "biz", "name",
+    "io", "ai", "app", "dev", "cloud", "site", "online", "store", "shop",
+    "xyz", "link", "live", "music", "fm", "tv", "me", "co", "ly", "gg",
+    "to", "cc", "ws", "it", "eu", "uk", "de", "fr", "es", "nl", "be", "ch",
+    "at", "se", "no", "dk", "fi", "pl", "pt", "gr", "ie", "cz", "ro", "hu",
+    "ru", "ua", "tr", "il", "in", "jp", "cn", "kr", "au", "nz", "ca", "us",
+    "mx", "br", "ar", "cl", "za", "ng", "ke", "ae", "sa",
+)
+_TLD_ALT = "|".join(sorted(_KNOWN_TLDS, key=len, reverse=True))
+_IPV4_OCTET = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
+
 # Per strip_new_urls: schema opzionale e case-insensitive, così vengono visti
-# anche "HTTPS://...", i domini nudi "www.esempio/x" e "esempio/x".
+# anche "HTTPS://...", i domini nudi "www.esempio/x" e "esempio/x", e gli IP
+# nudi. Un host senza schema conta come link solo con un TLD noto, una porta o
+# un path: così "Sig.Rossi" e "file.jpg" restano testo normale.
 _LINK_RE = re.compile(
     r"(?:https?://|www\.)[^\s<>\"')]+"
-    r"|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s<>\"')]*)?",
+    rf"|(?<![\d.]){_IPV4_OCTET}(?:\.{_IPV4_OCTET}){{3}}"
+    r"(?::\d{1,5})?(?:/[^\s<>\"')]*)?(?![\d.])"
+    rf"|(?:[a-z0-9-]+\.)+(?:{_TLD_ALT})(?![a-z0-9-])(?::\d{{1,5}})?(?:/[^\s<>\"')]*)?"
+    r"|(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d{1,5})?/[^\s<>\"')]*",
     re.IGNORECASE,
 )
 
