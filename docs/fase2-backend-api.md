@@ -200,7 +200,7 @@ proposte (max 20 id, duplicati ignorati):
 { "action": "ignore", "ids": ["p1", "p2"], "confirm": true }
 ```
 
-Azioni ammesse: `apply`, `ignore`, `reapprove`, `republish`. La conferma è
+Azioni ammesse: `apply`, `ignore`, `reapprove`. La conferma è
 obbligatoria. Ogni item riusa la funzione singola, quindi eredita la sua
 idempotenza (claim di dispatch compreso): un doppio bulk non invia due volte.
 La risposta elenca per ogni id `ok`, `already`, `status` ed `error`; un errore
