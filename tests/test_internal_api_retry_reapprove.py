@@ -58,6 +58,67 @@ class TestReapproveProposal(unittest.TestCase):
         self.assertIn("invalid_state:applied", resp.get_json()["error"])
         m_mutate.assert_not_called()
 
+    def test_reapprove_from_partial_archives_attempts_and_clears_active(self):
+        self.item = {
+            "id": "p1",
+            "status": "partial",
+            "eligible_platforms": ["tiktok", "instagram"],
+            "last_outcomes": {"tiktok": "OK", "instagram": "errore: token scaduto"},
+            "platform_attempts": {"instagram": {"state": "error", "detail": "token scaduto"}},
+        }
+        with self._no_kv(), \
+             patch.object(internal_api, "_get_proposal", side_effect=lambda *_a: self.item), \
+             patch.object(internal_api, "_mutate", side_effect=self._fake_mutate):
+            resp = self.client.post("/api/internal/social/proposals/p1/reapprove", headers=AUTH, json={"note": "nuovo token"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.item["status"], "pending")
+        self.assertEqual(self.item["last_outcomes"], {})
+        self.assertEqual(self.item["platform_attempts"], {})
+        previous = self.item["previous_attempts"][-1]
+        self.assertEqual(previous["from_status"], "partial")
+        self.assertEqual(previous["note"], "nuovo token")
+        self.assertEqual(previous["last_outcomes"]["tiktok"], "OK")
+        self.assertEqual(previous["platform_attempts"]["instagram"]["state"], "error")
+
+    def test_retry_after_reapprove_does_not_skip_platforms_for_old_outcomes(self):
+        self.item = {
+            "id": "p1",
+            "status": "applied_with_errors",
+            "eligible_platforms": ["tiktok", "instagram"],
+            "last_outcomes": {"tiktok": "OK"},
+            "platform_attempts": {"tiktok": {"state": "ok"}},
+        }
+        with self._no_kv(), \
+             patch.object(internal_api, "_get_proposal", side_effect=lambda *_a: self.item), \
+             patch.object(internal_api, "_mutate", side_effect=self._fake_mutate):
+            self.client.post("/api/internal/social/proposals/p1/reapprove", headers=AUTH, json={})
+
+        # Stessa logica di skip del retry: gli esiti vecchi non devono escludere piattaforme.
+        platforms = internal_api._item_platforms(self.item)
+        outcomes = self.item["last_outcomes"]
+        attempts = self.item["platform_attempts"]
+        skipped = [
+            plat for plat in platforms
+            if internal_api._outcome_ok(outcomes.get(plat))
+            or str((attempts.get(plat) or {}).get("state") or "") == "ok"
+        ]
+        self.assertEqual(platforms, ["tiktok", "instagram"])
+        self.assertEqual(skipped, [])
+
+    def test_reapprove_twice_keeps_one_history_entry(self):
+        self.item = {
+            "id": "p1",
+            "status": "error",
+            "last_outcomes": {"tiktok": "errore: timeout"},
+        }
+        with self._no_kv(), \
+             patch.object(internal_api, "_get_proposal", side_effect=lambda *_a: self.item), \
+             patch.object(internal_api, "_mutate", side_effect=self._fake_mutate):
+            self.client.post("/api/internal/social/proposals/p1/reapprove", headers=AUTH, json={})
+            resp = self.client.post("/api/internal/social/proposals/p1/reapprove", headers=AUTH, json={})
+        self.assertTrue(resp.get_json()["data"]["already"])
+        self.assertEqual(len(self.item["previous_attempts"]), 1)
+
 
 class TestRetryPerPlatform(unittest.TestCase):
     def setUp(self):

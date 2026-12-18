@@ -116,6 +116,13 @@ La nota (max 500 caratteri) finisce in `reapproved_note` e nel campo `detail`
 dell'evento `reapprove` di `audit_log`; i bridge GUI social/YouTube la validano e
 la inoltrano al backend.
 
+Se la proposta porta esiti di un tentativo precedente (`partial`,
+`applied_with_errors` o comunque `last_outcomes`/`platform_attempts` valorizzati),
+il rimando li sposta in `previous_attempts` (ultime 10 voci, con stato di
+provenienza e nota) e azzera i campi attivi: il retry successivo ragiona solo
+sull'esecuzione corrente e non salta piattaforme per esiti vecchi (decisione
+IME-144 #4, D-13).
+
 ### Ripubblica (B-04)
 
 `POST /api/internal/social/proposals/:id/republish` e
@@ -188,7 +195,26 @@ paginazione, così i bridge esistenti non perdono dati. **50** per le liste nuov
 o già paginabili (commenti, idee musicali). `limit` esplicito resta onorato fino
 a 200; per leggere oltre si usa `next_cursor`.
 
-## 6. Azioni multiple e "Rigenera" bozza
+## 6. Release F4: stato per piattaforma e idempotenza
+
+`POST /api/internal/releases/:id/launch` è protetto da un claim atomico per
+release (KV con fallback in-process, 10 minuti = timeout del workflow): un
+doppio lancio non crea due workflow e risponde `already: true`.
+
+Il launcher persiste in `history.json`:
+
+- `release_status`: `published` (tutte le piattaforme ok), `partial` (alcune
+  ok, alcune in errore) o `error` (nessuna riuscita);
+- `release_platforms`: esito per piattaforma (`youtube`, `youtube_short`,
+  `instagram`, `tiktok`, `threads`, `buffer`) con `state` (`ok`/`error`),
+  `detail` e `at`;
+- `release_updated_at`.
+
+`release_launched_at` viene scritto solo quando tutto è riuscito. Su una release
+`partial` il retry salta le piattaforme già `ok`, così non si ripubblicano.
+`GET /api/internal/releases` espone questi campi per la GUI.
+
+## 7. Azioni multiple e "Rigenera" bozza
 
 ### Bulk (B-01)
 
@@ -217,7 +243,7 @@ testo, la vecchia bozza resta e il motivo finisce in `regenerate_error`.
 La richiesta è idempotente: finché il flag è presente un secondo invio risponde
 `already: true` senza un nuovo dispatch. Massimo 5 rigenerazioni per run.
 
-## 7. Test
+## 8. Test
 
 ```bash
 python3 -m pytest -q tests/test_internal_api_fase2.py \
