@@ -57,8 +57,34 @@ def _is_youtube_short_video(item: dict[str, Any]) -> bool:
     return yac.is_youtube_short(duration_iso=dur_iso, title=title, description=desc)
 
 
-def _outcome(ok: bool, text: str, *, level: str = "") -> dict[str, Any]:
-    return {"ok": bool(ok), "level": level or ("ok" if ok else "err"), "text": str(text)}
+def _outcome(ok: bool, text: str, *, level: str = "", platform: str = "") -> dict[str, Any]:
+    return {
+        "ok": bool(ok),
+        "level": level or ("ok" if ok else "err"),
+        "text": str(text),
+        "platform": str(platform),
+    }
+
+
+def _platform_states(outcomes: list[dict[str, Any]], *, at: str) -> dict[str, dict[str, Any]]:
+    """Riepilogo per piattaforma degli esiti di un lancio (ok | error).
+
+    Un errore vince su un ok della stessa piattaforma: lo stato aggregato deve
+    dire la verità peggiore, non l'ultima riga scritta.
+    """
+    states: dict[str, dict[str, Any]] = {}
+    for outcome in outcomes:
+        platform = str(outcome.get("platform") or "altro")
+        state = "ok" if outcome.get("ok") else "error"
+        text = str(outcome.get("text") or "")[:200]
+        previous = states.get(platform)
+        if previous is None:
+            states[platform] = {"state": state, "detail": text, "at": at}
+            continue
+        merged_state = "error" if "error" in (previous["state"], state) else "ok"
+        detail = " | ".join(part for part in (str(previous.get("detail") or ""), text) if part)
+        states[platform] = {"state": merged_state, "detail": detail[:300], "at": at}
+    return states
 
 
 def _schedule_youtube_videos(
@@ -68,14 +94,16 @@ def _schedule_youtube_videos(
     *,
     force_reschedule: bool = False,
     now_utc: datetime | None = None,
+    skip_platforms: set[str] | None = None,
 ) -> list[dict[str, Any]]:
+    skip = skip_platforms or set()
     vids = [str(v).strip() for v in (track.get("youtube_video_ids") or []) if str(v).strip()]
     if not vids:
-        return [_outcome(False, "YouTube: nessun video_id salvato in history.json")]
+        return [_outcome(False, "YouTube: nessun video_id salvato in history.json", platform="youtube")]
 
     yt = yac.get_youtube_service(channel_key)
     if not yt:
-        return [_outcome(False, f"YouTube: credenziali mancanti per {channel_key}")]
+        return [_outcome(False, f"YouTube: credenziali mancanti per {channel_key}", platform="youtube")]
 
     now = now_utc or datetime.now(timezone.utc)
     outcomes: list[dict[str, Any]] = []
@@ -85,7 +113,7 @@ def _schedule_youtube_videos(
             resp = yt.videos().list(part="status,contentDetails,snippet", id=vid).execute()
             items = resp.get("items") or []
             if not items:
-                outcomes.append(_outcome(False, f"YT ({vid}): non trovato"))
+                outcomes.append(_outcome(False, f"YT ({vid}): non trovato", platform="youtube"))
                 continue
             item = items[0]
             is_short = _is_youtube_short_video(item)
@@ -98,15 +126,19 @@ def _schedule_youtube_videos(
             slot = plan[slot_key]
             kind_lbl = "YT Short" if is_short else "YT 16:9"
 
+            if slot_key in skip:
+                outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): già pubblicato, salto", platform=slot_key))
+                continue
+
             cur_status = item.get("status") or {}
             privacy = str(cur_status.get("privacyStatus") or "").lower()
             existing_pub = smart_scheduler.parse_utc_iso(cur_status.get("publishAt", ""))
 
             if privacy != "private":
-                outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): già {privacy}"))
+                outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): già {privacy}", platform=slot_key))
                 continue
             if existing_pub and existing_pub > now and not force_reschedule:
-                outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): già programmato ({cur_status.get('publishAt')})"))
+                outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): già programmato ({cur_status.get('publishAt')})", platform=slot_key))
                 continue
 
             new_status: dict[str, Any] = {
@@ -118,9 +150,9 @@ def _schedule_youtube_videos(
             if "containsSyntheticMedia" in cur_status:
                 new_status["containsSyntheticMedia"] = bool(cur_status["containsSyntheticMedia"])
             yt.videos().update(part="status", body={"id": vid, "status": new_status}).execute()
-            outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): {slot['label']}"))
+            outcomes.append(_outcome(True, f"{kind_lbl} ({vid}): {slot['label']}", platform=slot_key))
         except Exception as exc:
-            outcomes.append(_outcome(False, f"YT ({vid}): {str(exc)[:110]}"))
+            outcomes.append(_outcome(False, f"YT ({vid}): {str(exc)[:110]}", platform="youtube"))
     return outcomes
 
 
@@ -130,14 +162,17 @@ def _schedule_buffer_channels(
     channel_key: str,
     artist: str,
     plan: dict[str, dict[str, str]],
+    *,
+    skip_services: set[str] | None = None,
 ) -> list[dict[str, Any]]:
+    skip = skip_services or set()
     token = (
         os.environ.get("BUFFER_API_ITPHONK", "").strip()
         if channel_key == "itphonk"
         else os.environ.get("BUFFER_API_TOKEN", "").strip()
     )
     if not token:
-        return [_outcome(False, f"Buffer: token mancante per {artist}")]
+        return [_outcome(False, f"Buffer: token mancante per {artist}", platform="buffer")]
 
     folder_name = str(track.get("drive_folder") or "").strip()
     files = nb.get_drive_files(folder_name) if folder_name else []
@@ -162,18 +197,21 @@ def _schedule_buffer_channels(
         try:
             channels = nb.get_buffer_channels()
         except Exception as exc:
-            return [_outcome(False, f"Buffer canali non leggibili: {str(exc)[:120]}")]
+            return [_outcome(False, f"Buffer canali non leggibili: {str(exc)[:120]}", platform="buffer")]
 
         for ch in channels:
             svc = str(ch.get("service") or "").lower()
             if svc not in ("instagram", "tiktok", "threads"):
                 continue
+            if svc in skip:
+                outcomes.append(_outcome(True, f"{svc.upper()}: già pubblicato, salto", platform=svc))
+                continue
             slot = plan.get(svc)
             if not slot:
-                outcomes.append(_outcome(False, f"{svc.upper()}: slot mancante nel piano"))
+                outcomes.append(_outcome(False, f"{svc.upper()}: slot mancante nel piano", platform=svc))
                 continue
             if svc in ("instagram", "tiktok") and not video_url:
-                outcomes.append(_outcome(False, f"{svc.upper()}: video 9:16 non trovato su Drive"))
+                outcomes.append(_outcome(False, f"{svc.upper()}: video 9:16 non trovato su Drive", platform=svc))
                 continue
             try:
                 audio_id = ""
@@ -191,12 +229,12 @@ def _schedule_buffer_channels(
                     due_at=slot["iso_utc"],
                 )
                 if res.get("message"):
-                    outcomes.append(_outcome(False, f"{svc.upper()}: {str(res['message'])[:100]}"))
+                    outcomes.append(_outcome(False, f"{svc.upper()}: {str(res['message'])[:100]}", platform=svc))
                 else:
-                    outcomes.append(_outcome(True, f"{svc.upper()}: {slot['label']}"))
+                    outcomes.append(_outcome(True, f"{svc.upper()}: {slot['label']}", platform=svc))
             except Exception as exc:
-                outcomes.append(_outcome(False, f"{svc.upper()}: {str(exc)[:100]}"))
-    return outcomes or [_outcome(False, "Buffer: nessun canale IG/TikTok/Threads attivo")]
+                outcomes.append(_outcome(False, f"{svc.upper()}: {str(exc)[:100]}", platform=svc))
+    return outcomes or [_outcome(False, "Buffer: nessun canale IG/TikTok/Threads attivo", platform="buffer")]
 
 
 
@@ -220,7 +258,15 @@ def launch_smart_release(
             "already_launched": True,
             "title": str(track.get("title") or target_id),
             "outcomes": [f"â„¹ï¸ Release giÃ  lanciata il {track['release_launched_at']}."],
+            "release_status": track.get("release_status"),
+            "platforms": track.get("release_platforms") or {},
         }
+
+    previous_platforms = track.get("release_platforms") if isinstance(track.get("release_platforms"), dict) else {}
+    skip_platforms = {
+        name for name, state in previous_platforms.items()
+        if isinstance(state, dict) and state.get("state") == "ok"
+    } if not force_reschedule else set()
 
     artist = str(track.get("channel") or track.get("artist") or "spim ai project").strip()
     channel_key = "itphonk" if "itphonk" in artist.lower() else "spim"
@@ -246,9 +292,16 @@ def launch_smart_release(
     )
 
     yt_outcomes = _schedule_youtube_videos(
-        track, channel_key, plan, force_reschedule=force_reschedule, now_utc=now
+        track,
+        channel_key,
+        plan,
+        force_reschedule=force_reschedule,
+        now_utc=now,
+        skip_platforms=skip_platforms,
     )
-    buf_outcomes = _schedule_buffer_channels(track, channel_key, artist, plan)
+    buf_outcomes = _schedule_buffer_channels(
+        track, channel_key, artist, plan, skip_services=skip_platforms
+    )
     all_outcomes = yt_outcomes + buf_outcomes
     ok_count = sum(1 for o in all_outcomes if o.get("ok"))
     err_count = sum(1 for o in all_outcomes if not o.get("ok"))
@@ -259,6 +312,15 @@ def launch_smart_release(
     elif force_reschedule:
         # Un tentativo forzato fallito non deve lasciare il vecchio marker a bloccare i retry.
         track.pop("release_launched_at", None)
+    track["release_platforms"] = _platform_states(all_outcomes, at=now.isoformat())
+    track["release_updated_at"] = now.isoformat()
+    if launch_confirmed:
+        track["release_status"] = "published"
+    elif any_success:
+        # Release parziale: le piattaforme riuscite restano, il retry riparte solo sulle altre.
+        track["release_status"] = "partial"
+    else:
+        track["release_status"] = "error"
     track["release_schedule_plan"] = {
         k: v["iso_utc"] for k, v in plan.items()
     }
@@ -288,6 +350,8 @@ def launch_smart_release(
         "title": title,
         "plan": {k: v["iso_utc"] for k, v in plan.items()},
         "outcomes": [o["text"] for o in all_outcomes],
+        "release_status": track.get("release_status"),
+        "platforms": track.get("release_platforms") or {},
     }
 
 
