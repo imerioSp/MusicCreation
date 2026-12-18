@@ -117,8 +117,9 @@ export default function ProposalsPage() {
   const [toast, setToast] = useState<Omit<ToastItem, 'id'> | null>(null)
   const [nextStep, setNextStep] = useState<FlowLink | null>(null)
   const listToken = useRef<RequestToken>({ current: 0 })
-  // Chiavi arrivate con «Carica altri»: il refresh silenzioso non deve scartarle.
-  const extraKeys = useRef<Set<string>>(new Set())
+  // Chiavi arrivate con «Carica altri» e la spec che le ha servite: il refresh
+  // silenzioso non le scarta e le pota quando la sorgente non ha più pagine.
+  const extraKeys = useRef<Map<string, string>>(new Map())
 
   const load = useCallback(async (options: { silent?: boolean } = {}) => {
     const silent = Boolean(options.silent)
@@ -140,6 +141,7 @@ export default function ProposalsPage() {
     const collected: NormalizedProposal[] = []
     const errors: string[] = []
     const next: Record<string, string> = {}
+    const failed = new Set<string>()
     for (const { spec, json } of results) {
       if (json.ok) {
         collected.push(...normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType }))
@@ -149,9 +151,10 @@ export default function ProposalsPage() {
         if (isUnauthorized(json.error)) {
           // Sessione scaduta: un solo avviso, senza accumulare errori dei bucket successivi.
           notifySessionExpired()
-          setLoading(false)
+          if (!silent) setLoading(false)
           return
         }
+        failed.add(spec.key)
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
       }
     }
@@ -160,14 +163,24 @@ export default function ProposalsPage() {
       // perdere le pagine aperte con «Carica altri» né far lampeggiare la lista.
       // Scarta le proposte sparite dal backend e riallinea i cursori, così
       // «Carica altri» non riparte da un offset vecchio.
-      setItems((previous) => sortProposals(mergeProposalPage(previous, collected, extraKeys.current)))
-      setCursors(next)
+      for (const [key, specKey] of extraKeys.current) {
+        // Sorgente letta e ormai esaurita: le sue pagine extra non esistono più.
+        if (!failed.has(specKey) && !next[specKey]) extraKeys.current.delete(key)
+      }
+      const extras = new Set(extraKeys.current.keys())
+      setItems((previous) => sortProposals(mergeProposalPage(previous, collected, extras)))
+      setCursors((previous) => {
+        const merged = { ...next }
+        // Una sorgente in errore non deve perdere il cursore che aveva.
+        for (const key of failed) if (previous[key]) merged[key] = previous[key]
+        return merged
+      })
     } else {
       setItems(sortProposals(collected))
       setCursors(next)
     }
     if (errors.length > 0) setErr(errors.join(' '))
-    setLoading(false)
+    if (!silent) setLoading(false)
   }, [source, appliedQuery])
 
   const loadMore = useCallback(async () => {
@@ -192,7 +205,9 @@ export default function ProposalsPage() {
       if (!result) continue
       const { spec, json } = result
       if (json.ok) {
-        collected.push(...normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType }))
+        const page = normalizeProposals(spec.source, json.data, { typeLabel: spec.typeLabel, ytType: spec.ytType })
+        collected.push(...page)
+        for (const item of page) extraKeys.current.set(item.key, spec.key)
         const cursor = String(json.data?.next_cursor || '')
         if (cursor) next[spec.key] = cursor
       } else {
@@ -206,7 +221,6 @@ export default function ProposalsPage() {
         errors.push(`${spec.typeLabel}: ${humanError(json.error).message}`)
       }
     }
-    for (const item of collected) extraKeys.current.add(item.key)
     setItems((previous) => sortProposals(mergeProposals(previous, collected)))
     setCursors(next)
     if (errors.length > 0) {
@@ -248,7 +262,15 @@ export default function ProposalsPage() {
   const hasMore = Object.keys(cursors).length > 0
   // D-08: auto-refresh solo se nella vista c'è almeno un elemento in corso.
   const hasInProgress = filtered.some((item) => isInProgressStatus(item.status) || hasInProgressPlatform(item.raw))
-  const { refreshNow } = useAutoRefresh({ enabled: hasInProgress, onRefresh: () => load({ silent: true }) })
+  const { refreshNow } = useAutoRefresh({
+    enabled: hasInProgress,
+    // Un refresh silenzioso mentre «Carica altri» è in volo invaliderebbe quella
+    // pagina e lascerebbe il bottone in caricamento: si salta il giro.
+    onRefresh: () => {
+      if (loadingMore) return
+      return load({ silent: true })
+    },
+  })
 
   async function runAction(action: ProposalAction, platforms?: string[], actionNote?: string): Promise<SafeActionResult> {
     if (!selected) return { ok: false, error: 'not_found' }
