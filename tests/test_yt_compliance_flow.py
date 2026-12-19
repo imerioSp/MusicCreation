@@ -157,6 +157,15 @@ class TestComplianceProposal(unittest.TestCase):
         self.assertIn("Proposte create: <b>2</b>", text)
         self.assertIn("continuazione automatica", text)
 
+    def test_compliance_summary_markup_has_batch_actions(self):
+        markup = yca.build_compliance_summary_markup("b123", 4)
+        labels = [b["text"] for row in markup["inline_keyboard"] for b in row]
+        calls = [b["callback_data"] for row in markup["inline_keyboard"] for b in row]
+        self.assertIn("🚀 Approva TUTTE (4)", labels)
+        self.assertIn("🗑️ Rifiuta TUTTE (4)", labels)
+        self.assertEqual(calls, ["ytaudit_batch_all:b123", "ytaudit_batch_reject:b123"])
+        self.assertIsNone(yca.build_compliance_summary_markup("b123", 0))
+
     @patch.object(yca, "send_proposal_card")
     @patch.object(yca, "generate_proposal_for_video")
     def test_main_full_mode_skips_clean_videos_and_sends_summary(self, mock_generate, _mock_card):
