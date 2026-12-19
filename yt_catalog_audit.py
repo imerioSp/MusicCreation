@@ -1226,6 +1226,21 @@ def build_compliance_queue(full_catalog, recent_ids, pending_ids, *, max_total=N
     return selected, stats
 
 
+def build_compliance_summary_markup(batch_id: str, count: int) -> Optional[dict]:
+    """Tastiera di fine sweep full: approva o rifiuta in blocco le proposte del batch."""
+    if not count:
+        return None
+    n = int(count)
+    return {
+        "inline_keyboard": [
+            [
+                {"text": f"🚀 Approva TUTTE ({n})", "callback_data": f"ytaudit_batch_all:{batch_id}"},
+                {"text": f"🗑️ Rifiuta TUTTE ({n})", "callback_data": f"ytaudit_batch_reject:{batch_id}"},
+            ]
+        ]
+    }
+
+
 def build_compliance_summary_html(stats: dict, *, paused: bool = False) -> str:
     """Riepilogo Telegram di fine sweep di conformità."""
     sev = stats.get("by_severity") or {}
@@ -2286,15 +2301,16 @@ def main():
             - int(_compliance_stats.get("skipped_cooldown", 0))
             - int(_compliance_stats["proposals"]),
         )
-        tg_post(
-            "sendMessage",
-            payload={
-                "chat_id": TELEGRAM_CHAT_ID,
-                "text": build_compliance_summary_html(_compliance_stats, paused=_paused_for_time),
-                "parse_mode": "HTML",
-                "disable_web_page_preview": True,
-            },
-        )
+        _summary_payload = {
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": build_compliance_summary_html(_compliance_stats, paused=_paused_for_time),
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        _summary_markup = build_compliance_summary_markup(batch_id, len(created))
+        if _summary_markup:
+            _summary_payload["reply_markup"] = _summary_markup
+        tg_post("sendMessage", payload=_summary_payload)
     elif created:
         tg_post(
             "sendMessage",
