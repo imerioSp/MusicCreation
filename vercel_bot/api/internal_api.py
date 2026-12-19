@@ -1296,6 +1296,29 @@ def internal_youtube_proposal_action(kind: str, proposal_id: str, action: str):
         return _err(f"failed: {e}", 500)
 
 
+def _yt_bulk_request(body: dict):
+    """Valida il body del bulk YouTube della GUI: {action: apply|ignore, ids: string[]}.
+
+    La conferma avviene nella GUI (SafeAction), quindi `confirm` non è richiesto
+    qui; se presente deve comunque essere True per non ignorare un rifiuto esplicito.
+    Ritorna (action, ids, errore).
+    """
+    if body.get("confirm") is False:
+        return "", [], "confirmation_required"
+    action = str(body.get("action") or "").strip().lower()
+    if action not in ("apply", "ignore"):
+        return action, [], "unknown_action"
+    raw_ids = body.get("ids")
+    if not isinstance(raw_ids, list) or not raw_ids:
+        return action, [], "missing_ids"
+    ids = [str(item or "").strip() for item in raw_ids if str(item or "").strip()]
+    if not ids:
+        return action, [], "missing_ids"
+    if len(set(ids)) > _BULK_MAX:
+        return action, ids, f"too_many_ids:{_BULK_MAX}"
+    return action, ids, None
+
+
 def internal_youtube_proposals_bulk(kind: str):
     if not _authorized():
         return _deny()
@@ -1305,11 +1328,20 @@ def internal_youtube_proposals_bulk(kind: str):
         return _err("unknown_kind", 400)
     url, dispatch_url, prefix = conf
     body = _json_body()
-    action, ids, err = _bulk_request(body)
+    action, ids, err = _yt_bulk_request(body)
     if err:
         return _err(err, 400)
     results = _bulk_proposal_action(url, ids, action, prefix, dispatch_url, body)
-    return _ok({"action": action, "requested": len(set(ids)), "results": results})
+    applied = sum(1 for r in results if r.get("ok") and action == "apply")
+    ignored = sum(1 for r in results if r.get("ok") and action == "ignore")
+    return jsonify({
+        "ok": True,
+        "applied": applied,
+        "ignored": ignored,
+        "action": action,
+        "requested": len(set(ids)),
+        "results": results,
+    }), 200
 
 
 def internal_youtube_audit_run():
