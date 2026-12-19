@@ -17466,22 +17466,6 @@
       "channel": "itphonk",
       "video_id": "nAsqvrmBLdQ",
       "title": "STACCA STACCA 🚨 Italian Brazilian Phonk Meme #Shorts",
-      "description": "STACCA STACCA ci stanno tracciando in versione Italian Brazilian Phonk! Bassi 808 distruttivi e cowbell per car edit, drift notturni e workout in palestra. Usa l'audio per i tuoi trend TikTok!\n\n#phonk #italianphonk #brazilianphonk #shorts",
-      "tags": [
-        "baile funk",
-        "bass boosted",
-        "brazilian phonk",
-        "car edit phonk",
-        "ci stanno tracciando meme",
-        "drift phonk",
-        "gym phonk",
-        "italian brazilian phonk",
-        "italian phonk",
-        "phonk italia",
-        "phonk meme",
-        "stacca stacca",
-        "stacca stacca meme"
-      ],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
@@ -17492,7 +17476,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/nAsqvrmBLdQ/maxresdefault.jpg",
       "duration_s": 158,
       "is_short": true,
       "views": 11,
@@ -17506,28 +17489,10 @@
       "subscribers_gained": 0,
       "net_subscribers": 0,
       "shares": 0,
-      "bottleneck_diagnosis": "low_sample",
-      "diagnostic_flags": []
+      "bottleneck_diagnosis": "low_sample"
     },
     "proposed": {
-      "rationale": "Aggiunta disclosure AI nella descrizione. Ridotta ripetizione della keyword 'phonk' nei tag.",
       "new_title": "STACCA STACCA 🚨 Italian Brazilian Phonk Meme #Shorts",
-      "new_description": "STACCA STACCA ci stanno tracciando in versione Italian Brazilian Phonk! Bassi 808 distruttivi e cowbell per car edit, drift notturni e workout in palestra. Usa l'audio per i tuoi trend TikTok! #phonk #italianphonk #brazilianphonk #shorts\nContenuto generato con AI.",
-      "new_tags": [
-        "baile funk",
-        "bass boosted",
-        "brazilian phonk",
-        "car edit",
-        "ci stanno tracciando meme",
-        "drift",
-        "gym",
-        "italian brazilian phonk",
-        "italian",
-        "phonk italia",
-        "meme",
-        "stacca stacca",
-        "stacca stacca meme"
-      ],
       "new_hashtags": [
         "phonk",
         "italianphonk",
@@ -17538,7 +17503,6 @@
       "default_language": "it",
       "default_audio_language": "it",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "",
       "thumbnail_hook": "",
       "thumbnail_badge": "",
@@ -18074,21 +18038,6 @@
       "channel": "spim",
       "video_id": "il_zRJSjJgY",
       "title": "APT. (Versiunea în Română) – ROSÉ & Bruno Mars (AI Cover) #Shorts",
-      "description": "Ascultă APT. în Versiunea în Română, adaptarea oficială AI a piesei lansate de ROSÉ și Bruno Mars cu versuri adaptate.\n\n▶ Versione completa: https://youtu.be/VbReUilFHAg\n🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\nVersiunea românească a APT.\nPlat.\nTraducere în limba română - copertă neoficială\n\n#APT #VersiuneaÎnRomână #AICover #Shorts",
-      "tags": [
-        "APT AI Cover",
-        "APT in romana",
-        "APT romanian cover",
-        "APT shorts",
-        "APT traducere",
-        "APT versuri romana",
-        "APT.",
-        "APT. Versiunea în Română",
-        "ROSE Bruno Mars APT",
-        "Versiunea in Romana",
-        "muzica romana 2024",
-        "spim ai project"
-      ],
       "category_id": "10",
       "default_language": "ro",
       "default_audio_language": "ro",
@@ -18099,7 +18048,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/il_zRJSjJgY/maxresdefault.jpg",
       "duration_s": 16,
       "is_short": true,
       "views": 7229,
@@ -18113,30 +18061,15 @@
       "subscribers_gained": 5,
       "net_subscribers": 5,
       "shares": 0,
-      "bottleneck_diagnosis": "weak_packaging_ctr",
-      "diagnostic_flags": [
-        "cannibalization:vs_z6PpPg-xcmg",
-        "low_ctr_high_retention"
-      ]
+      "bottleneck_diagnosis": "weak_packaging_ctr"
     },
     "proposed": {
-      "rationale": "Ridotta ripetizione della keyword \"apt\" nei tag per evitare keyword stuffing; aggiunta riga di disclosure AI in descrizione.",
       "new_title": "APT. (Versiunea în Română) – ROSÉ & Bruno Mars (AI Cover) #Shorts",
-      "new_description": "Ascultă APT. în Versiunea în Română, adaptarea oficială AI a piesei lansate de ROSÉ și Bruno Mars cu versuri adaptate.\n\n▶ Versione completa: https://youtu.be/VbReUilFHAg\n🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSelwRePr5HPPWQ-KOZ_yKC\n\nVersiunea românească a APT.\nPlat.\nTraducere în limba română - copertă neoficială\n\n#APT #VersiuneaÎnRomână #AICover #Shorts",
-      "new_tags": [
-        "APT AI Cover",
-        "APT in romana",
-        "ROSE Bruno Mars APT",
-        "Versiunea in Romana",
-        "muzica romana 2024",
-        "spim ai project"
-      ],
       "new_hashtags": [],
       "category_id": "10",
       "default_language": "ro",
       "default_audio_language": "ro",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "",
       "thumbnail_hook": "",
       "thumbnail_badge": "",
@@ -24823,21 +24756,6 @@
       "channel": "spim",
       "video_id": "4sjG_88sXP0",
       "title": "TAKEDOWN (Versione Italiana) – HUNTR/X (K-Pop Demon Hunters AI Cover)",
-      "description": "Ascolta la versione italiana di TAKEDOWN delle HUNTR/X (K-Pop Demon Hunters), riadattamento K-Pop / Dance con testo completo in italiano.\nOriginale HUNTR/X: https://youtu.be/l8Dr7vzMSVE?si=6tpJR_WaFYWpWxJx\n\n▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE\n\n⚠️ Versione non ufficiale creata con IA: brano originale di HUNTR/X (K-Pop Demon Hunters); tutti i diritti appartengono ai rispettivi proprietari. Progetto fan-made a scopo artistico e di intrattenimento.\n\nTESTO / LYRICS:\nTakedown, takedown\nTakedown, giù, giù, giù (HUNTR/X girls to the world)\nTakedown, takedown\nTakedown, giù, giù, giù (è un takedown)\n\nCosì dolce, così bello da vedere, ma orribile dentro\nHai passato la vita a diffondere bugie, ma non puoi nasconderti, baby, bel tentativo\nSto per cambiare queste vibrazioni, finalmente ho aperto gli occhi\nÈ ora di rispedirti dritto nella notte\n\nPerché vedo la tua vera faccia, ed è brutta come il peccato\nÈ ora di metterti al tuo posto perché sei marcio dentro\nQuando i tuoi schemi iniziano a mostrarsi\nFa sì che l'odio voglia scorrere fuori dalle mie vene\nNon credo che tu sia pronto per il takedown\n\nTi spezzerò in pezzi in un mondo di dolore perché siete tutti uguali\nSì, è il takedown\nUn demone senza sentimenti non merita di vivere, è così ovvio\nMi preparo e ti abbatto (whoa-oh, da-da-da, down)\nÈ un takedown (whoa-oh, da-da-da, down)\nLo porterò giù (whoa-oh, da-da-da, down)\nÈ un takedown (whoa-oh, da-da-da, down)\n\n#Takedown #VersioneItaliana #KpopDemonHunters #AICover",
-      "tags": [
-        "huntr x",
-        "huntr x takedown",
-        "k-pop demon hunters takedown",
-        "kpop demon hunters",
-        "kpop italiano",
-        "spim ai project",
-        "takedown ai cover",
-        "takedown italian lyrics",
-        "takedown italiano",
-        "takedown testo italiano",
-        "takedown traduzione",
-        "takedown versione italiana"
-      ],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
@@ -24848,7 +24766,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/4sjG_88sXP0/hqdefault.jpg",
       "duration_s": 242,
       "is_short": false,
       "views": 4264,
@@ -24862,35 +24779,15 @@
       "subscribers_gained": 2,
       "net_subscribers": 2,
       "shares": 2,
-      "bottleneck_diagnosis": "weak_intro_retention",
-      "diagnostic_flags": [
-        "low_retention_audio"
-      ]
+      "bottleneck_diagnosis": "weak_intro_retention"
     },
     "proposed": {
-      "rationale": "[tags_keyword_stuffing] -> Riformulati i tag per ridurre la ripetizione eccessiva della parola 'takedown' mantenendo il significato.",
       "new_title": "TAKEDOWN (Versione Italiana) – HUNTR/X (K-Pop Demon Hunters AI Cover)",
-      "new_description": "Ascolta la versione italiana di TAKEDOWN delle HUNTR/X (K-Pop Demon Hunters), riadattamento K-Pop / Dance con testo completo in italiano. Originale HUNTR/X: https://youtu.be/l8Dr7vzMSVE?si=6tpJR_WaFYWpWxJx ▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE ⚠️ Versione non ufficiale creata con IA: brano originale di HUNTR/X (K-Pop Demon Hunters); tutti i diritti appartengono ai rispettivi proprietari. Progetto fan-made a scopo artistico e di intrattenimento.\n\nTESTO / LYRICS: Takedown, takedown Takedown, giù, giù, giù Takedown, takedown Takedown, giù, giù, giù Così dolce, così bello da vedere, ma orribile dentro Hai passato la vita a diffondere bugie, ma non puoi nasconderti, baby, bel tentativo Sto per cambiare queste vibrazioni, finalmente ho aperto gli occhi È ora di rispedirti dritto nella notte Perché vedo la tua vera faccia, ed è brutta come il peccato È ora di metterti al tuo posto perché sei m…",
-      "new_tags": [
-        "huntr x",
-        "huntr x takedown",
-        "k-pop demon hunters takedown",
-        "kpop demon hunters",
-        "kpop italiano",
-        "spim ai project",
-        "ai cover",
-        "italian lyrics",
-        "takedown italiano",
-        "testo italiano",
-        "traduzione",
-        "versione italiana"
-      ],
       "new_hashtags": [],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "",
       "thumbnail_hook": "",
       "thumbnail_badge": "",
@@ -26775,21 +26672,6 @@
       "channel": "spim",
       "video_id": "gYn57fqN3D8",
       "title": "QUEEN OF DRAMA (Versione Italiana) – Betsy (Pop Dance AI Cover)",
-      "description": "Ascolta 'Queen of Drama' di Betsy nel suo adattamento ufficiale fan-made in lingua italiana (Dance Pop AI Cover).\n\n▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO\nBrano originale: Betsy - Queen of Drama\nVideo ufficiale originale: https://youtu.be/22Kx0S0dD0g?si=HrSZbrjHN3qcdtQw\nCrediti: @betsyofficial\n\n⚠️ Versione non ufficiale creata con IA a scopo ricreativo e di intrattenimento. Tutti i diritti appartengono ai rispettivi proprietari d'autore.\n\n-----\nTESTO / LYRICS:\nA-ma, a-ma, a-ma\nSono la piccola Queen of Drama\nSarò la protagonista\nDi tutte le serie più amate\nSono come una mamma\nMordo forte come la fama\nOh, mamma, oh io\nQueen of Drama, Queen of Drama\n\nA-ma, a-ma, a-ma\nSono la piccola Queen of Drama\nSarò la protagonista\nDi tutte le serie più amate\nSono come una mamma\nMordo forte come la fama\nOh, mamma, oh io\nQueen of Drama, Queen of Drama\n\nFaccio il broncio, labbra gonfie come dolci nel caffè\nMa a te non importa nulla di cosa provo in me\nVedi solo la copertina e i sorrisi tra i fiori\nBrillo come un diamante, ma dentro ho mille dolori\n\nBetsy, Betsy, Bestie Girl\nBetsy Queen, come Mercury\nOgni mio capriccio passa in TV\nSì, vivrò e splenderò davanti a te\nE se ti sentirai giù,\n\n#QueenOfDrama #VersioneItaliana #AICover #Betsy\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
-      "tags": [
-        "betsy italian cover",
-        "betsy queen of drama",
-        "dance pop italiano",
-        "musica ai",
-        "queen of drama ai cover",
-        "queen of drama italian lyrics",
-        "queen of drama italiano",
-        "queen of drama remix",
-        "queen of drama testo",
-        "queen of drama traduzione",
-        "queen of drama versione italiana",
-        "spim ai project"
-      ],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
@@ -26800,7 +26682,6 @@
       "paid_product_placement": false,
       "made_for_kids": false,
       "embeddable": true,
-      "thumbnail_url": "https://i.ytimg.com/vi/gYn57fqN3D8/maxresdefault.jpg",
       "duration_s": 122,
       "is_short": false,
       "views": 9839,
@@ -26814,28 +26695,15 @@
       "subscribers_gained": 12,
       "net_subscribers": 12,
       "shares": 10,
-      "bottleneck_diagnosis": "balanced",
-      "diagnostic_flags": []
+      "bottleneck_diagnosis": "balanced"
     },
     "proposed": {
-      "rationale": "Ridotti i link nella descrizione a 2 (playlist e video originale) per rispettare il limite di 8. Ridotta la ripetizione della keyword 'drama' nei tag, mantenendo solo 3 occorrenze.",
       "new_title": "QUEEN OF DRAMA (Versione Italiana) – Betsy (Pop Dance AI Cover)",
-      "new_description": "Ascolta 'Queen of Drama' di Betsy nel suo adattamento ufficiale fan-made in lingua italiana (Dance Pop AI Cover). ▶ Tutte le versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspSdqkgTlb7lYLahOu2d63BO Brano originale: Betsy - Queen of Drama Video ufficiale originale: https://youtu.be/22Kx0S0dD0g?si=HrSZbrjHN3qcdtQw Crediti: @betsyofficial ⚠️ Versione non ufficiale creata con IA a scopo ricreativo e di intrattenimento. Contenuto generato con intelligenza artificiale. Tutti i diritti appartengono ai rispettivi proprietari d'autore. -----\n\nTESTO / LYRICS: A-ma, a-ma, a-ma Sono la piccola Queen of Drama Sarò la protagonista Di tutte le serie più amate Sono come una mamma Mordo forte come la fama Oh, mamma, oh io Queen of Drama, Queen of Drama A-ma, a-ma, a-ma Sono la piccola Queen of Drama Sarò la protagonista Di tutte le serie più amate Sono come una mamma Mordo forte come la fama Oh, mamma, oh io Queen of Drama, Queen of Drama Faccio il broncio, labbra gonfie come dolci nel caffè Ma a te non importa nulla di cosa provo in me Ved…\n\nLinks:\nhttps://suno.com/invite/@spim\nhttps://linktr.ee/spimaiproject\nhttps://open.spotify.com/album/0vuSPCWSs1k3NkLkNyEMQF?si=icUPvD4eRhyt4PYsiwol-Q\nhttps://open.spotify.com/playlist/07Fkg9BGfzna5mQyyF6Ej6?si=F57shvU3RdSnp23dsTgc8w&pi=sGWo5jfPRECgL\nhttps://open.spotify.com/playlist/7geaiwcGnpcyqiqCeEf2mn?si=kwvJDIX4SuyyyATh71d4_Q&pi=aI36b7KRQ3-kF\nhttps://open.spotify.com/playlist/4laZdlWFxUmevuGZzT6dMp?si=OFMXXcsPR7GJKBBJET1mBw&pi=zMiCtcd1SIaFt\nhttps://open.spotify.com/playlist/5fupzYW4TZraE8Sc6Rawd7?si=t0C8KbJjRSeaTdU64i6Mww&pi=j70rKznQSh2_L\nhttps://open.spotify.com/playlist/041otOzRwMPoLiT5NPbWgr?si=akAFBP1nRsOtpNIElJhBiA&pi=KLo6w-EyTIqEH",
-      "new_tags": [
-        "betsy italian cover",
-        "betsy queen of drama",
-        "dance pop italiano",
-        "musica ai",
-        "queen of drama ai cover",
-        "queen of drama versione italiana",
-        "spim ai project"
-      ],
       "new_hashtags": [],
       "category_id": "10",
       "default_language": "it",
       "default_audio_language": "it",
       "suggest_new_thumbnail": false,
-      "thumbnail_prompt": "",
       "thumbnail_title_text": "",
       "thumbnail_hook": "",
       "thumbnail_badge": "",
@@ -27078,5 +26946,164 @@
         }
       ]
     }
+  },
+  {
+    "id": "b1797690763_NKDjnplJwJ8",
+    "batch_id": "b1797690763",
+    "channel": "spim",
+    "video_id": "NKDjnplJwJ8",
+    "status": "pending",
+    "prompt_version": 17,
+    "created_at": "2026-12-19T14:33:23.044778+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “pop” in 9/11 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "NKDjnplJwJ8",
+      "title": "Soda Pop (Deutsche Version) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+      "description": "Entdecke Soda Pop von Saja Boys (K-Pop Demon Hunters) in offizieller deutscher Übersetzung und KI-Version mit komplettem Songtext.\n\n▶ Alle Versionen in der Playlist: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE\n\nCredits Original:\nhttps://youtu.be/983bBbJx0Mk?si=B5Ov0cPpivjxd2sb\n\n⚠️ Nicht offizielle, KI-unterstützte Fan-Version zu Unterhaltungszwecken. Alle Rechte liegen bei den jeweiligen Rechteinhabern.\n\nSongtext:\nIch will dich nicht, ich brauche dich\nJa, ich brauche dich, um mich zu sättigen\nIch trinke und trinke, aber ich fühle mich nicht befriedigt\nHabe das Gefühl, dass\nDu könntest alles sein\nWas ich brauche, schmeckst so süß\nJeder Schluck lässt mich mehr wollen, yeah\n\nSiehst aus wie Snacks, denn du hast es so\nNimm einen großen Bissen, will noch einen Bissen, yeah\n\n#SodaPop #DeutscheVersion #KPopDemonHunters #SajaBoys\n\n⏱️ Sezioni / Capitoli:\n0:00 Alle\n0:32 Jinu\n1:05 Mystery, Romance, Abby\n1:37 Baby, Abby\n2:10 Romance, Mystery, Abby & Mystery",
+      "tags": [
+        "K-Pop Demon Hunters deutsch",
+        "KPop Demon Hunters Soda Pop",
+        "Saja Boys Soda Pop",
+        "Saja Boys deutsch",
+        "Soda Pop ai cover",
+        "Soda Pop auf deutsch",
+        "Soda Pop deutsche version",
+        "Soda Pop german lyrics",
+        "Soda Pop german version",
+        "Soda Pop songtext",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "de",
+      "default_audio_language": "de",
+      "published_at": "2025-08-28T20:16:15Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/NKDjnplJwJ8/hqdefault.jpg",
+      "duration_s": 162,
+      "is_short": false,
+      "views": 63077,
+      "likes": 700,
+      "comments": 32,
+      "views_per_day": 132.03,
+      "engagement_rate": 0.0136,
+      "avg_view_pct": 29.9,
+      "avg_view_duration_s": 48.0,
+      "watch_minutes": 4491.0,
+      "subscribers_gained": 5,
+      "net_subscribers": 5,
+      "shares": 26,
+      "bottleneck_diagnosis": "weak_intro_retention",
+      "diagnostic_flags": [
+        "cannibalization:vs_2r2u0MUSdNg",
+        "low_retention_audio"
+      ]
+    },
+    "proposed": {
+      "rationale": "Aggiunta disclosure AI nella descrizione. Ridotta ripetizione della keyword 'Pop' nei tag.",
+      "new_title": "Soda Pop (Deutsche Version) – Saja Boys (K-Pop Demon Hunters AI Cover)",
+      "new_description": "Entdecke Soda Pop von Saja Boys (K-Pop Demon Hunters) in offizieller deutscher Übersetzung und KI-Version mit komplettem Songtext. ▶ Alle Versionen in der Playlist: https://www.youtube.com/playlist?list=PLrbZeSg5vspSW3bK5HQLH1pno8yp0_uWE Credits Original: https://youtu.be/983bBbJx0Mk?si=B5Ov0cPpivjxd2sb ⚠️ Nicht offizielle, KI-unterstützte Fan-Version zu Unterhaltungszwecken. Alle Rechte liegen bei den jeweiligen Rechteinhabern. Songtext: Ich will dich nicht, ich brauche dich Ja, ich brauche dich, um mich zu sättigen Ich trinke und trinke, aber ich fühle mich nicht befriedigt Habe das Gefühl, dass Du könntest alles sein Was ich brauche, schmeckst so süß Jeder Schluck lässt mich mehr wollen, yeah Siehst aus wie Snacks, denn du hast es so Nimm einen großen Bissen, will noch einen Bissen, yeah #SodaPop #DeutscheVersion #KPopDemonHunters #SajaBoys ⏱️ Sezioni / Capitoli: 0:00 Alle 0:32 Jinu 1:05 Mystery, Romance, Abby 1:37 Baby, Abby 2:10 Romance, Mystery, Abby & Mystery\nInhalt wurde mit künstlicher Intelligenz erstellt.",
+      "new_tags": [
+        "K-Pop Demon Hunters deutsch",
+        "KPop Demon Hunters Soda Pop",
+        "Saja Boys deutsch",
+        "AI cover Soda Pop",
+        "German lyrics Soda Pop",
+        "Soda Pop translation",
+        "spim ai project"
+      ],
+      "new_hashtags": [
+        "SodaPop",
+        "DeutscheVersion",
+        "KPopDemonHunters",
+        "SajaBoys"
+      ],
+      "category_id": "10",
+      "default_language": "de",
+      "default_audio_language": "de",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": ""
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "AI",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-19T14:33:23.062220+00:00"
   }
 ]
