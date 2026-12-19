@@ -3151,5 +3151,55 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-19T14:51:41.001568+00:00",
+    "calls": 30,
+    "input_tokens": 65072,
+    "output_tokens": 48859,
+    "cached_tokens": 0,
+    "total_tokens": 113931,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 28,
+        "in_tokens": 60734,
+        "out_tokens": 35658,
+        "cached_tokens": 0,
+        "total_tokens": 96392,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+        "calls": 1,
+        "in_tokens": 2244,
+        "out_tokens": 3882,
+        "cached_tokens": 0,
+        "total_tokens": 6126,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      },
+      "openrouter/nvidia/nemotron-3.5-lightning:free": {
+        "calls": 1,
+        "in_tokens": 2094,
+        "out_tokens": 9319,
+        "cached_tokens": 0,
+        "total_tokens": 11413,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]
