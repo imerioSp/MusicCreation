@@ -26391,5 +26391,162 @@
         }
       ]
     }
+  },
+  {
+    "id": "b1797691357_f3lb_Gv1MPs",
+    "batch_id": "b1797691357",
+    "channel": "spim",
+    "video_id": "f3lb_Gv1MPs",
+    "status": "pending",
+    "prompt_version": 17,
+    "created_at": "2026-12-19T14:43:20.276874+00:00",
+    "preview_thumb_path": null,
+    "audit_mode": "full",
+    "action": "meta",
+    "violations": [
+      {
+        "rule_id": "description_ai_disclosure_missing",
+        "category": "ai_disclosure",
+        "severity": "P2",
+        "field": "description",
+        "evidence": "contenuti generati con AI senza dichiarazione nella descrizione",
+        "advice": "Aggiungi una riga di divulgazione dei contenuti generati con AI.",
+        "source": "https://support.google.com/youtube/answer/14328491",
+        "fixable": true
+      },
+      {
+        "rule_id": "tags_keyword_stuffing",
+        "category": "keyword_stuffing",
+        "severity": "P2",
+        "field": "tags",
+        "evidence": "keyword stuffing: “sigma” in 9/11 tag",
+        "advice": "Varia i tag: evita di ripetere la stessa keyword in quasi tutti.",
+        "source": "https://support.google.com/youtube/answer/2801973",
+        "fixable": true
+      }
+    ],
+    "current": {
+      "channel": "spim",
+      "video_id": "f3lb_Gv1MPs",
+      "title": "Sigma Boy 🇰🇷 한국어 버전 | Korean Version #shorts",
+      "description": "🇰🇷 Sigma Boy 한국어 버전: 한국어 가사와 번역 (원곡: Betsy & Maria).\n▶ Versione completa: https://youtu.be/MONnJa4nPG4\n🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc\n#SigmaBoy #한국어버전 #AICover #shorts\n\nGet ready to experience the ultimate K-pop remix with Sigma Boy Korean Edition! This parody takes the original to a whole new level, blending catchy beats with a Korean twist. If you're a fan of K-pop remixes, you won't want to miss this creative spin on the classic Sigma Boy. With its infectious energy and addictive melody, this Sigma boy korean cover is sure to get stuck in your head. So sit back, relax, and enjoy the ride!",
+      "tags": [
+        "Sigma Boy 한국어",
+        "Sigma Boy 한국어 버전",
+        "Sigma Boy 가사",
+        "Sigma Boy korean version",
+        "Sigma Boy korean lyrics",
+        "Sigma Boy",
+        "Sigma Boy lyrics",
+        "Betsy & Maria Sigma Boy",
+        "Sigma Boy ai cover",
+        "ai cover",
+        "spim ai project"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "ko",
+      "published_at": "2025-03-04T16:00:44Z",
+      "privacy_status": "public",
+      "publish_at": "",
+      "contains_synthetic_media": false,
+      "paid_product_placement": false,
+      "made_for_kids": false,
+      "embeddable": true,
+      "thumbnail_url": "https://i.ytimg.com/vi/f3lb_Gv1MPs/maxresdefault.jpg",
+      "duration_s": 16,
+      "is_short": true,
+      "views": 1963,
+      "likes": 26,
+      "comments": 0,
+      "views_per_day": 3.0,
+      "engagement_rate": 0.0132,
+      "avg_view_pct": 76.3,
+      "avg_view_duration_s": 12.0,
+      "watch_minutes": 52.0,
+      "subscribers_gained": 0,
+      "net_subscribers": 0,
+      "shares": 0,
+      "bottleneck_diagnosis": "balanced",
+      "diagnostic_flags": []
+    },
+    "proposed": {
+      "rationale": "Aggiunta disclosure AI nella descrizione. Ridotta ripetizione della keyword 'Sigma' nei tag.",
+      "new_title": "Sigma Boy 🇰🇷 한국어 버전 | Korean Version #shorts",
+      "new_description": "🇰🇷 Sigma Boy 한국어 버전: 한국어 가사와 번역 (원곡: Betsy & Maria). ▶ Versione completa: https://youtu.be/MONnJa4nPG4 🔔 Altre versioni: https://www.youtube.com/playlist?list=PLrbZeSg5vspS0zBdK02ikkX5LHNpb5ILc #SigmaBoy #한국어버전 #AICover #shorts Get ready to experience the ultimate K-pop remix with Sigma Boy Korean Edition! This parody takes the original to a whole new level, blending catchy beats with a Korean twist. If you're a fan of K-pop remixes, you won't want to miss this creative spin on the classic Sigma Boy. With its infectious energy and addictive melody, this Sigma boy korean cover is sure to get stuck in your head. So sit back, relax, and enjoy the ride!\nContenuto generato con intelligenza artificiale.",
+      "new_tags": [
+        "Sigma Boy 한국어",
+        "Sigma Boy 한국어 버전",
+        "Sigma Boy 가사",
+        "Betsy & Maria Sigma Boy",
+        "ai cover",
+        "spim ai project",
+        "K-pop remix",
+        "Korean lyrics"
+      ],
+      "new_hashtags": [
+        "SigmaBoy",
+        "한국어버전",
+        "AICover",
+        "shorts"
+      ],
+      "category_id": "10",
+      "default_language": "en",
+      "default_audio_language": "ko",
+      "suggest_new_thumbnail": false,
+      "thumbnail_prompt": "",
+      "thumbnail_title_text": "",
+      "thumbnail_hook": "",
+      "thumbnail_badge": "",
+      "pinned_comment": ""
+    },
+    "monetization": {
+      "risk": "review",
+      "findings": [
+        {
+          "rule_id": "ai_disclosure_missing",
+          "category": "AI content disclosure",
+          "title": "Contenuto AI senza disclosure nella descrizione",
+          "severity": "review",
+          "field": "description",
+          "match": "ai",
+          "advice": "Aggiungi una riga esplicita di disclosure (es. «Contenuto generato con intelligenza artificiale») e seleziona «AI use: Yes» in Studio se il contenuto è realistico.",
+          "remediation": "disclosure",
+          "source": "https://support.google.com/youtube/answer/14328491",
+          "self_cert": ""
+        }
+      ],
+      "self_certification": {},
+      "metadata_fixable": [],
+      "manual_review": true,
+      "checked_rules": 22,
+      "manual_checks": [
+        {
+          "rule_id": "ypp_reused",
+          "title": "Contenuto riutilizzato senza valore aggiunto",
+          "advice": "Controlla che ogni clip esterna sia commentata, editata o spiegata in modo originale.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_inauthentic",
+          "title": "Contenuto inautentico o prodotto in massa",
+          "advice": "Verifica che i video non siano generati in massa con variazioni minime.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_impersonation",
+          "title": "Impersonificazione di persona o canale",
+          "advice": "Controlla che nome, avatar e descrizione non imitino un altro creator o brand.",
+          "source": "https://support.google.com/youtube/answer/1311392"
+        },
+        {
+          "rule_id": "ypp_copyright",
+          "title": "Possibile contenuto di terzi o musica non licenziata",
+          "advice": "Verifica di avere i diritti su audio, video e immagini; usa solo musica tua o licenziata.",
+          "source": "https://support.google.com/youtube/answer/2797466"
+        }
+      ]
+    },
+    "saved_at": "2026-12-19T14:43:20.292973+00:00"
   }
 ]
