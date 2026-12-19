@@ -2011,5 +2011,21 @@
     "views_before": 2738,
     "views_per_day_before": 4.19,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1797691357_115vAvGDoNs",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "115vAvGDoNs",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 17,
+    "applied_at": "2026-12-19T14:56:46.543429+00:00",
+    "deleted": false,
+    "views_before": 1849,
+    "views_per_day_before": 3.08,
+    "evaluated": false
   }
 ]
