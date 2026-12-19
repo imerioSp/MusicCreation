@@ -3125,5 +3125,31 @@
         "cost_eur": 0.0
       }
     }
+  },
+  {
+    "script": "yt_catalog_audit.py",
+    "timestamp": "2026-12-19T14:42:01.456707+00:00",
+    "calls": 32,
+    "input_tokens": 71106,
+    "output_tokens": 46982,
+    "cached_tokens": 0,
+    "total_tokens": 118088,
+    "cost_usd": 0.0,
+    "cost_eur": 0.0,
+    "fx_usd_to_eur": 0.92,
+    "by_model": {
+      "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+        "calls": 32,
+        "in_tokens": 71106,
+        "out_tokens": 46982,
+        "cached_tokens": 0,
+        "total_tokens": 118088,
+        "cost_usd": 0.0,
+        "kinds": [
+          "text"
+        ],
+        "cost_eur": 0.0
+      }
+    }
   }
 ]
