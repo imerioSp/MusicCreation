@@ -132,6 +132,86 @@ class TestBulkProposalActions(unittest.TestCase):
         self.assertEqual(resp.status_code, 400)
 
 
+class TestYouTubeBulkGuiContract(unittest.TestCase):
+    """Contratto usato dalla route web della GUI: {action, ids} -> {ok, applied, ignored}."""
+
+    def setUp(self):
+        internal_api._CLAIMS.clear()
+        self.client = wh.app.test_client()
+        self.items = [
+            {"id": "y1", "status": "pending", "title": "Uno"},
+            {"id": "y2", "status": "pending", "title": "Due"},
+        ]
+
+    def _get(self, _url, proposal_id):
+        return next((item for item in self.items if item.get("id") == proposal_id), None)
+
+    def _fake_mutate(self, _url, mutator, _msg):
+        result, _changed = mutator(self.items)
+        return result
+
+    def _post(self, body):
+        return self.client.post(
+            "/api/internal/youtube/proposals/audit/bulk", headers=AUTH, json=body
+        )
+
+    def test_apply_without_confirm_returns_applied_count(self):
+        with patch.object(internal_api, "_get_proposal", side_effect=self._get), \
+             patch.object(internal_api, "_mutate", side_effect=self._fake_mutate), \
+             patch("api.webhook._http_post", return_value=MagicMock(status_code=204)) as m_post:
+            resp = self._post({"action": "apply", "ids": ["y1", "y1", "y2"]})
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertIs(data["ok"], True)
+        self.assertEqual(data["applied"], 2)
+        self.assertEqual(data["ignored"], 0)
+        self.assertEqual(data["requested"], 2)
+        self.assertEqual(m_post.call_count, 2)
+
+    def test_ignore_returns_ignored_count(self):
+        with patch.object(internal_api, "_get_proposal", side_effect=self._get), \
+             patch.object(internal_api, "_mutate", side_effect=self._fake_mutate), \
+             patch("api.webhook._http_post", return_value=MagicMock(status_code=204)):
+            resp = self._post({"action": "ignore", "ids": ["y1", "y2"]})
+        data = resp.get_json()
+        self.assertEqual(data["applied"], 0)
+        self.assertEqual(data["ignored"], 2)
+
+    def test_counts_only_successful_items(self):
+        with patch.object(
+            internal_api,
+            "_apply_proposal",
+            side_effect=[Exception("boom"), (self.items[1], False, None)],
+        ):
+            resp = self._post({"action": "ignore", "ids": ["y1", "y2"]})
+        data = resp.get_json()
+        self.assertEqual(data["ignored"], 1)
+        self.assertFalse(data["results"][0]["ok"])
+        self.assertTrue(data["results"][1]["ok"])
+
+    def test_explicit_refused_confirm_is_rejected(self):
+        resp = self._post({"action": "ignore", "ids": ["y1"], "confirm": False})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.get_json()["error"], "confirmation_required")
+
+    def test_rejects_unknown_action(self):
+        resp = self._post({"action": "delete", "ids": ["y1"]})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.get_json()["error"], "unknown_action")
+
+    def test_rejects_missing_ids(self):
+        resp = self._post({"action": "ignore"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.get_json()["error"], "missing_ids")
+
+    def test_requires_internal_secret(self):
+        resp = self.client.post(
+            "/api/internal/youtube/proposals/audit/bulk",
+            json={"action": "ignore", "ids": ["y1"]},
+        )
+        self.assertEqual(resp.status_code, 401)
+
+
 class TestCommentRegenerate(unittest.TestCase):
     def setUp(self):
         internal_api._CLAIMS.clear()
