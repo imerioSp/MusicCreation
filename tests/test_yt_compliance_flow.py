@@ -511,6 +511,28 @@ class TestTelegramFlow(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(mock_post.call_args.kwargs["json"]["inputs"], {"mode": "full"})
 
+    @patch("api.webhook._http_post")
+    @patch("api.webhook.tg_post")
+    def test_ytaudit_without_slash_is_silent(self, mock_tg, mock_post):
+        resp = self.client.post(
+            "/api/webhook",
+            json={"message": {"from": {"id": 42}, "chat": {"id": 10}, "text": "yaudit full"}},
+        )
+        self.assertEqual(resp.status_code, 200)
+        mock_post.assert_not_called()
+        mock_tg.assert_not_called()
+
+    @patch("api.webhook._http_post")
+    @patch("api.webhook.tg_post")
+    def test_ytaudit_unauthorized_user_is_silent(self, mock_tg, mock_post):
+        resp = self.client.post(
+            "/api/webhook",
+            json={"message": {"from": {"id": 999}, "chat": {"id": 10}, "text": "/ytaudit full"}},
+        )
+        self.assertEqual(resp.status_code, 200)
+        mock_post.assert_not_called()
+        mock_tg.assert_not_called()
+
     @patch("api.webhook.tg_post")
     @patch("api.webhook._gh_get_json_content")
     def test_delete_first_click_only_asks_confirmation(self, mock_read, mock_tg):
