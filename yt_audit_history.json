@@ -1995,5 +1995,21 @@
     "views_before": 4264,
     "views_per_day_before": 9.9,
     "evaluated": false
+  },
+  {
+    "proposal_id": "b1797691357_sEI-_NoU5qw",
+    "kind": "video",
+    "channel": "spim",
+    "video_id": "sEI-_NoU5qw",
+    "applied_mode": "all",
+    "applied_parts": [
+      "SEO+Config"
+    ],
+    "prompt_version": 17,
+    "applied_at": "2026-12-19T14:55:48.071713+00:00",
+    "deleted": false,
+    "views_before": 2738,
+    "views_per_day_before": 4.19,
+    "evaluated": false
   }
 ]

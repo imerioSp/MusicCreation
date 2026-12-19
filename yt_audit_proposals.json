@@ -29881,7 +29881,7 @@
     "batch_id": "b1797691357",
     "channel": "spim",
     "video_id": "sEI-_NoU5qw",
-    "status": "approved_all",
+    "status": "applied_all",
     "prompt_version": 17,
     "created_at": "2026-12-19T14:51:39.752491+00:00",
     "preview_thumb_path": null,
@@ -30022,6 +30022,8 @@
           "source": "https://support.google.com/youtube/answer/2797466"
         }
       ]
-    }
+    },
+    "monetization_studio_url": "https://studio.youtube.com/video/sEI-_NoU5qw/monetization",
+    "applied_at": "2026-12-19T14:55:48.071696+00:00"
   }
 ]
