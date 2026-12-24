@@ -34,7 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.5.3",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "prisma": "^7.10.1",
