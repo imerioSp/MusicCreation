@@ -1,0 +1,74 @@
+name: Check & Propose Private Video Schedule (Gap Policy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_schedule:
+        description: "Forza subito la programmazione dei video privati secondo la gap policy (true/false)"
+        required: false
+        default: "false"
+        type: string
+      notify_if_empty:
+        description: "Invia conferma su Telegram anche se non ci sono privati da programmare"
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-${{ github.workflow }}-${{ github.event.inputs.notify_if_empty || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  schedule_audit:
+    if: vars.ENABLE_AUTOMATION_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - run: pip install --disable-pip-version-check -r requirements-core.txt
+
+      - name: Check Private Videos & Propose Schedule
+        env:
+          IN_FORCE_SCHEDULE_FALSE_: ${{ github.event.inputs.force_schedule || 'false' }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_CHANNEL_B: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_B || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'CHANNEL_B')] }}
+          YT_REFRESH_TOKEN_CHANNEL_A: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_A || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_A_SECRET_SUFFIX || 'CHANNEL_A')] }}
+          NOTIFY_IF_EMPTY: ${{ github.event.inputs.notify_if_empty || 'true' }}
+        run: |
+          export FORCE_SCHEDULE="${IN_FORCE_SCHEDULE_FALSE_}"
+          python -u yt_schedule_audit.py
+
+      - name: Commit schedule proposals
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add yt_schedule_proposals.json
+          bash scripts/git_safe_push.sh "Propose private YouTube video schedule (24h gap)"

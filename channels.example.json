@@ -1,0 +1,14 @@
+{
+  "channel_a": {
+    "name": "My Music Channel",
+    "aliases": [],
+    "env_suffix": "",
+    "slug": "main"
+  },
+  "channel_b": {
+    "name": "My Phonk Channel",
+    "aliases": [],
+    "env_suffix": "",
+    "slug": "phonk"
+  }
+}

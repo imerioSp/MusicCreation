@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "last_updated": "1970-01-01 00:00 UTC",
+  "guidelines": {
+    "channel_a": {
+      "tiktok": [
+        "Prima riga breve con hook e una sola micro call-to-action."
+      ],
+      "instagram": [
+        "Prima riga breve con hook e una sola micro call-to-action."
+      ],
+      "threads": [
+        "Prima riga breve con hook e una sola micro call-to-action."
+      ]
+    },
+    "channel_b": {
+      "tiktok": [
+        "Prima riga breve con hook e una sola micro call-to-action."
+      ],
+      "instagram": [
+        "Prima riga breve con hook e una sola micro call-to-action."
+      ],
+      "threads": [
+        "Prima riga breve con hook e una sola micro call-to-action."
+      ]
+    }
+  }
+}

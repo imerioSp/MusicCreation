@@ -1,0 +1,55 @@
+name: Check OAuth Connections (YouTube & Gmail)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wf-check-oauth-tokens
+  cancel-in-progress: true
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  check_tokens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - run: pip install --disable-pip-version-check requests
+      - name: Verify YouTube & Gmail OAuth Connections
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_CHANNEL_B: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_B || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'CHANNEL_B')] }}
+          YT_REFRESH_TOKEN_CHANNEL_A: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_A || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_A_SECRET_SUFFIX || 'CHANNEL_A')] }}
+          GMAIL_ACCOUNTS: ${{ secrets.GMAIL_ACCOUNTS }}
+          # Fallback temporaneo ai nomi storici finché i secret non sono rinominati.
+          GMAIL_REFRESH_ACCOUNT1: ${{ secrets.GMAIL_REFRESH_ACCOUNT1 || secrets[vars.GMAIL_LEGACY_SECRET_1 || 'GMAIL_REFRESH_ACCOUNT1'] }}
+          GMAIL_REFRESH_ACCOUNT2: ${{ secrets.GMAIL_REFRESH_ACCOUNT2 || secrets[vars.GMAIL_LEGACY_SECRET_2 || 'GMAIL_REFRESH_ACCOUNT2'] }}
+          GMAIL_REFRESH_ACCOUNT3: ${{ secrets.GMAIL_REFRESH_ACCOUNT3 || secrets[vars.GMAIL_LEGACY_SECRET_3 || 'GMAIL_REFRESH_ACCOUNT3'] }}
+          GMAIL_REFRESH_ACCOUNT4: ${{ secrets.GMAIL_REFRESH_ACCOUNT4 || secrets[vars.GMAIL_LEGACY_SECRET_4 || 'GMAIL_REFRESH_ACCOUNT4'] }}
+        run: python -u scripts/check_oauth_tokens.py

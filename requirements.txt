@@ -1,0 +1,20 @@
+google-genai>=3.11.1
+google-api-python-client>=2.204.1
+google-auth>=2.63.7
+google-auth-oauthlib>=1.6.0
+# Pillow <12.0 richiesto da moviepy 2.2.1 (pillow>=9.2.0,<12.0): l'upgrade a 12 è bloccato.
+# Mitigazione: le immagini non fidate passano da local_assets.open_untrusted_image
+# (formati ammessi e MAX_IMAGE_PIXELS). Rivalutare quando moviepy allenta il vincolo.
+pillow>=10.0.0,<12.0
+# NumPy: solo lower bound per consentire aggiornamenti automatici Dependabot; la suite di test mitiga il rischio di breaking change futuri.
+numpy>=2.5.5
+moviepy>=2.2.1
+imageio-ffmpeg>=0.8.2
+pydantic>=2.14.4
+requests>=2.34.2
+# Babel: solo lower bound per consentire aggiornamenti automatici; il parsing ha fallback euristico.
+Babel>=2.19.0
+# Database fusi orari IANA: su Windows zoneinfo non lo trova da solo e i calendari
+# ricadrebbero su un offset fisso (bug DST).
+tzdata>=2026.6
+defusedxml>=0.7.1

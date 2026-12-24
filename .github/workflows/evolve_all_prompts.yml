@@ -1,0 +1,69 @@
+name: Evolve All Workflow Prompts
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Forza evoluzione anche con pochi segnali (true/false)"
+        required: false
+        default: "false"
+        type: string
+  schedule:
+    # Ogni domenica alle 21:00 UTC (dopo optimize_prompts 20:00 e optimize_gmail_prompts 20:30)
+    - cron: '0 21 * * 0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  evolve_prompts:
+    if: vars.ENABLE_AUTOMATION_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - run: pip install --disable-pip-version-check -r requirements-core.txt
+
+      - name: Run Unified Prompt Evolution
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVOLVE_FORCE: ${{ github.event.inputs.force }}
+        run: python -u prompt_evolution.py
+
+      - name: Commit evolved prompts
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prompts.json social_audit_prompts.json yt_audit_prompts.json gmail_prompts.json scheduler_profile.json system_prompts.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          bash scripts/git_safe_push.sh "Auto-evolve workflow prompts across music, social, yt_audit and gmail"

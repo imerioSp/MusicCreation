@@ -1,0 +1,93 @@
+name: Weekly Gmail Prompt Auto-Optimizer
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Ogni domenica alle 20:30 UTC
+    - cron: '30 20 * * 0'
+
+permissions:
+  contents: write
+
+# Stato Gmail condiviso: serializza i workflow che usano la stessa cache cifrata.
+concurrency:
+  group: gmail-personal-state
+  cancel-in-progress: false
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  optimize:
+    if: vars.ENABLE_AUTOMATION_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check -r requirements-core.txt
+
+      - name: Restore encrypted Gmail state
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: gmail-digest-state.enc
+          key: gmail-digest-state-v2-${{ github.run_id }}
+          restore-keys: |
+            gmail-digest-state-v2-
+
+      - name: Decrypt Gmail state
+        if: github.ref == 'refs/heads/main'
+        env:
+          STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
+        run: python state_cache.py unpack --in gmail-digest-state.enc
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - name: Seed state files from examples
+        run: python scripts/init_state_files.py pending_emails.json pending_unsubscribes.json
+
+      - name: Run Gmail Prompt Optimizer
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python optimize_gmail_prompts.py
+
+      - name: Encrypt Gmail state for cache
+        # Non fatale: se fallisce si perde solo la compattazione delle code,
+        # mentre il commit dei prompt ottimizzati deve comunque avvenire.
+        continue-on-error: true
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
+        run: python state_cache.py pack --out gmail-digest-state.enc pending_emails.json pending_unsubscribes.json
+
+      - name: Commit updated gmail_prompts.json
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add gmail_prompts.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          bash scripts/git_safe_push.sh "Auto-optimize Gmail prompts from Telegram feedback"

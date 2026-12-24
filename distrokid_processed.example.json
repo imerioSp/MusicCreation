@@ -1,0 +1,25 @@
+{
+  "releases": {
+    "spotify:album:EXAMPLE000000000000000": {
+      "title": "Titolo di esempio",
+      "artist": "Artista di esempio",
+      "spotify_url": "https://open.spotify.com/album/EXAMPLE000000000000000",
+      "track_count": 1,
+      "stores": ["spotify", "apple_music"],
+      "promo_card": null,
+      "detected_at": 0,
+      "steps": {
+        "youtube_synced": false,
+        "buffer_instagram": false,
+        "buffer_threads": false,
+        "curators_proposed": false
+      },
+      "alias_keys": ["example::titolo_di_esempio"],
+      "release_key": "spotify:album:EXAMPLE000000000000000",
+      "promo_card_id": null
+    }
+  },
+  "aliases": {
+    "example::titolo_di_esempio": "spotify:album:EXAMPLE000000000000000"
+  }
+}

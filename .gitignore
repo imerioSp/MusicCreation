@@ -1,0 +1,54 @@
+__pycache__/
+*.py[cod]
+client_secret.json
+output/
+repo_dump*.txt
+.env
+
+# Credenziali locali (mai in repo)
+token.json
+token*.json
+credentials*.json
+service_account*.json
+rclone.conf
+*.pem
+*.p12
+.env.*
+.venv/
+# Refresh token YouTube generato da youtube_auth.py (mai in repo)
+yt_refresh_token_*.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.opencode_review_report.json
+.cache/
+
+# Build info di TypeScript (generato da tsc --incremental)
+*.tsbuildinfo
+
+# Backup runtime dei file di stato corrotti: restano in locale, non in repo
+ai_quality_history.json.corrupt-*.bak
+
+# Stato runtime con dati personali/finanziari: in repo solo gli *.example.json
+subscriptions.json
+distrokid_processed.json
+gmail_digest_checkpoint.json
+# Cronologia curatori: contiene email reali di terzi (IME-297). Mai in repo.
+curators_history.json
+# Code di email/disiscrizioni di terzi: solo nello stato cifrato.
+pending_emails.json
+pending_unsubscribes.json
+# Cartella di stato privata locale e blob cifrato della cache del digest
+.state-private/
+state/
+gmail-digest-state.enc
+
+# Stato runtime e media personali generati dai workflow
+input/
+channels.private.json
+tmp_media/promo_cards/*
+!tmp_media/promo_cards/.gitkeep
+yt_audit_previews/
+
+# Esempio di configurazione tracciato
+!.env.example

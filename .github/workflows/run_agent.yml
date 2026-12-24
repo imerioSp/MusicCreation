@@ -1,0 +1,206 @@
+name: Viral Music Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 'Prompt della canzone'
+        required: true
+        type: string
+      genre:
+        description: 'Genere (se contiene Phonk genera le 4 varianti)'
+        required: true
+        default: 'Phonk'
+        type: string
+      market:
+        description: 'Mercato di riferimento'
+        required: false
+        default: 'Italian'
+        type: string
+      artist_name:
+        description: 'Nome artista (nome di un canale configurato; vuoto = canale principale)'
+        required: false
+        default: ''
+      idea_id:
+        description: 'ID idea in history.json'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viral-music-agent-${{ github.event.inputs.idea_id || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  generate:
+    if: vars.ENABLE_AUTOMATION_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Creative Agent
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_CHANNEL_B: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_B || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'CHANNEL_B')] }}
+          YT_REFRESH_TOKEN_CHANNEL_A: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_A || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_A_SECRET_SUFFIX || 'CHANNEL_A')] }}
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || vars.DEFAULT_ARTIST_NAME }}
+          USER_PROMPT_INPUT: ${{ github.event.inputs.prompt }}
+          USER_GENRE_INPUT: ${{ github.event.inputs.genre }}
+          MARKET: ${{ github.event.inputs.market || 'Italian' }}
+          IDEA_ID: ${{ github.event.inputs.idea_id || '' }}
+        run: python main.py
+
+      - name: Upload output to Google Drive & Notify Telegram
+        id: upload_drive
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || vars.DEFAULT_ARTIST_NAME }}
+          IDEA_ID: ${{ github.event.inputs.idea_id || '' }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y rclone
+          mkdir -p ~/.config/rclone
+          printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+
+          SONG_NAME=$(ls output/*_gemini_composition.txt 2>/dev/null | head -n 1 | xargs -r basename | sed 's/_gemini_composition.txt//')
+          FOLDER_NAME="$(date +%Y-%m-%d_%H%M)_${SONG_NAME:-track}"
+
+          echo "SONG_NAME=${SONG_NAME}" >> "$GITHUB_ENV"
+          echo "FOLDER_NAME=${FOLDER_NAME}" >> "$GITHUB_ENV"
+
+          echo "Caricamento su Google Drive in: suno_viral_agent/${FOLDER_NAME}/"
+          rclone copy output/ "gdrive:suno_viral_agent/${FOLDER_NAME}/" -v
+
+          FOLDER_ID=$(rclone lsjson "gdrive:suno_viral_agent" --dirs-only | jq -r --arg name "$FOLDER_NAME" '.[] | select(.Name == $name) | .ID')
+          if [ -n "$FOLDER_ID" ]; then
+            DRIVE_URL="https://drive.google.com/drive/folders/${FOLDER_ID}"
+          else
+            DRIVE_URL="suno_viral_agent/${FOLDER_NAME}"
+          fi
+          echo "drive_url=${DRIVE_URL}" >> "$GITHUB_OUTPUT"
+
+          YT_SECTION=""
+          if [ -s output/youtube_links.txt ]; then
+            YT_LINKS=$(cat output/youtube_links.txt)
+            YT_SECTION=$'\n\n'"▶️ YouTube:"$'\n'"${YT_LINKS}"
+            MON_LINKS=$(python -c 'from pathlib import Path; import yt_monetization as m; ids = m.extract_youtube_video_ids_from_text(Path("output/youtube_links.txt").read_text(encoding="utf-8")); print(m.format_studio_monetization_links_text(ids))')
+            if [ -n "$MON_LINKS" ]; then
+              YT_SECTION="${YT_SECTION}"$'\n\n'"${MON_LINKS}"
+            fi
+          fi
+
+          MSG=$(printf "✅ Ok fatto! Trovi i file qui:\n🎨 %s\n📁 %s\n🔗 %s%s" "$ARTIST_NAME" "$FOLDER_NAME" "$DRIVE_URL" "$YT_SECTION")
+
+          RATE_ID="${IDEA_ID:-${SONG_NAME:-track}}"
+          RATE_ID="${RATE_ID:0:48}"
+          REPLY_MARKUP=$(RATE_ID="$RATE_ID" python -c 'import os; from pathlib import Path; import yt_monetization as m; p = Path("output/youtube_links.txt"); ids = m.extract_youtube_video_ids_from_text(p.read_text(encoding="utf-8")) if p.is_file() else []; print(m.build_run_agent_reply_markup(os.environ.get("RATE_ID", "track"), ids, include_launch_all=True))')
+
+          TG_RESP=$(curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MSG}" \
+            --data-urlencode "reply_markup=${REPLY_MARKUP}")
+
+          if ! echo "$TG_RESP" | grep -q '"ok":true'; then
+            echo "⚠️ Invio con pulsanti fallito ($TG_RESP), riprovo senza pulsanti..."
+            curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${MSG}"
+          fi
+
+      - name: Commit updated history.json
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+          IDEA_ID: ${{ github.event.inputs.idea_id || '' }}
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || vars.DEFAULT_ARTIST_NAME }}
+          DRIVE_URL: ${{ steps.upload_drive.outputs.drive_url }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+        run: |
+          python release_links.py || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          bash scripts/git_safe_push.sh "Track YouTube video IDs in history.json"
+
+      - name: Publish to Buffer (Instagram, Threads, TikTok)
+        continue-on-error: true
+        env:
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || vars.DEFAULT_ARTIST_NAME }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_TOKEN_CHANNEL_B: ${{ secrets.BUFFER_API_TOKEN_CHANNEL_B || secrets[format('BUFFER_API_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'TOKEN_CHANNEL_B')] }}
+          BUFFER_MODE: addToQueue
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -f notify_buffer.py ]; then
+            python notify_buffer.py
+          else
+            echo "⚠️ notify_buffer.py non trovato, salto pubblicazione Buffer."
+          fi
+
+      - name: Notify Grok Bot Webhook
+        continue-on-error: true
+        env:
+          ARTIST_NAME: ${{ github.event.inputs.artist_name || vars.DEFAULT_ARTIST_NAME }}
+          DRIVE_URL: ${{ steps.upload_drive.outputs.drive_url }}
+          GROK_WEBHOOK_URL: ${{ secrets.GROK_WEBHOOK_URL }}
+          GROK_WEBHOOK_TOKEN: ${{ secrets.GROK_WEBHOOK_TOKEN }}
+        run: |
+          if [ -f notify_grok.py ]; then
+            python notify_grok.py
+          else
+            echo "⚠️ notify_grok.py non trovato, salto invocazione Grok Bot."
+          fi
+
+      - name: Notify Telegram on Failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MSG=$(printf "❌ Errore durante la generazione della traccia. Controlla i log su GitHub Actions:\n🔗 https://github.com/%s/actions/runs/%s" "${{ github.repository }}" "${{ github.run_id }}")
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MSG}"
+
+      - name: Upload generated files
+        # Artifact di un repo pubblico = scaricabili da chiunque: solo su opt-in esplicito.
+        if: vars.UPLOAD_OUTPUT_ARTIFACTS == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: suno-viral-output-${{ github.run_number }}
+          path: output/
+          retention-days: 14

@@ -1,0 +1,180 @@
+name: Daily Gmail Digest & Curator Pitch
+
+on:
+  workflow_dispatch:
+    inputs:
+      continuation_hop:
+        description: "Numero continuazione automatica (0 = nuovo run)"
+        required: false
+        default: "0"
+        type: string
+  # schedule sospeso su richiesta: il digest non parte automaticamente.
+  # Per riattivarlo ripristinare:
+  # schedule:
+  #   - cron: '0 7 * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+# Stato Gmail condiviso tra digest, invio, unsubscribe e ottimizzazione:
+# serializza i workflow che leggono/scrivono la stessa cache cifrata.
+concurrency:
+  group: gmail-personal-state
+  cancel-in-progress: false
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  digest:
+    if: vars.ENABLE_AUTOMATION_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Lo stato personale non è committato e non va mai in chiaro nella cache:
+      # in cache c'è solo un blob cifrato (state_cache.py, STATE_ENCRYPTION_KEY).
+      # Prefisso v2: non ripristinare le vecchie cache in chiaro (da eliminare).
+      - name: Restore encrypted digest state
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: gmail-digest-state.enc
+          key: gmail-digest-state-v2-${{ github.run_id }}
+          restore-keys: |
+            gmail-digest-state-v2-
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check -r requirements-core.txt
+
+      - name: Decrypt digest state
+        if: github.ref == 'refs/heads/main'
+        env:
+          STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
+          # Seed una tantum: blob cifrato in un secret, caricato solo se la cache è vuota.
+          GMAIL_DIGEST_STATE_SEED: ${{ secrets.GMAIL_DIGEST_STATE_SEED }}
+        run: |
+          if [ ! -f gmail-digest-state.enc ] && [ -n "$GMAIL_DIGEST_STATE_SEED" ]; then
+            # Valida il seed su un file temporaneo: un blob malformato non deve
+            # mai finire in cache (il post-step la salverebbe).
+            printf '%s' "$GMAIL_DIGEST_STATE_SEED" > gmail-digest-state.seed
+            chmod 600 gmail-digest-state.seed
+            if ! python state_cache.py validate --in gmail-digest-state.seed; then
+              rm -f gmail-digest-state.seed
+              echo "::error::GMAIL_DIGEST_STATE_SEED non è un blob cifrato valido: non lo metto in cache"
+              exit 1
+            fi
+            mv gmail-digest-state.seed gmail-digest-state.enc
+            echo "ℹ️ Seed iniziale dello stato da GMAIL_DIGEST_STATE_SEED"
+          fi
+          python state_cache.py unpack --in gmail-digest-state.enc
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - name: Seed state files from examples
+        run: python scripts/init_state_files.py subscriptions.json distrokid_processed.json curators_history.json pending_emails.json pending_unsubscribes.json
+
+      - name: Setup rclone for Promo Cards
+        env:
+          PYTHONUNBUFFERED: "1"
+          GMAIL_HTTP_TIMEOUT_SEC: "30"
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          if [ -n "$RCLONE_CONF" ]; then
+            sudo apt-get update && sudo apt-get install -y rclone
+            mkdir -p ~/.config/rclone
+            printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+
+      - name: Run Gmail Digest
+        id: run_digest
+        env:
+          PYTHONUNBUFFERED: "1"
+          GMAIL_HTTP_TIMEOUT_SEC: "30"
+          GMAIL_DIGEST_SOFT_BUDGET_S: "420"
+          GMAIL_DIGEST_HARD_BUDGET_S: "600"
+          CONTINUATION_HOP: ${{ github.event.inputs.continuation_hop || '0' }}
+          MAX_CONTINUATION_HOPS: "4"
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_CHANNEL_B: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_B || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'CHANNEL_B')] }}
+          YT_REFRESH_TOKEN_CHANNEL_A: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_A || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_A_SECRET_SUFFIX || 'CHANNEL_A')] }}
+          GMAIL_ACCOUNTS: ${{ secrets.GMAIL_ACCOUNTS }}
+          # Fallback temporaneo ai nomi storici finché i secret non sono rinominati.
+          GMAIL_REFRESH_ACCOUNT1: ${{ secrets.GMAIL_REFRESH_ACCOUNT1 || secrets[vars.GMAIL_LEGACY_SECRET_1 || 'GMAIL_REFRESH_ACCOUNT1'] }}
+          GMAIL_REFRESH_ACCOUNT2: ${{ secrets.GMAIL_REFRESH_ACCOUNT2 || secrets[vars.GMAIL_LEGACY_SECRET_2 || 'GMAIL_REFRESH_ACCOUNT2'] }}
+          GMAIL_REFRESH_ACCOUNT3: ${{ secrets.GMAIL_REFRESH_ACCOUNT3 || secrets[vars.GMAIL_LEGACY_SECRET_3 || 'GMAIL_REFRESH_ACCOUNT3'] }}
+          GMAIL_REFRESH_ACCOUNT4: ${{ secrets.GMAIL_REFRESH_ACCOUNT4 || secrets[vars.GMAIL_LEGACY_SECRET_4 || 'GMAIL_REFRESH_ACCOUNT4'] }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_TOKEN_CHANNEL_B: ${{ secrets.BUFFER_API_TOKEN_CHANNEL_B || secrets[format('BUFFER_API_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'TOKEN_CHANNEL_B')] }}
+          SMART_LINK_BASE_URL: ${{ vars.SMART_LINK_BASE_URL }}
+        run: python -u gmail_digest.py
+
+      - name: Encrypt digest state for cache
+        # Non fatale: se la cifratura fallisce il digest è già stato eseguito e
+        # la continuazione non deve essere persa.
+        continue-on-error: true
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
+        run: |
+          python state_cache.py pack --out gmail-digest-state.enc \
+            subscriptions.json distrokid_processed.json curators_history.json gmail_digest_checkpoint.json \
+            pending_emails.json pending_unsubscribes.json
+
+      - name: Commit updated state files
+        if: always()
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -d tmp_media/promo_cards ]; then git add tmp_media/promo_cards; fi
+          git add curator_blacklist.json history.json
+          [ -f ai_usage_log.json ] && git add ai_usage_log.json
+          bash scripts/git_safe_push.sh "Update Gmail digest state files [skip ci]"
+
+      - name: Continue digest on fresh runner if paused
+        if: always() && steps.run_digest.outputs.needs_continue == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PR_BOT_TOKEN || github.token }}
+          NEXT_HOP: ${{ steps.run_digest.outputs.next_hop }}
+        run: |
+          echo "🔄 Avvio continuazione automatica Gmail Digest (hop=${NEXT_HOP})..."
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/gmail_digest_cron.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"continuation_hop\":\"${NEXT_HOP}\"}}"
+
+      - name: Push private state
+        if: always() && vars.STATE_REPO != '' && github.ref == 'refs/heads/main'
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py push pending_emails.json pending_unsubscribes.json subscriptions.json distrokid_processed.json curators_history.json

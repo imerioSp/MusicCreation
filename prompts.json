@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "last_updated": "1970-01-01 00:00 UTC",
+  "songwriting": {
+    "channel_a": {
+      "learned_guidelines": [
+        "Hook riconoscibile entro i primi 3 secondi, ritornello breve e ripetibile.",
+        "Titolo chiaro, coerente con il tema e senza doppioni."
+      ],
+      "top_examples": []
+    },
+    "channel_b": {
+      "learned_guidelines": [
+        "Drop immediato entro 3 secondi, BPM coerente con il sottogenere phonk/funk.",
+        "Frase-hook corta e urlabile; evita intro lente."
+      ],
+      "top_examples": []
+    },
+    "traduzioni": {
+      "learned_guidelines": [
+        "Adatta metrica e rime alla lingua di destinazione, non tradurre parola per parola.",
+        "Mantieni riconoscibile la struttura del brano originale."
+      ],
+      "top_examples": []
+    }
+  },
+  "cover_art": {
+    "learned_guidelines": [
+      "Soggetto unico, alto contrasto, leggibile anche in miniatura."
+    ]
+  },
+  "ideas": {
+    "learned_guidelines": [
+      "Proponi idee originali e verificabili, senza copiare brani protetti."
+    ]
+  }
+}

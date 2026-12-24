@@ -1,0 +1,85 @@
+name: Smart Release Launcher (1-Tap YT + Buffer)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_id:
+        description: "ID, slug o titolo del brano in history.json"
+        required: true
+        type: string
+      force_reschedule:
+        description: "Forza riprogrammazione anche se già schedulato (true/false)"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wf-smart-release-${{ github.event.inputs.target_id || github.run_id }}
+  cancel-in-progress: false
+
+env:
+  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
+  AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
+  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
+  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
+
+jobs:
+  launch:
+    if: vars.ENABLE_AUTOMATION_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Pull private state
+        if: vars.STATE_REPO != ''
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+        run: python3 scripts/state_repo.py pull
+
+      - name: Install dependencies & rclone
+        run: |
+          command -v rclone >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends rclone)
+          pip install --disable-pip-version-check -r requirements-core.txt
+
+      - name: Run Smart Release Launcher
+        env:
+          TARGET_ID: ${{ github.event.inputs.target_id }}
+          FORCE_RESCHEDULE: ${{ github.event.inputs.force_reschedule || 'false' }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_CHANNEL_B: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_B || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'CHANNEL_B')] }}
+          YT_REFRESH_TOKEN_CHANNEL_A: ${{ secrets.YT_REFRESH_TOKEN_CHANNEL_A || secrets[format('YT_REFRESH_TOKEN_{0}', vars.CHANNEL_A_SECRET_SUFFIX || 'CHANNEL_A')] }}
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_API_TOKEN_CHANNEL_B: ${{ secrets.BUFFER_API_TOKEN_CHANNEL_B || secrets[format('BUFFER_API_{0}', vars.CHANNEL_B_SECRET_SUFFIX || 'TOKEN_CHANNEL_B')] }}
+          SMART_LINK_BASE_URL: ${{ vars.SMART_LINK_BASE_URL }}
+        run: |
+          if [ -n "$RCLONE_CONF" ]; then
+            mkdir -p ~/.config/rclone
+            printf '%s\n' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+          python -u smart_release_launcher.py
+
+      - name: Persist launch state in history.json
+        if: always()
+        env:
+          STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
+          IN_TARGET_ID: ${{ github.event.inputs.target_id }}
+          GIT_PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          [ -f history.json ] && git add history.json || true
+          bash scripts/git_safe_push.sh "chore(release): smart launch ${IN_TARGET_ID} [skip ci]"

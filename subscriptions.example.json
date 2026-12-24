@@ -1,0 +1,30 @@
+[
+  {
+    "id": "s_example_1",
+    "key": "account1_example_com_servizio_demo",
+    "status": "active",
+    "account": "account1@example.com",
+    "service": "Servizio Demo",
+    "amount_eur": 9.99,
+    "frequency": "monthly",
+    "next_renewal_date": "2099-01-15",
+    "notes": "Esempio anonimizzato: nessun dato bancario o numero fattura.",
+    "last_alerted_for": "",
+    "created_at": 0,
+    "updated_at": 0
+  },
+  {
+    "id": "s_example_2",
+    "key": "account2_example_com_servizio_archiviato",
+    "status": "archived_non_sub",
+    "account": "account2@example.com",
+    "service": "Servizio Archiviato Demo",
+    "amount_eur": 0.0,
+    "frequency": "monthly",
+    "next_renewal_date": "",
+    "notes": "Esempio anonimizzato.",
+    "last_alerted_for": "",
+    "created_at": 0,
+    "updated_at": 0
+  }
+]
