@@ -5,7 +5,7 @@ google-auth-oauthlib>=1.6.0
 # Pillow <12.0 richiesto da moviepy 2.2.1 (pillow>=9.2.0,<12.0): l'upgrade a 12 è bloccato.
 # Mitigazione: le immagini non fidate passano da local_assets.open_untrusted_image
 # (formati ammessi e MAX_IMAGE_PIXELS). Rivalutare quando moviepy allenta il vincolo.
-pillow>=10.0.0,<12.0
+pillow>=13.0.0,<14.0
 # NumPy: solo lower bound per consentire aggiornamenti automatici Dependabot; la suite di test mitiga il rischio di breaking change futuri.
 numpy>=2.5.5
 moviepy>=2.2.1
