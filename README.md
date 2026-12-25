@@ -84,3 +84,9 @@ python3 scripts/pii_gate.py
 ```
 
 Tests use mocks only: no real calls to YouTube, Gmail, Telegram, Buffer or AI providers.
+
+## License
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0`).
+
+If you use or modify this software to run a hosted or networked service, you must make the corresponding source code available under the same license. For closed-source or commercial licensing, please contact the repository owner.
