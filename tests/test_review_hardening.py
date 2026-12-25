@@ -94,7 +94,6 @@ class TestReviewHardening(unittest.TestCase):
                 resp = client.get("/api/internal/dashboard", headers={"X-Internal-Secret": "internal-test-secret"})
         self.assertEqual(resp.status_code, 200)
         data = resp.get_json()["data"]
-        self.assertEqual(data["pending"]["mails"], 1)
         self.assertEqual(data["pending"]["yt_proposals"], 1)
         self.assertEqual(len(data["recent"]), 1)
         self.assertEqual(len(data["runs"]), 1)

@@ -11,8 +11,6 @@ install_test_env()
 
 import core_utils as cu
 import generate_ideas as gi
-import gmail_digest as gd
-import optimize_gmail_prompts as ogp
 import social_apply as sa
 
 
@@ -22,10 +20,6 @@ class TestAtomicJsonWrites(unittest.TestCase):
         writer(target, payload)
         self.assertEqual(json.loads(Path(target).read_text(encoding="utf-8")), payload)
         self.assertEqual(list(Path(target).parent.glob("*.tmp")), [])
-
-    def test_gmail_digest_save_json_is_atomic(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            self._roundtrip(gd.save_json, os.path.join(tmp, "state.json"))
 
     def test_generate_ideas_save_history_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -39,10 +33,6 @@ class TestAtomicJsonWrites(unittest.TestCase):
     def test_social_apply_save_json_is_atomic(self):
         with tempfile.TemporaryDirectory() as tmp:
             self._roundtrip(sa.save_json, os.path.join(tmp, "proposals.json"))
-
-    def test_optimize_gmail_prompts_save_json_is_atomic(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            self._roundtrip(ogp.save_json, os.path.join(tmp, "prompts.json"))
 
     def test_atomic_write_failure_keeps_previous_content(self):
         with tempfile.TemporaryDirectory() as tmp:

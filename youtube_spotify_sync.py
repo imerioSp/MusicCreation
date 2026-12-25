@@ -79,8 +79,8 @@ def find_matching_history_item(release, history):
 
 
 def get_youtube_service(is_channel_b):
-    client_id = os.environ.get("YT_CLIENT_ID") or os.environ.get("GMAIL_CLIENT_ID", "")
-    client_secret = os.environ.get("YT_CLIENT_SECRET") or os.environ.get("GMAIL_CLIENT_SECRET", "")
+    client_id = os.environ.get("YT_CLIENT_ID", "")
+    client_secret = os.environ.get("YT_CLIENT_SECRET", "")
     token_env = channels.env_name("YT_REFRESH_TOKEN", "channel_b") if is_channel_b else channels.env_name("YT_REFRESH_TOKEN", "channel_a")
     refresh_token = os.environ.get(token_env, "")
 

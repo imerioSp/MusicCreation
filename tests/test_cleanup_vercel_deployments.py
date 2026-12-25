@@ -137,8 +137,6 @@ class TestVercelTokenAutoSync(unittest.TestCase):
         env = {
             "YT_CLIENT_ID": "cid",
             "YT_CLIENT_SECRET": "csec",
-            "GMAIL_CLIENT_ID": "",
-            "GMAIL_CLIENT_SECRET": "",
             "VERCEL_TOKEN": "vc_tok_sync",
             "VERCEL_TEAM_ID": "",
         }

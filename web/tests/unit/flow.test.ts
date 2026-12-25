@@ -18,9 +18,7 @@ describe('ciclo creazione → proposta → release → pubblicazione', () => {
     expect(proposalFollowUp('social').href).toBe('/social')
   })
 
-  it('la posta resta nella sua coda e le risposte nei commenti', () => {
-    expect(proposalFollowUp('mail').href).toBe('/mail')
-    expect(proposalFollowUp('unsub').href).toBe('/mail')
+  it('le risposte restano nei commenti', () => {
     expect(proposalFollowUp('reply').href).toBe('/comments')
   })
 })

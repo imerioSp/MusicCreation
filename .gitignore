@@ -32,16 +32,9 @@ ai_quality_history.json.corrupt-*.bak
 # Stato runtime con dati personali/finanziari: in repo solo gli *.example.json
 subscriptions.json
 distrokid_processed.json
-gmail_digest_checkpoint.json
-# Cronologia curatori: contiene email reali di terzi (IME-297). Mai in repo.
-curators_history.json
-# Code di email/disiscrizioni di terzi: solo nello stato cifrato.
-pending_emails.json
-pending_unsubscribes.json
-# Cartella di stato privata locale e blob cifrato della cache del digest
+# Cartella di stato privata locale e blob cifrato
 .state-private/
 state/
-gmail-digest-state.enc
 
 # Stato runtime e media personali generati dai workflow
 input/

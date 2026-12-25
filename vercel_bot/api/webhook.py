@@ -74,16 +74,9 @@ from api.webhook_constants import (
     WEEKLY_PULSE_DISPATCH_URL,
     YT_HISTORY_URL,
     YT_PROMPTS_URL,
-    PENDING_MAILS_URL,
     PENDING_REPLIES_URL,
     SEND_REPLY_DISPATCH_URL,
-    SEND_MAIL_DISPATCH_URL,
-    PENDING_UNSUBS_URL,
-    UNSUB_DISPATCH_URL,
     SUBSCRIPTIONS_URL,
-    CURATORS_HISTORY_URL,
-    DIGEST_DISPATCH_URL,
-    MARK_READ_DISPATCH_URL,
     WORKFLOW_RUNS_URL,
 )
 
@@ -117,8 +110,6 @@ from api.webhook_github_state import (
     trigger_autonomous_translation_workflow,
     trigger_music_workflow,
     _mutate_github_json_with_retry,
-    update_pending_mail,
-    update_pending_unsub,
     update_subscription_status,
     _normalize_sub_frequency,
     _subscription_monthly_cost,
@@ -128,8 +119,6 @@ from api.webhook_github_state import (
 from api.webhook_commands import (
     handle_spese_command,
     _gh_get_json_content,
-    handle_digest_command,
-    handle_curators_command,
     handle_status_command,
     handle_ideas_command,
     handle_ytstats_command,
@@ -223,12 +212,6 @@ def webhook():
             tracked_cmd = None
             if cmd == "/spese":
                 handle_spese_command(chat_id)
-                tracked_cmd = cmd
-            elif cmd == "/digest":
-                handle_digest_command(chat_id)
-                tracked_cmd = cmd
-            elif cmd == "/curators":
-                handle_curators_command(chat_id)
                 tracked_cmd = cmd
             elif cmd == "/status":
                 handle_status_command(chat_id)

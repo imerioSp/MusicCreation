@@ -27,11 +27,9 @@ class TestVercelIsolatedImport(unittest.TestCase):
             "TELEGRAM_TOKEN": "123:test",
             "TELEGRAM_CHAT_ID": "1",
             "GOOGLE_API_KEY": "test-key",
-            "GMAIL_CLIENT_ID": "gid",
-            "GMAIL_CLIENT_SECRET": "gsec",
         }
         proc = subprocess.run(
-            [sys.executable, "-c", "import api.webhook_youtube_auth as y; print(len(y.GMAIL_TARGETS))"],
+            [sys.executable, "-c", "import api.webhook_youtube_auth as y; print(len(y.ALLOWED_YT_CHANNELS))"],
             cwd=VERCEL_BOT_DIR,
             env=env,
             capture_output=True,
@@ -39,7 +37,7 @@ class TestVercelIsolatedImport(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
-        self.assertEqual(proc.stdout.strip(), "4")
+        self.assertEqual(proc.stdout.strip(), "2")
 
 
 if __name__ == "__main__":

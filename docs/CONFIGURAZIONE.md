@@ -17,11 +17,11 @@ Inventario generato dal codice e dai workflow. Le variabili segrete non vanno ma
 
 ## Canali
 
-I due profili si chiamano `channel_a` (principale) e `channel_b`. Nomi, alias, hashtag e suffisso dei secret si impostano con `CHANNELS_CONFIG` (esempio in `channels.example.json`). Nei workflow, `CHANNEL_A_SECRET_SUFFIX` e `CHANNEL_B_SECRET_SUFFIX` permettono di riusare secret con un altro suffisso; `GMAIL_LEGACY_SECRET_1..4` e `GMAIL_TOKEN_ENV_ALIASES` coprono i nomi storici dei token Gmail.
+I due profili si chiamano `channel_a` (principale) e `channel_b`. Nomi, alias, hashtag e suffisso dei secret si impostano con `CHANNELS_CONFIG` (esempio in `channels.example.json`). Nei workflow, `CHANNEL_A_SECRET_SUFFIX` e `CHANNEL_B_SECRET_SUFFIX` permettono di riusare secret con un altro suffisso.
 
 ## Stato privato
 
-I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel repository del codice. Crea un repository privato e imposta `STATE_REPO` e `STATE_REPO_TOKEN`: i workflow leggono e scrivono lì con `scripts/state_repo.py`. Senza `STATE_REPO`, in un repository pubblico lo stato non viene salvato.
+I file con dati di terzi (email, iscrizioni, commenti) non stanno nel repository del codice. Crea un repository privato e imposta `STATE_REPO` e `STATE_REPO_TOKEN`: i workflow leggono e scrivono lì con `scripts/state_repo.py`. Senza `STATE_REPO`, in un repository pubblico lo stato non viene salvato.
 
 ## Automazioni e sicurezza
 
@@ -106,7 +106,6 @@ I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel 
 | `BUFFER_MODE` | Buffer | no | `notify_buffer.py:20` |
 | `BUFFER_RELAUNCH_MODE` | Buffer | no | `buffer_spotify_relaunch.py:15` |
 | `RCLONE_CONF` | Drive | sì | `.github/workflows/apply_drive_social.yml:55` |
-| `ACCOUNT_ALIAS` | Generale | no | `mark_gmail_read.py:60` |
 | `ALLOWED_USER_ID` | Generale | no | `vercel_bot/api/internal_api.py:1848` |
 | `ALLOW_INSECURE_TELEGRAM_WEBHOOK` | Generale | no | `vercel_bot/api/webhook.py:162` |
 | `ALLOW_INSECURE_WEBHOOK` | Generale | no | `vercel_bot/api/webhook.py:163` |
@@ -162,7 +161,7 @@ I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel 
 | `EXPRESS_7D_UNDER_RATIO` | Generale | no | `yt_launch_express_check.py:40` |
 | `FFMPEG_TIMEOUT_SEC` | Generale | no | `main.py:76` |
 | `FOLDER_NAME` | Generale | no | `notify_buffer.py:21` |
-| `FORCE_OPTIMIZE` | Generale | no | `optimize_gmail_prompts.py:21` |
+| `FORCE_OPTIMIZE` | Generale | no | `optimize_prompts.py` |
 | `FORCE_RESCHEDULE` | Generale | no | `smart_release_launcher.py:24` |
 | `FORCE_SCHEDULE` | Generale | no | `yt_schedule_audit.py:388` |
 | `FREE_CASCADE_BUDGET_SEC` | Generale | no | `free_ai_router.py:1978` |
@@ -177,7 +176,6 @@ I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel 
 | `INTERNAL_API_SECRET` | Generale | sì | `vercel_bot/api/internal_api.py:1848` |
 | `ITEM_ID` | Generale | no | `scheduled_posts_apply.py:155` |
 | `KEEP_LATEST_PROD` | Generale | no | `scripts/cleanup_vercel_deployments.py:268` |
-| `MAIL_ID` | Generale | no | `send_curator_email.py:20` |
 | `MARKET` | Generale | no | `main.py:64` |
 | `MAX_AUTO_APPLY_PROPOSALS` | Generale | no | `opencode_reviewer.py:83` |
 | `MAX_COMMENT_REPLIES_PER_RUN` | Generale | no | `comments_monitor.py:34` |
@@ -188,7 +186,6 @@ I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel 
 | `MAX_SOCIAL_PROPOSALS_PER_CHANNEL` | Generale | no | `social_audit.py:35` |
 | `MAX_TOTAL_PROPOSALS` | Generale | no | `yt_catalog_audit.py:97` |
 | `MAX_WATCH_PRS_PER_RUN` | Generale | no | `pr_merge_watcher.py:19` |
-| `MESSAGE_ID` | Generale | no | `mark_gmail_read.py:61` |
 | `MIN_AGE_DAYS` | Generale | no | `scripts/cleanup_vercel_deployments.py:267` |
 | `NOTIFY_IF_EMPTY` | Generale | no | `comments_monitor.py:35` |
 | `OAUTHLIB_RELAX_TOKEN_SCOPE` | Generale | sì | `vercel_bot/api/webhook_youtube_auth.py:844` |
@@ -209,12 +206,10 @@ I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel 
 | `SONG_SUMMARY_INPUT` | Generale | no | `translate_song_autonomous.py:568` |
 | `SONG_TITLE_INPUT` | Generale | no | `translate_song_autonomous.py:559` |
 | `TARGET_ID` | Generale | no | `drive_social_apply.py:486` |
-| `TIMEZONE` | Generale | no | `gmail_digest.py:723` |
 | `TREND_CACHE_FILE` | Generale | no | `trend_sources.py:529` |
 | `TREND_CACHE_TTL_HOURS` | Generale | no | `trend_sources.py:524` |
 | `TREND_SOURCES_ALLOW_HTTP` | Generale | no | `trend_sources.py:510` |
 | `TREND_WINDOW_DAYS` | Generale | no | `generate_ideas.py:107` |
-| `UNSUB_ID` | Generale | no | `unsubscribe_service.py:20` |
 | `UPLOAD_OUTPUT_ARTIFACTS` | Generale | no | `.github/workflows/run_agent.yml:201` |
 | `USD_TO_EUR_RATE` | Generale | no | `usage_tracker.py:118` |
 | `USER_GENRE_INPUT` | Generale | no | `main.py:63` |
@@ -229,24 +224,8 @@ I file con dati di terzi (email, iscrizioni, commenti, curatori) non stanno nel 
 | `PR_MERGE_ALLOWED_AUTHORS` | GitHub | no | `opencode_reviewer.py:1276` |
 | `PR_MERGE_ALLOWED_LABELS` | GitHub | no | `opencode_reviewer.py:1279` |
 | `PR_NUMBER` | GitHub | no | `opencode_reviewer.py:48` |
-| `GMAIL_ACCOUNTS` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:49` |
-| `GMAIL_AUTO_READ_DAYS` | Gmail | no | `gmail_digest.py:149` |
-| `GMAIL_CLIENT_ID` | Gmail | no | `gmail_digest.py:50` |
-| `GMAIL_CLIENT_SECRET` | Gmail | sì | `gmail_digest.py:51` |
-| `GMAIL_DIGEST_STATE_SEED` | Gmail | no | `.github/workflows/gmail_digest_cron.yml:68` |
-| `GMAIL_ENFORCE_IDENTITY` | Gmail | no | `vercel_bot/api/webhook_youtube_auth.py:179` |
-| `GMAIL_HTTP_TIMEOUT_SEC` | Gmail | no | `gmail_digest.py:562` |
-| `GMAIL_LEGACY_SECRET_1` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:51` |
-| `GMAIL_LEGACY_SECRET_2` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:52` |
-| `GMAIL_LEGACY_SECRET_3` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:53` |
-| `GMAIL_LEGACY_SECRET_4` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:54` |
-| `GMAIL_REFRESH_ACCOUNT1` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:51` |
-| `GMAIL_REFRESH_ACCOUNT2` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:52` |
-| `GMAIL_REFRESH_ACCOUNT3` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:53` |
-| `GMAIL_REFRESH_ACCOUNT4` | Gmail | sì | `.github/workflows/check_oauth_tokens.yml:54` |
-| `GMAIL_TOKEN_ENV_ALIASES` | Gmail | sì | `.github/workflows/ai_smoke_test.yml:17` |
 | `STATE_DIR` | Stato | no | `scripts/state_repo.py:39` |
-| `STATE_ENCRYPTION_KEY` | Stato | sì | `.github/workflows/gmail_digest_cron.yml:66` |
+| `STATE_ENCRYPTION_KEY` | Stato | sì | `state_cache.py` |
 | `STATE_REPO` | Stato | no | `scripts/state_repo.py:147` |
 | `STATE_REPO_TOKEN` | Stato | sì | `scripts/state_repo.py:44` |
 | `TELEGRAM_CHAT_ID` | Telegram | no | `comments_monitor.py:28` |

@@ -72,68 +72,6 @@ def _gh_get_json_content(url):
     return _gh_get_json_content_impl(url, http_get=_wh()._http_get, gh_headers=_wh()._gh_headers)
 
 
-def handle_digest_command(chat_id):
-    try:
-        r = _wh()._http_post(_wh().DIGEST_DISPATCH_URL, headers=_wh()._gh_headers(), json={"ref": "main"}, timeout=10)
-        if r.status_code == 204:
-            _wh().tg_post("sendMessage", {
-                "chat_id": chat_id,
-                "text": "📬 <b>Controllo Gmail avviato!</b>\nSto scansionando le 4 caselle su GitHub Actions, riceverai il resoconto tra ~30-60 secondi.",
-                "parse_mode": "HTML",
-            })
-        else:
-            _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore avvio /digest (HTTP {r.status_code})."})
-    except Exception as e:
-        _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /digest: {str(e)[:150]}"})
-
-
-def handle_curators_command(chat_id):
-    try:
-        if _is_mock_fn(_wh()._gh_get_json_content) or _is_mock_fn(requests.get):
-            curators = _wh()._gh_get_json_content(_wh().CURATORS_HISTORY_URL)
-            pending_mails = _wh()._gh_get_json_content(_wh().PENDING_MAILS_URL)
-        else:
-            with ThreadPoolExecutor(max_workers=2) as _ex:
-                _f1 = _ex.submit(_wh()._gh_get_json_content, _wh().CURATORS_HISTORY_URL)
-                _f2 = _ex.submit(_wh()._gh_get_json_content, _wh().PENDING_MAILS_URL)
-                curators, pending_mails = _f1.result(), _f2.result()
-
-        total = len(curators)
-        positives = sum(1 for c in curators if c.get("reply_outcome") in ("positive_added", "needs_assets"))
-        negatives = sum(1 for c in curators if c.get("reply_outcome") in ("rejected", "paid_pitch_scam"))
-        pending_count = sum(1 for m in pending_mails if m.get("status") == "pending")
-        sent_count = sum(1 for m in pending_mails if m.get("status") == "sent")
-
-        lines = [
-            "🎧 <b>CRM Curatori Spotify</b>\n",
-            f"• <b>Contattati/Proposti:</b> {total} (inviati: {sent_count}, in attesa: {pending_count})",
-            f"• <b>Risposte positive/asset:</b> {positives} 🎉",
-            f"• <b>Rifiuti / Pay-to-play:</b> {negatives} ⚠️",
-        ]
-
-        if curators:
-            lines.append("\n<b>Ultimi 5 curatori:</b>")
-            outcome_icon = {
-                "positive_added": "🎉",
-                "needs_assets": "📦",
-                "paid_pitch_scam": "⚠️",
-                "rejected": "❌",
-                "other": "💬",
-            }
-            for c in reversed(curators[-5:]):
-                icon = outcome_icon.get(c.get("reply_outcome", ""), "⏳")
-                name = html.escape(str(c.get("curator_name") or c.get("to_email", "")))
-                pl = html.escape(str(c.get("playlist_name", "")))
-                art = html.escape(str(c.get("artist", "")))
-                lines.append(f"{icon} <b>{name}</b> — {pl} <i>({art})</i>")
-        else:
-            lines.append("\n<i>Nessun curatore ancora registrato.</i>")
-
-        _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines), "parse_mode": "HTML"})
-    except Exception as e:
-        _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❌ Errore /curators: {str(e)[:150]}"})
-
-
 def handle_status_command(chat_id):
     try:
         r = _wh()._http_get(_wh().WORKFLOW_RUNS_URL, headers=_wh()._gh_headers(), timeout=10)
@@ -261,7 +199,7 @@ def handle_pulse_command(chat_id):
         if r.status_code == 204:
             _wh().tg_post("sendMessage", {
                 "chat_id": chat_id,
-                "text": "📡 <b>Weekly Creator Pulse avviato!</b>\nSto aggregando metriche YouTube, prompt, CRM curatori e abbonamenti.",
+                "text": "📡 <b>Weekly Creator Pulse avviato!</b>\nSto aggregando metriche YouTube, prompt e abbonamenti.",
                 "parse_mode": "HTML",
             })
         else:

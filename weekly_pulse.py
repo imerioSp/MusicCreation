@@ -12,12 +12,8 @@ from state_paths import state_path
 
 HISTORY_FILE = state_path("history.json")
 PROMPTS_FILE = state_path("prompts.json")
-GMAIL_PROMPTS_FILE = state_path("gmail_prompts.json")
 YT_AUDIT_PROMPTS_FILE = state_path("yt_audit_prompts.json")
 YT_AUDIT_HISTORY_FILE = state_path("yt_audit_history.json")
-CURATORS_HISTORY_FILE = state_path("curators_history.json")
-PENDING_EMAILS_FILE = state_path("pending_emails.json")
-PENDING_UNSUBS_FILE = state_path("pending_unsubscribes.json")
 SUBSCRIPTIONS_FILE = state_path("subscriptions.json")
 YT_PLAYLIST_PROPOSALS_FILE = state_path("yt_playlist_proposals.json")
 PENDING_REPLIES_FILE = state_path("pending_comment_replies.json")
@@ -64,12 +60,8 @@ def _sub_monthly_eur(sub: dict) -> float:
 def build_weekly_pulse_html() -> str:
     history = _as_list(_load_json(HISTORY_FILE, []))
     p_music = _load_json(PROMPTS_FILE, {})
-    p_gmail = _load_json(GMAIL_PROMPTS_FILE, {})
     p_yt = _load_json(YT_AUDIT_PROMPTS_FILE, {})
     yt_hist = _as_list(_load_json(YT_AUDIT_HISTORY_FILE, []))
-    curators = _as_list(_load_json(CURATORS_HISTORY_FILE, []))
-    p_mails = _as_list(_load_json(PENDING_EMAILS_FILE, []))
-    p_unsubs = _as_list(_load_json(PENDING_UNSUBS_FILE, []))
     subs = _as_list(_load_json(SUBSCRIPTIONS_FILE, []))
     p_pl = _as_list(_load_json(YT_PLAYLIST_PROPOSALS_FILE, []))
     p_reps = _as_list(_load_json(PENDING_REPLIES_FILE, []))
@@ -102,7 +94,6 @@ def build_weekly_pulse_html() -> str:
 
     # 2) Versioni prompt & auto-optimizer
     v_m = p_music.get("version", 1) if isinstance(p_music, dict) else 1
-    v_g = p_gmail.get("version", 1) if isinstance(p_gmail, dict) else 1
     v_y = p_yt.get("version", 1) if isinstance(p_yt, dict) else 1
     v_s = p_social.get("version", 1) if isinstance(p_social, dict) else 1
     v_sch = sched_prof.get("version", 1) if isinstance(sched_prof, dict) else 1
@@ -110,21 +101,16 @@ def build_weekly_pulse_html() -> str:
     rb_y = "attivo" if (isinstance(p_yt, dict) and p_yt.get("previous_snapshot")) else "no"
     lines.append(
         f"\n<b>🧠 Auto-Optimizer Prompt</b>\n"
-        f"• Musica: <b>v{v_m}</b> (rb: {rb_m}) | Gmail: <b>v{v_g}</b> | YT Audit: <b>v{v_y}</b> (rb: {rb_y}) | Social: <b>v{v_s}</b> | Scheduler: <b>v{v_sch}</b>"
+        f"• Musica: <b>v{v_m}</b> (rb: {rb_m}) | YT Audit: <b>v{v_y}</b> (rb: {rb_y}) | Social: <b>v{v_s}</b> | Scheduler: <b>v{v_sch}</b>"
     )
 
-    # 3) CRM Curatori + Risposte commenti + Coda in attesa
-    pos_c = sum(1 for c in curators if isinstance(c, dict) and c.get("reply_outcome") in ("positive_added", "needs_assets"))
-    neg_c = sum(1 for c in curators if isinstance(c, dict) and c.get("reply_outcome") in ("rejected", "paid_pitch_scam"))
-    pend_m = sum(1 for m in p_mails if isinstance(m, dict) and m.get("status") == "pending")
-    pend_u = sum(1 for u in p_unsubs if isinstance(u, dict) and u.get("status") == "pending")
+    # 3) Risposte commenti + Coda in attesa
     pend_r = sum(1 for r in p_reps if isinstance(r, dict) and r.get("status") == "pending")
     pend_pl = sum(1 for pl in p_pl if isinstance(pl, dict) and pl.get("status") == "pending")
     pend_soc = sum(1 for sp in p_soc_props if isinstance(sp, dict) and sp.get("status") == "pending")
     lines.append(
-        f"\n<b>🎧 CRM Curatori &amp; Community</b>\n"
-        f"• Curatori: <b>{len(curators)}</b> totali ({pos_c} positivi/asset, {neg_c} rifiuti/pay-to-play)\n"
-        f"• In attesa su Telegram: <b>{pend_m}</b> email, <b>{pend_r}</b> risposte SMM, <b>{pend_pl}</b> playlist, <b>{pend_soc}</b> social, <b>{pend_u}</b> unsub (<b>{len(yt_hist)}</b> audit YT applicati)"
+        f"\n<b>💬 Community &amp; Code in attesa</b>\n"
+        f"• In attesa su Telegram: <b>{pend_r}</b> risposte SMM, <b>{pend_pl}</b> playlist, <b>{pend_soc}</b> social (<b>{len(yt_hist)}</b> audit YT applicati)"
     )
 
     # 4) Abbonamenti & scadenze

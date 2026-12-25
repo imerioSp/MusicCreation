@@ -29,7 +29,7 @@ AL TERMINE DEL LAVORO, SCRIVI OBBLIGATORIAMENTE IL FILE `{report_file}` CON QUES
 
 VINCOLI CRITICI:
 - NON eseguire mai `git commit`, `git push`, `gh pr` o comandi distruttivi (ci pensa l'orchestratore).
-- NON toccare né eliminare mai i file di stato runtime JSON (history.json, seen_comments.json, pending_comment_replies.json, yt_audit_proposals.json, pending_emails.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json, prompts.json).
+- NON toccare né eliminare mai i file di stato runtime JSON (history.json, seen_comments.json, pending_comment_replies.json, yt_audit_proposals.json, ai_usage_log.json, opencode_review_state.json, opencode_review_proposals.json, prompts.json).
 - NON eliminare né rinominare entrypoint richiamati da `.github/workflows/*.yml` o `vercel_bot/api/` senza aggiornare tutti i riferimenti (per riorganizzazioni grandi usa `decision_proposals`).
 - Esegui `TESTING=1 OPENCODE_LLM_ROUTER=0 python3 -m unittest discover -s tests` prima di concludere e assicurati che TUTTI i test passino al 100%.
 - Applica direttamente SOLO bug fix sicuri, rimozioni di file realmente morti/inutilizzati (0 riferimenti), accorpamenti di micro-helper ridondanti (aggiornando import e test) e miglioramenti ai test.

@@ -1,4 +1,4 @@
-/** Campi comuni delle proposte e delle mail, con fallback sicuri. */
+/** Campi comuni delle proposte, con fallback sicuri. */
 export function itemTitle(item: any): string {
   return String(item?.subject || item?.title || item?.service || item?.sender_name || item?.name || item?.id || 'Elemento senza titolo')
 }
@@ -15,7 +15,7 @@ export function itemWhen(item: any): string {
   return Number.isNaN(d.getTime()) ? String(raw) : d.toLocaleString('it-IT')
 }
 
-/** Testo da mostrare in anteprima prima di approvare: corpo mail, caption o descrizione proposta. */
+/** Testo da mostrare in anteprima prima di approvare: caption o descrizione proposta. */
 export function itemPreview(item: any): string {
   const candidates = [
     item?.body,

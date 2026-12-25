@@ -3,7 +3,7 @@ import type { ProposalKind } from './actions'
 import { itemPreview, itemSource, itemTitle, itemWhen } from './preview'
 import { statusInfo } from './status'
 
-export type ProposalSource = 'social' | 'youtube' | 'mail' | 'music'
+export type ProposalSource = 'social' | 'youtube' | 'music'
 export type ProposalBucket = 'pending' | 'approved' | 'applied' | 'error' | 'ignored' | 'other'
 
 export type NormalizedProposal = {
@@ -67,8 +67,8 @@ export function normalizeProposal(
   options: { typeLabel?: string; kind?: ProposalKind; ytType?: string } = {},
 ): NormalizedProposal {
   const status = String(raw?.status || 'pending').toLowerCase()
-  const kind: ProposalKind = options.kind ?? (source === 'youtube' ? 'youtube' : source === 'social' ? 'social' : source === 'music' ? 'music' : 'mail')
-  const platform = String(raw?.platform || raw?.eligible_platforms?.[0] || (source === 'youtube' ? 'youtube' : source === 'music' ? 'music' : 'mail'))
+  const kind: ProposalKind = options.kind ?? (source === 'youtube' ? 'youtube' : source === 'social' ? 'social' : 'music')
+  const platform = String(raw?.platform || raw?.eligible_platforms?.[0] || (source === 'youtube' ? 'youtube' : 'music'))
   return {
     key: `${source}:${options.typeLabel || ''}:${String(raw?.id || raw?.title)}`,
     id: String(raw?.id || raw?.title),
@@ -89,16 +89,8 @@ export function normalizeProposal(
   }
 }
 
-/** Normalizza il payload di una sorgente (mail: mails + unsubs). */
+/** Normalizza il payload di una sorgente. */
 export function normalizeProposals(source: ProposalSource, payload: any, options: { typeLabel?: string; ytType?: string } = {}): NormalizedProposal[] {
-  if (source === 'mail') {
-    const mails = Array.isArray(payload?.mails) ? payload.mails : []
-    const unsubs = Array.isArray(payload?.unsubs) ? payload.unsubs : []
-    return [
-      ...mails.map((raw: any) => normalizeProposal('mail', raw, { ...options, typeLabel: 'Mail', kind: 'mail' })),
-      ...unsubs.map((raw: any) => normalizeProposal('mail', raw, { ...options, typeLabel: 'Unsubscribe', kind: 'unsub' })),
-    ]
-  }
   const items = Array.isArray(payload?.items) ? payload.items : []
   return items.map((raw: any) => normalizeProposal(source, raw, options))
 }

@@ -1,12 +1,50 @@
 # MusicCreation
 
-**Theme or Suno/Udio WAV → 3000×3000 cover, −12 LUFS 24-bit master, 16:9 and 9:16 videos, optional YouTube draft.**
+**Turn a Suno/Udio WAV (or a text theme) into a release-ready package: −12 LUFS 24-bit master, 3000×3000 cover, 16:9 and 9:16 promo videos, thumbnails, and an optional private YouTube draft.**
 
-An automation toolkit for independent music releases. The core is one command line tool; everything else is optional and off until you configure it.
+One command. Runs locally with Python 3.12 or Docker. No API key needed when you start from your own audio.
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/docker-ready-2496ED.svg?logo=docker&logoColor=white)](Dockerfile)
+[![CI](https://github.com/imerioSp/MusicCreation/actions/workflows/tests.yml/badge.svg)](https://github.com/imerioSp/MusicCreation/actions/workflows/tests.yml)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B.svg?logo=ko-fi&logoColor=white)](https://ko-fi.com/imeriosp)
+
+## Why MusicCreation
+
+AI music tools give you a song. Publishing it still means mastering the loudness,
+making a distributor-sized cover, rendering a YouTube video, a vertical TikTok/Shorts
+cut and thumbnails. MusicCreation does that in one local command.
+
+- **Master**: two-pass loudness normalization to −12 LUFS, 24-bit PCM WAV.
+- **Cover**: 3000×3000 JPG, from your image or generated/drawn locally.
+- **Videos**: 16:9 visualizer, 9:16 vertical video and an 18-second 9:16 hook clip.
+- **Thumbnails**: 16:9 and 9:16.
+- **Optional**: upload the videos to YouTube as a private draft (never scheduled).
+- **Optional**: start from a text theme and let AI generate the song (needs an API key).
+
+Everything else in this repository (YouTube audits, social scheduling, Telegram bot, web dashboard) is optional and stays off until you configure it.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Text theme<br/>(needs GOOGLE_API_KEY)"] --> G["Song generation<br/>(AI provider)"]
+    B["Your WAV/MP3<br/>(Suno, Udio, DAW)"] --> M
+    G --> M["Master<br/>−12 LUFS · 24-bit WAV"]
+    C["Optional cover PNG/JPG"] --> K
+    M --> K["Cover 3000×3000"]
+    K --> V["Videos<br/>16:9 · 9:16 · 18s hook"]
+    M --> V
+    K --> T["Thumbnails<br/>16:9 · 9:16"]
+    V --> Y["Optional private<br/>YouTube draft"]
+```
 
 ## Quickstart (under 10 minutes)
 
-### Docker
+### Try it without an API key
+
+#### Docker
 
 ```bash
 docker build -t musiccreation .
@@ -16,7 +54,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
   musiccreation --audio input/track.wav --genre "Phonk"
 ```
 
-### Local Python 3.12 + ffmpeg
+#### Local Python 3.12 + ffmpeg
 
 ```bash
 python3.12 -m venv .venv
@@ -57,7 +95,6 @@ Copy `.env.example` to `.env` and fill only what you use. With Docker pass it wi
 | YouTube audits and scheduling | `yt_*_audit.py`, `scheduled_posts_*.py` | YouTube OAuth |
 | Social publishing | `buffer_spotify_relaunch.py`, `social_audit.py` | Buffer token |
 | Google Drive sync | `drive_social_audit.py`, `drive_social_apply.py` | `RCLONE_CONF` |
-| Gmail digest and curator outreach | `gmail_digest.py`, `send_curator_email.py`, `unsubscribe_service.py` | Gmail OAuth, private state |
 | Telegram control bot | `vercel_bot/` | Vercel, Telegram bot, KV |
 | Web dashboard | `web/` | Node.js, PostgreSQL |
 | AI code review | `opencode_reviewer.py`, `pr_merge_watcher.py` | model key, merge allowlist |
@@ -79,14 +116,29 @@ Full variable list: [`docs/CONFIGURAZIONE.md`](docs/CONFIGURAZIONE.md). Security
 ```bash
 pip install -r requirements.txt -r requirements-test.txt flask ruff==0.17.7
 ruff check .
-python -m pytest -q
+python -m unittest discover -s tests -t .
 python3 scripts/pii_gate.py
 ```
 
-Tests use mocks only: no real calls to YouTube, Gmail, Telegram, Buffer or AI providers.
+Tests use mocks only: no real calls to YouTube, Telegram, Buffer or AI providers.
 
-## License
+## FAQ
 
-This project is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0`).
+- **Do I need a Suno or Udio account?** No. Any WAV/MP3 works; Suno/Udio exports are a typical input.
+- **Do I need API keys?** Not for `--audio`. Keys are needed for theme→song, AI covers and YouTube upload.
+- **Does it publish anything automatically?** No. `--upload` creates a private YouTube draft only.
+- **Can I use it commercially?** Yes, under AGPL-3.0; closed-source embedding requires a commercial license.
+- **Who owns the output?** You do, subject to the terms of the tools you used to create the audio.
 
-If you use or modify this software to run a hosted or networked service, you must make the corresponding source code available under the same license. For closed-source or commercial licensing, please contact the repository owner.
+## License, commercial use and support
+
+MusicCreation is free software under the [GNU AGPL-3.0](LICENSE). You can use, study,
+modify and share it under that license. If you run a modified version as a network
+service, the AGPL requires you to offer its source code to the users of that service.
+
+**Commercial license.** If you want to embed MusicCreation in a closed-source product
+or hosted service without the AGPL obligations, a separate commercial license is
+available. Ask in [GitHub Discussions](https://github.com/imerioSp/MusicCreation/discussions).
+
+**Support the project.** If MusicCreation saves you time, you can
+[buy me a coffee on Ko-fi](https://ko-fi.com/imeriosp). Bug reports and ideas are welcome in Issues.

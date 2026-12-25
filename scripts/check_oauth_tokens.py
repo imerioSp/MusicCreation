@@ -1,6 +1,6 @@
 """
 Verifica live in sola lettura (0 token AI) dei collegamenti OAuth YouTube (2 canali)
-e Gmail (4 caselle) usando esattamente i Secrets di GitHub Actions.
+usando esattamente i Secrets di GitHub Actions.
 Invia un report schematico HTML su Telegram senza esporre mai token o segreti.
 """
 from __future__ import annotations
@@ -19,12 +19,10 @@ if str(ROOT) not in sys.path:
 
 import channels
 from core_utils import send_telegram_resilient
-import gmail_accounts
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
 YT_CHANNELS_URL = "https://www.googleapis.com/youtube/v3/channels"
-GMAIL_PROFILE_URL = "https://gmail.googleapis.com/gmail/v1/users/me/profile"
 
 YT_REQUIRED_SCOPES = (
     ("https://www.googleapis.com/auth/youtube", "youtube"),
@@ -32,17 +30,11 @@ YT_REQUIRED_SCOPES = (
     ("https://www.googleapis.com/auth/yt-analytics.readonly", "analytics"),
 )
 
-GMAIL_REQUIRED_SCOPES = (
-    ("https://www.googleapis.com/auth/gmail.modify", "gmail.modify"),
-    ("https://www.googleapis.com/auth/gmail.send", "gmail.send"),
-)
-
 YOUTUBE_TARGETS = (
     ("channel_b", channels.B(), channels.env_name("YT_REFRESH_TOKEN", "channel_b")),
     ("channel_a", channels.A(), channels.env_name("YT_REFRESH_TOKEN", "channel_a")),
 )
 
-GMAIL_TARGETS = tuple((acc.alias, acc.email, acc.token_env) for acc in gmail_accounts.get_accounts())
 
 
 def _refresh_access_token(client_id: str, client_secret: str, refresh_token: str) -> tuple[str, str, str]:
@@ -187,88 +179,6 @@ def check_youtube_target(alias: str, label: str, env_name: str, client_id: str, 
         }
 
 
-def check_gmail_target(alias: str, expected_email: str, env_name: str, client_id: str, client_secret: str) -> dict[str, Any]:
-    refresh_token = os.environ.get(env_name, "").strip()
-    if not refresh_token:
-        return {
-            "kind": "gmail",
-            "alias": alias,
-            "label": expected_email,
-            "env_name": env_name,
-            "status": "error",
-            "error_code": "missing_token",
-            "detail": f"Secret {env_name} mancante",
-            "missing_scopes": [],
-        }
-
-    access_token, err_code, err_desc = _refresh_access_token(client_id, client_secret, refresh_token)
-    if not access_token:
-        detail = f"{err_code}: {err_desc}" if err_desc else err_code
-        return {
-            "kind": "gmail",
-            "alias": alias,
-            "label": expected_email,
-            "env_name": env_name,
-            "status": "error",
-            "error_code": err_code,
-            "detail": detail,
-            "missing_scopes": [],
-        }
-
-    missing_scopes = _missing_scope_labels(_fetch_granted_scopes(access_token), GMAIL_REQUIRED_SCOPES)
-    try:
-        r = requests.get(
-            GMAIL_PROFILE_URL,
-            headers={"Authorization": f"Bearer {access_token}"},
-            timeout=15,
-        )
-        if r.status_code != 200:
-            return {
-                "kind": "gmail",
-                "alias": alias,
-                "label": expected_email,
-                "env_name": env_name,
-                "status": "error",
-                "error_code": f"gmail_http_{r.status_code}",
-                "detail": f"Gmail API HTTP {r.status_code}",
-                "missing_scopes": missing_scopes,
-            }
-        actual_email = str((r.json() or {}).get("emailAddress") or "").strip().lower()
-        if actual_email and actual_email != expected_email.lower():
-            return {
-                "kind": "gmail",
-                "alias": alias,
-                "label": expected_email,
-                "env_name": env_name,
-                "status": "error",
-                "error_code": "account_mismatch",
-                "detail": f"Autorizzato {actual_email} invece di {expected_email}",
-                "missing_scopes": missing_scopes,
-            }
-        status = "warn" if missing_scopes else "ok"
-        return {
-            "kind": "gmail",
-            "alias": alias,
-            "label": expected_email,
-            "env_name": env_name,
-            "status": status,
-            "error_code": "",
-            "detail": actual_email or expected_email,
-            "missing_scopes": missing_scopes,
-        }
-    except Exception as exc:
-        return {
-            "kind": "gmail",
-            "alias": alias,
-            "label": expected_email,
-            "env_name": env_name,
-            "status": "error",
-            "error_code": type(exc).__name__,
-            "detail": f"Errore chiamata Gmail API ({type(exc).__name__})",
-            "missing_scopes": missing_scopes,
-        }
-
-
 def run_all_checks() -> dict[str, Any]:
     client_id = os.environ.get("YT_CLIENT_ID", "").strip()
     client_secret = os.environ.get("YT_CLIENT_SECRET", "").strip()
@@ -276,34 +186,27 @@ def run_all_checks() -> dict[str, Any]:
         return {
             "client_configured": False,
             "youtube": [],
-            "gmail": [],
         }
     yt_res = [
         check_youtube_target(alias, label, env_name, client_id, client_secret)
         for alias, label, env_name in YOUTUBE_TARGETS
     ]
-    gm_res = [
-        check_gmail_target(alias, email, env_name, client_id, client_secret)
-        for alias, email, env_name in GMAIL_TARGETS
-    ]
     return {
         "client_configured": True,
         "youtube": yt_res,
-        "gmail": gm_res,
     }
 
 
 def format_telegram_report(report: dict[str, Any]) -> str:
     if not report.get("client_configured"):
         return (
-            "🔌 <b>Verifica Collegamenti YouTube &amp; Gmail</b>\n\n"
+            "🔌 <b>Verifica Collegamenti YouTube</b>\n\n"
             "❌ <code>YT_CLIENT_ID</code> o <code>YT_CLIENT_SECRET</code> mancanti nei GitHub Actions Secrets.\n"
             "👉 Esegui <code>/refreshtoken sync</code> per allinearli da Vercel."
         )
 
     yt_items = report.get("youtube") or []
-    gm_items = report.get("gmail") or []
-    all_items = list(yt_items) + list(gm_items)
+    all_items = list(yt_items)
     n_ok = sum(1 for x in all_items if x.get("status") == "ok")
     n_warn = sum(1 for x in all_items if x.get("status") == "warn")
     n_err = sum(1 for x in all_items if x.get("status") == "error")
@@ -326,9 +229,6 @@ def format_telegram_report(report: dict[str, Any]) -> str:
 
     lines = [header, "", "🎬 <b>YouTube (2 canali)</b>"]
     lines.extend(_fmt_item(it) for it in yt_items)
-    lines.append("")
-    lines.append("📬 <b>Gmail (4 caselle)</b>")
-    lines.extend(_fmt_item(it) for it in gm_items)
 
     hints: list[str] = []
     if any(x.get("error_code") == "unauthorized_client" for x in all_items):
@@ -337,12 +237,6 @@ def format_telegram_report(report: dict[str, Any]) -> str:
     if bad_yt:
         cmds = " / ".join(f"<code>/refreshtoken {html.escape(a)}</code>" for a in bad_yt)
         hints.append(f"• YouTube da aggiornare: {cmds}")
-    bad_gm = [x["alias"] for x in gm_items if x.get("status") != "ok"]
-    if len(bad_gm) == len(gm_items) and bad_gm:
-        hints.append("• Gmail da aggiornare: <code>/refreshtoken gmail</code>")
-    elif bad_gm:
-        cmds = " / ".join(f"<code>/refreshtoken {html.escape(a)}</code>" for a in bad_gm)
-        hints.append(f"• Gmail da aggiornare: {cmds}")
 
     if hints:
         lines.append("")

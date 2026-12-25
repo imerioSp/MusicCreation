@@ -21,13 +21,11 @@ describe('ricerca globale', () => {
       'releases',
       'social',
       'youtube',
-      'mail',
     ])
     expect(buildSearchHref('music', 'luna')).toBe('/music?q=luna')
     expect(buildSearchHref('releases', 'ep')).toBe('/releases?q=ep')
     expect(buildSearchHref('social', 'tiktok')).toBe('/social?q=tiktok')
     expect(buildSearchHref('youtube', 'short')).toBe('/youtube?q=short')
-    expect(buildSearchHref('mail', 'fattura')).toBe('/mail?q=fattura')
   })
 
   it('taglia gli spazi e non aggiunge una q vuota', () => {

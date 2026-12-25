@@ -302,78 +302,28 @@ def _apply_ok_ko_decision(target_id: str, decision: str, owner: str, repo: str, 
             return f"✅ Idea <code>{html.escape(tid)}</code> approvata, ma avvio workflow fallito."
         return f"🗑️ <b>KO applicato</b>: idea <code>{html.escape(tid)}</code> scartata (<code>rejected</code>)."
 
-    def _try_unsub():
-        it, already, code = _gh_mutate_list_item(
-            owner, repo, "pending_unsubscribes.json", gh_headers,
-            lambda x: str(x.get("id") or "") == tid,
-            "approved" if is_ok else "kept",
-            f"{'Approve' if is_ok else 'Keep'} unsubscribe {tid}",
-        )
-        if it is None:
-            return None
-        if already:
-            return f"ℹ️ Disiscrizione <code>{html.escape(tid)}</code> già gestita."
-        if code not in (200, 201):
-            return f"❌ Errore salvataggio disiscrizione <code>{html.escape(tid)}</code> (HTTP {code})."
-        if is_ok:
-            disp_ok, disp_code = _gh_dispatch(
-                owner, repo, "unsubscribe_service.yml", gh_headers,
-                inputs={"unsub_id": tid},
-            )
-            if disp_ok:
-                return f"✅ <b>OK applicato</b> su disiscrizione <code>{html.escape(tid)}</code> — workflow <code>unsubscribe_service.yml</code> avviato."
-            return f"✅ Disiscrizione <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
-        return f"🗑️ <b>KO applicato</b>: disiscrizione <code>{html.escape(tid)}</code> scartata/mantenuta (<code>kept</code>)."
-
-    def _try_mail():
-        it, already, code = _gh_mutate_list_item(
-            owner, repo, "pending_emails.json", gh_headers,
-            lambda x: str(x.get("id") or "") == tid,
-            "approved" if is_ok else "discarded",
-            f"{'Approve' if is_ok else 'Discard'} mail {tid}",
-        )
-        if it is None:
-            return None
-        if already:
-            return f"ℹ️ Email <code>{html.escape(tid)}</code> già gestita."
-        if code not in (200, 201):
-            return f"❌ Errore salvataggio email <code>{html.escape(tid)}</code> (HTTP {code})."
-        if is_ok:
-            disp_ok, disp_code = _gh_dispatch(
-                owner, repo, "send_curator_email.yml", gh_headers,
-                inputs={"mail_id": tid},
-            )
-            if disp_ok:
-                return f"✅ <b>OK applicato</b> su email <code>{html.escape(tid)}</code> — workflow <code>send_curator_email.yml</code> avviato."
-            return f"✅ Email <code>{html.escape(tid)}</code> approvata, ma dispatch fallito (HTTP {disp_code})."
-        return f"🗑️ <b>KO applicato</b>: email <code>{html.escape(tid)}</code> scartata (<code>discarded</code>)."
-
     handlers = {
         "yt": _try_yt,
         "pl": _try_pl,
         "sch": _try_sch,
         "social": _try_social,
         "idea": _try_idea,
-        "unsub": _try_unsub,
-        "mail": _try_mail,
     }
     low_id = tid.lower()
     if low_id.startswith(("m_", "r_", "f_")):
-        order = ("mail", "yt", "pl", "social", "idea", "unsub")
-    elif low_id.startswith("u_"):
-        order = ("unsub", "mail", "yt", "pl", "social", "idea")
+        order = ("yt", "pl", "social", "idea")
     elif low_id.startswith("sch_"):
-        order = ("sch", "yt", "pl", "social", "idea", "unsub", "mail")
+        order = ("sch", "yt", "pl", "social", "idea")
     elif low_id.startswith("pl_"):
-        order = ("pl", "sch", "yt", "social", "idea", "unsub", "mail")
+        order = ("pl", "sch", "yt", "social", "idea")
     elif low_id.startswith("sa"):
-        order = ("social", "yt", "pl", "idea", "unsub", "mail")
+        order = ("social", "yt", "pl", "idea")
     elif low_id.startswith(("ch_", "b")):
-        order = ("yt", "pl", "social", "idea", "unsub", "mail")
+        order = ("yt", "pl", "social", "idea")
     elif low_id.startswith(("idea_", "cmd_", "manual_")) or (low_id[:1].isdigit() and "_" in low_id):
-        order = ("idea", "yt", "pl", "social", "unsub", "mail")
+        order = ("idea", "yt", "pl", "social")
     else:
-        order = ("yt", "sch", "pl", "social", "idea", "unsub", "mail")
+        order = ("yt", "sch", "pl", "social", "idea")
 
     for k in order:
         out = handlers[k]()
@@ -451,15 +401,6 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
             parts.append(f"    <i>Spunto:</i> {html.escape(summ)}")
         return "\n".join(parts)
 
-    if kind == "unsub":
-        snd = _short_txt(item.get("sender_name") or item.get("sender_email") or "", 38)
-        acc = _short_txt(item.get("account") or "", 28)
-        rsn = _short_txt(item.get("reason") or "", 75)
-        return "\n".join([
-            f"Mittente <b>{html.escape(snd)}</b> su <code>{html.escape(acc)}</code>",
-            f"    <i>Dettaglio:</i> {html.escape(rsn)}",
-        ])
-
     if kind == "social":
         plat = str(item.get("platform") or "").upper()
         art = _short_txt(item.get("artist") or item.get("channel") or "", 24)
@@ -468,15 +409,6 @@ def _summarize_pending_item(kind: str, item: dict) -> str:
         hook = _short_txt(prop.get("hook_preview") or prop.get("new_caption") or "", 65)
         sc = cur.get("seo_score", "?")
         return f"📱 [Auto Buffer] {html.escape(plat)} ({html.escape(art)}) SEO {html.escape(str(sc))}/100 → <b>{html.escape(hook)}</b>"
-
-    if kind == "mail":
-        to_e = _short_txt(item.get("to_email") or item.get("curator_name") or "", 36)
-        pl_n = _short_txt(item.get("playlist_name") or "", 28)
-        subj = _short_txt(item.get("subject") or "", 65)
-        return "\n".join([
-            f"A <b>{html.escape(to_e)}</b> (pl: <i>{html.escape(pl_n)}</i>)",
-            f"    <i>Oggetto:</i> {html.escape(subj)}",
-        ])
 
     return html.escape(_short_txt(str(item), 80))
 
@@ -517,12 +449,10 @@ def handle_extra_command(text, chat_id, ctx):
         return True
 
     if cmd == "/pending":
-        history, yt_audit, emails, unsubs, yt_pl, social_aud, yt_sch = _gh_read_json_many(owner, repo, [("history.json", []), ("yt_audit_proposals.json", []), ("pending_emails.json", []), ("pending_unsubscribes.json", []), ("yt_playlist_proposals.json", []), ("social_audit_proposals.json", []), ("yt_schedule_proposals.json", [])], gh_headers)
+        history, yt_audit, yt_pl, social_aud, yt_sch = _gh_read_json_many(owner, repo, [("history.json", []), ("yt_audit_proposals.json", []), ("yt_playlist_proposals.json", []), ("social_audit_proposals.json", []), ("yt_schedule_proposals.json", [])], gh_headers)
 
         history = history if isinstance(history, list) else []
         yt_audit = yt_audit if isinstance(yt_audit, list) else []
-        emails = emails if isinstance(emails, list) else []
-        unsubs = unsubs if isinstance(unsubs, list) else []
         yt_pl = yt_pl if isinstance(yt_pl, list) else []
         social_aud = social_aud if isinstance(social_aud, list) else []
         yt_sch = yt_sch if isinstance(yt_sch, list) else []
@@ -530,11 +460,9 @@ def handle_extra_command(text, chat_id, ctx):
         n_ideas = sum(1 for h in history if isinstance(h, dict) and h.get("status") == "proposed")
         n_audit = _count_pending(yt_audit)
         n_pl = _count_pending(yt_pl)
-        n_emails = _count_pending(emails)
-        n_unsubs = _count_pending(unsubs)
         n_social = _count_pending(social_aud)
         n_sch = _count_pending(yt_sch)
-        tot = n_ideas + n_audit + n_pl + n_emails + n_unsubs + n_social + n_sch
+        tot = n_ideas + n_audit + n_pl + n_social + n_sch
 
         audit_statuses = Counter(
             str(x.get("status") or "pending") for x in yt_audit if isinstance(x, dict)
@@ -553,8 +481,6 @@ def handle_extra_command(text, chat_id, ctx):
             f"📂 Proposte Playlist YouTube: <b>{n_pl}</b>",
             f"⏰ Proposte Programmazione Privati: <b>{n_sch}</b>",
             f"📱 Proposte Social Audit (IG/TikTok): <b>{n_social}</b>",
-            f"✉️ Email curatori in sospeso: <b>{n_emails}</b>",
-            f"🧹 Disiscrizioni in sospeso: <b>{n_unsubs}</b>",
             "",
             "📊 <b>Dettaglio analitico</b>",
             f"• YT Audit stati: {html.escape(', '.join(f'{k}={v}' for k, v in sorted(audit_statuses.items())) or 'nessuno')}",
@@ -637,22 +563,6 @@ def handle_extra_command(text, chat_id, ctx):
                     shown += 1
                 no_decision.append(f"  - <b>{title}</b> [IDEA] → <code>ok {idea_id}</code> / <code>ko {idea_id}</code>")
 
-        for it in unsubs:
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                uid = html.escape(str(it.get("id") or it.get("sender_email") or "?")[:45])
-                if shown < max_detail:
-                    lines.append(f"• [UNSUB pending] <code>{uid}</code>")
-                    shown += 1
-                no_decision.append(f"  - <code>{uid}</code> [UNSUB] → <code>ok {uid}</code> / <code>ko {uid}</code>")
-
-        for it in emails:
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                eid = html.escape(str(it.get("id") or it.get("subject") or "?")[:45])
-                if shown < max_detail:
-                    lines.append(f"• [MAIL pending] <code>{eid}</code>")
-                    shown += 1
-                no_decision.append(f"  - <code>{eid}</code> [MAIL] → <code>ok {eid}</code> / <code>ko {eid}</code>")
-
         if shown == 0:
             lines.append("• Nessuna voce aperta in dettaglio.")
 
@@ -691,18 +601,6 @@ def handle_extra_command(text, chat_id, ctx):
                 rid = str(h.get("id") or "").strip()
                 if rid:
                     candidates_queue.append(("idea", rid, str(h.get("title") or rid)[:14], h))
-
-        for it in unsubs:
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                rid = str(it.get("id") or "").strip()
-                if rid:
-                    candidates_queue.append(("unsub", rid, it.get("sender_name") or rid, it))
-
-        for it in emails:
-            if isinstance(it, dict) and str(it.get("status") or "pending") == "pending":
-                rid = str(it.get("id") or "").strip()
-                if rid:
-                    candidates_queue.append(("mail", rid, it.get("curator_name") or it.get("to_email") or rid, it))
 
         for knd, raw_id, lbl_src, raw_item in candidates_queue:
             if collected_btns >= max_btn_rows:
@@ -848,7 +746,6 @@ def handle_extra_command(text, chat_id, ctx):
     if cmd == "/prompts":
         files = [
             ("🎵 Musica", "prompts.json"),
-            ("✉️ Gmail", "gmail_prompts.json"),
             ("📺 YT Audit", "yt_audit_prompts.json"),
             ("📱 Social IG/TT", "social_audit_prompts.json"),
         ]
@@ -883,7 +780,7 @@ def handle_extra_command(text, chat_id, ctx):
     # 5) /optimize
     if cmd == "/optimize":
         results = []
-        for label, wf in [("Musica", "optimize_prompts.yml"), ("Gmail", "optimize_gmail_prompts.yml"), ("Tutti i Flussi", "evolve_all_prompts.yml")]:
+        for label, wf in [("Musica", "optimize_prompts.yml"), ("Tutti i Flussi", "evolve_all_prompts.yml")]:
             ok, code = _gh_dispatch(owner, repo, wf, gh_headers)
             if ok:
                 results.append(f"✅ <b>{label}</b> (<code>{wf}</code>): avviato")
@@ -925,8 +822,8 @@ def handle_extra_command(text, chat_id, ctx):
         ok, code = _gh_dispatch(owner, repo, "check_oauth_tokens.yml", gh_headers)
         if ok:
             msg = (
-                "🔌 <b>Verifica collegamenti YouTube &amp; Gmail avviata!</b>\n"
-                "Sto testando i 2 canali YouTube e le 4 caselle Gmail con i Secrets di GitHub Actions "
+                "🔌 <b>Verifica collegamenti YouTube avviata!</b>\n"
+                "Sto testando i 2 canali YouTube con i Secrets di GitHub Actions "
                 "(0 token AI). Riceverai il report tra ~15-20 secondi."
             )
         else:

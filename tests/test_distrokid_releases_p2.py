@@ -103,9 +103,8 @@ class TestDistrokidP2(unittest.TestCase):
         self.assertEqual(entry.get("spotify_url"), "")
         self.assertIn("channel_b::", entry["release_key"])
 
-    def test_e2e_gmail_digest_no_double_buffer_post(self):
+    def test_merge_release_twice_keeps_steps_without_duplicate(self):
         # simulate: first run posts, second run should not repost (idempotent)
-        import gmail_digest as gd
         # build minimal fake emails
         emails = [{
             "account": "account3@example.com",

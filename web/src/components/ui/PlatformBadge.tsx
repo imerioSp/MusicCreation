@@ -6,7 +6,6 @@ const PLATFORM_META: Record<string, { icon: string; color: string }> = {
   tiktok: { icon: '♪', color: 'var(--mc-tiktok)' },
   instagram: { icon: '◎', color: 'var(--mc-instagram)' },
   buffer: { icon: '◇', color: 'var(--mc-buffer)' },
-  mail: { icon: '✉', color: 'var(--mc-mail)' },
   music: { icon: '♫', color: 'var(--mc-music)' },
   spotify: { icon: '♫', color: 'var(--mc-ok)' },
 }

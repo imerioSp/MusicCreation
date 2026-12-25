@@ -8,7 +8,7 @@ import { StatusBadge } from './StatusBadge'
 
 export type ProposalAction = 'approve' | 'ignore' | 'reapprove' | 'retry'
 
-export function ActionPreview({ item, kind, action }: { item: any; kind: ProposalKind; action: 'approve' | 'ignore' }) {
+export function ActionPreview({ item, action }: { item: any; action: 'approve' | 'ignore' }) {
   const text = itemPreview(item)
   return (
     <div className="space-y-3">
@@ -16,12 +16,8 @@ export function ActionPreview({ item, kind, action }: { item: any; kind: Proposa
         <span className="font-medium text-mc-text">{itemTitle(item)}</span>
         <StatusBadge status={item?.status} />
       </div>
-      {kind === 'mail' && <div className="text-xs text-mc-text-3">Destinatario: {String(item?.to_email || item?.from || 'non indicato')}</div>}
       {text && <div className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-mc-border bg-mc-surface-2 p-2 text-xs text-mc-text-2">{text}</div>}
       <PlatformStatusList item={item} />
-      {action === 'approve' && kind === 'mail' && (
-        <p className="text-xs text-mc-text-3">Qui approvi soltanto: l’invio effettivo avviene nel prossimo job.</p>
-      )}
       {action === 'ignore' && <p className="text-xs text-mc-text-3">L’elemento verrà archiviato come ignorato.</p>}
     </div>
   )
@@ -100,10 +96,10 @@ export function ActionBar({ item, kind, onRun, onDone, note }: ActionBarProps) {
             <SafeAction
               key={a.id}
               label={a.label}
-              confirmTitle={a.id === 'approve' ? (kind === 'mail' ? 'Approva risposta' : 'Conferma approvazione') : 'Ignorare l’elemento?'}
+              confirmTitle={a.id === 'approve' ? ('Conferma approvazione') : 'Ignorare l’elemento?'}
               confirmLabel={a.label}
               variant={a.tone === 'primary' ? 'primary' : 'secondary'}
-              preview={<ActionPreview item={item} kind={kind} action={a.id} />}
+              preview={<ActionPreview item={item} action={a.id} />}
               onRun={() => onRun(a.id)}
               onDone={onDone}
             />

@@ -1,8 +1,7 @@
-"""Test unitari per i package tematici ``ai/``, ``gmail/`` e ``youtube/``.
+"""Test unitari per i package tematici ``ai/`` e ``youtube/``.
 
 Verificano che gli helper estratti mantengano il comportamento originale e che
 i root module li riesportino senza ridefinirli (opzione A: package per dominio).
-I sottomoduli come ``gmail.telegram`` sono intenzionali e non vanno accorpati.
 """
 import ast
 import base64
@@ -18,13 +17,10 @@ from tests.support._test_env import install_test_env
 install_test_env()
 
 from ai import retry as ai_retry
-from gmail import parsing as gmail_parsing
-from gmail import telegram as gmail_telegram
 from youtube import audit_scoring
 from youtube import audit_text
 from youtube import text as yt_text
 
-import gmail_digest
 import yt_catalog_audit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -78,166 +74,6 @@ class TestAiRetry(unittest.TestCase):
                 )
         self.assertIn("boom after 2:", str(ctx.exception))
         self.assertIsInstance(ctx.exception.__cause__, ZeroDivisionError)
-
-    def test_gmail_digest_retry_keeps_legacy_error_message(self):
-        with patch.object(ai_retry.time, "sleep"):
-            with self.assertRaises(RuntimeError) as ctx:
-                gmail_digest._call_with_retry(lambda: 1 / 0, retries=2, delays=(0, 0))
-        self.assertIn("Chiamata Gemini fallita dopo 2 tentativi:", str(ctx.exception))
-
-
-class TestGmailParsing(unittest.TestCase):
-    def test_parse_json_text_strips_code_fences(self):
-        self.assertEqual(
-            gmail_parsing.parse_json_text('```json\n{"a": 1}\n```'),
-            {"a": 1},
-        )
-
-    def test_parse_json_text_extracts_array_when_requested(self):
-        self.assertEqual(
-            gmail_parsing.parse_json_text("risposta: [1, 2, 3] fine", expect_array=True),
-            [1, 2, 3],
-        )
-
-    def test_parse_json_text_invalid_raises(self):
-        with self.assertRaises(json.JSONDecodeError):
-            gmail_parsing.parse_json_text("testo senza json")
-
-    def test_build_gmail_url_encodes_account(self):
-        url = gmail_parsing.build_gmail_url("a+b@example.com", "msg1")
-        self.assertIn("a%2Bb%40example.com", url)
-        self.assertTrue(url.endswith("#all/msg1"))
-
-    def test_parse_unsubscribe_headers(self):
-        info = gmail_parsing.parse_unsubscribe_headers({
-            "list-unsubscribe": "<https://example.com/unsub>, <mailto:stop@example.com>",
-            "list-unsubscribe-post": "List-Unsubscribe=One-Click",
-        })
-        self.assertEqual(info["unsubscribe_url"], "https://example.com/unsub")
-        self.assertEqual(info["unsubscribe_mailto"], "mailto:stop@example.com")
-        self.assertTrue(info["one_click"])
-        self.assertIsNone(gmail_parsing.parse_unsubscribe_headers({}))
-
-    def test_extract_body_and_attachments_appends_missing_spotify_links(self):
-        plain = b"Body line   one\nhttps://open.spotify.com/track/abc"
-        html = b'<a href="https://open.spotify.com/track/xyz">x</a>'
-        payload = {
-            "mimeType": "multipart/mixed",
-            "parts": [
-                {"mimeType": "text/plain", "body": {"data": base64.urlsafe_b64encode(plain).decode()}},
-                {"mimeType": "text/html", "body": {"data": base64.urlsafe_b64encode(html).decode()}},
-                {"mimeType": "application/pdf", "filename": "f.pdf", "body": {"attachmentId": "att1"}},
-            ],
-        }
-        body, attachments = gmail_parsing.extract_body_and_attachments(payload)
-        self.assertIn("Body line one", body)
-        self.assertIn("https://open.spotify.com/track/abc", body)
-        self.assertIn("https://open.spotify.com/track/xyz", body)
-        self.assertEqual(
-            attachments,
-            [{"filename": "f.pdf", "attachment_id": "att1", "mime_type": "application/pdf"}],
-        )
-
-    def test_extract_body_rejects_spotify_hostname_substring(self):
-        html = b'<a href="https://evil.example/open.spotify.com/track/xyz">x</a>'
-        payload = {
-            "mimeType": "text/html",
-            "parts": [
-                {"mimeType": "text/html", "body": {"data": base64.urlsafe_b64encode(html).decode()}},
-            ],
-        }
-        body, attachments = gmail_parsing.extract_body_and_attachments(payload)
-        self.assertNotIn("open.spotify.com", body)
-
-    def test_collect_unsubscribe_candidates_groups_and_skips_decided(self):
-        def email(sender, count=1):
-            return {
-                "account": "A@x.com" if count == 1 else "a@x.com",
-                "sender_email": sender,
-                "sender_name": sender.upper(),
-                "subject": "Sample subject",
-                "unsubscribe_info": {"unsubscribe_url": f"u-{sender}", "one_click": False},
-            }
-
-        emails = [email("n1@s.com"), email("n1@s.com", 2), email("n2@s.com"), {
-            "account": "a@x.com", "sender_email": "n3@s.com",
-        }]
-        pending = [{"account": "a@x.com", "sender_email": "n2@s.com", "status": "kept"}]
-        candidates = gmail_parsing.collect_unsubscribe_candidates(emails, pending)
-
-        self.assertEqual(len(candidates), 1)
-        self.assertEqual(candidates[0]["sender_email"], "n1@s.com")
-        self.assertEqual(candidates[0]["count_24h"], 2)
-
-    def test_collect_unsubscribe_candidates_normalizes_decided_key(self):
-        emails = [{
-            "account": " A@X.com ",
-            "sender_email": " n1@s.com ",
-            "unsubscribe_info": {"unsubscribe_url": "u"},
-        }]
-        pending = [{"account": "a@x.com", "sender_email": "n1@s.com", "status": "kept"}]
-        self.assertEqual(gmail_parsing.collect_unsubscribe_candidates(emails, pending), [])
-
-    def test_collect_unsubscribe_candidates_handles_none_fields(self):
-        emails = [
-            {"account": None, "sender_email": "a@s.com", "unsubscribe_info": {"unsubscribe_url": "u"}},
-            {"account": "a@x.com", "sender_email": None, "unsubscribe_info": {"unsubscribe_url": "u"}},
-        ]
-        pending = [{"account": None, "sender_email": None, "status": "kept"}]
-        self.assertEqual(gmail_parsing.collect_unsubscribe_candidates(emails, pending), [])
-
-    def test_find_pdf_for_billing_item_picks_best_match(self):
-        emails = [
-            {
-                "account": "a@x.com",
-                "from": "Vodafone <billing@vodafone.it>",
-                "subject": "Fattura",
-                "attachments": [{"filename": "fattura.pdf", "body": {"attachmentId": "1"}}],
-            },
-            {
-                "account": "a@x.com",
-                "from": "Other <x@y.it>",
-                "subject": "News",
-                "attachments": [{"filename": "news.pdf", "body": {"attachmentId": "2"}}],
-            },
-        ]
-        match = gmail_parsing.find_pdf_for_billing_item(
-            {"account": "A@X.com", "service": "Fattura Vodafone"}, emails
-        )
-        self.assertIsNotNone(match)
-        self.assertEqual(match[1]["filename"], "fattura.pdf")
-
-    def test_find_pdf_for_billing_item_handles_none_fields(self):
-        emails = [{
-            "account": None,
-            "from": "Vodafone <billing@vodafone.it>",
-            "subject": "Fattura",
-            "attachments": [{"filename": None, "mime_type": "application/pdf"}],
-        }]
-        match = gmail_parsing.find_pdf_for_billing_item(
-            {"account": "", "service": "Fattura Vodafone"}, emails
-        )
-        self.assertIsNotNone(match)
-
-
-class TestGmailTelegram(unittest.TestCase):
-    def test_sanitize_telegram_html_normalizes_tags(self):
-        self.assertEqual(
-            gmail_telegram.sanitize_telegram_html("<p>Ciao<br/>mondo</p><div>x</div>"),
-            "Ciao\nmondo\n\nx",
-        )
-
-    def test_split_telegram_chunks_short_text(self):
-        self.assertEqual(gmail_telegram.split_telegram_chunks("abc", max_len=10), ["abc"])
-
-    def test_split_telegram_chunks_respects_newlines(self):
-        chunks = gmail_telegram.split_telegram_chunks("aaaa\nbbbb\ncccc\n", max_len=5)
-        self.assertEqual(chunks, ["aaaa\n", "bbbb\n", "cccc\n"])
-
-    def test_split_telegram_chunks_splits_very_long_line(self):
-        chunks = gmail_telegram.split_telegram_chunks("x" * 25, max_len=10)
-        self.assertEqual([len(c) for c in chunks], [10, 10, 5])
-
 
 class TestYoutubeText(unittest.TestCase):
     def test_resolve_lang_code_uses_whole_words(self):
@@ -428,7 +264,6 @@ class TestDomainPackageStructure(unittest.TestCase):
     def test_domain_packages_exist(self):
         for path in (
             "ai/__init__.py", "ai/retry.py",
-            "gmail/__init__.py", "gmail/parsing.py", "gmail/telegram.py",
             "youtube/__init__.py", "youtube/audit_scoring.py",
             "youtube/audit_text.py", "youtube/text.py",
         ):
@@ -441,12 +276,6 @@ class TestDomainPackageStructure(unittest.TestCase):
                 "_resolve_lang_code", "_format_yt_tags_500", "_strip_angle_brackets",
                 "_build_end_cta_block", "_extract_lyrics_text", "_format_mm_ss",
                 "strip_parenthetical_cues",
-            },
-            "gmail_digest.py": {
-                "parse_json_text", "build_gmail_url", "sanitize_telegram_html",
-                "parse_unsubscribe_headers", "extract_body_and_attachments",
-                "split_telegram_chunks", "collect_unsubscribe_candidates",
-                "_find_pdf_for_billing_item",
             },
             "yt_catalog_apply.py": {
                 "_format_mm_ss", "strip_parenthetical_cues",
@@ -467,8 +296,6 @@ class TestDomainPackageStructure(unittest.TestCase):
 
     def test_root_modules_reexport_extracted_helpers(self):
         for module, names in (
-            (gmail_digest, ("parse_json_text", "build_gmail_url", "sanitize_telegram_html",
-                            "split_telegram_chunks", "extract_body_and_attachments")),
             (yt_catalog_audit, ("seo_health_score", "opportunity_score", "sanitize_rules",
                                 "strip_parenthetical_cues", "parse_iso_duration_seconds")),
         ):

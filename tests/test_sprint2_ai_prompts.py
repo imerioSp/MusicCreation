@@ -76,13 +76,6 @@ class TestSprint2AIPromptsAndSafety(unittest.TestCase):
         self.assertEqual(len(parsed), 1)
         self.assertEqual(parsed[0]["title"], "Idea Vera")
 
-    def test_gmail_digest_source_has_no_double_rule_injection(self):
-        src = Path("gmail_digest.py").read_text(encoding="utf-8")
-        self.assertNotIn("{digest_rules}{unsub_rules}", src)
-        self.assertNotIn("{curator_rules}", src)
-        self.assertIn('"gmail_digest.curators"', src)
-        self.assertIn('wrap_untrusted_text(', src)
-
 
 if __name__ == "__main__":
     unittest.main()

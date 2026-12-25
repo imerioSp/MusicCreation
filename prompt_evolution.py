@@ -243,39 +243,6 @@ def _build_compact_signals(domain: str) -> dict:
                 elif p.get("status") == "rejected" and len(signals["rejected_reasons"]) < 5:
                     signals["rejected_reasons"].append(f"{nt} — {((p.get('proposed') or {}).get('rationale') or '')[:60]}")
 
-    if domain == "gmail":
-        cur_hist = load_json(state_path("curators_history.json"), [])
-        if isinstance(cur_hist, list):
-            for c in reversed(cur_hist):
-                if not isinstance(c, dict):
-                    continue
-                out = c.get("reply_outcome")
-                lbl = f"{c.get('artist', '')}:{c.get('playlist_name') or c.get('to_email', '')}"[:55]
-                if out in ("positive_added", "needs_assets") and len(signals["wins"]) < 5:
-                    signals["wins"].append(f"crm_{out}:{lbl}")
-                elif out in ("rejected", "paid_pitch_scam") and len(signals["losses"]) < 5:
-                    signals["losses"].append(f"crm_{out}:{lbl}")
-        mails = load_json(state_path("pending_emails.json"), [])
-        if isinstance(mails, list):
-            for m in reversed(mails):
-                if not isinstance(m, dict):
-                    continue
-                subj = str(m.get("subject") or "")[:55]
-                if m.get("status") in ("approved", "sent") and len(signals["approved_titles"]) < 5:
-                    signals["approved_titles"].append(subj)
-                elif m.get("status") in ("rejected", "discarded") and len(signals["rejected_reasons"]) < 5:
-                    signals["rejected_reasons"].append(subj)
-        unsubs = load_json(state_path("pending_unsubscribes.json"), [])
-        if isinstance(unsubs, list):
-            for u in reversed(unsubs):
-                if not isinstance(u, dict):
-                    continue
-                snd = str(u.get("sender_name") or u.get("sender_email") or "")[:35]
-                if u.get("status") in ("unsubscribed", "manual_link_sent") and len(signals["approved_titles"]) < 6:
-                    signals["approved_titles"].append(f"unsub:{snd}")
-                elif u.get("status") == "kept" and len(signals["rejected_reasons"]) < 6:
-                    signals["rejected_reasons"].append(f"keep:{snd}")
-
     signals["approved_titles"] = signals["approved_titles"][-5:]
     signals["rejected_reasons"] = signals["rejected_reasons"][-5:]
     return signals
@@ -477,7 +444,6 @@ def evolve_all_domains(force: bool = False) -> List[str]:
         ("music", state_path("prompts.json"), 2, 5.0),
         ("social", state_path("social_audit_prompts.json"), 2, 5.0),
         ("yt_audit", state_path("yt_audit_prompts.json"), 2, 5.0),
-        ("gmail", state_path("gmail_prompts.json"), 2, 5.0),
     ]
     results = [
         evolve_prompt_file(dom, path, min_sig, force=force, cooldown_days=cd)

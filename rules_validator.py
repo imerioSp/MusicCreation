@@ -24,12 +24,6 @@ REQUIRED_PROMPT_IDS = (
     "main.songwriting",
     "main.cover_art",
     "generate_ideas.daily_trends",
-    "gmail_digest.triage",
-    "gmail_digest.pdf_billing",
-    "gmail_digest.billing_compare",
-    "gmail_digest.curators",
-    "curator_crm.reply_analysis",
-    "curator_crm.followup",
     "comments_monitor.smm_reply",
     "social_audit.analyze",
     "yt_catalog_audit.optimize",
@@ -44,7 +38,6 @@ MIGRATED_USER_PROMPT_MODULES = (
     "main.py",
     "generate_ideas.py",
     "translate_song_autonomous.py",
-    "gmail_digest.py",
     "comments_monitor.py",
 )
 
@@ -125,13 +118,6 @@ def validate_repository(repo_root: str | Path = ".") -> list[str]:
             w_txt = wf.read_text(encoding="utf-8")
             if "actions/checkout@v4" in w_txt:
                 violations.append(f"Workflow {wf.name} usa ancora actions/checkout@v4 (aggiornare a @v5).")
-
-    # 5) Verifica anti-regressione doppio record_response in gmail_digest.py
-    gd_file = root / "gmail_digest.py"
-    if gd_file.is_file():
-        gd_txt = gd_file.read_text(encoding="utf-8")
-        if re.search(r"_USAGE\.record_response\([^\n]+\)\s*\n\s*_USAGE\.record_response\(", gd_txt):
-            violations.append("gmail_digest.py contiene doppio _USAGE.record_response consecutivo.")
 
     # 6) Verifica anti-regressione locals().get("due_utc") in buffer_spotify_relaunch.py
     bsr_file = root / "buffer_spotify_relaunch.py"

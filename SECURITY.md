@@ -25,11 +25,12 @@ che rimuoverlo dal testo.
 
 ## Versioni supportate
 
-Il progetto è supportato sul ramo `main` aggiornato. Non ci sono rilasci
-versionati: le correzioni di sicurezza vengono applicate direttamente a `main`.
+Il progetto è rilasciato sotto licenza [GNU AGPL-3.0](LICENSE). Le correzioni di
+sicurezza vengono applicate al ramo `main` e, a partire da `v1.0.0`, ai rilasci
+versionati. Usa l'ultima release pubblicata oppure `main` aggiornato.
 
-## Dati personali nella storia
+## Storia del repository
 
-Alcuni dati personali possono essere presenti nei commit passati. La loro
-rimozione richiede un rewrite della storia (`git filter-repo`), operazione
-distruttiva eseguita solo con l'ok esplicito del proprietario del repository.
+La cronologia pubblica del repository è stata controllata e non contiene dati
+personali né segreti. Il gate `scripts/pii_gate.py` controlla ogni modifica e
+rifiuta email reali e i termini riservati prima che entrino nella storia.

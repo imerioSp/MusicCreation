@@ -5,7 +5,6 @@ import {
   mergeProposalPage,
   mergeProposals,
   normalizeProposal,
-  normalizeProposals,
   proposalBucketCounts,
   sortProposals,
   statusBucket,
@@ -48,10 +47,6 @@ describe('proposte: normalizzazione e filtri', () => {
     channel: 'channel_b',
     created_at: '2026-12-09T10:00:00Z',
   }, { typeLabel: 'Audit', ytType: 'audit' })
-  const mail = normalizeProposals('mail', {
-    mails: [{ id: 'm1', subject: 'Mail curatore', status: 'approved', to_email: 'a@b.c' }],
-    unsubs: [{ id: 'u1', sender_name: 'Wizz Air', status: 'pending' }],
-  })
 
   it('normalizza id, tipo, piattaforma e canale', () => {
     expect(social.key).toBe('social::s1')
@@ -59,10 +54,6 @@ describe('proposte: normalizzazione e filtri', () => {
     expect(social.channel).toBe('channel_a')
     expect(youtube.archived).toBe(true)
     expect(youtube.ytType).toBe('audit')
-    expect(mail).toHaveLength(2)
-    expect(mail[0].kind).toBe('mail')
-    expect(mail[1].kind).toBe('unsub')
-    expect(mail[1].title).toContain('Wizz Air')
   })
 
   it('nasconde l’archivio di default e lo mostra solo su richiesta', () => {

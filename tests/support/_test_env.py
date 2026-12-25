@@ -20,10 +20,6 @@ _DEFAULT_TEST_ENV = {
     "TELEGRAM_CHAT_ID": "999999",
     # I test chiamano /api/webhook senza secret: opt-out esplicito, solo test.
     "ALLOW_INSECURE_WEBHOOK": "1",
-    "GMAIL_CLIENT_ID": "test-cid",
-    "GMAIL_CLIENT_SECRET": "test-csec",
-    "MAIL_ID": "m_test_1",
-    "UNSUB_ID": "u_test_1",
     "GITHUB_TOKEN": "ghp_test",
     "ALLOWED_USER_ID": "42",
     "YT_CLIENT_ID": "cid",

@@ -11,7 +11,6 @@ from unittest.mock import MagicMock, patch
 import channels
 import log_redaction
 import opencode_reviewer as ocr
-import unsubscribe_service as us
 from api import internal_api, webhook_constants, webhook_utils
 from api import webhook as wh
 from scripts import pii_gate, state_repo
@@ -44,15 +43,15 @@ class TestChannelProfiles(unittest.TestCase):
 class TestPrivateState(unittest.TestCase):
     def test_private_files_have_no_repo_without_state_repo(self):
         with patch.dict(os.environ, {"STATE_REPO": ""}):
-            self.assertEqual(webhook_constants.state_repo_for("pending_emails.json"), ("", ""))
-            url = webhook_constants.contents_url("pending_emails.json")
+            self.assertEqual(webhook_constants.state_repo_for("subscriptions.json"), ("", ""))
+            url = webhook_constants.contents_url("subscriptions.json")
             http_get = MagicMock()
             self.assertEqual(webhook_utils.gh_get_json_content(url, http_get, dict), [])
             http_get.assert_not_called()
 
     def test_all_state_goes_to_state_repo_when_configured(self):
         with patch.dict(os.environ, {"STATE_REPO": "owner/state"}):
-            for name in ("history.json", "pending_emails.json"):
+            for name in ("history.json", "subscriptions.json"):
                 self.assertIn("/repos/owner/state/", webhook_constants.contents_url(name, "owner", "code"))
 
     def test_missing_state_file_is_empty_not_fatal(self):
@@ -80,7 +79,7 @@ class TestPrivateState(unittest.TestCase):
             calls.append((method, url, payload))
             if url.endswith("/repos/owner/state"):
                 return 200, {"private": True}
-            if url.endswith("pending_emails.json"):
+            if url.endswith("subscriptions.json"):
                 return 404, {}
             if method == "GET":
                 return 200, {"content": remote, "sha": "s1"}
@@ -91,8 +90,8 @@ class TestPrivateState(unittest.TestCase):
             manifest = os.path.join(tmp, "manifest.json")
             with patch.dict(os.environ, env), patch.object(state_repo, "MANIFEST", manifest), \
                     patch.object(state_repo, "_request", side_effect=fake):
-                state_repo.main(["pull", "history.json", "pending_emails.json"])
-                self.assertFalse(Path(tmp, "pending_emails.json").exists())
+                state_repo.main(["pull", "history.json", "subscriptions.json"])
+                self.assertFalse(Path(tmp, "subscriptions.json").exists())
                 Path(tmp, "history.json").write_text('[{"id": "x"}]', encoding="utf-8")
                 state_repo.main(["push", "history.json"])
         puts = [c for c in calls if c[0] == "PUT"]
@@ -105,18 +104,6 @@ class TestRedactionAndSsrf(unittest.TestCase):
         text = log_redaction.redact("a.b@mail.example.com https://x.example.com/u?t=secret")
         self.assertNotIn("a.b@", text)
         self.assertNotIn("secret", text)
-
-    def test_ssrf_rejects_non_https_and_private_addresses(self):
-        self.assertFalse(us.is_public_https_url("http://example.com/u"))
-        for address in ("127.0.0.1", "10.0.0.5", "169.254.169.254", "::1"):
-            info = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, 443))]
-            with patch.object(us.socket, "getaddrinfo", return_value=info):
-                self.assertFalse(us.is_public_https_url("https://host.example.com/u"), address)
-
-    def test_ssrf_accepts_public_address(self):
-        info = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))]
-        with patch.object(us.socket, "getaddrinfo", return_value=info):
-            self.assertTrue(us.is_public_https_url("https://host.example.com/u"))
 
 
 class TestFailClosedIdempotency(unittest.TestCase):

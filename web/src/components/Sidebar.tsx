@@ -7,7 +7,7 @@ import { Drawer } from './ui/Drawer'
 
 /**
  * Voci comuni a sidebar desktop e menu mobile. Ogni pagina ha la sua voce:
- * Mail, Social e YouTube non sono più raggiungibili solo dalla dashboard.
+ * Social e YouTube non sono più raggiungibili solo dalla dashboard.
  */
 export const NAV_ITEMS = [
   ['Dashboard', '/dashboard', '▦'],
@@ -16,7 +16,6 @@ export const NAV_ITEMS = [
   ['Musica', '/music', '♫'],
   ['Release', '/releases', '↑'],
   ['Video', '/videos', '▶'],
-  ['Mail', '/mail', '✉'],
   ['Social', '/social', '⤴'],
   ['YouTube', '/youtube', '▷'],
   ['Token/Costi', '/tokens', '€'],

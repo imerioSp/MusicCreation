@@ -31,10 +31,7 @@ if not (OWNER and REPO):
 
 # File con dati di terzi o finanziari: esistono solo in STATE_REPO (privato).
 PRIVATE_STATE_FILES = frozenset({
-    "curators_history.json",
     "pending_comment_replies.json",
-    "pending_emails.json",
-    "pending_unsubscribes.json",
     "subscriptions.json",
 })
 
@@ -76,14 +73,7 @@ IDEAS_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workf
 WEEKLY_PULSE_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/weekly_pulse.yml/dispatches"
 YT_HISTORY_URL = contents_url("yt_audit_history.json")
 YT_PROMPTS_URL = contents_url("yt_audit_prompts.json")
-PENDING_MAILS_URL = contents_url("pending_emails.json")
 PENDING_REPLIES_URL = contents_url("pending_comment_replies.json")
 SEND_REPLY_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_comment_reply.yml/dispatches"
-SEND_MAIL_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/send_curator_email.yml/dispatches"
-PENDING_UNSUBS_URL = contents_url("pending_unsubscribes.json")
-UNSUB_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/unsubscribe_service.yml/dispatches"
 SUBSCRIPTIONS_URL = contents_url("subscriptions.json")
-CURATORS_HISTORY_URL = contents_url("curators_history.json")
-DIGEST_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/gmail_digest_cron.yml/dispatches"
-MARK_READ_DISPATCH_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/workflows/mark_gmail_read.yml/dispatches"
 WORKFLOW_RUNS_URL = f"https://api.github.com/repos/{OWNER}/{REPO}/actions/runs?per_page=8"

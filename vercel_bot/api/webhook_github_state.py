@@ -9,7 +9,7 @@ import requests
 from api.webhook_constants import (
     HISTORY_URL, DISPATCH_URL, TRANSLATE_DISPATCH_URL, SMART_RELEASE_DISPATCH_URL,
     GROK_TRANSLATION_WEBHOOK_URL, GROK_WEBHOOK_KEY,
-    PENDING_MAILS_URL, PENDING_UNSUBS_URL, SUBSCRIPTIONS_URL,
+    SUBSCRIPTIONS_URL,
 )
 from api.webhook_utils import (
     gh_get_json_content as _gh_get_json_content_impl,
@@ -134,32 +134,6 @@ def _mutate_github_json_with_retry(url, mutator_fn, commit_msg, retries=3):
         clear_read_cache=_wh().clear_read_cache,
         retries=retries,
     )
-
-
-def update_pending_mail(mail_id, new_status):
-    def _mut(items):
-        for item in items:
-            if item.get("id") == mail_id:
-                if item.get("status") in ("approved", "sent", "discarded"):
-                    return (item, True), False
-                item["status"] = new_status
-                return (item, False), True
-        return (None, False), False
-
-    return _wh()._mutate_github_json_with_retry(PENDING_MAILS_URL, _mut, f"Mark mail {mail_id} as {new_status}")
-
-
-def update_pending_unsub(unsub_id, new_status):
-    def _mut(items):
-        for item in items:
-            if item.get("id") == unsub_id:
-                if item.get("status") in ("approved", "unsubscribed", "manual_link_sent", "kept"):
-                    return (item, True), False
-                item["status"] = new_status
-                return (item, False), True
-        return (None, False), False
-
-    return _wh()._mutate_github_json_with_retry(PENDING_UNSUBS_URL, _mut, f"Mark unsubscribe {unsub_id} as {new_status}")
 
 
 def update_subscription_status(sub_id, new_status):

@@ -239,8 +239,6 @@ def handle_callback(call):
             return
         direct_map = {
             "/spese": _wh().handle_spese_command,
-            "/digest": _wh().handle_digest_command,
-            "/curators": _wh().handle_curators_command,
             "/status": _wh().handle_status_command,
             "/ideas": _wh().handle_ideas_command,
             "/ytaudit": _wh().handle_ytaudit_command,
@@ -253,27 +251,6 @@ def handle_callback(call):
             _wh().record_command_usage(target_cmd, OWNER, REPO, _wh()._gh_headers(), tg_post_fn=_wh().tg_post)
         else:
             _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"ℹ️ Usa il comando <code>{html.escape(target_cmd)}</code> in chat.", "parse_mode": "HTML"})
-        return
-
-    if action == "gm_read":
-        if ":" not in idea_id:
-            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Dati mail non validi."})
-            return
-        acc_alias, msg_id = idea_id.split(":", 1)
-        try:
-            r = _wh()._http_post(
-                _wh().MARK_READ_DISPATCH_URL,
-                headers=_wh()._gh_headers(),
-                json={"ref": "main", "inputs": {"account_alias": acc_alias, "message_id": msg_id}},
-                timeout=10,
-            )
-            if r.status_code == 204:
-                _wh()._remove_clicked_button_row(chat_id, message_id, raw_data, orig_msg=call.get("message"))
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "✅ Segnata come letta su Gmail!"})
-            else:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore dispatch (HTTP {r.status_code})."})
-        except Exception as e:
-            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
 
     if action in ("ytpl_apply", "ytpl_ignore"):
@@ -421,41 +398,6 @@ def handle_callback(call):
             _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
 
-    if action in ("unsub_yes", "unsub_no"):
-        new_status = "approved" if action == "unsub_yes" else "kept"
-        try:
-            u_item, already = _wh().update_pending_unsub(idea_id, new_status)
-            if not u_item:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Servizio non trovato."})
-                return
-            if already:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Scelta già registrata!"})
-                _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                return
-            if action == "unsub_yes":
-                r = _wh()._http_post(_wh().UNSUB_DISPATCH_URL, headers=_wh()._gh_headers(), json={"ref": "main", "inputs": {"unsub_id": idea_id}}, timeout=10)
-                if r.status_code == 204:
-                    _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Disiscrizione avviata!"})
-                    _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                    _wh().tg_post("sendMessage", {
-                        "chat_id": chat_id,
-                        "text": f"🚫 <b>Disiscrizione in corso da:</b> {html.escape(u_item.get('sender_name', ''))}",
-                        "parse_mode": "HTML",
-                    })
-                else:
-                    _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio disiscrizione."})
-            else:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Servizio mantenuto."})
-                _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                _wh().tg_post("sendMessage", {
-                    "chat_id": chat_id,
-                    "text": f"✅ <b>Mantenuto attivo:</b> {html.escape(u_item.get('sender_name', ''))} (non te lo riproporrò).",
-                    "parse_mode": "HTML",
-                })
-        except Exception as e:
-            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
-        return
-
     if action in ("reply_send", "reply_trash"):
         new_status = "approved" if action == "reply_send" else "discarded"
         try:
@@ -494,41 +436,6 @@ def handle_callback(call):
             else:
                 _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Risposta ignorata."})
                 _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-        except Exception as e:
-            _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
-        return
-
-    if action in ("mail_send", "mail_trash"):
-        new_status = "approved" if action == "mail_send" else "discarded"
-        try:
-            mail_item, already = _wh().update_pending_mail(idea_id, new_status)
-            if not mail_item:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Email non trovata."})
-                return
-            if already:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Azione già eseguita!"})
-                _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                return
-            if action == "mail_send":
-                r = _wh()._http_post(_wh().SEND_MAIL_DISPATCH_URL, headers=_wh()._gh_headers(), json={"ref": "main", "inputs": {"mail_id": idea_id}}, timeout=10)
-                if r.status_code == 204:
-                    _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Invio avviato!"})
-                    _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                    _wh().tg_post("sendMessage", {
-                        "chat_id": chat_id,
-                        "text": f"📤 <b>Invio in corso</b> da <code>{html.escape(mail_item['sender_account'])}</code> a <code>{html.escape(mail_item['to_email'])}</code>...",
-                        "parse_mode": "HTML",
-                    })
-                else:
-                    _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Errore avvio invio."})
-            else:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": "Email cestinata."})
-                _wh().tg_post("editMessageReplyMarkup", {"chat_id": chat_id, "message_id": message_id, "reply_markup": {"inline_keyboard": []}})
-                _wh().tg_post("sendMessage", {
-                    "chat_id": chat_id,
-                    "text": f"🗑️ <b>Cestinata proposta per:</b> {html.escape(mail_item['curator_name'])}",
-                    "parse_mode": "HTML",
-                })
         except Exception as e:
             _wh().tg_post("answerCallbackQuery", {"callback_query_id": call_id, "text": f"Errore: {str(e)[:150]}"})
         return
@@ -738,24 +645,6 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
             else:
                 status_txt = "🗑️ KO: idea scartata (rejected)." if not is_ok else "ℹ️ Già elaborata."
 
-        elif kind == "unsub":
-            new_st = "approved" if is_ok else "kept"
-            u_obj, already = _wh().update_pending_unsub(item_id, new_st)
-            if not u_obj:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Disiscrizione non trovata"})
-                _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Disiscrizione <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
-                return True
-            if is_ok and not already:
-                r = _wh()._http_post(
-                    _wh().UNSUB_DISPATCH_URL,
-                    headers=_wh()._gh_headers(),
-                    json={"ref": "main", "inputs": {"unsub_id": item_id}},
-                    timeout=10,
-                )
-                status_txt = "✅ OK: disiscrizione avviata." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
-            else:
-                status_txt = "🗑️ KO: disiscrizione scartata (servizio mantenuto)." if not is_ok else "ℹ️ Già gestita."
-
         elif kind == "sch":
             new_st = "approved" if is_ok else "ignored"
             def _mut_sch(items):
@@ -838,26 +727,6 @@ def _handle_pending_quick_callback(action: str, data_payload: str, chat_id: int,
                 status_txt = "✅ OK: proposta Social Audit approvata e in applicazione." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
             else:
                 status_txt = "🗑️ KO: proposta Social Audit scartata (rejected)."
-
-        elif kind == "mail":
-            new_st = "approved" if is_ok else "discarded"
-            m_obj, already = _wh().update_pending_mail(item_id, new_st)
-            if not m_obj:
-                _wh().tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Email non trovata"})
-                _wh().tg_post("sendMessage", {"chat_id": chat_id, "text": f"❓ Email <code>{html.escape(item_id)}</code> non trovata.", "parse_mode": "HTML"})
-                return True
-            if already:
-                status_txt = "ℹ️ Email già gestita in precedenza."
-            elif is_ok:
-                r = _wh()._http_post(
-                    _wh().SEND_MAIL_DISPATCH_URL,
-                    headers=_wh()._gh_headers(),
-                    json={"ref": "main", "inputs": {"mail_id": item_id}},
-                    timeout=10,
-                )
-                status_txt = "✅ OK: invio email curatore avviato." if r.status_code == 204 else f"✅ OK salvato (dispatch HTTP {r.status_code})."
-            else:
-                status_txt = "🗑️ KO: email cancellata/scartata (discarded)."
 
         else:
             _wh().tg_post("answerCallbackQuery", {"callback_query_id": cb_id, "text": "Tipo non supportato"})

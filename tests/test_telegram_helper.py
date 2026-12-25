@@ -14,7 +14,6 @@ install_test_env()
 import core_utils as cu
 import drive_social_apply
 import drive_social_audit
-import mark_gmail_read
 import optimize_prompts
 import scheduled_posts_apply
 import send_comment_reply
@@ -79,7 +78,6 @@ class TestModulesUseSharedTelegramHelper(unittest.TestCase):
             send_comment_reply,
             drive_social_apply,
             drive_social_audit,
-            mark_gmail_read,
             optimize_prompts,
             weekly_pulse,
         ):
@@ -96,11 +94,6 @@ class TestModulesUseSharedTelegramHelper(unittest.TestCase):
         with patch.object(drive_social_audit, "send_telegram_resilient", return_value=True) as mock_send:
             drive_social_audit._send_telegram("ciao", reply_markup=markup)
         mock_send.assert_called_once_with("ciao", reply_markup=markup, log_prefix="DriveSocialAudit")
-
-    def test_mark_gmail_read_delegates_to_shared_helper(self):
-        with patch.object(mark_gmail_read, "send_telegram_resilient", return_value=True) as mock_send:
-            mark_gmail_read.notify_telegram("ciao")
-        mock_send.assert_called_once_with("ciao", log_prefix="MarkGmailRead")
 
     def test_optimize_prompts_delegates_and_escapes_summary(self):
         with patch.object(optimize_prompts, "send_telegram_resilient", return_value=True) as mock_send:

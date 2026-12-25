@@ -13,10 +13,7 @@ import ai_config
 import notify_buffer as nb
 from api.webhook_utils import _decode_github_contents_payload
 from scripts.merge_state_json import (
-    merge_curator_blacklist,
-    merge_curators_history,
     merge_history,
-    merge_pending_unsubscribes,
     merge_yt_audit_proposals,
 )
 
@@ -50,26 +47,6 @@ class TestSprint1Stability(unittest.TestCase):
         by_id = {x["id"]: x for x in merged}
         self.assertEqual(by_id["p1"]["status"], "applied_all")
         self.assertEqual(by_id["p2"]["status"], "ignored")
-
-    def test_merge_curators_and_unsubscribes(self):
-        c_out = merge_curators_history(
-            [{"to_email": "A@test.com", "id": "c1", "reply_outcome": ""}],
-            [{"to_email": "a@test.com", "id": "c1", "reply_outcome": "positive_added"}],
-        )
-        self.assertEqual(len(c_out), 1)
-        self.assertEqual(c_out[0]["reply_outcome"], "positive_added")
-
-        bl_out = merge_curator_blacklist(
-            [{"email": "scam@test.com", "reason": "r1"}],
-            [{"email": "SCAM@test.com", "reason": "r2"}],
-        )
-        self.assertEqual(len(bl_out), 1)
-
-        u_out = merge_pending_unsubscribes(
-            [{"id": "u1", "status": "pending"}],
-            [{"id": "u1", "status": "unsubscribed"}],
-        )
-        self.assertEqual(u_out[0]["status"], "unsubscribed")
 
     def test_use_buffer_token_is_thread_safe_and_resets_on_exception(self):
         barrier = threading.Barrier(2)

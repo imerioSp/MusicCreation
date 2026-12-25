@@ -7,7 +7,6 @@ import time
 import unicodedata
 import urllib.parse
 
-import gmail_accounts
 
 STORE_PATTERNS = {
     "spotify": ("open.spotify.com", "spotify"),
@@ -273,7 +272,7 @@ def aggregate_distrokid_releases(all_emails: list[dict], used_promo_card_ids: se
                 "release_key": rel_key,
                 "title_key": title_key,
                 "source_account": e.get("account", ""),
-                "sender_account": gmail_accounts.resolve_account("account4" if is_channel_b else "account3"),
+                "sender_account": "account4" if is_channel_b else "account3",
                 "artist": artist,
                 "genre": "Phonk / Brazilian Funk / Drift Phonk" if is_channel_b else "Dance / EDM / Eurodance / Hard Techno / Glitchcore",
                 "title": title,

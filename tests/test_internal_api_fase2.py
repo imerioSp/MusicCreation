@@ -121,11 +121,6 @@ class TestLegacyListDefaults(unittest.TestCase):
         self.assertEqual(release["release_platforms"]["instagram"]["state"], "error")
         self.assertEqual(release["release_updated_at"], "2026-12-16T10:00:00Z")
 
-    def test_curators_default_returns_all(self):
-        with patch.object(internal_api, "_load_json", return_value=self.many):
-            data = self.client.get("/api/internal/curators", headers=AUTH).get_json()["data"]
-        self.assertEqual(len(data["items"]), 60)
-
     def test_explicit_limit_still_paginates(self):
         with patch.object(internal_api, "_load_json", return_value=self.many):
             data = self.client.get("/api/internal/social/proposals?limit=10", headers=AUTH).get_json()["data"]

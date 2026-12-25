@@ -1,24 +1,23 @@
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
-import { FlatCompat } from '@eslint/eslintrc'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
+import nextTypescript from 'eslint-config-next/typescript'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-const compat = new FlatCompat({ baseDirectory: __dirname })
-
-const config = [
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
-  {
-    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts', 'coverage/**', 'prisma/generated/**'],
-  },
+const config = defineConfig([
+  ...nextCoreWebVitals,
+  ...nextTypescript,
+  globalIgnores(['.next/**', 'node_modules/**', 'next-env.d.ts', 'coverage/**', 'prisma/generated/**']),
   {
     rules: {
       // Il codice web usa `any` nei payload delle API interne: resta un warning del compilatore,
       // non un errore che blocca la lint in CI.
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/ban-ts-comment': 'off',
+      // eslint-config-next 16 attiva le regole del React Compiler: il caricamento
+      // dati negli effect e l'aggiornamento dei ref restano il pattern esistente.
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/refs': 'off',
     },
   },
-]
+])
 
 export default config

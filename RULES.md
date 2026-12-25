@@ -11,7 +11,7 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
 ## 1. AI Routing, Modelli Validi e Cost Governance
 1. **Cascata Codice (`code_review`, `code_gen`, `pr_conflict`, `bugfix`):**
    `OpenCode Free` → `OpenCode Economici` (`gpt-6-luna`, `claude-haiku-5.5`, `glm-5.3-flash`, `qwen3.8-flash`, `deepseek-v4.1-flash`, `minimax-m3`) → `OpenRouter Free` → `Gemini`.
-2. **Cascata Logiche & Ricerche (`text`, `song_lyrics`, `ideas`, `gmail`, `crm`, `audit`):**
+2. **Cascata Logiche & Ricerche (`text`, `song_lyrics`, `ideas`, `audit`):**
    `OpenRouter Free` (precedenza) → `OpenCode Free` → `OpenCode Economici` → `Gemini`.
 3. **Solo modelli validi:** vietato usare modelli deprecati/404 (`gemini-2.5-flash`, `gemini-2.5-flash-lite`). Usare sempre `ai_config.TEXT_MODEL` (`gemini-3.8-flash`) e `ai_config.LITE_MODEL` (`gemini-3.5-flash-lite`) con fallback `gemini-4-hydrogen`.
 4. **Client Gemini su `v1beta` e divieto fallback media→testo:** i modelli audio/immagine (`lyria-*`, `*-image*`, `imagen-*`, `veo-*`) usano `v1beta` e **non devono mai** ripiegare su modelli testuali.
@@ -36,7 +36,7 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
 2. **HTML sicuro su Telegram:** escapare sempre dati esterni con `html.escape(...)`.
 3. **Link verificati:** vietato inventare URL o email non presenti nei risultati reali.
 
-## 5. Pubblicazione YouTube, Buffer e Gmail
+## 5. Pubblicazione YouTube e Buffer
 1. **Gap minimo 24h su YouTube:** leggere `booked_datetimes` (fallback `scheduled_datetimes`) tramite `smart_scheduler.analyze_youtube_channel_schedule()`.
 2. **Idempotenza:** aggiornare `service_results` / `history.json` subito dopo ogni pubblicazione riuscita.
 
@@ -45,7 +45,7 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
 2. **Pulizia deterministica:** chiudere e rimuovere file temporanei in blocchi `try ... finally`.
 
 ## 7. Test Automatici a 0 Token AI
-1. **Zero chiamate esterne nei test:** con `TESTING=1`, nessuna chiamata reale verso LLM, YouTube, Gmail, Buffer o Telegram.
+1. **Zero chiamate esterne nei test:** con `TESTING=1`, nessuna chiamata reale verso LLM, YouTube, Buffer o Telegram.
 2. **Conformità continua:** mantenere sempre verdi `tests/test_code_rules.py` e `tests/test_prompt_registry.py`.
 
 ## 8. GitHub Actions e CI/CD
@@ -66,9 +66,7 @@ Registro canonico: `system_prompts.json` (system) + `user_prompts.json` (user) v
 | File | Prompt | Motivo eccezione |
 |---|---|---|
 | `optimize_prompts.py` | meta-prompt di ottimizzazione `prompts.json` (blocco regole+JSON dinamico) | Prompt di manutenzione offline con payload dati/JSON costruito a runtime; migrazione a registro richiede refactor dedicato del flusso di ottimizzazione. System/uso resta limitato a questo job. |
-| `optimize_gmail_prompts.py` | meta-prompt di ottimizzazione `gmail_prompts.json` | Come sopra: job offline con dati dinamici (decisioni utente/CRM) e contratto JSON; refactor dedicato. |
 | `yt_catalog_audit.py` | `meta_prompt` / prompt canale (payload dinamico) | User-payload dinamico (metriche/proposte reali). La system instruction e' gia' nel registro (`yt_catalog_audit.meta_optimize` / `yt_catalog_audit.channel_optimize`). |
-| `gmail_digest.py` | prompt confronto prezzi (payload dinamico) | User-payload dinamico con dati billing estratti. La system instruction e' gia' nel registro (`gmail_digest.billing_compare`). |
 | `free_ai_router.py` | `system_instruction` assemblata da parti runtime | Istruzione tecnica di routing costruita in base a provider/tool disponibili; non e' una regola di contenuto editoriale statica. |
 
 Verifica: nessun altro prompt "di regola" statico fuori registro senza eccezione (scan su `system_instruction=` e prompt inline). I payload dinamici sopra hanno system instruction a registro o natura tecnica documentata.

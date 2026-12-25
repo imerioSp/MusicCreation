@@ -1,8 +1,7 @@
 """Persistenza privata e cifrata dei file di stato con dati personali.
 
-I file di stato runtime (``curators_history.json``, ``subscriptions.json``,
-``distrokid_processed.json``, ``gmail_digest_checkpoint.json``,
-``pending_emails.json``, ``pending_unsubscribes.json``) contengono dati
+I file di stato runtime (``subscriptions.json``,
+``distrokid_processed.json`` e simili) contengono dati
 personali o finanziari e non devono mai essere committati né salvati in chiaro
 nella cache di GitHub Actions. Questo modulo li raccoglie in un unico payload
 JSON cifrato con Fernet (AES-128-CBC + HMAC-SHA256, autenticato) usando la chiave
@@ -10,8 +9,8 @@ letta da ``STATE_ENCRYPTION_KEY``.
 
 Uso da riga di comando::
 
-    python state_cache.py pack --out gmail-digest-state.enc subscriptions.json
-    python state_cache.py unpack --in gmail-digest-state.enc
+    python state_cache.py pack --out private-state.enc subscriptions.json
+    python state_cache.py unpack --in private-state.enc
 
 ``pack`` unisce il contenuto al blob già presente (se decifrabile con la stessa
 chiave), così workflow diversi possono aggiornare solo i propri file senza
@@ -26,7 +25,7 @@ La chiave deve essere una chiave Fernet, generabile con::
 
 Conservala in un secret GitHub (idealmente in un Environment protetto), mai in
 un file committato. Il formato del blob è versionato (``BLOB_VERSION``, oggi 2,
-allineato al prefisso cache ``gmail-digest-state-v2-``): una rotazione della
+allineato al prefisso cache ``private-state-v2-``): una rotazione della
 chiave rende illeggibili i blob vecchi finché non vengono eliminati.
 """
 
