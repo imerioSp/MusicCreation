@@ -5,7 +5,6 @@ Invia un report schematico HTML su Telegram senza esporre mai token o segreti.
 """
 from __future__ import annotations
 
-import channels
 import html
 import os
 import sys
@@ -18,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import channels
 from core_utils import send_telegram_resilient
 import gmail_accounts
 
