@@ -397,19 +397,7 @@ def phase_4_generate_music_lyria(song_data, destination_folder):
 
     wav_path = os.path.join(destination_folder, f"{song_data['slug']}_studio_24bit.wav")
     try:
-        _run_ffmpeg(
-            [
-                imageio_ffmpeg.get_ffmpeg_exe(), "-y",
-                "-i", temp_raw_path,
-                "-vn",
-                "-af", f"loudnorm=I={local_assets.MASTER_LUFS}:TP=-1.0:LRA=7",
-                "-ar", "44100",
-                "-ac", "2",
-                "-c:a", "pcm_s24le",
-                wav_path,
-            ],
-            label="Phase 4 loudnorm",
-        )
+        local_assets.master_to_wav(temp_raw_path, wav_path)
     finally:
         if os.path.exists(temp_raw_path):
             os.remove(temp_raw_path)

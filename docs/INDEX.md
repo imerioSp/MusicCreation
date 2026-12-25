@@ -36,7 +36,7 @@
 
 - `comments_monitor.py`, `send_comment_reply.py`: commenti e risposte.
 - `subscriptions_tracker.py`, `weekly_pulse.py`: abbonamenti e riepilogo settimanale.
-- `distrokid_releases.py`: release DistroKid.
+- `distrokid_releases.py`: stato delle release DistroKid (normalizzazione, migrazione e merge).
 
 ### Infrastruttura, AI e utilità
 

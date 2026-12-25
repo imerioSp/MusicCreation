@@ -884,23 +884,35 @@ def internal_dashboard():
     if not _authorized():
         return _deny()
 
+    degraded: list[str] = []
+    degraded_lock = threading.Lock()
+
+    def _note_failure(source: str, exc: BaseException | None = None, detail: str = "") -> None:
+        with degraded_lock:
+            degraded.append(source)
+        kind = type(exc).__name__ if exc is not None else detail
+        print(f"[internal_dashboard] {source}: {redact(kind)[:200]}")
+
     def _load_history():
         try:
             return _load_json(wh.HISTORY_URL) or []
-        except Exception:
+        except Exception as exc:
+            _note_failure("history", exc)
             return []
 
-    def _count(url):
+    def _count(url, source):
         try:
             items = _load_json(url) or []
             return sum(1 for x in items if isinstance(x, dict) and str(x.get("status") or "pending") == "pending")
-        except Exception:
+        except Exception as exc:
+            _note_failure(source, exc)
             return None
 
     def _count_runs():
         try:
             r = wh._http_get(WORKFLOW_RUNS_URL, headers=wh._gh_headers(), timeout=10)
             if r.status_code != 200:
+                _note_failure("runs", detail=f"HTTP {r.status_code}")
                 return []
             runs = (r.json() or {}).get("workflow_runs") or []
             out = []
@@ -915,7 +927,8 @@ def internal_dashboard():
                     "updated_at": run.get("updated_at"),
                 })
             return out
-        except Exception:
+        except Exception as exc:
+            _note_failure("runs", exc)
             return []
 
     pending_urls = {
@@ -928,7 +941,7 @@ def internal_dashboard():
     with ThreadPoolExecutor(max_workers=6) as pool:
         fut_history = pool.submit(_load_history)
         fut_runs = pool.submit(_count_runs)
-        fut_pending = {k: pool.submit(_count, u) for k, u in pending_urls.items()}
+        fut_pending = {k: pool.submit(_count, u, k) for k, u in pending_urls.items()}
         history = fut_history.result()
         runs = fut_runs.result()
         pending = {k: fut.result() for k, fut in fut_pending.items()}
@@ -949,7 +962,7 @@ def internal_dashboard():
         "channel_b": {"configured": _safe_bool_env(channels.env_name("YT_REFRESH_TOKEN", "channel_b"))},
         "channel_a": {"configured": _safe_bool_env(channels.env_name("YT_REFRESH_TOKEN", "channel_a"))},
     }
-    return _ok({"pending": pending, "recent": recent, "runs": runs, "tokens": tokens})
+    return _ok({"pending": pending, "recent": recent, "runs": runs, "tokens": tokens, "degraded": degraded})
 
 
 def internal_jobs():

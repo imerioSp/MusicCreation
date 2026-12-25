@@ -136,12 +136,13 @@ class TestPrMergeWatcher(unittest.TestCase):
         mock_fix.assert_not_called()
 
     @patch("pr_merge_watcher.attempt_opencode_problem_fix")
+    @patch("pr_merge_watcher.ocr.approve_pull_request", return_value=(True, "approved"))
     @patch(
         "pr_merge_watcher.ocr.merge_pull_request",
         return_value=(False, "CI ancora in corso dopo 90s: merge rinviato"),
     )
     @patch("pr_merge_watcher.ocr._inspect_other_ci_checks", return_value=(False, []))
-    def test_process_single_pr_returns_pending_when_merge_times_out_on_ci(self, _checks, _merge, mock_fix):
+    def test_process_single_pr_returns_pending_when_merge_times_out_on_ci(self, _checks, _merge, _approve, mock_fix):
         res = pmw.process_single_pr(_pr(42), {}, "opencode", [])
         self.assertEqual(res["action"], "checks_pending")
         self.assertIn("CI ancora in corso", res["detail"])

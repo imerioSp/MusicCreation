@@ -18,3 +18,5 @@ Babel>=2.19.0
 # ricadrebbero su un offset fisso (bug DST).
 tzdata>=2026.6
 defusedxml>=0.7.1
+# state_cache.py cifra lo stato privato con Fernet.
+cryptography>=44.0.0

@@ -56,31 +56,6 @@ class TestDistrokidP2(unittest.TestCase):
             self.assertEqual(found.get("steps"), old_rec.get("steps"))
             self.assertEqual(found.get("detected_at"), old_rec.get("detected_at"))
 
-    def test_promo_card_picks_correct_candidate(self):
-        promo_cards = [
-            {"account": "a", "message_id": "m1", "subject": "Promo", "filename": "WrongSong.jpg", "decoded_filename": "WrongSong.jpg", "attachment_id": "1", "internal_ts": 100},
-            {"account": "a", "message_id": "m2", "subject": "Promo My Song", "filename": "MySong.jpg", "decoded_filename": "MySong.jpg", "attachment_id": "2", "internal_ts": 100},
-        ]
-        got = dr._match_promo_card("My Song", promo_cards, used_card_ids=set(), release_detected_at=120)
-        self.assertIsNotNone(got)
-        self.assertEqual(got["promo_card_id"], "m2:2")
-
-    def test_ambiguous_promo_card_not_associated(self):
-        promo_cards = [
-            {"account": "a", "message_id": "m1", "subject": "My Song remix", "filename": "MySongRemix.jpg", "decoded_filename": "MySongRemix.jpg", "attachment_id": "1"},
-            {"account": "a", "message_id": "m2", "subject": "My Song live", "filename": "MySongLive.jpg", "decoded_filename": "MySongLive.jpg", "attachment_id": "2"},
-        ]
-        # both contain "my song" similarly -> ambiguous
-        got = dr._match_promo_card("My Song", promo_cards, used_card_ids=set())
-        self.assertIsNone(got)
-
-    def test_used_promo_card_not_reassociated(self):
-        promo_cards = [
-            {"account": "a", "message_id": "m2", "subject": "Promo My Song", "filename": "MySong.jpg", "decoded_filename": "MySong.jpg", "attachment_id": "2"},
-        ]
-        got = dr._match_promo_card("My Song", promo_cards, used_card_ids={"m2:2"})
-        self.assertIsNone(got)
-
     def test_title_variant_does_not_reset_steps(self):
         dk_state = {"releases": {}, "aliases": {}}
         rel1 = {"artist":"Channel A","title":"My Great Song","spotify_url":"https://open.spotify.com/album/ABC123","stores":["spotify"],"track_count":1,"promo_card":None}
@@ -105,20 +80,15 @@ class TestDistrokidP2(unittest.TestCase):
 
     def test_merge_release_twice_keeps_steps_without_duplicate(self):
         # simulate: first run posts, second run should not repost (idempotent)
-        # build minimal fake emails
-        emails = [{
-            "account": "account3@example.com",
-            "from": "DistroKid <noreply@distrokid.com>",
-            "subject": 'Your music "Test Song" is live',
-            "full_text": "Artist: Channel A\nTitolo: Test Song\nhttps://open.spotify.com/album/XYZ999\nNumero di brani: 1",
-            "message_id": "msg1",
-            "attachments": [],
-        }]
+        rel = {
+            "artist": "Channel A",
+            "title": "Test Song",
+            "spotify_url": "https://open.spotify.com/album/XYZ999",
+            "stores": ["spotify"],
+            "track_count": 1,
+            "promo_card": None,
+        }
         dk_state = {"releases": {}, "aliases": {}}
-        pending = []
-        releases = dr.aggregate_distrokid_releases(emails)
-        self.assertEqual(len(releases), 1)
-        rel = releases[0]
         # first merge
         entry, _ = dr.merge_release_into_state(dk_state, rel, set())
         entry["steps"]["buffer_instagram"] = True

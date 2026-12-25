@@ -3,7 +3,7 @@ Pipeline autonoma per la creazione di canzoni tradotte (es. italiano sul canale 
 1) Analisi stile originale + traduzione cantabile metrica (OpenRouter Free -> OpenCode Free/Go -> Gemini)
 2) Cover 3000x3000 ispirata alla canzone originale (OpenRouter Free quality-checked -> Gemini)
 3) Generazione audio/canzone cantata nello stile originale (check OpenRouter Free -> Gemini Lyria)
-   + mastering adattivo Python (`adaptive_master.py` se presente)
+   + mastering a due passate (-12 LUFS, `local_assets.master_to_wav`)
 4) Video promozionali Music Visualizer 16:9 + 9:16 con testo sincronizzato e .srt (`lyric_visualizer.py`)
 5) Tracking qualita' + memoria di miglioramento continuo (`translation_quality_history.json`)
 """
@@ -22,6 +22,7 @@ from PIL import Image, ImageStat
 
 import ai_quality_tracker
 import free_ai_router
+import local_assets
 import lyric_visualizer
 import prompt_registry
 from core_utils import atomic_write_json, load_json_safe
@@ -384,7 +385,7 @@ def phase_3_generate_translated_audio(
     """
     Verifica dinamicamente se esiste un modello musicale free di qualita' su OpenRouter;
     in assenza, genera la traccia cantata nello stile originale tramite Gemini Lyria
-    e applica il mastering adattivo Python (`adaptive_master.py`).
+    e applica il mastering a due passate a -12 LUFS (`local_assets.master_to_wav`).
     """
     dest = Path(destination_folder)
     dest.mkdir(parents=True, exist_ok=True)
@@ -437,18 +438,15 @@ def phase_3_generate_translated_audio(
     raw_audio.write_bytes(audio_bytes)
     final_audio = str(raw_audio)
 
-    # Mastering adattivo in Python se adaptive_master.py e' disponibile
+    master_out = dest / f"{slug}_master.wav"
     try:
-        import adaptive_master
-
-        master_out = dest / f"{slug}_master.wav"
-        if hasattr(adaptive_master, "master_audio"):
-            adaptive_master.master_audio(str(raw_audio), str(master_out), genre=genre)
-            if master_out.exists() and master_out.stat().st_size > 10_000:
-                final_audio = str(master_out)
-                print(f"🎚️ Mastering adattivo Python completato: {final_audio}")
+        local_assets.master_to_wav(str(raw_audio), str(master_out))
+        if master_out.exists() and master_out.stat().st_size > 10_000:
+            final_audio = str(master_out)
+            print(f"🎚️ Mastering -12 LUFS completato: {final_audio}")
+            raw_audio.unlink(missing_ok=True)
     except Exception as exc:
-        print(f"ℹ️ Mastering adattivo saltato (uso traccia generata): {str(exc)[:120]}")
+        print(f"ℹ️ Mastering saltato (uso traccia generata): {str(exc)[:120]}")
 
     return final_audio, used_model
 

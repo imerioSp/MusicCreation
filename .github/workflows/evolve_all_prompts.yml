@@ -20,10 +20,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  CHANNELS_CONFIG: ${{ secrets.CHANNELS_CONFIG }}
   DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
   AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
-  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_REPO: ${{ secrets.STATE_REPO }}
   STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
 
 jobs:
@@ -33,13 +33,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Mask channel configuration in logs
+        run: python3 scripts/mask_channels_config.py
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
           cache: 'pip'
 
       - name: Pull private state
-        if: vars.STATE_REPO != ''
+        if: secrets.STATE_REPO != ''
         env:
           STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
         run: python3 scripts/state_repo.py pull
