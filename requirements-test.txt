@@ -3,4 +3,4 @@
 # pytest è il runner usato in locale per gli stessi test unittest.
 coverage>=7.18.0
 pytest>=9.2.0
-PyYAML>=6.0
+PyYAML>=6.0.5
