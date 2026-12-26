@@ -3,7 +3,7 @@ name: OpenCode PR Merge & Issue Watcher
 on:
   schedule:
     # Controlla periodicamente ogni 3 ore eventuali PR in attesa di merge
-    - cron: '0 */3 * * *'
+    - cron: '30 6 * * *'
   workflow_dispatch:
     inputs:
       pr_number:

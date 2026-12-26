@@ -3,7 +3,7 @@ name: OpenCode PR Conflict Resolver
 on:
   schedule:
     # Controlla ogni 6 ore eventuali PR aperte con conflitti
-    - cron: '0 */6 * * *'
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       pr_number:
