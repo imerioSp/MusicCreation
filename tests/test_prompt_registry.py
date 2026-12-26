@@ -45,7 +45,7 @@ class TestPromptRegistryAndCoreFixes(unittest.TestCase):
             with mock.patch("ai_quality_tracker.QUALITY_HISTORY_FILE", str(qfile)):
                 with mock.patch.dict("os.environ", {"AI_QUALITY_TRACKER_FORCE": "1"}):
                     text = prompt_registry.compose_system_prompt(
-                        "gmail_digest.pdf_billing",
+                        "yt_catalog_audit.optimize",
                         model_id="test-model",
                         include_learned=False,
                         include_runtime_hints=True,

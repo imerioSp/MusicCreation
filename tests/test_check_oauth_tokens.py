@@ -51,27 +51,18 @@ class TestCheckOAuthTokens(unittest.TestCase):
         self.assertEqual(cu.normalize_command("/testtokens"), "checktokens")
         self.assertEqual(cu.normalize_command("/verifytokens"), "checktokens")
 
-    def test_run_all_checks_verifies_youtube_and_gmail_and_detects_issues(self):
+    def test_run_all_checks_verifies_youtube_and_detects_issues(self):
         env = {
             "YT_CLIENT_ID": "cid",
             "YT_CLIENT_SECRET": "csec",
             "YT_REFRESH_TOKEN_CHANNEL_B": "rt_yt_ip",
             "YT_REFRESH_TOKEN_CHANNEL_A": "rt_yt_sp",
-            "GMAIL_REFRESH_ACCOUNT1": "rt_gm_a1",
-            "GMAIL_REFRESH_ACCOUNT2": "rt_gm_a2",
-            "GMAIL_REFRESH_ACCOUNT3": "rt_gm_a3",
-            "GMAIL_REFRESH_ACCOUNT4": "rt_gm_a4",
         }
 
         def fake_post(url, data=None, timeout=15):
             data = data or {}
             if url == cot.TOKEN_URL:
                 rt = data.get("refresh_token")
-                if rt == "rt_gm_a2":
-                    return MagicMock(
-                        status_code=401,
-                        json=lambda: {"error": "unauthorized_client", "error_description": "Unauthorized"},
-                    )
                 return MagicMock(status_code=200, json=lambda: {"access_token": f"at_{rt}"})
             if url == cot.TOKENINFO_URL:
                 at = data.get("access_token", "")
@@ -82,16 +73,9 @@ class TestCheckOAuthTokens(unittest.TestCase):
                             "scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly"
                         },
                     )
-                if at == "at_rt_yt_sp":
-                    return MagicMock(
-                        status_code=200,
-                        json=lambda: {"scope": "https://www.googleapis.com/auth/youtube"},
-                    )
                 return MagicMock(
                     status_code=200,
-                    json=lambda: {
-                        "scope": "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.send"
-                    },
+                    json=lambda: {"scope": "https://www.googleapis.com/auth/youtube"},
                 )
             raise AssertionError(f"URL POST inatteso: {url}")
 
@@ -101,15 +85,6 @@ class TestCheckOAuthTokens(unittest.TestCase):
                 if "rt_yt_ip" in auth:
                     return MagicMock(status_code=200, json=lambda: {"items": [{"id": "UC_IP", "snippet": {"title": "Channel B"}}]})
                 return MagicMock(status_code=200, json=lambda: {"items": [{"id": "UC_SP", "snippet": {"title": "Channel A"}}]})
-            if url == cot.GMAIL_PROFILE_URL:
-                mapping = {
-                    "rt_gm_a1": "account1@example.com",
-                    "rt_gm_a3": "account3@example.com",
-                    "rt_gm_a4": "wrong@example.org",
-                }
-                for key, addr in mapping.items():
-                    if key in auth:
-                        return MagicMock(status_code=200, json=lambda a=addr: {"emailAddress": a})
             raise AssertionError(f"URL GET inatteso: {url}")
 
         with patch.dict(os.environ, env, clear=False):
@@ -117,27 +92,19 @@ class TestCheckOAuthTokens(unittest.TestCase):
                 with patch("scripts.check_oauth_tokens.requests.get", side_effect=fake_get):
                     report = cot.run_all_checks()
 
+        self.assertNotIn("gmail", report)
         yt_by_alias = {x["alias"]: x for x in report["youtube"]}
-        gm_by_alias = {x["alias"]: x for x in report["gmail"]}
 
         self.assertEqual(yt_by_alias["channel_b"]["status"], "ok")
         self.assertEqual(yt_by_alias["channel_a"]["status"], "warn")
         self.assertIn("analytics", yt_by_alias["channel_a"]["missing_scopes"])
 
-        self.assertEqual(gm_by_alias["account1"]["status"], "ok")
-        self.assertEqual(gm_by_alias["account2"]["status"], "error")
-        self.assertEqual(gm_by_alias["account2"]["error_code"], "unauthorized_client")
-        self.assertEqual(gm_by_alias["account3"]["status"], "ok")
-        self.assertEqual(gm_by_alias["account4"]["status"], "error")
-        self.assertEqual(gm_by_alias["account4"]["error_code"], "account_mismatch")
-
         msg = cot.format_telegram_report(report)
         self.assertIn("Channel B (UC_IP)", msg)
         self.assertIn("scope mancanti", msg)
-        self.assertIn("/refreshtoken sync", msg)
-        self.assertIn("wrong@example.org", msg)
+        self.assertNotIn("Gmail", msg)
         # Nessun token o secret nel testo inviato a Telegram
-        for secret in ("rt_yt_ip", "rt_gm_a1", "at_rt_yt_ip", "csec"):
+        for secret in ("rt_yt_ip", "at_rt_yt_ip", "csec"):
             self.assertNotIn(secret, msg)
 
     def test_workflow_file_exists_and_has_concurrency(self):

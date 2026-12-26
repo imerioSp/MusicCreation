@@ -1,4 +1,4 @@
-export type ProposalKind = 'mail' | 'unsub' | 'reply' | 'social' | 'youtube' | 'music'
+export type ProposalKind = 'reply' | 'social' | 'youtube' | 'music'
 export type ActionId = 'approve' | 'ignore' | 'reapprove' | 'retry'
 export type ActionTone = 'primary' | 'secondary'
 
@@ -23,13 +23,7 @@ function canRequeue(kind: ProposalKind): boolean {
   return kind === 'social' || kind === 'youtube'
 }
 
-/**
- * L'approvazione di una mail cambia solo lo stato: l'invio lo fa il job
- * successivo. L'etichetta dice questo, non promette un invio immediato.
- */
 export function approveLabel(kind: ProposalKind): string {
-  if (kind === 'mail') return 'Approva (invio al prossimo job)'
-  if (kind === 'unsub') return 'Approva'
   if (kind === 'music') return 'Approva e genera'
   return 'Approva'
 }
@@ -45,7 +39,7 @@ export function proposalActions(status: string | null | undefined, kind: Proposa
 
   if (s === 'pending') {
     actions.push({ id: 'approve', label: approveLabel(kind), tone: 'primary', supported: true })
-    // Etichetta unica: lo stato backend è `ignored` per mail, social, YouTube e musica.
+    // Etichetta unica: lo stato backend è `ignored` per social, YouTube e musica.
     actions.push({ id: 'ignore', label: 'Ignora', tone: 'secondary', supported: true })
     return actions
   }

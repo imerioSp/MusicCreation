@@ -142,7 +142,7 @@ altro. Il duplicato non eredita esiti, tentativi né audit log, e ha un
 
 ## 3. "Approva e invia": verità dell'etichetta
 
-L'approvazione di una mail cambia solo lo stato: l'invio vero lo fa il job
+L'approvazione di una risposta ai commenti cambia solo lo stato: l'invio vero lo fa il job
 successivo. L'etichetta nella GUI è quindi **"Approva (invio al prossimo job)"**
 (`web/src/lib/actions.ts`) e l'anteprima di conferma lo ripete. Nessun invio
 reale è stato aggiunto in questa PR.
@@ -187,10 +187,10 @@ richiesta restituiva la testa della lista. Ora `_paginate()` in
   proposte passate: si pagina l'intera lista con `limit` massimo 200.
 
 Endpoint con paginazione e filtri: commenti, proposte social, proposte YouTube
-(schedule/playlist/audit), idee musicali, release e curatori.
+(schedule/playlist/audit), idee musicali e release.
 
 Dimensione pagina predefinita: **200** per gli endpoint legacy (social, YouTube,
-release, curatori), che prima del cursor restituivano fino a 200 elementi senza
+release), che prima del cursor restituivano fino a 200 elementi senza
 paginazione, così i bridge esistenti non perdono dati. **50** per le liste nuove
 o già paginabili (commenti, idee musicali). `limit` esplicito resta onorato fino
 a 200; per leggere oltre si usa `next_cursor`.

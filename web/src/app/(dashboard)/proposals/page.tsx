@@ -47,7 +47,6 @@ const SOURCE_TABS: { id: SourceTab; label: string }[] = [
   { id: 'all', label: 'Tutte' },
   { id: 'social', label: 'Social' },
   { id: 'youtube', label: 'YouTube' },
-  { id: 'mail', label: 'Mail' },
   { id: 'music', label: 'Musica' },
 ]
 
@@ -78,22 +77,19 @@ function proposalSpecs(source: SourceTab): FetchSpec[] {
       specs.push({ key: `youtube:${type}`, path: '/api/gui/youtube/proposals', params: { type }, source: 'youtube', typeLabel: `YouTube ${type}`, ytType: type })
     }
   }
-  if (source === 'all' || source === 'mail') specs.push({ key: 'mail', path: '/api/gui/mail/pending', source: 'mail', typeLabel: 'Mail' })
   if (source === 'all' || source === 'music') specs.push({ key: 'music', path: '/api/gui/music/ideas', source: 'music', typeLabel: 'Musica' })
   return specs
 }
 
 /**
  * URL di una pagina: mantiene la query attiva e aggiunge cursore e limite per le
- * sorgenti paginabili (la posta restituisce già tutto in un colpo).
+ * sorgenti paginabili.
  */
 function specUrl(spec: FetchSpec, query: string, cursor?: string): string {
   const params = new URLSearchParams(spec.params)
-  if (spec.key !== 'mail') {
-    params.set('limit', String(PAGE_LIMIT))
-    if (query) params.set('q', query)
-    if (cursor) params.set('cursor', cursor)
-  }
+  params.set('limit', String(PAGE_LIMIT))
+  if (query) params.set('q', query)
+  if (cursor) params.set('cursor', cursor)
   const qs = params.toString()
   return qs ? `${spec.path}?${qs}` : spec.path
 }
@@ -348,10 +344,6 @@ export default function ProposalsPage() {
       url = `/api/gui/youtube/proposals/${id}/${path}?type=${selected.ytType || 'audit'}`
       if (action === 'retry') body = { platforms: platforms || [] }
       if (action === 'reapprove') body = { note: actionNote || note || undefined }
-    } else if (selected.kind === 'mail' || selected.kind === 'unsub') {
-      const kind = selected.kind === 'unsub' ? 'unsub' : 'mail'
-      const path = action === 'approve' ? 'approve' : 'discard'
-      url = `/api/gui/mail/${kind}/${id}/${path}`
     } else {
       const path = action === 'approve' ? 'approve' : action === 'ignore' ? 'reject' : action
       url = `/api/gui/music/ideas/${id}/${path}`

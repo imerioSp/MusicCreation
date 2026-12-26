@@ -39,8 +39,6 @@ class TestWebhookModuleWiring(unittest.TestCase):
     def test_handlers_are_reexported_with_same_identity(self):
         pairs = [
             (wh.handle_spese_command, webhook_commands.handle_spese_command),
-            (wh.handle_digest_command, webhook_commands.handle_digest_command),
-            (wh.handle_curators_command, webhook_commands.handle_curators_command),
             (wh.handle_status_command, webhook_commands.handle_status_command),
             (wh.handle_ideas_command, webhook_commands.handle_ideas_command),
             (wh.handle_ytstats_command, webhook_commands.handle_ytstats_command),
@@ -117,38 +115,6 @@ class TestCommandHandlersRuntime(unittest.TestCase):
         self.assertIn("10.00", text)
         self.assertIn("Da verificare", text)
         self.assertNotIn("Errore lettura", text)
-
-    def test_curators_command_mocked_fetchers(self):
-        curators = [{"curator_name": "<Cur>", "reply_outcome": "positive_added", "playlist_name": "P", "artist": "A"}]
-        mails = [{"status": "pending"}, {"status": "sent"}]
-        with patch.object(webhook_commands, "_is_mock_fn", return_value=True):
-            with patch.object(
-                wh,
-                "_gh_get_json_content",
-                side_effect=[curators, mails],
-            ):
-                webhook_commands.handle_curators_command(10)
-
-        text = self.tg.call_args.args[1]["text"]
-        self.assertIn("&lt;Cur&gt;", text)
-        self.assertIn("inviati: 1", text)
-        self.assertIn("in attesa: 1", text)
-        self.assertNotIn("Errore /curators", text)
-
-    def test_curators_command_threaded_path_with_plain_fetchers(self):
-        curators = [{"curator_name": "Plain", "reply_outcome": "rejected"}]
-        mails = [{"status": "pending"}]
-        original = wh._gh_get_json_content
-        wh._gh_get_json_content = lambda url: curators if "curators" in url else mails
-        self.addCleanup(setattr, wh, "_gh_get_json_content", original)
-        with patch.object(webhook_commands, "_is_mock_fn", return_value=False):
-            webhook_commands.handle_curators_command(10)
-
-        text = self.tg.call_args.args[1]["text"]
-        self.assertIn("Plain", text)
-        self.assertIn("Rifiuti / Pay-to-play", text)
-        self.assertNotIn("Errore /curators", text)
-
 
 class TestWebhookAuthModule(unittest.TestCase):
     def test_is_authorized_fail_closed_and_trims(self):

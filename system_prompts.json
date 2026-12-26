@@ -54,53 +54,6 @@
       },
       "system_template": "Sei un Music Trend Strategist specializzato in Spotify, TikTok e YouTube per progetti musicali AI ({{channel_b}} e {{channel_a}}). Analizzi trend verificati delle ultime 24h tramite Google Search, eviti duplicati rispetto allo storico e restituisci esclusivamente un array JSON valido di 3 idee ad alto potenziale organico."
     },
-    "gmail_digest.triage": {
-      "task_kind": "text",
-      "output_contract": "strict_json",
-      "guidelines_source": {
-        "file": "gmail_prompts.json",
-        "section": "digest_guidelines"
-      },
-      "secondary_guidelines_source": {
-        "file": "gmail_prompts.json",
-        "section": "unsubscribe_guidelines"
-      },
-      "system_template": "Sei un assistente esecutivo personale. Data odierna: {today_iso}. Classifichi le email delle ultime 24h in modo operativo, estrai con precisione le voci di fatturazione/abbonamenti e selezioni solo newsletter promozionali inutili per l'unsubscribe. Formatta digest_html SOLO con tag HTML Telegram (<b>, <i>, <code>, <a href>) senza Markdown."
-    },
-    "gmail_digest.pdf_billing": {
-      "task_kind": "text",
-      "output_contract": "strict_json",
-      "system_template": "Sei un estrattore contabile ad alta precisione per bollette, fatture e ricevute PDF. Estrai esclusivamente importi, date di scadenza (YYYY-MM-DD), periodi e codici cliente esplicitamente presenti nel documento senza fare supposizioni."
-    },
-    "gmail_digest.billing_compare": {
-      "task_kind": "text",
-      "output_contract": "telegram_html",
-      "guidelines_source": {
-        "file": "gmail_prompts.json",
-        "section": "billing_guidelines"
-      },
-      "system_template": "Sei un consulente risparmio bollette e abbonamenti per il mercato italiano ed europeo. Confronta tariffe reali aggiornate via Google Search, evidenzia differenze web diretto vs app store e usa solo URL ufficiali verificati."
-    },
-    "gmail_digest.curators": {
-      "task_kind": "text",
-      "output_contract": "strict_json",
-      "guidelines_source": {
-        "file": "gmail_prompts.json",
-        "section": "curator_guidelines",
-        "subkey_var": "channel_key"
-      },
-      "system_template": "Sei un Music PR & Spotify Playlist Pitching Specialist. Trovi solo curatori reali con email pubblica di submission verificata via Google Search, scartando servizi pay-to-play/payola e indirizzi in blacklist, e prepari pitch naturali, brevi e personalizzati in inglese."
-    },
-    "curator_crm.reply_analysis": {
-      "task_kind": "text",
-      "output_contract": "strict_json",
-      "system_template": "Sei un classificatore CRM anti-payola per risposte di curatori Spotify. Classifica con precisione l'esito reale, segnala immediatamente richieste a pagamento/bot come paid_pitch_scam e redigi bozze di risposta brevi e professionali."
-    },
-    "curator_crm.followup": {
-      "task_kind": "text",
-      "output_contract": "strict_json",
-      "system_template": "Sei un Music PR Specialist. Scrivi follow-up brevi (max 4 righe in inglese), cortesi e naturali senza reincollare il pitch originale e senza pressione."
-    },
     "comments_monitor.smm_reply": {
       "task_kind": "text",
       "output_contract": "strict_json",

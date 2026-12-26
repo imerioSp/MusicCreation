@@ -7,7 +7,6 @@ const LABELS: Record<string, string> = {
   tiktok: 'TikTok',
   instagram: 'Instagram',
   buffer: 'Buffer',
-  mail: 'Mail',
   music: 'Musica',
   spotify: 'Spotify',
 }

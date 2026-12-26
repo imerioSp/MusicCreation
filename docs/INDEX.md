@@ -32,14 +32,11 @@
 - `buffer_spotify_relaunch.py`, `notify_buffer.py`: Buffer e rilancio Spotify.
 - `scheduled_posts_audit.py`, `scheduled_posts_apply.py`: coda e applicazione post.
 
-### Gmail, commenti e abbonamenti
+### Commenti e abbonamenti
 
-- `gmail_accounts.py`: configurazione centralizzata degli account (nessun indirizzo reale nel codice).
-- `gmail_digest.py`: digest, estrazione email, proposte.
-- `send_curator_email.py`, `mark_gmail_read.py`, `unsubscribe_service.py`, `curator_crm.py`: invio, lettura, disiscrizioni, CRM curatori.
 - `comments_monitor.py`, `send_comment_reply.py`: commenti e risposte.
 - `subscriptions_tracker.py`, `weekly_pulse.py`: abbonamenti e riepilogo settimanale.
-- `distrokid_releases.py`: release DistroKid.
+- `distrokid_releases.py`: stato delle release DistroKid (normalizzazione, migrazione e merge).
 
 ### Infrastruttura, AI e utilità
 
@@ -49,13 +46,12 @@
 - `notion_client.py`, `notion_mapping.py`: integrazione Notion.
 - `opencode_reviewer.py`, `opencode_review_utils.py`: review automatica delle PR.
 - `pr_conflict_resolver.py`, `pr_merge_watcher.py`: gestione PR e conflitti.
-- `translate_song_autonomous.py`, `optimize_prompts.py`, `optimize_gmail_prompts.py`: traduzioni e ottimizzazione prompt.
+- `translate_song_autonomous.py`, `optimize_prompts.py`: traduzioni e ottimizzazione prompt.
 
 ### Cartelle
 
 - `.github/workflows/`: automazioni GitHub Actions.
 - `ai/`: helper di retry e sicurezza per i modelli.
-- `gmail/`: parsing e notifiche Gmail.
 - `scripts/`: utility operative (push sicuro, merge stato, seed stato, verifica OAuth).
 - `tests/`: suite pytest.
 - `web/`: dashboard Next.js/TypeScript/Prisma.

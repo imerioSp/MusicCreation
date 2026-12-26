@@ -13,10 +13,22 @@ def drive_file_url(file_id: str) -> str:
     return f"https://drive.google.com/file/d/{file_id}/view"
 
 
+
+
+def drive_roots() -> list[str]:
+    """Cartelle Drive radice da DRIVE_SOCIAL_ROOTS, default generico MusicCreation."""
+    raw = os.environ.get("DRIVE_SOCIAL_ROOTS", "")
+    roots = [part.strip() for part in raw.split(",") if part.strip()]
+    return roots or ["MusicCreation"]
+
+
+def drive_root() -> str:
+    return drive_roots()[0]
+
 def get_drive_files(folder_name: str) -> list[dict]:
     if not folder_name:
         return []
-    cmd = ["rclone", "lsjson", f"gdrive:suno_viral_agent/{folder_name}", "--files-only"]
+    cmd = ["rclone", "lsjson", f"gdrive:{drive_root()}/{folder_name}", "--files-only"]
     raw = subprocess.check_output(cmd, text=True, timeout=30)
     return json.loads(raw)
 

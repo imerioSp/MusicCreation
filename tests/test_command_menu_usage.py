@@ -16,18 +16,18 @@ class TestCommandMenuUsage(unittest.TestCase):
         self.client = wh.app.test_client()
 
     def test_catalog_contains_all_bot_commands_and_orders_most_used_first(self):
-        usage = {"counts": {"ytaudit": 12, "digest": 8, "costi": 5, "pending": 15}}
+        usage = {"counts": {"ytaudit": 12, "costi": 5, "pending": 15}}
         tg_cmds = cu.build_telegram_commands_payload(usage)
         names = [c["command"] for c in tg_cmds]
 
         for required in (
-            "pending", "digest", "status", "ytaudit", "ytplaylists", "ytstats",
+            "pending", "status", "ytaudit", "ytplaylists", "ytstats",
             "socialaudit", "ideas", "genera", "tracks", "costi", "spese",
-            "curators", "prompts", "optimize", "pulse", "menu", "syncmenu", "help",
+            "prompts", "optimize", "pulse", "menu", "syncmenu", "help",
         ):
             self.assertIn(required, names)
 
-        self.assertEqual(names[:4], ["pending", "ytaudit", "digest", "costi"])
+        self.assertEqual(names[:3], ["pending", "ytaudit", "costi"])
         self.assertIn("⭐", tg_cmds[0]["description"])
         self.assertIn("(15×)", tg_cmds[0]["description"])
 

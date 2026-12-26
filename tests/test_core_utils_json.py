@@ -8,8 +8,6 @@ from tests.support._test_env import install_test_env
 install_test_env()
 
 import core_utils as cu
-import gmail_digest
-import optimize_gmail_prompts
 import optimize_prompts
 import prompt_evolution
 import social_apply
@@ -18,8 +16,6 @@ import yt_audit_common
 
 
 SHARED_HELPER_MODULES = (
-    gmail_digest,
-    optimize_gmail_prompts,
     optimize_prompts,
     prompt_evolution,
     social_apply,

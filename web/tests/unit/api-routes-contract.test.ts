@@ -16,11 +16,8 @@ import { GET as me } from '@/app/api/gui/auth/me/route'
 import { GET as subscriptions } from '@/app/api/gui/costs/subscriptions/route'
 import { POST as subscriptionStatus } from '@/app/api/gui/costs/subscriptions/[id]/status/route'
 import { GET as costsSummary } from '@/app/api/gui/costs/summary/route'
-import { GET as curators } from '@/app/api/gui/curators/route'
 import { GET as dashboard } from '@/app/api/gui/dashboard/route'
 import { GET as jobs } from '@/app/api/gui/jobs/route'
-import { POST as mailAction } from '@/app/api/gui/mail/[kind]/[id]/[action]/route'
-import { GET as mailPending } from '@/app/api/gui/mail/pending/route'
 import { POST as musicIdeaAction } from '@/app/api/gui/music/ideas/[id]/[action]/route'
 import { POST as musicTranslate } from '@/app/api/gui/music/translate/route'
 import { GET as releases } from '@/app/api/gui/releases/route'
@@ -68,11 +65,8 @@ describe('bridge routes: autenticazione obbligatoria', () => {
     ['costs/subscriptions', () => subscriptions()],
     ['costs/subscriptions/[id]/status', () => subscriptionStatus(postReq('/api/gui/costs/subscriptions/s1/status', { status: 'active' }), params({ id: 's1' }))],
     ['costs/summary', () => costsSummary()],
-    ['curators', () => curators()],
     ['dashboard', () => dashboard()],
     ['jobs', () => jobs()],
-    ['mail/pending', () => mailPending()],
-    ['mail/[kind]/[id]/[action]', () => mailAction(postReq('/api/gui/mail/mail/m1/approve'), params({ kind: 'mail', id: 'm1', action: 'approve' }))],
     ['music/ideas/[id]/[action]', () => musicIdeaAction(postReq('/api/gui/music/ideas/i1/approve'), params({ id: 'i1', action: 'approve' }))],
     ['music/translate', () => musicTranslate(postReq('/api/gui/music/translate', {}))],
     ['releases', () => releases()],
@@ -96,10 +90,8 @@ describe('bridge routes: autenticazione obbligatoria', () => {
 describe('bridge routes: inoltro e dati', () => {
   const readonlyRoutes: Array<[string, () => Promise<Response>, string]> = [
     ['costs/subscriptions', () => subscriptions(), '/api/internal/costs/subscriptions'],
-    ['curators', () => curators(), '/api/internal/curators'],
     ['dashboard', () => dashboard(), '/api/internal/dashboard'],
     ['jobs', () => jobs(), '/api/internal/jobs'],
-    ['mail/pending', () => mailPending(), '/api/internal/mail/pending'],
     ['releases', () => releases(), '/api/internal/releases'],
     ['releases/catalog', () => releasesCatalog(), '/api/internal/releases/catalog'],
     ['security/webhook', () => securityStatus(), '/api/internal/security/status'],
@@ -174,23 +166,6 @@ describe('bridge routes: azioni POST', () => {
     expect(internalPostMock).not.toHaveBeenCalled()
   })
 
-  it('azione mail valida: inoltra e registra audit', async () => {
-    const res = await mailAction(postReq('/api/gui/mail/unsub/u1/discard'), params({ kind: 'unsub', id: 'u1', action: 'discard' }))
-    expect(res.status).toBe(200)
-    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/mail/unsub/u1/discard', {})
-    expect(auditMock).toHaveBeenCalledWith('mail_unsub_discard', 'unsub', 'u1', undefined, USER_ID)
-  })
-
-  it.each([
-    ['kind sconosciuto', { kind: 'spam', id: 'm1', action: 'approve' }],
-    ['azione sconosciuta', { kind: 'mail', id: 'm1', action: 'delete' }],
-  ])('azione mail: %s → 400 invalid_params', async (_name, routeParams) => {
-    const res = await mailAction(postReq('/api/gui/mail/x'), params(routeParams))
-    expect(res.status).toBe(400)
-    expect((await res.json()).error).toBe('invalid_params')
-    expect(internalPostMock).not.toHaveBeenCalled()
-  })
-
   it('idea musicale approvata: inoltra senza body e registra audit', async () => {
     const res = await musicIdeaAction(postReq('/api/gui/music/ideas/i1/approve'), params({ id: 'i1', action: 'approve' }))
     expect(res.status).toBe(200)
@@ -246,7 +221,6 @@ describe('bridge routes: azioni POST', () => {
 
   it.each([
     ['stato abbonamento', () => subscriptionStatus(postReq('/x', { status: 'active' }), params({ id: 's1' }))],
-    ['azione mail', () => mailAction(postReq('/x'), params({ kind: 'mail', id: 'm1', action: 'approve' }))],
     ['idea musicale', () => musicIdeaAction(postReq('/x'), params({ id: 'i1', action: 'approve' }))],
     ['traduzione', () => musicTranslate(postReq('/x', {}))],
     ['refresh link', () => refreshLink(postReq('/x', { channel: 'channel_b' }))],
@@ -273,19 +247,12 @@ describe('bridge routes: contratti negativi', () => {
     expect(internalPostMock).not.toHaveBeenCalled()
   })
 
-  it('azione mail: JSON invalido non manda in crash (body ignorato)', async () => {
-    const res = await mailAction(rawPostReq('/x', '{non-json'), params({ kind: 'mail', id: 'm1', action: 'approve' }))
-    expect(res.status).toBe(200)
-    expect(internalPostMock).toHaveBeenCalledWith('/api/internal/mail/mail/m1/approve', {})
-  })
-
   const routeModules: Array<[string, () => Promise<Record<string, unknown>>, string[]]> = [
     ['auth/logout', () => import('@/app/api/gui/auth/logout/route'), ['POST']],
     ['auth/me', () => import('@/app/api/gui/auth/me/route'), ['GET']],
     ['dashboard', () => import('@/app/api/gui/dashboard/route'), ['GET']],
     ['jobs', () => import('@/app/api/gui/jobs/route'), ['GET']],
     ['costs/subscriptions/[id]/status', () => import('@/app/api/gui/costs/subscriptions/[id]/status/route'), ['POST']],
-    ['mail/[kind]/[id]/[action]', () => import('@/app/api/gui/mail/[kind]/[id]/[action]/route'), ['POST']],
     ['music/translate', () => import('@/app/api/gui/music/translate/route'), ['POST']],
     ['tokens/status', () => import('@/app/api/gui/tokens/status/route'), ['GET']],
     ['youtube/audit/run', () => import('@/app/api/gui/youtube/audit/run/route'), ['POST']],
@@ -320,10 +287,8 @@ describe('bridge routes: contratti negativi', () => {
 function readonlyRouteCalls(): Array<[string, () => Promise<Response>]> {
   return [
     ['costs/subscriptions', () => subscriptions()],
-    ['curators', () => curators()],
     ['dashboard', () => dashboard()],
     ['jobs', () => jobs()],
-    ['mail/pending', () => mailPending()],
     ['releases', () => releases()],
     ['releases/catalog', () => releasesCatalog()],
     ['security/webhook', () => securityStatus()],

@@ -59,13 +59,5 @@ class TestWebhookCommandsSplit(unittest.TestCase):
         self.assertIn("CI", text)
         self.assertNotIn("Errore /status", text)
 
-    def test_curators_command_renders_without_name_error(self):
-        with patch.object(wh, "_gh_get_json_content", return_value=[]), patch.object(wh, "tg_post") as tg:
-            wc.handle_curators_command(123)
-        text = tg.call_args[0][1]["text"]
-        self.assertIn("CRM Curatori Spotify", text)
-        self.assertNotIn("Errore /curators", text)
-
-
 if __name__ == "__main__":
     unittest.main()

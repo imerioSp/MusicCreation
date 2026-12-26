@@ -17,12 +17,10 @@ import { itemPreview, itemSource, itemTitle, itemWhen } from '@/lib/preview'
 import { CHANNELS, normalizeVideoStats, type VideoStats } from '@/lib/video-model'
 
 // «Reply pending» non è qui: è la stessa coda gestita in Commenti (e dal job di invio).
-type CardKey = 'mails' | 'unsubs' | 'yt_audit' | 'yt_schedule' | 'yt_playlist' | 'social'
-type CardDef = { key: CardKey; label: string; pendingKey: string; kind: 'mail' | 'unsub' | 'yt' | 'social'; ytType?: 'audit' | 'schedule' | 'playlist' }
+type CardKey = 'yt_audit' | 'yt_schedule' | 'yt_playlist' | 'social'
+type CardDef = { key: CardKey; label: string; pendingKey: string; kind: 'yt' | 'social'; ytType?: 'audit' | 'schedule' | 'playlist' }
 
 const CARDS: CardDef[] = [
-  { key: 'mails', label: 'Mail in attesa', pendingKey: 'mails', kind: 'mail' },
-  { key: 'unsubs', label: 'Disiscrizioni in attesa', pendingKey: 'unsubs', kind: 'unsub' },
   { key: 'yt_audit', label: 'Proposte YouTube', pendingKey: 'yt_proposals', kind: 'yt', ytType: 'audit' },
   { key: 'yt_schedule', label: 'Programmazione YouTube', pendingKey: 'yt_schedule', kind: 'yt', ytType: 'schedule' },
   { key: 'yt_playlist', label: 'Playlist YouTube', pendingKey: 'yt_playlist', kind: 'yt', ytType: 'playlist' },
@@ -78,16 +76,12 @@ export default function DashboardPage() {
     const token = nextToken(queueToken.current)
     setLoadingItems(true); setListErr('')
     let j: any
-    if (card.kind === 'mail' || card.kind === 'unsub') j = await jget('/api/gui/mail/pending')
-    else if (card.kind === 'social') j = await jget('/api/gui/social/proposals')
+    if (card.kind === 'social') j = await jget('/api/gui/social/proposals')
     else j = await jget('/api/gui/youtube/proposals?type=' + (card.ytType || 'audit'))
     // Una card aperta dopo ha già la sua richiesta: questa risposta è vecchia.
     if (!isCurrentToken(queueToken.current, token)) return
     if (!j.ok) {
       setListErr(j.error || 'Errore caricamento'); setItems([])
-    } else if (card.kind === 'mail' || card.kind === 'unsub') {
-      const map: any = { mails: j.data?.mails || [], unsubs: j.data?.unsubs || [] }
-      setItems(map[key] || [])
     } else {
       setItems(j.data?.items || [])
     }
@@ -111,9 +105,7 @@ export default function DashboardPage() {
   async function runAction(item: any, action: ProposalAction, platforms?: string[]): Promise<SafeActionResult> {
     if (!selectedCard) return { ok: false, error: 'no_card' }
     let base = ''
-    if (selectedCard.kind === 'mail' || selectedCard.kind === 'unsub') {
-      base = '/api/gui/mail/' + (selectedCard.kind === 'mail' ? 'mail' : 'unsub') + '/' + encodeURIComponent(item.id)
-    } else if (selectedCard.kind === 'social') {
+    if (selectedCard.kind === 'social') {
       base = '/api/gui/social/proposals/' + encodeURIComponent(item.id)
     } else if (selectedCard.kind === 'yt') {
       base = '/api/gui/youtube/proposals/' + encodeURIComponent(item.id) + '?type=' + (selectedCard.ytType || 'audit')
@@ -121,8 +113,8 @@ export default function DashboardPage() {
       return { ok: false, error: 'unsupported' }
     }
     let actionPath: string = action
-    if (action === 'approve') actionPath = selectedCard.kind === 'mail' || selectedCard.kind === 'unsub' ? 'approve' : 'apply'
-    if (action === 'ignore') actionPath = selectedCard.kind === 'mail' || selectedCard.kind === 'unsub' ? 'discard' : 'ignore'
+    if (action === 'approve') actionPath = 'apply'
+    if (action === 'ignore') actionPath = 'ignore'
     if ((action === 'retry' || action === 'reapprove') && selectedCard.kind !== 'social' && selectedCard.kind !== 'yt') {
       return { ok: false, error: 'unsupported' }
     }

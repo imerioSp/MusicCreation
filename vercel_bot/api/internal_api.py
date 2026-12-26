@@ -34,10 +34,7 @@ from api import kv_store
 from api.smart_links import build_public_catalog, get_cached_public_catalog
 from api.webhook_constants import (
     COMMENTS_MONITOR_DISPATCH_URL,
-    CURATORS_HISTORY_URL,
-    PENDING_MAILS_URL,
     PENDING_REPLIES_URL,
-    PENDING_UNSUBS_URL,
     SMART_RELEASE_DISPATCH_URL,
     SOCIAL_APPLY_DISPATCH_URL,
     SOCIAL_PROPOSALS_URL,
@@ -55,8 +52,6 @@ from api.webhook_github_state import (
     _normalize_sub_frequency,
     _subscription_monthly_cost,
     update_history_and_get_idea,
-    update_pending_mail,
-    update_pending_unsub,
     update_quality_rating,
     update_subscription_status,
 )
@@ -889,23 +884,35 @@ def internal_dashboard():
     if not _authorized():
         return _deny()
 
+    degraded: list[str] = []
+    degraded_lock = threading.Lock()
+
+    def _note_failure(source: str, exc: BaseException | None = None, detail: str = "") -> None:
+        with degraded_lock:
+            degraded.append(source)
+        kind = type(exc).__name__ if exc is not None else detail
+        print(f"[internal_dashboard] {source}: {redact(kind)[:200]}")
+
     def _load_history():
         try:
             return _load_json(wh.HISTORY_URL) or []
-        except Exception:
+        except Exception as exc:
+            _note_failure("history", exc)
             return []
 
-    def _count(url):
+    def _count(url, source):
         try:
             items = _load_json(url) or []
             return sum(1 for x in items if isinstance(x, dict) and str(x.get("status") or "pending") == "pending")
-        except Exception:
+        except Exception as exc:
+            _note_failure(source, exc)
             return None
 
     def _count_runs():
         try:
             r = wh._http_get(WORKFLOW_RUNS_URL, headers=wh._gh_headers(), timeout=10)
             if r.status_code != 200:
+                _note_failure("runs", detail=f"HTTP {r.status_code}")
                 return []
             runs = (r.json() or {}).get("workflow_runs") or []
             out = []
@@ -920,13 +927,12 @@ def internal_dashboard():
                     "updated_at": run.get("updated_at"),
                 })
             return out
-        except Exception:
+        except Exception as exc:
+            _note_failure("runs", exc)
             return []
 
     pending_urls = {
-        "mails": PENDING_MAILS_URL,
         "replies": PENDING_REPLIES_URL,
-        "unsubs": PENDING_UNSUBS_URL,
         "yt_proposals": YT_PROPOSALS_URL,
         "yt_schedule": YT_SCHEDULE_PROPOSALS_URL,
         "yt_playlist": YT_PLAYLIST_PROPOSALS_URL,
@@ -935,7 +941,7 @@ def internal_dashboard():
     with ThreadPoolExecutor(max_workers=6) as pool:
         fut_history = pool.submit(_load_history)
         fut_runs = pool.submit(_count_runs)
-        fut_pending = {k: pool.submit(_count, u) for k, u in pending_urls.items()}
+        fut_pending = {k: pool.submit(_count, u, k) for k, u in pending_urls.items()}
         history = fut_history.result()
         runs = fut_runs.result()
         pending = {k: fut.result() for k, fut in fut_pending.items()}
@@ -956,7 +962,7 @@ def internal_dashboard():
         "channel_b": {"configured": _safe_bool_env(channels.env_name("YT_REFRESH_TOKEN", "channel_b"))},
         "channel_a": {"configured": _safe_bool_env(channels.env_name("YT_REFRESH_TOKEN", "channel_a"))},
     }
-    return _ok({"pending": pending, "recent": recent, "runs": runs, "tokens": tokens})
+    return _ok({"pending": pending, "recent": recent, "runs": runs, "tokens": tokens, "degraded": degraded})
 
 
 def internal_jobs():
@@ -1481,39 +1487,6 @@ def internal_costs_subscription_status(sub_id: str):
     return _ok({"id": sub_id, "status": status, "already": already})
 
 
-def internal_mail_pending():
-    if not _authorized():
-        return _deny()
-    def _safe(url):
-        try:
-            items = _load_json(url) or []
-            return [x for x in items if isinstance(x, dict)]
-        except Exception:
-            return []
-    return _ok({"mails": _safe(PENDING_MAILS_URL)[:200], "replies": _safe(PENDING_REPLIES_URL)[:200], "unsubs": _safe(PENDING_UNSUBS_URL)[:200]})
-
-
-def internal_mail_action(kind: str, item_id: str, action: str):
-    if not _authorized():
-        return _deny()
-    if action not in ("approve","discard"):
-        return _err("unknown_action", 400)
-    try:
-        if kind == "mail":
-            new_status = "approved" if action == "approve" else "discarded"
-            item, already = update_pending_mail(item_id, new_status)
-        elif kind == "unsub":
-            new_status = "approved" if action == "approve" else "kept"
-            item, already = update_pending_unsub(item_id, new_status)
-        else:
-            return _err("unknown_kind", 400)
-        if not item:
-            return _err("not_found", 404)
-        return _ok({"id": item_id, "status": new_status, "already": already})
-    except Exception as e:
-        return _err(f"failed: {e}", 500)
-
-
 # --- Inbox commenti: riusa lo stato di pending_comment_replies.json e il job
 # --- send_comment_reply.yml già esistente (nessuna nuova logica di invio).
 _COMMENT_ACTIONS = ("draft", "approve", "ignore", "spam", "regenerate")
@@ -1848,24 +1821,6 @@ def internal_security_status():
     return _ok({"telegramWebhookSecretConfigured": _safe_bool_env("TELEGRAM_WEBHOOK_SECRET"), "allowedUserConfigured": _safe_bool_env("ALLOWED_USER_ID"), "ytOauthStateSecretConfigured": _safe_bool_env("YT_OAUTH_STATE_SECRET"), "internalApiSecretConfigured": _safe_bool_env("INTERNAL_API_SECRET")})
 
 
-def internal_curators():
-    if not _authorized():
-        return _deny()
-    try:
-        items = _load_json(CURATORS_HISTORY_URL) or []
-        filtered = _filter_items(
-            [x for x in reversed(items) if isinstance(x, dict)],
-            text_fields=("name", "email", "id", "channel", "artist"),
-            platform_field=None,
-            channel_field=None,
-            category_field=None,
-        )
-        page, meta = _paginate(filtered, page_size=_MAX_PAGE_SIZE)
-        return _ok({"items": page, **meta})
-    except Exception as e:
-        return _err(f"fetch_failed: {e}", 502)
-
-
 def register_internal_routes(app):
     app.register_error_handler(IdempotencyUnavailable, lambda _exc: _err("idempotency_unavailable", 503))
     app.add_url_rule("/api/internal/health", "internal_health", internal_health, methods=["GET"])
@@ -1878,9 +1833,7 @@ def register_internal_routes(app):
     app.add_url_rule("/api/internal/youtube/proposals/<kind>", "internal_youtube_proposals", internal_youtube_proposals, methods=["GET"])
     app.add_url_rule("/api/internal/tokens/status", "internal_tokens_status", internal_tokens_status, methods=["GET"])
     app.add_url_rule("/api/internal/costs/subscriptions", "internal_costs_subscriptions", internal_costs_subscriptions, methods=["GET"])
-    app.add_url_rule("/api/internal/mail/pending", "internal_mail_pending", internal_mail_pending, methods=["GET"])
     app.add_url_rule("/api/internal/security/status", "internal_security_status", internal_security_status, methods=["GET"])
-    app.add_url_rule("/api/internal/curators", "internal_curators", internal_curators, methods=["GET"])
     app.add_url_rule("/api/internal/comments", "internal_comments", internal_comments, methods=["GET"])
     app.add_url_rule("/api/internal/comments/<comment_id>", "internal_comment_detail", internal_comment_detail, methods=["GET"])
     app.add_url_rule("/api/internal/comments/<comment_id>/<action>", "internal_comment_action", internal_comment_action, methods=["POST"])
@@ -1895,4 +1848,3 @@ def register_internal_routes(app):
     app.add_url_rule("/api/internal/youtube/audit/run", "internal_youtube_audit_run", internal_youtube_audit_run, methods=["POST"])
     app.add_url_rule("/api/internal/tokens/refresh-link", "internal_tokens_refresh_link", internal_tokens_refresh_link, methods=["POST"])
     app.add_url_rule("/api/internal/costs/subscriptions/<sub_id>/status", "internal_costs_subscription_status", internal_costs_subscription_status, methods=["POST"])
-    app.add_url_rule("/api/internal/mail/<kind>/<item_id>/<action>", "internal_mail_action", internal_mail_action, methods=["POST"])

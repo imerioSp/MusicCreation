@@ -47,7 +47,7 @@ test.describe('IME-141 e IME-142', () => {
           },
         })
       }
-      return route.fulfill({ json: { ok: true, data: { items: [], mails: [], unsubs: [] } } })
+      return route.fulfill({ json: { ok: true, data: { items: [] } } })
     })
 
     await page.goto('/proposals')

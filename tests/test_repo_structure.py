@@ -142,13 +142,10 @@ ROOT_ENTRYPOINT_MODULES = (
     "drive_social_audit",
     "free_ai_router",
     "generate_ideas",
-    "gmail_digest",
-    "mark_gmail_read",
     "notify_buffer",
     "notify_grok",
     "opencode_reviewer",
     "opencode_review_utils",
-    "optimize_gmail_prompts",
     "optimize_prompts",
     "pr_conflict_resolver",
     "pr_merge_watcher",
@@ -159,7 +156,6 @@ ROOT_ENTRYPOINT_MODULES = (
     "scheduled_posts_apply",
     "scheduled_posts_audit",
     "send_comment_reply",
-    "send_curator_email",
     "shorts_retention_engine",
     "smart_scheduler",
     "social_apply",
@@ -168,7 +164,6 @@ ROOT_ENTRYPOINT_MODULES = (
     "subscriptions_tracker",
     "translate_song_autonomous",
     "trend_sources",
-    "unsubscribe_service",
     "usage_tracker",
     "weekly_pulse",
     "yt_catalog_apply",
@@ -183,7 +178,6 @@ ROOT_ENTRYPOINT_MODULES = (
     "buffer_spotify_relaunch",
     "comments_monitor",
     "ai_quality_tracker",
-    "curator_crm",
     "distrokid_releases",
     "audio_video_variants",
     "audit_cooldown",
@@ -215,7 +209,7 @@ class TestRootStructurePreserved(unittest.TestCase):
                     )
 
 
-DOMAIN_PACKAGES = ("ai", "gmail", "youtube", "review", "scripts")
+DOMAIN_PACKAGES = ("ai", "youtube", "review", "scripts")
 
 
 class TestDomainPackagesCoexistWithRoot(unittest.TestCase):

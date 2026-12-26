@@ -8,7 +8,6 @@ const items = [
   ['Home', '/dashboard', '▦'],
   ['Commenti', '/comments', '◍'],
   ['Proposte', '/proposals', '≡'],
-  ['Mail', '/mail', '✉'],
   ['Video', '/videos', '▶'],
 ] as const
 
@@ -17,7 +16,7 @@ export function MobileNav({ onMore, menuOpen }: { onMore: () => void; menuOpen: 
   return (
     <nav
       aria-label="Navigazione rapida"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-mc-border bg-mc-bg pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-mc-border bg-mc-bg pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {items.map(([label, href, icon]) => {
         const active = path === href || (href !== '/dashboard' && path.startsWith(href + '/'))

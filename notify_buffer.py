@@ -151,10 +151,22 @@ def get_buffer_scheduled_datetimes(org_id: str, channel_id: str) -> list[datetim
         return []
 
 
+
+
+def drive_roots() -> list[str]:
+    """Cartelle Drive radice da DRIVE_SOCIAL_ROOTS, default generico MusicCreation."""
+    raw = os.environ.get("DRIVE_SOCIAL_ROOTS", "")
+    roots = [part.strip() for part in raw.split(",") if part.strip()]
+    return roots or ["MusicCreation"]
+
+
+def drive_root() -> str:
+    return drive_roots()[0]
+
 def get_drive_files(folder_name: str) -> list[dict]:
     if not folder_name:
         return []
-    cmd = ["rclone", "lsjson", f"gdrive:suno_viral_agent/{folder_name}", "--files-only"]
+    cmd = ["rclone", "lsjson", f"gdrive:{drive_root()}/{folder_name}", "--files-only"]
     raw = subprocess.check_output(cmd, text=True, timeout=60)
     return json.loads(raw)
 
@@ -167,7 +179,7 @@ def drive_direct_url(folder_name: str, file_obj: dict) -> str:
         return ""
     try:
         subprocess.run(
-            ["rclone", "link", f"gdrive:suno_viral_agent/{folder_name}/{name}"],
+            ["rclone", "link", f"gdrive:{drive_root()}/{folder_name}/{name}"],
             check=False,
             capture_output=True,
             text=True,

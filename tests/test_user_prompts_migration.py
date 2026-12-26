@@ -10,42 +10,6 @@ class TestUserPromptsMigration(unittest.TestCase):
     def setUp(self):
         prompt_registry.clear_registry_cache()
 
-    def test_gmail_triage_pdf_and_curators_render_cleanly(self):
-        triage = prompt_registry.render_user_prompt(
-            "gmail_digest.triage",
-            variables={
-                "today_iso": "2026-12-04",
-                "emails_block": "<untrusted_emails>[]</untrusted_emails>",
-                "unsub_json": "[]",
-            },
-        )
-        self.assertIn("2026-12-04", triage)
-        self.assertIn("digest_html", triage)
-        self.assertIn("billing_items", triage)
-
-        pdf_p = prompt_registry.render_user_prompt(
-            "gmail_digest.pdf_billing",
-            variables={"service": "Fibra Tim", "today_iso": "2026-12-04"},
-        )
-        self.assertIn("Fibra Tim", pdf_p)
-        self.assertIn("amount_eur", pdf_p)
-
-        cur_p = prompt_registry.render_user_prompt(
-            "gmail_digest.curators",
-            variables={
-                "artist": "Channel B",
-                "title": "Test Track",
-                "spotify_url": "https://open.spotify.com/album/abc",
-                "genre": "Phonk",
-                "format_label": "Singolo (1 traccia)",
-                "stores_label": "spotify",
-                "promo_name": "promo.jpg",
-                "excluded_emails_json": "[]",
-            },
-        )
-        self.assertIn("Channel B", cur_p)
-        self.assertIn("curator_name", cur_p)
-
     def test_comments_monitor_user_prompt_renders_untrusted_block(self):
         cm_p = prompt_registry.render_user_prompt(
             "comments_monitor.smm_reply",
@@ -70,12 +34,6 @@ class TestRemainingUserPrompts100Pct(unittest.TestCase):
             "main.songwriting",
             "main.cover_art",
             "generate_ideas.daily_trends",
-            "gmail_digest.triage",
-            "gmail_digest.pdf_billing",
-            "gmail_digest.billing_compare",
-            "gmail_digest.curators",
-            "curator_crm.reply_analysis",
-            "curator_crm.followup",
             "comments_monitor.smm_reply",
             "social_audit.analyze",
             "yt_catalog_audit.optimize",

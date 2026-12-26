@@ -66,6 +66,13 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # typescript >= 6 non soddisfa il peer di eslint-config-next 16 (>=4.8.4 <6.1.0)
+      # e fa fallire `npm ci` nella Web GUI CI.
+      - dependency-name: "typescript"
+        versions: [">=6"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   # Workflow GitHub Actions (.github/workflows/*.yml)
   - package-ecosystem: "github-actions"

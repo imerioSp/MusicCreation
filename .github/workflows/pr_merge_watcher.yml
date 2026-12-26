@@ -3,7 +3,7 @@ name: OpenCode PR Merge & Issue Watcher
 on:
   schedule:
     # Controlla periodicamente ogni 3 ore eventuali PR in attesa di merge
-    - cron: '0 */3 * * *'
+    - cron: '30 6 * * *'
   workflow_dispatch:
     inputs:
       pr_number:
@@ -29,11 +29,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  CHANNELS_CONFIG: ${{ secrets.CHANNELS_CONFIG }}
   DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
   AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
-  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
-  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_REPO: ${{ secrets.STATE_REPO }}
   PR_MERGE_ALLOWED_AUTHORS: ${{ vars.PR_MERGE_ALLOWED_AUTHORS }}
   PR_MERGE_ALLOWED_LABELS: ${{ vars.PR_MERGE_ALLOWED_LABELS }}
   STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
@@ -50,6 +49,8 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Mask channel configuration in logs
+        run: python3 scripts/mask_channels_config.py
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:

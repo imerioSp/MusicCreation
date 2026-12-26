@@ -45,9 +45,9 @@ describe('Button', () => {
 })
 
 describe('Navigazione', () => {
-  it('il menu include Mail, Social e YouTube', () => {
+  it('il menu include Social e YouTube', () => {
     const hrefs = NAV_ITEMS.map(([, href]) => href)
-    expect(hrefs).toEqual(expect.arrayContaining(['/mail', '/social', '/youtube']))
+    expect(hrefs).toEqual(expect.arrayContaining(['/social', '/youtube']))
   })
 })
 
@@ -98,7 +98,7 @@ describe('Badge e KPI', () => {
   })
 
   it('KpiCard cliccabile in caricamento annuncia «in caricamento», non «non disponibile»', () => {
-    const markup = html(<KpiCard label="Mail in attesa" loading onClick={() => {}} />)
+    const markup = html(<KpiCard label="Proposte social" loading onClick={() => {}} />)
     expect(markup).toContain('aria-busy="true"')
     expect(markup).toContain('in caricamento')
     expect(markup).not.toContain('non disponibile')

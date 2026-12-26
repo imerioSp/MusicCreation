@@ -24,7 +24,7 @@ GUI admin Next.js (App Router + TS) per MusicCreation.
 
 ## PR 2 frontend (Inbox Commenti + Proposte)
 - `/comments`: inbox con tab per stato, filtri (piattaforma, canale, categoria, periodo, ricerca), paginazione a cursor, dettaglio con commento originale, editor della risposta, azioni sicure (`Salva bozza`, `Approva e avvia invio`, `Ignora`, `Spam`) e cronologia. Su schermo stretto il dettaglio è un drawer.
-- `/proposals`: coda unica da Social, YouTube, Mail e Musica con filtri per stato, ricerca e archivio (stati terminali nascosti di default, errori sempre visibili). Il dettaglio riusa `ActionBar` per approvare, ignorare, rimandare in approvazione (con nota) o riprovare la pubblicazione.
+- `/proposals`: coda unica da Social, YouTube e Musica con filtri per stato, ricerca e archivio (stati terminali nascosti di default, errori sempre visibili). Il dettaglio riusa `ActionBar` per approvare, ignorare, rimandare in approvazione (con nota) o riprovare la pubblicazione.
 - Le azioni per piattaforma restano quelle del backend esistente: nessun invio reale viene eseguito dai test (solo mock).
 - `web/src/lib/comments-model.ts` e `web/src/lib/proposals-model.ts` contengono la logica pura testata con vitest.
 

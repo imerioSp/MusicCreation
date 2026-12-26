@@ -130,7 +130,7 @@ describe('matrice azioni per stato', () => {
   })
 
   it('l’azione di scarto si chiama sempre «Ignora»', () => {
-    for (const kind of ['mail', 'unsub', 'social', 'youtube', 'music'] as const) {
+    for (const kind of ['social', 'youtube', 'music'] as const) {
       const ignore = proposalActions('pending', kind).find((a) => a.id === 'ignore')
       expect(ignore?.label).toBe('Ignora')
     }
@@ -147,9 +147,9 @@ describe('matrice azioni per stato', () => {
     }
   })
 
-  it('le mail in errore non hanno riprova o rimando (endpoint solo social/YouTube)', () => {
-    expect(proposalActions('error', 'mail')).toEqual([])
-    expect(proposalActions('ignored', 'unsub')).toEqual([])
+  it('la musica in errore non ha riprova o rimando (endpoint solo social/YouTube)', () => {
+    expect(proposalActions('error', 'music')).toEqual([])
+    expect(proposalActions('ignored', 'music')).toEqual([])
   })
 
   it('una piattaforma in corso non conta come completata', () => {
@@ -167,14 +167,11 @@ describe('matrice azioni per stato', () => {
 
   it('pubblicata non ammette azioni di pubblicazione o rimando', () => {
     expect(proposalActions('applied', 'social')).toEqual([])
-    expect(proposalActions('sent', 'mail')).toEqual([])
+    expect(proposalActions('sent', 'music')).toEqual([])
   })
 
   it('le reply restano in sola lettura', () => {
     expect(proposalActions('pending', 'reply')).toEqual([])
   })
 
-  it('la mail pending dice che l’invio avviene nel prossimo job', () => {
-    expect(proposalActions('pending', 'mail')[0].label).toBe('Approva (invio al prossimo job)')
-  })
 })

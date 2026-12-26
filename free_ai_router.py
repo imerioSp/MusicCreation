@@ -173,7 +173,6 @@ TRIAGE_TASK_KINDS = {
     "extraction",
     "comments_triage",
     "crm_triage",
-    "gmail_triage",
 }
 
 CREATIVE_SEO_TASK_KINDS = {

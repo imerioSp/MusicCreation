@@ -22,7 +22,6 @@ class TestStatePaths(unittest.TestCase):
                 with self.subTest(file=name):
                     self.assertEqual(state_paths.state_path(name), name)
             self.assertEqual(state_paths.HISTORY_FILE, "history.json")
-            self.assertEqual(state_paths.PENDING_EMAILS_FILE, "pending_emails.json")
 
     def test_missing_env_var_keeps_state_in_repository_root(self):
         env = {k: v for k, v in os.environ.items() if k != "STATE_DIR"}

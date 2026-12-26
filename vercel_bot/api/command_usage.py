@@ -37,10 +37,9 @@ _USAGE_CACHE: dict[str, object] = {"ts": 0.0, "data": None}
 COMMAND_CATALOG = [
     # Operazioni & Coda
     {"cmd": "pending", "cat": "ops", "short": "📥 Coda OK/KO", "desc": "Elementi in attesa con pulsanti OK/KO", "menu_desc": "📥 Elementi in attesa (OK/KO)", "quick": True},
-    {"cmd": "digest", "cat": "ops", "short": "📬 Digest Gmail", "desc": "Controllo 4 caselle Gmail + segna letti", "menu_desc": "📬 Controllo 4 caselle Gmail", "quick": True},
     {"cmd": "review", "cat": "ops", "short": "🛠️ Code Review", "desc": "OpenCode code review (/review, /review all, /review status)", "menu_desc": "🛠️ OpenCode code review (o /review all)", "quick": True},
     {"cmd": "status", "cat": "ops", "short": "⚙️ Stato Actions", "desc": "Ultime esecuzioni GitHub Actions", "menu_desc": "⚙️ Ultime esecuzioni GitHub Actions", "quick": True},
-    {"cmd": "checktokens", "cat": "ops", "short": "🔌 Check Token", "desc": "Verifica live collegamenti YouTube (2) e Gmail (4) dopo /refreshtoken", "menu_desc": "🔌 Verifica collegamenti YouTube e Gmail", "quick": True},
+    {"cmd": "checktokens", "cat": "ops", "short": "🔌 Check Token", "desc": "Verifica live collegamenti YouTube (2) dopo /refreshtoken", "menu_desc": "🔌 Verifica collegamenti YouTube", "quick": True},
     # YouTube & Social
     {"cmd": "ytcheck", "cat": "yt", "short": "🚨 Check 48h/7g", "desc": "Check Express lanci YT (48h / 7gg / 30gg)", "menu_desc": "🚨 Check Express lanci YT (48h/7g/30g)", "quick": True},
     {"cmd": "ytcomment", "cat": "yt", "short": "💬 YT Commenti", "desc": "Controlla nuovi commenti YT/IG/TikTok e genera risposte SMM", "menu_desc": "💬 Controlla commenti YT/IG/TikTok", "quick": True},
@@ -56,8 +55,7 @@ COMMAND_CATALOG = [
     # Finanza, AI & Prompt
     {"cmd": "costi", "cat": "ai", "short": "🤖 Costi AI", "desc": "Consumi token e costi AI (7gg / 30gg, alias /ai)", "menu_desc": "🤖 Consumi token e costi AI", "quick": True},
     {"cmd": "spese", "cat": "ai", "short": "💶 Spese", "desc": "Scadenzario abbonamenti attivi e rinnovi", "menu_desc": "💶 Scadenzario abbonamenti attivi", "quick": True},
-    {"cmd": "curators", "cat": "ai", "short": "🎧 Curatori", "desc": "Stato CRM curatori Spotify e risposte", "menu_desc": "🎧 CRM curatori Spotify", "quick": True},
-    {"cmd": "prompts", "cat": "ai", "short": "🧠 Prompts", "desc": "Versioni e regole dei 4 auto-optimizer", "menu_desc": "🧠 Stato 4 auto-optimizer prompt", "quick": True},
+    {"cmd": "prompts", "cat": "ai", "short": "🧠 Prompts", "desc": "Versioni e regole dei 3 auto-optimizer", "menu_desc": "🧠 Stato 3 auto-optimizer prompt", "quick": True},
     {"cmd": "optimize", "cat": "ai", "short": "🛠️ Optimize", "desc": "Avvia auto-ottimizzazione prompt", "menu_desc": "🛠️ Lancia auto-ottimizzazione prompt", "quick": True},
     {"cmd": "pulse", "cat": "ai", "short": "📡 Pulse", "desc": "Report settimanale unificato", "menu_desc": "📡 Report settimanale unificato", "quick": True},
     # Menu & Utilita
@@ -312,7 +310,7 @@ def build_menu_message(usage_data: dict | None = None) -> tuple[str, dict]:
     # Tastiera inline rapida: top 6 comandi operativi (riempie con i principali default se < 6)
     quick_items = [it for it, _ in get_top_commands(usage_data, limit=6, only_quick=True)]
     seen_q = {it["cmd"] for it in quick_items}
-    default_quick = ("pending", "digest", "ytaudit", "costi", "status", "spese")
+    default_quick = ("pending", "ytaudit", "costi", "status", "spese", "ideas")
     for dc in default_quick:
         if len(quick_items) >= 6:
             break

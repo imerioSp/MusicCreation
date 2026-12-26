@@ -34,11 +34,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CHANNELS_CONFIG: ${{ vars.CHANNELS_CONFIG }}
+  CHANNELS_CONFIG: ${{ secrets.CHANNELS_CONFIG }}
   DEFAULT_CHANNEL: ${{ vars.DEFAULT_CHANNEL }}
   AUTHOR_NAME: ${{ vars.AUTHOR_NAME }}
-  GMAIL_TOKEN_ENV_ALIASES: ${{ vars.GMAIL_TOKEN_ENV_ALIASES }}
-  STATE_REPO: ${{ vars.STATE_REPO }}
+  STATE_REPO: ${{ secrets.STATE_REPO }}
   STATE_ONLY_PRIVATE: ${{ github.event.repository.private && '0' || '1' }}
 
 jobs:
@@ -51,6 +50,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Mask channel configuration in logs
+        run: python3 scripts/mask_channels_config.py
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -58,7 +59,7 @@ jobs:
           cache: 'pip'
 
       - name: Pull private state
-        if: vars.STATE_REPO != ''
+        if: secrets.STATE_REPO != ''
         env:
           STATE_REPO_TOKEN: ${{ secrets.STATE_REPO_TOKEN }}
         run: python3 scripts/state_repo.py pull
@@ -86,6 +87,7 @@ jobs:
         id: upload_drive
         env:
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          DRIVE_SOCIAL_ROOTS: ${{ vars.DRIVE_SOCIAL_ROOTS }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ARTIST_NAME: ${{ github.event.inputs.artist_name || vars.DEFAULT_ARTIST_NAME }}
@@ -101,14 +103,16 @@ jobs:
           echo "SONG_NAME=${SONG_NAME}" >> "$GITHUB_ENV"
           echo "FOLDER_NAME=${FOLDER_NAME}" >> "$GITHUB_ENV"
 
-          echo "Caricamento su Google Drive in: suno_viral_agent/${FOLDER_NAME}/"
-          rclone copy output/ "gdrive:suno_viral_agent/${FOLDER_NAME}/" -v
+          DRIVE_ROOT="${DRIVE_SOCIAL_ROOTS%%,*}"
+          DRIVE_ROOT="${DRIVE_ROOT:-MusicCreation}"
+          echo "Caricamento su Google Drive in: ${DRIVE_ROOT}/${FOLDER_NAME}/"
+          rclone copy output/ "gdrive:${DRIVE_ROOT}/${FOLDER_NAME}/" -v
 
-          FOLDER_ID=$(rclone lsjson "gdrive:suno_viral_agent" --dirs-only | jq -r --arg name "$FOLDER_NAME" '.[] | select(.Name == $name) | .ID')
+          FOLDER_ID=$(rclone lsjson "gdrive:${DRIVE_ROOT}" --dirs-only | jq -r --arg name "$FOLDER_NAME" '.[] | select(.Name == $name) | .ID')
           if [ -n "$FOLDER_ID" ]; then
             DRIVE_URL="https://drive.google.com/drive/folders/${FOLDER_ID}"
           else
-            DRIVE_URL="suno_viral_agent/${FOLDER_NAME}"
+            DRIVE_URL="${DRIVE_ROOT}/${FOLDER_NAME}"
           fi
           echo "drive_url=${DRIVE_URL}" >> "$GITHUB_OUTPUT"
 

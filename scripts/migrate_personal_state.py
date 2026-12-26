@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Migrazione una tantum dei file di stato personali fuori dal repository.
 
-``curators_history.json`` era committato e contiene email reali di terzi. Questo
+Un file di stato personale era committato e contiene email reali di terzi. Questo
 script copia i file personali ancora presenti nella radice del repo in una
 cartella privata (default ``.state-private``, ignorata da git) e, su richiesta,
 produce il blob cifrato da mettere nella cache privata del workflow.
@@ -13,7 +13,7 @@ Uso::
 
     python scripts/migrate_personal_state.py
     STATE_ENCRYPTION_KEY=... python scripts/migrate_personal_state.py \
-        --encrypt-out gmail-digest-state.enc
+        --encrypt-out private-state.enc
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ if str(ROOT) not in sys.path:
 import state_cache  # noqa: E402
 
 # File di stato che erano tracciati e contengono dati personali di terzi.
-TRACKED_PERSONAL_STATE = ("curators_history.json",)
+TRACKED_PERSONAL_STATE: tuple[str, ...] = ()
 DEFAULT_PRIVATE_DIR = ".state-private"
 
 

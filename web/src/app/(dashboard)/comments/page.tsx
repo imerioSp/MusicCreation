@@ -305,7 +305,7 @@ export default function CommentsPage() {
         <div className="min-w-0">
           <h2 className="break-words font-medium text-mc-text [overflow-wrap:anywhere]">{selected.author || 'Autore sconosciuto'}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mc-text-3">
-            <PlatformBadge platform={selected.platform || 'mail'} />
+            <PlatformBadge platform={selected.platform || 'youtube'} />
             {selected.channel && <span>Canale {channelLabel(selected.channel)}</span>}
             {selected.category && <span>Categoria {selected.category}</span>}
             {selected.created_at && <span>{formatDateTime(selected.created_at)}</span>}
@@ -532,7 +532,7 @@ export default function CommentsPage() {
                 comment={{
                   id: String(item.id),
                   author: item.author || 'Autore sconosciuto',
-                  platform: item.platform || 'mail',
+                  platform: item.platform || 'youtube',
                   excerpt: item.original_comment || '',
                   videoTitle: item.video_id ? `Video ${item.video_id}` : '',
                   age: formatDateTime(item.created_at),

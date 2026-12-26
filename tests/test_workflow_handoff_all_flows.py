@@ -36,9 +36,8 @@ class TestWorkflowHandoffAllFlows(unittest.TestCase):
             self.assertIn("next_hop=2\n", txt)
             self.assertIn("remaining_proposals=5\n", txt)
 
-    def test_all_four_long_workflows_have_handoff_and_actions_write(self):
+    def test_all_long_workflows_have_handoff_and_actions_write(self):
         specs = [
-            ("gmail_digest_cron.yml", "run_digest", "gmail_digest_cron.yml/dispatches"),
             ("yt_catalog_audit.yml", "run_yt_audit", "yt_catalog_audit.yml/dispatches"),
             ("drive_social_audit.yml", "run_drive_audit", "drive_social_audit.yml/dispatches"),
             ("social_audit.yml", "run_social_audit", "social_audit.yml/dispatches"),
@@ -106,59 +105,6 @@ class TestWorkflowHandoffAllFlows(unittest.TestCase):
             self.assertEqual([p["id"] for p in props1], ["drv_b"])
             self.assertFalse(Path(cp_f).exists())
             self.assertIn("needs_continue=false", Path(gh_out).read_text(encoding="utf-8"))
-
-    def test_gmail_digest_pauses_and_resumes_without_duplicate_digest(self):
-        try:
-            import gmail_digest as gd
-        except ImportError:
-            self.skipTest("google-genai/googleapiclient non installati in questo ambiente")
-
-        with tempfile.TemporaryDirectory() as tmp:
-            cp_file, gh_out = str(Path(tmp) / "gmail_cp.json"), str(Path(tmp) / "gh_out.txt")
-            accounts = [("account1@example.com", "tok1"), ("account3@example.com", "tok2")]
-            sample_email = [{"account": "account1@example.com", "message_id": "m1", "from": "Test <a@b.com>", "sender_name": "Test", "sender_email": "a@b.com", "subject": "Hello", "snippet": "Body", "body": "Body", "attachments": [], "unsubscribe_info": {}}]
-
-            def _pause_billing(self_guard, phase):
-                if phase == "billing":
-                    raise whf.TimeBudgetExceeded("billing", 421.0, hard=False)
-
-            env0 = {"CONTINUATION_HOP": "0", "MAX_CONTINUATION_HOPS": "4", "GMAIL_DIGEST_SOFT_BUDGET_S": "420", "GMAIL_DIGEST_HARD_BUDGET_S": "0", "GITHUB_OUTPUT": gh_out}
-            with patch.dict(os.environ, env0, clear=False), \
-                 patch.object(gd, "ACCOUNTS", accounts), patch.object(gd, "CHECKPOINT_FILE", cp_file), \
-                 patch.object(gd, "SUBSCRIPTIONS_FILE", str(Path(tmp) / "subs.json")), patch.object(gd, "PENDING_UNSUBS_FILE", str(Path(tmp) / "unsubs.json")), \
-                 patch.object(gd, "CURATORS_HISTORY_FILE", str(Path(tmp) / "cur.json")), patch.object(gd, "PENDING_EMAILS_FILE", str(Path(tmp) / "pmail.json")), \
-                 patch.object(gd, "DISTROKID_PROCESSED_FILE", str(Path(tmp) / "dk.json")), \
-                 patch.object(whf.BudgetGuard, "check", _pause_billing), \
-                 patch("gmail_digest.fetch_unread_last_24h", side_effect=[sample_email, []]) as m_f0, \
-                 patch("gmail_digest.auto_mark_old_unread_as_read", return_value=(0, False)), \
-                 patch("gmail_digest.run_subprompt_1_digest", return_value={"digest_html": "<b>Digest</b>", "billing_items": [], "recommended_unsubscribes": []}) as m_p1, \
-                 patch("gmail_digest.send_telegram_html"), patch("gmail_digest.send_mark_read_buttons"):
-                gd._run_main()
-
-            self.assertEqual(m_f0.call_count, 2)
-            self.assertEqual(m_p1.call_count, 1)
-            self.assertIn("needs_continue=true", Path(gh_out).read_text(encoding="utf-8"))
-
-            Path(gh_out).write_text("", encoding="utf-8")
-            env1 = {"CONTINUATION_HOP": "1", "MAX_CONTINUATION_HOPS": "4", "GMAIL_DIGEST_SOFT_BUDGET_S": "420", "GMAIL_DIGEST_HARD_BUDGET_S": "0", "GITHUB_OUTPUT": gh_out}
-            with patch.dict(os.environ, env1, clear=False), \
-                 patch.object(gd, "ACCOUNTS", accounts), patch.object(gd, "CHECKPOINT_FILE", cp_file), \
-                 patch.object(gd, "SUBSCRIPTIONS_FILE", str(Path(tmp) / "subs.json")), patch.object(gd, "PENDING_UNSUBS_FILE", str(Path(tmp) / "unsubs.json")), \
-                 patch.object(gd, "CURATORS_HISTORY_FILE", str(Path(tmp) / "cur.json")), patch.object(gd, "PENDING_EMAILS_FILE", str(Path(tmp) / "pmail.json")), \
-                 patch.object(gd, "DISTROKID_PROCESSED_FILE", str(Path(tmp) / "dk.json")), \
-                 patch("gmail_digest.fetch_unread_last_24h") as m_f1, patch("gmail_digest.auto_mark_old_unread_as_read") as m_a1, \
-                 patch("gmail_digest.run_subprompt_1_digest") as m_p1_2, patch("gmail_digest.fetch_recent_distrokid_emails", return_value=[]), \
-                 patch("gmail_digest.curator_crm.process_curator_replies", return_value=False), \
-                 patch("gmail_digest.curator_crm.propose_7day_followups", return_value=False), \
-                 patch("gmail_digest.send_telegram_html"):
-                gd._run_main()
-
-            m_f1.assert_not_called()
-            m_a1.assert_not_called()
-            m_p1_2.assert_not_called()
-            self.assertFalse(Path(cp_file).exists())
-            self.assertIn("needs_continue=false", Path(gh_out).read_text(encoding="utf-8"))
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,6 @@ export type SearchScope =
   | 'releases'
   | 'social'
   | 'youtube'
-  | 'mail'
 
 export type SearchScopeInfo = {
   id: SearchScope
@@ -32,7 +31,6 @@ export const SEARCH_SCOPES: SearchScopeInfo[] = [
   { id: 'releases', label: 'Release', path: '/releases', placeholder: 'Cerca nelle release…', target: 'nelle release' },
   { id: 'social', label: 'Social', path: '/social', placeholder: 'Cerca nelle proposte social…', target: 'nelle proposte social' },
   { id: 'youtube', label: 'YouTube', path: '/youtube', placeholder: 'Cerca nelle proposte YouTube…', target: 'nelle proposte YouTube' },
-  { id: 'mail', label: 'Mail', path: '/mail', placeholder: 'Cerca nella posta…', target: 'nella posta' },
 ]
 
 export function searchScope(scope: SearchScope): SearchScopeInfo {

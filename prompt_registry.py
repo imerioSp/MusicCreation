@@ -4,7 +4,7 @@ Registro centralizzato ed evolutivo dei System Prompt per MusicCreation.
 Unisce in un solo punto deterministico:
   1. Template canonico da `system_prompts.json` (JSON standard, 0 dipendenze extra)
   2. Regole globali (anti-injection, aderenza formato, anti-allucinazione)
-  3. Regole apprese storicamente dai file evolutivi (`prompts.json`, `gmail_prompts.json`, ecc.)
+  3. Regole apprese storicamente dai file evolutivi (`prompts.json`, ecc.)
   4. Direttive runtime adattive da `ai_quality_tracker.get_prompt_tuning_hints(...)`
   5. Contratto di output e variante selezionata
 """
