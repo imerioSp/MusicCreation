@@ -50,10 +50,10 @@ class TestOpenCodeIntegration(unittest.TestCase):
         self.addCleanup(report_patcher.stop)
 
     def test_select_free_review_models_prioritizes_free_and_openrouter_when_set(self):
-        avail = ["opencode/big-pickle", "opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]
+        avail = ["opencode/big-pickle", "opencode/flint-v1.1-free", "opencode/deepseek-v4.1-flash-free", "openai/gpt-5", "openrouter/qwen/qwen3-coder:free"]
         with patch.dict(os.environ, {"OPENCODE_MODEL": "", "OPENROUTER_API_KEY": ""}):
             models = ocr.select_free_review_models(avail)
-            self.assertIn(models[0], ("opencode/deepseek-v4.1-flash-free", "opencode/glm-5.3-flash-free"))
+            self.assertIn(models[0], ("opencode/deepseek-v4.1-flash-free", "opencode/flint-v1.1-free"))
             self.assertIn("opencode/big-pickle", models)
             self.assertNotIn("openai/gpt-5", models)
             self.assertNotIn("openrouter/qwen/qwen3-coder:free", models)
@@ -193,7 +193,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
         now = datetime(2026, 11, 27, 16, 0, tzinfo=timezone.utc)
         avail = [
             "opencode/deepseek-v4.1-flash-free",
-            "opencode/glm-5.3-flash-free",
+            "opencode/flint-v1.1-free",
             "opencode/big-pickle",
         ]
         state = {
@@ -202,7 +202,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
                     "runs": 3, "successes": 1, "failures": 2, "tests_passed": 1,
                     "avg_duration_s": 120.0, "last_error_at": "2026-11-27T15:00:00+00:00",
                 },
-                "opencode/glm-5.3-flash-free": {
+                "opencode/flint-v1.1-free": {
                     "runs": 3, "successes": 3, "failures": 0, "tests_passed": 3,
                     "avg_duration_s": 45.0, "last_error_at": "",
                 },
@@ -212,13 +212,13 @@ class TestOpenCodeIntegration(unittest.TestCase):
             models, reason = ocr.select_best_models_runtime(
                 avail, effective_mode="incremental", state=state, openrouter_meta={}, use_llm_router=False, now_utc=now
             )
-        self.assertEqual(models[0], "opencode/glm-5.3-flash-free")
+        self.assertEqual(models[0], "opencode/flint-v1.1-free")
         self.assertEqual(models[-1], "opencode/deepseek-v4.1-flash-free")
         self.assertTrue(len(reason) > 0)
 
     def test_runtime_selector_discovers_new_openrouter_coder_model_for_full_audit(self):
         from datetime import datetime, timezone
-        avail = ["opencode/beam-free", "openrouter/qwen/qwen3-coder-next:free"]
+        avail = ["opencode/flint-v1.1-free", "openrouter/qwen/qwen3-coder-next:free"]
         or_meta = {
             "openrouter/qwen/qwen3-coder-next:free": {"context_length": 1_000_000, "name": "Qwen3 Coder Next (free)"}
         }
@@ -227,14 +227,14 @@ class TestOpenCodeIntegration(unittest.TestCase):
             models, _ = ocr.select_best_models_runtime(
                 avail, effective_mode="all", context_chars=30000, state={}, openrouter_meta=or_meta, use_llm_router=False
             )
-            self.assertEqual(models[0], "opencode/beam-free")
+            self.assertEqual(models[0], "opencode/flint-v1.1-free")
             self.assertEqual(models[1], "openrouter/qwen/qwen3-coder-next:free")
 
             # Se OpenCode è in cooldown errore, il miglior modello OpenRouter free prende subito la testa
             now = datetime(2026, 11, 27, 21, 0, tzinfo=timezone.utc)
             st_fail = {
                 "model_stats": {
-                    "opencode/beam-free": {
+                    "opencode/flint-v1.1-free": {
                         "runs": 2, "successes": 0, "failures": 2, "tests_passed": 0,
                         "avg_duration_s": 10.0, "last_error_at": "2026-11-27T20:30:00+00:00",
                     }
@@ -247,9 +247,9 @@ class TestOpenCodeIntegration(unittest.TestCase):
 
     def test_record_model_outcome_tracks_success_and_error_timestamps(self):
         st = {}
-        ocr.record_model_outcome(st, "opencode/glm-5.3-flash-free", ok=True, tests_ok=True, duration_s=40.0)
-        ocr.record_model_outcome(st, "opencode/glm-5.3-flash-free", ok=False, tests_ok=False, duration_s=10.0, error_msg="429")
-        rec = st["model_stats"]["opencode/glm-5.3-flash-free"]
+        ocr.record_model_outcome(st, "opencode/flint-v1.1-free", ok=True, tests_ok=True, duration_s=40.0)
+        ocr.record_model_outcome(st, "opencode/flint-v1.1-free", ok=False, tests_ok=False, duration_s=10.0, error_msg="429")
+        rec = st["model_stats"]["opencode/flint-v1.1-free"]
         self.assertEqual(rec["runs"], 2)
         self.assertEqual(rec["successes"], 1)
         self.assertEqual(rec["failures"], 1)
@@ -261,7 +261,7 @@ class TestOpenCodeIntegration(unittest.TestCase):
     def test_interleave_by_provider_alternates_opencode_and_openrouter(self):
         seq = [
             "opencode/deepseek-v4.1-flash-free",
-            "opencode/glm-5.3-flash-free",
+            "opencode/flint-v1.1-free",
             "openrouter/qwen/qwen3-coder:free",
             "openrouter/deepseek/deepseek-r1:free",
         ]

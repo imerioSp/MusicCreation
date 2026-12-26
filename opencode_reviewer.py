@@ -88,10 +88,10 @@ OPENCODE_MAX_MODELS = max(1, int(os.environ.get("OPENCODE_MAX_MODELS", "3")))
 
 FALLBACK_FREE_MODELS = [
     "opencode/deepseek-v4.1-flash-free",
-    "opencode/glm-5.3-flash-free",
+    "opencode/flint-v1.1-free",
+    "opencode/hy4-flash-free",
+    "opencode/nemotron-3.5-super-vl-free",
     "opencode/big-pickle",
-    "opencode/flint-40b-free",
-    "opencode/beam-free",
 ]
 
 SKIP_COMMIT_MARKERS = ("[opencode-review]", "[opencode-pr-review]", "[skip ci]", "[ci skip]")
