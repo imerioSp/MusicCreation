@@ -2,9 +2,7 @@
 Smoke test live opt-in per il router AI di MusicCreation.
 NON gira dentro `unittest discover -s tests` (che resta garantito a 0 token AI).
 
-Controllato dalla variabile ad hoc:
-  - AI_TEST_USE_META_MUSE=1 -> testa Meta Muse Ember 1.1 (`meta/muse-ember-1.1`)
-  - AI_TEST_USE_META_MUSE=0 -> switcha sulla cascata modelli free (OpenRouter Free / OpenCode Free)
+Usa la cascata dei modelli free (OpenRouter Free / OpenCode Free).
 """
 from __future__ import annotations
 
@@ -43,21 +41,12 @@ class _SmokeSchema:
         return cls(status=str(data["status"]), bpm=int(data["bpm"]))
 
 
-def is_meta_muse_test_mode() -> bool:
-    return os.environ.get("AI_TEST_USE_META_MUSE", "0").strip().lower() in ("1", "true", "yes", "on")
-
-
-def configure_smoke_env(use_meta_muse: bool) -> dict[str, str | None]:
-    """Configura l'ambiente per usare Meta Muse (1) oppure forzare i modelli free (0)."""
-    keys = ("META_MUSE_ENABLED", "FREE_AI_ROUTER_ENABLED", "TESTING")
+def configure_smoke_env() -> dict[str, str | None]:
+    """Configura l'ambiente per usare la cascata dei modelli free."""
+    keys = ("FREE_AI_ROUTER_ENABLED", "TESTING")
     prev = {k: os.environ.get(k) for k in keys}
     os.environ["TESTING"] = "0"
-    if use_meta_muse:
-        os.environ["META_MUSE_ENABLED"] = "1"
-        os.environ["FREE_AI_ROUTER_ENABLED"] = "1"
-    else:
-        os.environ["META_MUSE_ENABLED"] = "0"
-        os.environ["FREE_AI_ROUTER_ENABLED"] = "1"
+    os.environ["FREE_AI_ROUTER_ENABLED"] = "1"
     return prev
 
 
@@ -69,12 +58,8 @@ def restore_smoke_env(prev: dict[str, str | None]) -> None:
             os.environ[k] = v
 
 
-def run_smoke_test(*, use_meta_muse: bool | None = None) -> dict:
-    mode_meta = is_meta_muse_test_mode() if use_meta_muse is None else bool(use_meta_muse)
-    if mode_meta and not far.get_meta_muse_api_key():
-        raise RuntimeError("AI_TEST_USE_META_MUSE=1 ma META_MUSE_API_KEY non è configurata.")
-
-    prev = configure_smoke_env(mode_meta)
+def run_smoke_test() -> dict:
+    prev = configure_smoke_env()
     try:
         far.clear_provider_circuits()
         t0 = time.monotonic()
@@ -104,15 +89,10 @@ def run_smoke_test(*, use_meta_muse: bool | None = None) -> dict:
         if parsed is None or int(getattr(parsed, "bpm", 0)) != 145:
             raise RuntimeError(f"Probe JSON non valido: {getattr(resp_json, 'text', '')[:120]}")
 
-        if mode_meta and not str(model_json).startswith("meta/"):
-            raise RuntimeError(f"Atteso modello meta/* con AI_TEST_USE_META_MUSE=1, ottenuto: {model_json}")
-        if (not mode_meta) and str(model_json).startswith("meta/"):
-            raise RuntimeError(f"Atteso modello free con AI_TEST_USE_META_MUSE=0, ottenuto: {model_json}")
-
         elapsed = round(time.monotonic() - t0, 2)
         return {
             "ok": True,
-            "mode": "meta_muse" if mode_meta else "free",
+            "mode": "free",
             "text_model": model_txt,
             "json_model": model_json,
             "elapsed_s": elapsed,

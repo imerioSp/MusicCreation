@@ -57,8 +57,7 @@ NOTIFY_IF_EMPTY = os.environ.get("NOTIFY_IF_EMPTY", "0").strip().lower() in ("1"
 _AGENT_ENV_EXACT = frozenset({
     "PATH", "HOME", "USER", "SHELL", "TERM", "LANG", "TZ", "TMPDIR", "CI", "TESTING",
     "PYTHONPATH", "VIRTUAL_ENV", "OPENCODE_API_KEY", "OPENCODE_MODEL", "OPENCODE_BIN",
-    "OPENCODE_LLM_ROUTER", "OPENROUTER_API_KEY", "META_MUSE_API_KEY", "META_API_KEY",
-    "MODEL_API_KEY", "META_MUSE_ENABLED", "META_MUSE_MODEL", "META_MUSE_BASE_URL",
+    "OPENCODE_LLM_ROUTER", "OPENROUTER_API_KEY",
 })
 _AGENT_ENV_PREFIXES = ("LC_", "XDG_")
 # bash negato: l'agente può solo leggere e modificare file del repository.
@@ -531,83 +530,6 @@ def build_repo_structure_report(root_dir: str | Path = ".", max_items: int = 12)
     return "\n".join(lines)
 
 
-
-
-def get_meta_muse_cli_model() -> str:
-    """Restituisce `meta/<modello>` per OpenCode CLI quando META_MUSE_ENABLED=1 e la chiave è configurata."""
-    fn_en = getattr(free_ai_router, "is_meta_muse_enabled", None)
-    if callable(fn_en):
-        if not fn_en():
-            return ""
-        raw_model = free_ai_router.get_meta_muse_model()
-    else:
-        flag = os.environ.get("META_MUSE_ENABLED", "0").strip().lower()
-        key = (
-            os.environ.get("META_MUSE_API_KEY", "").strip()
-            or os.environ.get("META_API_KEY", "").strip()
-            or os.environ.get("MODEL_API_KEY", "").strip()
-        )
-        if flag not in ("1", "true", "yes", "on") or not key or key == "test-key-no-ai-calls":
-            return ""
-        raw_model = os.environ.get("META_MUSE_MODEL", "muse-ember-1.1").strip() or "muse-ember-1.1"
-    clean = raw_model.split("/", 1)[1] if raw_model.startswith("meta/") else raw_model
-    return f"meta/{clean}"
-
-
-def _build_opencode_meta_env(base_env: dict[str, str], model_id: str) -> dict[str, str]:
-    """Prepara env + OPENCODE_CONFIG_CONTENT per usare Meta Model API via @ai-sdk/openai-compatible."""
-    env = dict(base_env)
-    fn_key = getattr(free_ai_router, "get_meta_muse_api_key", None)
-    api_key = fn_key() if callable(fn_key) else (
-        os.environ.get("META_MUSE_API_KEY", "").strip()
-        or os.environ.get("META_API_KEY", "").strip()
-        or os.environ.get("MODEL_API_KEY", "").strip()
-    )
-    fn_url = getattr(free_ai_router, "get_meta_muse_base_url", None)
-    base_url = fn_url() if callable(fn_url) else (
-        os.environ.get("META_MUSE_BASE_URL", "https://api.meta.ai/v1").strip().rstrip("/")
-        or "https://api.meta.ai/v1"
-    )
-    raw_model = model_id.split("/", 1)[1] if model_id.startswith("meta/") else model_id
-
-    env["META_MUSE_API_KEY"] = api_key
-
-    cfg: dict = {}
-    cfg_path = Path("opencode.json")
-    if cfg_path.is_file():
-        try:
-            loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                cfg = loaded
-        except Exception:
-            cfg = {}
-
-    providers = cfg.get("provider")
-    if not isinstance(providers, dict):
-        providers = {}
-        cfg["provider"] = providers
-
-    providers["meta"] = {
-        "npm": "@ai-sdk/openai-compatible",
-        "name": "Meta Muse AI",
-        "options": {
-            "baseURL": base_url,
-            "apiKey": "{env:META_MUSE_API_KEY}",
-        },
-        "models": {
-            raw_model: {
-                "name": raw_model,
-                "limit": {
-                    "context": 524288,
-                    "output": 65536,
-                },
-            }
-        },
-    }
-    env["OPENCODE_CONFIG_CONTENT"] = json.dumps(cfg, ensure_ascii=False)
-    return env
-
-
 def select_best_models_runtime(
     available_models: list[str] | None = None,
     *,
@@ -668,20 +590,15 @@ def select_best_models_runtime(
     ordered = [c["model"] for c in prioritized]
     reason = ""
 
-    meta_model = get_meta_muse_cli_model()
     if explicit:
         ordered = [explicit] + [m for m in ordered if m != explicit]
         reason = "override manuale OPENCODE_MODEL"
-    elif meta_model:
-        ordered = [meta_model] + [m for m in ordered if m != meta_model]
-        reason = f"priorità Meta Muse AI ({meta_model})" + (f" | fallback {ordered[1]}" if len(ordered) > 1 else "")
     elif prioritized:
         top = prioritized[0]
         prov_lbl = "priorità OpenCode free" if top["model"].startswith("opencode/") else "fallback OpenRouter free"
         reason = f"{prov_lbl} | score {top['score']} ({top['history_note']})"
 
     return ordered[:10], reason
-
 
 
 def select_free_review_models(available_models: list[str] | None = None) -> list[str]:
@@ -737,9 +654,7 @@ def record_model_outcome(
             rec["last_error"] = str(error_msg)[:140]
 
     _m_str = str(model_id or '')
-    if _m_str.startswith('meta/'):
-        _prov = 'meta_muse'
-    elif _m_str.startswith(('google/', 'gemini-api/', 'gemini/')):
+    if _m_str.startswith(('google/', 'gemini-api/', 'gemini/')):
         _prov = 'gemini'
     elif _m_str.startswith('opencode-go/'):
         _prov = 'opencode_go'
@@ -797,7 +712,6 @@ def build_review_prompt(
     if rules_note and "RULES.md" not in base_prompt:
         return f"{base_prompt}\n\nREGOLE DI REPOSITORY (vincolanti):\n{rules_note}"
     return base_prompt
-
 
 
 def _get_opencode_go_code_fallback_models() -> list[str]:
@@ -1002,9 +916,6 @@ def run_opencode_with_fallback(
         for m in (models or [])
         if "gemini" not in str(m).lower() and not str(m).lower().startswith("google/")
     ]
-    meta_cli_model = get_meta_muse_cli_model()
-    if meta_cli_model and not os.environ.get("OPENCODE_MODEL", "").strip() and meta_cli_model not in candidate_chain:
-        candidate_chain.insert(0, meta_cli_model)
     if (
         os.environ.get("TESTING", "").strip() != "1"
         or os.environ.get("OPENCODE_ALLOW_PAID_FALLBACK_IN_TEST") == "1"
@@ -1045,11 +956,10 @@ def run_opencode_with_fallback(
                 print(f"[warn][opencode_reviewer] {type(exc).__name__}: {str(exc)[:120]}")
         t0 = time.monotonic()
         try:
-            call_env = _build_opencode_meta_env(env, model) if model.startswith("meta/") else env
             proc = _run_cmd(
                 [opencode_bin, "run", "-m", model, adapted_prompt],
                 timeout=call_timeout,
-                env=call_env,
+                env=env,
             )
             dur = round(time.monotonic() - t0, 1)
             if proc.returncode == 0 and (os.path.exists(REPORT_FILE) or (proc.stdout or "").strip()):
@@ -1086,11 +996,9 @@ def run_opencode_with_fallback(
     return False, "", last_err, 0.0
 
 
-
 def parse_review_report(stdout_text: str = "") -> dict:
     """Legge .opencode_review_report.json o estrae un blocco JSON da stdout come fallback."""
     return review_parsing.parse_review_report(stdout_text, report_file=REPORT_FILE)
-
 
 
 def run_unit_tests_gate() -> tuple[bool, str]:
@@ -1102,8 +1010,6 @@ def run_unit_tests_gate() -> tuple[bool, str]:
     safe_env["GEMINI_API_KEY"] = ""
     safe_env["OPENROUTER_API_KEY"] = ""
     safe_env["OPENCODE_API_KEY"] = ""
-    safe_env["META_MUSE_ENABLED"] = "0"
-    safe_env["META_MUSE_API_KEY"] = ""
     proc = _run_cmd(["python3", "-m", "unittest", "discover", "-s", "tests", "-t", "."], timeout=180, env=safe_env)
     out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     return proc.returncode == 0, out[-1800:]
@@ -1234,7 +1140,6 @@ def get_pr_status(pr_number: str) -> dict:
         return data if isinstance(data, dict) else {}
     except Exception:
         return {}
-
 
 
 def _inspect_other_ci_checks(info: dict) -> tuple[bool, list[str]]:
@@ -1371,7 +1276,6 @@ def merge_pull_request(pr_number: str, max_wait_s: int = 90, poll_interval_s: in
     return False, last_err
 
 
-
 def reconcile_stale_opencode_prs(max_age_days: int = 7) -> list[str]:
     """
     Recupera eventuali PR opencode/* rimaste aperte da esecuzioni precedenti:
@@ -1421,7 +1325,6 @@ def reconcile_stale_opencode_prs(max_age_days: int = 7) -> list[str]:
             if c_proc.returncode == 0:
                 actions.append(f"PR #{num} obsoleta chiusa ({head_ref})")
     return actions
-
 
 
 def verify_and_self_heal_tests(used_model: str, free_models: list[str], opencode_bin: str) -> tuple[bool, str, list[str], bool]:
@@ -1844,7 +1747,6 @@ def run_pr_review_cycle(
     }
 
 
-
 def main():
     state = load_json_safe(STATE_FILE, {})
     if not isinstance(state, dict):
@@ -2169,7 +2071,6 @@ def main():
         f"✅ [OpenCode] Completato mode={effective_mode} | model={used_model} ({run_dur}s) | "
         f"files={len(changed_files)} | auto_applied={len(auto_applied_records)}"
     )
-
 
 
 if __name__ == "__main__":
