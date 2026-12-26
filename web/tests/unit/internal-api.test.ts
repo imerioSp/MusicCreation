@@ -49,4 +49,19 @@ describe('internal-api client contract', () => {
     expect((await internalPost('/api/internal/x')).error).toBe('config_error:BOT_API_BASE_URL')
     expect(fetchMock).not.toHaveBeenCalled()
   })
+
+  it("non espone mai il segreto interno in un messaggio d'errore upstream", async () => {
+    const secret = process.env.INTERNAL_API_SECRET!
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({ ok: false, error: `upstream failed with ${secret}` }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const { internalPost } = await import('@/lib/internal-api')
+    const r = await internalPost('/api/internal/youtube/proposals/audit/bulk', { action: 'apply', ids: ['p1'] })
+    expect(r.ok).toBe(false)
+    expect(r.error).not.toContain(secret)
+    expect(r.error).toContain('[redacted]')
+  })
 })
