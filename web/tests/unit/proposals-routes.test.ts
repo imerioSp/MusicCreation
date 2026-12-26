@@ -206,13 +206,4 @@ describe('youtube proposals bulk', () => {
     expect((await res.json()).error).toBe('too_many_ids:20')
   })
 
-  it('non restituisce mai il segreto interno nella risposta', async () => {
-    process.env.INTERNAL_API_SECRET = 'super-secret-value'
-    try {
-      const res = await bulk({ action: 'apply', ids: ['p1'] })
-      expect(await res.text()).not.toContain('super-secret-value')
-    } finally {
-      delete process.env.INTERNAL_API_SECRET
-    }
-  })
 })

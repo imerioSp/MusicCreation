@@ -11,9 +11,16 @@ const adminPassword = process.env.E2E_ADMIN_PASSWORD
 async function login(page: Page) {
   await page.goto('/login')
   await page.getByLabel('Password').fill(adminPassword!)
+  const responsePromise = page.waitForResponse(
+    (response) => response.url().includes('/api/gui/auth/login') && response.request().method() === 'POST',
+  )
   await page.getByRole('button', { name: 'Entra' }).click()
+  const response = await responsePromise
+  expect(response.ok()).toBe(true)
   await page.waitForURL('**/dashboard')
 }
+
+test.describe.configure({ mode: 'serial' })
 
 test.describe('IME-141 e IME-142', () => {
   // Non saltare in silenzio: senza password i test di login non sono
@@ -146,7 +153,11 @@ test.describe('IME-141 e IME-142', () => {
     await expect(page.getByText('Mario Rossi').first()).toBeVisible()
 
     await dialog.getByLabel('Password').fill(adminPassword!)
+    const relogin = page.waitForResponse(
+      (response) => response.url().includes('/api/gui/auth/login') && response.request().method() === 'POST',
+    )
     await dialog.getByRole('button', { name: 'Accedi' }).click()
+    expect((await relogin).ok()).toBe(true)
 
     await expect(dialog).toHaveCount(0)
     await expect(page.getByRole('status')).toContainText('Sessione rinnovata')
