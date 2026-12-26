@@ -21,8 +21,8 @@ class TestRuntimePromptAdapter(unittest.TestCase):
         self.assertEqual(pa.detect_model_profile("openrouter/qwen/qwen3-coder:free")["name"], "coder_specialist")
         self.assertEqual(pa.detect_model_profile("openrouter/deepseek/deepseek-r1:free")["name"], "reasoning_think")
         self.assertEqual(pa.detect_model_profile("opencode/big-pickle")["name"], "compact_stealth")
-        self.assertEqual(pa.detect_model_profile("opencode/flint-40b-free")["name"], "compact_stealth")
-        self.assertEqual(pa.detect_model_profile("nvidia/nemotron-3-ultra:free")["name"], "open_weights_general")
+        self.assertEqual(pa.detect_model_profile("opencode/flint-v1.1-free")["name"], "compact_stealth")
+        self.assertEqual(pa.detect_model_profile("nvidia/nemotron-3.5-super-vl:free")["name"], "open_weights_general")
         self.assertEqual(pa.detect_model_profile("gemini-3.8-flash", provider="gemini")["name"], "gemini_native")
         self.assertEqual(pa.detect_model_profile("lyria-3-pro-preview", task_kind="song_audio")["name"], "gemini_media")
 

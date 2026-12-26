@@ -13,6 +13,12 @@ function headers() {
   return { 'Content-Type': 'application/json', 'X-Internal-Secret': SECRET }
 }
 
+/** Non lasciare mai il segreto interno nei messaggi d'errore restituiti alla GUI. */
+function redactSecret(text: string): string {
+  if (!SECRET || !text) return text
+  return text.split(SECRET).join('[redacted]')
+}
+
 function timeoutSignal(): AbortSignal | undefined {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
     return AbortSignal.timeout(INTERNAL_API_TIMEOUT_MS)
@@ -31,7 +37,7 @@ async function runFetch<T>(url: string, init: RequestInit): Promise<ApiResult<T>
     const signal = timeoutSignal()
     const res = await fetch(url, signal ? { ...init, signal } : init)
     const json = await res.json().catch(() => ({ ok: false, error: 'invalid_json' }))
-    if (!res.ok) return { ok: false, error: (json as any)?.error || `http_${res.status}` }
+    if (!res.ok) return { ok: false, error: redactSecret((json as any)?.error || `http_${res.status}`) }
     return json as ApiResult<T>
   } catch (e: any) {
     const isAbort = e?.name === 'TimeoutError' || e?.name === 'AbortError'

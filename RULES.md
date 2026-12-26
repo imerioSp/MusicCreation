@@ -10,7 +10,7 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
 
 ## 1. AI Routing, Modelli Validi e Cost Governance
 1. **Cascata Codice (`code_review`, `code_gen`, `pr_conflict`, `bugfix`):**
-   `OpenCode Free` → `OpenCode Economici` (`gpt-6-luna`, `claude-haiku-5.5`, `glm-5.3-flash`, `qwen3.8-flash`, `deepseek-v4.1-flash`, `minimax-m3`) → `OpenRouter Free` → `Gemini`.
+   `OpenCode Free` → `OpenCode Economici` (`gpt-6-luna`, `glm-5.3-flash`, `qwen3.8-flash`, `deepseek-v4.1-flash`, `minimax-m3`) → `OpenRouter Free` → `Gemini`.
 2. **Cascata Logiche & Ricerche (`text`, `song_lyrics`, `ideas`, `audit`):**
    `OpenRouter Free` (precedenza) → `OpenCode Free` → `OpenCode Economici` → `Gemini`.
 3. **Solo modelli validi:** vietato usare modelli deprecati/404 (`gemini-2.5-flash`, `gemini-2.5-flash-lite`). Usare sempre `ai_config.TEXT_MODEL` (`gemini-3.8-flash`) e `ai_config.LITE_MODEL` (`gemini-3.5-flash-lite`) con fallback `gemini-4-hydrogen`.

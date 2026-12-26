@@ -106,7 +106,7 @@ def is_cloudflare_image_enabled() -> bool:
 
 OPENCODE_GO_FALLBACK_MODELS = [
     "glm-5.3-flash",
-    "kimi-k2.7-code",
+    "hy4-flash",
     "deepseek-v4.1-flash",
     "qwen3.8-flash",
     "kimi-k3",
@@ -123,7 +123,6 @@ OPENCODE_GO_ANTHROPIC_ONLY_PREFIXES = (
 
 OPENCODE_CHEAP_PAID_MODELS = [
     "gpt-6-luna",
-    "claude-haiku-5.5",
     "glm-5.3-flash",
     "qwen3.8-flash",
     "deepseek-v4.1-flash",
@@ -151,19 +150,20 @@ def _is_go_openai_compatible(model_id: str) -> bool:
 
 
 OPENROUTER_FALLBACK_MODELS = [
-    "nvidia/nemotron-3-ultra:free",
-    "baidu/ernie-5.5-flash-preview:free",
+    "nvidia/nemotron-3.5-super-vl:free",
     "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "google/gemma-4-26b-a4b-it:free",
     "openrouter/free",
 ]
 
 OPENCODE_ZEN_FALLBACK_MODELS = [
     "deepseek-v4.1-flash-free",
-    "glm-5.3-flash-free",
-    "nemotron-3-ultra-free",
-    "x-preview-f-free",
+    "hy4-flash-free",
+    "nemotron-3.5-super-vl-free",
+    "mimo-v2.6-flash-free",
     "nemotron-3.5-lightning-free",
+    "flint-v1.1-free",
     "big-pickle",
 ]
 
@@ -553,6 +553,48 @@ def _is_zero_cost_openrouter_item(item: dict) -> bool:
     return checked
 
 
+# Modelli OpenRouter :free presenti in catalogo ma non utilizzabili per chat testuale.
+# - scaledown/toolcall:free (e altri *toolcall*): HTTP 400 senza un array `tools` non vuoto.
+# - nvidia/nemotron-3-ultra-550b-a55b:free: ancora in catalogo ma risponde 404 (provider error),
+#   quindi verrebbe scelto per primo e sprecherebbe un tentativo a ogni chiamata.
+_OPENROUTER_BROKEN_FREE_MODELS = frozenset({
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+})
+
+
+def _is_unusable_openrouter_free_model(model_id: str) -> bool:
+    low = str(model_id or "").strip().lower()
+    if low in _OPENROUTER_BROKEN_FREE_MODELS:
+        return True
+    return "toolcall" in low
+
+
+def _catalog_context_length(item: dict, default: int = 0) -> int:
+    """Legge il contesto da `context_length` oppure, se assente, da `limit.context` (catalogo OpenCode)."""
+    raw = item.get("context_length")
+    if raw in (None, "", 0):
+        limit = item.get("limit")
+        if isinstance(limit, dict):
+            raw = limit.get("context")
+    try:
+        value = int(raw or 0)
+    except (TypeError, ValueError):
+        value = 0
+    return value if value > 0 else default
+
+
+def _is_opencode_chat_completions_item(item: dict) -> bool:
+    """Esclude modelli OpenCode non chat (es. jev-*-free, type=decision) o non chat-completions
+    (es. muse-ember-*-free, recommended_api=responses). Campi assenti = compatibile."""
+    mtype = str(item.get("type") or "").strip().lower()
+    if mtype and mtype != "chat":
+        return False
+    api = str(item.get("recommended_api") or "").strip().lower()
+    if api and api != "chat-completions":
+        return False
+    return True
+
+
 def _fetch_openrouter_free_catalog(force_refresh: bool = False) -> list[dict]:
     ttl = _get_cache_ttl()
     now = time.monotonic()
@@ -570,13 +612,15 @@ def _fetch_openrouter_free_catalog(force_refresh: bool = False) -> list[dict]:
             mid = str(item.get("id") or "").strip()
             if not mid or mid == "openrouter/free":
                 continue
+            if _is_unusable_openrouter_free_model(mid):
+                continue
             if not _is_zero_cost_openrouter_item(item):
                 continue
             arch = item.get("architecture") if isinstance(item.get("architecture"), dict) else {}
             out_mods = [str(m).lower() for m in (arch.get("output_modalities") or ["text"])]
             catalog.append({
                 "id": mid,
-                "context_length": int(item.get("context_length") or 0),
+                "context_length": _catalog_context_length(item),
                 "output_modalities": out_mods,
             })
         if catalog:
@@ -620,7 +664,11 @@ def _fetch_opencode_free_catalog(force_refresh: bool = False) -> list[dict]:
             low = mid.lower()
             if not mid or "gemini" in low or low.startswith("google/") or not ("free" in low or "big-pickle" in low or "grok-code" in low):
                 continue
-            ctx = int(item.get("context_length") or (1_000_000 if ("deepseek-v4" in low or "glm-5" in low) else 200_000))
+            if not _is_opencode_chat_completions_item(item):
+                continue
+            ctx = _catalog_context_length(
+                item, 1_000_000 if ("deepseek-v4" in low or "glm-5" in low or "hy4" in low or "super-vl" in low) else 200_000
+            )
             catalog.append({"id": mid, "context_length": ctx, "output_modalities": ["text"]})
     except Exception:
         catalog = []
@@ -629,7 +677,7 @@ def _fetch_opencode_free_catalog(force_refresh: bool = False) -> list[dict]:
         catalog = [
             {
                 "id": m,
-                "context_length": 1_000_000 if ("deepseek-v4" in m or "glm-5" in m) else 200_000,
+                "context_length": 1_000_000 if ("deepseek-v4" in m or "glm-5" in m or "hy4" in m or "super-vl" in m) else 200_000,
                 "output_modalities": ["text"],
             }
             for m in OPENCODE_ZEN_FALLBACK_MODELS
@@ -903,7 +951,7 @@ def discover_opencode_go_models(
         )
         # Bonus per i modelli Go ad alta capienza mensile
         low = mid.lower()
-        if any(k in low for k in ("glm-5.3-flash", "kimi-k2.7", "deepseek-v4.1-flash")):
+        if any(k in low for k in ("glm-5.3-flash", "hy4-flash", "deepseek-v4.1-flash")):
             sc += 12.0
         if sc > 0:
             ranked.append((sc, mid))
