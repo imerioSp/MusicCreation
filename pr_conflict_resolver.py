@@ -136,8 +136,6 @@ def select_conflict_models_runtime(
 
         def _prov_rank(mid: str) -> int:
             low = mid.lower()
-            if low.startswith("meta/"):
-                return 0
             if low.startswith("opencode/"):
                 return 1
             return 2

@@ -28,8 +28,6 @@ class TestCloudflareFluxImage(unittest.TestCase):
             "CLOUDFLARE_ACCOUNT_ID": "acct-test",
             "CLOUDFLARE_IMAGE_ENABLED": "1",
             "CLOUDFLARE_IMAGE_MODEL": "",
-            "META_MUSE_ENABLED": "0",
-            "META_MUSE_IMAGE_ENABLED": "0",
             "OPENROUTER_API_KEY": "",
             "OPENCODE_API_KEY": "",
             "FREE_AI_ROUTER_ENABLED": "1",
@@ -87,34 +85,6 @@ class TestCloudflareFluxImage(unittest.TestCase):
         self.assertIn("Cloudflare AI", buf.getvalue())
         self.assertIn("HTTP 500 upstream", buf.getvalue())
         self.assertNotIn("Traceback", buf.getvalue())
-
-    def test_flux_failure_then_meta_muse_image(self):
-        meta_img_reply = {"data": [{"b64_json": base64.b64encode(FAKE_PNG).decode("ascii")}]}
-        seen_urls = []
-
-        def fake_post(url, **kwargs):
-            seen_urls.append(url)
-            if urllib.parse.urlparse(url).hostname == "api.cloudflare.com":
-                raise RuntimeError("HTTP 503")
-            return meta_img_reply
-
-        env = self._env(
-            META_MUSE_ENABLED="1",
-            META_MUSE_IMAGE_ENABLED="1",
-            META_MUSE_API_KEY="meta-key-123",
-        )
-        with patch.dict(os.environ, env, clear=False):
-            with patch("free_ai_router._validate_image_quality", return_value=(True, 1024, 1024, [])):
-                with patch("free_ai_router._http_post_json", side_effect=fake_post):
-                    _, used = far.generate_with_free_cascade(
-                        self._gemini_must_not_run,
-                        model="gemini-3.1-flash-lite-image",
-                        contents="Cover",
-                        task_kind="image_gen",
-                    )
-        self.assertEqual(used, "meta/muse-image-1.0")
-        self.assertEqual(urllib.parse.urlparse(seen_urls[0]).hostname, "api.cloudflare.com")
-        self.assertEqual(urllib.parse.urlparse(seen_urls[1]).hostname, "api.meta.ai")
 
     def test_no_credentials_skips_cloudflare(self):
         with patch.dict(os.environ, self._env(CLOUDFLARE_API_TOKEN="", CLOUDFLARE_ACCOUNT_ID=""), clear=False):
