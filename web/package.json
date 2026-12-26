@@ -16,6 +16,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
+    "iron-session": "^9.1.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -23,9 +24,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
+    "@types/bcryptjs": "^3.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -34,9 +37,9 @@
     "eslint-config-next": "^16.5.3",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
-    "prisma": "^8.0.1",
+    "prisma": "^7.10.1",
     "tailwindcss": "^3.4.15",
-    "typescript": "5.9.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "engines": {
