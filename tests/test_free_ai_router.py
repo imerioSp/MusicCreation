@@ -48,7 +48,7 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
             "usage": {"prompt_tokens": 120, "completion_tokens": 40, "total_tokens": 160},
         }
         with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test", "OPENCODE_API_KEY": ""}):
-            with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3-ultra:free"]):
+            with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3.5-lightning:free"]):
                 with patch("free_ai_router._http_post_json", return_value=or_reply) as mock_post:
                     resp, used = far.generate_with_free_cascade(
                         fake_gemini,
@@ -58,7 +58,7 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
                     )
         self.assertFalse(gemini_called)
         self.assertEqual(resp.provider, "openrouter_free")
-        self.assertEqual(used, "openrouter/nvidia/nemotron-3-ultra:free")
+        self.assertEqual(used, "openrouter/nvidia/nemotron-3.5-lightning:free")
         self.assertIsInstance(resp.parsed, _DemoSchema)
         self.assertEqual(resp.parsed.title, "Phonk Hit")
         self.assertEqual(resp.parsed.score, 95)
@@ -118,7 +118,7 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         free_resp = far.UnifiedAIResponse(
             "ok",
             provider="openrouter_free",
-            model_used="openrouter/nvidia/nemotron-3-ultra:free",
+            model_used="openrouter/nvidia/nemotron-3.5-lightning:free",
             prompt_tokens=1000,
             completion_tokens=500,
         )
@@ -126,7 +126,7 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         summary = ut.summary()
         self.assertEqual(summary["cost_usd"], 0.0)
         self.assertEqual(summary["cost_eur"], 0.0)
-        self.assertIn("openrouter/nvidia/nemotron-3-ultra:free", summary["by_model"])
+        self.assertIn("openrouter/nvidia/nemotron-3.5-lightning:free", summary["by_model"])
 
     @patch("opencode_reviewer._run_cmd")
     def test_approve_pull_request_handles_success_and_self_authored(self, mock_cmd):
@@ -162,7 +162,7 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
 
         with patch.dict(os.environ, {"FREE_AI_ROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "or-test", "OPENCODE_API_KEY": "oc-test"}):
             with patch("free_ai_router.discover_opencode_free_models", return_value=["deepseek-v4.1-flash-free"]):
-                with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3-ultra:free"]):
+                with patch("free_ai_router.discover_openrouter_free_models", return_value=["nvidia/nemotron-3.5-lightning:free"]):
                     with patch("free_ai_router._http_post_json", side_effect=fake_post):
                         resp, used = far.generate_with_free_cascade(
                             lambda: (_ for _ in ()).throw(AssertionError("Gemini non doveva essere chiamato")),
@@ -178,14 +178,14 @@ class TestFreeAIRouterAndPRApprove(unittest.TestCase):
         far._RUNTIME_HEALTH.clear()
         far._MODEL_CATALOG_CACHE.clear()
         fake_catalog = [
-            {"id": "nvidia/nemotron-3-ultra:free", "context_length": 256000},
-            {"id": "baidu/ernie-5.5-flash-preview:free", "context_length": 256000},
+            {"id": "nvidia/nemotron-3.5-lightning:free", "context_length": 256000},
+            {"id": "google/gemma-4-26b-a4b-it:free", "context_length": 256000},
         ]
-        far.record_runtime_health("openrouter_free", "nvidia/nemotron-3-ultra:free", ok=False, latency_s=2.0)
-        far.record_runtime_health("openrouter_free", "baidu/ernie-5.5-flash-preview:free", ok=True, latency_s=3.5)
+        far.record_runtime_health("openrouter_free", "nvidia/nemotron-3.5-lightning:free", ok=False, latency_s=2.0)
+        far.record_runtime_health("openrouter_free", "google/gemma-4-26b-a4b-it:free", ok=True, latency_s=3.5)
         with patch("free_ai_router._fetch_openrouter_free_catalog", return_value=fake_catalog):
             picked = far.discover_openrouter_free_models(max_models=2, task_kind="text")
-        self.assertEqual(picked[0], "baidu/ernie-5.5-flash-preview:free")
+        self.assertEqual(picked[0], "google/gemma-4-26b-a4b-it:free")
         far._RUNTIME_HEALTH.clear()
 
 
@@ -447,6 +447,100 @@ class TestOpenCodeGoAndCheapFallback(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(used, "opencode/deepseek-v4.1-flash-free")
         self.assertEqual(mock_cmd.call_count, 1)
+
+
+
+class TestModelListsAndDiscoveryFilters(unittest.TestCase):
+    def setUp(self):
+        far._MODEL_CATALOG_CACHE.clear()
+
+    def tearDown(self):
+        far._MODEL_CATALOG_CACHE.clear()
+
+    def test_fallback_model_lists_match_verified_catalog(self):
+        self.assertEqual(
+            far.OPENROUTER_FALLBACK_MODELS,
+            [
+                "nvidia/nemotron-3.5-super-vl:free",
+                "nvidia/nemotron-3.5-lightning:free",
+                "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+                "google/gemma-4-26b-a4b-it:free",
+                "openrouter/free",
+            ],
+        )
+        self.assertEqual(
+            far.OPENCODE_ZEN_FALLBACK_MODELS,
+            [
+                "deepseek-v4.1-flash-free",
+                "hy4-flash-free",
+                "nemotron-3.5-super-vl-free",
+                "mimo-v2.6-flash-free",
+                "nemotron-3.5-lightning-free",
+                "flint-v1.1-free",
+                "big-pickle",
+            ],
+        )
+        self.assertIn("hy4-flash", far.OPENCODE_GO_FALLBACK_MODELS)
+        self.assertNotIn("kimi-k2.7-code", far.OPENCODE_GO_FALLBACK_MODELS)
+        self.assertNotIn("claude-haiku-5.5", far.OPENCODE_CHEAP_PAID_MODELS)
+        self.assertEqual(
+            ocr.FALLBACK_FREE_MODELS,
+            [
+                "opencode/deepseek-v4.1-flash-free",
+                "opencode/flint-v1.1-free",
+                "opencode/hy4-flash-free",
+                "opencode/nemotron-3.5-super-vl-free",
+                "opencode/big-pickle",
+            ],
+        )
+
+    def test_openrouter_discovery_excludes_toolcall_only_and_broken_models(self):
+        zero = {"prompt": "0", "completion": "0"}
+        payload = {
+            "data": [
+                {"id": "scaledown/toolcall:free", "context_length": 1_000_000, "pricing": zero},
+                {"id": "nvidia/nemotron-3-ultra-550b-a55b:free", "context_length": 1_000_000, "pricing": zero},
+                {"id": "nvidia/nemotron-3.5-super-vl:free", "context_length": 1_000_000, "pricing": zero},
+                {"id": "nvidia/nemotron-3.5-lightning:free", "context_length": 1_000_000, "pricing": zero},
+            ]
+        }
+        with patch("free_ai_router._http_get_json", return_value=payload):
+            catalog = far._fetch_openrouter_free_catalog(force_refresh=True)
+        ids = [item["id"] for item in catalog]
+        self.assertNotIn("scaledown/toolcall:free", ids)
+        self.assertNotIn("nvidia/nemotron-3-ultra-550b-a55b:free", ids)
+        self.assertIn("nvidia/nemotron-3.5-super-vl:free", ids)
+        self.assertIn("nvidia/nemotron-3.5-lightning:free", ids)
+        self.assertTrue(far._is_unusable_openrouter_free_model("vendor/other-toolcall:free"))
+        self.assertFalse(far._is_unusable_openrouter_free_model("nvidia/nemotron-3.5-super-vl:free"))
+
+    def test_opencode_discovery_skips_non_chat_and_non_chat_completions(self):
+        payload = {
+            "data": [
+                {"id": "jev-1.13-free", "type": "decision", "recommended_api": "systemone", "limit": {"context": 64000}},
+                {"id": "muse-ember-1.1-free", "type": "chat", "recommended_api": "responses", "limit": {"context": 1048576}},
+                {"id": "hy4-flash-free", "type": "chat", "recommended_api": "chat-completions", "limit": {"context": 1048576}},
+                {"id": "nemotron-3.5-super-vl-free", "type": "chat", "recommended_api": "chat-completions", "limit": {"context": 1048576}},
+                {"id": "deepseek-v4.1-flash-free", "type": "chat", "recommended_api": "chat-completions", "limit": {"context": 200000}},
+                {"id": "legacy-free"},
+            ]
+        }
+        with patch("free_ai_router._http_get_json", return_value=payload):
+            catalog = far._fetch_opencode_free_catalog(force_refresh=True)
+        by_id = {item["id"]: item for item in catalog}
+        self.assertNotIn("jev-1.13-free", by_id)
+        self.assertNotIn("muse-ember-1.1-free", by_id)
+        self.assertIn("legacy-free", by_id)
+        self.assertEqual(by_id["hy4-flash-free"]["context_length"], 1048576)
+        self.assertEqual(by_id["nemotron-3.5-super-vl-free"]["context_length"], 1048576)
+        self.assertEqual(by_id["deepseek-v4.1-flash-free"]["context_length"], 200000)
+
+    def test_catalog_context_length_prefers_context_length_then_limit(self):
+        self.assertEqual(far._catalog_context_length({"context_length": 32000, "limit": {"context": 999}}), 32000)
+        self.assertEqual(far._catalog_context_length({"limit": {"context": 1048576}}), 1048576)
+        self.assertEqual(far._catalog_context_length({}, default=200_000), 200_000)
+        self.assertEqual(far._catalog_context_length({"limit": {"context": "bad"}}, default=200_000), 200_000)
+
 
 
 if __name__ == "__main__":

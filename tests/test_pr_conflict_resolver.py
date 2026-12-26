@@ -65,7 +65,7 @@ class TestPrConflictResolver(unittest.TestCase):
 
     def test_select_conflict_models_runtime_prioritizes_top_free_coder_models(self):
         avail = [
-            "opencode/beam-free",
+            "opencode/flint-v1.1-free",
             "opencode/deepseek-v4.1-flash-free",
             "openrouter/qwen/qwen3-coder:free",
             "openai/gpt-5",
@@ -190,7 +190,7 @@ class TestPrConflictResolver(unittest.TestCase):
     @patch("pr_conflict_resolver.verify_python_syntax", return_value=(True, "ok"))
     @patch("pr_conflict_resolver.find_remaining_conflict_markers", return_value=[])
     @patch("pr_conflict_resolver.ocr.parse_review_report", return_value={"summary_it": "Conflitto risolto", "applied_fixes": [], "tests_reviewed": "OK", "decision_proposals": []})
-    @patch("pr_conflict_resolver.ocr.run_opencode_with_fallback", return_value=(True, "opencode/glm-5.3-flash-free", "ok", 12.0))
+    @patch("pr_conflict_resolver.ocr.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 12.0))
     @patch("pr_conflict_resolver.ocr._git_output", return_value="main.py")
     @patch("pr_conflict_resolver.ocr._run_cmd")
     def test_resolve_single_pr_conflict_auto_merge_when_enabled(
@@ -207,7 +207,7 @@ class TestPrConflictResolver(unittest.TestCase):
         ]
         pr = {"number": 21, "title": "Fix", "headRefName": "feat/sync", "baseRefName": "main", "url": ""}
         with patch.object(pcr.ocr, "_ensure_git_identity"), patch.object(pcr, "AUTO_MERGE_AFTER_RESOLVE", True):
-            res = pcr.resolve_single_pr_conflict(pr, {}, "opencode", ["opencode/glm-5.3-flash-free"])
+            res = pcr.resolve_single_pr_conflict(pr, {}, "opencode", ["opencode/deepseek-v4.1-flash-free"])
         self.assertTrue(res["resolved"])
         self.assertTrue(res["merged"])
         self.assertEqual(res["merge_msg"], "PR mergiata")
@@ -216,7 +216,7 @@ class TestPrConflictResolver(unittest.TestCase):
     @patch("pr_conflict_resolver._abort_merge_safely")
     @patch("pr_conflict_resolver.find_remaining_conflict_markers", return_value=["main.py"])
     @patch("pr_conflict_resolver.ocr.parse_review_report", return_value={"summary_it": "Parziale", "applied_fixes": [], "tests_reviewed": "", "decision_proposals": []})
-    @patch("pr_conflict_resolver.ocr.run_opencode_with_fallback", return_value=(True, "opencode/glm-5.3-flash-free", "ok", 10.0))
+    @patch("pr_conflict_resolver.ocr.run_opencode_with_fallback", return_value=(True, "opencode/deepseek-v4.1-flash-free", "ok", 10.0))
     @patch("pr_conflict_resolver.ocr._git_output", return_value="main.py")
     @patch("pr_conflict_resolver.ocr._run_cmd")
     def test_resolve_single_pr_conflict_aborts_if_markers_remain(
@@ -230,7 +230,7 @@ class TestPrConflictResolver(unittest.TestCase):
         pr = {"number": 22, "title": "Broken", "headRefName": "feat/broken", "baseRefName": "main", "url": ""}
         state = {}
         with patch.object(pcr.ocr, "_ensure_git_identity"):
-            res = pcr.resolve_single_pr_conflict(pr, state, "opencode", ["opencode/glm-5.3-flash-free"])
+            res = pcr.resolve_single_pr_conflict(pr, state, "opencode", ["opencode/deepseek-v4.1-flash-free"])
         self.assertFalse(res["resolved"])
         self.assertIn("Marker", res["error"])
         mock_abort.assert_called_once()
@@ -251,12 +251,12 @@ class TestPrConflictResolver(unittest.TestCase):
             MagicMock(returncode=1, stdout="CONFLICT", stderr=""),  # git merge
         ]
         mock_opencode.side_effect = [
-            (True, "opencode/glm-5.3-flash-free", "ok", 10.0),
+            (True, "opencode/deepseek-v4.1-flash-free", "ok", 10.0),
             (False, "", "CLI non disponibile", 0.0),
         ]
         pr = {"number": 23, "title": "Heal", "headRefName": "feat/heal", "baseRefName": "main", "url": ""}
         with patch.object(pcr.ocr, "_ensure_git_identity"):
-            res = pcr.resolve_single_pr_conflict(pr, {}, "opencode", ["opencode/glm-5.3-flash-free"])
+            res = pcr.resolve_single_pr_conflict(pr, {}, "opencode", ["opencode/deepseek-v4.1-flash-free"])
         self.assertFalse(res["resolved"])
         self.assertIn("Self-heal", res["error"])
         self.assertIn("CLI non disponibile", res["error"])
@@ -267,7 +267,7 @@ class TestPrConflictResolver(unittest.TestCase):
     @patch("pr_conflict_resolver.atomic_write_json")
     @patch("pr_conflict_resolver.load_json_safe", return_value={})
     @patch("pr_conflict_resolver.ocr.tg_send")
-    @patch("pr_conflict_resolver.ocr.discover_available_models", return_value=["opencode/glm-5.3-flash-free"])
+    @patch("pr_conflict_resolver.ocr.discover_available_models", return_value=["opencode/deepseek-v4.1-flash-free"])
     @patch("pr_conflict_resolver.ocr.resolve_opencode_bin", return_value="opencode")
     @patch("pr_conflict_resolver.resolve_single_pr_conflict")
     @patch("pr_conflict_resolver.list_conflicting_prs")
