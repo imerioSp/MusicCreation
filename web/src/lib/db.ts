@@ -11,7 +11,8 @@ const globalForPrisma = globalThis as unknown as { prismaBase?: PrismaClient; pr
 const base = globalForPrisma.prismaBase ?? createBaseClient()
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prismaBase = base
 
-/** Wrappa il client con contesto RLS (MYP-57). Ogni query gira in transazione con SET LOCAL. */
+/** Wrappa il client con contesto RLS (MYP-57). Le query modello, le raw query e le
+ *  transazioni interattive ricevono il SET LOCAL del contesto. */
 function withRlsContext(client: PrismaClient, ctx: RlsContext) {
   return client.$extends({
     query: {
@@ -22,6 +23,20 @@ function withRlsContext(client: PrismaClient, ctx: RlsContext) {
             return tx[model as string][operation](args)
           })
         },
+      },
+    },
+    client: {
+      async $queryRaw(...args: any[]) {
+        return (client as any).$transaction(async (tx: any) => {
+          await tx.$executeRaw`SELECT set_config('app.role', ${ctx.role}, true), set_config('app.user_id', ${ctx.userId}, true)`
+          return tx.$queryRaw.apply(tx, args)
+        })
+      },
+      async $executeRaw(...args: any[]) {
+        return (client as any).$transaction(async (tx: any) => {
+          await tx.$executeRaw`SELECT set_config('app.role', ${ctx.role}, true), set_config('app.user_id', ${ctx.userId}, true)`
+          return tx.$executeRaw.apply(tx, args)
+        })
       },
     },
   })
@@ -36,6 +51,7 @@ export type DbTx = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]
 
 /** Transazione con contesto RLS utente (MYP-57). */
 export async function withUserRls<T>(userId: string, fn: (tx: DbTx) => Promise<T>): Promise<T> {
+  if (!userId || !userId.trim()) throw new Error('withUserRls richiede un userId non vuoto')
   return base.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT set_config('app.role', 'user', true), set_config('app.user_id', ${userId}, true)`
     return fn(tx as unknown as DbTx)
