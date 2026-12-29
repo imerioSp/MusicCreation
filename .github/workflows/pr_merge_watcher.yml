@@ -1,9 +1,11 @@
 name: OpenCode PR Merge & Issue Watcher
 
 on:
-  schedule:
-    # Controlla periodicamente ogni 3 ore eventuali PR in attesa di merge
-    - cron: '30 6 * * *'
+  # schedule sospeso su richiesta: il workflow non parte più automaticamente.
+  # Per riattivare ripristinare:
+  # schedule:
+  #   # Controlla periodicamente ogni 3 ore eventuali PR in attesa di merge
+  #   - cron: '30 6 * * *'
   workflow_dispatch:
     inputs:
       pr_number:

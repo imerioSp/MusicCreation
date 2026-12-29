@@ -2,9 +2,11 @@ name: Weekly YouTube Playlist Audit
 
 on:
   workflow_dispatch:
-  schedule:
-    # Ogni mercoledi alle 08:30 UTC (09:30/10:30 ora italiana)
-    - cron: '30 8 * * 3'
+  # schedule sospeso su richiesta: il workflow non parte più automaticamente.
+  # Per riattivare ripristinare:
+  # schedule:
+  #   # Ogni mercoledi alle 08:30 UTC (09:30/10:30 ora italiana)
+  #   - cron: '30 8 * * 3'
 
 permissions:
   contents: write

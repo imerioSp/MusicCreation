@@ -18,9 +18,11 @@ on:
         required: false
         default: "seo"
         type: string
-  schedule:
-    # Ogni lunedi alle 08:30 UTC (09:30/10:30 ora italiana)
-    - cron: '30 8 * * 1'
+  # schedule sospeso su richiesta: il workflow non parte più automaticamente.
+  # Per riattivare ripristinare:
+  # schedule:
+  #   # Ogni lunedi alle 08:30 UTC (09:30/10:30 ora italiana)
+  #   - cron: '30 8 * * 1'
 
 permissions:
   contents: write
