@@ -11,15 +11,36 @@ from state_paths import state_path
 
 USAGE_LOG_FILE = state_path("ai_usage_log.json")
 
-# Tariffe indicative per 1 milione di token (USD), sovrascrivibili via env
+# Tariffe standard a pagamento per 1 milione di token (USD), dal 01/01/2027.
+# Fonte: https://ai.google.dev/gemini-api/docs/pricing - sovrascrivibili via env
 DEFAULT_RATES_PER_1M = {
-    "gemini-3.8-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
-    "gemini-3.5-flash": {"in": 0.15, "out": 0.60, "cached": 0.0375},
-    "gemini-3.5-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
-    "gemini-3.1-flash-lite": {"in": 0.075, "out": 0.30, "cached": 0.01875},
-    "gemini-3.1-flash-lite-image": {"in": 0.10, "out": 0.40, "cached": 0.025},
+    "gemini-3.8-flash": {"in": 1.50, "out": 7.50, "cached": 0.15},
+    "gemini-3.6-flash": {"in": 1.50, "out": 7.50, "cached": 0.15},
+    # Inoltrato automaticamente a gemini-3.6-flash
+    "gemini-3.5-flash": {"in": 1.50, "out": 7.50, "cached": 0.15},
+    "gemini-3.5-flash-lite": {"in": 0.30, "out": 2.50, "cached": 0.03},
+    "gemini-3.1-flash-lite": {"in": 0.25, "out": 1.50, "cached": 0.025},
+    # Cache non prezzata separatamente nel listino: vale la tariffa di input
+    "gemini-3.1-flash-lite-image": {"in": 0.25, "out": 1.50, "cached": 0.25},
+    "gemini-4-hydrogen": {"in": 1.50, "out": 7.50, "cached": 0.075},
     "lyria-3.5": {"in": 0.0, "out": 0.0, "cached": 0.0},
 }
+
+
+def _modality_tokens(um, field: str, modality: str) -> int:
+    details = getattr(um, field, None)
+    if not isinstance(details, (list, tuple)):
+        return 0
+    total = 0
+    for item in details:
+        if isinstance(item, dict):
+            kind, count = item.get("modality"), item.get("token_count", item.get("tokenCount"))
+        else:
+            kind, count = getattr(item, "modality", None), getattr(item, "token_count", None)
+        kind = getattr(kind, "value", kind)
+        if str(kind or "").upper() == modality:
+            total += int(count or 0)
+    return total
 
 
 def _env_float(name: str, default: float) -> float:
@@ -64,10 +85,33 @@ class RunUsageTracker:
             + (cached_tok / 1_000_000.0) * cached_rate
             + (out_tok / 1_000_000.0) * out_rate
         )
+        if m == "gemini-3.1-flash-lite":
+            # Input audio $0.50, input audio in cache $0.05 per 1M token
+            audio_cached = min(cached_tok, _modality_tokens(um, "cache_tokens_details", "AUDIO"))
+            audio_in = min(in_tok, _modality_tokens(um, "prompt_tokens_details", "AUDIO"))
+            audio_billable = max(0, min(billable_in, audio_in - audio_cached))
+            cost_usd += (audio_billable * (0.50 - in_rate) + audio_cached * (0.05 - cached_rate)) / 1_000_000.0
+
         if extra_kind == "image":
-            cost_usd += _env_float("GEMINI_IMAGE_COST_USD", 0.02)
+            if m == "gemini-3.1-flash-lite-image":
+                details = getattr(um, "candidates_tokens_details", None)
+                if isinstance(details, (list, tuple)) and details:
+                    image_tok = min(cand_tok, _modality_tokens(um, "candidates_tokens_details", "IMAGE"))
+                else:
+                    image_tok = cand_tok
+                if image_tok > 0:
+                    default_image_cost = image_tok * (30.00 - out_rate) / 1_000_000.0
+                elif isinstance(details, (list, tuple)) and details:
+                    default_image_cost = 0.0
+                else:
+                    default_image_cost = 0.0336
+                image_override = os.environ.get("GEMINI_IMAGE_COST_USD", "").strip()
+                cost_usd += _env_float("GEMINI_IMAGE_COST_USD", default_image_cost) if image_override else default_image_cost
+            else:
+                cost_usd += _env_float("GEMINI_IMAGE_COST_USD", 0.02)
         elif extra_kind == "audio":
-            cost_usd += _env_float("GEMINI_AUDIO_COST_USD", 0.05)
+            default_audio_cost = 0.08 if m == "lyria-3.5" else 0.05
+            cost_usd += _env_float("GEMINI_AUDIO_COST_USD", default_audio_cost)
         if search_grounded:
             cost_usd += _env_float("GEMINI_SEARCH_COST_USD", 0.0)
 

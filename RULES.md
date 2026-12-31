@@ -13,7 +13,7 @@ Queste regole sono vincolanti per tutto il codice sorgente, i prompt, i file di 
    `OpenCode Free` → `OpenCode Economici` (`gpt-6-luna`, `glm-5.3-flash`, `qwen3.8-flash`, `deepseek-v4.1-flash`, `minimax-m3`) → `OpenRouter Free` → `Gemini`.
 2. **Cascata Logiche & Ricerche (`text`, `song_lyrics`, `ideas`, `audit`):**
    `OpenRouter Free` (precedenza) → `OpenCode Free` → `OpenCode Economici` → `Gemini`.
-3. **Solo modelli validi:** vietato usare modelli deprecati/404 (`gemini-2.5-flash`, `gemini-2.5-flash-lite`). Usare sempre `ai_config.TEXT_MODEL` (`gemini-3.8-flash`) e `ai_config.LITE_MODEL` (`gemini-3.5-flash-lite`) con fallback `gemini-4-hydrogen`.
+3. **Solo modelli validi:** vietato usare modelli deprecati/404 (`gemini-2.5-flash`, `gemini-2.5-flash-lite`). Usare sempre `ai_config.TEXT_MODEL` (`gemini-3.1-flash-lite`, modificabile con `GEMINI_TEXT_MODEL`) e `ai_config.LITE_MODEL` (`gemini-3.5-flash-lite`) con fallback `gemini-4-hydrogen`.
 4. **Client Gemini su `v1beta` e divieto fallback media→testo:** i modelli audio/immagine (`lyria-*`, `*-image*`, `imagen-*`, `veo-*`) usano `v1beta` e **non devono mai** ripiegare su modelli testuali.
 5. **Grounding nativo:** le chiamate con `tools=[{"google_search": {}}]` bypassano i provider privi di ricerca web ed eseguono direttamente su Gemini.
 6. **Tracciamento costi reale:** registrare sempre `ai_config.resolve_used_model(resp, default_model)` una sola volta per chiamata.
