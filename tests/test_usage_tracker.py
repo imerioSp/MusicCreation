@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import os
 import tempfile
 import unittest
@@ -66,6 +68,83 @@ class TestUsageTracker(unittest.TestCase):
                 summary = tracker.log_and_persist(notify_telegram=False)
                 self.assertEqual(summary["calls"], 0)
                 self.assertFalse(os.path.exists(log_file))
+
+
+
+    def test_2027_rates(self):
+        expected = {
+            "gemini-3.8-flash": (1.50, 7.50, 0.15),
+            "gemini-3.6-flash": (1.50, 7.50, 0.15),
+            "gemini-3.5-flash": (1.50, 7.50, 0.15),
+            "gemini-3.5-flash-lite": (0.30, 2.50, 0.03),
+            "gemini-3.1-flash-lite": (0.25, 1.50, 0.025),
+            "gemini-3.1-flash-lite-image": (0.25, 1.50, 0.25),
+            "gemini-4-hydrogen": (1.50, 7.50, 0.075),
+        }
+        env = {"GEMINI_INPUT_PER_1M": "", "GEMINI_OUTPUT_PER_1M": "", "GEMINI_CACHED_PER_1M": ""}
+        resp = SimpleNamespace(usage_metadata=SimpleNamespace(
+            prompt_token_count=1_000_000,
+            cached_content_token_count=200_000,
+            candidates_token_count=400_000,
+            thoughts_token_count=100_000,
+            total_token_count=1_500_000,
+        ))
+        with patch.dict(os.environ, env):
+            for model, (inp, out, cached) in expected.items():
+                with self.subTest(model=model):
+                    tracker = ut.RunUsageTracker("rates.py")
+                    tracker.record_response(model, resp)
+                    self.assertAlmostEqual(
+                        tracker.calls[0]["cost_usd"], 0.8 * inp + 0.2 * cached + 0.5 * out, places=6
+                    )
+
+    def test_2027_media_rates_and_overrides(self):
+        env = {"GEMINI_IMAGE_COST_USD": "", "GEMINI_AUDIO_COST_USD": ""}
+        with patch.dict(os.environ, env):
+            tracker = ut.RunUsageTracker("media.py")
+            tracker.record_response("lyria-3.5", None, extra_kind="audio")
+            tracker.record_response("gemini-3.1-flash-lite-image", None, extra_kind="image")
+            audio = SimpleNamespace(usage_metadata=SimpleNamespace(
+                prompt_token_count=1_000_000,
+                prompt_tokens_details=[SimpleNamespace(modality="AUDIO", token_count=500_000)],
+            ))
+            tracker.record_response("gemini-3.1-flash-lite", audio)
+            image = SimpleNamespace(usage_metadata=SimpleNamespace(
+                candidates_token_count=1120,
+                candidates_tokens_details=[SimpleNamespace(modality="IMAGE", token_count=1120)],
+            ))
+            tracker.record_response("gemini-3.1-flash-lite-image", image, extra_kind="image")
+            with patch.dict(os.environ, {"GEMINI_IMAGE_COST_USD": "0.1", "GEMINI_AUDIO_COST_USD": "0.2"}):
+                tracker.record_response("gemini-3.1-flash-lite-image", image, extra_kind="image")
+                tracker.record_response("lyria-3.5", None, extra_kind="audio")
+        costs = [c["cost_usd"] for c in tracker.calls]
+        for actual, wanted in zip(costs, [0.08, 0.0336, 0.375, 0.0336, 0.10168, 0.2]):
+            self.assertAlmostEqual(actual, wanted, places=6)
+
+
+class TestTextModelDefault(unittest.TestCase):
+    def _load(self, value):
+        env = dict(os.environ)
+        env.pop("GEMINI_TEXT_MODEL", None)
+        if value is not None:
+            env["GEMINI_TEXT_MODEL"] = value
+        code = (
+            "from tests.support._ai_guard import install_ai_guard; install_ai_guard(); "
+            "import ai_config, translate_song_autonomous as tr; "
+            "print(ai_config.TEXT_MODEL); print(ai_config.FALLBACK_TEXT_MODEL); print(tr.TEXT_MODEL)"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            env=env, capture_output=True, text=True, check=True,
+        )
+        return result.stdout.strip().splitlines()[-3:]
+
+    def test_default_and_env_override(self):
+        for value, expected in [(None, "gemini-3.1-flash-lite"), ("  ", "gemini-3.1-flash-lite"),
+                                (" gemini-3.8-flash ", "gemini-3.8-flash")]:
+            with self.subTest(value=value):
+                self.assertEqual(self._load(value), [expected] * 3)
 
 
 if __name__ == "__main__":

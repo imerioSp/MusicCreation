@@ -118,7 +118,7 @@ class TestUnifiedRoutingMediaFreeAndQualityTracker(unittest.TestCase):
             )
             self.assertTrue(
                 any(
-                    "generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" in u
+                    "generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent" in u
                     for u in gemini_urls
                 )
             )

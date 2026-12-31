@@ -69,7 +69,7 @@ def run_smoke_test() -> dict:
 
         resp_txt, model_txt = far.generate_with_free_cascade(
             _no_gemini_fallback,
-            model="gemini-3.8-flash",
+            model="gemini-3.1-flash-lite",
             contents="Rispondi con una sola parola: OK",
             task_kind="triage",
             prefer_free=True,
@@ -79,7 +79,7 @@ def run_smoke_test() -> dict:
 
         resp_json, model_json = far.generate_with_free_cascade(
             _no_gemini_fallback,
-            model="gemini-3.8-flash",
+            model="gemini-3.1-flash-lite",
             contents='Restituisci JSON con status="ok" e bpm=145.',
             config={"response_schema": _SmokeSchema, "temperature": 0.1},
             task_kind="triage",

@@ -34,9 +34,9 @@ I file con dati di terzi (email, iscrizioni, commenti) non stanno nel repository
 
 | Variabile | Gruppo | Segreta | Prima occorrenza |
 |---|---|---|---|
-| `AI_MONTHLY_BUDGET_EUR` | AI | no | `usage_tracker.py:161` |
+| `AI_MONTHLY_BUDGET_EUR` | AI | no | `usage_tracker.py:205` |
 | `AI_QUALITY_TRACKER_FORCE` | AI | no | `ai_quality_tracker.py:58` |
-| `AI_USAGE_TELEGRAM_NOTIFY` | AI | no | `usage_tracker.py:174` |
+| `AI_USAGE_TELEGRAM_NOTIFY` | AI | no | `usage_tracker.py:218` |
 | `CLOUDFLARE_AI_BASE_URL` | AI | no | `free_ai_router.py:80` |
 | `CLOUDFLARE_IMAGE_MODEL` | AI | no | `free_ai_router.py:97` |
 | `EVOLUTION_TEXT_MODEL` | AI | no | `prompt_evolution.py:24` |
@@ -50,13 +50,13 @@ I file con dati di terzi (email, iscrizioni, commenti) non stanno nel repository
 | `FREE_AI_ROUTER_ALLOW_HTTP` | AI | no | `free_ai_router.py:426` |
 | `FREE_AI_ROUTER_ENABLED` | AI | no | `free_ai_router.py:408` |
 | `GEMINI_API_KEY` | AI | sì | `opencode_reviewer.py:753` |
-| `GEMINI_AUDIO_COST_USD` | AI | no | `usage_tracker.py:70` |
-| `GEMINI_CACHED_PER_1M` | AI | no | `usage_tracker.py:60` |
-| `GEMINI_IMAGE_COST_USD` | AI | no | `usage_tracker.py:68` |
-| `GEMINI_INPUT_PER_1M` | AI | no | `usage_tracker.py:58` |
+| `GEMINI_AUDIO_COST_USD` | AI | no | `usage_tracker.py:114` |
+| `GEMINI_CACHED_PER_1M` | AI | no | `usage_tracker.py:81` |
+| `GEMINI_IMAGE_COST_USD` | AI | no | `usage_tracker.py:108` |
+| `GEMINI_INPUT_PER_1M` | AI | no | `usage_tracker.py:79` |
 | `GEMINI_LITE_MODEL` | AI | no | `ai_config.py:53` |
-| `GEMINI_OUTPUT_PER_1M` | AI | no | `usage_tracker.py:59` |
-| `GEMINI_SEARCH_COST_USD` | AI | no | `usage_tracker.py:72` |
+| `GEMINI_OUTPUT_PER_1M` | AI | no | `usage_tracker.py:80` |
+| `GEMINI_SEARCH_COST_USD` | AI | no | `usage_tracker.py:116` |
 | `GEMINI_TEXT_MODEL` | AI | no | `ai_config.py:52` |
 | `GOOGLE_API_KEY` | AI | sì | `ai_config.py:207` |
 | `IMAGE_MODEL_OVERRIDE` | AI | no | `main.py:59` |
@@ -199,7 +199,7 @@ I file con dati di terzi (email, iscrizioni, commenti) non stanno nel repository
 | `TREND_SOURCES_ALLOW_HTTP` | Generale | no | `trend_sources.py:510` |
 | `TREND_WINDOW_DAYS` | Generale | no | `generate_ideas.py:107` |
 | `UPLOAD_OUTPUT_ARTIFACTS` | Generale | no | `.github/workflows/run_agent.yml:201` |
-| `USD_TO_EUR_RATE` | Generale | no | `usage_tracker.py:116` |
+| `USD_TO_EUR_RATE` | Generale | no | `usage_tracker.py:160` |
 | `USER_GENRE_INPUT` | Generale | no | `main.py:63` |
 | `GH_TOKEN` | GitHub | sì | `pr_merge_watcher.py:310` |
 | `GITHUB_REPOSITORY` | GitHub | no | `buffer_spotify_relaunch.py:61` |
@@ -255,3 +255,24 @@ I file con dati di terzi (email, iscrizioni, commenti) non stanno nel repository
 | `YT_SCHEDULE_MIN_GAP_HOURS` | YouTube | no | `scheduled_posts_audit.py:39` |
 
 - I valori di esempio in `.env.example` sono placeholder: non contengono dati reali.
+
+## Modelli AI e tariffe
+
+`GEMINI_TEXT_MODEL` imposta il modello Gemini predefinito per il testo. Se la variabile manca o è vuota, il valore è `gemini-3.1-flash-lite`, anche in `translate_song_autonomous.py`. Il router prova prima OpenRouter Free e OpenCode Zen Free. `GEMINI_LITE_MODEL` resta `gemini-3.5-flash-lite` per default; immagini e musica usano modelli dedicati.
+
+Google indica il 7 maggio 2027 come prima data possibile di dismissione di `gemini-3.1-flash-lite`; il sostituto consigliato è `gemini-3.5-flash-lite`.
+
+`usage_tracker.py` stima i costi con le tariffe standard a pagamento dal 1 gennaio 2027 ([listino Google](https://ai.google.dev/gemini-api/docs/pricing)), in USD per 1 milione di token:
+
+| Modello | Input | Output (thinking incluso) | Input in cache |
+|---|---:|---:|---:|
+| `gemini-3.8-flash` | 1.50 | 7.50 | 0.15 |
+| `gemini-3.6-flash` | 1.50 | 7.50 | 0.15 |
+| `gemini-3.5-flash` (inoltrato a 3.6 Flash) | 1.50 | 7.50 | 0.15 |
+| `gemini-3.5-flash-lite` | 0.30 | 2.50 | 0.03 |
+| `gemini-3.1-flash-lite` | 0.25 (audio 0.50) | 1.50 | 0.025 (audio 0.05) |
+| `gemini-3.1-flash-lite-image` | 0.25 | 1.50 testo; 30.00 immagini | non indicata (stimata come input) |
+| `gemini-4-hydrogen` | 1.50 | 7.50 | 0.075 |
+| `lyria-3.5` | a brano | | |
+
+`lyria-3.5` costa $0.08 per brano; `gemini-3.1-flash-lite-image` costa circa $0.0336 per un'immagine 1K quando mancano i token. Le variabili `GEMINI_IMAGE_COST_USD` e `GEMINI_AUDIO_COST_USD` sostituiscono queste stime. Le chiamate ai provider free restano a costo zero. La stima non include lo storage della cache né il sovrapprezzo sulle scritture in cache dei modelli Gemini 4 dal 12 gennaio 2027.

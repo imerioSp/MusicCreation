@@ -49,7 +49,7 @@ def get_genai_client(*, api_version: str | None = None, api_key: str | None = No
     return cli
 
 
-TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
+TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "gemini-3.1-flash-lite").strip() or "gemini-3.1-flash-lite"
 LITE_MODEL = os.environ.get("GEMINI_LITE_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 
@@ -136,7 +136,7 @@ def generate_with_fallback(
     )
 
 
-FALLBACK_TEXT_MODEL = globals().get("TEXT_MODEL") or "gemini-3.8-flash"
+FALLBACK_TEXT_MODEL = globals().get("TEXT_MODEL") or "gemini-3.1-flash-lite"
 
 def _adapt_gemini_inputs(model: str, contents, config, task_kind: str = "text"):
     """Adatta prompt/system_instruction per il modello Gemini effettivo (pass-through per media/audio e test mock)."""
@@ -238,7 +238,7 @@ def _gemini_generate_with_fallback(
         raise RuntimeError("Client Gemini non configurato (GOOGLE_API_KEY mancante).")
 
     media_call = is_media_model(model, task_kind=task_kind)
-    default_text_fb = globals().get("FALLBACK_TEXT_MODEL") or globals().get("TEXT_MODEL") or "gemini-3.8-flash"
+    default_text_fb = globals().get("FALLBACK_TEXT_MODEL") or globals().get("TEXT_MODEL") or "gemini-3.1-flash-lite"
     if media_call:
         # Mai ripiegare un modello audio/immagine su un modello testuale
         fb = fallback_model if (fallback_model and fallback_model not in (TEXT_MODEL, default_text_fb)) else None

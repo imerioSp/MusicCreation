@@ -666,12 +666,12 @@ class TestDirectGeminiApiFallback(unittest.TestCase):
                 )
 
         self.assertTrue(ok)
-        self.assertEqual(used, "gemini-api/gemini-3.8-flash")
+        self.assertEqual(used, "gemini-api/gemini-3.1-flash-lite")
         self.assertEqual(len(cli_calls), 1)
         self.assertNotIn("gemini", " ".join(cli_calls[0][0]).lower())
         self.assertNotIn("GEMINI_API_KEY", cli_calls[0][1])
         self.assertTrue(
-            any("generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent" in u for u in seen_urls)
+            any("generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent" in u for u in seen_urls)
         )
         self.assertTrue(os.path.exists(ocr.REPORT_FILE))
 
@@ -706,7 +706,7 @@ class TestDirectGeminiApiFallback(unittest.TestCase):
         self.assertFalse(ok)
         self.assertEqual(used, "")
         self.assertIn("429 cli", err)
-        rec = state["model_stats"]["gemini-api/gemini-3.8-flash"]
+        rec = state["model_stats"]["gemini-api/gemini-3.1-flash-lite"]
         self.assertEqual(rec["failures"], 1)
         self.assertIn("risposta vuota", rec["last_error"])
 

@@ -46,7 +46,7 @@ TRANSLATION_HISTORY_FILE = state_path("translation_quality_history.json")
 OPENCODE_GO_BASE_URL = "https://opencode.ai/zen/go/v1"
 OPENCODE_GO_CHEAP_MODELS = ("glm-5.3-flash", "qwen3.8-flash", "mimo-v2.5-pro")
 
-TEXT_MODEL = getattr(ai_config, "TEXT_MODEL", "gemini-3.8-flash") if ai_config else "gemini-3.8-flash"
+TEXT_MODEL = getattr(ai_config, "TEXT_MODEL", "gemini-3.1-flash-lite") if ai_config else "gemini-3.1-flash-lite"
 IMAGE_MODEL = getattr(ai_config, "IMAGE_MODEL", "gemini-3.1-flash-lite-image") if ai_config else "gemini-3.1-flash-lite-image"
 MUSIC_MODEL = getattr(ai_config, "MUSIC_MODEL", "lyria-3.5") if ai_config else "lyria-3.5"
 

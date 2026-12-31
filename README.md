@@ -87,6 +87,10 @@ python main.py "a night drive in the rain" --genre "Synthwave"   # theme → son
 
 Copy `.env.example` to `.env` and fill only what you use. With Docker pass it with `--env-file .env`.
 
+## AI models and cost estimates
+
+For text, the router tries **OpenRouter Free**, then **OpenCode Zen Free**, and only then Gemini. The default Gemini text model is `gemini-3.1-flash-lite`; set `GEMINI_TEXT_MODEL` to override it. Cover images and music keep their dedicated models (`gemini-3.1-flash-lite-image` and `lyria-3.5`). See [AI models and pricing](docs/CONFIGURAZIONE.md#modelli-ai-e-tariffe).
+
 ## Optional modules
 
 | Module | Entry points | Needs |
