@@ -22,7 +22,7 @@ function withRlsContext(client: PrismaClient, ctx: RlsContext) {
   return client.$extends({
     query: {
       $allModels: {
-        async $allOperations({ args, query, model, operation }) {
+        async $allOperations({ args, model, operation }) {
           return (client as any).$transaction(async (tx: any) => {
             await tx.$executeRaw`SELECT set_config('app.role', ${ctx.role}, true), set_config('app.user_id', ${ctx.userId}, true)`
             return tx[model as string][operation](args)
@@ -34,13 +34,13 @@ function withRlsContext(client: PrismaClient, ctx: RlsContext) {
       async $queryRaw(...args: any[]) {
         return (client as any).$transaction(async (tx: any) => {
           await tx.$executeRaw`SELECT set_config('app.role', ${ctx.role}, true), set_config('app.user_id', ${ctx.userId}, true)`
-          return tx.$queryRaw.apply(tx, args)
+          return tx.$queryRaw(...args)
         })
       },
       async $executeRaw(...args: any[]) {
         return (client as any).$transaction(async (tx: any) => {
           await tx.$executeRaw`SELECT set_config('app.role', ${ctx.role}, true), set_config('app.user_id', ${ctx.userId}, true)`
-          return tx.$executeRaw.apply(tx, args)
+          return tx.$executeRaw(...args)
         })
       },
     },
