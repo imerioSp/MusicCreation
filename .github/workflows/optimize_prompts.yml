@@ -2,9 +2,11 @@ name: Weekly Prompt Auto-Optimizer
 
 on:
   workflow_dispatch:
-  schedule:
-    # Ogni domenica alle 20:00 UTC (21:00/22:00 ora italiana)
-    - cron: '0 20 * * 0'
+  # schedule sospeso su richiesta: il workflow non parte più automaticamente.
+  # Per riattivare ripristinare:
+  # schedule:
+  #   # Ogni domenica alle 20:00 UTC (21:00/22:00 ora italiana)
+  #   - cron: '0 20 * * 0'
 
 permissions:
   contents: write

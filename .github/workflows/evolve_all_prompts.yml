@@ -8,9 +8,11 @@ on:
         required: false
         default: "false"
         type: string
-  schedule:
-    # Ogni domenica alle 21:00 UTC (dopo optimize_prompts 20:00)
-    - cron: '0 21 * * 0'
+  # schedule sospeso su richiesta: il workflow non parte più automaticamente.
+  # Per riattivare ripristinare:
+  # schedule:
+  #   # Ogni domenica alle 21:00 UTC (dopo optimize_prompts 20:00)
+  #   - cron: '0 21 * * 0'
 
 permissions:
   contents: write
